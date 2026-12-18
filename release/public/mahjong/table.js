@@ -39,7 +39,7 @@ window.MJTable=(()=>{
   function rivers({me,game:g}){
     return g.players.map((p,i)=>{
       const pos=positions[(i-me+4)%4];
-      const list=p.river.map(id=>tile(face(id),g.last?.id===id?'latest':'')).join('');
+      const list=p.river.map(id=>tile(face(id),g.last?.kind==='discard'&&g.last.id===id?'latest':'')).join('');
       return '<div class="river '+pos+'" aria-label="'+esc(p.name)+'的牌河">'+list+'</div>';
     }).join('');
   }
@@ -87,16 +87,30 @@ window.MJTable=(()=>{
     }).join('');
   }
   function visibleWaits(g,p,selected){
-    if(!['play','react'].includes(g.phase))return '';
-    const hand=selected.length?p.hand.filter(id=>id!==selected[0]):p.hand;
+    if(!['play','react'].includes(g.phase)||p.hu&&g.mode==='battle')return '';
+    // Keep an existing wait visible after the draw, until the user previews another discard.
+    const win=g.actions?.hu,full=p.hand.length+3*p.melds.length===14;
+    const drawn=full?p.drawn??(win?p.hand.at(-1):null):null;
+    const omit=selected[0]??drawn;
+    const hand=omit==null?p.hand:p.hand.filter(id=>id!==omit);
     const list=R.waits(hand,p.melds,p.lack,g.red);
     if(!list.length)return '';
+    const offered=win?(g.offer?.t??(drawn!=null&&omit===drawn?face(drawn):null)):null;
+    // Counts use the owner's tiles and public information only, including the tile just played.
     const publicFaces=g.players.flatMap(q=>q.river.concat(q.won,q.melds.flatMap(m=>m.t===undefined?[]:Array(m.kind==='peng'?3:4).fill(m.t*4))));
     const seen=R.count(p.hand.concat(publicFaces));
-    const live=list.filter(w=>seen[w.t]<4);
-    if(!live.length)return '<div class="listens">听牌已出完</div>';
-    const html=live.length>9?'<b>'+live.length+' 种</b>':live.map(w=>tile(w.t)+'<small>×'+(4-seen[w.t])+'</small>').join('');
-    return '<div class="listens"><span>听</span>'+html+'</div>';
+    if(g.offer?.rob&&g.players[g.offer.from]!==p)seen[g.offer.t]++;
+    const live=list.filter(w=>seen[w.t]<4||offered===w.t);
+    if(!live.length)return '<div class="listens empty">听牌已出完</div>';
+    // On a narrow screen the actionable win must be visible without scrolling.
+    if(live.length>2&&offered!=null)live.sort((a,b)=>Number(b.t===offered)-Number(a.t===offered));
+    const html=live.map(w=>{
+      const now=w.t===offered,value=now?win:w,left=4-seen[w.t];
+      const detail=R.name(w.t)+' · '+value.labels.join('、')+' · '+value.points+' 倍 · 剩 '+left+' 张';
+      return '<li class="wait'+(now?' available':'')+'" title="'+esc(detail)+'">'+tile(w.t)+
+        '<span><b>'+value.points+' 倍</b><small>剩 '+left+' 张</small></span></li>';
+    }).join('');
+    return '<div class="listens"><strong>听</strong><ul aria-label="听牌"'+(live.length>2?' tabindex="0"':'')+'>'+html+'</ul></div>';
   }
   function actions(state,sel,auto){
     const {me,game:g,host}=state,a=g.actions,p=g.players[me];
@@ -107,7 +121,7 @@ window.MJTable=(()=>{
     let msg='',buttons='';
     if(g.phase==='react'&&a){
       const o=g.offer;
-      msg=esc(g.players[o.from].name)+(o.rob?' 补杠':' 打出')+tile(o.t);
+      msg='<strong class="caller">'+esc(g.players[o.from].name)+'</strong><span>'+(o.rob?'补杠':'打出')+'</span>'+tile(o.t);
       buttons+=button('pass','过');
       if(a.peng)buttons+=button('peng','碰','jade');
       if(a.kong)buttons+=button('kong','杠','gold');
@@ -125,13 +139,39 @@ window.MJTable=(()=>{
     else msg=esc(g.players[g.turn].name)+' 出牌中';
     return '<div class="decision'+(a?' myTurn':'')+'"><div id="prompt" role="status">'+msg+'</div>'+buttons+'</div>';
   }
+  const won=last=>['hu','rob','self'].includes(last?.kind);
+  // Read the actual score deltas. A self draw can collect a different total from the multiplier.
+  function winCall(g){
+    if(!won(g.last))return '';
+    const seats=g.last.winners||[g.last.seat];
+    const wins=g.log.filter(e=>e.hu).slice(-seats.length);
+    if(!wins.length)return '';
+    const kind=seats.length>1?'一炮'+(seats.length===3?'三':'双')+'响':wins[0].kind;
+    const people=wins.map(e=>{
+      const p=g.players[e.seat];
+      return '<li>'+avatar(p.face)+'<strong>'+esc(p.name)+'</strong><b>'+score(e.delta[e.seat])+' 分</b></li>';
+    }).join('');
+    return '<div class="winCall">'+tile(wins[0].t)+'<strong>'+kind+'</strong><ul>'+people+'</ul></div>';
+  }
+  let winTimer;
+  function announceWin(state,prev){
+    const {game:g}=state,old=prev?.game,box=$('#winNotice');
+    if(!old||prev.ticket!==state.ticket||prev.handNo!==state.handNo||g.phase==='end'){
+      clearTimeout(winTimer);
+      box.replaceChildren();
+    }else if(won(g.last)&&g.log.length>old.log.length){
+      clearTimeout(winTimer);
+      box.innerHTML=winCall(g);
+      winTimer=setTimeout(()=>box.replaceChildren(),state.fast?1250:2100);
+    }
+  }
   function last(state){
     const {game:g}=state,last=g.last;
-    if(!last||g.phase==='end'||g.phase==='react'&&g.actions)return '';
-    const kind={peng:'碰',hidden:'暗杠',added:'补杠',open:'直杠',self:'自摸',hu:'胡',rob:'抢杠胡',discard:'打出'}[last.kind];
+    if(!last||won(last)||g.phase==='end'||g.phase==='react'&&g.actions)return '';
+    const kind={peng:'碰',hidden:'暗杠',added:'补杠',open:'直杠',discard:'打出'}[last.kind];
     const t=last.id===undefined?last.t:face(last.id);
-    const who=last.winners||[last.seat];
-    return '<div class="lastMove" data-event="'+(last.id??g.step)+'"><strong>'+who.map(i=>esc(g.players[i].name)).join('、')+'</strong>'+kind+
+    const who=esc(g.players[last.seat].name);
+    return '<div class="lastMove" data-event="'+(last.id??g.step)+'"><span><strong>'+who+'</strong><b>'+kind+(t===undefined?'':' '+R.name(t))+'</b></span>'+
       (t===undefined?'':tile(t))+'</div>';
   }
   // Preserve the physical buttons while sorting, selecting or toggling a hint.
@@ -169,10 +209,12 @@ window.MJTable=(()=>{
     $('#felt').dataset.phase=g.phase;
     set('#seats',seats(state));
     set('#rivers',rivers(state));
+    $('#layout').dataset.rows=Math.max(2,...g.players.map(p=>Math.ceil(p.river.length/7)));
     set('#compass',compass(state));
     set('#event',last(state));
+    announceWin(state,prev);
     controls(state,sel,auto);
     window.MJMotion.play(before,state);
   }
-  return {render,controls,button,score,melds};
+  return {render,controls,button,score,melds,winCall,visibleWaits};
 })();

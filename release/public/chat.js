@@ -333,7 +333,8 @@
       if(!away)retry=setTimeout(fallback,own?3200:700);
     });
   }
-  window.ArcadeChat={attach};
+  // The Android host shares only the current seat's public room code.
+  window.ArcadeChat={attach,get room(){return ready?info.room||'':''}};
   window.addEventListener('pagehide',()=>{
     away=true;clearTimeout(retry);if(standalone)socket?.close();
   });

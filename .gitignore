@@ -35,3 +35,13 @@ Thumbs.db
 
 /cloud/codes.txt
 /release/codes.txt
+
+/android/.gradle/
+/android/.runtime/
+/android/build/
+/android/local.properties
+*.jks
+*.keystore
+*.apk
+*.apk.idsig
+__pycache__/

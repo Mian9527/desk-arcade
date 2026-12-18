@@ -124,7 +124,7 @@
     }).join('');
     const nav=btn('leave',solo?'返回首页':'离开房间')+(!solo&&host?btn('lobby','返回房间'):'')+
       (canAgain||!host?btn('again',host?'再来一局':'等待房主','gold',host&&canAgain?'':'disabled'):'');
-    modal(g.reason+' · 第 '+state.handNo+' 局','<ol class="results">'+rows+'</ol><div class="resultBtns">'+nav+'</div>'+
+    modal(g.reason+' · 第 '+state.handNo+' 局',T.winCall(g)+'<ol class="results">'+rows+'</ol><div class="resultBtns">'+nav+'</div>'+
       '<details><summary>计分明细（'+g.log.length+'）</summary>'+breakdown(g)+'</details>','wide');
   }
 

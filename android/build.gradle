@@ -1,0 +1,57 @@
+import groovy.json.JsonSlurper
+
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.13.0' }
+}
+apply plugin: 'com.android.application'
+
+repositories { mavenCentral(); google() }
+
+def arcadeVersion = new JsonSlurper().parse(file('../package.json')).version
+def bundleDir = layout.buildDirectory.dir('generated/arcade')
+
+android {
+    namespace 'com.moyu.arcade'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.moyu.arcade'
+        minSdk 26
+        targetSdk 36
+        versionCode 10100
+        versionName arcadeVersion
+    }
+    compileOptions {
+        encoding 'UTF-8'
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main {
+        assets.srcDir bundleDir.map { it.dir('assets') }
+        jniLibs.srcDir bundleDir.map { it.dir('jniLibs') }
+        res.srcDir bundleDir.map { it.dir('res') }
+    }
+    // ProcessBuilder starts the installed PIE from nativeLibraryDir.
+    packaging.jniLibs {
+        useLegacyPackaging = true
+        keepDebugSymbols += ['**/*.so']
+    }
+    buildTypes.debug { applicationIdSuffix '.debug' }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.9.0'
+    implementation 'com.google.zxing:core:3.5.4'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+def prepareArcade = tasks.register('prepareArcade', Exec) {
+    inputs.files('runtime.json', 'host.cjs', '../scripts/android_runtime.py', '../scripts/package.py', '../package.json')
+    inputs.files(fileTree('../release') {
+        include '*.cjs', 'puffer-extra.json', 'package.json', 'auction/**', 'island/**', 'public/**', 'vendor/**'
+    })
+    outputs.dir(bundleDir)
+    commandLine System.getenv('PYTHON') ?: 'python3', '-B', '../scripts/android_runtime.py',
+        bundleDir.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn prepareArcade }

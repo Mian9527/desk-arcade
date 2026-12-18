@@ -57,7 +57,7 @@ window.MJMotion=(()=>{
     const draw=b.left<a.left;
     const claim=['peng','open'].includes(last?.kind)&&a.offer;
     const cards=hand();
-    const origin=put?(source?point(rack(source)):cards.get(last.id)):
+    const origin=put?(source?point(rack(source))||point($('.seat.'+sides[source]+' .portrait')):cards.get(last.id)):
       claim?point($('.river.'+sides[delta(a.offer.from)]+' .latest')):null;
     return {cards,source,origin,put,draw,claim,receiver:delta(b.turn),phase:a.phase};
   }
@@ -71,11 +71,12 @@ window.MJMotion=(()=>{
     const to=point(target);
     if(!from||!to)return;
     const drawing=kind==='draw',put=kind==='discard';
-    if(style()==='fade'){
+    const fade=style()==='fade',center=put&&point($('#compass'));
+    if(fade&&!center){
       tween(target,[{opacity:.18},{opacity:1}],{id:'mj-'+kind+'-fade',duration:fast?105:225,easing:'ease-out'});
       return;
     }
-    const duration=Math.round((drawing?345:put?485:355)*(fast?.35:1));
+    const duration=put?(fast?180:710):Math.round((drawing?345:355)*(fast?.35:1));
     const w=Math.max(from.w,to.w,Math.min(54,innerWidth*.049,innerHeight*.058));
     const ghost=document.createElement('div');
     ghost.className='mj-flight '+kind;
@@ -85,20 +86,30 @@ window.MJMotion=(()=>{
     const face=target.cloneNode(true);
     face.classList.remove('latest','landing');
     ghost.append(face);
-    if(showBack)ghost.insertAdjacentHTML('beforeend',window.MJTiles.back);
+    if(showBack&&!fade)ghost.insertAdjacentHTML('beforeend',window.MJTiles.back);
     document.body.append(ghost);
-    target.classList.add('landing');
+    if(!fade)target.classList.add('landing');
     const bend=Math.min(w*.46,Math.hypot(to.x-from.x,to.y-from.y)*.14);
     const sign=to.x<from.x?-1:1;
-    const data=Array.from({length:13},(_,index)=>{
+    // Hold the face upright in the middle before it joins its owner's river.
+    const focus=center&&fit(ghost,center.x,center.y,center.w*.56,0);
+    if(fade)ghost.style.transform=focus;
+    const data=fade?[
+      {opacity:0},{offset:.16,opacity:1},{offset:.73,opacity:1},{opacity:0}
+    ]:center?[
+      {offset:0,transform:fit(ghost,from.x,from.y,from.w,angle,showBack?180:0),easing:'cubic-bezier(.2,.62,.27,1)'},
+      {offset:.31,transform:focus},
+      {offset:.70,transform:focus,easing:'cubic-bezier(.42,.02,.32,1)'},
+      {offset:1,transform:fit(ghost,to.x,to.y,to.w,angle)}
+    ]:Array.from({length:13},(_,index)=>{
       const u=index/12,arch=Math.sin(u*Math.PI);
       const x=from.x+(to.x-from.x)*u;
       const y=from.y+(to.y-from.y)*u-arch*bend;
       const size=from.w+(to.w-from.w)*u+arch*(w-(from.w+to.w)*.5);
       const flip=showBack?180*(1-Math.min(1,u*1.45))**2:0;
-      return {offset:u,transform:fit(ghost,x,y,size,angle+sign*(put?3.6:1.8)*arch,flip)};
+      return {offset:u,transform:fit(ghost,x,y,size,angle+sign*1.8*arch,flip)};
     });
-    const flight=ghost.animate(data,{id:'mj-'+kind,duration,delay,fill:'backwards',easing:'cubic-bezier(.34,.05,.24,1)'});
+    const flight=ghost.animate(data,{id:'mj-'+kind+(fade?'-fade':''),duration,delay,fill:'backwards',easing:center?'linear':'cubic-bezier(.34,.05,.24,1)'});
     if(drawing){
       ghost.animate([{opacity:0},{opacity:1}],{duration:duration*.21,delay,fill:'backwards'});
     }
@@ -144,7 +155,7 @@ window.MJMotion=(()=>{
       if(!to||!center)return;
       const dx=to.x-center.x,dy=to.y-center.y;
       const start={x:center.x+dx*.47,y:center.y+dy*.47,w:Math.min(to.w,center.w*.25)};
-      glide(start,target,angles[receiver],'draw',fast,put||claim?(fast?68:245):0,!receiver);
+      glide(start,target,angles[receiver],'draw',fast,put||claim?(fast?74:350):0,!receiver);
     }
   }
   // Input and viewport changes always take precedence over a decorative transition.
