@@ -40,8 +40,10 @@ function compare(states){
     });
     return {...game,players};
   });
-  assert.deepEqual(publicView[0],publicView[1]);
-  assert.equal(states[0].rev,states[1].rev);
+  publicView.forEach((view,i)=>{
+    assert.deepEqual(publicView[0],view);
+    assert.equal(states[0].rev,states[i].rev);
+  });
 }
 
 test('干瞪眼联机 · 邀请、聊天隔离、刷新回座、完整打牌、积分和赢家坐庄',async t=>{
@@ -65,7 +67,7 @@ test('干瞪眼联机 · 邀请、聊天隔离、刷新回座、完整打牌、�
   a.send('start');
   const before=await Promise.all([a.next(),b.next()]);
   compare(before);
-  assert.equal(before[0].game.left,43);
+  assert.equal(before[0].game.left,43);assert.equal(before[0].game.deckSize,54);
   const dealer=before[0].game.dealer;
   assert.equal(before[dealer].game.players[dealer].hand.length,6);
   // Reconnect the non-leading seat so that the opening hand cannot advance.
@@ -131,8 +133,42 @@ test('干瞪眼联机 · 六位真人满桌、房主转交、电脑补位和桌�
   assert.equal(opts.seconds,undefined);assert.equal(opts.wildTwo,false);
   b.send('start');
   const {game}=await b.next('room',s=>s.game);
-  assert.equal(game.players.length,6);assert.equal(game.left,23);
+  assert.equal(game.players.length,6);assert.equal(game.left,77);assert.equal(game.deckSize,108);
   assert.equal(game.players.filter(p=>p.hand).length,1);
   peers[6].send('join',{code,name:'迟到'});
   assert.match((await peers[6].next('error')).message,/已经开局/);
+});
+
+for(const n of [5,6])test('干瞪眼联机 · '+n+' 人双副牌整局与再开',async t=>{
+  const peers=await Promise.all(Array.from({length:n},()=>open(t)));
+  peers[0].send('create',{name:'牌友0',all:true,forced:true});
+  const {code}=await peers[0].next();
+  for(let i=1;i<n;i++){
+    peers[i].send('join',{name:'牌友'+i,code});
+    await peers[i].next();
+  }
+  peers[0].send('start');
+  let states=await Promise.all(peers.map(p=>p.next('room',s=>s.game)));
+  assert.equal(states[0].game.left,n===5?82:77);
+  for(let i=0;;i++){
+    compare(states);
+    const {game,rev,opts}=states[0];
+    assert.equal(game.deckSize,108);
+    const ids=states.flatMap(({game,me})=>game.players[me].hand).concat(game.log.flatMap(e=>e.move?.cards||[]));
+    assert.equal(ids.length,108-game.left);
+    assert.equal(new Set(ids).size,ids.length);
+    if(game.phase==='end')break;
+    assert.ok(i<648);
+    const turn=game.turn,hand=states[turn].game.players[turn].hand;
+    const move=R.suggest(hand,game.top,opts)[0];
+    if(move)peers[turn].send('play',{rev,cards:move.cards,key:move.key});
+    else peers[turn].send('pass',{rev});
+    states=await Promise.all(peers.map(p=>p.next('room',s=>s.rev>rev)));
+    await delay(4);
+  }
+  assert.equal(states[0].game.players.reduce((sum,p)=>sum+p.delta,0),0);
+  peers[0].send('again');
+  const fresh=await Promise.all(peers.map(p=>p.next('room',s=>s.handNo===2)));
+  compare(fresh);
+  assert.equal(fresh[0].game.left,108-5*n-1);
 });

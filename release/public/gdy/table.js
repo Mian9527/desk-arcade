@@ -53,7 +53,8 @@ function seats(){
 }
 function pile(changed){
   const g=state.game,m=g.top,event=g.log.at(-1);
-  $('#stock').innerHTML='<span class="stockBack back"></span><b>余 '+g.left+' 张</b><span class="multiple">× '+2**g.bombs+'</span>';
+  const pack=g.deckSize>R.PACK_SIZE?'<span class="twoPacks">两副牌 · </span>':'';
+  $('#stock').innerHTML='<span class="stockBack back"></span><b>'+pack+'余 '+g.left+' 张</b><span class="multiple">× '+2**g.bombs+'</span>';
   if(!changed)return;
   if(m){
     desk.innerHTML='<div class="lead"><b>'+person(m.seat)+'</b><span>'+R.caption(m)+'</span></div>'+
@@ -225,9 +226,7 @@ function issue(op){
 }
 function historyView(){
   const g=state.game;
-  const known=new Set([...mine().hand,...g.log.flatMap(e=>e.move?.cards||[])]);
-  const counts=Array(17).fill(0);
-  for(let id=0;id<54;id++)if(!known.has(id))counts[R.rank(id)]++;
+  const counts=R.unseen(g.deckSize,[...mine().hand,...g.log.flatMap(e=>e.move?.cards||[])]);
   const counter=counts.slice(3).map((n,i)=>'<div class="'+(n?'':'zero')+'"><b>'+R.faces[3+i]+'</b><span>'+n+'</span></div>').join('');
   const list=g.log.slice().reverse().map(e=>{
     const name=person(e.seat);
@@ -235,7 +234,7 @@ function historyView(){
     const draw=e.draw?.length?'<p>第 '+e.trick+' 圈结束 · '+(e.draw.length===1?person(e.draw[0])+'补 1 张':e.draw.length+' 人补牌')+'</p>':'';
     return draw+'<div class="entry"><small>'+e.trick+'</small><b>'+name+'</b><div>'+(e.pass?'不出':C.mini(m))+'</div></div>';
   }).join('');
-  const html='<div id="counter" aria-label="未见牌数">'+counter+'</div><p>未见牌数，不含自己的手牌和已打出的牌。</p><div class="log">'+(list||'<p>还没人出牌。</p>')+'</div>';
+  const html='<div id="counter" aria-label="未见牌数">'+counter+'</div><p>'+packName(g.players.length)+'共 '+g.deckSize+' 张。未见牌数不含自己的手牌和已打出的牌。</p><div class="log">'+(list||'<p>还没人出牌。</p>')+'</div>';
   if(modal.open&&modal.classList.contains('history')){
     const pos=modal.scrollTop;
     $('#updates').innerHTML=html;modal.scrollTop=pos;

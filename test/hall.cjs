@@ -26,9 +26,9 @@ async function connect(route,t){
  };
  await once(ws,'open');return peer;
 }
-test('shared port serves twelve games and slash redirects retain invitations',async()=>{
+test('shared port serves thirteen games and slash redirects retain invitations',async()=>{
  const hall=await (await fetch(origin)).text();
- for(const [key,label] of [['gdy','干瞪眼'],['banner','王旗战纪'],['puffer','河豚吹牛局'],['echo','时间分身'],['parcel','怪物快递'],['cart','疯狂矿车'],['office','工位躲猫猫'],['dungeon','小小地下城'],['tanks','坦克大战'],['arena','碰碰擂台'],['auction','开仓大吉'],['island','摸鱼小岛']]){
+ for(const [key,label] of [['mahjong','四川麻将'],['gdy','干瞪眼'],['banner','王旗战纪'],['puffer','河豚吹牛局'],['echo','时间分身'],['parcel','怪物快递'],['cart','疯狂矿车'],['office','工位躲猫猫'],['dungeon','小小地下城'],['tanks','坦克大战'],['arena','碰碰擂台'],['auction','开仓大吉'],['island','摸鱼小岛']]){
   assert.ok(hall.includes('href="'+key+'/"'));
   const first=await fetch(origin+'/'+key+'?room=2468');
   assert.equal(first.url,origin+'/'+key+'/?room=2468');
@@ -36,7 +36,7 @@ test('shared port serves twelve games and slash redirects retain invitations',as
  }
  const health=await (await fetch(origin+'/health')).json();
  assert.equal(health.game,'arcade');
- assert.deepEqual(Object.keys(health.games).sort(),['arena','auction','banner','cart','dungeon','echo','gdy','island','office','parcel','puffer','tanks']);
+ assert.deepEqual(Object.keys(health.games).sort(),['arena','auction','banner','cart','dungeon','echo','gdy','island','mahjong','office','parcel','puffer','tanks']);
 });
 test('single player dungeon presence is reversible, never creates a joinable room or exposes a run',async t=>{
  const health=async()=>(await (await fetch(origin+'/health')).json()).games.dungeon;

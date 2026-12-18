@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {once}=require('node:events');
 const WS=require('../release/vendor/ws');
 const origin=require('./test-origin.cjs');
-const multiplayer=['arena','auction','tanks','island','office','cart','parcel','echo','puffer','banner','gdy'];
+const multiplayer=['arena','auction','tanks','island','office','cart','parcel','echo','puffer','banner','gdy','mahjong'];
 const native=new Set(['puffer','banner','gdy']);
 const run=Date.now().toString(36).slice(-6);
 
