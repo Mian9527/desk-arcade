@@ -267,6 +267,7 @@ dialog.book,dialog.history{width:min(615px,95vw)}
 .report .row .gold{flex:1.4}
 
 @media(max-width:1100px){
+ #stock .twoPacks{display:none}
  #seats .left{left:3%}
  #seats .right{right:3%}
  #seats .farL{left:24%}

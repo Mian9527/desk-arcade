@@ -2,22 +2,23 @@
 const {create,auto,act}=require('../release/gdy-game.cjs');
 const assert=require('node:assert/strict');
 function run(n,seed){
-  const deck=Array.from({length:54},(_,i)=>i);
+  const size=n>=5?108:54;
+  const deck=Array.from({length:size},(_,i)=>i);
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   const flags=seed%16;
-  for(let i=53;i>0;i--){
+  for(let i=size-1;i>0;i--){
     const j=Math.floor(random()*(i+1));
     [deck[i],deck[j]]=[deck[j],deck[i]];
   }
   const rules={all:!!(flags&1),forced:!!(flags&2),short:!!(flags&4),wildTwo:!!(flags&8)};
   const g=create(Array.from({length:n},(_,i)=>({name:String(i),face:i})),rules,Math.floor(n*random()),deck);
   while(g.phase==='play'){
-    assert.ok(g.log.length<54*n);
+    assert.ok(g.log.length<size*n);
     act(g,g.turn,auto(g));
   }
   const spent=g.log.flatMap(e=>e.move?.cards||[]);
   const cards=[...g.deck,...g.players.flatMap(p=>p.hand),...spent].sort((a,b)=>a-b);
-  assert.equal(cards.length,54);
+  assert.equal(cards.length,size);
   assert.ok(cards.every((id,i)=>i===id));
   assert.equal(g.players.reduce((t,p)=>t+p.delta,0),0);
   assert.ok(g.winner<0||g.players[g.winner].hand.length===0);

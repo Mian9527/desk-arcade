@@ -7,9 +7,22 @@
 })(globalThis,function(){
   const faces=['','','','3','4','5','6','7','8','9','10','J','Q','K','A','2','王'];
   const suits=['黑桃','红桃','梅花','方块'];
-  const OK=id=>Number.isInteger(id)&&id>=0&&id<54;
-  const rank=id=>id>=52?16:3+(id>>2);
-  const label=id=>id===52?'小王':id===53?'大王':suits[id%4]+faces[rank(id)];
+  // Identical faces in different packs keep distinct IDs for ownership, selection and play.
+  const PACK_SIZE=54;
+  const deckSize=seats=>seats>=5?2*PACK_SIZE:PACK_SIZE;
+  const OK=id=>Number.isInteger(id)&&id>=0&&id<2*PACK_SIZE;
+  const faceId=id=>id%PACK_SIZE;
+  const rank=id=>3+(faceId(id)>>2);
+  const isJoker=id=>rank(id)===16;
+  function label(id){
+    const face=faceId(id);
+    return face===52?'小王':face===53?'大王':suits[face%4]+faces[rank(id)];
+  }
+  function unseen(size,known){
+    const seen=new Set(known),counts=Array(17).fill(0);
+    for(let id=0;id<size;id++)if(!seen.has(id))counts[rank(id)]++;
+    return counts;
+  }
   const bomb=m=>m.kind==='bomb'||m.kind==='rocket';
   const rules=(raw={})=>({
     all:raw.all===true,
@@ -59,7 +72,7 @@
       else if(p.kind!=='rocket'&&p.kind!=='single'&&(r!==15||opts.wildTwo!==false)&&piles[16].length>wild)cards.push(piles[16][wild++]);
       else return null;
     }
-    if(wild===p.n)return null; // Two unaccompanied jokers are always the rocket.
+    if(wild===p.n)return null; // Jokers alone can only form a two-card rocket.
     return {key:p.key,kind:p.kind,n:p.n,low:p.low,cards,values:p.ranks};
   }
   // With equal lengths the candidate necessarily uses every selected card.
@@ -96,7 +109,7 @@
     return (m.kind==='run'?'顺子 ':'连对 ')+v+'–'+faces[m.values.at(-1)];
   }
   function wildText(m){
-    return m.cards.flatMap((id,i)=>id>=52&&m.kind!=='rocket'?[label(id)+'当'+faces[m.values[i]]]:[]).join('、');
+    return m.cards.flatMap((id,i)=>isJoker(id)&&m.kind!=='rocket'?[label(id)+'当'+faces[m.values[i]]]:[]).join('、');
   }
   function follow(top,available){
     if(!top)return '自由出牌';
@@ -118,10 +131,10 @@
   }
   function invalid(ids,top,opts,available){
     if(!ids.length)return follow(top,available);
-    if(ids.length===1&&ids[0]>=52)return '大小王不能单出';
+    if(ids.length===1&&isJoker(ids[0]))return '大小王不能单出';
     if(forms(ids,null,opts).length)return follow(top,available);
     if(opts.short&&forms(ids,null,{...opts,short:false}).length)return '本桌限三张顺、两连对';
-    if(ids.some(i=>rank(i)===15)&&ids.some(i=>i>=52)&&opts.wildTwo===false)return '本桌的王不能当 2';
+    if(ids.some(i=>rank(i)===15)&&ids.some(isJoker)&&opts.wildTwo===false)return '本桌的王不能当 2';
     if(ids.length>=3&&ids.some(i=>rank(i)===15))return '2 不参与顺子或连对';
     return '这些牌还凑不成牌型';
   }
@@ -130,7 +143,7 @@
     const counts=groups(hand).map(list=>list.length);
     function value(m){
       if(m.n===hand.length)return 1000+(bomb(m)?100:0);
-      const wild=m.cards.filter(id=>id>=52).length;
+      const wild=m.cards.filter(isJoker).length;
       let score=11*m.n-m.low*.45-7*wild;
       if(bomb(m))score-=top?55:26;
       if(!bomb(m)&&m.low===15)score-=13;
@@ -147,5 +160,5 @@
     return moves(hand,top,opts).map(m=>({m,score:value(m)}))
       .sort((a,b)=>b.score-a.score).map(a=>a.m);
   }
-  return {faces,suits,rank,label,bomb,rules,beats,forms,moves,hasMove,caption,wildText,follow,invalid,suggest};
+  return {PACK_SIZE,deckSize,faceId,isJoker,unseen,faces,suits,rank,label,bomb,rules,beats,forms,moves,hasMove,caption,wildText,follow,invalid,suggest};
 });

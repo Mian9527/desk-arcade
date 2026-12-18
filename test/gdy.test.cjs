@@ -5,9 +5,9 @@ const R=require('../release/public/gdy/rules.js');
 const Game=require('../release/gdy-game.cjs');
 const {GdyRooms}=require('../release/gdy-room.cjs');
 const {run}=require('./gdy-sim.cjs');
-const order=Array.from({length:54},(_,i)=>i);
+const packFor=n=>Array.from({length:n>=5?108:54},(_,i)=>i);
 function game(n=3,opts={},dealer=0){
-  return Game.create(Array.from({length:n},(_,i)=>({name:String(i),face:i})),opts,dealer,order);
+  return Game.create(Array.from({length:n},(_,i)=>({name:String(i),face:i})),opts,dealer,packFor(n));
 }
 function sample(hands,deck=[],opts={}){
   const g=game(hands.length,opts);
@@ -20,6 +20,58 @@ function rejected(g,fn,pattern){
   assert.throws(fn,pattern);assert.equal(JSON.stringify(g),before);
 }
 const form=(...ids)=>R.forms(ids)[0];
+test('干瞪眼 · 2 至 4 人用一副，5 至 6 人用两副，不采信客户端指定的牌数',()=>{
+  for(const [n,left] of [[2,43],[3,38],[4,33],[5,82],[6,77]]){
+    const size=n>=5?108:54,players=Array.from({length:n},(_,i)=>({name:String(i)}));
+    const g=Game.create(players,{deckSize:n>=5?54:108},0);
+    assert.equal(g.deck.length,left);
+    assert.equal(Game.view(g,0).deckSize,size);
+    assert.deepEqual([...g.deck,...g.players.flatMap(p=>p.hand)].sort((a,b)=>a-b),packFor(n));
+    assert.deepEqual(Game.shuffle(n).sort((a,b)=>a-b),packFor(n));
+    assert.throws(()=>Game.create(players,{},0,packFor(n>=5?4:5)),/牌组/);
+    for(const id of [-1,0,size]){
+      const invalid=packFor(n);invalid[size-1]=id;
+      assert.throws(()=>Game.create(players,{},0,invalid),/牌组/);
+    }
+  }
+});
+test('干瞪眼 · 两副牌的同面牌可组成对子、连对和炸弹，单出一张后保留另一张',()=>{
+  for(let i=0;i<54;i++){
+    assert.equal(R.label(i),R.label(i+54));assert.equal(R.rank(i),R.rank(i+54));
+  }
+  assert.equal(R.label(54),'黑桃3');assert.equal(R.label(105),'方块2');
+  assert.equal(form(54).kind,'single');assert.equal(form(108),undefined);
+  assert.equal(form(0,54).kind,'pair');assert.equal(form(54,54),undefined);
+  assert.equal(form(0,54,4,58).kind,'chain');assert.equal(form(1,55,54).kind,'bomb');
+  assert.equal(form(0,54,1,55).n,4);assert.equal(form(54,58,62).kind,'run');
+  assert.equal(R.wildText(form(54,58,62)),'');
+  const g=sample([[0,54,13],[1,8],[19,20],[22,23],[25,26]],[56]);
+  rejected(g,()=>play(g,54,54),/选择/);
+  play(g,54);assert.deepEqual(g.players[0].hand,[0,13]);
+  for(let i=0;i<4;i++)pass(g);
+  assert.deepEqual(g.players[0].hand,[0,56,13]);
+  assert.equal(g.players[0].fresh,56);
+  assert.equal(R.suggest(g.players[0].hand,null,g.rules).some(m=>m.kind==='pair'),true);
+});
+test('干瞪眼 · 四张王分别作为百搭，任意两王是王炸，第二副普通牌不当王',()=>{
+  for(const j of [52,53,106,107]){
+    assert.equal(form(j),undefined);assert.equal(R.label(j),j%2?'大王':'小王');
+    assert.equal(R.wildText(form(54,j)),R.label(j)+'当3');
+    assert.equal(R.forms([102,j],null,{wildTwo:false}).length,0);
+    for(const k of [52,53,106,107])if(j!==k)assert.equal(form(j,k).kind,'rocket');
+  }
+  assert.equal(form(54,66),undefined);
+  assert.equal(form(106,107,52),undefined);
+  assert.equal(R.follow(form(48),R.suggest([54,62],form(48),{})),'要不起');
+  assert.equal(Game.choose([0,54+12],form(48),{},[5]).op,'pass');
+  assert.equal(Game.choose([4,54],form(0),{},[5]).op,'play');
+});
+test('干瞪眼 · 双副牌记按实体牌扣减，8 张同点和 4 张王独立计数',()=>{
+  const counts=R.unseen(108,[0,54,1,52,106,107,102]);
+  assert.equal(counts[3],5);assert.equal(counts[4],8);assert.equal(counts[15],7);assert.equal(counts[16],1);
+  assert.equal(counts.reduce((a,b)=>a+b),101);
+  assert.equal(R.unseen(54,[52])[16],1);
+});
 test('干瞪眼 · 接牌提示只列出本人真正可用的点数、百搭牌型和炸弹',()=>{
   const tip=(top,hand,opts={})=>R.follow(top,R.suggest(hand,top,opts));
   assert.equal(tip(form(16),[20,25]),'可接 8');
@@ -36,7 +88,7 @@ test('干瞪眼 · 接牌提示只列出本人真正可用的点数、百搭牌�
 
 test('干瞪眼 · 牌局中每个座位都能看到全桌累计分，其他人的手牌仍保密',()=>{
   const totals=[-13,61,0,8,-32,-24];
-  const g=Game.create(totals.map((total,i)=>({name:String(i),face:i,total})),{},4,order);
+  const g=Game.create(totals.map((total,i)=>({name:String(i),face:i,total})),{},4,packFor(6));
   for(let seat=0;seat<totals.length;seat++){
     const {players}=Game.view(g,seat);
     assert.deepEqual(players.map(p=>p.total),totals);
@@ -46,27 +98,27 @@ test('干瞪眼 · 牌局中每个座位都能看到全桌累计分，其他人�
 });
 test('干瞪眼 · 开局按庄家轮发，牌堆、手牌和汇总信息正确',()=>{
   for(let n=2;n<=6;n++)for(let d=0;d<n;d++){
-    const g=game(n,{},d);
-    assert.equal(g.turn,d);assert.equal(g.deck.length,53-5*n);
+    const g=game(n,{},d),order=packFor(n);
+    assert.equal(g.turn,d);assert.equal(g.deck.length,order.length-1-5*n);
     assert.equal(g.players[d].hand.length,6);
     assert.equal(g.players[(d+1)%n].hand.length,5);
-    assert.deepEqual(g.players[d].hand,Array.from({length:6},(_,i)=>53-i*n).reverse());
+    assert.deepEqual(g.players[d].hand,Array.from({length:6},(_,i)=>order.length-1-i*n).reverse());
     assert.deepEqual([...g.deck,...g.players.flatMap(p=>p.hand)].sort((a,b)=>a-b),order);
   }
-  assert.deepEqual(Game.shuffle().sort((a,b)=>a-b),order);
+  assert.deepEqual(Game.shuffle().sort((a,b)=>a-b),packFor(4));
 });
 test('干瞪眼 · 2 至 6 人从任意庄位逆时针发牌、出牌、过牌与全桌补牌',()=>{
   for(let n=2;n<=6;n++)for(let d=0;d<n;d++){
-    const g=game(n,{all:true},d);
+    const g=game(n,{all:true},d),last=packFor(n).length-1;
     const order=Array.from({length:n},(_,i)=>(d-i+n)%n);
-    for(const [i,seat] of order.entries())assert.ok(g.players[seat].hand.includes(53-i));
-    const card=g.players[d].hand.find(id=>id<52);
+    for(const [i,seat] of order.entries())assert.ok(g.players[seat].hand.includes(last-i));
+    const card=g.players[d].hand.find(id=>id%54<52);
     play(g,card);
     for(const s of order.slice(1)){assert.equal(g.turn,s);pass(g)}
     assert.equal(g.turn,d);assert.equal(g.trick,2);
     assert.deepEqual(g.log.map(e=>e.seat),order);
     assert.deepEqual(g.log.at(-1).draw,order);
-    assert.deepEqual(order.map(s=>g.players[s].fresh),order.map((_,i)=>52-5*n-i));
+    assert.deepEqual(order.map(s=>g.players[s].fresh),order.map((_,i)=>last-1-5*n-i));
   }
 });
 test('干瞪眼 · 单张、对子必须顺接，2 和对 2 分别封顶',()=>{
@@ -183,7 +235,7 @@ test('干瞪眼 · 补牌仅向本人发牌面，历史只含公开出的牌，�
   assert.deepEqual(view.log[2].draw,[0,2]);
 });
 test('干瞪眼 · 可选牌型与逐一枚举子集相符，提示不伪造手牌',()=>{
-  for(const hand of [[1,3,5,8,9,52,53],[37,38,40,44,48,49,52],[8,9,10,11,51,52,53]]){
+  for(const hand of [[1,3,5,8,9,52,53],[0,54,4,58,52,106,107],[54,55,56,57,52,53,106,107],[37,38,40,44,48,49,52],[8,9,10,11,51,52,53]]){
     for(const top of [null,form(0),form(0,1),form(0,4,8),form(0,1,2),form(0,1,4,5)]){
       for(const opts of [{},{short:true,wildTwo:false}]){
         const moves=R.suggest(hand,top,opts),all=new Set();
@@ -201,7 +253,7 @@ test('干瞪眼 · 可选牌型与逐一枚举子集相符，提示不伪造手�
     }
   }
 });
-test('干瞪眼 · 5 种人数与 16 组规则都能正常结束，守恒 54 张牌与零和积分',()=>{
+test('干瞪眼 · 5 种人数与 16 组规则都能正常结束，守恒 54 或 108 张牌与零和积分',()=>{
   for(let n=2;n<=6;n++)for(let i=0;i<16;i++)run(n,7300+i);
 });
 function mockRoom(t,opts={}){

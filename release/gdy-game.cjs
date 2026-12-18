@@ -1,9 +1,9 @@
 'use strict';
 const {randomInt}=require('node:crypto');
 const R=require('./public/gdy/rules.js');
-function shuffle(){
-  const deck=Array.from({length:54},(_,i)=>i);
-  for(let i=53;i>0;i--){
+function shuffle(seats=4){
+  const deck=Array.from({length:R.deckSize(seats)},(_,i)=>i);
+  for(let i=deck.length-1;i>0;i--){
     const j=randomInt(i+1);
     [deck[i],deck[j]]=[deck[j],deck[i]];
   }
@@ -15,14 +15,16 @@ function draw(g,seat,opening=false){
   if(!g.deck.length)return false;
   const p=g.players[seat],id=g.deck.pop();
   p.hand.push(id);
-  p.hand.sort((a,b)=>a-b);
+  p.hand.sort((a,b)=>R.faceId(a)-R.faceId(b)||a-b);
   if(!opening)p.fresh=id;
   return true;
 }
-function create(seats,options={},dealer=randomInt(seats.length),pack=shuffle()){
+function create(seats,options={},dealer=randomInt(seats.length),pack=shuffle(seats.length)){
   const n=seats.length;
   if(n<2||n>6||!Number.isInteger(dealer)||dealer<0||dealer>=n)throw Error('牌桌需要 2 至 6 人');
-  if(pack.length!==54||new Set(pack).size!==54||!pack.every(id=>Number.isInteger(id)&&id>=0&&id<54))throw Error('牌组不完整');
+  const size=R.deckSize(n);
+  if(!Array.isArray(pack)||pack.length!==size||new Set(pack).size!==size||
+     !Array.from(pack).every(id=>Number.isInteger(id)&&id>=0&&id<size))throw Error('牌组不完整');
   const players=seats.map(({name,face,total=0,wins=0})=>({name,face,total,wins,hand:[],played:0,fresh:null}));
   const g={phase:'play',rules:R.rules(options),players,dealer,turn:dealer,trick:1,
     top:null,bombs:0,deck:pack.slice(),log:[],winner:null};
@@ -95,7 +97,7 @@ function choose(hand,top,options,opponents){
   if(top&&!options.forced&&best.n!==hand.length&&!threat){
     // Save a joker or a complete bomb instead of breaking it on an early trick.
     const left=hand.filter(id=>!best.cards.includes(id));
-    if(left.length===1&&left[0]>=52)return {op:'pass'};
+    if(left.length===1&&R.isJoker(left[0]))return {op:'pass'};
     if(!R.bomb(best)&&best.n===1&&hand.length>3&&hand.filter(i=>R.rank(i)===best.low).length>=3)return {op:'pass'};
   }
   return {op:'play',cards:best.cards,key:best.key};
@@ -115,6 +117,6 @@ function view(g,me){
     return result;
   });
   return {phase:g.phase,dealer:g.dealer,turn:g.turn,trick:g.trick,top:g.top,bombs:g.bombs,
-    left:g.deck.length,winner:g.winner,log:g.log,players};
+    deckSize:R.deckSize(g.players.length),left:g.deck.length,winner:g.winner,log:g.log,players};
 }
 module.exports={shuffle,create,act,choose,auto,view};

@@ -18,9 +18,9 @@ function seat(ws,services){
       if(u.id||key==='tanks')name=u.name;
       if(u.room?.members.includes(u))room=u.room;
     }
-  }else if(key==='banner'||key==='gdy'){
+  }else if(key==='banner'||key==='gdy'||key==='mahjong'){
     const r=ws[key],u=r?.users.find(user=>user.ws===ws);
-    if(u){room=r;name=u.name;native=true}
+    if(u){room=r;name=u.name;native=key!=='mahjong'}
   }else if(['cart','echo','office','parcel','puffer'].includes(key)){
     const r=ws[key];
     if(r?.clients.includes(ws)){name=ws.nick;room=r;native=key==='puffer'}

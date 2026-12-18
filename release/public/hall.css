@@ -19,6 +19,9 @@ kbd{border:1px solid #94a4bb66;border-radius:5px;padding:1px 5px;color:#bfd6f8;f
 .picture{background-size:cover;background-position:center;transition:transform .55s cubic-bezier(.16,.72,.2,1);z-index:-2}
 .game:after{background:linear-gradient(4deg,#010817eb 1%,#020a2061 33%,transparent 60%),linear-gradient(110deg,#03102a69,transparent 52%)}
 .game:hover:before,.game:focus-visible:before{border-color:var(--accent)}.game:hover .picture{transform:scale(1.045)}.game:hover{transform:translateY(-3px);box-shadow:0 10px 50px #09183285}
+.mahjong{--accent:#ffde77}
+.mahjong .picture{background-image:url(mahjong/cover.webp);background-position:85% 40%}
+.mahjong h2 img{width:66cqw;transform:rotate(-4deg)}
 .gdy{--accent:#ffdb70}
 .gdy .picture{background-image:url(gdy/cover.webp);background-position:76% 42%}
 .gdy h2 img{width:56cqw;transform:rotate(-4deg)}
@@ -74,7 +77,7 @@ strong{border-radius:50%;height:clamp(38px,3.5vw,60px);color:var(--accent);backg
 #pad button{background:none;border:0;padding:7px}
 #pad textarea{border:none;outline:none;resize:none;padding:24px;font:inherit;line-height:1.7;width:100%;height:calc(100dvh - 60px)}
 @media(max-width:1030px){.game{padding:15px}.game span{font-size:12px;gap:5px}.game i{margin-inline:2px}.tag{font-size:12px}.game strong{height:33px;font-size:16px}}
-@media(max-width:760px),(max-aspect-ratio:4/5){.game,.game.tanks,.game.dungeon{grid-column:1}.game span{font-size:13px}.game .foot h2 img{max-width:57cqw}main{width:92%;justify-content:flex-start;gap:17px;padding:20px 0}.tools{gap:10px}.status,kbd{display:none}button{font-size:13px;padding:8px 10px}h1{font-size:22px;gap:9px}.games{grid-template-columns:1fr;grid-template-rows:repeat(12,minmax(164px,1fr));height:max(calc(100dvh - 105px),min(590vw,3580px));min-height:2122px;gap:14px}.game{border-radius:18px}.arena .picture{background-position:76% 34%}.arena h2 img{width:54cqw}.game h2{font-size:11cqw}.tag{font-size:12px}.game{padding:16px}}
+@media(max-width:760px),(max-aspect-ratio:4/5){.game,.game.tanks,.game.dungeon{grid-column:1}.game span{font-size:13px}.game .foot h2 img{max-width:57cqw}main{width:92%;justify-content:flex-start;gap:17px;padding:20px 0}.tools{gap:10px}.status,kbd{display:none}button{font-size:13px;padding:8px 10px}h1{font-size:22px;gap:9px}.games{grid-template-columns:1fr;grid-template-rows:repeat(13,minmax(164px,1fr));height:max(calc(100dvh - 105px),min(640vw,3880px));min-height:2300px;gap:14px}.game{border-radius:18px}.arena .picture{background-position:76% 34%}.arena h2 img{width:54cqw}.game h2{font-size:11cqw}.tag{font-size:12px}.game{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Keep the open conversation beside the covers, and above them on small screens. */
@@ -95,7 +98,10 @@ main:has(> #arcade-chat[data-open]) .games{order:2}
 
 @media(min-width:761px) and (min-aspect-ratio:4/5){
  main{width:min(92%,1670px);padding:3.3vh 0 4vh;gap:2.65vh}
- .games .game{grid-column:span 3}
+ .games{grid-template-columns:repeat(20,minmax(0,1fr))}
+ .games .game{grid-column:span 5}
+ .games .game:nth-child(n+9){grid-column:span 4}
+ @container(max-width:195px){.game strong{display:none}.game span{gap:4px;font-size:12px}.game i{margin-inline:1px}}
  .games .game h2 img{max-width:min(65cqw,26vh)}
  .game.puffer .picture{background-position-y:40%}
  .game{border-radius:clamp(15px,1.4vw,26px);padding:clamp(13px,min(1.25vw,2vh),24px)}

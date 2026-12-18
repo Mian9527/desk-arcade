@@ -42,18 +42,20 @@ const Cards=(()=>{
     }
     return '<svg viewBox="0 0 100 140" aria-hidden="true">'+index+opp+pips(id,r===15?2:r)+'</svg>';
   }
-  const faces=Array.from({length:54},(_,id)=>face(id));
+  const faces=Array.from({length:R.PACK_SIZE},(_,id)=>face(id));
   function front(id,button=false,as){
-    const sub=id>=52&&as&&as!==16?'<strong class="as">'+R.faces[as]+'</strong>':'';
+    const face=R.faceId(id);
+    const sub=R.isJoker(id)&&as&&as!==16?'<strong class="as">'+R.faces[as]+'</strong>':'';
     const attrs=button?' data-id="'+id+'" aria-pressed="false"':'';
     const tag=button?'button':'span';
     const label=R.label(id)+(sub?'当'+R.faces[as]:'');
-    return '<'+tag+attrs+' class="card '+ink(id)+'" aria-label="'+label+'">'+faces[id]+sub+'</'+tag+'>';
+    return '<'+tag+attrs+' class="card '+ink(face)+'" aria-label="'+label+'">'+faces[face]+sub+'</'+tag+'>';
   }
   function small(id,as){
-    const c=id<52?icons[id%4]+R.faces[R.rank(id)]:
+    const face=R.faceId(id);
+    const c=!R.isJoker(id)?icons[face%4]+R.faces[R.rank(id)]:
       (as&&as!==16?'王→'+R.faces[as]:R.label(id));
-    return '<span class="mini '+ink(id)+'">'+c+'</span>';
+    return '<span class="mini '+ink(face)+'">'+c+'</span>';
   }
   const mini=m=>m.cards.map((id,i)=>small(id,m.values[i])).join('');
   return {front,small,mini,avatar};

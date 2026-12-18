@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s),note=$('textarea'),pad=$('#pad');
-const initial={gdy:'顺接出牌',banner:'回合战棋',puffer:'加码质疑',echo:'十秒轮回',parcel:'寄怪守城',cart:'矿轨飞驰',office:'办公室潜行',dungeon:'随机闯关',tanks:'彩弹乱斗',arena:'弹射生存',island:'海岛竞赛',auction:'暗标夺宝'};
+const initial={mahjong:'血战 / 血流',gdy:'顺接出牌',banner:'回合战棋',puffer:'加码质疑',echo:'十秒轮回',parcel:'寄怪守城',cart:'矿轨飞驰',office:'办公室潜行',dungeon:'随机闯关',tanks:'彩弹乱斗',arena:'弹射生存',island:'海岛竞赛',auction:'暗标夺宝'};
 async function refresh(){
  if(document.hidden||!pad.hidden)return;
  try{
