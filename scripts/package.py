@@ -82,7 +82,7 @@ def cloud_files(archive, staging):
     with zipfile.ZipFile(verified_archive(name, url, digest, staging)) as src:
         add(archive, 'runtime/caddy.exe', src.read('caddy.exe'))
         add(archive, 'runtime/CADDY-LICENSE', src.read('LICENSE'))
-    for key in ('Caddyfile', 'start.cjs', 'README.md'):
+    for key in ('Caddyfile', 'start.cjs', 'invites.cjs', 'login.html', 'README.md'):
         add(archive, key, (ROOT / 'cloud' / key).read_bytes())
 
 

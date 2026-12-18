@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>摸鱼街机厅</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;color:#f7faff;font:16px system-ui,sans-serif;background:radial-gradient(ellipse at 50% 25%,#212c63,transparent 65%),#080b1b}
+form{width:min(360px,88vw);text-align:center}
+svg{width:76px;filter:drop-shadow(0 5px 18px #43e3ff44)}
+h1{margin:12px 0 30px;font-size:32px;letter-spacing:.06em}
+input,button{display:block;border-radius:14px;font:inherit;width:100%;padding:15px}
+input{background:#0b1127;border:1px solid #6179a6;color:white;text-align:center}
+input::placeholder{color:#b4c3e0}
+button{margin-top:14px;background:#65e6fc;color:#0a2444;font-weight:800;border:0;cursor:pointer}
+button:hover{background:#9bfaff}
+:focus-visible{outline:3px solid #ffc765;outline-offset:3px}
+p{min-height:1.5em;color:#ffb3ac}
+</style>
+<form method="post">
+<svg viewBox="0 0 88 64" aria-hidden="true"><path fill="#72eaff" d="M23 7h42q12 0 16 20l5 20c3 16-12 20-21 9l-9-10H32l-9 10C14 67-1 63 2 47l5-20Q11 7 23 7"/><path stroke="#142257" stroke-width="7" d="M14 27h22M25 16v22"/><circle fill="#f15386" cx="56" cy="31" r="6"/><circle fill="#142257" cx="69" cy="21" r="6"/></svg>
+<h1>摸鱼街机厅</h1>
+<input name="invite" type="password" placeholder="邀请码" aria-label="邀请码" autocomplete="off" required>
+<button>进入街机厅</button><p role="alert"><!--error--></p>
+</form>
+</html>

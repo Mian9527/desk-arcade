@@ -32,3 +32,6 @@ Thumbs.db
 /cloud/state/
 /release/access.json
 /release/state/
+
+/cloud/codes.txt
+/release/codes.txt

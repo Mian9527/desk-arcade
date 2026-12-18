@@ -22,6 +22,7 @@ const nic=process.argv[2]?[...all,loopback].find(x=>x.address===process.argv[2])
 if(!nic)throw Error('请指定本机当前局域网 IPv4 地址，或使用 127.0.0.1 仅在本机游玩');
 const ip=nic.address;
 const {host,origin,socketOrigin}=require('./origin.cjs')(ip,port,process.env.ARCADE_PUBLIC_ORIGIN);
+const gate=process.env.ARCADE_PUBLIC_ORIGIN?require('./invites.cjs').gate(origin):null;
 // A production launch must never inherit another test instance's storage.
 const data=path.join(__dirname,port===8000?'data':'data-'+port);
 fs.mkdirSync(data,{recursive:true});
@@ -105,6 +106,7 @@ const allowed=remote=>{
 const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,headersTimeout:10000},(req,res)=>{
   function reject(n){res.writeHead(n,{'Cache-Control':'no-store'});res.end();}
   if(req.headers.host!==host||!allowed(req.socket.remoteAddress))return reject(403);
+  if(gate&&!gate.authorized(req))return gate.login(req,res);
   if(req.method!=='GET'&&req.method!=='HEAD')return reject(405);
   const pathname=req.url.split('?')[0];
   if(pathname==='/health'){
@@ -141,7 +143,7 @@ const routes=new Map([['/gdy/play','gdy'],['/banner/play','banner'],['/puffer/pl
 routes.set('/chat','hall');
 httpServer.on('upgrade',(req,socket,head)=>{
   const name=routes.get(req.url);
-  if(req.headers.host!==host||req.headers.origin!==origin||!name||!allowed(socket.remoteAddress)||live.clients.size>=150){
+  if(req.headers.host!==host||req.headers.origin!==origin||!name||(gate&&!gate.authorized(req))||!allowed(socket.remoteAddress)||live.clients.size>=150){
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;
   }
   live.handleUpgrade(req,socket,head,ws=>{ws.service=name;live.emit('connection',ws,req);});

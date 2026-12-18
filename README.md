@@ -16,7 +16,7 @@
 
 Mac 可在「关于本机」中查看芯片。请使用保留执行权限的解压工具，例如 macOS 自带的归档实用工具。下载的脚本未经 Apple 公证，请先核对来源和 SHA-256。
 
-**公网版**　阿里云 Windows Server 使用单独的 `cloud-windows-x64.zip`，配置公网 IPv4 和口令后通过 HTTPS 加入。详见[公网版说明](cloud/README.md)。不要直接转发内网端口。
+**公网版**　阿里云 Windows Server 使用单独的 `cloud-windows-x64.zip`，配置公网 IPv4 后通过 HTTPS 加入。部署人员可以关闭验证、生成邀请码或设置自己的十位数字码，详见[公网版与邀请码管理](cloud/README.md)。不要直接转发内网端口。
 
 **源码版**　下载并解压仓库或克隆项目，安装 Node.js 24。在项目根目录直接运行以下命令。服务器和浏览器依赖、图片、题库及 WebAssembly 文件都已随源码提供，无需安装 npm 依赖或编译。
 
