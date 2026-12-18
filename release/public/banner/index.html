@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#091422">
+<title>王旗战纪</title>
+<link rel="icon" href="/mark.svg">
+<link rel="preload" href="cover.webp" as="image">
+<link rel="stylesheet" href="banner.css">
+<script defer src="rules.js"></script>
+<script defer src="art.js"></script>
+<script defer src="battle.js"></script>
+<script defer src="app.js"></script>
+<script defer src="war.js"></script>
+</head>
+<body>
+<main>
+<header>
+<a id="exit" href="/"><i data-icon="back"></i><span>街机厅</span></a>
+<div id="topInfo"></div>
+<nav>
+<button id="chatBtn" data-do="chat" hidden><i data-icon="chat"></i>聊天<sup hidden></sup></button>
+<button data-do="manual"><i data-icon="book"></i>军书</button>
+<button data-do="fx" aria-label="战斗动画"></button>
+<button data-do="sound" aria-label="音效"></button>
+<button data-do="notes" title="随手记 B" aria-label="随手记"><i data-icon="edit"></i><span class="wide">随手记</span></button>
+</nav>
+</header>
+<section id="home">
+<div class="hero">
+<h1><img src="logo.svg" alt="王旗战纪"></h1>
+<div id="setup" class="panel">
+<button id="mapPreview" data-do="setup">
+<canvas id="thumbnail" aria-label="地图预览"></canvas>
+<span><b id="mapName"></b><small id="modeName"></small></span>
+<i data-icon="gear"></i>
+</button>
+<label class="nick"><i data-icon="quill"></i><input id="nick" placeholder="输入昵称" aria-label="昵称" autocomplete="off" maxlength="10"></label>
+<button class="gold" data-do="solo"><i data-icon="sword"></i>单人出征</button>
+<div class="row"><button data-do="create"><i data-icon="flag"></i>创建房间</button><button data-do="joinBox"><i data-icon="enter"></i>加入房间</button></div>
+</div>
+</div>
+</section>
+<section id="lobby" hidden></section>
+<section id="war" hidden>
+<div id="lineup"></div>
+<div id="field">
+<div id="mapWrap" tabindex="-1">
+ <div id="board"><canvas id="map"></canvas><div id="squares" role="group" aria-label="战场"></div></div>
+</div>
+<button id="scene" aria-label="跳过战斗动画" hidden><canvas width="900" height="378"></canvas></button>
+<div id="turnNotice" hidden></div>
+</div>
+<aside id="hud" class="panel">
+  <div id="status"></div>
+  <div id="orders"></div>
+  <div id="tools"></div>
+  <button id="record" data-do="record"></button>
+</aside>
+</section>
+<section id="final" hidden></section>
+<section id="chat" class="panel" hidden aria-label="房间聊天">
+<div class="row"><h3>房间聊天</h3><button id="backTurn" hidden data-do="chat">轮到你了</button><button class="icon" aria-label="收起聊天" data-do="chat"><i data-icon="close"></i></button></div>
+<div id="messages" role="log" aria-live="polite"></div>
+<form class="row" id="compose"><input id="message" placeholder="说点什么…" autocomplete="off" aria-label="聊天消息" enterkeyhint="send"><button>发送</button></form>
+</section>
+</main>
+<dialog id="modal"></dialog>
+<div id="toast" hidden role="status"></div>
+<section hidden id="pad"><div>随手记<button data-do="return">返回　Esc</button></div><textarea placeholder="记录事项…" spellcheck="false" aria-label="随手记"></textarea></section>
+</body></html>

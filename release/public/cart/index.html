@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>疯狂矿车</title>
+<meta name="theme-color" content="#122139">
+<link rel="icon" href="/mark.svg">
+<link rel="preload" as="image" href="cover.webp">
+<link rel="preload" as="image" href="logo.webp">
+<link rel="stylesheet" href="cart.css">
+<script src="/reset.js"></script>
+<script src="engine.js"></script>
+<script type="module" src="app.js"></script>
+</head><body>
+<main id="home">
+ <nav>
+  <a href="/" class="glass" data-icon="back">街机厅</a>
+  <div class="tools">
+   <button class="glass square" data-act="audio" aria-label="音效"></button>
+   <button class="glass" data-act="help" data-icon="help">玩法</button>
+   <button class="glass" data-act="notes" data-icon="edit">随手记 <kbd>B</kbd></button>
+  </div>
+ </nav>
+ <section class="garage">
+  <h1><img src="logo.webp" alt="疯狂矿车" fetchpriority="high"></h1>
+  <div class="setup">
+   <div class="track">
+    <button class="square" data-act="prev" data-icon="prev" aria-label="上一条赛道"></button>
+    <div id="mapArt"></div><div class="course"><b id="mapName">赤岩峡谷</b><small id="best">两圈</small></div>
+    <button id="level" data-act="level" title="切换单人难度"></button>
+    <button class="square" data-act="next" data-icon="next" aria-label="下一条赛道"></button>
+   </div>
+   <button class="start action" data-act="solo"><span data-icon="flag">单人开跑</span><i data-icon="speed"></i></button>
+   <button class="blue action" data-act="online"><span data-icon="team">同事联机</span><i data-icon="next"></i></button>
+  </div>
+ </section>
+ <footer><span><kbd>A</kbd><kbd>D</kbd>变道</span><span><kbd>空格</kbd>漂移</span><span><kbd>R</kbd>回看</span><span><kbd>Q</kbd>丢桶</span><span><kbd>E</kbd>道具</span></footer>
+</main>
+<section id="race" hidden>
+ <canvas id="field" aria-label="3D 矿车赛道"></canvas><canvas id="fx"></canvas>
+ <div id="hud">
+  <div class="position"><div><b id="place">5</b><em>/8</em></div><span id="lap">第 1 / 2 圈</span></div>
+  <div class="timer"><i data-icon="clock"></i><b id="timer">00:00.00</b></div>
+  <div id="controls" class="tools">
+   <button class="glass square" data-act="audio" aria-label="音效"></button>
+   <button class="glass square" data-act="pause" data-icon="pause" title="菜单 Esc" aria-label="菜单"></button>
+   <button class="glass square" data-act="notes" data-icon="edit" title="随手记 B" aria-label="随手记"></button>
+  </div>
+  <canvas id="mini" width="432" height="378" aria-label="赛道小地图"></canvas>
+  <div id="signal" hidden></div>
+  <div id="count" hidden></div>
+  <div id="hint" hidden></div>
+  <div id="log"></div>
+  <div id="drive"><div><b id="speed">0</b> <em>km/h</em></div>
+    <div class="meter"><div id="meter"></div></div>
+    <div class="drift" id="drift">空格漂移</div>
+  </div>
+  <div id="slots">
+   <div id="bomb" class="slot"><div class="token"></div><span id="cd"></span><kbd>Q</kbd><b>炸药桶</b></div>
+   <div id="pocket" class="slot"><div class="token"></div><kbd>E</kbd><b>道具</b></div>
+  </div>
+ </div>
+</section>
+<section id="veil" hidden><article id="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></article></section>
+<div id="alert" role="status" hidden></div>
+<section id="pad" hidden><div>随手记<button data-act="return">返回　Esc</button></div><textarea placeholder="记录事项…" aria-label="随手记" spellcheck="false"></textarea></section>
+</body></html>

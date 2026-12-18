@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<script src="/reset.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07252a">
+<title>开仓大吉</title>
+<link rel="icon" href="./crate.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="/art/hero.jpg" as="image">
+<link rel="preload" href="/art/title.webp" as="image">
+<script defer src="./ui.js"></script>
+<script defer src="./play.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<div id="shell">
+  <main id="main"></main>
+  <div id="modal" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="net" hidden>正在重连…</div>
+</div>
+<div id="notes" hidden>
+  <div class="notes-top">随手记 <span>本地保存</span></div>
+  <textarea id="memo" spellcheck="false" placeholder="记录事项…" aria-label="随手记"></textarea>
+  <div class="notes-foot"><span id="count">0 字</span><button data-do="resume">Esc　退出</button></div>
+</div>
+<noscript>请启用 JavaScript 进入游戏</noscript>
+</body>
+</html>

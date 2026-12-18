@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 550 166">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7cb"/><stop offset=".36" stop-color="#ffdb74"/><stop offset=".52" stop-color="#fffbdb"/><stop offset=".55" stop-color="#ffc24c"/><stop offset=".85" stop-color="#e9973d"/><stop offset="1" stop-color="#fff4b6"/></linearGradient>
+ <g id="title" font-family="STKaiti,KaiTi,Songti SC,serif" font-weight="900" font-size="126" transform="translate(32 123) skewX(-6)" stroke-linejoin="round" letter-spacing="1"><text>王旗战纪</text></g>
+</defs>
+<use xlink:href="#title" y="9" stroke="#111424" stroke-width="24"/>
+<use xlink:href="#title" stroke="#15162b" stroke-width="22"/>
+<use xlink:href="#title" y="5" stroke="#833e22" stroke-width="13"/>
+<use xlink:href="#title" stroke="#461e22" stroke-width="10"/>
+<use xlink:href="#title" stroke="url(#gold)" fill="url(#gold)" stroke-width="2.5"/>
+<g fill="#fff6c5" stroke="#ffbb51" stroke-width="1.6">
+<path d="M134 3l3 15 17 4-17 3-4 16-3-16-17-4 17-3zM474 110l2 11 12 3-12 2-3 13-2-13-13-3 13-2z"/>
+<path d="M18 151l224-2 14-6-4 8 4 7-14-5zM526 151l-224-2-14-6 4 8-4 7 14-5zM272 139l13 12-13 11-13-11z" stroke="#9b5d24" fill="url(#gold)"/>
+</g></svg>

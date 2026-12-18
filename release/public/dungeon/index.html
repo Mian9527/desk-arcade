@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>小小地下城</title>
+<meta name="theme-color" content="#091821">
+<link rel="icon" href="star.svg">
+<link rel="preload" as="image" href="art/keyart.jpg">
+<link rel="preload" as="image" href="art/logo.webp">
+<link rel="preload" as="image" href="/art/dahuang.webp">
+<link rel="stylesheet" href="dungeon.css">
+<script src="/reset.js"></script>
+<script defer src="data.js"></script>
+<script defer src="growth.js"></script>
+<script defer src="talents.js"></script>
+<script defer src="patterns.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main id="game">
+ <section id="home" aria-label="小小地下城">
+  <div class="keyart" role="img" aria-label="中华田园犬大黄系着红围巾，跃入地城"></div><div class="dust"></div>
+  <div class="menu">
+    <h1><img src="art/logo.webp" alt="小小地下城" width="1040" height="347"></h1>
+    <div class="mainActions">
+      <div id="gameMode" role="group" aria-label="冒险模式"></div>
+      <button id="continue" data-act="continue" class="gold wide" hidden>继续冒险</button>
+      <button id="start" data-act="start" class="gold wide">开始冒险</button>
+      <div class="pair"><button data-act="armory">武器库</button><button data-act="guide">冒险手册</button></div>
+      <div id="bestFloor" hidden></div>
+    </div>
+  </div>
+ </section>
+ <section id="play" hidden aria-label="地城战斗">
+  <div class="vault">
+   <header id="stats">
+    <div class="health"><div class="portrait"><div class="sprite hero" role="img" aria-label="中华田园犬大黄"></div><strong id="level"></strong></div>
+     <div class="bars"><div id="hp"><i></i><b></b></div><div id="xp"><i></i><span></span></div></div>
+    </div>
+    <div class="stage"><b id="where"></b><small id="goal"></small></div>
+    <div class="toptools"><button class="compact" data-act="note" title="随手记 (B)" aria-label="随手记"></button><button class="compact" data-act="pause" title="暂停 (Esc)" aria-label="暂停"></button></div>
+   </header>
+   <div class="field">
+     <canvas id="board" width="1500" height="900" aria-label="自动攻击，方向键移动，空格冲刺，E 绝技"></canvas>
+     <div id="boss" hidden><strong></strong><div><i></i></div></div>
+     <div id="trial" hidden></div><div id="hint"></div><div id="toast" role="status" hidden></div>
+   </div>
+   <footer>
+    <button id="loadout" data-act="pause" aria-label="查看装备"></button>
+    <div id="powers"></div>
+    <div class="dashzone"><button id="cast" aria-label="释放绝技"><span></span><i></i><b>绝技</b><kbd>E</kbd></button><button id="dash" aria-label="冲刺"><span></span><b>冲刺</b><kbd>空格</kbd></button></div>
+   </footer>
+  </div>
+  <div id="stick"><i></i></div>
+ </section>
+ <nav id="top"><a href="../" aria-label="街机厅">街机厅</a><div><button data-act="sound" class="compact"></button><button data-act="note" title="随手记 (B)" aria-label="随手记"></button></div></nav>
+ <div id="shade" hidden><section id="modal" role="dialog" aria-modal="true" aria-labelledby="title"></section></div>
+</main>
+<section id="pad" hidden><div>随手记<button data-act="back">返回　Esc</button></div><textarea aria-label="随手记" placeholder="记录事项…" spellcheck="false"></textarea></section>
+</body>
+</html>

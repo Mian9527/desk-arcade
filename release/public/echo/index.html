@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><script src="/reset.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时间分身</title>
+<meta name="theme-color" content="#071729">
+<link rel="icon" href="/mark.svg"><link rel="preload" as="image" href="cover.webp">
+<link rel="stylesheet" href="echo.css"><script src="engine.js"></script><script src="net.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="home">
+ <nav><a href="/" class="navbtn"><i data-icon="back"></i>街机厅</a>
+ <div class="tools">
+  <button data-act="help" class="navbtn"><i data-icon="help"></i>玩法</button>
+  <button data-act="sound" class="navbtn square" aria-label="音效"></button>
+  <button data-act="notes" class="navbtn"><i data-icon="edit"></i>随手记<kbd>B</kbd></button>
+ </div></nav>
+ <section id="lounge">
+  <h1><img src="logo.webp" alt="时间分身" draggable="false"></h1>
+  <div class="motto"><b>10 秒一轮</b><i></i>与过去的自己并肩作战</div>
+  <div class="prepare">
+   <div class="mapline">
+    <button data-act="prev" aria-label="上一张地图"><i data-icon="prev"></i></button>
+    <button id="area" data-act="next"></button>
+    <button data-act="next" aria-label="下一张地图"><i data-icon="next"></i></button>
+   </div>
+   <div class="choices"><button data-act="level" id="level"></button><button data-act="size" id="size"></button></div>
+   <div class="row actions">
+    <button class="primary" data-act="solo"><i data-icon="play"></i>单人开战</button>
+    <button class="blue" data-act="online"><i data-icon="team"></i>同事联机</button>
+   </div>
+  </div>
+ </section>
+</main>
+<section id="match" hidden>
+ <header>
+  <div class="team" id="left"></div>
+  <div id="timer"><section class="watch"><b id="counter">10.0</b></section>
+   <div><strong id="round"></strong><div id="marks"></div></div>
+  </div>
+  <div class="team" id="right"></div>
+  <div class="tools">
+   <button data-act="sound" class="navbtn square" aria-label="音效"></button>
+   <button data-act="pause" class="navbtn square" title="菜单 Esc" aria-label="菜单"><i data-icon="pause"></i></button>
+   <button data-act="notes" class="navbtn" title="随手记"><i data-icon="edit"></i><kbd>B</kbd></button>
+  </div>
+ </header>
+ <div id="stage">
+  <canvas id="back"></canvas><canvas id="floor"></canvas><canvas id="models"></canvas><canvas id="fx"></canvas>
+  <div id="banner" hidden><strong id="bannerTitle"></strong><div id="hint"></div></div>
+  <div id="buffs" hidden></div>
+  <div id="combatMsg" hidden></div><div id="feed"></div>
+ </div>
+ <footer id="controls">
+  <div id="weapons"></div>
+  <div id="move"><b><i data-icon="target"></i><span id="mode">自动瞄准</span></b><small>WASD 移动　按住左键瞄准</small></div>
+  <div id="skills">
+   <button id="dash" data-act="dash"><i data-icon="dash"></i><span><b>冲刺</b><small>空格</small></span><div class="bar"></div></button>
+   <button id="warp" data-act="backtime"><i data-icon="warp"></i><span><b>回溯</b><small>Q</small></span><div class="bar"></div></button>
+  </div>
+ </footer>
+ <footer id="replay" hidden>
+  <button id="toggle" class="navbtn square" data-act="toggle" aria-label="播放或暂停"></button>
+  <div id="chapters"></div>
+  <div id="timebar">
+   <input type="range" id="seek" min="0" max="300" value="0" step="1" aria-label="回放进度">
+   <div id="moments"></div>
+  </div>
+  <span id="playtime"></span>
+  <button class="navbtn" data-act="rate" id="rate">1×</button>
+  <button class="navbtn" id="nextScore" data-act="nextScore" title="跳到下一次得分前 1 秒"><i data-icon="speed"></i>下个得分</button>
+  <button class="navbtn" data-act="result">返回结算</button>
+ </footer>
+</section>
+<div id="tip" hidden></div>
+<div id="veil" hidden><section id="modal" role="dialog" aria-modal="true" aria-labelledby="headline"></section></div>
+<div id="toast" hidden role="status"></div>
+<div id="pad" hidden><div><b>随手记</b><button data-act="back">返回　Esc</button></div><textarea aria-label="随手记" spellcheck="false" placeholder="写点什么…"></textarea></div>
+</body>
+</html>
