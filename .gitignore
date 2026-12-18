@@ -12,6 +12,7 @@
 .scratch/
 /dist/
 /runtime/
+/release/runtime/
 node_modules/
 /island-source/sdk/
 /island-source/release/
