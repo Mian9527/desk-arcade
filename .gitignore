@@ -1,0 +1,29 @@
+# Player profiles, results and runtime state
+/release/data/
+/release/data-*/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+*.pid
+
+# Local tools, packaging and secrets
+.scratch/
+/dist/
+/runtime/
+node_modules/
+/island-source/sdk/
+/island-source/release/
+*.zip
+*.bak
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
