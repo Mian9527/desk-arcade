@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#062447">
+<title>河豚吹牛局</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="table.css">
+<link rel="preload" href="cover.webp" as="image">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header>
+<a href="/" id="exit"><span data-icon="back"></span>街机厅</a>
+<nav>
+<button id="chatToggle" hidden aria-controls="chat" aria-expanded="false"><span data-icon="chat"></span>聊天<span id="unread" hidden></span></button>
+<button data-do="help"><span data-icon="help"></span>玩法</button>
+<button data-do="audio" aria-label="音效"></button>
+<button data-do="note" title="随手记 B"><span data-icon="note"></span><span class="wide">随手记</span></button>
+</nav>
+</header>
+<section id="home">
+<div class="hero">
+<h1><img alt="河豚吹牛局" src="logo.svg"></h1>
+<p>往上报，还是抓他吹牛？</p>
+<div class="setup">
+<div class="row"><label class="input"><span data-icon="user"></span><input id="nick" aria-label="昵称" maxlength="10" placeholder="输入昵称" autocomplete="off"></label>
+<select id="size" aria-label="单人局总人数"></select>
+<select id="rounds" aria-label="对局轮数"></select></div>
+<div class="switch"><button data-mode="0">基础局</button><button data-mode="1">进阶局</button></div>
+<button class="gold" data-do="solo"><span data-icon="play"></span>单人开局</button>
+<div class="row"><button data-do="create"><span data-icon="group"></span>创建房间</button><button data-do="joinBox"><span data-icon="enter"></span>加入房间</button></div>
+</div>
+</div>
+</section>
+<div id="roomView" hidden>
+<section id="table"></section>
+<div id="shade" hidden></div>
+<section class="box" id="chat" aria-label="房间聊天" hidden>
+  <div class="bar"><h3><span data-icon="chat"></span>房间聊天</h3>
+    <button id="myTurn" hidden>轮到你了</button>
+    <button id="closeChat" aria-label="收起聊天"><span data-icon="close"></span></button>
+  </div>
+  <div id="chatLog" role="log" aria-label="聊天记录" aria-live="polite" aria-relevant="additions"></div>
+  <button id="latest" hidden>查看新消息 ↓</button>
+  <div id="phrases"></div>
+  <form id="compose">
+    <input id="message" aria-label="聊天消息" placeholder="说点什么…" autocomplete="off" enterkeyhint="send">
+    <button aria-label="发送" type="submit">发送</button>
+  </form>
+</section>
+</div>
+</main>
+<dialog id="pop"><div id="panel"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<section id="pad" hidden><div>随手记<button data-do="back">返回　Esc</button></div><textarea placeholder="记录事项…" aria-label="随手记" spellcheck="false"></textarea></section>
+</body></html>

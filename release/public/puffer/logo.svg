@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 570 155">
+<defs>
+ <linearGradient id="a" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#fff9cc"/><stop offset="1" stop-color="#87ebff"/></linearGradient>
+ <linearGradient id="b" x2="0" y2="1"><stop stop-color="#fffda8"/><stop offset=".42" stop-color="#ffde47"/><stop offset="1" stop-color="#ff8e1e"/></linearGradient>
+ <g id="title" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="1000" font-size="103" transform="translate(39 112) skewX(-10)" stroke-linejoin="round" letter-spacing="-3"><text>河豚</text><text x="206">吹牛局</text></g>
+</defs>
+<use xlink:href="#title" y="9" stroke="#08162e" stroke-width="27"/>
+<use xlink:href="#title" stroke="#08162e" stroke-width="27"/>
+<use xlink:href="#title" y="6" stroke="#1373a0" stroke-width="15"/>
+<use xlink:href="#title" stroke="#102346" stroke-width="15"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif" transform="translate(39 112) skewX(-10)" font-weight="1000" font-size="103" letter-spacing="-3" stroke-linejoin="round" stroke-width="3"><text fill="url(#a)" stroke="url(#a)">河豚</text><text x="206" fill="url(#b)" stroke="url(#b)">吹牛局</text></g>
+<path fill="#fff7a4" stroke="#172341" stroke-width="4" d="M540 5l6 16 17 6-17 6-6 17-6-17-17-6 17-6z"/>
+<g stroke="#a6faff" stroke-width="4" fill="#38bcdb"><circle cx="18" cy="32" r="9"/><circle cx="33" cy="10" r="4"/></g></svg>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><script src="/reset.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怪物快递</title><meta name="theme-color" content="#203352">
+<link rel="icon" href="/mark.svg">
+<link rel="preload" as="image" href="cover.webp">
+<link rel="stylesheet" href="parcel.css">
+<script src="engine.js"></script><script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="home">
+ <nav><a class="glass" href="/"><i data-icon="back"></i>街机厅</a><div class="tools">
+ <button data-act="help" class="glass"><i data-icon="help"></i>玩法</button>
+ <button data-act="sound" class="glass round" aria-label="开启音效"></button>
+ <button data-act="notes" class="glass"><i data-icon="edit"></i>随手记<kbd>B</kbd></button>
+ </div></nav>
+ <section id="counter">
+  <h1><img alt="怪物快递" src="logo.webp" draggable="false"></h1>
+  <div id="postcard">
+   <div class="mapstrip">
+    <button aria-label="上一张地图" data-act="prev"><i data-icon="prev"></i></button>
+    <button id="area" data-act="next"></button>
+    <button aria-label="下一张地图" data-act="next"><i data-icon="next"></i></button>
+   </div>
+   <div class="choices"><button data-act="level" id="level"></button><button id="size" data-act="size"></button></div>
+   <div class="start"><button class="go" data-act="solo"><i data-icon="play"></i>单人开战</button><button class="aqua" data-act="online"><i data-icon="team"></i>同事联机</button></div>
+  </div>
+ </section>
+</main>
+<section id="match" hidden>
+ <header>
+  <div id="wallet">
+   <span id="owner"></span><div id="life"><i data-icon="heart"></i><b id="hp"></b></div>
+   <div class="money"><i class="coin"></i><b id="cash"></b></div>
+   <div id="payment"><b id="income"></b><span class="meter"><i></i></span></div>
+  </div>
+  <div id="waves"><div><b id="wave"></b><span id="waveName"></span><b id="time"></b></div><span class="meter"><i></i></span></div>
+  <div class="tools">
+   <button id="ready" data-act="ready" class="go">立即发车</button>
+   <button id="speed" data-act="speed">1×</button>
+   <button data-act="sound" class="round"></button>
+   <button data-act="pause" class="round" title="菜单 Esc" aria-label="菜单"><i data-icon="pause"></i></button>
+   <button data-act="notes" title="随手记 B"><i data-icon="edit"></i><kbd>B</kbd></button>
+  </div>
+ </header>
+ <div id="stage">
+  <canvas id="ground"></canvas><canvas id="field"></canvas><canvas id="fx"></canvas>
+  <div id="pads"></div>
+  <div id="guide" hidden></div>
+  <button id="incoming" data-act="return" hidden></button>
+  <div id="dispatch" hidden></div>
+  <div id="inspector" hidden></div>
+ </div>
+ <footer><div id="shop"></div><div id="powers">
+  <button data-act="freeze" id="freeze"><i data-icon="snow"></i><span>急冻<small></small></span></button>
+  <button data-act="return" id="refuse"><i data-icon="return"></i><span>拒收<small></small></span></button>
+ </div></footer>
+ <aside>
+  <div id="targets"></div>
+  <button id="remote" aria-label="按住侦察对手" title="按住鼠标或 Q 查看对手战场">
+   <canvas id="mini" width="560" height="270"></canvas>
+   <span id="canReturn"></span><span id="spy">按住 Q 侦察</span><span id="shipment" hidden></span>
+  </button>
+  <div id="sendTitle"><b><i data-icon="box"></i>寄怪物</b><span id="dest"></span></div>
+  <div id="cargo"></div>
+ </aside>
+</section>
+<div id="tip" hidden></div>
+<div id="veil" hidden><section id="modal" role="dialog" aria-modal="true" aria-labelledby="headline"></section></div>
+<div id="toast" role="status" hidden></div>
+<div id="pad" hidden><div><b>随手记</b><button data-act="back">返回　Esc</button></div><textarea aria-label="随手记" spellcheck="false" placeholder="写点什么…"></textarea></div>
+</body>
+</html>
