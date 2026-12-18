@@ -1,4 +1,5 @@
 'use strict';
+const {sendSharedFrame}=require('./transport.cjs');
 const {randomInt}=require('node:crypto');
 const C=require('./public/cart/engine.js');
 const send=(ws,msg)=>{if(ws.readyState===1)ws.send(JSON.stringify(msg))};
@@ -57,7 +58,7 @@ class CartRooms{
     if(r.clients.length<2)throw Error('还差一名同事');
     const names=r.clients.map((c,i)=>{c.seat=i;return c.nick});
     r.game=C.make(randomInt(1,0x100000000),r.map,names);r.turn++;
-    r.started=performance.now();this.frame(r);this.onActivity();
+    r.sentEvents=new WeakMap();r.started=performance.now();this.frame(r);this.onActivity();
     r.timer=setInterval(()=>this.step(r),1000*C.DT);
     r.timer.unref();
   }
@@ -67,13 +68,7 @@ class CartRooms{
   const names=r.clients.map(c=>c.nick);
   r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,me,map:r.map}));
  }
- frame(r){
-  const g=r.game,view=C.view(g);
-  for(const ws of r.clients){
-   if(ws.bufferedAmount>135000&&g.phase!=='end')continue;
-   send(ws,{type:'frame',host:ws===r.clients[0],me:ws.seat,turn:r.turn,view});
-  }
- }
+ frame(r){sendSharedFrame(r,C.view(r.game))}
  step(r){
   const g=r.game;if(!g||g.phase==='end')return;
   const target=Math.min(g.tick+6,Math.floor((performance.now()-r.started)/1000/C.DT)),before=g.tick;

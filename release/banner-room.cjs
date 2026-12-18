@@ -1,4 +1,5 @@
 'use strict';
+const {sendRoom}=require('./transport.cjs');
 const {randomInt,randomBytes}=require('node:crypto');
 const R=require('./public/banner/rules.js'),AI=require('./banner-ai.cjs');
 const send=(ws,data)=>{if(ws?.readyState===1)ws.send(JSON.stringify(data))};
@@ -153,7 +154,7 @@ class BannerRooms{
     const users=r.users.map((u,i)=>({seat:r.game?u.seat:seat(r,i),name:u.name,online:!!u.ws,host:u===host,auto:u.auto}));
     const base={type:'room',rev:r.rev,code:r.solo?'':r.code,solo:r.solo,opts:r.opts,users,
       game:r.game,ev,remaining:r.due?Math.max(1,r.due-Date.now()):0};
-    r.users.forEach((u,i)=>send(u.ws,{...base,me:users[i].seat,ticket:u.ticket,host:u===host}));
+    r.users.forEach((u,i)=>sendRoom(u.ws,{...base,me:users[i].seat,ticket:u.ticket,host:u===host}));
   }
   resume(ws,ticket){
     for(const r of this.rooms.values()){

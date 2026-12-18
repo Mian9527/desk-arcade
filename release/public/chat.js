@@ -247,6 +247,9 @@
     buttons();field.focus({preventScroll:true});
   }
   function receive(m){
+    if(hall&&m.event==='activity'){
+      window.dispatchEvent(new CustomEvent('arcade-activity',{detail:m.games}));return;
+    }
     if(m.event==='state'){
       const changed=info.room!==m.room||info.native!==m.native;
       if(changed){
@@ -290,7 +293,7 @@
     if(standalone)prev?.close();
     socket=ws;standalone=own;ready=false;waiting=null;buttons();
     ws.addEventListener('open',()=>{
-      if(ws===socket)ws.send(JSON.stringify({op:'chat:watch'}));
+      if(ws===socket)ws.send(JSON.stringify({op:'chat:watch',presence:!!hall}));
     });
     ws.addEventListener('message',e=>{
       if(typeof e.data!=='string')return;
@@ -313,6 +316,7 @@
     ws.addEventListener('close',()=>{
       if(ws!==socket)return;
       socket=null;ready=false;waiting=null;buttons();
+      if(hall)window.dispatchEvent(new Event('arcade-disconnected'));
       if(info.room){root.activeElement?.blur();channel='public';info={};
         channels.room.length=0;unread.room=0;drafts.room='';dock();display()}
       if(!away)retry=setTimeout(fallback,own?3200:700);

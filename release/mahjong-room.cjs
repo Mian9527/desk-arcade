@@ -1,4 +1,5 @@
 'use strict';
+const {sendRoom}=require('./transport.cjs');
 const {randomInt,randomBytes}=require('node:crypto');
 const Game=require('./mahjong-game.cjs');
 const names=['橘掌柜','熊师傅','小白桃','胡阿七','猫头鹰','柴队长','二哈','蛙老板','小栗子'];
@@ -148,7 +149,7 @@ class MahjongRooms{
       canAgain:r.game?.phase==='end'&&online(r).length===r.humans};
     r.users.forEach((u,i)=>{
       if(!u.ws)return;
-      send(u.ws,{...common,me:users[i].seat,host:u===owner,ticket:u.ticket,
+      sendRoom(u.ws,{...common,me:users[i].seat,host:u===owner,ticket:u.ticket,
         game:r.game?Game.view(r.game,u.seat):null});
     });
   }

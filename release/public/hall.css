@@ -20,25 +20,25 @@ kbd{border:1px solid #94a4bb66;border-radius:5px;padding:1px 5px;color:#bfd6f8;f
 .game:after{background:linear-gradient(4deg,#010817eb 1%,#020a2061 33%,transparent 60%),linear-gradient(110deg,#03102a69,transparent 52%)}
 .game:hover:before,.game:focus-visible:before{border-color:var(--accent)}.game:hover .picture{transform:scale(1.045)}.game:hover{transform:translateY(-3px);box-shadow:0 10px 50px #09183285}
 .mahjong{--accent:#ffde77}
-.mahjong .picture{background-image:url(mahjong/cover.webp);background-position:85% 40%}
+.mahjong .picture{background-image:url(thumbs/mahjong.webp?v=80d93295e362a405);background-position:85% 40%}
 .mahjong h2 img{width:66cqw;transform:rotate(-4deg)}
 .gdy{--accent:#ffdb70}
-.gdy .picture{background-image:url(gdy/cover.webp);background-position:76% 42%}
+.gdy .picture{background-image:url(thumbs/gdy.webp?v=04a06d27c6ad850a);background-position:76% 42%}
 .gdy h2 img{width:56cqw;transform:rotate(-4deg)}
 .banner{--accent:#ffdc8b}
-.banner .picture{background-image:url(banner/cover.webp);background-position:74% 40%}
+.banner .picture{background-image:url(thumbs/banner.webp?v=3c4ba7b8c72eb720);background-position:74% 40%}
 .banner h2 img{width:66cqw;transform:rotate(-3deg)}
 .puffer{--accent:#ffce50}
-.puffer .picture{background-image:url(puffer/cover.webp);background-position:79% 44%}
+.puffer .picture{background-image:url(thumbs/puffer.webp?v=da561d16609f0c44);background-position:79% 44%}
 .puffer h2 img{width:65cqw;margin-left:-1cqw;transform:rotate(-4deg)}
 .echo{--accent:#62eaff}
-.echo .picture{background-image:url(echo/cover.webp);background-position:71% 43%}
+.echo .picture{background-image:url(thumbs/echo.webp?v=28558f1faa071750);background-position:71% 43%}
 .echo h2 img{width:min(64cqw,384px);margin:0 0 1cqw -1.3cqw;transform:rotate(-3deg)}
 .parcel{--accent:#ffdc58}
-.parcel .picture{background-image:url(parcel/cover.webp);background-position:77% 42%}
+.parcel .picture{background-image:url(thumbs/parcel.webp?v=094fa0343b78b256);background-position:77% 42%}
 .parcel h2 img{width:min(71cqw,390px);margin:0 0 1.7cqw -1cqw;transform:rotate(-3deg)}
 .cart{--accent:#ffdf55}
-.cart .picture{background-image:url(cart/cover.webp);background-position:76% 47%}
+.cart .picture{background-image:url(thumbs/cart.webp?v=0d91d23400926ef6);background-position:76% 47%}
 .cart h2 img{width:min(72cqw,448px);margin-bottom:1.5cqw;transform:rotate(-3deg)}
 @media(min-width:761px) and (min-aspect-ratio:4/5){
  .game{grid-column:span 4;padding:clamp(14px,1.35vw,25px)}
@@ -48,19 +48,19 @@ kbd{border:1px solid #94a4bb66;border-radius:5px;padding:1px 5px;color:#bfd6f8;f
 }
 
 .office{--accent:#7be8c7}
-.office .picture{background-image:url(office/cover.webp);background-position:74% 51%}
+.office .picture{background-image:url(thumbs/office.webp?v=3ccf0bd91a71f55f);background-position:74% 51%}
 .office h2 img{width:min(69cqw,417px);margin-bottom:2cqw;transform:rotate(-3deg)}
 .dungeon{--accent:#ffcf6b}
-.dungeon .picture{background-image:url(dungeon/art/keyart.jpg);background-position:75% 44%}
+.dungeon .picture{background-image:url(thumbs/dungeon.webp?v=4efc411bf8049e27);background-position:75% 44%}
 .dungeon h2 img{width:min(56cqw,442px);margin-bottom:2cqw;transform:rotate(-2deg)}
 .tanks{--accent:#ffcd6d}
-.tanks .picture{background-image:url(tanks/art/cover.webp);background-position:66% 52%}
+.tanks .picture{background-image:url(thumbs/tanks.webp?v=17a00a509820a91e);background-position:66% 52%}
 .tanks h2 img{width:min(56cqw,435px);margin-bottom:2cqw;transform:rotate(-3deg)}
 .arena{--accent:#65f9ff}
-.arena .picture{background-image:url(art/launch.jpg);background-position:78% 40%}
-.auction .picture{background-image:url(auction/art/hero.jpg);background-position:68% 34%}
+.arena .picture{background-image:url(thumbs/arena.webp?v=0815ea973e516445);background-position:78% 40%}
+.auction .picture{background-image:url(thumbs/auction.webp?v=09c97ca7ccbbdc0e);background-position:68% 34%}
 .island{--accent:#77f3c9}
-.island .picture{background-image:url(island/lantern.jpg);background-position:80% 46%}
+.island .picture{background-image:url(thumbs/island.webp?v=25c7d3f15fe717a7);background-position:80% 46%}
 .tag{align-self:flex-start;color:#fff;font-size:clamp(13px,1vw,17px);font-weight:bold;border-radius:9px;background:#060c22b3;backdrop-filter:blur(10px);border:1px solid #e4f4ff36;padding:.48em .9em;letter-spacing:.05em}
 .foot{align-items:flex-end;gap:8px;position:relative}
 h2{font-size:10cqw;line-height:1;letter-spacing:.09em;font-family:STKaiti,KaiTi,serif;color:#ffefbf;text-shadow:0 3px 7px #010f22}

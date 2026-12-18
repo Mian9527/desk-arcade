@@ -168,7 +168,7 @@ function clearRoom(){
 }
 function connect(){
  if(away||ws?.readyState===0||ws?.readyState===1)return;
- const socket=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/banner/play');
+ const socket=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/banner/play','arcade.v2');
  window.ArcadeChat?.attach(socket);
  socket.onopen=()=>{
    const ticket=read('banner-ticket',true)||state?.ticket;
@@ -187,9 +187,10 @@ function connect(){
    if(m.type==='chat')return receiveChat(m);
    if(m.type==='gone'){clearRoom();toast(m.reason);return}
    if(m.type!=='room')return;
+   m.ticket??=state?.ticket;
    const prev=state,old=prev?.game,g=m.game;
    if(!prev||!old&&g||old&&!g||g?.phase==='end'&&old?.phase!=='end')modal.close();
-   state=m;pending=false;save('banner-ticket',m.ticket,true);due=m.remaining?Date.now()+m.remaining:0;
+   state=m;pending=false;if(m.ticket!==prev?.ticket)save('banner-ticket',m.ticket,true);due=m.remaining?Date.now()+m.remaining:0;
    $('#backTurn').hidden=!g||g.phase!=='play'||g.turn!==state.me;
    if(!g){view(lobby);lobbyView();return}
    if(g.phase==='end'){

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os');
 const {createHash}=require('node:crypto');
-const {gzipSync}=require('node:zlib');
+const {compression,encode,selectEncoding}=require('./transport.cjs');
 const {WebSocketServer}=require('./vendor/ws');
 const {ChatHub}=require('./chat.cjs');
 const {Tables}=require('./table.cjs');
@@ -67,15 +67,15 @@ const services={
   island:new League(profiles)
 };
 services.mahjong.busy=services.gdy.busy=services.banner.busy=services.puffer.busy=services.echo.busy=services.parcel.busy=services.cart.busy=services.office.busy=services.tanks.busy=code=>Object.values(services).some(s=>s.rooms.has(code));
-const live=new WebSocketServer({noServer:true,maxPayload:420000,perMessageDeflate:false,clientTracking:true});
+const live=new WebSocketServer({noServer:true,maxPayload:420000,perMessageDeflate:compression,clientTracking:true});
 const chat=new ChatHub(services,live.clients);
 function activity(){
   const games={};
   for(const [name,svc] of Object.entries(services)){
     const active=[...svc.rooms.values()].filter(r=>name==='island'?['racing','countdown'].includes(r.state):r.game&&r.game.phase!=='end').length;
-    const online=[...live.clients].filter(c=>c.service===name&&c.readyState===1).length;
-    games[name]={active,online,rooms:svc.rooms.size};
+    games[name]={active,online:0,rooms:svc.rooms.size};
   }
+  for(const c of live.clients)if(c.readyState===1&&games[c.service])games[c.service].online++;
   return games;
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -84,21 +84,21 @@ const assets=new Map();
 function loadAssets(dir,prefix){
   for(const f of fs.readdirSync(dir,{withFileTypes:true})){
     if(!/^[\w.-]+$/.test(f.name)||f.name.startsWith('.'))continue;
-    if(f.isDirectory()&&['art','material','auction','arena','island','tanks','dungeon','office','cart','parcel','echo','puffer','banner','gdy','mahjong'].includes(f.name)){loadAssets(path.join(dir,f.name),prefix+f.name+'/');continue;}
+    if(f.isDirectory()&&['thumbs','art','material','auction','arena','island','tanks','dungeon','office','cart','parcel','echo','puffer','banner','gdy','mahjong'].includes(f.name)){loadAssets(path.join(dir,f.name),prefix+f.name+'/');continue;}
     const ext=path.extname(f.name);if(!mime[ext]||!f.isFile())continue;
     const pathName=prefix+f.name,buf=fs.readFileSync(path.join(dir,f.name));
     const etag='"'+createHash('sha256').update(buf).digest('hex').slice(0,24)+'"';
-    const zip=/^\.(css|js|svg|html|wasm)$/.test(ext)?gzipSync(buf,{level:7}):null;
+    const zip=/^\.(css|js|svg|html|wasm)$/.test(ext)?encode(buf):null;
     assets.set(pathName,{buf,zip,etag,ext});
   }
 }
 loadAssets(root,'/');
-for(const item of ['/index.html',...['index.html','mahjong.css','rules.js','tiles.js','motion.js','table.js','app.js','cover.webp','felt.webp','logo.svg'].map(f=>'/mahjong/'+f),...['index.html','gdy.css','rules.js','app.js','cards.js','table.js','cover.webp','avatars.webp','logo.svg'].map(f=>'/gdy/'+f),...['index.html','rules.js','art.js','battle.js','app.js','war.js','banner.css','cover.webp','logo.svg','portraits.webp','army.webp','tiles.webp'].map(f=>'/banner/'+f),'/puffer/index.html','/puffer/app.js','/puffer/table.css','/puffer/cover.webp','/puffer/logo.svg','/echo/index.html','/echo/engine.js','/echo/net.js','/echo/scene.js','/echo/app.js','/echo/echo.css','/echo/cover.webp','/echo/logo.webp','/parcel/index.html','/parcel/parcel.css','/parcel/engine.js','/parcel/app.js','/parcel/scene.js','/parcel/cover.webp','/parcel/logo.webp','/cart/index.html','/cart/cart.css','/cart/engine.js','/cart/app.js','/cart/scene.js','/cart/cover.webp','/cart/logo.webp','/office/index.html','/office/office.css','/office/logic.js','/office/app.js','/office/scene.js','/office/three.js','/office/cover.webp','/office/logo.webp','/art/dahuang.webp','/island/title.webp','/dungeon/index.html','/dungeon/art/keyart.jpg','/dungeon/art/weapons.webp','/dungeon/engine.js','/dungeon/app.js','/tanks/index.html','/tanks/art/cover.webp','/tanks/art/title.webp','/tanks/art/blocks.webp','/tanks/world.js','/island/index.html','/arena/index.html','/auction/index.html','/island/game.wasm','/art/pilots.webp'])
+for(const item of ['/index.html','/shared-frame.js',...['index.html','mahjong.css','rules.js','tiles.js','motion.js','table.js','app.js','cover.webp','felt.webp','logo.svg'].map(f=>'/mahjong/'+f),...['index.html','gdy.css','rules.js','app.js','cards.js','table.js','cover.webp','avatars.webp','logo.svg'].map(f=>'/gdy/'+f),...['index.html','rules.js','art.js','battle.js','app.js','war.js','banner.css','cover.webp','logo.svg','portraits.webp','army.webp','tiles.webp'].map(f=>'/banner/'+f),'/puffer/index.html','/puffer/app.js','/puffer/table.css','/puffer/cover.webp','/puffer/logo.svg','/echo/index.html','/echo/engine.js','/echo/net.js','/echo/scene.js','/echo/app.js','/echo/echo.css','/echo/cover.webp','/echo/logo.webp','/parcel/index.html','/parcel/parcel.css','/parcel/engine.js','/parcel/app.js','/parcel/scene.js','/parcel/cover.webp','/parcel/logo.webp','/cart/index.html','/cart/cart.css','/cart/engine.js','/cart/app.js','/cart/scene.js','/cart/cover.webp','/cart/logo.webp','/office/index.html','/office/office.css','/office/logic.js','/office/app.js','/office/scene.js','/office/three.js','/office/cover.webp','/office/logo.webp','/art/dahuang.webp','/island/title.webp','/dungeon/index.html','/dungeon/art/keyart.jpg','/dungeon/art/weapons.webp','/dungeon/engine.js','/dungeon/app.js','/tanks/index.html','/tanks/art/cover.webp','/tanks/art/title.webp','/tanks/art/blocks.webp','/tanks/world.js','/island/index.html','/arena/index.html','/auction/index.html','/island/game.wasm','/art/pilots.webp'])
   if(!assets.has(item))throw Error('缺少资源 '+item);
 const content=createHash('sha256');
 content.update(fs.readFileSync(path.join(__dirname,'chat.cjs')));
 for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.update(name).update(file.etag);
-for(const name of ['server.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
+for(const name of ['server.cjs','transport.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
 const version=content.digest('hex').slice(0,12);
 const allowed=remote=>{
   if(!remote)return false;
@@ -126,18 +126,20 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   }
   const file=assets.get(pathname.endsWith('/')?pathname+'index.html':pathname);
   if(!file)return reject(404);
-  const gzip=file.zip&&/\bgzip\b/i.test(req.headers['accept-encoding']||'');
-  const body=gzip?file.zip:file.buf;
+  const encoding=file.zip&&selectEncoding(req.headers['accept-encoding']);
+  const body=encoding?file.zip[encoding]:file.buf;
+  const immutable=pathname.startsWith('/thumbs/')&&req.url===pathname+'?v='+file.etag.slice(1,17);
+  const etag=encoding?file.etag.slice(0,-1)+'-'+encoding+'"':file.etag;
   res.setHeader('Content-Type',mime[file.ext]);
-  res.setHeader('Cache-Control','no-cache');
+  res.setHeader('Cache-Control',immutable?'private, max-age=31536000, immutable':'private, no-cache');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+socketOrigin+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
-  res.setHeader('ETag',file.etag);
+  res.setHeader('ETag',etag);
   if(file.zip)res.setHeader('Vary','Accept-Encoding');
-  if(req.headers['if-none-match']===file.etag){res.writeHead(304);res.end();return;}
-  if(gzip)res.setHeader('Content-Encoding','gzip');
+  if(req.headers['if-none-match']===etag){res.writeHead(304);res.end();return;}
+  if(encoding)res.setHeader('Content-Encoding',encoding);
   res.setHeader('Content-Length',body.length);
   res.writeHead(200);res.end(req.method==='HEAD'?undefined:body);
 });
@@ -161,7 +163,13 @@ live.on('connection',ws=>{
     if(++messages>(island?420:70)||bytes>(island?1500000:65536)||(!island&&buf.length>4096))return ws.close(1008,'limit');
     try{
       const msg=JSON.parse(buf.toString('utf8'));
-      if(msg?.op==='chat:watch'||msg?.op==='chat:send')return chat.message(ws,msg);
+      if(msg?.op==='chat:watch'||msg?.op==='chat:send'){
+        chat.message(ws,msg);
+        if(msg.op==='chat:watch'&&ws.service==='hall'&&msg.presence===true&&!ws.presence){
+          ws.presence=true;sendPresence(ws,presence(activity()));
+        }
+        return;
+      }
       if(!league)return;
       if(msg?.op==='bind'&&++authAttempts>5)return;
       league.message(ws,msg);
@@ -191,11 +199,22 @@ function close(){
 }
 process.once('SIGINT',close);process.once('SIGTERM',close);
 httpServer.on('error',e=>{console.error(e.code==='EADDRINUSE'?port+' 端口已有服务运行':e.message);process.exit(1);});
-let lastService='';
+// Reuse the lobby socket. Batch joins and leaves, never broadcast room IDs.
+let lastService='',presenceTimer;
+const presence=games=>JSON.stringify({type:'arcadeChat',event:'activity',games});
+function sendPresence(ws,body){
+  if(ws.presence&&ws.readyState===1&&ws.bufferedAmount<65536)ws.send(body);
+}
+function publishPresence(){
+  presenceTimer=null;
+  const body=presence(activity());
+  for(const ws of live.clients)sendPresence(ws,body);
+}
 function reportActivity(){
   const games=activity(),sum=k=>Object.values(games).reduce((a,g)=>a+g[k],0);
   const report=JSON.stringify({pid:process.pid,ip,port,version,online:sum('online'),rooms:sum('rooms'),active:sum('active'),games});
   if(report===lastService)return;
+  presenceTimer??=setTimeout(publishPresence,350).unref();
   for(const ws of live.clients)if(ws.arcadeChat)chat.sync(ws);
   try{fs.writeFileSync(path.join(data,'service.json'),report);lastService=report;}
   catch(e){console.error('无法写入服务状态',e.message);}

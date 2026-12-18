@@ -8,7 +8,7 @@ const CAPACITY=8;
 const types=['瞄准','蓄力','抛竿','等鱼','咬钩','遛鱼','上岸','收获','跑鱼'];
 function send(socket,payload){
   if(socket?.readyState!==1||socket.bufferedAmount>1048576)return;
-  socket.send(Buffer.isBuffer(payload)?payload:JSON.stringify(payload));
+  socket.send(Buffer.isBuffer(payload)?payload:JSON.stringify(payload),{compress:payload.type!=='account'});
 }
 function error(socket,message){send(socket,{type:'error',message});}
 function calendar(t){

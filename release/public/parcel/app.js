@@ -130,7 +130,7 @@ function disconnect(){
 
 function socket(enter){
  disconnect();
- const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/parcel/play');
+ const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/parcel/play','arcade.v2');
  window.ArcadeChat?.attach(s);
  s.onopen=()=>{if(ws===s)send(enter)};
  s.onmessage=e=>{
@@ -141,6 +141,7 @@ function socket(enter){
   }
   if(msg.type==='lobby'){lobby(msg);return}
   if(msg.type!=='frame')return;
+  if(msg.snap)msg.view=SharedFrame.unpack(msg.snap,state);
   host=msg.host;
   if(turn!==msg.turn){
    turn=msg.turn;me=msg.me;map=msg.view.map;

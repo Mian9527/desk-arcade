@@ -1,4 +1,5 @@
 'use strict';
+const {sendRoom}=require('./transport.cjs');
 const {randomInt,randomBytes}=require('node:crypto');
 const Game=require('./gdy-game.cjs');
 const Rules=require('./public/gdy/rules.js');
@@ -151,7 +152,7 @@ class GdyRooms{
       canAgain:r.game?.phase==='end'&&online(r).length===r.humans};
     r.users.forEach((u,i)=>{
       if(!u.ws)return;
-      send(u.ws,{...common,me:users[i].seat,host:u===owner,ticket:u.ticket,
+      sendRoom(u.ws,{...common,me:users[i].seat,host:u===owner,ticket:u.ticket,
         game:r.game?Game.view(r.game,u.seat):null});
     });
   }

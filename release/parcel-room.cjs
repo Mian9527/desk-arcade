@@ -1,4 +1,5 @@
 'use strict';
+const {sendSharedFrame}=require('./transport.cjs');
 const {randomInt}=require('node:crypto');
 const P=require('./public/parcel/engine.js');
 const send=(ws,msg)=>{if(ws.readyState===1)ws.send(JSON.stringify(msg))};
@@ -61,7 +62,7 @@ class ParcelRooms{
     if(r.clients.length<2)throw Error('还差一名同事');
     const names=r.clients.map((c,i)=>{c.seat=i;return c.nick});
     r.game=P.make(randomInt(1,0x100000000),r.map,names,r.size,1);r.turn++;
-    r.started=performance.now();this.frame(r);this.onActivity();
+    r.sentEvents=new WeakMap();r.started=performance.now();this.frame(r);this.onActivity();
     r.timer=setInterval(()=>this.step(r),1000*P.DT);
     r.timer.unref();
   }
@@ -71,13 +72,7 @@ class ParcelRooms{
   const names=r.clients.map(c=>c.nick);
   r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,me,map:r.map,size:r.size}));
  }
- frame(r){
-  const g=r.game,view=P.view(g);
-  for(const ws of r.clients){
-   if(ws.bufferedAmount>135000&&g.phase!=='end')continue;
-   send(ws,{type:'frame',host:ws===r.clients[0],me:ws.seat,turn:r.turn,view});
-  }
- }
+ frame(r){sendSharedFrame(r,P.view(r.game))}
  step(r){
   const g=r.game;if(!g||g.phase==='end')return;
   const target=Math.min(g.tick+6,Math.floor((performance.now()-r.started)/1000/P.DT)),before=g.tick;

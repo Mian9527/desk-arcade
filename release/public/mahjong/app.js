@@ -175,10 +175,11 @@
     if(m.type==='gone'){clearRoom();notice(m.reason);return}
     if(m.type==='error'){pending=false;joining=null;notice(m.message);return}
     if(m.type!=='room')return;
+    m.ticket??=state?.ticket;
     const prev=state,old=prev?.game,g=m.game;
     const boundary=!old||!g||old.step!==g.step||m.handNo!==prev.handNo;
     state=m;joining=null;pending=false;
-    save('ticket',m.ticket,true);$('#offline').hidden=true;
+    if(m.ticket!==prev?.ticket)save('ticket',m.ticket,true);$('#offline').hidden=true;
     if(!prev||Boolean(old)!==Boolean(g)||prev.handNo!==m.handNo||!g&&D.className==='join')D.close();
     if(boundary||!g?.actions||auto())sel=[];
     if(boundary&&g?.actions?.legal?.length===1&&!g.actions.hu&&!auto())sel=g.actions.legal.slice();
@@ -202,7 +203,7 @@
   function connect(){
     if(away||socket?.readyState===0||socket?.readyState===1)return;
     clearTimeout(retry);
-    const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/mahjong/play');
+    const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/mahjong/play','arcade.v2');
     window.ArcadeChat?.attach(ws);
     ws.onopen=()=>{
       if(ws!==socket)return;

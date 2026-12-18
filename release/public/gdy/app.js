@@ -220,11 +220,12 @@ function receive(m){
   if(m.type==='error'){joining=null;pending=false;notice(m.message);if(!play.hidden)controls();return}
   if(m.type==='gone'){clearRoom();notice(m.reason);return}
   if(m.type!=='room')return;
+  m.ticket??=state?.ticket;
   const prev=state;
   const changed=!prev||prev.rev!==m.rev;
   if(!prev||prev.game?.phase!==m.game?.phase)modal.close();
   if(changed)pending=false;
-  state=m;joining=null;save('ticket',m.ticket,true);
+  state=m;joining=null;if(m.ticket!==prev?.ticket)save('ticket',m.ticket,true);
   $('#linkState').hidden=true;
   if(!m.game){
     screen(lobby);lobbyView();return;
@@ -239,7 +240,7 @@ function receive(m){
 function connect(){
   if(away||socket?.readyState===0||socket?.readyState===1)return;
   clearTimeout(retry);
-  const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/gdy/play');
+  const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/gdy/play','arcade.v2');
   window.ArcadeChat?.attach(ws);
   ws.onopen=()=>{
     if(ws!==socket)return;

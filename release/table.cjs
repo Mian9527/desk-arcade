@@ -4,7 +4,7 @@ const {createHash,randomBytes,randomInt,randomUUID}=require('node:crypto');
 const {Match}=require('./game.cjs');
 const secret=()=>randomBytes(24).toString('base64url');
 const hash=k=>createHash('sha256').update(k).digest('hex');
-const send=(s,ev)=>{if(s?.readyState===1)s.send(JSON.stringify(ev));};
+const send=(s,ev)=>{if(s?.readyState===1)s.send(JSON.stringify(ev),{compress:ev.type!=='user'});};
 const check=(valid,msg)=>{if(!valid)throw Error(msg);};
 class Accounts{
   constructor(file){

@@ -4,7 +4,7 @@ const {performance}=require('node:perf_hooks');
 const Game=require('./tank-game.cjs'),W=require('./public/tanks/world.js');
 const check=(x,msg)=>{if(!x)throw Error(msg)};
 const send=(socket,body)=>{
-  if(socket?.readyState===1&&socket.bufferedAmount<256000)socket.send(JSON.stringify(body));
+  if(socket?.readyState===1&&socket.bufferedAmount<256000)socket.send(JSON.stringify(body),{compress:body.type!=='user'&&body.type!=='pong'});
 };
 function nickname(name){
   check(typeof name==='string'&&name.length<50,'请输入昵称');
