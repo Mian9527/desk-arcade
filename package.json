@@ -1,0 +1,13 @@
+{
+  "name": "desk-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings release/server.cjs",
+    "test": "node --no-warnings --test test/*.test.cjs",
+    "test:online": "node --no-warnings --test test/room.cjs test/auction.cjs test/hall.cjs test/tanks.cjs test/office.cjs test/cart.cjs test/parcel.cjs test/echo.cjs test/puffer.cjs test/banner.cjs test/gdy.cjs test/chat.cjs"
+  }
+}

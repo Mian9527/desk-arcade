@@ -32,7 +32,7 @@ function renderSeat(i,where){
   const me=i===state.me,turn=i===g.turn;
   const status=!user?'电脑':!user.online?'离线':user.auto?'托管':'';
   const last=g.log.findLast(e=>e.seat===i&&e.trick===g.trick);
-  const action=turn?'<em id="clock">出牌中</em>':last?.pass?'<em>不出</em>':'';
+  const action=turn?'<em>'+(me&&!user?.auto?'轮到你':user&&!user.online?'等候重连':'出牌中')+'</em>':last?.pass?'<em>不出</em>':'';
   const backs=Array.from({length:Math.min(p.count,5)},()=>'<i class="back"></i>').join('');
   const count='<span class="count '+(p.count===1?'one':'')+'">'+p.count+' 张</span>';
   return '<div class="seat '+where+(turn?' current':'')+'" data-seat="'+i+'">'+
@@ -43,27 +43,13 @@ function renderSeat(i,where){
 }
 function seats(){
   const g=state.game;
-  // Look across the table from this seat. Seat order proceeds clockwise.
+  // Draw seats clockwise from the viewer. The next turn is the rightmost seat.
   const layout=[[],[],['north'],['upperL','upperR'],['left','north','right'],
     ['left','upperL','upperR','right'],['left','farL','north','farR','right']];
   $('#seats').innerHTML=layout[g.players.length].map((pos,j)=>renderSeat((state.me+j+1)%g.players.length,pos)).join('');
   $('#me').innerHTML=renderSeat(state.me,'self');
   for(const seat of bubbles.keys())showBubble(seat);
-  clock();
 }
-function clock(){
-  if(play.hidden||!state?.game)return;
-  const el=$('#clock');
-  if(!el)return;
-  const active=state.users.find(u=>u.seat===state.game.turn);
-  const sec=Math.max(0,Math.ceil((due-Date.now())/1000));
-  const text=due&&active?.online&&!active.auto?sec+' 秒':mineNow()&&!onAuto()?'轮到你':'出牌中';
-  if(text!==el.textContent){
-    el.textContent=text;
-    el.classList.toggle('warn',!!due&&sec<=5);
-  }
-}
-setInterval(clock,250);
 function pile(changed){
   const g=state.game,m=g.top,event=g.log.at(-1);
   $('#stock').innerHTML='<span class="stockBack back"></span><b>余 '+g.left+' 张</b><span class="multiple">× '+2**g.bombs+'</span>';
@@ -139,7 +125,7 @@ function controls(){
   let info;
   if(auto)info='电脑托管中';
   else if(!turn)info='<b>'+person(g.turn)+'</b> 出牌中';
-  else if(!hints.length)info='要不起，自动过牌';
+  else if(!hints.length)info=g.top?'要不起':'大小王不能单出';
   else if(choice){
     const sub=R.wildText(choice);
     const text=R.caption(choice)+(sub?' · '+sub:'');
@@ -147,8 +133,8 @@ function controls(){
   }else if(selected.size)info=R.invalid([...selected],g.top,state.opts);
   else info=g.top?R.follow(g.top):'';
   label.innerHTML=info;label.classList.toggle('myturn',turn);
-  $('#pass').disabled=!ready||!g.top||!!(state.opts.forced&&hints.length);
-  $('#pass').textContent=turn&&g.top&&!hints.length?'要不起':'不出';
+  $('#pass').disabled=!ready||!!(hints.length&&(!g.top||state.opts.forced));
+  $('#pass').classList.toggle('gold',ready&&!hints.length);
   $('#hint').disabled=!ready||!hints.length;
   $('#go').disabled=!ready||!choice;
   $('#auto').innerHTML=icon('bot')+(auto?'取消托管':'托管');

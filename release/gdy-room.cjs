@@ -12,8 +12,7 @@ const host=r=>r.users.find(u=>u.ws);
 const playing=r=>r.game?.phase==='play';
 function settings(raw){
   const size=n=>Number.isInteger(n)&&n>=2&&n<=6;
-  return {...Rules.rules(raw),size:size(raw.size)?raw.size:4,fill:size(raw.fill)?raw.fill:0,
-    seconds:[15,25,45,0].includes(raw.seconds)?raw.seconds:25};
+  return {...Rules.rules(raw),size:size(raw.size)?raw.size:4,fill:size(raw.fill)?raw.fill:0};
 }
 class GdyRooms{
   constructor(){
@@ -45,7 +44,7 @@ class GdyRooms{
       r.fast=m.fast===true;this.sync(r);return;
     }
     if(op==='auto'&&playing(r)){
-      u.auto=m.on===true;u.missed=0;
+      u.auto=m.on===true;
       this.schedule(r);this.sync(r);return;
     }
     if(op==='play'||op==='pass'){
@@ -53,7 +52,6 @@ class GdyRooms{
       if(m.rev!==r.rev)throw Error('桌面已变动，请重新选牌');
       if(u.auto)throw Error('请先取消托管');
       Game.act(r.game,u.seat,m);
-      u.missed=0;
       return this.advance(r);
     }
     if(host(r)!==u)throw Error('请由房主操作');
@@ -87,12 +85,12 @@ class GdyRooms{
       if(r.opts.fill&&r.opts.fill<=r.users.length)r.opts.fill=0;
     }else{
       r={code:solo?'solo-'+token():this.code(),solo,users:[],rev:0,game:null,handNo:0,
-         fast:solo&&m.fast===true,opts:settings(m),due:0};
+         fast:solo&&m.fast===true,opts:settings(m)};
       this.rooms.set(r.code,r);
     }
     let face=Number.isInteger(m.face)&&m.face>=0&&m.face<9?m.face:0;
     if(m.autoFace===true&&r.users.some(v=>v.face===face))face=names.findIndex((_,i)=>r.users.every(v=>v.face!==i));
-    const u={name,face,seat:r.users.length,ws,ticket:token(),sent:[],auto:false,missed:0};
+    const u={name,face,seat:r.users.length,ws,ticket:token(),sent:[],auto:false};
     r.users.push(u);ws.gdy=r;
     if(solo)this.start(r);
     else this.advance(r);
@@ -100,7 +98,7 @@ class GdyRooms{
   start(r){
     const prev=r.game;
     const players=r.users.map((u,i)=>{
-      u.seat=i;u.auto=false;u.missed=0;
+      u.seat=i;u.auto=false;
       return {name:u.name,face:u.face};
     });
     r.humans=players.length;
@@ -120,16 +118,11 @@ class GdyRooms{
     r.handNo++;
     this.advance(r);
   }
-  // The play revision, the timer and the next player change only on actual
-  // game transitions. Chat and presence updates do not renew a turn.
   advance(r){
     r.rev++;
-    r.due=0;r.noMove=false;r.autoAt=0;
     if(playing(r)){
       const g=r.game;
-      r.noMove=!Rules.hasMove(g.players[g.turn].hand,g.top,g.rules);
-      if(!r.solo&&r.opts.seconds)r.due=Date.now()+r.opts.seconds*1000;
-      const wait=r.noMove?690:g.log.at(-1)?.draw?1200:970;
+      const wait=!Rules.hasMove(g.players[g.turn].hand,g.top,g.rules)?690:g.log.at(-1)?.draw?1200:970;
       r.autoAt=Date.now()+(r.fast?Math.round(wait*.37):wait);
     }
     this.schedule(r);
@@ -139,31 +132,22 @@ class GdyRooms{
     clearTimeout(r.timer);
     if(!playing(r)||!online(r).length)return;
     const g=r.game,u=r.users.find(v=>v.seat===g.turn);
-    let at=r.due,reason='timeout';
-    if(!u||u.auto||r.noMove){
-      reason='bot';at=r.autoAt;
-    }else if(!u.ws){
-      reason='away';
-      at=Math.min(r.due||Infinity,Date.now()+2800);
-    }else if(!at)return;
+    // A human always confirms a pass, even if the only legal move is to
+    // pass. Disconnected seats stay reserved until their reconnect window ends.
+    if(u&&!u.auto)return;
     const rev=r.rev;
     r.timer=setTimeout(()=>{
-      if(rev!==r.rev||!playing(r))return;
-      let cmd;
-      if(reason==='timeout'){
-        if(++u.missed>=2)u.auto=true;
-        if(g.top&&!g.rules.forced)cmd={op:'pass'};
-      }
-      Game.act(g,g.turn,cmd||Game.auto(g));
+      if(rev!==r.rev||!playing(r)||u&&!u.auto)return;
+      Game.act(g,g.turn,Game.auto(g));
       this.advance(r);
-    },Math.max(1,at-Date.now()));
+    },Math.max(1,r.autoAt-Date.now()));
     r.timer.unref();
   }
   sync(r){
     const owner=host(r);
     const users=r.users.map((u,i)=>({name:u.name,face:u.face,online:!!u.ws,host:u===owner,seat:r.game?u.seat:i,auto:u.auto}));
     const common={type:'room',rev:r.rev,solo:r.solo,code:r.solo?'':r.code,opts:r.opts,
-      handNo:r.handNo,users,fast:r.fast,remaining:r.due?Math.max(1,r.due-Date.now()):0,
+      handNo:r.handNo,users,fast:r.fast,
       canAgain:r.game?.phase==='end'&&online(r).length===r.humans};
     r.users.forEach((u,i)=>{
       if(!u.ws)return;
@@ -193,7 +177,7 @@ class GdyRooms{
         send(u.ws,{type:'gone',reason:'座位已在另一个页面恢复'});
       }
       clearTimeout(u.expire);u.ws=ws;ws.gdy=r;
-      u.auto=false;u.missed=0;
+      u.auto=false;
       this.schedule(r);this.sync(r);this.onActivity();
       return;
     }

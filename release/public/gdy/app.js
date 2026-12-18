@@ -27,14 +27,14 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const btn=(op,label,cls='',attrs='')=>'<button data-do="'+op+'" class="'+cls+'" '+attrs+'>'+label+'</button>';
 const read=(key,session=false)=>{try{return (session?sessionStorage:localStorage).getItem('gdy-'+key)}catch{return null}};
 const save=(key,value,session=false)=>{try{(session?sessionStorage:localStorage).setItem('gdy-'+key,value)}catch{}};
-let state=null,socket,joining,away=false,retry,due=0,pending=false;
+let state=null,socket,joining,away=false,retry,pending=false;
 let audio,toastId,sound=read('sound')!=='off',fast=read('fast')==='yes';
 let face=Math.min(8,Math.max(0,Number.parseInt(read('face'),10)||0));
-let prefs={...R.rules(),size:4,fill:0,seconds:25};
+let prefs={...R.rules(),size:4,fill:0};
 try{
   const s=JSON.parse(read('options'));
-  if(s&&[2,3,4,5,6].includes(s.size)&&[0,2,3,4,5,6].includes(s.fill)&&[0,15,25,45].includes(s.seconds))
-    prefs={...R.rules(s),size:s.size,fill:s.fill,seconds:s.seconds};
+  if(s&&[2,3,4,5,6].includes(s.size)&&[0,2,3,4,5,6].includes(s.fill))
+    prefs={...R.rules(s),size:s.size,fill:s.fill};
 }catch{}
 nick.value=read('name')||'';
 const intent=new URLSearchParams(location.search).get('room');
@@ -99,7 +99,6 @@ function setup(){
     row('forced','跟牌',[[false,'可以主动过牌'],[true,'有牌必接']])+
     row('short','顺子和连对',[[false,'三张、两对起'],[true,'限三张、两对']])+
     row('wildTwo','大小王',[[true,'可当任意点数'],[false,'不能当 2']])+
-    row('seconds','联机时限',[[15,'15 秒'],[25,'25 秒'],[45,'45 秒'],[0,'不限时']])+
     '<button class="gold">确定</button></form>','settings');
 }
 function saveSettings(){
@@ -115,19 +114,19 @@ function saveSettings(){
 function manual(){
   const o=state?.opts||prefs;
   dialog('干瞪眼玩法','<div class="instructions"><h3>先出完就赢</h3>'+
-    '<p>一副牌共 54 张。庄家 6 张，其他人 5 张。庄家先出，依次接牌。上一局赢家坐庄。</p>'+
+    '<p>一副牌共 54 张。庄家 6 张，其他人 5 张。庄家先出，从右手边开始逆时针接牌。上一局赢家坐庄。</p>'+
     '<h3>同牌型、同张数，只大一点</h3>'+
     '<div class="samples">'+[[[16],[21]],[[12,13],[18,19]],[[0,5,10],[6,11,14]],[[8,9,14,15],[12,13,16,17]]].map(([a,b])=>
       '<div>'+a.map(i=>C.small(i)).join('')+icon('next')+b.map(i=>C.small(i)).join('')+'</div>').join('')+'</div>'+
     '<p>点数从 3、4 一直到 K、A、2。单张 2 能压任何较小的单张，对 2 同理。2 不能进顺子或连对。'+
     (o.short?'本桌顺子限 3 张，连对限 2 对。':'顺子至少 3 张，连对至少 2 对。')+'</p>'+
-    '<h3>王与炸弹</h3><p>大小王不能单出，可以搭配普通牌代替'+(o.wildTwo?'任意点数':'除 2 之外的点数')+'。有多种配法时，点牌型旁的切换按钮。只剩一张王时要等补牌。</p>'+
+    '<h3>王与炸弹</h3><p>大小王不能单出，可以搭配普通牌代替'+(o.wildTwo?'任意点数':'除 2 之外的点数')+'。有多种配法时，点牌型旁的切换按钮。只剩一张王时点「不出」，等待补牌。</p>'+
     '<p>三张或四张同点数都是炸弹。王炸 ＞ 四炸 ＞ 三炸 ＞ 普通牌。炸弹张数相同时直接比点数。</p>'+
     '<h3>轮到你时</h3><p>点牌或滑动选牌。点「提示」可轮换推荐。'+(o.forced?'本桌有牌必接。':'可以选「不出」。')+
-    '接不上时自动过牌。有人接牌后，轮回来仍可继续接。</p>'+
-    '<p>一圈没人接，'+(o.all?'从最后出牌者起依次各摸一张，摸完为止':'最后出牌者摸一张')+'，由最后出牌者先出。牌堆空了就不再补牌。</p>'+
+    '接不上也要点「不出」。有人接牌后，轮回来仍可继续接。</p>'+
+    '<p>一圈没人接，'+(o.all?'从最后出牌者起逆时针各摸一张，摸完为止':'最后出牌者摸一张')+'，由最后出牌者先出。牌堆空了就不再补牌。</p>'+
     '<h3>记分</h3><p>输家每剩一张扣 1 分，一手没出再翻倍。每打出一副炸弹，全桌翻倍。赢家获得其余人扣掉的总分。连续再来会累计，返回房间重置。</p>'+
-    '<p>联机掉线后 30 秒内可刷新回座，期间由电脑代打。连续两次超时会托管。按 B 切换随手记，Esc 返回。</p></div>','book');
+    '<p>出牌不限时。点「托管」后电脑代打，随时可以取消。联机掉线后保留座位 30 秒，刷新可回座。按 B 切换随手记，Esc 返回。</p></div>','book');
 }
 function joinBox(code=''){
   dialog('加入房间','<form id="join"><input id="joinNick" aria-label="加入昵称" placeholder="输入昵称" maxlength="10" autocomplete="off" value="'+esc(nick.value)+'" required>'+
@@ -155,7 +154,7 @@ function lobbyView(){
   lobby.innerHTML='<div class="panel room"><div class="head"><h2>房间 <strong>'+code+'</strong></h2>'+
     btn('invite',icon('copy')+'复制邀请')+'</div>'+
     '<div class="chairs">'+seats+'</div><div class="conditions">'+
-    [drawName(o),o.forced?'有牌必接':'可以过牌',o.short?'短顺':'可长顺',o.wildTwo?'王可配 2':'王不配 2',o.seconds?o.seconds+' 秒':'不限时'].map(s=>'<span>'+s+'</span>').join('')+'</div>'+
+    [drawName(o),o.forced?'有牌必接':'可以过牌',o.short?'短顺':'可长顺',o.wildTwo?'王可配 2':'王不配 2'].map(s=>'<span>'+s+'</span>').join('')+'</div>'+
     (host?'<div class="row">'+btn('setup',icon('gear')+'牌桌设置')+btn('start',ready?'开始游戏':users.length<2?'等待牌友':'等待重连','gold',ready?'':'disabled')+'</div>':'<p>等待房主开局</p>')+'</div>';
 }
 function screen(target){
@@ -220,7 +219,7 @@ function receive(m){
   if(!prev||prev.game?.phase!==m.game?.phase)modal.close();
   if(changed)pending=false;
   state=m;joining=null;save('ticket',m.ticket,true);
-  $('#linkState').hidden=true;due=m.remaining?Date.now()+m.remaining:0;
+  $('#linkState').hidden=true;
   if(!m.game){
     screen(lobby);lobbyView();return;
   }

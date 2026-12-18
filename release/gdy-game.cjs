@@ -9,6 +9,8 @@ function shuffle(){
   }
   return deck;
 }
+// Seats are numbered clockwise on the felt. Play goes to the right.
+const nextSeat=(seat,n,steps=1)=>(seat+n-steps%n)%n;
 function draw(g,seat,opening=false){
   if(!g.deck.length)return false;
   const p=g.players[seat],id=g.deck.pop();
@@ -24,7 +26,7 @@ function create(seats,options={},dealer=randomInt(seats.length),pack=shuffle()){
   const players=seats.map(({name,face,total=0,wins=0})=>({name,face,total,wins,hand:[],played:0,fresh:null}));
   const g={phase:'play',rules:R.rules(options),players,dealer,turn:dealer,trick:1,
     top:null,bombs:0,deck:pack.slice(),log:[],winner:null};
-  for(let i=0;i<5*n+1;i++)draw(g,(dealer+i)%n,true);
+  for(let i=0;i<5*n+1;i++)draw(g,nextSeat(dealer,n,i),true);
   return g;
 }
 function settle(g,winner){
@@ -47,24 +49,19 @@ function finishTrick(g,event){
   event.draw=[];
   const count=g.rules.all?seats:1;
   for(let j=0;j<count&&g.deck.length;j++){
-    const seat=(g.turn+j)%seats;
+    const seat=nextSeat(g.turn,seats,j);
     if(draw(g,seat))event.draw.push(seat);
   }
-  // A lone joker cannot lead when no stock is left. If every seat is
-  // stranded (possible with the two jokers in two hands), the hand is tied.
-  for(let j=0;j<seats;j++){
-    if(R.hasMove(g.players[g.turn].hand,null,g.rules))return;
-    (event.skipped??=[]).push(g.turn);
-    g.turn=(g.turn+1)%seats;
-  }
-  settle(g,-1);
+  // Only an entirely blocked table is a draw. A player holding a lone
+  // joker still gets a turn and must explicitly pass the opening lead.
+  if(!g.deck.length&&g.players.every(p=>!R.hasMove(p.hand,null,g.rules)))settle(g,-1);
 }
 function act(g,seat,cmd){
   if(g.phase!=='play')throw Error('本局已结束');
   if(g.turn!==seat)throw Error('还没轮到你');
   const p=g.players[seat],ev={seat,trick:g.trick};
   if(cmd?.op==='pass'){
-    if(!g.top)throw Error('你先出牌，不能过');
+    if(!g.top&&R.hasMove(p.hand,null,g.rules))throw Error('你先出牌，不能过');
     if(g.rules.forced&&R.hasMove(p.hand,g.top,g.rules))throw Error('本桌有牌必接');
     ev.pass=true;
   }else if(cmd?.op==='play'){
@@ -83,8 +80,8 @@ function act(g,seat,cmd){
   g.log.push(ev);
   if(!p.hand.length)settle(g,seat);
   else{
-    g.turn=(seat+1)%g.players.length;
-    if(g.turn===g.top.seat)finishTrick(g,ev);
+    g.turn=nextSeat(seat,g.players.length);
+    if(g.top&&g.turn===g.top.seat)finishTrick(g,ev);
   }
   return ev;
 }
