@@ -98,8 +98,16 @@
   function wildText(m){
     return m.cards.flatMap((id,i)=>id>=52&&m.kind!=='rocket'?[label(id)+'当'+faces[m.values[i]]]:[]).join('、');
   }
-  function follow(top){
+  function follow(top,available){
     if(!top)return '自由出牌';
+    // The player can only see replies that are possible with their own cards.
+    if(available){
+      if(!available.length)return '要不起';
+      const normal=available.filter(m=>!bomb(m)).sort((a,b)=>a.low-b.low);
+      const names=normal.map(m=>m.kind==='single'?faces[m.low]:caption(m));
+      const special=available.some(m=>m.kind==='bomb')?'炸弹':available.some(m=>m.kind==='rocket')?'王炸':'';
+      return '可接 '+names.join('、')+(special&&names.length?' 或':'')+special;
+    }
     if(top.kind==='rocket')return '王炸最大';
     if(bomb(top))return '只能接更大的炸弹';
     if(top.low===15||top.values.at(-1)===14&&!['single','pair'].includes(top.kind))return '只能接炸弹';
@@ -108,10 +116,10 @@
     if(top.kind==='pair')return '接对 '+first+(first==='2'?'':'、对 2')+' 或炸弹';
     return '接 '+first+'–'+end+(top.kind==='run'?' 顺子':' 连对')+' 或炸弹';
   }
-  function invalid(ids,top,opts){
-    if(!ids.length)return follow(top);
+  function invalid(ids,top,opts,available){
+    if(!ids.length)return follow(top,available);
     if(ids.length===1&&ids[0]>=52)return '大小王不能单出';
-    if(forms(ids,null,opts).length)return follow(top);
+    if(forms(ids,null,opts).length)return follow(top,available);
     if(opts.short&&forms(ids,null,{...opts,short:false}).length)return '本桌限三张顺、两连对';
     if(ids.some(i=>rank(i)===15)&&ids.some(i=>i>=52)&&opts.wildTwo===false)return '本桌的王不能当 2';
     if(ids.length>=3&&ids.some(i=>rank(i)===15))return '2 不参与顺子或连对';

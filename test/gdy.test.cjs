@@ -20,6 +20,30 @@ function rejected(g,fn,pattern){
   assert.throws(fn,pattern);assert.equal(JSON.stringify(g),before);
 }
 const form=(...ids)=>R.forms(ids)[0];
+test('干瞪眼 · 接牌提示只列出本人真正可用的点数、百搭牌型和炸弹',()=>{
+  const tip=(top,hand,opts={})=>R.follow(top,R.suggest(hand,top,opts));
+  assert.equal(tip(form(16),[20,25]),'可接 8');
+  assert.equal(tip(form(16),[20,48,28,29,30]),'可接 8、2 或炸弹');
+  assert.equal(tip(form(16,17),[20,52]),'可接 对 8');
+  assert.equal(tip(form(16,17),[48,52],{wildTwo:false}),'要不起');
+  assert.equal(tip(form(0,4,8),[4,8,12]),'可接 顺子 4–6');
+  assert.equal(tip(form(0,1,4,5),[4,5,8,9]),'可接 连对 4–5');
+  assert.equal(tip(form(48),[20,21,22]),'可接 炸弹');
+  assert.equal(tip(form(0,1,2,3),[52,53]),'可接 王炸');
+  assert.equal(tip(form(52,53),[0,1,2,3]),'要不起');
+  assert.equal(R.invalid([24],form(16),{},R.suggest([20,24],form(16),{})),'可接 8');
+});
+
+test('干瞪眼 · 牌局中每个座位都能看到全桌累计分，其他人的手牌仍保密',()=>{
+  const totals=[-13,61,0,8,-32,-24];
+  const g=Game.create(totals.map((total,i)=>({name:String(i),face:i,total})),{},4,order);
+  for(let seat=0;seat<totals.length;seat++){
+    const {players}=Game.view(g,seat);
+    assert.deepEqual(players.map(p=>p.total),totals);
+    assert.deepEqual(players.map(p=>!!p.hand),totals.map((_,i)=>i===seat));
+    assert.ok(players.every(p=>Number.isInteger(p.count)&&!('delta' in p)));
+  }
+});
 test('干瞪眼 · 开局按庄家轮发，牌堆、手牌和汇总信息正确',()=>{
   for(let n=2;n<=6;n++)for(let d=0;d<n;d++){
     const g=game(n,{},d);

@@ -182,9 +182,7 @@ dialog.book,dialog.history{width:min(615px,95vw)}
 @keyframes spark{from{transform:rotate(calc(var(--i)*22.5deg)) translateY(35px)}to{transform:rotate(calc(var(--i)*22.5deg)) translateY(20vh);opacity:0}}
 #strip{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px auto 12px;z-index:2}
 #turn{min-height:34px;display:flex;justify-content:center;align-items:center;gap:5px;font-size:16px;color:#c5ebdc;font-weight:650;text-shadow:0 1px 3px #031b19;text-align:center}
-#turn.myturn{color:#ffeba5}
-#turn>button{min-height:34px;padding:4px 13px;font-size:15px}
-#turn .change{border-color:var(--gold);color:var(--gold)}
+
 #actions{gap:15px}
 #actions button{min-width:clamp(100px,8vw,132px);min-height:47px;font-size:18px;border-color:#fff0bd93}
 #actions #go{min-width:clamp(126px,11vw,183px)}
@@ -417,6 +415,50 @@ dialog.book,dialog.history{width:min(615px,95vw)}
  #center{top:72%}
  #stock{bottom:0}
 }
+#turn{max-width:96vw;line-height:1.25}
+.myturn #turn{
+ gap:12px;min-height:41px;padding:4px 19px;
+ background:linear-gradient(180deg,#fff3bb,#ffce65 57%,#ffb642);
+ border:1px solid #fff7c8;border-radius:19px 6px;color:#4c2809;text-shadow:0 1px #fff1b6;
+ box-shadow:0 3px 0 #a85d15,0 0 24px #ffcc5355;animation:turnIn .36s ease-out
+}
+#turn strong{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:19px;letter-spacing:.04em;font-weight:900}
+#turn strong svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+#turn .advice{padding-left:12px;border-left:1px solid #a65a148c;min-width:0}
+#turn .change{min-height:30px;padding:3px 10px;font-size:15px;color:#ffecac;white-space:normal;box-shadow:none}
+@keyframes turnIn{from{opacity:.5;transform:translateY(8px) scale(.9)}60%{transform:translateY(-3px) scale(1.04)}}
+.myturn #hand:before{
+ content:"";position:absolute;pointer-events:none;left:50%;bottom:-7px;transform:translateX(-50%);
+ width:min(100%,var(--span));height:4px;border-radius:4px;
+ background:linear-gradient(90deg,#e7923588,#ffe681 25%,#fff7b7 50%,#ffe681 75%,#e7923588);
+ box-shadow:0 0 14px 3px #ffbc4ba8
+}
+#seats .score{color:#ffde87;font-weight:800;line-height:1.22;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+#seats .seatInfo{gap:2px;text-align:center;padding-block:6px}
+#seats .backs{margin-top:3px}
+#seats .north em,#seats .farL em,#seats .farR em,#seats .upperL em,#seats .upperR em{top:calc(100% + 2px)}
+#myMove{background:linear-gradient(#ffea96,#ffb747);color:#4f280d;border-color:#fff3c3;text-shadow:none;box-shadow:0 2px 0 #a85d15}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ .myturn #turn{gap:8px;padding:4px 11px;min-height:34px;border-radius:15px 5px;font-size:14px}
+ #turn strong{font-size:16px;letter-spacing:0;gap:4px}
+ #turn .advice{padding-left:8px}
+ #turn .change{font-size:13px;padding:3px 6px;min-height:26px;gap:4px}
+ #seats .score{font-size:12px}
+ #seats .seatInfo{padding:4px 5px;gap:1px}
+ #seats .backs{margin-top:1px}
+ #seats .seat.current em{padding-inline:4px}
+ .myturn #hand:before{bottom:-6px;height:3px}
+}
+@media(max-height:660px) and (max-width:720px){
+ #seats .seat{top:1%;gap:2px}
+ #seats .seatInfo{padding-block:2px}
+ #seats .left,#seats .right{top:64%}
+ #seats .left .seatInfo,#seats .right .seatInfo{margin-top:0}
+ #center{top:70%;gap:6px}
+ #turn strong{font-size:15px}
+ .myturn #turn{min-height:31px;padding:2px 8px;gap:6px}
+}
+@media(max-width:365px){#turn strong svg{display:none}#turn .advice{padding-left:6px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 .overlap .card:not(:last-child) svg g{display:none}

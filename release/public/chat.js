@@ -7,24 +7,32 @@
   const root=host.attachShadow({mode:'open'});
   const $=selector=>root.querySelector(selector);
   const icon='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3z"/><path d="M7.5 9h9m-9 4h5"/></svg>';
+  const hall=document.querySelector('main > .games')?.parentElement;
+  const tableArea=document.querySelector('#roomView > #chat')?.parentElement;
+  const wideTable=matchMedia('(min-width:1150px) and (min-aspect-ratio:4/5)');
+  const nativeButton=document.querySelector('#chatBtn,#chatToggle');
+  const badge=nativeButton?.querySelector('sup,#unread');
+  const notes=document.querySelector('#pad,#notes,#note');
+  const expand='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3h5v5m0-5-6 6M8 17H3v-5m0 5 6-6"/></svg>';
   root.innerHTML='<link rel="stylesheet" href="/chat.css">'+
-    '<button id="open" aria-label="在线聊天" aria-expanded="false" aria-controls="pane">'+icon+'<span>聊天</span><b hidden></b></button>'+
-    '<section id="pane" aria-label="在线聊天" hidden>'+
-      '<header>'+icon+'<strong>在线聊天</strong><small id="status" role="status"></small><button id="close" aria-label="收起聊天">×</button></header>'+
-      '<nav><button id="room" hidden>房间</button><button id="public">公共频道</button></nav>'+
+    '<button id="open" aria-label="在线聊天" aria-expanded="true" aria-controls="pane">'+icon+'<span>聊天</span><b hidden></b></button>'+
+    '<section id="pane" aria-label="在线聊天">'+
+      '<header><div id="grip">'+icon+'<strong>在线聊天</strong><small id="status" role="status"></small></div>'+
+      '<nav aria-label="聊天频道"><button id="room" disabled>房间</button><button id="public" aria-pressed="true">全局</button></nav>'+
+      '<button id="size" aria-label="放大聊天框" title="放大聊天框">'+expand+'</button>'+
+      '<button id="close" aria-label="收起聊天" title="收起聊天"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h12"/></svg></button></header>'+
       '<div id="log" role="log" aria-live="polite" aria-relevant="additions"></div>'+
       '<button id="new" hidden>有新消息 ↓</button>'+
       '<div id="quick"></div><p id="error" role="alert" hidden></p>'+
       '<form><label><span id="identity"></span><input id="alias" aria-label="聊天昵称" maxlength="12" autocomplete="off" hidden></label>'+
-      '<div class="line"><input id="text" aria-label="聊天消息" autocomplete="off" enterkeyhint="send"><button id="send" type="submit">发送</button></div></form></section>';
+      '<div class="line"><input id="text" aria-label="聊天消息" autocomplete="off" enterkeyhint="send"><button id="send" type="submit" disabled>发送</button></div></form></section>';
   const pane=$('#pane'),open=$('#open'),log=$('#log'),field=$('#text'),alias=$('#alias'),later=$('#new');
-  const notes=document.querySelector('#pad,#notes,#note');
-  const nativeButton=document.querySelector('#chatBtn,#chatToggle');
-  const nativeTitle=document.querySelector('#chat h3');
-  const publicButton=document.createElement('button');
+  const grip=$('#grip'),resize=$('#size');
+  host.toggleAttribute('data-hall',!!hall);
+  host.toggleAttribute('data-open',true);
   const channels={public:[],room:[]},drafts={public:'',room:''},unread={public:0,room:0};
   let channel='public',info={},socket=null,standalone=false,retry,away=false,ready=false;
-  let failureTimer,waiting=null;
+  let failureTimer,waiting=null,ackTimer;
   try{alias.value=localStorage.getItem('arcade-chat-name')||''}catch{}
   function error(text){
     clearTimeout(failureTimer);
@@ -35,19 +43,25 @@
   }
   function buttons(){
     const count=unread.public+unread.room;
-    open.querySelector('b').hidden=!count;
-    open.querySelector('b').textContent=count>99?'99+':String(count);
-    $('#public').textContent='公共频道'+(unread.public?' · '+unread.public:'');
-    publicButton.textContent='公共'+(unread.public?' · '+unread.public:'');
-    $('#room').hidden=!info.room;
-    $('#room').textContent='房间 '+(info.room||'')+(unread.room?' · '+unread.room:'');
-    for(const id of ['room','public'])$('#'+id).setAttribute('aria-pressed',String(channel===id));
+    for(const b of [open.querySelector('b'),badge])if(b){
+      b.hidden=!count;b.textContent=count?String(Math.min(99,count)):'';
+    }
+    for(const id of ['room','public']){
+      const tab=$('#'+id),name=id==='room'?'房间':'全局';
+      tab.setAttribute('aria-pressed',String(channel===id));
+      tab.setAttribute('aria-label',name);
+      tab.textContent=name+(unread[id]?' '+Math.min(99,unread[id]):'');
+    }
+    $('#room').disabled=!info.room||!ready;
+    $('#room').title=info.room?'房间 '+info.room:'加入联机房间后可用';
+    $('#public').title='所有游戏的玩家都能看到';
     $('#status').textContent=ready?'在线':'连接中';
     $('#status').classList.toggle('live',ready);
-    $('#send').disabled=!ready||!!waiting;
+    grip.title=(ready?'在线':'连接中')+(host.hasAttribute('data-dock')?'':' · 拖动移动');
+    $('#send').disabled=!ready||!!waiting||(channel==='room'&&!info.room);
   }
   function markRead(){
-    if(pane.hidden||document.hidden)return;
+    if(pane.hidden||host.hidden||document.hidden)return;
     unread[channel]=0;later.hidden=true;buttons();
   }
   const atBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<36;
@@ -61,81 +75,151 @@
     row.append(label,body);log.append(row);
     if(log.childElementCount>100)log.firstElementChild.remove();
   }
+  const phrases=document.querySelector('#chat #phrases');
+  function quickReplies(){
+    const local=channel==='room';
+    const game=local&&phrases?[...phrases.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(Boolean):[];
+    const lines=game.length?game:local?['准备好了','等一下','再来一局']:['大家好','有人一起吗？','我来！'];
+    $('#quick').replaceChildren(...lines.map(text=>{
+      const b=document.createElement('button');
+      b.textContent=text;b.onclick=()=>submit(text,false);return b;
+    }));
+  }
+  if(phrases)new MutationObserver(quickReplies).observe(phrases,{childList:true});
   function display(){
     log.replaceChildren();
     for(const m of channels[channel])append(m);
     const local=channel==='room';
-    field.placeholder=local?'发给同房玩家':'发给所有游戏的玩家';
+    field.placeholder=local?'发给房间 '+info.room:'发给所有玩家';
     field.value=drafts[channel];
     $('#identity').textContent=info.name?'以 '+info.name+' 发送':'昵称';
     alias.hidden=!!info.name;
     alias.placeholder=info.guest||'输入昵称';
-    $('#quick').replaceChildren();
-    for(const text of local?['准备好了','等一下','再来一局']:['大家好','有人一起吗？','我来！']){
-      const b=document.createElement('button');
-      b.textContent=text;b.onclick=()=>submit(text,false);$('#quick').append(b);
-    }
+    quickReplies();
     later.hidden=true;error('');buttons();tail();
   }
-  function hide(){
-    pane.hidden=true;open.setAttribute('aria-expanded','false');
-    if(root.activeElement)root.activeElement.blur();
+  // The hall and the wide puffer table reserve a column for chat.
+  // Elsewhere float above the game and keep the controls usable.
+  function dock(){
+    const onTable=!!(tableArea&&info.native&&info.room&&wideTable.matches&&!pane.hidden);
+    const parent=hall||(onTable?tableArea:document.body);
+    if(tableArea)tableArea.classList.toggle('chatting',onTable);
+    if(host.parentElement!==parent)parent.append(host);
+    host.toggleAttribute('data-dock',!!(hall||onTable)&&!pane.hidden);
+    host.toggleAttribute('data-table',onTable);
+    host.toggleAttribute('data-open',!pane.hidden);
+    open.setAttribute('aria-expanded',String(!pane.hidden));
+    nativeButton?.setAttribute('aria-expanded',String(!pane.hidden));
+    if(nativeButton)nativeButton.removeAttribute('aria-controls');
+    open.hidden=!!nativeButton&&!nativeButton.hidden;
+    schedule();
   }
-  function show(target){
-    if(target==='room'&&info.native){
-      hide();
-      if(document.querySelector('#chat')?.hidden)nativeButton?.click();
-      document.querySelector('#message')?.focus({preventScroll:true});
+  function hide(){
+    root.activeElement?.blur();
+    pane.hidden=true;dock();buttons();
+  }
+  function show(target=channel){
+    if(target==='room'&&(!ready||!info.room))return;
+    const changed=pane.hidden||channel!==target;
+    channel=target;pane.hidden=false;dock();
+    if(changed)display();else{buttons();tail()}
+  }
+  function toggle(){if(pane.hidden)show();else hide()}
+  function visibility(){
+    const wasHidden=host.hidden;
+    host.hidden=!!notes&&!notes.hidden;
+    if(host.hidden)root.activeElement?.blur();
+    else if(wasHidden&&!pane.hidden)display();
+    else if(!pane.hidden&&atBottom())markRead();
+    dock();
+  }
+  if(nativeButton){
+    // One panel for both channels, including games that have a chat shortcut in their own toolbar.
+    nativeButton.addEventListener('click',e=>{
+      e.preventDefault();e.stopImmediatePropagation();toggle();
+    },true);
+    new MutationObserver(visibility).observe(nativeButton,{attributes:true,attributeFilter:['hidden']});
+  }
+  if(notes)new MutationObserver(visibility).observe(notes,{attributes:true,attributeFilter:['hidden']});
+  if(tableArea)wideTable.addEventListener('change',dock);
+  open.onclick=toggle;$('#close').onclick=hide;
+  $('#room').onclick=()=>show('room');$('#public').onclick=()=>show('public');
+  resize.onclick=()=>{
+    const large=host.toggleAttribute('data-large');
+    resize.title=large?'缩小聊天框':'放大聊天框';
+    resize.setAttribute('aria-label',resize.title);
+    schedule();tail();
+  };
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const fixedControls='.joy,#boost,#cast,#dash,#powers,#drive,#controls,#touchControls,#slots,#actions,#tools,#hand,#mini,#seats button,#myTray,header.gamebar';
+  let manual=null,drag=null,frame=0;
+  function move(x,y){
+    host.style.left=Math.round(x)+'px';host.style.top=Math.round(y)+'px';
+  }
+  function position(){
+    frame=0;
+    if(host.hidden||host.hasAttribute('data-dock')||!host.offsetWidth)return;
+    const w=host.offsetWidth,h=host.offsetHeight,margin=innerWidth<760||innerHeight<500?8:16;
+    const right=Math.max(margin,innerWidth-w-margin),bottom=Math.max(margin,innerHeight-h-margin);
+    if(manual){
+      move(clamp(manual.x,margin,right),clamp(manual.y,margin,bottom));
       return;
     }
-    channel=target;
-    pane.hidden=false;open.setAttribute('aria-expanded','true');display();
-    if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true});
+    // Compare the corners and the spaces immediately above touch controls.
+    const choices=[[right,bottom],[right,margin],[margin,bottom],[margin,margin]];
+    const boxes=[];
+    const selector=fixedControls+',button,input,select,a[href],[role="button"]';
+    for(const el of document.querySelectorAll(selector)){
+      if(el.closest('#squares,#pad,#notes,#note,dialog:not([open]),[hidden]'))continue;
+      const r=el.getBoundingClientRect();
+      if(!r.width||!r.height||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;
+      if(r.width>innerWidth*.85&&r.height>innerHeight*.6)continue;
+      const fixed=el.matches(fixedControls);
+      boxes.push([r,fixed?3:1]);
+      if(fixed&&r.top>h+margin*2)choices.push([r.left+r.width/2<innerWidth/2?margin:right,r.top-h-margin]);
+      if(fixed&&r.bottom+margin<=bottom)choices.push([right,r.bottom+margin],[margin,r.bottom+margin]);
+    }
+    for(const x of [right,margin])choices.push([x,clamp(76,margin,bottom)],[x,(bottom+margin)/2]);
+    let best=Infinity,spot=choices[0];
+    for(const pt of choices){
+      const [x,y]=pt;
+      let overlap=0;
+      for(const [r,weight] of boxes){
+        const dx=Math.min(r.right+5,x+w)-Math.max(r.left-5,x);
+        const dy=Math.min(r.bottom+5,y+h)-Math.max(r.top-5,y);
+        if(dx>0&&dy>0)overlap+=weight*(dx*dy+500);
+      }
+      if(overlap<best){best=overlap;spot=pt}
+      if(!overlap)break;
+    }
+    move(...spot);
   }
-  function visibility(){
-    host.hidden=!!notes&&!notes.hidden;
-    if(host.hidden)hide();
-    open.hidden=!!nativeButton&&!nativeButton.hidden;
+  function schedule(){if(!frame)frame=requestAnimationFrame(position)}
+  const observer=new ResizeObserver(schedule);
+  observer.observe(host);
+  if(!hall){
+    for(const el of document.querySelectorAll(fixedControls+',main>section,#home,#play,#lobby,#roomView,header,footer'))observer.observe(el);
+    new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
   }
-  if(nativeTitle){
-    publicButton.type='button';
-    publicButton.setAttribute('aria-label','公共频道');
-    publicButton.style.cssText='display:inline-flex;vertical-align:middle;white-space:nowrap;margin-left:7px;border:1px solid currentColor;border-radius:10px;padding:3px 7px;min-width:0;min-height:0;height:auto;font:600 12px/1.3 sans-serif;color:inherit;background:transparent;box-shadow:none';
-    publicButton.onclick=e=>{e.stopPropagation();show('public')};
-    nativeTitle.append(publicButton);
-  }
-  for(const el of [notes,nativeButton])if(el)new MutationObserver(visibility).observe(el,{attributes:true,attributeFilter:['hidden']});
-  document.body.append(host);visibility();
-  // Keep the launcher clear of dash, spells and the touch joysticks. The
-  // controls can appear after joining a match or rotating a phone.
-  const controls=[...document.querySelectorAll('.joy,#boost,#cast,#dash,#powers,#drive,#controls,#touchControls,#slots,#actions')];
-  function position(){
-    if(!open.offsetWidth)return;
-    const dock=host.getBoundingClientRect(),h=open.offsetHeight;
-    let bottom=dock.bottom;
-    const boxes=controls.map(el=>el.getBoundingClientRect())
-      .filter(r=>r.width&&r.height&&r.right>dock.left-5&&r.left<dock.right+5)
-      .sort((a,b)=>b.bottom-a.bottom);
-    for(const r of boxes)if(r.top<bottom+6&&r.bottom>bottom-h-6&&r.top>h+12)bottom=r.top-9;
-    open.style.bottom=(dock.bottom-bottom)+'px';
-  }
-  if(controls.length){
-    const observer=new ResizeObserver(position);
-    for(const control of [...controls,open])observer.observe(control);
-    window.addEventListener('resize',position);
-  }
-  open.onclick=()=>pane.hidden?show(info.room?'room':'public'):hide();
-  $('#close').onclick=hide;
-  $('#room').onclick=()=>show('room');
-  $('#public').onclick=()=>show('public');
+  window.addEventListener('resize',schedule);
+  grip.onpointerdown=e=>{
+    if(host.hasAttribute('data-dock')||e.button!==0)return;
+    const r=host.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+    grip.setPointerCapture(e.pointerId);e.preventDefault();
+  };
+  grip.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    manual={x:e.clientX-drag.x,y:e.clientY-drag.y};schedule();
+  };
+  grip.onlostpointercapture=()=>{drag=null};
+  grip.ondblclick=()=>{manual=null;schedule()};
+  visibility();display();
   later.onclick=tail;
   field.oninput=()=>drafts[channel]=field.value;
   alias.onchange=()=>{try{localStorage.setItem('arcade-chat-name',alias.value.trim())}catch{}};
   log.onscroll=()=>{if(atBottom()&&!later.hidden)markRead()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&atBottom())markRead()});
-  document.addEventListener('pointerdown',e=>{
-    if(!pane.hidden&&!e.composedPath().includes(host)&&e.target!==publicButton)hide();
-  },true);
+
   // Do not let typing, including IME confirmation, activate shortcuts or fire weapons.
   root.addEventListener('keydown',e=>{
     e.stopPropagation();
@@ -149,10 +233,17 @@
   function submit(text,typed){
     if(!ready||socket?.readyState!==1)return error('正在连接聊天频道');
     if(waiting)return;
-    if(!text.trim())return error('请输入消息');
+    if(!/[^\s\p{Cf}\p{M}\p{Cc}]/u.test(text))return error('请输入消息');
+    if(channel==='room'&&!info.room)return error('请先加入联机房间');
     if(Array.from(text.trim()).length>120)return error('每条消息最多 120 个字');
     waiting={channel,text,typed};
-    socket.send(JSON.stringify({op:'chat:send',channel,room:info.room,text,name:alias.value}));
+    clearTimeout(ackTimer);
+    const pending=waiting;
+    ackTimer=setTimeout(()=>{
+      if(waiting===pending){waiting=null;buttons();error('未收到发送确认，请检查连接')}
+    },6000);
+    const native=channel==='room'&&info.native;
+    socket.send(JSON.stringify(native?{op:'chat',text}:{op:'chat:send',channel,room:info.room,text,name:alias.value}));
     buttons();field.focus({preventScroll:true});
   }
   function receive(m){
@@ -160,10 +251,11 @@
       const changed=info.room!==m.room||info.native!==m.native;
       if(changed){
         channels.room.length=0;unread.room=0;drafts.room='';
-        if(info.room||m.native)hide();
-        channel=m.room&&!m.native?'room':'public';
+        if(info.room||m.room)root.activeElement?.blur();
+        channel=m.room?'room':'public';
+        if(waiting?.channel==='room')waiting=null;
       }
-      info=m;ready=true;display();return;
+      info=m;ready=true;dock();display();return;
     }
     if(m.event==='error'){waiting=null;buttons();return error(m.message)}
     if(m.event!=='message'||(m.channel==='room'&&(!info.room||m.room!==info.room)))return;
@@ -201,14 +293,28 @@
       if(ws===socket)ws.send(JSON.stringify({op:'chat:watch'}));
     });
     ws.addEventListener('message',e=>{
-      if(typeof e.data!=='string'||!e.data.startsWith('{"type":"arcadeChat",'))return;
+      if(typeof e.data!=='string')return;
+      if(info.native&&ws===socket&&e.data.startsWith('{"type":"chat",')){
+        const msg=JSON.parse(e.data);
+        // Preserve seat speech bubbles when minimized. Both versions of a
+        // game speak the same room protocol, so no second broadcast is needed.
+        if(!pane.hidden||host.hidden)e.stopImmediatePropagation();
+        receive({...msg,event:'message',channel:'room',room:String(msg.code??info.room)});
+        if(pane.hidden)setTimeout(buttons,0);
+        return;
+      }
+      if(info.native&&ws===socket&&waiting?.channel==='room'&&e.data.startsWith('{"type":"error",')){
+        waiting=null;buttons();return;
+      }
+      if(!e.data.startsWith('{"type":"arcadeChat",'))return;
       e.stopImmediatePropagation();
       if(ws===socket)receive(JSON.parse(e.data));
     });
     ws.addEventListener('close',()=>{
       if(ws!==socket)return;
       socket=null;ready=false;waiting=null;buttons();
-      if(info.room)hide();
+      if(info.room){root.activeElement?.blur();channel='public';info={};
+        channels.room.length=0;unread.room=0;drafts.room='';dock();display()}
       if(!away)retry=setTimeout(fallback,own?3200:700);
     });
   }

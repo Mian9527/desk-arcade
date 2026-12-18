@@ -66,14 +66,14 @@ function wakeAudio(){
 }
 function tone(key){
   if(!audio||!sound||document.hidden||!$('#pad').hidden)return;
-  const notes={turn:[622,830],draw:[660,784,988],tap:[550],play:[290,400],pass:[260],
+  const notes={turn:[659,831,1109],draw:[660,784,988],tap:[550],play:[290,400],pass:[260],
     bomb:[205,100,65,45],win:[523,659,784,1046,1319],end:[523,392,330],chat:[660,880]}[key]||[470];
   notes.forEach((n,i)=>{
     const src=audio.createOscillator(),vol=audio.createGain(),boom=key==='bomb';
     const t=audio.currentTime+i*(boom?.05:key==='tap'||key==='play'?.04:.088);
     src.type=boom?'sawtooth':'triangle';src.frequency.setValueAtTime(n,t);
     if(boom||key==='play')src.frequency.exponentialRampToValueAtTime(n*.48,t+.1);
-    vol.gain.setValueAtTime(key==='tap'?.035:.055,t);
+    vol.gain.setValueAtTime(key==='turn'?.088:key==='tap'?.035:.055,t);
     vol.gain.exponentialRampToValueAtTime(.0001,t+(boom?.47:key==='tap'?.07:.23));
     src.connect(vol);vol.connect(audio.destination);src.start(t);src.stop(t+.5);
   });
@@ -122,7 +122,7 @@ function manual(){
     (o.short?'本桌顺子限 3 张，连对限 2 对。':'顺子至少 3 张，连对至少 2 对。')+'</p>'+
     '<h3>王与炸弹</h3><p>大小王不能单出，可以搭配普通牌代替'+(o.wildTwo?'任意点数':'除 2 之外的点数')+'。有多种配法时，点牌型旁的切换按钮。只剩一张王时点「不出」，等待补牌。</p>'+
     '<p>三张或四张同点数都是炸弹。王炸 ＞ 四炸 ＞ 三炸 ＞ 普通牌。炸弹张数相同时直接比点数。</p>'+
-    '<h3>轮到你时</h3><p>点牌或滑动选牌。点「提示」可轮换推荐。'+(o.forced?'本桌有牌必接。':'可以选「不出」。')+
+    '<h3>轮到你时</h3><p>点牌或滑动选牌。选好后点「出牌」，也可以在手牌或牌桌上点鼠标右键。点桌面空白处或按 Esc 取消选牌。轮到你时，金色提示条会显示手中能接的牌。点「提示」可轮换推荐。'+(o.forced?'本桌有牌必接。':'可以选「不出」。')+
     '接不上也要点「不出」。有人接牌后，轮回来仍可继续接。</p>'+
     '<p>一圈没人接，'+(o.all?'从最后出牌者起逆时针各摸一张，摸完为止':'最后出牌者摸一张')+'，由最后出牌者先出。牌堆空了就不再补牌。</p>'+
     '<h3>记分</h3><p>输家每剩一张扣 1 分，一手没出再翻倍。每打出一副炸弹，全桌翻倍。赢家获得其余人扣掉的总分。连续再来会累计，返回房间重置。</p>'+
@@ -157,6 +157,9 @@ function lobbyView(){
     [drawName(o),o.forced?'有牌必接':'可以过牌',o.short?'短顺':'可长顺',o.wildTwo?'王可配 2':'王不配 2'].map(s=>'<span>'+s+'</span>').join('')+'</div>'+
     (host?'<div class="row">'+btn('setup',icon('gear')+'牌桌设置')+btn('start',ready?'开始游戏':users.length<2?'等待牌友':'等待重连','gold',ready?'':'disabled')+'</div>':'<p>等待房主开局</p>')+'</div>';
 }
+function updateTitle(){
+  document.title=!$('#pad').hidden?'随手记':!play.hidden&&play.classList.contains('myturn')?'轮到你出牌 · 干瞪眼':'干瞪眼';
+}
 function screen(target){
   for(const el of [home,lobby,play,final])el.hidden=el!==target;
   document.body.classList.toggle('inside',target!==home);
@@ -166,7 +169,9 @@ function screen(target){
   $('#chatBtn').hidden=!state?.code&&!(state?.solo&&$('#chat h3 button'));
   $('#logBtn').hidden=target!==play;
   $('#meta').innerHTML=target===play?(state.code?'<span>'+esc(state.code)+'</span>':'')+'<span>第 '+state.handNo+' 局</span>':'';
-  $('#myMove').hidden=target!==play||state.game.turn!==state.me;
+  if(target!==play){
+    $('#myMove').hidden=true;play.classList.remove('myturn');updateTitle();
+  }
 }
 function toggleChat(on){
   $('#chat').hidden=!on;
@@ -192,7 +197,7 @@ function receiveChat(m){
 function notes(show){
   if(show)modal.close();
   $('main').hidden=show;$('#pad').hidden=!show;
-  document.title=show?'随手记':'干瞪眼';$('link[rel=icon]').href=show?'data:,':'/mark.svg';
+  updateTitle();$('link[rel=icon]').href=show?'data:,':'/mark.svg';
   if(show){
     try{$('textarea').value=localStorage.getItem('hall-notes')||''}catch{}
     $('textarea').focus();

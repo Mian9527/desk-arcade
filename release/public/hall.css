@@ -77,6 +77,22 @@ strong{border-radius:50%;height:clamp(38px,3.5vw,60px);color:var(--accent);backg
 @media(max-width:760px),(max-aspect-ratio:4/5){.game,.game.tanks,.game.dungeon{grid-column:1}.game span{font-size:13px}.game .foot h2 img{max-width:57cqw}main{width:92%;justify-content:flex-start;gap:17px;padding:20px 0}.tools{gap:10px}.status,kbd{display:none}button{font-size:13px;padding:8px 10px}h1{font-size:22px;gap:9px}.games{grid-template-columns:1fr;grid-template-rows:repeat(12,minmax(164px,1fr));height:max(calc(100dvh - 105px),min(590vw,3580px));min-height:2122px;gap:14px}.game{border-radius:18px}.arena .picture{background-position:76% 34%}.arena h2 img{width:54cqw}.game h2{font-size:11cqw}.tag{font-size:12px}.game{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* Keep the open conversation beside the covers, and above them on small screens. */
+main:has(> #arcade-chat[data-open]) .games{order:2}
+@media(min-width:1100px) and (min-aspect-ratio:4/5){
+ main:not([hidden]):has(> #arcade-chat[data-open]){
+   display:grid;align-content:center;grid-template-columns:minmax(0,1fr) clamp(260px,21.5vw,350px);
+   column-gap:clamp(14px,1.4vw,26px);width:min(95%,1950px);
+ }
+ main:has(> #arcade-chat[data-open]) header{grid-column:1/-1;grid-row:1}
+ main:has(> #arcade-chat[data-open]) .games{grid-column:1;grid-row:2;height:min(78vh,48vw,924px)}
+ main:has(> #arcade-chat[data-open]) .game:after{background:linear-gradient(4deg,#010817f5 1%,#020a2099 24%,transparent 61%),linear-gradient(110deg,#03102a69,transparent 52%)}
+}
+@media(min-width:1100px) and (max-width:1370px) and (min-aspect-ratio:4/5){
+ main:has(> #arcade-chat[data-open]) .game strong{display:none}
+ main:has(> #arcade-chat[data-open]) .game span{gap:4px}
+}
+
 @media(min-width:761px) and (min-aspect-ratio:4/5){
  main{width:min(92%,1670px);padding:3.3vh 0 4vh;gap:2.65vh}
  .games .game{grid-column:span 3}

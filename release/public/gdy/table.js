@@ -32,13 +32,14 @@ function renderSeat(i,where){
   const me=i===state.me,turn=i===g.turn;
   const status=!user?'电脑':!user.online?'离线':user.auto?'托管':'';
   const last=g.log.findLast(e=>e.seat===i&&e.trick===g.trick);
-  const action=turn?'<em>'+(me&&!user?.auto?'轮到你':user&&!user.online?'等候重连':'出牌中')+'</em>':last?.pass?'<em>不出</em>':'';
+  const action=turn?(me?'':'<em>'+(user&&!user.online?'等候重连':'出牌中')+'</em>'):last?.pass?'<em>不出</em>':'';
   const backs=Array.from({length:Math.min(p.count,5)},()=>'<i class="back"></i>').join('');
   const count='<span class="count '+(p.count===1?'one':'')+'">'+p.count+' 张</span>';
   return '<div class="seat '+where+(turn?' current':'')+'" data-seat="'+i+'">'+
     '<div class="photo">'+C.avatar(p.face)+(g.dealer===i?'<b class="dealer">庄</b>':'')+'</div>'+
     '<div class="seatInfo"><b class="name">'+esc(p.name)+'</b>'+
-    (me?'<small class="score">'+signed(p.total)+' 分</small>':'<div class="backs">'+backs+count+'</div>')+
+    '<small class="score" title="累计分数">'+signed(p.total)+' 分</small>'+
+    (me?'':'<div class="backs">'+backs+count+'</div>')+
     (status?'<small class="tag">'+status+'</small>':'')+'</div>'+action+'</div>';
 }
 function seats(){
@@ -89,6 +90,7 @@ function layoutHand(){
   const step=Math.min(size+6,(space-size)/Math.max(cols-1,1));
   hand.classList.toggle('overlap',step<size);
   hand.style.setProperty('--cw',size+'px');
+  hand.style.setProperty('--span',(size+(cols-1)*step)+'px');
   for(const [i,c] of [...hand.children].entries()){
     const line=Math.floor(i/cols),count=line?n-cols:cols;
     c.style.left=((hand.clientWidth-size)/2+(i%cols-(count-1)/2)*step)+'px';
@@ -125,14 +127,19 @@ function controls(){
   let info;
   if(auto)info='电脑托管中';
   else if(!turn)info='<b>'+person(g.turn)+'</b> 出牌中';
+  else if(pending)info='';
   else if(!hints.length)info=g.top?'要不起':'大小王不能单出';
   else if(choice){
     const sub=R.wildText(choice);
     const text=R.caption(choice)+(sub?' · '+sub:'');
     info=possible.length>1?btn('wild',text+icon('swap'),'change','title="切换牌型"'):text;
-  }else if(selected.size)info=R.invalid([...selected],g.top,state.opts);
-  else info=g.top?R.follow(g.top):'';
-  label.innerHTML=info;label.classList.toggle('myturn',turn);
+  }else if(selected.size)info=R.invalid([...selected],g.top,state.opts,hints);
+  else info=g.top?R.follow(g.top,hints):'';
+  const cue='<strong>'+icon('cards')+'轮到你出牌</strong>';
+  label.innerHTML=ready?cue+(info?'<span class="advice">'+info+'</span>':''):info;
+  play.classList.toggle('myturn',ready);
+  $('#myMove').hidden=!ready;
+  updateTitle();
   $('#pass').disabled=!ready||!!(hints.length&&(!g.top||state.opts.forced));
   $('#pass').classList.toggle('gold',ready&&!hints.length);
   $('#hint').disabled=!ready||!hints.length;
@@ -154,7 +161,7 @@ function paintTable(prev,changed){
     hintIndex=0;meaning='';
     hints=mineNow()?R.suggest(mine().hand,g.top,state.opts,g.players.some((p,i)=>i!==state.me&&p.count===1)):[];
     const e=g.log.at(-1);
-    tone(e?.move&&R.bomb(e.move)?'bomb':e?.draw?.includes(state.me)?'draw':mineNow()?'turn':e?.move?'play':'pass');
+    tone(mineNow()&&!onAuto()?'turn':e?.move&&R.bomb(e.move)?'bomb':e?.draw?.includes(state.me)?'draw':e?.move?'play':'pass');
   }
   seats();pile(changed);renderHand();controls();
   if(changed&&modal.open&&modal.classList.contains('history'))historyView();
@@ -202,7 +209,13 @@ hand.onclick=e=>{
 play.addEventListener('click',e=>{
   if(e.target.closest('#board')&&!e.target.closest('button'))clearCards();
 });
-hand.oncontextmenu=e=>{e.preventDefault();clearCards()};
+play.addEventListener('contextmenu',e=>{
+  if(e.button!==2)return;
+  e.preventDefault();
+  // A touch long press can also open a context menu. Only a mouse plays cards.
+  if((e.pointerType&&e.pointerType!=='mouse')||e.sourceCapabilities?.firesTouchEvents||drag)return;
+  if(selected.size)issue('play');
+});
 function issue(op){
   if(play.hidden||!mineNow()||pending||onAuto())return;
   const passing=op==='pass';

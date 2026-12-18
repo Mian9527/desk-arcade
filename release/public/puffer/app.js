@@ -87,6 +87,7 @@ function readChat(){
   unread.textContent='';
 }
 function toggleChat(open){
+  if(window.ArcadeChat)return;
   open=!!(open&&state?.code);
   chat.hidden=!open;
   chatToggle.setAttribute('aria-expanded',String(open));
