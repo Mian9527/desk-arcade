@@ -28,7 +28,7 @@ function profile(go=false){
 function friends(){
  if(!user?.bound)return profile(true);
  pop('好友对战',button('create',icon('plus')+'创建房间','btn primary wide')+
- '<div class="or">或</div><div class="joinrow"><input id="code" inputmode="numeric" autocomplete="off" placeholder="四位房号" aria-label="房间号" maxlength="4" value="'+(/^\d{4}$/.test(invite)?invite:'')+'">'+button('join','加入','btn pink')+'</div><p>同一局域网内，2 到 4 人开战</p>');
+ '<div class="or">或</div><div class="joinrow"><input id="code" inputmode="numeric" autocomplete="off" placeholder="四位房号" aria-label="房间号" maxlength="4" value="'+(/^\d{4}$/.test(invite)?invite:'')+'">'+button('join','加入','btn pink')+'</div><p>2 到 4 人开战</p>');
 }
 function rules(){
  const help=[['fire','拉弓','向后拖或按方向键开始拉弓，最多 5 秒，到时自动锁定。提前松手或按空格发射，拉回起点或按 Esc 取消。也可直接点落点。'],['users','同时发射','大家锁定后一起弹出。单人不限时，联机超时自动防守。'],['shield','防守','原地增重，更难被撞飞。红格本轮结束时塌陷，记得先离开。'],['trophy','胜负','每人两条命，掉下去扣一条。最多十轮，按剩余生命、存活轮数、击飞、拾取和距中心远近排名。'],['note','随手记','按 B 收起，Esc 返回。好友对战继续计时。']];
@@ -92,7 +92,7 @@ function displayed(r){
 }
 function connect(){
  if(duplicate)return;
- const s=ws=new WebSocket('ws://'+location.host+'/arena/play');
+ const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/arena/play');
  window.ArcadeChat?.attach(s);
  s.onopen=()=>s.send(JSON.stringify({op:'hello',key:store.read('link','',true)||store.read('ticket','')}));
  s.onmessage=evt=>{

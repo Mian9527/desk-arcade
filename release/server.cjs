@@ -20,7 +20,8 @@ function priority(x){
 const all=interfaces(),loopback={address:'127.0.0.1',netmask:'255.255.255.255'};
 const nic=process.argv[2]?[...all,loopback].find(x=>x.address===process.argv[2]):all[0]||loopback;
 if(!nic)throw Error('请指定本机当前局域网 IPv4 地址，或使用 127.0.0.1 仅在本机游玩');
-const ip=nic.address,host=ip+':'+port,origin='http://'+host;
+const ip=nic.address;
+const {host,origin,socketOrigin}=require('./origin.cjs')(ip,port,process.env.ARCADE_PUBLIC_ORIGIN);
 // A production launch must never inherit another test instance's storage.
 const data=path.join(__dirname,port===8000?'data':'data-'+port);
 fs.mkdirSync(data,{recursive:true});
@@ -94,7 +95,7 @@ for(const item of ['/index.html',...['index.html','gdy.css','rules.js','app.js',
 const content=createHash('sha256');
 content.update(fs.readFileSync(path.join(__dirname,'chat.cjs')));
 for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.update(name).update(file.etag);
-for(const name of ['server.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
+for(const name of ['server.cjs','origin.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
 const version=content.digest('hex').slice(0,12);
 const allowed=remote=>{
   if(!remote)return false;
@@ -125,7 +126,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   const body=gzip?file.zip:file.buf;
   res.setHeader('Content-Type',mime[file.ext]);
   res.setHeader('Cache-Control','no-cache');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' ws://"+host+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+socketOrigin+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');

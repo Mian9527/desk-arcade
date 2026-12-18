@@ -11,7 +11,7 @@ async function refresh(){
      const slot=$('#'+key);if(!slot)continue;
      slot.textContent=v.active?v.active+(key==='dungeon'?' 人冒险中':' 局对战中'):v.online?v.online+' 人在线':initial[key];
    }
-   $('#online').textContent=total?total+' 人在线':'局域网已连接';
+   $('#online').textContent=total?total+' 人在线':'已连接';
  }catch{$('#online').textContent='连接中';}
 }
 function toggle(on){

@@ -28,3 +28,7 @@ Thumbs.db
 .DS_Store
 .idea/
 .vscode/
+/cloud/access.json
+/cloud/state/
+/release/access.json
+/release/state/

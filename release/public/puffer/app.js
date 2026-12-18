@@ -161,7 +161,7 @@ window.addEventListener('pagehide',()=>{away=true;connected=false;ws?.close();if
 window.addEventListener('pageshow',e=>{if(e.persisted){away=false;connect()}});
 function connect(){
   if(away||ws?.readyState===0||ws?.readyState===1)return;
-  ws=new WebSocket('ws://'+location.host+'/puffer/play');
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/puffer/play');
   window.ArcadeChat?.attach(ws);
   ws.onopen=()=>{connected=true};
   ws.onclose=e=>{

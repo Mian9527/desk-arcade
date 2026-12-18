@@ -33,7 +33,7 @@ function friends(){
   const val=/^\d{4}$/.test(invite)?invite:'';
   pop('好友竞拍',button('create',icon('plus')+'创建房间','btn primary wide')+
     '<div class="divider"><span>或加入房间</span></div><div class="entry"><input id="code" placeholder="四位房号" maxlength="4" aria-label="房间号" value="'+val+'" inputmode="numeric" autocomplete="off">'+button('join','加入','btn sea')+
-    '</div><p class="hint">同一局域网内，2 至 4 人开拍。</p>');
+    '</div><p class="hint">2 至 4 人开拍。</p>');
   if(val)$('#code').focus();
 }
 function waiting(r){
@@ -122,7 +122,7 @@ function render(m){
 }
 function connect(){
   if(duplicate)return;
-  const socket=ws=new WebSocket('ws://'+location.host+'/auction/play');
+  const socket=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/auction/play');
   window.ArcadeChat?.attach(socket);
   socket.onopen=()=>socket.send(JSON.stringify({op:'hello',key:store.read('link','',true)||store.read('ticket','')}));
   socket.onmessage=event=>{

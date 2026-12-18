@@ -1,12 +1,22 @@
 # 摸鱼街机厅
 
-[下载 Windows x64 免安装包](https://github.com/Mian9527/desk-arcade/releases/download/v1.0.1/desk-arcade-v1.0.1-windows-x64.zip) · [发布说明](CHANGELOG.md) · [数据备份](#启动和数据) · [源码与测试](#源码与测试)
+[下载发布包](https://github.com/Mian9527/desk-arcade/releases) · [内网部署](#本地部署) · [公网部署](cloud/README.md) · [发布说明](CHANGELOG.md) · [数据备份](#启动和数据) · [源码与测试](#源码与测试)
 
 十二款游戏共用一个大厅。点封面进入游戏，点「街机厅」返回。大厅每 5 秒更新在线人数和对局数。
 
 ## 本地部署
 
-**Windows x64**　下载免安装包，完整解压到可写目录，双击 `desk-arcade/启动服务器.cmd`。保持窗口打开，用浏览器访问窗口显示的完整地址。同一子网的同事用相同地址即可加入。
+选择与你的电脑匹配的内网包，完整解压到可写目录。保持启动窗口打开，使用窗口显示的完整网址。同一子网的朋友可以用相同地址加入。
+
+| 电脑 | 压缩包后缀 | 双击启动 |
+| --- | --- | --- |
+| Mac，Apple 芯片 | `macos-arm64.zip` | `启动服务器.command` |
+| Mac，Intel | `macos-x64.zip` | `启动服务器.command` |
+| Windows x64 | `windows-x64.zip` | `启动服务器.cmd` |
+
+Mac 可在「关于本机」中查看芯片。请使用保留执行权限的解压工具，例如 macOS 自带的归档实用工具。下载的脚本未经 Apple 公证，请先核对来源和 SHA-256。
+
+**公网版**　阿里云 Windows Server 使用单独的 `cloud-windows-x64.zip`，配置公网 IPv4 和口令后通过 HTTPS 加入。详见[公网版说明](cloud/README.md)。不要直接转发内网端口。
 
 **源码版**　下载并解压仓库或克隆项目，安装 Node.js 24。在项目根目录直接运行以下命令。服务器和浏览器依赖、图片、题库及 WebAssembly 文件都已随源码提供，无需安装 npm 依赖或编译。
 
@@ -248,7 +258,7 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 ## 启动和数据
 
-在启动窗口按 Ctrl+C 停服。Windows 默认端口还可双击「停止服务器.cmd」。游戏使用浏览器本地存储和服务器数据，升级前请保留原来的访问地址、浏览器和数据目录。
+在启动窗口按 Ctrl+C 停服。默认端口还可双击「停止服务器.command」（Mac）或「停止服务器.cmd」（Windows）。Mac 自定义端口可运行 `./停止服务器.command 端口号`。游戏使用浏览器本地存储和服务器数据，升级前请保留原来的访问地址、浏览器和数据目录。
 
 仅同一子网可访问，请在可信局域网内使用。浏览器应输入启动时显示的完整地址。局域网 IP 变化时，书签和邀请链接也要更新。碰碰擂台、开仓大吉和摸鱼小岛各自管理昵称、成绩和房间。浏览器绑定信息与原地址关联，清除站点数据或换设备后可能无法恢复。
 
@@ -258,7 +268,9 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 ## 源码与测试
 
-用 PowerShell 7 执行 `./scripts/package.ps1` 可在 `dist` 生成 Windows x64 免安装包和 SHA-256 校验文件。脚本下载并校验 [Node.js 24.24.0 官方发行包](https://nodejs.org/dist/v24.24.0/)，仅打入运行时和许可。已有原始压缩包时，可用 `-NodeZip 路径` 离线打包。请勿把玩家数据、测试目录或打包产物提交到仓库。
+安装 Python 3.11 或更高版本，在项目根目录运行 `python3 scripts/package.py`（Windows 用 `py -3.11 scripts/package.py`）。脚本在 `dist` 生成三个内网包、一个 Windows 公网包和 `SHA256SUMS.txt`。仅打包需要 Python。首次构建会校验并缓存 Node.js 24.24.0 和 Caddy 2.11.9 原始归档，以后可离线重复构建。不要提交证书、口令和玩家数据。
+
+只打包 Windows 内网版时，也可用 PowerShell 7 执行 `./scripts/package.ps1` 可在 `dist` 生成 Windows x64 免安装包和 SHA-256 校验文件。脚本下载并校验 [Node.js 24.24.0 官方发行包](https://nodejs.org/dist/v24.24.0/)，仅打入运行时和许可。已有原始压缩包时，可用 `-NodeZip 路径` 离线打包。请勿把玩家数据、测试目录或打包产物提交到仓库。
 
 - release/chat.cjs 负责全局频道和房间校验，release/public/chat.js 和 chat.css 提供共用聊天窗。
 
@@ -276,24 +288,24 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 - 在解压根目录运行以下命令执行离线测试。
 
 ```powershell
-node.exe --no-warnings --test test/*.test.cjs
+node --no-warnings --test test/*.test.cjs
 ```
 
-运行 `node.exe test/gdy-sim.cjs 2000` 可在 2 至 6 人桌各跑 2,000 局电脑对战，检查 16 组桌规下的牌数和计分。
+运行 `node test/gdy-sim.cjs 2000` 可在 2 至 6 人桌各跑 2,000 局电脑对战，检查 16 组桌规下的牌数和计分。
 
-运行 `node.exe test/banner-sim.cjs 10` 可在四种模式和四张战场上复跑 160 局电脑对战，查看轮次、胜者和指令数。
+运行 `node test/banner-sim.cjs 10` 可在四种模式和四张战场上复跑 160 局电脑对战，查看轮次、胜者和指令数。
 
-运行 `node.exe test/echo-balance.cjs 15` 可按人数、难度和地图查看机器人对局结果，包括击倒、打散、核心、总分、分身贡献和最后一轮的场上人数。
+运行 `node test/echo-balance.cjs 15` 可按人数、难度和地图查看机器人对局结果，包括击倒、打散、核心、总分、分身贡献和最后一轮的场上人数。
 
-运行 `node.exe test/parcel-balance.cjs 24` 可比较三档机器人难度下的只建塔、攻守兼顾和备战后只寄怪。每种打法按相同种子轮换三张地图。结果只反映脚本表现。
+运行 `node test/parcel-balance.cjs 24` 可比较三档机器人难度下的只建塔、攻守兼顾和备战后只寄怪。每种打法按相同种子轮换三张地图。结果只反映脚本表现。
 
-运行 `node.exe test/cart-balance.cjs 40` 可用固定种子在三条赛道各跑 40 场机器人比赛，统计最后 200 米易主次数和完赛时间。
+运行 `node test/cart-balance.cjs 40` 可用固定种子在三条赛道各跑 40 场机器人比赛，统计最后 200 米易主次数和完赛时间。
 
-运行 `node.exe test/office-balance.cjs 100` 会在单人和 2 至 8 人房各模拟 100 局。第一列为脚本控制的员工数，-1 表示单人员工对电脑主管，0 表示单人主管对电脑员工。脚本只用本人的可见线索发出普通操作，结果用于比较规则，不代表真人胜率。
+运行 `node test/office-balance.cjs 100` 会在单人和 2 至 8 人房各模拟 100 局。第一列为脚本控制的员工数，-1 表示单人员工对电脑主管，0 表示单人主管对电脑员工。脚本只用本人的可见线索发出普通操作，结果用于比较规则，不代表真人胜率。
 
-运行 `node.exe test/expedition.cjs 3` 可用 30 种武器各自动闯关 3 次。加上 `--hard` 测试险境难度。运行 `node.exe test/balance.cjs 4` 可对比四档难度各 120 局的表现。脚本使用正常生命值和关卡奖励，途中反复读档校验。脚本结果只用于对照，不代表实际玩家胜率。
+运行 `node test/expedition.cjs 3` 可用 30 种武器各自动闯关 3 次。加上 `--hard` 测试险境难度。运行 `node test/balance.cjs 4` 可对比四档难度各 120 局的表现。脚本使用正常生命值和关卡奖励，途中反复读档校验。脚本结果只用于对照，不代表实际玩家胜率。
 
-在解压根目录运行 `node.exe test/duel.cjs 600 1000`，可用固定种子复跑 600 局机器人对测。每局两台新机器人和两台旧机器人自由对战，每对试验轮换座位。该测试使用单人决策强度，统计先后名次、击飞、红格逃生和决策耗时。
+在解压根目录运行 `node test/duel.cjs 600 1000`，可用固定种子复跑 600 局机器人对测。每局两台新机器人和两台旧机器人自由对战，每对试验轮换座位。该测试使用单人决策强度，统计先后名次、击飞、红格逃生和决策耗时。
 
 联机测试请启动单独的服务，将下面两条命令的示例地址换成本机当前局域网 IPv4。示例使用 18001，测试数据写入 `release/data-18001`。也可在启动命令和环境变量里同时换为 18002。完成后在测试服务窗口按 Ctrl+C。
 
@@ -309,11 +321,13 @@ $env:HALL_TEST_PORT='18001'
 npm run test:online
 ```
 
+macOS 终端可用 `AUCTION_VERIFY_IP=192.168.1.20 HALL_TEST_PORT=18001 npm run test:online`。在本机隔离测试时，可将测试服务和测试命令中的 IP 同时换为 `127.0.0.1`。
+
 《时间分身》可单独跑完整的联机六轮、房主接管、结算和再开局流程。
 
 ```powershell
 $env:ECHO_FULL="1"
-node.exe --test test/echo.cjs
+node --test test/echo.cjs
 Remove-Item Env:ECHO_FULL
 ```
 
@@ -321,6 +335,6 @@ Remove-Item Env:ECHO_FULL
 
 ```powershell
 $env:TANK_FULL="1"
-node.exe --test test/tanks.cjs
+node --test test/tanks.cjs
 Remove-Item Env:TANK_FULL
 ```
