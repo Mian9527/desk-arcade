@@ -1,0 +1,288 @@
+'use strict';
+const hand=$('#hand'),strip=$('#strip'),desk=$('#center');
+const selected=new Set(),bubbles=new Map();
+const mine=()=>state.game.players[state.me];
+const mineNow=()=>state.game.turn===state.me;
+const onAuto=()=>state.users.find(u=>u.seat===state.me)?.auto===true;
+const signed=n=>n>0?'+'+n:String(n);
+const person=i=>i===state.me?'你':esc(state.game.players[i].name);
+let descending=read('order')==='desc',hints=[],hintIndex=0,meaning='',drag=null,blastTimer,handKey='';
+function cancelTable(){
+  selected.clear();drag=null;handKey='';meaning='';hintIndex=0;
+  clearTimeout(blastTimer);$('#blast').hidden=true;
+  for(const {timer} of bubbles.values())clearTimeout(timer);
+  bubbles.clear();
+}
+function bubble(seat,text){
+  clearTimeout(bubbles.get(seat)?.timer);
+  const timer=setTimeout(()=>{
+    $('#bubble-'+seat)?.remove();bubbles.delete(seat);
+  },3000);
+  bubbles.set(seat,{text,timer});showBubble(seat);
+}
+function showBubble(i){
+  const data=bubbles.get(i),seat=$('[data-seat="'+i+'"]');
+  if(!data||!seat)return;
+  $('#bubble-'+i)?.remove();
+  const el=document.createElement('span');
+  el.className='speech';el.id='bubble-'+i;el.textContent=data.text;seat.append(el);
+}
+function renderSeat(i,where){
+  const g=state.game,p=g.players[i],user=state.users.find(u=>u.seat===i);
+  const me=i===state.me,turn=i===g.turn;
+  const status=!user?'电脑':!user.online?'离线':user.auto?'托管':'';
+  const last=g.log.findLast(e=>e.seat===i&&e.trick===g.trick);
+  const action=turn?'<em id="clock">出牌中</em>':last?.pass?'<em>不出</em>':'';
+  const backs=Array.from({length:Math.min(p.count,5)},()=>'<i class="back"></i>').join('');
+  const count='<span class="count '+(p.count===1?'one':'')+'">'+p.count+' 张</span>';
+  return '<div class="seat '+where+(turn?' current':'')+'" data-seat="'+i+'">'+
+    '<div class="photo">'+C.avatar(p.face)+(g.dealer===i?'<b class="dealer">庄</b>':'')+'</div>'+
+    '<div class="seatInfo"><b class="name">'+esc(p.name)+'</b>'+
+    (me?'<small class="score">'+signed(p.total)+' 分</small>':'<div class="backs">'+backs+count+'</div>')+
+    (status?'<small class="tag">'+status+'</small>':'')+'</div>'+action+'</div>';
+}
+function seats(){
+  const g=state.game;
+  // Look across the table from this seat. Seat order proceeds clockwise.
+  const layout=[[],[],['north'],['upperL','upperR'],['left','north','right'],
+    ['left','upperL','upperR','right'],['left','farL','north','farR','right']];
+  $('#seats').innerHTML=layout[g.players.length].map((pos,j)=>renderSeat((state.me+j+1)%g.players.length,pos)).join('');
+  $('#me').innerHTML=renderSeat(state.me,'self');
+  for(const seat of bubbles.keys())showBubble(seat);
+  clock();
+}
+function clock(){
+  if(play.hidden||!state?.game)return;
+  const el=$('#clock');
+  if(!el)return;
+  const active=state.users.find(u=>u.seat===state.game.turn);
+  const sec=Math.max(0,Math.ceil((due-Date.now())/1000));
+  const text=due&&active?.online&&!active.auto?sec+' 秒':mineNow()&&!onAuto()?'轮到你':'出牌中';
+  if(text!==el.textContent){
+    el.textContent=text;
+    el.classList.toggle('warn',!!due&&sec<=5);
+  }
+}
+setInterval(clock,250);
+function pile(changed){
+  const g=state.game,m=g.top,event=g.log.at(-1);
+  $('#stock').innerHTML='<span class="stockBack back"></span><b>余 '+g.left+' 张</b><span class="multiple">× '+2**g.bombs+'</span>';
+  if(!changed)return;
+  if(m){
+    desk.innerHTML='<div class="lead"><b>'+person(m.seat)+'</b><span>'+R.caption(m)+'</span></div>'+
+      '<div class="spread '+(event?.move?'thrown':'')+'">'+m.cards.map((id,i)=>C.front(id,false,m.values[i])).join('')+'</div>';
+    fitSpread();
+  }else{
+    const won=event?.draw;
+    const note=!won?'':!won.length?'牌堆已空':won.length===1?person(won[0])+'补了 1 张':won.length===g.players.length?'每人补了 1 张':'最后 '+won.length+' 张已补完';
+    desk.innerHTML='<div class="openTurn"><small>第 '+g.trick+' 圈</small><strong>'+person(g.turn)+'先出</strong>'+(note?'<span>'+note+'</span>':'')+'</div>';
+  }
+  if(event?.move&&R.bomb(event.move)){
+    const el=$('#blast');
+    clearTimeout(blastTimer);el.hidden=false;
+    el.innerHTML='<b>'+R.caption(event.move)+'</b>'+Array.from({length:16},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
+    blastTimer=setTimeout(()=>el.hidden=true,760);
+  }
+}
+function fitSpread(){
+  const row=desk.querySelector('.spread');
+  if(!row||!desk.clientWidth)return;
+  const n=row.childElementCount,space=desk.clientWidth;
+  const size=Math.min(114,Math.max(44,$('#board').clientHeight*.35),space/(1+(n-1)*.39));
+  const step=Math.min(size+5,(space-size-4)/Math.max(n-1,1));
+  row.classList.toggle('overlap',step<size);
+  row.style.setProperty('--cw',size+'px');row.style.setProperty('--step',step+'px');
+}
+function layoutHand(){
+  if(play.hidden||!hand.clientWidth)return;
+  const n=hand.childElementCount;
+  if(!n)return;
+  const space=hand.clientWidth-4,height=hand.clientHeight;
+  const rows=n>(space<490?10:16)?2:1,cols=Math.ceil(n/rows);
+  const size=Math.min(151,Math.max(44,(height-24)/(rows===1?1.4:2.02)),space/(1+(cols-1)*.42));
+  const step=Math.min(size+6,(space-size)/Math.max(cols-1,1));
+  hand.classList.toggle('overlap',step<size);
+  hand.style.setProperty('--cw',size+'px');
+  for(const [i,c] of [...hand.children].entries()){
+    const line=Math.floor(i/cols),count=line?n-cols:cols;
+    c.style.left=((hand.clientWidth-size)/2+(i%cols-(count-1)/2)*step)+'px';
+    c.style.bottom=(rows===2&&line===0?size*.62:0)+'px';
+    c.style.zIndex=String(i+1);
+  }
+}
+function renderHand(){
+  const p=mine(),ids=descending?p.hand.slice().reverse():p.hand;
+  const key=ids.join('.')+'/'+p.fresh;
+  if(key===handKey)return;
+  handKey=key;
+  hand.innerHTML=ids.map(id=>C.front(id,true)).join('');
+  [...hand.children].forEach((c,i)=>{
+    if(+c.dataset.id===p.fresh)c.classList.add('fresh');
+    if(!state.game.log.length){c.classList.add('deal');c.style.setProperty('--i',i)}
+  });
+  layoutHand();
+}
+function syncSelection(){
+  for(const b of hand.children){
+    const pressed=selected.has(+b.dataset.id);
+    if(b.getAttribute('aria-pressed')!==String(pressed))b.setAttribute('aria-pressed',pressed);
+  }
+}
+function controls(){
+  if(play.hidden)return;
+  const g=state.game,turn=mineNow(),auto=onAuto(),ready=turn&&!auto&&!pending;
+  const possible=R.forms([...selected],g.top,state.opts);
+  const choice=possible.find(c=>c.key===meaning)||possible[0];
+  meaning=choice?.key||'';
+  syncSelection();
+  const label=$('#turn');
+  let info;
+  if(auto)info='电脑托管中';
+  else if(!turn)info='<b>'+person(g.turn)+'</b> 出牌中';
+  else if(!hints.length)info='要不起，自动过牌';
+  else if(choice){
+    const sub=R.wildText(choice);
+    const text=R.caption(choice)+(sub?' · '+sub:'');
+    info=possible.length>1?btn('wild',text+icon('swap'),'change','title="切换牌型"'):text;
+  }else if(selected.size)info=R.invalid([...selected],g.top,state.opts);
+  else info=g.top?R.follow(g.top):'';
+  label.innerHTML=info;label.classList.toggle('myturn',turn);
+  $('#pass').disabled=!ready||!g.top||!!(state.opts.forced&&hints.length);
+  $('#pass').textContent=turn&&g.top&&!hints.length?'要不起':'不出';
+  $('#hint').disabled=!ready||!hints.length;
+  $('#go').disabled=!ready||!choice;
+  $('#auto').innerHTML=icon('bot')+(auto?'取消托管':'托管');
+  $('#auto').classList.toggle('lit',auto);
+  $('#speed').hidden=!state.solo;
+  $('#speed').innerHTML=icon('speed')+(state.fast?'快速':'常速');
+  $('#speed').classList.toggle('lit',state.fast);
+}
+function paintTable(prev,changed){
+  const g=state.game;
+  if(prev?.game?.phase!=='play'||prev.handNo!==state.handNo){
+    cancelTable();
+  }
+  if(changed){
+    drag=null;
+    if(prev?.game?.turn===state.me||prev?.handNo!==state.handNo)selected.clear();
+    hintIndex=0;meaning='';
+    hints=mineNow()?R.suggest(mine().hand,g.top,state.opts,g.players.some((p,i)=>i!==state.me&&p.count===1)):[];
+    const e=g.log.at(-1);
+    tone(e?.move&&R.bomb(e.move)?'bomb':e?.draw?.includes(state.me)?'draw':mineNow()?'turn':e?.move?'play':'pass');
+  }
+  seats();pile(changed);renderHand();controls();
+  if(changed&&modal.open&&modal.classList.contains('history'))historyView();
+}
+const sizing=new ResizeObserver(()=>{layoutHand();fitSpread()});
+sizing.observe(hand);sizing.observe(desk);
+function clearCards(){
+  if(!selected.size)return false;
+  selected.clear();hintIndex=0;meaning='';controls();return true;
+}
+function toggleCard(id){
+  if(selected.has(id))selected.delete(id);
+  else selected.add(id);
+  meaning='';hintIndex=0;tone('tap');controls();
+}
+function updateDrag(last){
+  const {first,prior,add,ids}=drag;
+  drag.last=last;
+  selected.clear();for(const id of prior)selected.add(id);
+  for(let k=Math.min(first,last);k<=Math.max(first,last);k++){
+    if(add)selected.add(ids[k]);else selected.delete(ids[k]);
+  }
+  hintIndex=0;meaning='';controls();tone('tap');
+}
+hand.onpointerdown=e=>{
+  const card=e.target.closest('[data-id]');
+  if(!card||e.button!==0||!e.isPrimary||pending||onAuto())return;
+  e.preventDefault();wakeAudio();
+  const id=+card.dataset.id,ids=[...hand.children].map(c=>+c.dataset.id);
+  drag={pointer:e.pointerId,ids,first:ids.indexOf(id),prior:[...selected],add:!selected.has(id)};
+  hand.setPointerCapture(e.pointerId);updateDrag(drag.first);
+};
+hand.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  const card=document.elementFromPoint(e.clientX,e.clientY)?.closest('#hand .card');
+  if(!card)return;
+  const idx=drag.ids.indexOf(+card.dataset.id);
+  if(idx>=0&&idx!==drag.last)updateDrag(idx);
+};
+hand.onlostpointercapture=()=>{drag=null};
+hand.onclick=e=>{
+  const card=e.target.closest('[data-id]');
+  if(card&&e.detail===0&&!pending&&!onAuto())toggleCard(+card.dataset.id);
+};
+play.addEventListener('click',e=>{
+  if(e.target.closest('#board')&&!e.target.closest('button'))clearCards();
+});
+hand.oncontextmenu=e=>{e.preventDefault();clearCards()};
+function issue(op){
+  if(play.hidden||!mineNow()||pending||onAuto())return;
+  const passing=op==='pass';
+  if($(passing?'#pass':'#go').disabled)return;
+  pending=send(op,passing?{}:{cards:[...selected],key:meaning});
+  controls();
+}
+function historyView(){
+  const g=state.game;
+  const known=new Set([...mine().hand,...g.log.flatMap(e=>e.move?.cards||[])]);
+  const counts=Array(17).fill(0);
+  for(let id=0;id<54;id++)if(!known.has(id))counts[R.rank(id)]++;
+  const counter=counts.slice(3).map((n,i)=>'<div class="'+(n?'':'zero')+'"><b>'+R.faces[3+i]+'</b><span>'+n+'</span></div>').join('');
+  const list=g.log.slice().reverse().map(e=>{
+    const name=person(e.seat);
+    const m=e.move;
+    const draw=e.draw?.length?'<p>第 '+e.trick+' 圈结束 · '+(e.draw.length===1?person(e.draw[0])+'补 1 张':e.draw.length+' 人补牌')+'</p>':'';
+    return draw+'<div class="entry"><small>'+e.trick+'</small><b>'+name+'</b><div>'+(e.pass?'不出':C.mini(m))+'</div></div>';
+  }).join('');
+  const html='<div id="counter" aria-label="未见牌数">'+counter+'</div><p>未见牌数，不含自己的手牌和已打出的牌。</p><div class="log">'+(list||'<p>还没人出牌。</p>')+'</div>';
+  if(modal.open&&modal.classList.contains('history')){
+    const pos=modal.scrollTop;
+    $('#updates').innerHTML=html;modal.scrollTop=pos;
+  }else dialog('出牌记录','<div id="updates">'+html+'</div>','history');
+}
+function resultView(){
+  const g=state.game,win=g.winner===state.me;
+  const name=g.winner<0?'平局':win?'你赢了！':person(g.winner)+' 获胜';
+  const people=g.players.map((p,i)=>({...p,i})).sort((a,b)=>b.delta-a.delta);
+  const finalCards=g.top;
+  const results=people.map(p=>'<div class="resultRow '+(g.winner===p.i?'winner':'')+'"><div class="resultName">'+C.avatar(p.face)+
+    '<b>'+esc(p.name)+'</b>'+(p.i===state.me&&p.name!=='我'?'<small>我</small>':'')+'</div><div class="reveal">'+
+    (p.hand.length?(p.shut?'<i>未出 ×2</i>':'')+p.hand.map(id=>C.small(id)).join(''):'出完')+'</div>'+
+    '<b class="delta">'+signed(p.delta)+'</b><b>'+signed(p.total)+'</b></div>').join('');
+  const again=state.host&&state.canAgain?btn('again','再来一局','gold'):'';
+  const next=state.solo?btn('quit','回到首页'):state.host?btn('lobby','返回房间'):btn('quit','离开房间');
+  final.innerHTML='<div class="panel report"><div class="outcome">'+icon('trophy')+'<h2>'+name+'</h2></div>'+
+   '<p>第 '+state.handNo+' 局 · '+g.bombs+' 炸 · 全桌 ×'+2**g.bombs+'</p>'+
+   (finalCards?'<div class="lastPlay">'+C.mini(finalCards)+'<span>'+R.caption(finalCards)+'</span></div>':'')+
+   '<div class="resultRow headerRow"><span>玩家</span><span>剩牌</span><span>本局</span><span>累计</span></div>'+
+   results+'<div class="row">'+btn('history','牌记')+next+again+'</div>'+(!state.host?'<p>等待房主继续</p>':'')+'</div>';
+}
+Object.assign(ops,{
+  history:historyView,pass:()=>issue('pass'),play:()=>issue('play'),
+  hint(){
+    if(play.hidden||$('#hint').disabled)return;
+    const choice=hints[hintIndex++%hints.length];
+    selected.clear();for(const id of choice.cards)selected.add(id);
+    meaning=choice.key;tone('tap');controls();
+  },
+  wild(){
+    const list=R.forms([...selected],state.game.top,state.opts);
+    if(list.length<2)return;
+    meaning=list[(list.findIndex(m=>m.key===meaning)+1)%list.length].key;
+    controls();tone('tap');
+  },
+  sort(){
+    descending=!descending;save('order',descending?'desc':'asc');
+    renderHand();controls();tone('tap');
+  },
+  auto(){
+    clearCards();send('auto',{on:!onAuto()});
+  },
+  speed(){
+    fast=!state.fast;save('fast',fast?'yes':'no');
+    send('speed',{fast});
+  }
+});
+boot();

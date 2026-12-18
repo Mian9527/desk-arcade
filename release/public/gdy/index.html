@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<script defer src="/chat.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#062f31">
+<title>干瞪眼</title>
+<link rel="icon" href="/mark.svg">
+<link rel="preload" as="image" href="cover.webp">
+<link rel="stylesheet" href="gdy.css">
+<script defer src="rules.js"></script>
+<script defer src="cards.js"></script>
+<script defer src="app.js"></script>
+<script defer src="table.js"></script>
+</head>
+<body>
+<main>
+ <header>
+  <a id="exit" href="/"><i data-icon="back"></i><span>街机厅</span></a>
+  <div id="meta"></div>
+  <nav>
+   <button id="logBtn" data-do="history" title="出牌记录" hidden><i data-icon="book"></i><span class="wide">牌记</span></button>
+   <button id="chatBtn" data-do="chat" hidden><i data-icon="chat"></i>聊天<sup hidden></sup></button>
+   <button data-do="help" title="玩法规则"><i data-icon="help"></i><span class="wide">玩法</span></button>
+   <button data-do="sound" aria-label="音效"></button>
+   <button data-do="notes" aria-label="随手记" title="随手记 B"><i data-icon="note"></i><span class="wide">随手记</span></button>
+  </nav>
+ </header>
+ <section id="home">
+  <div class="welcome">
+   <h1><img src="logo.svg" alt="干瞪眼"></h1>
+   <div class="login panel">
+    <div class="who"><button class="faceBtn" aria-label="更换头像" data-do="avatar"></button>
+      <input id="nick" placeholder="输入昵称" aria-label="昵称" maxlength="10" autocomplete="off"></div>
+    <button data-do="solo" class="gold start"><i data-icon="cards"></i>单人开局</button>
+    <div class="row"><button data-do="create"><i data-icon="plus"></i>创建房间</button><button data-do="joinBox"><i data-icon="join"></i>加入房间</button></div>
+    <button data-do="setup" id="prefs"><i data-icon="gear"></i><span></span><i data-icon="next"></i></button>
+   </div>
+  </div>
+ </section>
+ <section id="lobby" hidden></section>
+ <section id="play" hidden>
+  <div class="felt" aria-hidden="true"></div>
+  <div id="board">
+    <div id="seats"></div>
+    <div id="stock"></div>
+    <div id="center"></div>
+    <div id="blast" hidden></div>
+  </div>
+  <div id="strip">
+    <div id="turn" aria-live="polite"></div>
+    <div id="actions">
+     <button data-do="pass" id="pass">不出</button>
+     <button data-do="hint" id="hint"><i data-icon="bulb"></i>提示</button>
+     <button data-do="play" id="go" class="gold">出牌</button>
+    </div>
+  </div>
+  <div id="rack">
+    <div id="me"></div>
+    <div id="hand" role="group" aria-label="我的手牌"></div>
+    <div id="tools">
+      <button data-do="sort" title="切换升降序"><i data-icon="sort"></i>理牌</button>
+      <button data-do="auto" id="auto"></button>
+      <button data-do="speed" id="speed" hidden></button>
+    </div>
+  </div>
+ </section>
+ <section id="final" hidden></section>
+ <aside id="chat" class="panel" aria-label="房间聊天" hidden>
+   <div class="head"><h3>房间聊天</h3><button id="myMove" data-do="chat" hidden>轮到你了</button><button class="icon" data-do="chat" aria-label="收起聊天"><i data-icon="close"></i></button></div>
+   <div id="messages" role="log" aria-live="polite"></div>
+   <div id="phrases"></div>
+   <form id="compose"><input id="message" placeholder="说点什么…" aria-label="聊天消息" autocomplete="off" enterkeyhint="send"><button class="gold">发送</button></form>
+ </aside>
+ <div id="linkState" hidden>正在恢复座位…</div>
+</main>
+<dialog id="modal"></dialog>
+<div id="toast" role="status" hidden></div>
+<section hidden id="pad"><div>随手记<button data-do="return">返回　Esc</button></div><textarea placeholder="记录事项…" spellcheck="false" aria-label="随手记"></textarea></section>
+</body></html>

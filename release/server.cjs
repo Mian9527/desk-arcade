@@ -1,0 +1,201 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os');
+const {createHash}=require('node:crypto');
+const {gzipSync}=require('node:zlib');
+const {WebSocketServer}=require('./vendor/ws');
+const {ChatHub}=require('./chat.cjs');
+const {Tables}=require('./table.cjs');
+const port=Number(process.argv[3]??8000);
+if(!Number.isInteger(port)||port<1||port>65535)throw Error('无效的端口号');
+const root=path.join(__dirname,'public');
+function interfaces(){
+  return Object.entries(os.networkInterfaces()).flatMap(([name,list])=>list.map(dev=>({...dev,name})))
+    .filter(x=>x.family==='IPv4'&&!x.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(x.address))
+    .sort((a,b)=>priority(b)-priority(a));
+}
+function priority(x){
+  return /本机网卡|^(以太网|Ethernet|WLAN|Wi-Fi)/i.test(x.name)?3:
+    /virtualbox|VMware|WSL|Default Switch|VPN|TUN|loopback/i.test(x.name)?0:1;
+}
+const all=interfaces(),loopback={address:'127.0.0.1',netmask:'255.255.255.255'};
+const nic=process.argv[2]?[...all,loopback].find(x=>x.address===process.argv[2]):all[0]||loopback;
+if(!nic)throw Error('请指定本机当前局域网 IPv4 地址，或使用 127.0.0.1 仅在本机游玩');
+const ip=nic.address,host=ip+':'+port,origin='http://'+host;
+// A production launch must never inherit another test instance's storage.
+const data=path.join(__dirname,port===8000?'data':'data-'+port);
+fs.mkdirSync(data,{recursive:true});
+const {Tables:Auction}=require('./auction/table.cjs');
+const {Profiles}=require('./island/profile.cjs');
+const {League}=require('./island/league.cjs');
+const profiles=new Profiles(path.join(data,'island.sqlite'));
+const {GdyRooms}=require('./gdy-room.cjs');
+const {BannerRooms}=require('./banner-room.cjs');
+const {PufferRooms}=require('./puffer-room.cjs');
+const {EchoRooms}=require('./echo-room.cjs');
+const {ParcelRooms}=require('./parcel-room.cjs');
+const {CartRooms}=require('./cart-room.cjs');
+const {OfficeRooms}=require('./office-room.cjs');
+const {TankRooms}=require('./tank-room.cjs');
+// Combat, the run and the armory live on the device. The hall only needs presence.
+const dungeon={
+  rooms:new Map(),
+  message(ws,msg){
+    if(msg?.op!=='state'||typeof msg.active!=='boolean'||msg.active===this.rooms.has(ws))return;
+    if(msg.active)this.rooms.set(ws,{solo:true,game:{phase:'play'}});
+    else this.rooms.delete(ws);
+    this.onActivity();
+  },
+  logout(ws){this.rooms.delete(ws)},
+  close(){this.rooms.clear()}
+};
+const services={
+  gdy:new GdyRooms(),
+  banner:new BannerRooms(),
+  puffer:new PufferRooms(),
+  echo:new EchoRooms(),
+  parcel:new ParcelRooms(),
+  cart:new CartRooms(),
+  office:new OfficeRooms(),
+  dungeon,
+  tanks:new TankRooms(),
+  arena:new Tables(path.join(data,'arena.sqlite')),
+  auction:new Auction(path.join(data,'auction.sqlite')),
+  island:new League(profiles)
+};
+services.gdy.busy=services.banner.busy=services.puffer.busy=services.echo.busy=services.parcel.busy=services.cart.busy=services.office.busy=services.tanks.busy=code=>Object.values(services).some(s=>s.rooms.has(code));
+const live=new WebSocketServer({noServer:true,maxPayload:420000,perMessageDeflate:false,clientTracking:true});
+const chat=new ChatHub(services,live.clients);
+function activity(){
+  const games={};
+  for(const [name,svc] of Object.entries(services)){
+    const active=[...svc.rooms.values()].filter(r=>name==='island'?['racing','countdown'].includes(r.state):r.game&&r.game.phase!=='end').length;
+    const online=[...live.clients].filter(c=>c.service===name&&c.readyState===1).length;
+    games[name]={active,online,rooms:svc.rooms.size};
+  }
+  return games;
+}
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
+  '.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png'};
+const assets=new Map();
+function loadAssets(dir,prefix){
+  for(const f of fs.readdirSync(dir,{withFileTypes:true})){
+    if(!/^[\w.-]+$/.test(f.name)||f.name.startsWith('.'))continue;
+    if(f.isDirectory()&&['art','material','auction','arena','island','tanks','dungeon','office','cart','parcel','echo','puffer','banner','gdy'].includes(f.name)){loadAssets(path.join(dir,f.name),prefix+f.name+'/');continue;}
+    const ext=path.extname(f.name);if(!mime[ext]||!f.isFile())continue;
+    const pathName=prefix+f.name,buf=fs.readFileSync(path.join(dir,f.name));
+    const etag='"'+createHash('sha256').update(buf).digest('hex').slice(0,24)+'"';
+    const zip=/^\.(css|js|svg|html|wasm)$/.test(ext)?gzipSync(buf,{level:7}):null;
+    assets.set(pathName,{buf,zip,etag,ext});
+  }
+}
+loadAssets(root,'/');
+for(const item of ['/index.html',...['index.html','gdy.css','rules.js','app.js','cards.js','table.js','cover.webp','avatars.webp','logo.svg'].map(f=>'/gdy/'+f),...['index.html','rules.js','art.js','battle.js','app.js','war.js','banner.css','cover.webp','logo.svg','portraits.webp','army.webp','tiles.webp'].map(f=>'/banner/'+f),'/puffer/index.html','/puffer/app.js','/puffer/table.css','/puffer/cover.webp','/puffer/logo.svg','/echo/index.html','/echo/engine.js','/echo/net.js','/echo/scene.js','/echo/app.js','/echo/echo.css','/echo/cover.webp','/echo/logo.webp','/parcel/index.html','/parcel/parcel.css','/parcel/engine.js','/parcel/app.js','/parcel/scene.js','/parcel/cover.webp','/parcel/logo.webp','/cart/index.html','/cart/cart.css','/cart/engine.js','/cart/app.js','/cart/scene.js','/cart/cover.webp','/cart/logo.webp','/office/index.html','/office/office.css','/office/logic.js','/office/app.js','/office/scene.js','/office/three.js','/office/cover.webp','/office/logo.webp','/art/dahuang.webp','/island/title.webp','/dungeon/index.html','/dungeon/art/keyart.jpg','/dungeon/art/weapons.webp','/dungeon/engine.js','/dungeon/app.js','/tanks/index.html','/tanks/art/cover.webp','/tanks/art/title.webp','/tanks/art/blocks.webp','/tanks/world.js','/island/index.html','/arena/index.html','/auction/index.html','/island/game.wasm','/art/pilots.webp'])
+  if(!assets.has(item))throw Error('缺少资源 '+item);
+const content=createHash('sha256');
+content.update(fs.readFileSync(path.join(__dirname,'chat.cjs')));
+for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.update(name).update(file.etag);
+for(const name of ['server.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
+const version=content.digest('hex').slice(0,12);
+const allowed=remote=>{
+  if(!remote)return false;
+  const bits=v=>v.split('.').reduce((n,s)=>(n<<8)|Number(s),0);
+  return (bits(remote)&bits(nic.netmask))===(bits(ip)&bits(nic.netmask));
+};
+const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,headersTimeout:10000},(req,res)=>{
+  function reject(n){res.writeHead(n,{'Cache-Control':'no-store'});res.end();}
+  if(req.headers.host!==host||!allowed(req.socket.remoteAddress))return reject(403);
+  if(req.method!=='GET'&&req.method!=='HEAD')return reject(405);
+  const pathname=req.url.split('?')[0];
+  if(pathname==='/health'){
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    res.end(JSON.stringify({game:'arcade',version,ok:true,games:activity()}));return;
+  }
+  function redirect(target){res.writeHead(302,{'Location':target,'Cache-Control':'no-store'});res.end();}
+  if(/^\/(island|auction|arena|tanks|dungeon|office|cart|parcel|echo|puffer|banner|gdy)$/.test(pathname))return redirect(pathname+'/'+req.url.slice(pathname.length));
+  if(pathname==='/'&&req.url.includes('?')){
+    const code=new URL(req.url,origin).searchParams.get('room');
+    if(code&&/^\d{4}$/.test(code)){
+      const route=Object.keys(services).find(n=>services[n].rooms.has(code)&&!services[n].rooms.get(code).solo)||'auction';
+      return redirect('/'+route+'/?room='+code);
+    }
+  }
+  const file=assets.get(pathname.endsWith('/')?pathname+'index.html':pathname);
+  if(!file)return reject(404);
+  const gzip=file.zip&&/\bgzip\b/i.test(req.headers['accept-encoding']||'');
+  const body=gzip?file.zip:file.buf;
+  res.setHeader('Content-Type',mime[file.ext]);
+  res.setHeader('Cache-Control','no-cache');
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' ws://"+host+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Cross-Origin-Resource-Policy','same-origin');
+  res.setHeader('ETag',file.etag);
+  if(file.zip)res.setHeader('Vary','Accept-Encoding');
+  if(req.headers['if-none-match']===file.etag){res.writeHead(304);res.end();return;}
+  if(gzip)res.setHeader('Content-Encoding','gzip');
+  res.setHeader('Content-Length',body.length);
+  res.writeHead(200);res.end(req.method==='HEAD'?undefined:body);
+});
+const routes=new Map([['/gdy/play','gdy'],['/banner/play','banner'],['/puffer/play','puffer'],['/play','auction'],['/auction/play','auction'],['/island/play','island'],['/arena/play','arena'],['/tanks/play','tanks'],['/dungeon/play','dungeon'],['/office/play','office'],['/cart/play','cart'],['/parcel/play','parcel'],['/echo/play','echo']]);
+routes.set('/chat','hall');
+httpServer.on('upgrade',(req,socket,head)=>{
+  const name=routes.get(req.url);
+  if(req.headers.host!==host||req.headers.origin!==origin||!name||!allowed(socket.remoteAddress)||live.clients.size>=150){
+    socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;
+  }
+  live.handleUpgrade(req,socket,head,ws=>{ws.service=name;live.emit('connection',ws,req);});
+});
+live.on('connection',ws=>{
+  const league=services[ws.service],island=ws.service==='island';
+  ws.ok=true;let messages=0,bytes=0,authAttempts=0,epoch=Date.now();
+  ws.on('pong',()=>{ws.ok=true;});
+  ws.on('message',(buf,binary)=>{
+    if(binary)return;
+    if(Date.now()-epoch>=1000){messages=bytes=authAttempts=0;epoch=Date.now();}
+    bytes+=buf.length;
+    if(++messages>(island?420:70)||bytes>(island?1500000:65536)||(!island&&buf.length>4096))return ws.close(1008,'limit');
+    try{
+      const msg=JSON.parse(buf.toString('utf8'));
+      if(msg?.op==='chat:watch'||msg?.op==='chat:send')return chat.message(ws,msg);
+      if(!league)return;
+      if(msg?.op==='bind'&&++authAttempts>5)return;
+      league.message(ws,msg);
+      if(ws.arcadeChat&&msg?.op!=='input'&&msg?.op!=='control')chat.sync(ws);
+    }catch(err){
+      const expose=err.constructor===Error&&!err.code;
+      if(!expose&&!(err instanceof SyntaxError))console.error(err.message);
+      if(ws.readyState===1)ws.send(JSON.stringify({type:'error',message:expose?err.message:'本次操作未完成，请重试'}));
+    }
+  });
+  ws.on('error',()=>ws.terminate());
+  ws.on('close',()=>{league?.logout(ws);reportActivity();});
+  reportActivity();
+});
+const pulse=setInterval(()=>{
+  for(const ws of live.clients){
+    if(!ws.ok){ws.terminate();continue;}ws.ok=false;ws.ping();
+  }
+},12000);
+pulse.unref();
+function close(){
+  clearInterval(pulse);
+  for(const svc of Object.values(services))svc.close();
+  for(const c of live.clients)c.terminate();
+  httpServer.close();httpServer.closeAllConnections();
+  profiles.close();process.exit(0);
+}
+process.once('SIGINT',close);process.once('SIGTERM',close);
+httpServer.on('error',e=>{console.error(e.code==='EADDRINUSE'?port+' 端口已有服务运行':e.message);process.exit(1);});
+let lastService='';
+function reportActivity(){
+  const games=activity(),sum=k=>Object.values(games).reduce((a,g)=>a+g[k],0);
+  const report=JSON.stringify({pid:process.pid,ip,port,version,online:sum('online'),rooms:sum('rooms'),active:sum('active'),games});
+  if(report===lastService)return;
+  for(const ws of live.clients)if(ws.arcadeChat)chat.sync(ws);
+  try{fs.writeFileSync(path.join(data,'service.json'),report);lastService=report;}
+  catch(e){console.error('无法写入服务状态',e.message);}
+}
+httpServer.listen({host:ip,port,exclusive:true},()=>{
+  for(const svc of Object.values(services))svc.onActivity=reportActivity;
+  reportActivity();console.log('摸鱼街机厅  '+origin+'/');
+});

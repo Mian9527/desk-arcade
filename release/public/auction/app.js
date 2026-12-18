@@ -123,6 +123,7 @@ function render(m){
 function connect(){
   if(duplicate)return;
   const socket=ws=new WebSocket('ws://'+location.host+'/auction/play');
+  window.ArcadeChat?.attach(socket);
   socket.onopen=()=>socket.send(JSON.stringify({op:'hello',key:store.read('link','',true)||store.read('ticket','')}));
   socket.onmessage=event=>{
     if(socket!==ws)return;

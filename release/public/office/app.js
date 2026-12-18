@@ -184,6 +184,7 @@
   if(mode!=='room')return;
   if(ws){const old=ws;ws=null;old.close()}
   const conn=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/office/play');
+  window.ArcadeChat?.attach(conn);
   conn.onopen=()=>{if(ws===conn)send({op,name,code})};
   conn.onclose=()=>{
    if(conn!==ws)return;

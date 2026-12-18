@@ -196,6 +196,7 @@
    if(disconnected||ws&&ws.readyState<2)return;
    clearTimeout(connectId);
    const s=ws=new WebSocket('ws://'+location.host+'/tanks/play');
+   window.ArcadeChat?.attach(s);
    s.onopen=()=>send('hello',{key:ticket});
    s.onmessage=e=>{
      if(ws!==s)return;

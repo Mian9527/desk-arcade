@@ -93,6 +93,7 @@ function displayed(r){
 function connect(){
  if(duplicate)return;
  const s=ws=new WebSocket('ws://'+location.host+'/arena/play');
+ window.ArcadeChat?.attach(s);
  s.onopen=()=>s.send(JSON.stringify({op:'hello',key:store.read('link','',true)||store.read('ticket','')}));
  s.onmessage=evt=>{
   if(ws!==s)return;

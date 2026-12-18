@@ -169,6 +169,7 @@ function clearRoom(){
 function connect(){
  if(away||ws?.readyState===0||ws?.readyState===1)return;
  const socket=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/banner/play');
+ window.ArcadeChat?.attach(socket);
  socket.onopen=()=>{
    const ticket=read('banner-ticket',true)||state?.ticket;
    if(ticket)send('resume',{ticket});

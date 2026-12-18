@@ -107,6 +107,7 @@ export class Harbor {
     if(this.ws?.readyState===1||this.ws?.readyState===0||!this.wanted)return;
     clearTimeout(this.retry);
     const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/island/play');
+    window.ArcadeChat?.attach(ws);
     this.ws=ws;ws.binaryType='arraybuffer';
     ws.onopen=()=>{if(this.ws===ws&&this.wanted)this.send({op:'bind',...this.wanted});};
     ws.onmessage=e=>{

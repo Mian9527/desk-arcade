@@ -161,6 +161,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted){away=false;connect()}});
 function connect(){
   if(away||ws?.readyState===0||ws?.readyState===1)return;
   ws=new WebSocket('ws://'+location.host+'/puffer/play');
+  window.ArcadeChat?.attach(ws);
   ws.onopen=()=>{connected=true};
   ws.onclose=e=>{
     if(e.target!==ws)return;
@@ -293,7 +294,7 @@ function render(){
     (g.history.length?btn('recap','回顾'):'')+'</div><div class="clock"><i></i></div>'+
     (g.phase==='pick'?pick(g,mine):board(g,mine))+'</div>'+scores(g)+'</div>';
   tick();
-  if($('#amount')&&matchMedia('(pointer:fine)').matches&&$('#pad').hidden&&!pop.open&&!table.inert&&!chat.contains(document.activeElement))$('#amount').focus({preventScroll:true});
+  if($('#amount')&&matchMedia('(pointer:fine)').matches&&$('#pad').hidden&&!pop.open&&!table.inert&&!chat.contains(document.activeElement)&&document.activeElement?.id!=='arcade-chat')$('#amount').focus({preventScroll:true});
 }
 function tick(){
   const el=$('.clock i');

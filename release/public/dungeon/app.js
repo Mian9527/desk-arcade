@@ -553,6 +553,7 @@ function connect(){
   clearTimeout(retry);
   try{
     socket=new WebSocket('ws://'+location.host+'/dungeon/play');socket.onopen=announce;
+    window.ArcadeChat?.attach(socket);
     socket.onclose=()=>{retry=setTimeout(connect,4200)};
   }catch{}
 }

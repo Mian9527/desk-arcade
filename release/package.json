@@ -1,0 +1,11 @@
+{
+  "name": "desk-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --no-warnings server.cjs"
+  }
+}

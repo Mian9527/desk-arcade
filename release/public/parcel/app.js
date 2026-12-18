@@ -131,6 +131,7 @@ function disconnect(){
 function socket(enter){
  disconnect();
  const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/parcel/play');
+ window.ArcadeChat?.attach(s);
  s.onopen=()=>{if(ws===s)send(enter)};
  s.onmessage=e=>{
   if(ws!==s)return;
