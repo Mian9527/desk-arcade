@@ -60,7 +60,9 @@ test('lobby subscribes to aggregate counts without room codes',async t=>{
   const lobby=await connect(t,'/chat');
   lobby.send('chat:watch',{presence:true});
   const initial=await lobby.next(m=>m.event==='activity');
-  assert.equal(Object.keys(initial.games).length,13);
+  assert.equal(Object.keys(initial.games).length,15);
+  assert.deepEqual(Object.keys(initial.games.relay).sort(),['active','online','rooms']);
+  assert.deepEqual(Object.keys(initial.games.fog).sort(),['active','online','rooms']);
   const extra=await connect(t,'/office/play');
   const event=await lobby.next(m=>m.event==='activity'&&m.games.office.online>=1);
   assert.deepEqual(Object.keys(event.games.office).sort(),['active','online','rooms']);

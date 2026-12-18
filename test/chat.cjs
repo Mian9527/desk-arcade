@@ -44,18 +44,26 @@ async function connect(t,game,name=''){
 }
 
 test('chat script, style and public channel work on the hall and all games',async t=>{
-  const games=['hall','dungeon',...multiplayer];
+  const games=['hall','dungeon','fog','relay',...multiplayer];
   for(const key of games){
     const res=await fetch(origin+'/'+(key==='hall'?'':key+'/'));
     assert.equal(res.status,200);
-    assert.equal((await res.text()).split('/chat.js').length,2,key);
+    const html=await res.text();
+    assert.equal(html.includes('data-chat="public"'),key==='fog'||key==='relay',key);
+    assert.equal(html.split('/chat.js').length,2,key);
   }
   for(const asset of ['/chat.css','/chat.js'])assert.equal((await fetch(origin+asset)).status,200);
   const host=await connect(t,'hall');
   const solo=await connect(t,'dungeon');
+  const readers=await Promise.all(['fog','relay'].map(key=>connect(t,key)));
   host.send('chat:send',{channel:'public',name:'甲',text:'<b>你好</b>\n🍀'});
   const msg=await solo.chat('message');
   assert.equal(msg.channel,'public');
+  for(const reader of readers){
+    assert.deepEqual(await reader.chat('message'),msg);
+    reader.send('chat:send',{channel:'room',room:'1000',text:'伪造入房'});
+    assert.match((await reader.chat('error')).message,/房间/);
+  }
   assert.equal(msg.name,'甲');
   assert.equal(msg.text,'<b>你好</b> 🍀');
   assert.equal(msg.mine,false);

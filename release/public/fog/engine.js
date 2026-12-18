@@ -1,0 +1,121 @@
+'use strict';
+// Saves record decisions, not rendered story text. Branch state is always rebuilt from the book.
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./book.js'),require('./lines.js'),require('./direction.js'));
+ else root.FogGame=factory(root.FogBook,root.NovelLines,root.FogDirection);
+})(globalThis,function(book,L,direction){
+ const {pages,tasks,records,start}=book;
+ const has=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+ const resolve=(value,s)=>typeof value==='function'?value(s):value;
+ function initial(q){
+   if(q?.kind==='dial')return q.answer.map(()=>0);
+   if(q?.kind==='matrix')return q.rows.map(()=>-1);
+   return [];
+ }
+ function enter(run,id){
+   run.id=id;run.beat=0;
+   run.path.push(id);
+   run.seen.add(id);
+   for(const key of pages[id].get)if(!run.bag.includes(key))run.bag.push(key);
+   run.draft=initial(tasks[id]);
+ }
+ function begin(){
+   const run={path:[],seen:new Set(),bag:[],journal:[],help:{},elapsed:0};
+   enter(run,start);
+   return run;
+ }
+ function view(run){
+   const page=pages[run.id],q=tasks[run.id];
+   const state={has:id=>run.seen.has(id),got:key=>run.bag.includes(key),path:run.path};
+   const source=resolve(page.text,state);
+   const paper=!!q||page.style==='letter';
+   const lines=paper?[]:L.split(source);
+   const text=paper?source:L.transcript(lines);
+   const links=resolve(page.links,state);
+   const options=typeof links==='string'?[[links,'继续']]:links;
+   return {id:run.id,art:page.art,name:page.name,text,lines,get:page.get,q,options,style:page.style};
+ }
+ function valid(q,values){
+   if(!Array.isArray(values)||!values.every(Number.isInteger))return false;
+   if(!q)return !values.length;
+   if(q.kind==='dial')return values.length===q.answer.length&&values.every(x=>x>=0&&x<10);
+   if(q.kind==='matrix')return values.length===q.rows.length&&values.every((x,i)=>x>=-1&&x<q.rows[i][1].length);
+   return (q.kind==='mix'||values.length<=q.answer.length)&&new Set(values).size===values.length&&
+      values.every(x=>x>=0&&x<q.items.length);
+ }
+ function pick(run,n,value){
+   const q=tasks[run.id];
+   if(!q)return false;
+   let d=run.draft.slice();
+   if(q.kind==='dial'||q.kind==='matrix')d[n]=value;
+   else if(d.includes(n))d=d.filter(x=>x!==n);
+   else if(q.answer.length===1)d=[n];
+   else if(q.kind!=='mix'&&d.length>=q.answer.length)return false;
+   else d.push(n);
+   if(!valid(q,d))return false;
+   run.draft=d;
+   return true;
+ }
+ function check(run){
+   const q=tasks[run.id];
+   if(!q)return '';
+   const d=run.draft.slice();
+   if(q.kind==='mix')return valid(q,d)&&d.reduce((n,i)=>n^q.masks[i],31)===0?'':q.reject;
+   if(!valid(q,d)||d.length!==q.answer.length||d.includes(-1))return q.missing||'还没选全，再看看。';
+   if(q.kind==='many'||q.kind==='proof')d.sort((a,b)=>a-b);
+   if(d.every((v,i)=>v===q.answer[i]))return '';
+   return resolve(q.reject,d)||'还有地方对不上。';
+ }
+ function advance(run,dest){
+   const {id,art,name,options,text,get}=view(run);
+   const opt=options.find(([to])=>to===dest);
+   if(!opt||!has(pages,dest)||check(run))return false;
+   run.journal.push({id,art,name,text,choice:opt[1],get});
+   enter(run,dest);
+   return true;
+ }
+ function hint(run){
+   const q=tasks[run.id],n=run.help[run.id]||0;
+   if(q&&n<q.hints.length)run.help[run.id]=n+1;
+   return run.help[run.id]||0;
+ }
+ function save(run){
+   return {v:1,chapter:1,beat:run.beat,path:run.path.slice(),draft:run.draft.slice(),help:{...run.help},elapsed:Math.round(run.elapsed)};
+ }
+ function restore(o){
+   if(!o||o.v!==1||o.chapter!==1||!Array.isArray(o.path)||o.path[0]!==start||o.path.length>600||
+     !Number.isSafeInteger(o.elapsed)||o.elapsed<0||o.elapsed>3600000000||
+     !o.help||typeof o.help!=='object'||Array.isArray(o.help))return null;
+   const run=begin();
+   for(let i=1;i<o.path.length;i++){
+     const next=o.path[i],q=tasks[run.id];
+     if(typeof next!=='string'||!has(pages,next))return null;
+     // A completed challenge has a canonical solution. Its earlier failed attempts are private.
+     if(q)run.draft=q.answer.slice();
+     if(!advance(run,next))return null;
+   }
+   if(!valid(tasks[run.id],o.draft))return null;
+   for(const [id,n] of Object.entries(o.help)){
+     if(!run.seen.has(id)||!has(tasks,id)||!Number.isInteger(n)||n<1||n>tasks[id].hints.length)return null;
+     run.help[id]=n;
+   }
+   if(o.beat!==undefined){
+     const max=view(run).lines.length;
+     if(!Number.isSafeInteger(o.beat)||o.beat<0||o.beat>Math.max(0,max-(run.id==='end'?0:1)))return null;
+     run.beat=o.beat;
+   }
+   run.elapsed=o.elapsed;run.draft=o.draft.slice();
+   return run;
+ }
+ function status(run){
+   const count=['ticketDone','studioDone','dinerDone'].filter(id=>run.seen.has(id)).length;
+   if(run.id==='end')return {part:6,percent:100};
+   if(run.seen.has('crossing'))return {part:5,percent:Math.min(99,90+run.path.length-run.path.indexOf('crossing')-1)};
+   if(run.seen.has('confront'))return {part:4,percent:Math.min(89,78+run.path.length-run.path.indexOf('confront')-1)};
+   if(run.seen.has('desk'))return {part:3,percent:Math.min(77,68+run.path.length-run.path.indexOf('desk')-1)};
+   if(run.seen.has('map'))return {part:2,percent:Math.min(67,20+16*count+(run.id.endsWith('Done')?0:Math.min(15,run.path.length-run.path.lastIndexOf('map')-1)))};
+   if(run.seen.has('home'))return {part:1,percent:Math.min(19,9+run.path.length-run.path.indexOf('home')-1)};
+   return {part:0,percent:Math.min(8,run.path.length-1)};
+ }
+ return {book,records,direction,begin,view,pick,check,advance,hint,save,restore,status,initial};
+});

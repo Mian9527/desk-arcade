@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#0a1d24">
+ <title>雾港来信</title>
+ <link rel="icon" href="stamp.svg">
+ <link rel="preload" as="image" href="cover.webp">
+ <link rel="stylesheet" href="fog.css">
+ <link rel="stylesheet" href="stage.css">
+ <script defer src="/chat.js" data-chat="public"></script>
+ <script defer src="book.js"></script>
+ <script defer src="lines.js"></script>
+ <script defer src="direction.js"></script>
+ <script defer src="engine.js"></script>
+ <script defer src="sound.js"></script>
+ <script defer src="puzzles.js"></script>
+ <script defer src="app.js"></script>
+</head>
+<body>
+ <main id="game">
+  <div id="artwork" aria-hidden="true"><div id="scene"></div><canvas id="rain"></canvas></div>
+  <header class="mast">
+   <a href="/" class="back" id="hall"><i data-icon="back"></i>街机厅</a>
+   <button class="back" id="menu" hidden><i data-icon="back"></i>主菜单</button>
+   <div class="utilities">
+    <button id="audio" title="声音" aria-label="声音" aria-pressed="false"><i data-icon="mute"></i></button>
+    <button id="prefs" title="阅读设置" aria-label="阅读设置"><i data-icon="gear"></i></button>
+    <button id="memo" title="随手记 B" aria-label="随手记"><i data-icon="note"></i></button>
+   </div>
+  </header>
+  <section id="home">
+   <div class="signature">
+    <h1><img src="title.webp" alt="雾港来信"></h1>
+    <div class="genre"><span></span>悬 疑 文 字 冒 险<span></span></div>
+   </div>
+   <div class="entry">
+    <button id="start" class="primary"><i data-icon="letter"></i><span>开始故事</span><i data-icon="next"></i></button>
+    <button id="contents"><i data-icon="book"></i>章节目录</button>
+    <button id="storage"><i data-icon="save"></i>存档管理</button>
+   </div>
+  </section>
+  <section id="play" hidden>
+   <aside id="location"></aside>
+   <div id="stage" hidden>
+    <div id="cast" aria-hidden="true"></div>
+    <div id="answers" class="actions"></div>
+   </div>
+   <div id="tools" class="paper">
+    <div class="readerTop">
+     <button id="chapter" title="章节目录"><i data-icon="book"></i><span></span></button>
+     <button id="saves"><i data-icon="save"></i>存档</button>
+     <div class="meter" role="progressbar" aria-label="本章进度" aria-valuemin="0" aria-valuemax="100"><b></b></div>
+    </div>
+    <div id="speaker" hidden><strong></strong><span></span><div id="marks"></div></div>
+    <div id="scroll" tabindex="-1"><article id="page"></article></div>
+    <footer>
+     <button id="journal"><i data-icon="folder"></i>手记<b></b></button>
+     <button id="readback"><i data-icon="history"></i>回看</button>
+     <button id="auto" aria-pressed="false" hidden>自动</button>
+     <button id="clear" aria-label="隐藏对话框" title="隐藏对话框 · V" hidden><i data-icon="eye"></i></button>
+     <button id="hint" hidden><i data-icon="hint"></i>提示</button>
+     <button id="next" class="primary">继续<i data-icon="next"></i></button>
+    </footer>
+   </div>
+  </section>
+ </main>
+ <dialog id="modal" class="paper" aria-labelledby="modalHead">
+  <header><button id="up" title="返回" aria-label="返回"><i data-icon="back"></i></button><h2 id="modalHead"></h2><button id="close" title="关闭" aria-label="关闭"><i data-icon="close"></i></button></header>
+  <div id="sheet"></div>
+ </dialog>
+ <div id="toast" role="status" hidden></div>
+ <input type="file" id="upload" accept=".json,application/json" hidden>
+ <section id="pad" hidden><div><strong>随手记</strong><button id="return">返回　Esc</button></div><textarea spellcheck="false" aria-label="随手记内容"></textarea></section>
+</body>
+</html>

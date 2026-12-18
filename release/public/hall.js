@@ -1,13 +1,13 @@
 'use strict';
 const $=s=>document.querySelector(s),note=$('textarea'),pad=$('#pad');
-const initial={mahjong:'血战 / 血流',gdy:'顺接出牌',banner:'回合战棋',puffer:'加码质疑',echo:'十秒轮回',parcel:'寄怪守城',cart:'矿轨飞驰',office:'办公室潜行',dungeon:'随机闯关',tanks:'彩弹乱斗',arena:'弹射生存',island:'海岛竞赛',auction:'暗标夺宝'};
+const initial={relay:'三重视角',fog:'文字冒险',mahjong:'血战 / 血流',gdy:'顺接出牌',banner:'回合战棋',puffer:'加码质疑',echo:'十秒轮回',parcel:'寄怪守城',cart:'矿轨飞驰',office:'办公室潜行',dungeon:'随机闯关',tanks:'彩弹乱斗',arena:'弹射生存',island:'海岛竞赛',auction:'暗标夺宝'};
 let pushed=false,refreshing=false;
 function render(games){
  let total=0;
  for(const [key,v] of Object.entries(games)){
    total+=v.online;
    const slot=$('#'+key);if(!slot)continue;
-   slot.textContent=v.active?v.active+(key==='dungeon'?' 人冒险中':' 局对战中'):v.online?v.online+' 人在线':initial[key];
+   slot.textContent=v.active?v.active+((key==='fog'||key==='relay')?' 人阅读中':key==='dungeon'?' 人冒险中':' 局对战中'):v.online?v.online+' 人在线':initial[key];
  }
  $('#online').textContent=total?total+' 人在线':'已连接';
 }

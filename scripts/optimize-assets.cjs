@@ -7,6 +7,8 @@ const out=path.resolve(__dirname,'../release/public');
 const source=fs.realpathSync(process.argv[2]||out);
 if(source===fs.realpathSync(out))throw Error('Pass a separate, original release/public directory');
 const artwork={
+  relay:['relay/cover.webp'],
+  fog:['fog/cover.webp','fog/title.webp'],
   mahjong:['mahjong/cover.webp'],gdy:['gdy/cover.webp'],banner:['banner/cover.webp'],puffer:['puffer/cover.webp'],
   echo:['echo/cover.webp','echo/logo.webp'],parcel:['parcel/cover.webp','parcel/logo.webp'],
   cart:['cart/cover.webp','cart/logo.webp'],office:['office/cover.webp','office/logo.webp'],

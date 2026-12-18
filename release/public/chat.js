@@ -2,6 +2,7 @@
 (()=>{
   // Use the game's own connection and seat when present. A lobby or offline
   // single-player menu can still join the public channel without joining a match.
+  const globalOnly=document.currentScript?.dataset.chat==='public';
   const host=document.createElement('div');
   host.id='arcade-chat';
   const root=host.attachShadow({mode:'open'});
@@ -28,6 +29,13 @@
       '<div class="line"><input id="text" aria-label="聊天消息" autocomplete="off" enterkeyhint="send"><button id="send" type="submit" disabled>发送</button></div></form></section>';
   const pane=$('#pane'),open=$('#open'),log=$('#log'),field=$('#text'),alias=$('#alias'),later=$('#new');
   const grip=$('#grip'),resize=$('#size');
+  if(globalOnly){
+    root.querySelector('nav').remove();
+    const title=grip.querySelector('strong');
+    title.textContent='全局聊天';title.style.display='block';
+    open.querySelector('span').textContent='全局';
+    for(const el of [open,pane])el.setAttribute('aria-label','全局聊天');
+  }
   host.toggleAttribute('data-hall',!!hall);
   host.toggleAttribute('data-open',true);
   const channels={public:[],room:[]},drafts={public:'',room:''},unread={public:0,room:0};
@@ -46,15 +54,17 @@
     for(const b of [open.querySelector('b'),badge])if(b){
       b.hidden=!count;b.textContent=count?String(Math.min(99,count)):'';
     }
-    for(const id of ['room','public']){
-      const tab=$('#'+id),name=id==='room'?'房间':'全局';
-      tab.setAttribute('aria-pressed',String(channel===id));
-      tab.setAttribute('aria-label',name);
-      tab.textContent=name+(unread[id]?' '+Math.min(99,unread[id]):'');
+    if(!globalOnly){
+      for(const id of ['room','public']){
+        const tab=$('#'+id),name=id==='room'?'房间':'全局';
+        tab.setAttribute('aria-pressed',String(channel===id));
+        tab.setAttribute('aria-label',name);
+        tab.textContent=name+(unread[id]?' '+Math.min(99,unread[id]):'');
+      }
+      $('#room').disabled=!info.room||!ready;
+      $('#room').title=info.room?'房间 '+info.room:'加入联机房间后可用';
+      $('#public').title='所有游戏的玩家都能看到';
     }
-    $('#room').disabled=!info.room||!ready;
-    $('#room').title=info.room?'房间 '+info.room:'加入联机房间后可用';
-    $('#public').title='所有游戏的玩家都能看到';
     $('#status').textContent=ready?'在线':'连接中';
     $('#status').classList.toggle('live',ready);
     grip.title=(ready?'在线':'连接中')+(host.hasAttribute('data-dock')?'':' · 拖动移动');
@@ -143,7 +153,7 @@
   if(notes)new MutationObserver(visibility).observe(notes,{attributes:true,attributeFilter:['hidden']});
   if(tableArea)wideTable.addEventListener('change',dock);
   open.onclick=toggle;$('#close').onclick=hide;
-  $('#room').onclick=()=>show('room');$('#public').onclick=()=>show('public');
+  if(!globalOnly){$('#room').onclick=()=>show('room');$('#public').onclick=()=>show('public')}
   resize.onclick=()=>{
     const large=host.toggleAttribute('data-large');
     resize.title=large?'缩小聊天框':'放大聊天框';
@@ -251,6 +261,7 @@
       window.dispatchEvent(new CustomEvent('arcade-activity',{detail:m.games}));return;
     }
     if(m.event==='state'){
+      if(globalOnly)m={...m,room:'',native:false};
       const changed=info.room!==m.room||info.native!==m.native;
       if(changed){
         channels.room.length=0;unread.room=0;drafts.room='';
@@ -261,7 +272,7 @@
       info=m;ready=true;dock();display();return;
     }
     if(m.event==='error'){waiting=null;buttons();return error(m.message)}
-    if(m.event!=='message'||(m.channel==='room'&&(!info.room||m.room!==info.room)))return;
+    if(m.event!=='message'||(globalOnly&&m.channel!=='public')||(m.channel==='room'&&(!info.room||m.room!==info.room)))return;
     if(m.mine&&waiting?.channel===m.channel){
       if(waiting.typed&&drafts[m.channel]===waiting.text){
         drafts[m.channel]='';

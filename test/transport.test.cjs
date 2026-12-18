@@ -22,14 +22,18 @@ test('hall thumbnail URLs are immutable only for the matching bytes and account 
   const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
   const css=fs.readFileSync(path.join(dir,'hall.css'),'utf8');
   const urls=[...(html+css).matchAll(/(thumbs\/[a-z-]+\.webp)\?v=([a-f0-9]{16})/g)];
-  assert.equal(new Set(urls.map(v=>v[1])).size,22);
+  const used=[...new Set(urls.map(v=>v[1]))].sort();
+  const files=fs.readdirSync(path.join(dir,'thumbs')).filter(name=>name.endsWith('.webp')).map(name=>'thumbs/'+name);
+  assert.deepEqual(used,files.sort());
   let bytes=0;
   for(const [,name,version] of urls){
     const buf=fs.readFileSync(path.join(dir,name));
     assert.equal(createHash('sha256').update(buf).digest('hex').slice(0,16),version);
     bytes+=buf.length;
   }
-  assert.equal(css.match(/url\(thumbs\//g).length,13);
+  const games=[...html.matchAll(/<a class="game ([a-z]+)"/g)].map(m=>m[1]);
+  assert.equal(games.length,15);
+  for(const key of games)assert.ok(css.includes('url(thumbs/'+key+'.webp?v='),key);
   assert.ok(bytes<850000);
 });
 function client(seat,protocol='arcade.v2'){
