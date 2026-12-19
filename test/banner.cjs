@@ -71,7 +71,7 @@ test('联机 · 邀请链接、聊天隔离、断线回座、旧指令和完整�
 });
 test('组队 · 四个客户端按同盟分组，超员拒绝，队友投降后保留指挥权',async t=>{
  const peers=await Promise.all(Array.from({length:5},()=>open(t)));
- const a=peers[0];a.send('create',{name:'甲',mode:'teams',map:2,gold:1200,seconds:90});
+ const a=peers[0];a.send('create',{name:'甲',mode:'teams',map:6,gold:1200,seconds:90});
  const {code}=await a.next();
  for(const [i,name] of ['乙','丙','丁'].entries()){
    peers[i+1].send('join',{name,code});
@@ -84,7 +84,8 @@ test('组队 · 四个客户端按同盟分组，超员拒绝，队友投降后�
  assert.deepEqual(states.map(m=>m.me),[0,2,1,3]);
  const first=states[0];assert.deepEqual(first.game.players.map(p=>p.name),['甲','丙','乙','丁']);
  assert.ok(first.remaining>80000&&first.remaining<=90000);assert.ok(first.game.paired);
- assert.equal(first.game.map,2);assert.equal(first.game.players[0].gold,1200);
+ assert.equal(first.game.map,6);assert.equal(first.game.players[0].gold,1200);
+ assert.ok(states.every(s=>s.game.map===6&&s.game.tiles.length===323));
  peers[2].send('cmd',{rev:first.rev,cmd:{kind:'resign'}});
  const next=await a.next();assert.equal(next.game.phase,'play');assert.ok(next.game.players[1].out);
  peers[3].send('cmd',{rev:next.rev,cmd:{kind:'resign'}});
@@ -92,8 +93,9 @@ test('组队 · 四个客户端按同盟分组，超员拒绝，队友投降后�
  for(const p of table)p.send('leave');
 });
 test('单人 · 无联机房号，电脑自动执棋，离开后旧座位无效',async t=>{
- const a=await open(t);a.send('solo',{map:1});
+ const a=await open(t);a.send('solo',{map:5});
  const s=await a.next();assert.equal(s.code,'');assert.equal(s.game.turn,0);assert.equal(s.remaining,0);
+ assert.equal(s.game.map,5);assert.ok(s.game.tiles.includes('O'));
  a.send('cmd',{rev:s.rev,cmd:{kind:'end'}});await a.next();
  const bot=await a.next();assert.equal(bot.ev.side,1);assert.equal(bot.rev,s.rev+2);
  a.send('leave');a.send('resume',{ticket:s.ticket});await a.next('gone');

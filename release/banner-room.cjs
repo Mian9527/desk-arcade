@@ -7,7 +7,7 @@ const username=name=>typeof name==='string'?Array.from(name.normalize('NFKC').re
 const token=()=>randomBytes(20).toString('hex');
 const seats={duel:2,tri:3,free:4,teams:4};
 function settings(m={}){
-  return {map:[0,1,2,3].includes(m.map)?m.map:0,mode:typeof m.mode==='string'&&Object.hasOwn(seats,m.mode)?m.mode:'duel',
+  return {map:R.validMap(m.map)?m.map:0,mode:typeof m.mode==='string'&&Object.hasOwn(seats,m.mode)?m.mode:'duel',
     gold:[300,500,800,1200].includes(m.gold)?m.gold:500,seconds:[0,90,180,300].includes(m.seconds)?m.seconds:180};
 }
 function seat(r,i){return r.opts.mode==='teams'?[0,2,1,3][i]:i}

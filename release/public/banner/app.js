@@ -34,7 +34,7 @@ let state,ws,pending=false,away=false,audio,due=0,toastTimer,turnTimer,artReady=
 let prefs={map:0,gold:500,seconds:180,mode:'duel'};
 try{
  const v=JSON.parse(read('banner-options'));
- if(v&&Object.hasOwn(modes,v.mode)&&R.maps[v.map]&&[300,500,800,1200].includes(v.gold)&&[0,90,180,300].includes(v.seconds))prefs=v;
+ if(v&&Object.hasOwn(modes,v.mode)&&R.validMap(v.map)&&[300,500,800,1200].includes(v.gold)&&[0,90,180,300].includes(v.seconds))prefs=v;
 }catch{}
 let sound=read('banner-sound')!=='off',fx=read('banner-fx')!=='off';
 nick.value=read('banner-name')||'';
@@ -67,13 +67,14 @@ function show(title,body,cls=''){
  if(!modal.open)modal.showModal();
 }
 function handBook(){
- const troops=Object.values(R.types).map(t=>'<div class="unitRow">'+portrait(t.pic)+'<div><h4>'+t.name+' <small>'+stats(t)+'</small></h4><p>'+t.tip+'</p></div></div>').join('');
+ const troops=Object.values(R.types).map(t=>'<div class="unitRow">'+portrait(t.pic)+'<div><h4>'+t.name+' <small>'+(t.cost?t.cost+' 金':'召唤')+'　'+stats(t)+'</small></h4><p>'+t.tip+'</p></div></div>').join('');
  show('行军手册','<div class="guide"><h3>胜利条件</h3><p>让敌人同时失去统帅和所有城堡。攻下最后一座城堡时，若敌方统帅还活着，他仍能夺城。组队局中最后存活的阵营获胜。</p>'+
  '<h3>第一回合</h3><p>点卫剑士，再点蓝色范围内的村庄，选择占领。点空城堡招兵，新兵当回合就能行动。点「结束回合」交给下一方。用右键或 Esc 撤销还没确认的行军。</p>'+
- '<h3>进攻和反击</h3><p>每支部队每回合行动一次。点选自己所在格可原地行动。点红框目标查看伤害并确认出击。只有相邻且能打到近处的幸存单位能反击，剩余兵力越少，伤害越低。点敌军查看其可达格及外围攻击范围。</p>'+
- '<p>主动攻击和反击获得经验，击杀得双倍。每 2 点升一级，最高 5 级，每级增加 4 攻防。阵亡的部队留下墓碑，保留一轮。</p>'+
+ '<h3>进攻和反击</h3><p>每支部队每回合行动一次，点所在格可原地行动。长弓手在 1–2 格内都能反击，含斜角。投石机不能反击，其余部队只能相邻反击。反击按挨打后的剩余生命计算，阵亡时无法还手。</p>'+
+ '<p>每方开始行动时，各单位的基础攻击在区间内确定，直到该方结束行动。点敌军查看威胁范围，点红框目标预览本次伤害。进攻和反击各得 1 点经验，击杀得双倍。每 2 点升一级，最高 5 级，每级攻防各加 2。墓碑保留一轮。</p>'+
  '<h3>地形和补给</h3><p>村庄每轮 +35 金币，城堡 +60，从第二轮起结算。站在友方据点或圣坛上，己方回合开始时回复 20 生命。每方上限 16 支部队，含一个统帅席位。卫剑士与统帅能占村、修复废墟，只有统帅能夺城。</p>'+
- '<div class="atlas">'+Object.values(R.terrain).map(([t,c,d])=>'<span>'+t+'　'+c+' 步　防 +'+d+'</span>').join('')+'</div>'+
+ '<div class="atlas">'+Object.values(R.terrain).map(([t,c,d])=>'<span>'+t+'　'+(Number.isFinite(c)?c+' 步　防 +'+d:'陆军禁行')+'</span>').join('')+'</div>'+
+ '<p>裂谷只有飞兵可以通过，深水仅潮灵和飞兵可以通过。两种地形上的墓碑均不能召唤骸卫。</p>'+
  '<h3>联机</h3><p>联机随机决定先手，组队时第一、二位玩家同队，第三、四位玩家同队。开战时空位由电脑补齐。连续两次超时会由电脑接管，可随时收回指挥。掉线 30 秒内可在原标签页刷新恢复。按 B 切换随手记，联机计时继续。</p><h3>兵种</h3>'+troops+'</div>','book');
 }
 function preview(cv,o){
@@ -88,14 +89,19 @@ function setup(){
  const opts=state?.opts||prefs;
  const opt=(v,s,chosen)=>'<option value="'+v+'" '+(chosen===v?'selected':'')+'>'+s+'</option>';
  const options=(key,title,pairs)=>'<label>'+title+'<select id="opt-'+key+'">'+pairs.map(([v,s])=>opt(v,s,opts[key])).join('')+'</select></label>';
- const body='<form id="settings"><canvas id="sample"></canvas>'+
+ const body='<form id="settings"><canvas id="sample"></canvas><small id="mapHint"></small>'+
   options('map','战场',R.maps.map((t,i)=>[i,t]))+
   options('mode','模式',Object.entries(modes).filter(([k])=>counts[k]>=(state?.users.length||1)))+
   options('gold','初始金币',[300,500,800,1200].map(v=>[v,v]))+
   options('seconds','联机回合时限',[[90,'90 秒'],[180,'3 分钟'],[300,'5 分钟'],[0,'不限时']])+
   '<button class="gold">确认</button></form>';
  show('战局设置',body,'setupDialog');
- const sample=()=>preview($('#sample'),getOptions());
+ const sample=()=>{
+   const o=getOptions(),hint=R.mapHint(o.map);
+   $('#mapHint').hidden=!hint;
+   $('#mapHint').textContent=hint?'19 × 17 · '+hint:'';
+   preview($('#sample'),o);
+ };
  $('#settings').onchange=sample;sample();
 }
 function getOptions(){

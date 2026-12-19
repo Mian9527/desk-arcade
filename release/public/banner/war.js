@@ -3,7 +3,7 @@ const map=$('#map'),board=$('#board'),field=$('#field'),squares=$('#squares'),ma
 const ctx=map.getContext('2d'),hud=$('#orders');
 const position=(g,p)=>String.fromCharCode(65+p%g.w)+(Math.floor(p/g.w)+1);
 const ranges=t=>t.min===t.max?t.max:t.min+'–'+t.max;
-const stats=t=>'攻 '+t.atk+'　防 '+t.def+'　移 '+t.move+'　射程 '+ranges(t);
+const stats=t=>'攻 '+t.atk+(t.high===t.atk?'':'–'+t.high)+'　防 '+t.def+'　移 '+t.move+'　射程 '+ranges(t);
 const labels={attack:'攻击',heal:'治疗',wait:'待命',repair:'修复村庄',take:'占领',raze:'摧毁村庄',raise:'召唤骸卫'};
 let viewState={},baseMap,baseId,lastDraw=0,animId;
 function lastClash(g,ev){
@@ -31,7 +31,7 @@ function selectUnit(u){
    for(const pos of reach.keys()){
      if(t.id==='siege'&&pos!==u.pos)continue;
      for(let p=0;p<g.tiles.length;p++){
-       const d=R.dist(g,pos,p);if(d>=t.min&&d<=t.max)danger.add(p);
+       if(R.inRange(t,R.dist(g,pos,p)))danger.add(p);
      }
    }
  }
@@ -88,7 +88,7 @@ function recruit(at){
  const slots=castles.map(p=>button('fort',position(g,p)+(R.unitAt(g,p)?' 已驻军':''),at===p?'chosen':'','data-at="'+p+'"')).join('');
  const list=Object.values(R.types).filter(t=>t.cost&&(t.id!=='marshal'||!troop)).map(t=>{
    const err=R.canHire(g,side,at,t.id);
-   return button('hire',portrait(t.pic)+'<span><b>'+(t.id==='marshal'?'复活统帅':t.name)+'</b><small>'+stats(t)+'</small><small>'+t.tip+'</small></span><strong>'+icon('coin')+t.cost+'</strong>',
+   return button('hire',portrait(t.pic)+'<span><b>'+(t.id==='marshal'?'复活统帅':t.name)+'</b><small>'+stats(t)+'</small><small>'+t.tip+'</small></span><strong>'+icon('coin')+R.price(g,side,t.id)+'</strong>',
      'unitRow','data-at="'+at+'" data-type="'+t.id+'" '+(err?'disabled title="'+err+'"':''));
  }).join('');
  const reason=R.canHire(g,side,at,'guard');
@@ -116,13 +116,14 @@ function info(g,v){
  }
  if(p!=null){
    const k=g.tiles[p],t=R.terrain[k],owner=g.owner[p],index={c:12,v:13,s:14,x:15}[k];
-   return '<div class="detail">'+(index!=null?portrait(index):'')+'<div><h3>'+t[0]+' · '+position(g,p)+'</h3><small>消耗 '+t[1]+' 步　防御 +'+t[2]+'</small></div></div>'+
+   const travel=Number.isFinite(t[1])?'消耗 '+t[1]+' 步　防御 +'+t[2]:k==='O'?'仅潮灵和飞兵可通行':'仅飞兵可通行';
+   return '<div class="detail">'+(index!=null?portrait(index):'')+'<div><h3>'+t[0]+' · '+position(g,p)+'</h3><small>'+travel+'</small></div></div>'+
      (owner>=0?'<p>'+esc(g.players[owner].name)+' 的领地　每轮 +'+(k==='c'?60:35)+' 金币</p>':'');
  }
  const mine=g.players[state.me],{villages,castles,income}=R.estates(g,state.me);
  const troops=g.units.filter(t=>t.side===state.me),hero=troops.some(t=>t.type==='marshal');
  return '<div class="detail">'+portrait(0)+'<div><h3 style="color:'+A.light[state.me]+'">'+R.colors[state.me]+'军</h3><small>'+troops.length+' 支部队　'+castles.length+' 城 '+villages.length+' 村</small><strong>'+icon('coin')+mine.gold+'　每轮 +'+income+'</strong></div></div>'+
- (!hero&&!mine.out?'<p class="warn">统帅阵亡，可在空城堡复活</p>':!castles.length&&!mine.out?'<p class="warn">城堡已失守，保护统帅</p>':'');
+ (!hero&&!mine.out?'<p class="warn">统帅阵亡，空城堡复活需 '+R.price(g,state.me,'marshal')+' 金</p>':!castles.length&&!mine.out?'<p class="warn">城堡已失守，保护统帅</p>':'');
 }
 function actButton(a){
  const label=labels[a.kind]+(a.kind==='take'?R.terrain[state.game.tiles[a.target]][0]:'');

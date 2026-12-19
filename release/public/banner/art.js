@@ -58,21 +58,41 @@ const Art=(()=>{
  }
  let troops,tiles;
  const ready=Promise.all([atlas('army.webp'),atlas('tiles.webp')]).then(([a,b])=>{troops=a;tiles=b});
- const forest=[4,8,10,7],mountain=[5,9,5,11];
+ const forest=R.maps.map((_,i)=>[4,8,10,7][R.theme(i)]);
+ const mountain=R.maps.map((_,i)=>[5,9,5,11][R.theme(i)]);
+ const palette=map=>land[R.theme(map)];
+ const wet=k=>k==='~'||k==='b'||k==='O';
+ function ravine(c,tile,rd,pal){
+   box(c,'#10182a',0,0,32,32);
+   for(let i=0;i<9;i++)box(c,'#25314b',rd()*29,rd()*30,3,2);
+   // Broken rock shelves along connected banks leave a continuous dark gap.
+   [[0,-1],[1,0],[0,1],[-1,0]].forEach(([dx,dy],i)=>{
+     if(tile(dx,dy)==='#')return;
+     c.save();c.translate(16,16);c.rotate(i*Math.PI/2);c.translate(-16,-16);
+     for(let x=0;x<32;x+=4){
+       const h=3+Math.floor(rd()*5);
+       box(c,'#37415b',x,0,4,h+4);
+       box(c,'#776477',x,0,4,h);
+       box(c,pal[6],x,0,4,h-2);
+       box(c,pal[3],x,0,4,2);
+     }
+     c.restore();
+   });
+ }
  function ground(g){
    const board=make(g.w*T,g.h*T),c=board.getContext('2d');
-   const pal=land[g.map];
+   const pal=palette(g.map);
    c.scale(3,3);
    g.tiles.forEach((k,p)=>{
      const [x,y]=R.xy(g,p),rd=rng(p*131+g.map*37+974);
      c.save();c.translate(x*32,y*32);
      const tile=(dx,dy)=>g.tiles[R.at(g,x+dx,y+dy)];
-     const wet=k==='~'||k==='b';
-     box(c,wet?pal[7]:pal[(x+y)%2],0,0,32,32);
-     if(wet){
+     box(c,k==='O'?'#174883':wet(k)?pal[7]:pal[(x+y)%2],0,0,32,32);
+     if(k==='#')ravine(c,tile,rd,pal);
+     else if(wet(k)){
        for(let i=0;i<19;i++)box(c,rd()>.4?pal[8]:'#fff3',2+rd()*24,rd()*31,1+rd()*5,1);
        [[0,-1],[1,0],[0,1],[-1,0]].forEach(([dx,dy],i)=>{
-         const b=tile(dx,dy);if(!b||b==='~'||b==='b')return;
+         const b=tile(dx,dy);if(!b||wet(b))return;
          c.save();c.translate(16,16);c.rotate(i*Math.PI/2);c.translate(-16,-16);
          for(let z=0;z<32;z+=2){
            const h=rd()*2|0;box(c,pal[8],z,0,2,5+h);
@@ -82,7 +102,7 @@ const Art=(()=>{
        });
        if(k==='b'){
          c.save();
-         if(['~','b'].includes(tile(1,0))&&['~','b'].includes(tile(-1,0))){c.translate(32,0);c.rotate(Math.PI/2)}
+         if(wet(tile(1,0))&&wet(tile(-1,0))&&tile(1,0)!=='b'&&tile(-1,0)!=='b'){c.translate(32,0);c.rotate(Math.PI/2)}
          box(c,'#385969',0,6,32,23);box(c,'#644034',0,5,32,22);
          for(let i=0;i<32;i+=4){
            box(c,'#edbd78',i,6,3,20);box(c,'#b6764b',i,6,1,20);
@@ -145,7 +165,7 @@ const Art=(()=>{
        const s=g.owner[p]<0?4:g.owner[p],big=k==='c',w=big?96:83;
        c.drawImage(tiles[big?0:1][s],x+(T-w)/2,y+T-w,w,w);
        flag(c,x+4,y+2,s,!big);
-     }else if(k==='~'&&!mini){
+     }else if((k==='~'||k==='O')&&!mini){
        const wave=(p*9+f*15)%100;
        if(wave<55)box(c,'#d5fbf6bb',x+12+wave,y+18+p*29%54,10,3);
      }else if(k==='s'){
@@ -253,5 +273,5 @@ const Art=(()=>{
    for(const u of g.units)piece(c,g,u,R.xy(g,u.pos),false,0);
  }
  return {ready,ground,compose,preview,sprite,team,light,box,text,line,oval,forest,mountain,T,
-   tile:(i,s=0)=>tiles[i][s],pal:m=>land[m]};
+   tile:(i,s=0)=>tiles[i][s],pal:palette};
 })();

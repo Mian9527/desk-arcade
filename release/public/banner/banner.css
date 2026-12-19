@@ -43,7 +43,7 @@ h1 img{width:100%;filter:drop-shadow(0 7px 9px #0a0c1fcf)}
 #mapPreview span{flex:1}
 #mapPreview b{font:900 21px var(--serif);color:var(--gold)}
 #mapPreview small{display:block;margin-top:4px}
-#thumbnail{width:92px;height:61px;object-fit:cover;border-radius:3px;border:1px solid #c9b781}
+#thumbnail{width:92px;height:61px;object-fit:contain;background:#041729;border-radius:3px;border:1px solid #c9b781}
 .nick{border-radius:7px;padding:0 12px;color:#dbbe84;border:1px solid #7c93a474;background:#081728}
 .nick:focus-within{border-color:#e4ba75}
 .nick input{border:none;outline:none;background:transparent;padding:6px 0}
@@ -53,6 +53,7 @@ dialog>.head{margin-bottom:19px}
 dialog>.row{margin-top:18px}
 #sample,#arena{display:block;width:100%;aspect-ratio:1.58;object-fit:contain;background:#041729;border:1px solid var(--border);border-radius:6px}
 #settings label{display:flex;align-items:center;gap:10px}
+#mapHint{color:#f0d6a4;line-height:1.55}
 #settings select{margin-left:auto;width:62%}
 .book,.recruit{width:min(94%,690px)}
 .guide h3{margin:17px 0 8px}

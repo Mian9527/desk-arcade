@@ -32,13 +32,47 @@ test('开局 · 各模式、战场、先手位置均有效，双人地图旋转�
   }
  }
 });
+test('新战场 · 陆路能到达所有据点，决斗必须绕行且南北皆有通路，三方争城距离接近',()=>{
+ for(const map of [4,5,6])for(const n of [2,3,4]){
+  const g=R.create(R.colors.slice(0,n),{map});
+  const starts=g.players.map((_,side)=>R.estates(g,side).castles[0]);
+  const forts=g.tiles.flatMap((k,i)=>k==='c'&&g.owner[i]<0?[i]:[]);
+  const walk=(start,allowed=()=>true)=>{
+   const steps=g.tiles.map(()=>Infinity),queue=[start];steps[start]=0;
+   for(const p of queue)for(const q of R.neighbors(g,p)){
+    const d=steps[p]+R.cost(g,{type:'marshal'},q);
+    if(allowed(q)&&d<steps[q]){steps[q]=d;queue.push(q)}
+   }
+   return steps;
+  };
+  const steps=walk(starts[0]);
+  g.tiles.forEach((k,p)=>{if('cvs'.includes(k))assert.ok(Number.isFinite(steps[p]),R.maps[map]+' '+p)});
+  if(n===2){
+   assert.ok(steps[starts[1]]>=R.dist(g,...starts)+8);
+   for(const side of [-1,1])assert.ok(Number.isFinite(walk(starts[0],p=>side*(R.xy(g,p)[1]-8)>=0)[starts[1]]));
+  }
+  if(n===3&&forts.length){
+   const nearest=starts.map(p=>{const d=walk(p);return Math.min(...forts.map(i=>d[i]))});
+   assert.ok(Math.max(...nearest)-Math.min(...nearest)<=2);
+  }
+ }
+});
+test('裂谷与深水 · 飞兵越障，潮灵渡海，陆军与召唤都不能进入',()=>{
+ const g=fixture(),u=add(g,'guard',40);
+ g.tiles[41]='#';g.tiles[42]='O';
+ assert.ok(!R.paths(g,u).has(41)&&!R.paths(g,u).has(42));
+ u.type='drake';assert.deepEqual(R.paths(g,u).get(42),[40,41,42]);
+ u.type='tide';assert.ok(!R.paths(g,u).has(41));assert.equal(R.paths(g,u).get(42).length,5);
+ assert.equal(R.defense(g,u,42),25);assert.equal(R.power(g,u,42),R.power(g,u)+10);
+ u.type='seer';g.graves=[{pos:41},{pos:42}];assert.ok(!kinds(g,u).includes('raise'));
+});
 test('行军 · 地形加权、不可穿敌、友军可借道不可叠放、飞行越障',()=>{
  const g=fixture(),a=add(g,'guard',40);
  g.tiles[41]='m';
  assert.deepEqual(R.paths(g,a).get(42),[40,41,42]);
- assert.ok(!R.paths(g,a).has(43));
+ assert.ok(R.paths(g,a).has(43));assert.ok(!R.paths(g,a).has(44));
  const ally=add(g,'bow',41);assert.ok(!R.paths(g,a).has(41));assert.ok(R.paths(g,a).has(42));
- ally.side=1;assert.ok(!R.paths(g,a).has(43));assert.equal(R.paths(g,a).get(42).length,5);
+ ally.side=1;assert.ok(!R.paths(g,a).has(44));assert.equal(R.paths(g,a).get(42).length,5);
  a.type='drake';assert.equal(R.paths(g,a).get(43).length,4);assert.ok(!R.paths(g,a).has(41));
  assert.equal(R.cost(g,a,41),1);assert.equal(R.defense(g,a,41),R.types.drake.def);
  assert.equal(R.at(g,-1,1),-1);assert.ok(!R.neighbors(g,13).includes(12));
@@ -70,26 +104,65 @@ test('补给 · 占领、招募、第二轮结算和回复使用各自阵营的�
 });
 test('作战 · 预报精确匹配交战和反击，回击取受击后的兵力',()=>{
  const g=fixture(),a=add(g,'marshal',40),b=add(g,'marshal',43,1);
- const f=R.forecast(g,a,42,b);assert.deepEqual(f,{hit:43,back:25,poison:false});
+ const f=R.forecast(g,a,42,b);assert.deepEqual(f,{hit:38,back:24,poison:false});
  const e=move(g,a,'attack',42,43);
- assert.equal(e.hit,f.hit);assert.equal(e.back,f.back);assert.equal(a.hp,75);assert.equal(b.hp,57);
+ assert.equal(e.hit,f.hit);assert.equal(e.back,f.back);assert.equal(a.hp,76);assert.equal(b.hp,62);
  assert.equal(e.victim.hp,100);assert.equal(e.before.pos,40);assert.equal(a.xp,1);assert.equal(b.xp,1);
  turn(g);move(g,b,'attack',43,42);assert.equal(R.rank(a),2);assert.equal(R.rank(b),2);
  assert.equal(R.rank({xp:100}),5);
 });
-test('克制 · 弓箭远射无反击、冲锋、破甲与水域攻防',()=>{
+test('长弓手 · 以攻击者落点判定反击，已行动仍可还手，预览与结算一致',()=>{
+ for(const [type,to,target] of [['bow',41,42],['bow',41,43],['seer',41,55],['siege',40,42]]){
+  const g=fixture(),a=add(g,type,40),b=add(g,'bow',target,1);
+  b.done=true;
+  const f=R.forecast(g,a,to,b);
+  assert.ok(f.back>0);
+  assert.equal(f.back,Math.round((R.power(g,b)-R.defense(g,a,to))*(100-f.hit)/100));
+  const e=move(g,a,'attack',to,target);
+  assert.equal(e.back,f.back);assert.equal(a.hp,100-f.back);assert.equal(b.xp,1);
+  assert.match(g.history[0].text,/反击/);
+ }
+});
+test('长弓手 · 超射程、被击破不还手，远程反击能击杀，其他兵种不会隔格反击',()=>{
+ for(const [type,target,hp] of [['bow',43,100],['bow',42,1],['seer',42,100],['siege',42,100]]){
+  const g=fixture(),a=add(g,'siege',40);add(g,type,target,1,hp);
+  assert.equal(move(g,a,'attack',40,target).back,0);
+ }
+ const g=fixture(),a=add(g,'bow',40,0,1),b=add(g,'bow',43,1);
+ move(g,a,'attack',41,43);
+ assert.equal(R.unitAt(g,41),undefined);assert.equal(g.graves[0].pos,41);assert.equal(b.xp,2);
+});
+test('兵种 · 价格、攻击区间、防御、移动、等级和回合内攻击稳定性',()=>{
+ const values={
+  guard:[150,50,55,5,5],bow:[250,50,55,5,5],tide:[300,50,55,10,5],seer:[400,40,45,5,5],
+  sun:[500,35,40,10,5],wolf:[600,60,65,15,6],stone:[600,60,70,30,5],siege:[700,50,70,10,4],
+  drake:[1000,70,80,25,7],marshal:[400,55,65,20,5],shade:[0,40,50,2,5]
+ };
+ for(const [type,expected] of Object.entries(values)){
+  const g=fixture(),u=add(g,type,40),t=R.types[type],rolls=new Set();
+  assert.deepEqual([t.cost,t.atk,t.high,t.def,t.move],expected);
+  for(g.ply=1;g.ply<=60;g.ply++){
+   const atk=R.power(g,u);rolls.add(atk);
+   assert.ok(atk>=t.atk&&atk<=t.high);assert.equal(atk,R.power(g,u,41));
+  }
+  assert.ok(rolls.size>1);
+  const base=R.power(g,u);u.xp=2;
+  assert.equal(R.power(g,u),base+2);assert.equal(R.defense(g,u),t.def+2);
+ }
+});
+test('克制 · 对空、冲锋、驱散骸卫与水域攻防',()=>{
  const g=fixture(),a=add(g,'bow',40),b=add(g,'drake',42,1);
- assert.equal(R.forecast(g,a,a.pos,b).back,0);assert.equal(R.power(g,a,a.pos,b),70);
+ assert.equal(R.forecast(g,a,a.pos,b).back,0);assert.equal(R.power(g,a,a.pos,b),R.power(g,a)+15);
  a.type='rider';assert.equal(R.power(g,a,43,b,true),63);assert.equal(R.power(g,a,41,b,true),48);
- b.type='guard';assert.equal(R.power(g,b,b.pos,a),61);
- a.type='seer';b.type='stone';assert.equal(R.power(g,a,a.pos,b),59);
- a.type='tide';g.tiles[a.pos]='~';assert.equal(R.power(g,a),58);assert.equal(R.defense(g,a),26);assert.equal(R.cost(g,a,a.pos),1);
- b.type='guard';g.tiles[b.pos]='m';assert.equal(R.defense(g,b),26);
+ b.type='guard';assert.equal(R.power(g,b,b.pos,a),R.power(g,b)+18);
+ a.type='sun';b.type='shade';assert.equal(R.power(g,a,a.pos,b),R.power(g,a)+15);
+ a.type='tide';g.tiles[a.pos]='~';assert.equal(R.power(g,a),R.power(g,a,41)+10);assert.equal(R.defense(g,a),25);assert.equal(R.cost(g,a,a.pos),1);
+ b.type='guard';g.tiles[b.pos]='m';assert.equal(R.defense(g,b),20);
 });
 test('寒毒 · 攻防削弱到下次行动结束，石傀儡免疫',()=>{
  const g=fixture(),a=add(g,'wolf',40),b=add(g,'guard',41,1);
  move(g,a,'attack',40,41);assert.equal(b.poison,1);
- turn(g);assert.equal(R.power(g,b),33);assert.equal(R.defense(g,b),1);
+ turn(g);assert.equal(R.power(g,b),R.power(g,{...b,poison:0})-10);assert.equal(R.defense(g,b),-5);
  move(g,b,'wait');assert.equal(b.poison,0);
  b.type='stone';assert.equal(R.forecast(g,a,40,b).poison,false);
 });
@@ -136,7 +209,14 @@ test('复活 · 阵亡后有城仍存活，复活消耗金币并延续经验',()
  add(g,'marshal',41,1,2,6);move(g,a,'attack',40,41);
  assert.equal(g.phase,'play');assert.equal(g.players[1].valor,6);turn(g);
  R.play(g,1,{kind:'hire',type:'marshal',to:1});
- assert.equal(g.players[1].gold,240);assert.equal(R.rank(R.unitAt(g,1)),4);
+ assert.equal(g.players[1].gold,100);assert.equal(R.rank(R.unitAt(g,1)),4);
+ for(const cost of [600,800,1000,1000]){
+  const p=g.players[1];g.units.splice(g.units.indexOf(R.unitAt(g,1)),1);
+  assert.equal(R.price(g,0,'marshal'),400);assert.equal(R.price(g,1,'marshal'),cost);
+  p.gold=cost-1;assert.equal(R.canHire(g,1,1,'marshal'),'金币不足');
+  p.gold++;R.play(g,1,{kind:'hire',type:'marshal',to:1});assert.equal(p.gold,0);
+ }
+ assert.equal(g.players[1].spent,3800);
 });
 test('夺城 · 卫剑士不能夺城，统帅仍在时可以反攻，失去两者才会战败',()=>{
  const g=fixture(),captain=add(g,'marshal',14),enemy=add(g,'marshal',28,1,3),a=add(g,'guard',15);
@@ -151,7 +231,7 @@ test('反击击杀 · 在新位置留下墓碑，丧失最后一军时跳过已�
  add(g,'stone',v.pos,3);move(g,a,'attack',33,34);
  assert.ok(g.players[0].out);assert.equal(g.turn,2);assert.equal(g.graves[0].pos,33);assert.equal(g.players[3].kills,1);
 });
-test('电脑对战 · 4 张地图 × 4 种模式在 80 轮内通过正常指令决胜',()=>{
+test('电脑对战 · 全部战场的 4 种模式在 80 轮内通过正常指令决胜',()=>{
  for(const map of R.maps.keys())for(const [n,team] of [[2,false],[3,false],[4,false],[4,true]]){
    const r=match(map,n,team,713);
    assert.ok(Number.isInteger(r.winner)&&r.winner>=0&&r.winner<(team?2:n));

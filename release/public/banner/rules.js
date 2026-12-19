@@ -4,28 +4,69 @@
   if(typeof module==='object'&&module.exports)module.exports=factory();
   else root.Banner=factory();
 })(globalThis,function(){
+// Name, price, movement, attack interval, armour, range, description.
 const roster={
-  marshal:['统帅',260,5,59,16,1,1,'可占领城堡和村庄，能修复废墟。阵亡后可从己方城堡复活。'],
-  guard:['卫剑士',100,4,43,11,1,1,'占领村庄、修复废墟。对突骑造成额外 18 点攻击。'],
-  bow:['长弓手',160,4,40,6,1,2,'隔格射击，对飞行部队额外增加 30 点攻击。'],
-  rider:['突骑',270,7,48,11,1,1,'从起点突进至少 3 格后，首击增加 15 点攻击。'],
-  tide:['潮灵',190,5,41,9,1,1,'涉水只消耗 1 步，在水中攻击和防御各提高 17 点。'],
-  seer:['唤灵师',300,4,39,7,1,2,'能从 2 格内的墓碑召出一支骸卫。法术对石傀儡额外增加 20 点攻击。'],
-  sun:['晨星使',260,5,33,7,1,1,'飞行。鼓舞 2 格内其他友军，攻击 +10。可为 2 格内一支友军治疗 32 点。'],
-  wolf:['霜牙狼',240,6,45,8,1,1,'主动攻击附加寒毒，敌军攻击与防御各降低 10 点，持续到其下次行动结束。'],
-  stone:['石傀儡',400,3,63,26,1,1,'重甲前卫，免疫寒毒。'],
-  siege:['投石机',470,3,71,7,2,4,'移动后无法开火。能摧毁射程内的敌方村庄，不能近战。'],
-  drake:['赤翼龙',640,7,67,17,1,1,'飞越山河和敌军，但不享受地形防御。'],
-  shade:['骸卫',0,4,36,6,1,1,'由墓碑召唤，不可招募。阵亡不留墓碑。']
+  marshal:['统帅',400,5,55,65,20,1,1,'可夺城、占村、修复废墟。复活保留经验，首次 400 金，之后每次加 200，最高 1000。'],
+  guard:['卫剑士',150,5,50,55,5,1,1,'占领村庄、修复废墟。对突骑攻击 +18。'],
+  bow:['长弓手',250,5,50,55,5,1,2,'在 1–2 格内均可反击，包括斜角。对飞行部队攻击 +15。'],
+  rider:['突骑',270,7,48,48,11,1,1,'从起点突进至少 3 格后，首击增加 15 点攻击。'],
+  tide:['潮灵',300,5,50,55,10,1,1,'可渡深水。水中移动消耗 1 步，攻击 +10，防御 +15。'],
+  seer:['唤灵师',400,5,40,45,5,1,2,'能从 2 格内的墓碑召出一支骸卫，裂谷和深水除外。'],
+  sun:['晨星使',500,5,35,40,10,1,1,'飞行。对骸卫攻击 +15。鼓舞 2 格内其他友军，攻击 +10。可为 2 格内一支友军治疗 32 点。'],
+  wolf:['霜牙狼',600,6,60,65,15,1,1,'主动攻击附加寒毒，敌军攻击与防御各降低 10 点，持续到其下次行动结束。'],
+  stone:['石傀儡',600,5,60,70,30,1,1,'重甲前卫，免疫寒毒。'],
+  siege:['投石机',700,4,50,70,10,2,4,'移动后无法开火。能摧毁射程内的敌方村庄，不能近战。'],
+  drake:['赤翼龙',1000,7,70,80,25,1,1,'飞越山河和敌军，但不享受地形防御。'],
+  shade:['骸卫',0,5,40,50,2,1,1,'由墓碑召唤，不可招募。阵亡不留墓碑。']
 };
-const types=Object.fromEntries(Object.entries(roster).map(([id,[name,cost,move,atk,def,min,max,tip]],pic)=>
-  [id,{id,name,cost,move,atk,def,min,max,tip,pic,fly:id==='drake'||id==='sun'}]));
+const types=Object.fromEntries(Object.entries(roster).map(([id,[name,cost,move,atk,high,def,min,max,tip]],pic)=>
+  [id,{id,name,cost,move,atk,high,def,min,max,tip,pic,fly:id==='drake'||id==='sun'}]));
 const terrain={
  '.':['草地',1,0],'=':['石道',1,0],f:['树林',2,10],m:['山地',3,15],
  '~':['河流',3,0],b:['木桥',1,5],v:['村庄',1,14],c:['城堡',1,18],
- s:['圣坛',1,12],x:['废墟',2,4]
+ s:['圣坛',1,12],x:['废墟',2,4],
+ '#':['裂谷',Infinity,0],O:['深水',Infinity,0]
 };
-const maps=['双桥河谷','白霜隘口','群岛潮汐','赤枫古道'];
+// The northwest quarter includes both axes. Mirror the lanes, then place armies.
+const frontiers=[
+ {name:'断脊回廊',theme:1,hint:'裂谷只能飞越。沿外道包抄，或穿过交错的隘口争夺前线城堡。',rows:[
+  'fm..#..mmf',
+  '...=#f===.',
+  'f..=#.=#..',
+  '..=v===#f=',
+  'f.=.#m.#.=',
+  '###=#..==s',
+  '..=f#=v#.=',
+  '...=#=##.=',
+  '..==#====c'
+ ]},
+ {name:'沉潮列岛',theme:2,hint:'深水仅潮灵和飞兵能过。抢桥上岛，沿两岸夺村，或从圣坛转攻侧翼。',rows:[
+  'f..mOO.~.f',
+  '...=OO.==.',
+  'f..=OO.=..',
+  '..=vbb=v==',
+  'f..=OO.=.f',
+  'OOObOOObOO',
+  '...=OOm=..',
+  'f..=OO.=f.',
+  '..=vOOs==s'
+ ]},
+ {name:'赤砂重关',theme:3,hint:'两座前哨城能就地征兵。绕过外墙抢占城门，或沿内环穿插截援。',rows:[
+  'mm..f.#..f',
+  '...===#...',
+  'f..=m=#..=',
+  '..=v.=#f.=',
+  'm.##=##==c',
+  '..#..===#.',
+  '###.=###.=',
+  '..#.=#m..=',
+  '..=v=#==.s'
+ ]}
+];
+const maps=['双桥河谷','白霜隘口','群岛潮汐','赤枫古道',...frontiers.map(m=>m.name)];
+const theme=map=>frontiers[map-4]?.theme??map;
+const mapHint=map=>frontiers[map-4]?.hint;
+const validMap=m=>Number.isInteger(m)&&m>=0&&m<maps.length;
 const colors=['苍蓝','赤红','翠绿','紫罗兰'];
 const MAX=16;
 const at=(g,x,y)=>x<0||y<0||x>=g.w||y>=g.h?-1:y*g.w+x;
@@ -42,9 +83,54 @@ function add(g,side,type,pos,done=false){
   g.units.push(u);
   return u;
 }
+function frontier(g,rows){
+  const cx=rows[0].length-1,cy=rows.length-1;
+  g.w=cx*2+1;g.h=cy*2+1;
+  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){
+    g.tiles.push(rows[cy-Math.abs(y-cy)][cx-Math.abs(x-cx)]);
+    g.owner.push(-1);
+  }
+  const corners=[[1,1,1,1],[g.w-2,1,-1,1],[g.w-2,g.h-2,-1,-1],[1,g.h-2,1,-1]];
+  const n=g.players.length;
+  // The northern army in a three-way battle starts on the central road.
+  // Shift neutral forts toward the two southern armies to equalize approach time.
+  if(n===3&&g.map===4){
+    g.tiles[at(g,cx,cy)]='=';
+    g.tiles[at(g,cx,cy+3)]='c';
+  }
+  if(n===3&&g.map===6){
+    for(const y of [4,12])g.tiles[at(g,cx,y)]='=';
+    for(const x of [7,11])g.tiles[at(g,x,12)]='c';
+  }
+  if(n===2&&g.map===6){
+    for(const x of [0,1,g.w-2,g.w-1])for(const y of [6,10])g.tiles[at(g,x,y)]='.';
+  }
+  const bases=n===2?[[1,cy,1,0],[g.w-2,cy,-1,0]]:
+    n===3?[[cx,1,0,1],...corners.slice(2)]:corners;
+  bases.forEach(([x,y,dx,dy],side)=>{
+    const place=(i,j,k,owner=-1)=>{
+      const p=at(g,x+i*(dx||1),y+j*(dy||dx));
+      g.tiles[p]=k;g.owner[p]=owner;
+      return p;
+    };
+    const start=(i,j,type)=>add(g,side,type,place(i,j,'.'));
+    place(0,0,'c',side);
+    if(!dy){
+      place(0,-2,'v',side);
+      start(1,0,'marshal');start(0,-1,'guard');start(0,1,'guard');start(-1,0,'bow');
+    }else if(!dx){
+      place(0,-1,'v',side);
+      start(0,1,'marshal');start(-1,1,'guard');start(1,1,'guard');start(-1,0,'bow');
+    }else{
+      place(2,0,'v',side);
+      start(1,1,'marshal');start(0,1,'guard');start(1,0,'guard');start(0,2,'bow');
+    }
+  });
+}
 // Coordinates are authored for one side. Opposite armies get mirrored supply lines.
 function world(g){
   const n=g.players.length,map=g.map;
+  if(frontiers[map-4])return frontier(g,frontiers[map-4].rows);
   const w=g.w=n===2?[13,15,15,13][map]:15;
   const h=g.h=n===2?[9,11,11,9][map]:13;
   const cx=w>>1,cy=h>>1;
@@ -114,11 +200,11 @@ function world(g){
 function create(names,opts={}){
   if(!Array.isArray(names)||names.length<2||names.length>4)throw Error('需要 2 至 4 方');
   const paired=names.length===4&&opts.teams===true;
-  const g={phase:'play',map:Number.isInteger(opts.map)&&maps[opts.map]?opts.map:0,
+  const g={phase:'play',map:validMap(opts.map)?opts.map:0,
     turn:Number.isInteger(opts.first)&&opts.first>=0&&opts.first<names.length?opts.first:0,round:1,ply:1,
     next:1,units:[],tiles:[],owner:[],graves:[],history:[],paired,winner:null,
     players:names.map((name,i)=>({name,team:paired?i%2:i,gold:[300,500,800,1200].includes(opts.gold)?opts.gold:500,
-      out:false,valor:0,kills:0,captures:0,spent:0}))};
+      out:false,valor:0,revivals:0,kills:0,captures:0,spent:0}))};
   world(g);
   return g;
 }
@@ -127,8 +213,9 @@ function estates(g,side){
   g.owner.forEach((v,i)=>{if(v===side)(g.tiles[i]==='c'?castles:villages).push(i)});
   return {castles,villages,income:60*castles.length+35*villages.length};
 }
+const water=k=>k==='~'||k==='O';
 function cost(g,u,p){
-  if(types[u.type].fly||(u.type==='tide'&&g.tiles[p]==='~'))return 1;
+  if(types[u.type].fly||(u.type==='tide'&&water(g.tiles[p])))return 1;
   return terrain[g.tiles[p]][1];
 }
 function paths(g,u){
@@ -154,29 +241,35 @@ function paths(g,u){
   return reachable;
 }
 const rank=u=>Math.min(5,1+Math.floor(u.xp/2));
-const trained=u=>(rank(u)-1)*4;
+const trained=u=>(rank(u)-1)*2;
 const boost=(g,u,p)=>g.units.some(v=>v!==u&&v.id!==u.id&&v.type==='sun'&&allied(g,u.side,v.side)&&dist(g,v.pos,p)<=2)?10:0;
 function defense(g,u,p=u.pos){
   const t=types[u.type];
-  return t.def+trained(u)+(t.fly?0:terrain[g.tiles[p]][2])+(u.type==='tide'&&g.tiles[p]==='~'?17:0)-(u.poison?10:0);
+  return t.def+trained(u)+(t.fly?0:terrain[g.tiles[p]][2])+(u.type==='tide'&&water(g.tiles[p])?15:0)-(u.poison?10:0);
 }
 function power(g,u,p=u.pos,enemy=null,charging=false){
-  let atk=types[u.type].atk+trained(u)+boost(g,u,p)-(u.poison?10:0);
-  if(u.type==='tide'&&g.tiles[p]==='~')atk+=17;
+  // One stable roll per unit and turn, including previews and reconnects.
+  const t=types[u.type];
+  const seed=Math.imul(u.id,2654435761)+Math.imul(g.ply,2246822519);
+  const roll=Math.imul(seed^(seed>>>16),0x45d9f3b)>>>0;
+  let atk=t.atk+Math.floor(roll/4294967296*(t.high-t.atk+1))+trained(u)+boost(g,u,p)-(u.poison?10:0);
+  if(u.type==='tide'&&water(g.tiles[p]))atk+=10;
   if(u.type==='rider'&&charging&&dist(g,u.pos,p)>=3)atk+=15;
   if(enemy){
-    if(u.type==='bow'&&types[enemy.type].fly)atk+=30;
+    if(u.type==='bow'&&types[enemy.type].fly)atk+=15;
     if(u.type==='guard'&&enemy.type==='rider')atk+=18;
-    if(u.type==='seer'&&enemy.type==='stone')atk+=20;
+    if(u.type==='sun'&&enemy.type==='shade')atk+=15;
   }
   return atk;
 }
 function damage(atk,def,hp){return Math.max(2,Math.round(Math.max(6,atk-def)*hp/100))}
+const inRange=(t,d)=>d>=t.min&&d<=t.max;
 function forecast(g,u,p,v){
   const hit=Math.min(v.hp,damage(power(g,u,p,v,true),defense(g,v),u.hp));
   const poison=u.type==='wolf'&&v.type!=='stone'&&hit<v.hp;
   let back=0;
-  if(hit<v.hp&&dist(g,p,v.pos)===1&&types[v.type].min===1){
+  const d=dist(g,p,v.pos);
+  if(hit<v.hp&&inRange(types[v.type],d)&&(d===1||v.type==='bow')){
     const ret=power(g,v,v.pos,u)-(poison&&!v.poison?10:0);
     back=Math.min(u.hp,damage(ret,defense(g,u,p),v.hp-hit));
   }
@@ -199,15 +292,15 @@ function actions(g,u,to){
     const d=dist(g,to,v.pos);
     if(allied(g,u.side,v.side)){
       if(u.type==='sun'&&v.hp<100&&d<=2)options.push({kind:'heal',target:v.pos});
-    }else if(d>=t.min&&d<=t.max)options.push({kind:'attack',target:v.pos});
+    }else if(inRange(t,d))options.push({kind:'attack',target:v.pos});
   }
   if(u.type==='seer'&&hasSlot(g,u.side,'shade')){
-    for(const b of g.graves)if(to!==b.pos&&dist(g,to,b.pos)<=2&&(!unitAt(g,b.pos)||b.pos===u.pos))
+    for(const b of g.graves)if(Number.isFinite(terrain[g.tiles[b.pos]][1])&&to!==b.pos&&dist(g,to,b.pos)<=2&&(!unitAt(g,b.pos)||b.pos===u.pos))
       options.push({kind:'raise',target:b.pos});
   }
   if(u.type==='siege')g.owner.forEach((s,i)=>{
     const d=dist(g,to,i);
-    if(s>=0&&!allied(g,u.side,s)&&g.tiles[i]==='v'&&d>=t.min&&d<=t.max)
+    if(s>=0&&!allied(g,u.side,s)&&g.tiles[i]==='v'&&inRange(t,d))
       options.push({kind:'raze',target:i});
   });
   return options;
@@ -254,6 +347,9 @@ function nextTurn(g){
   }
   note(g,colors[g.turn]+'军行动'+(inc?' · 税收 +'+inc:''));
 }
+function price(g,side,type){
+  return type==='marshal'?Math.min(1000,types.marshal.cost+200*g.players[side].revivals):types[type].cost;
+}
 function canHire(g,side,at,type){
   const t=Object.hasOwn(types,type)?types[type]:null;
   if(!t||!t.cost)return '无法招募';
@@ -261,7 +357,7 @@ function canHire(g,side,at,type){
   if(unitAt(g,at))return '请先移开城堡上的部队';
   if(type==='marshal'&&g.units.some(u=>u.side===side&&u.type===type))return '统帅仍在战场';
   if(!hasSlot(g,side,type))return '军队已满';
-  if(g.players[side].gold<t.cost)return '金币不足';
+  if(g.players[side].gold<price(g,side,type))return '金币不足';
   return '';
 }
 function play(g,side,cmd){
@@ -283,9 +379,11 @@ function play(g,side,cmd){
     const type=cmd.type;
     if(typeof type!=='string')throw Error('请选择兵种');
     const err=canHire(g,side,to,type);if(err)throw Error(err);
-    const t=types[type];player.gold-=t.cost;player.spent+=t.cost;
+    const t=types[type],paid=price(g,side,type);
+    player.gold-=paid;player.spent+=paid;
+    if(type==='marshal')player.revivals++;
     const fresh=add(g,side,type,to);
-    note(g,colors[side]+(type==='marshal'?'复活':'招募')+t.name+' −'+t.cost);
+    note(g,colors[side]+(type==='marshal'?'复活':'招募')+t.name+' −'+paid);
     return {kind,to,id:fresh.id,side,type};
   }
   const u=g.units.find(v=>v.id===id);
@@ -323,5 +421,5 @@ function play(g,side,cmd){
   if(g.phase==='play'&&player.out)nextTurn(g);
   return ev;
 }
-return {types,terrain,maps,colors,MAX,at,xy,dist,neighbors,unitAt,allied,create,estates,cost,paths,rank,boost,defense,power,forecast,actions,canHire,play};
+return {types,terrain,maps,theme,mapHint,validMap,colors,MAX,at,xy,dist,neighbors,unitAt,allied,create,estates,cost,paths,rank,boost,defense,power,inRange,forecast,actions,price,canHire,play};
 });

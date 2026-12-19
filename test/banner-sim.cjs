@@ -15,7 +15,7 @@ function match(map,n,teams,seed,limit=80){
 }
 if(require.main===module){
   const trials=Number(process.argv[2]||1);
-  for(const n of [2,3,4,5])for(let map=0;map<4;map++){
+  for(const n of [2,3,4,5])for(const map of R.maps.keys()){
     const games=Array.from({length:trials},(_,i)=>match(map,Math.min(4,n),n===5,713+i));
     console.log(R.maps[map],n===5?'组队':n,games.map(g=>g.round+'R/'+g.winner).join(' '),games.map(g=>g.steps).join(' '));
   }

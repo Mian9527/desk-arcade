@@ -23,7 +23,7 @@ const Duel=(()=>{
       const tile=g.tiles[i?e.target:e.to],side=g.owner[i?e.target:e.to];
       const pic={c:0,v:1,s:2,x:3,m:A.mountain[g.map],f:A.forest[g.map]}[tile];
       if(pic!==undefined)c.drawImage(A.tile(pic,pic<2&&side>=0?side:0),i?712:0,56,188,183);
-      if(tile==='~')box(c,pal[7],i*450,215,450,163);
+      if(tile==='~'||tile==='O'||tile==='#')box(c,tile==='#'?'#10182a':tile==='O'?'#174883':pal[7],i*450,215,450,163);
     }
     return cv;
   }
