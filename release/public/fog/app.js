@@ -357,7 +357,7 @@
      ${group('纸张','theme',theme,[['paper','暖白'],['night','夜读']])}
      ${group(E.weather||'雨景','motion',motion?'on':'off',[['on','动态'],['off','静止']])}
      <div class="prose sample">${E.sample||'雾气落在纸上，字迹一点点深了。'}</div></div>
-     <p class="footnote">点击画面或按空格继续，数字键选择，V 隐藏对话。B 打开随手记，Esc 返回。</p>`);
+     ${E.readingHelp||'<p class="footnote">点击画面或按空格继续，数字键选择，V 隐藏对话。B 打开随手记，Esc 返回。</p>'}`);
    sheet.querySelectorAll('[data-pref]').forEach(btn=>btn.onclick=()=>{
      const {pref,value}=btn.dataset;
      if(pref==='speed')speed=value;
@@ -391,6 +391,7 @@
  }
  function files(){
    const keys=available().slice().reverse();
+   if(E.archive)return E.archive('手记',keys.map(key=>({id:key,...B.records[key]})),(rows,i,back)=>record(rows[i].id,back));
    const list=keys.map(k=>`<button data-file="${k}"><small>${B.records[k].type}</small><span>${B.records[k].name}</span>${icon('next')}</button>`).join('');
    dialog('手记'+(keys.length?' · '+keys.length:''),list?`<div class="files">${list}</div>`:'<p>路上收集的资料会记在这里。</p>');
    sheet.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{
@@ -398,24 +399,31 @@
      record(b.dataset.file,()=>{files();sheet.scrollTop=top});
    });
  }
- function history(){
+ function history(ending=false){
    const logs=run.journal.slice().reverse();
    if(isNovel()&&run.beat+Number(complete)>0){
      const lines=current.lines.slice(0,run.beat+Number(complete));
      logs.unshift({...current,name:'本段',lines,text:NovelLines.transcript(lines),choice:''});
    }
-   dialog('回看',`<div class="files">${logs.map((j,i)=>`<button data-log="${i}"><i>${String(logs.length-i).padStart(2,'0')}</i><span>${j.name}</span><small>${B.scenes[j.art]}</small></button>`).join('')}</div>`);
-   const entry=(i,top)=>{
-     const j=logs[i];
+   const entry=(rows,i,back)=>{
+     const j=rows[i];
      const picture=E.illustration?.(run,j.id);
      const content=j.lines&&E.renderLog?E.renderLog(j.lines):prose(j.text);
      dialog(j.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:''}<div class="prose filetext">${content}</div>${j.choice?'<p class="footnote">当时选择　'+j.choice+'</p>':''}
-      <div class="row"><button class="slim" id="before" ${i===logs.length-1?'disabled':''}>上一页</button><button class="slim" id="later" ${!i?'disabled':''}>下一页</button></div>`,()=>{history();sheet.scrollTop=top});
-     $('#before').onclick=()=>entry(i+1,top);$('#later').onclick=()=>entry(i-1,top);
+      ${ending?'<div class="row"><button class="slim" id="allLogs">全部回看</button><button class="primary" id="toEnding">返回结算</button></div>':
+       `<div class="row"><button class="slim" id="before" ${i===rows.length-1?'disabled':''}>上一页</button><button class="slim" id="later" ${!i?'disabled':''}>下一页</button></div>`}`,back);
+     if(ending){$('#allLogs').onclick=()=>history();$('#toEnding').onclick=closeModal;return}
+     $('#before').onclick=()=>entry(rows,i+1,back);$('#later').onclick=()=>entry(rows,i-1,back);
    };
-   sheet.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>entry(+b.dataset.log,sheet.scrollTop));
+   if(ending)return entry(logs,0,closeModal);
+   if(E.archive)return E.archive('回看',logs,entry);
+   dialog('回看',`<div class="files">${logs.map((j,i)=>`<button data-log="${i}"><i>${String(logs.length-i).padStart(2,'0')}</i><span>${j.name}</span><small>${B.scenes[j.art]}</small></button>`).join('')}</div>`);
+   sheet.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>{
+     const top=sheet.scrollTop;
+     entry(logs,+b.dataset.log,()=>{history();sheet.scrollTop=top});
+   });
  }
- $('#journal').onclick=files;$('#readback').onclick=history;
+ $('#journal').onclick=files;$('#readback').onclick=()=>history();
  function hints(){
    const q=B.tasks[run.id];if(!q)return;
    const n=run.help[run.id]||0;
@@ -626,7 +634,7 @@
    if(!e.persisted)return;
    away=false;connect();clock();rain();updateSound();syncButton();
  });
- E.install?.({dialog,ask,closeModal,slots,start,leave,alertBar,sound,
+ E.install?.({dialog,ask,closeModal,slots,start,leave,alertBar,sound,readEnding:()=>history(true),
    update(){autoplay(false);render();autosave();presence()},getRun:()=>playing?run:null});
  decorateChat();style();setView(false);connect();
 })();

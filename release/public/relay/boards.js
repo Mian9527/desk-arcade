@@ -25,8 +25,12 @@
    return `<div class="links"><div>${p.left.map((text,i)=>btn('left',i,text+'<small>'+(d[i]<0?'—':p.right[d[i]])+'</small>',l.from===i)).join('')}</div>
     <div>${p.right.map((text,i)=>btn('right',i,(d.includes(i)?'<i>✓</i>':'')+text,d.includes(i))).join('')}</div></div>`;
  }
- function matrix(p,d){
+ function matrix(p,d,l){
    const n=p.size,index=range(n*n);
+   const cell=(i,body,on,desc)=>{
+     const axis=l.cell!=null&&(i%n===l.cell%n||Math.floor(i/n)===Math.floor(l.cell/n));
+     return btn('cell',i,body,on,`aria-label="${at(i,n)} ${desc}" class="${i===l.cell?'cursor':axis?'axis':''}"`);
+   };
    let inside='';
    if(p.kind==='ink'){
      const clue=indices=>{
@@ -36,42 +40,52 @@
      };
      inside='<i></i>'+range(n).map(i=>clue(range(n).map(j=>i+n*j))).join('')+index.map(i=>{
        const row=i%n===0?clue(range(n).map(j=>i+j)):'';
-       return row+btn('cell',i,d[i]===2?'×':'',d[i]===1,`aria-label="${at(i,n)} ${['未填','填黑','划去'][d[i]]}"`);
+       return row+cell(i,d[i]===2?'×':'',d[i]===1,['未填','填黑','划去'][d[i]]);
      }).join('');
    }else if(p.kind==='light'){
      const lit=U.lit(p,d);
-     inside=index.map(i=>btn('cell',i,'<i></i>',lit[i]===1,`aria-label="${at(i,n)} ${lit[i]?'亮':'灭'}"`)).join('');
+     inside=index.map(i=>cell(i,'<i></i>',lit[i]===1,lit[i]?'亮':'灭')).join('');
    }else{
      const {parts,visited}=U.tubes(p,d);
      const ports=['北','东','南','西'];
      inside=parts.map((part,i)=>{
        const ends=range(4).filter(k=>part&(1<<k));
        const path=ends.map(k=>['50 0','100 50','50 100','0 50'][k]);
-       return btn('cell',i,`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M${path[0]}L50 50L${path[1]}"/></svg>`,visited.has(i),
-         `aria-label="${at(i,n)} ${ends.map(k=>ports[k]).join('通')}"`);
+       return cell(i,`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M${path[0]}L50 50L${path[1]}"/></svg>`,visited.has(i),ends.map(k=>ports[k]).join('通'));
      }).join('');
    }
-   return `<div class="matrix ${p.kind}" style="--n:${n}">${inside}</div>`;
+   return `<div class="gridTools">${btn('zoom',0,l.zoom?'适应屏幕':'放大棋盘',!!l.zoom)}
+     <small aria-live="polite">${l.cell!=null?at(l.cell,n):l.zoom?'滑动查看棋盘':''}</small></div>
+     <div class="boardScroll ${l.zoom?'zoomed':''}"><div class="matrix ${p.kind}" style="--n:${n}">${inside}</div></div>`;
  }
  function clocks(p,d){
-   const val=U.clock(p,d),link=['一盘 +1　 二盘 +1','二盘 +1　 三盘 +1','三盘 +1　 一盘 +2'];
-   return '<div class="dials">'+val.map((v,i)=>`<div><b>${p.items[i]}<small>${link[i]}</small></b>${btn('less',i,'−',false,'aria-label="调低'+p.items[i]+'"')}${mark(v===p.target[i],v)}${btn('more',i,'＋',false,'aria-label="调高'+p.items[i]+'"')}<strong>目标 ${p.target[i]}</strong></div>`).join('')+'</div>';
+   const val=U.clock(p,d);
+   return '<div class="dials">'+val.map((v,i)=>`<div><b>${p.items[i]}</b>
+     <small>${p.items[i]}每加 1，${p.items[(i+1)%3]}加 ${i===2?2:1}</small>
+     ${btn('less',i,'−',false,'aria-label="调低'+p.items[i]+'"')}${mark(v===p.target[i],v)}${btn('more',i,'＋',false,'aria-label="调高'+p.items[i]+'"')}<strong>目标 ${p.target[i]}</strong></div>`).join('')+'</div>';
  }
  function lock(p,d,l){
-   const results=p.guesses.concat(l.tries||[]).map((guess,i)=>{
+   const results=(rows,own)=>rows.map(guess=>{
      const [yes,almost]=U.matches(p.solution,guess);
-     return `<div class="${i>=p.guesses.length?'own':''}"><b>${guess.join('　')}</b><span>● ${yes}</span><span>△ ${almost}</span></div>`;
+     return `<div class="${own?'own':''}"><b>${guess.join('　')}</b><span>● ${yes}</span><span>△ ${almost}</span></div>`;
    }).join('');
-   return `<div class="cipher"><div class="slips">${results}</div><div><strong>${p.solution.map((_,i)=>d[i]??'·').join('　')}</strong>
+   return `<div class="cipher"><div class="slips"><div class="slipHead"><b>题面线索</b><span>● 全对</span><span>△ 错位</span></div>
+     ${results(p.guesses,false)}<small>我的试拨 · 保留最近 4 次，复位清空</small>
+     ${l.tries?.length?results(l.tries,true):'<small>尚未试拨</small>'}</div><div><strong>${p.solution.map((_,i)=>d[i]??'·').join('　')}</strong>
      <div class="digits">${range(p.base).map(i=>btn('pick',i,i,d.includes(i))).join('')}</div>
      <div class="row">${undo}${btn('try',0,'试拨')}</div></div></div>`;
  }
  function overlays(p,d){
    const n=p.rows[0].length;
-   const strip=(a,roll=0)=>'<div class="perforation">'+range(n).map(k=>'<i class="'+(Number(a[(n+k-roll)%n])?'dot':'')+'"></i>').join('')+'</div>';
    const merged=U.wave(p,d);
+   const diff=merged.map((v,i)=>v!==p.target[i]);
+   const strip=(a,roll=0,compare=false)=>'<div class="perforation">'+range(n).map(k=>{
+     const mismatch=compare&&diff[k];
+     return `<i class="${Number(a[(n+k-roll)%n])?'dot':''}${mismatch?' mismatch':''}" ${mismatch?'aria-label="第'+(k+1)+'列不同"':''}></i>`;
+   }).join('')+'</div>';
    return `<div class="aligner">${p.rows.map((row,i)=>`<div>${btn('less',i,'‹',false,'aria-label="第'+(i+1)+'层左移"')}${strip(row,d[i])}${btn('more',i,'›',false,'aria-label="第'+(i+1)+'层右移"')}</div>`).join('')}
-     <div><small>合成</small>${strip(merged)}<b></b></div><div><small>原样</small>${strip(p.target)}<b></b></div></div>`;
+     <div><small>合成</small>${strip(merged,0,true)}<b></b></div><div><small>原样</small>${strip(p.target,0,true)}<b></b></div></div>
+     <small class="differences" aria-live="polite">${diff.some(Boolean)?'还差 '+diff.filter(Boolean).length+' 列 · × 表示不同':'所有列已对齐'}</small>`;
  }
  function roads(p,d){
    const x=i=>Math.floor(i/2)*160+60,y=i=>i%2?190:40;
@@ -102,7 +116,8 @@
  function act(p,d,l,what,i){
    const pos=d.indexOf(i);
    switch(what){
-    case 'reset':l.from=-1;l.team=0;l.tries=[];return U.initial(p);
+    case 'reset':l.from=-1;l.team=0;l.tries=[];l.cell=null;return U.initial(p);
+    case 'zoom':l.zoom=!l.zoom;break;
     case 'pick':
       if(pos>=0)d.splice(pos,1);
       else if(p.kind==='code'&&d.length===p.solution.length)return '已有四位。点选过的数字可以取下。';
@@ -119,6 +134,7 @@
       }
       break;
     case 'cell':
+      l.cell=i;
       d[i]=(d[i]+1)%({light:2,ink:3,pipe:4}[p.kind]);
       break;
     case 'try':

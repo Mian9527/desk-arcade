@@ -33,7 +33,7 @@
         o.frequency.setValueAtTime(hz,at);
         if(tap)o.frequency.exponentialRampToValueAtTime(hz*.76,at+.08);
         v.gain.setValueAtTime(.0001,at);
-        v.gain.linearRampToValueAtTime(tap?.033:.046,at+(tap?.006:.015));
+        v.gain.linearRampToValueAtTime(tap?.099:.138,at+(tap?.006:.015));
         v.gain.exponentialRampToValueAtTime(.0001,at+length);
         o.connect(v);v.connect(audio.destination);o.start(at);o.stop(at+length+.01);
       });

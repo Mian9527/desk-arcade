@@ -38,10 +38,21 @@
   }
   host.toggleAttribute('data-hall',!!hall);
   const collapse=document.currentScript?.dataset.collapse;
+  const preference=document.currentScript?.dataset.chatPreference;
+  const compact=collapse&&matchMedia(collapse);
+  const chatKey=()=>preference+(compact?.matches?'-compact':'');
+  function prefersOpen(){
+    try{return localStorage.getItem(chatKey())==='1'}catch{return false}
+  }
+  function remember(){
+    if(preference)try{localStorage.setItem(chatKey(),pane.hidden?'0':'1')}catch{}
+  }
   if(collapse){
-    const compact=matchMedia(collapse);
-    pane.hidden=compact.matches;
-    compact.addEventListener('change',e=>{if(e.matches)hide()});
+    pane.hidden=preference?!prefersOpen():compact.matches;
+    compact.addEventListener('change',e=>{
+      if(preference){if(prefersOpen())show();else hide()}
+      else if(e.matches)hide();
+    });
   }
   host.toggleAttribute('data-open',!pane.hidden);
   const channels={public:[],room:[]},drafts={public:'',room:''},unread={public:0,room:0};
@@ -140,7 +151,7 @@
     channel=target;pane.hidden=false;dock();
     if(changed)display();else{buttons();tail()}
   }
-  function toggle(){if(pane.hidden)show();else hide()}
+  function toggle(){if(pane.hidden)show();else hide();remember()}
   function visibility(){
     const wasHidden=host.hidden;
     host.hidden=!!notes&&!notes.hidden;
@@ -158,7 +169,7 @@
   }
   if(notes)new MutationObserver(visibility).observe(notes,{attributes:true,attributeFilter:['hidden']});
   if(tableArea)wideTable.addEventListener('change',dock);
-  open.onclick=toggle;$('#close').onclick=hide;
+  open.onclick=toggle;$('#close').onclick=()=>{hide();remember()};
   if(!globalOnly){$('#room').onclick=()=>show('room');$('#public').onclick=()=>show('public')}
   resize.onclick=()=>{
     const large=host.toggleAttribute('data-large');
@@ -240,7 +251,7 @@
   root.addEventListener('keydown',e=>{
     e.stopPropagation();
     if(e.isComposing||e.keyCode===229)return;
-    if(e.key==='Escape'){e.preventDefault();hide()}
+    if(e.key==='Escape'){e.preventDefault();hide();remember()}
     if(e.key==='Enter'&&e.repeat)e.preventDefault();
   });
   for(const type of ['click','pointerdown','pointerup','touchstart','wheel','keypress','submit'])

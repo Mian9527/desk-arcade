@@ -21,7 +21,7 @@ export function seashore(){
       pulse.connect(amt).connect(out.gain);gear.connect(out).connect(line).connect(master);gear.start();pulse.start();
     }
     if(ac.state==='suspended')ac.resume().catch(()=>{});
-    master.gain.setTargetAtTime(.8,ac.currentTime,.018);
+    master.gain.setTargetAtTime(1.6,ac.currentTime,.018);
   }
   let lastMode=-1;
   function sound(op,a,b,c,d,e,f){

@@ -20,7 +20,7 @@
  }
  function begin(){
    return {step:'brief',focus:2,clips:[-1,-1],order:-1,bag:['incident','people'],events:[],journal:[],elapsed:0,
-     answers:{},draft:[],positions:[0,0,0],get id(){return active(this)},get role(){return this.focus},
+     answers:{},draft:[],tries:[],positions:[0,0,0],get id(){return active(this)},get role(){return this.focus},
      get beat(){return this.positions[this.focus]},set beat(n){this.positions[this.focus]=n}};
  }
  const outcome=r=>B.ending(r.clips[0],r.clips[1],r.order);
@@ -58,6 +58,20 @@
    const part=phase(r),count=r.events.length;
    const fraction=part?(count-24-14*part)/14:count/38;
    return {part,percent:r.step==='finish'?100:Math.min(99,Math.floor((part+fraction)*100/chapters.length))};
+ }
+ function progress(r){
+   const {part,percent}=status(r),node=nodes[r.step];
+   const rescue=node.part==null&&r.step!=='end'?'开场救援中':'开场救援已完成';
+   const count=r.bag.filter(k=>B.tasks[k]&&nodes[k].part===part).length;
+   const chapter=chapters[part].split(' · ')[0];
+   const task=B.tasks[r.step]?chapter+'调查 '+(node.index+1)+'/6':chapter+'已完成 '+count+'/6 项调查';
+   return {overall:'全篇 '+percent+'%',rescue,task:node.part==null?'':task};
+ }
+ function chapterReview(r,part){
+   const entries=r.journal.filter(j=>nodes[j.id].part===part);
+   const choices=entries.filter(j=>nodes[j.id].choice).map(j=>j.choice);
+   const findings=entries.filter(j=>B.tasks[j.id]).map(j=>j.name);
+   return {choices,findings};
  }
  // Only tagged speakers speak aloud. Keep the original beats for v2 saves,
  // including quoted words in narration and the result of the last investigation.
@@ -118,8 +132,17 @@
    }
  }
  const clear=value=>Math.abs(value-73)<=4;
- function update(r,d){
+ function validTries(id,tries){
+   const p=B.tasks[id];
+   return p?.kind==='code'&&Array.isArray(tries)&&tries.length<=4&&
+     tries.every(row=>U.valid(p,row)&&row.length===p.solution.length&&!U.solved(p,row));
+ }
+ function update(r,d,tries){
    if(r.id!==r.step||!nodes[r.id]?.desk||!valid(r.step,d))return false;
+   if(tries!==undefined){
+     if(!validTries(r.step,tries))return false;
+     r.tries=tries.map(row=>row.slice());
+   }
    r.draft=d.slice();return true;
  }
  function reason(r){
@@ -151,14 +174,14 @@
    }
  }
  function enter(r,step){
-   r.step=step;r.focus=nodes[step].who;r.positions=[0,0,0];r.draft=initial(step);
+   r.step=step;r.focus=nodes[step].who;r.positions=[0,0,0];r.draft=initial(step);r.tries=[];
  }
  function advance(r,dest){
    const v=view(r);
    if(v.desk||r.beat!==v.lines.length-1)return false;
    const pick=v.options.find(([id])=>id===dest);
    if(!pick)return false;
-   r.journal.push({id:v.id,name:v.name,text:v.text,lines:v.lines,art:v.art,choice:pick[1],get:[]});
+   r.journal.push({id:v.id,name:v.name,text:v.text,lines:v.lines,art:v.art,choice:v.options.length>1?pick[1]:'',get:[]});
    r.events.push([v.id,dest]);
    const node=nodes[v.id];
    if(node.choice){
@@ -175,10 +198,13 @@
    const v=view(r);
    if(!v.desk||reason(r))return false;
    const node=nodes[v.id],rec=records[node.award];
-   const text=rec?.body||(v.id==='cast'?records.people.body:v.id==='brief'?records.incident.body:
-     v.id==='end'?outcome(r).title:node.summary?r.journal.at(-1).text:'两段口信已经送到了分机。');
-   const lines=node.summary?r.journal.at(-1).lines:undefined;
-   r.journal.push({id:v.id,name:v.name,art:v.art,text,lines,choice:'',get:rec?[node.award]:[]});
+   let text=rec?.body||(v.id==='cast'?records.people.body:v.id==='brief'?records.incident.body:
+     v.id==='end'?outcome(r).title:'两段口信已经送到了分机。');
+   if(node.summary){
+     const {choices,findings}=chapterReview(r,node.part);
+     text='本章选择\n'+choices.join('\n')+'\n\n调查完成 · '+findings.length+' 项\n'+findings.join('、');
+   }
+   r.journal.push({id:v.id,name:v.name,art:v.art,text,choice:'',get:rec?[node.award]:[]});
    r.events.push([r.id,r.draft.slice()]);
    if(rec)r.bag.push(node.award);
    if(r.id==='mix')r.order=r.draft[0];
@@ -186,7 +212,9 @@
  }
  // Save player input, not story strings. Replaying validates both puzzle results and timing.
  function save(r){
-   return {v:2,events:r.events.map(([k,v])=>[k,Array.isArray(v)?v.slice():v]),focus:r.focus,positions:r.positions.slice(),draft:r.draft.slice(),elapsed:Math.round(r.elapsed)};
+   const data={v:2,events:r.events.map(([k,v])=>[k,Array.isArray(v)?v.slice():v]),focus:r.focus,positions:r.positions.slice(),draft:r.draft.slice(),elapsed:Math.round(r.elapsed)};
+   if(r.tries.length)data.lock={id:r.step,tries:r.tries.map(row=>row.slice())};
+   return data;
  }
  function replay(events){
    const r=begin();
@@ -205,6 +233,10 @@
      !isList(o.positions,3,512)||o.positions.length!==3||!isInt(o.elapsed,0,3600000000))return null;
    const r=replay(o.events);
    if(!r||!valid(r.step,o.draft)||r.focus!==o.focus&&!switchTo(r,o.focus))return null;
+   if(o.lock!==undefined){
+     if(o.lock?.id!==r.step||!validTries(r.step,o.lock.tries))return null;
+     r.tries=o.lock.tries.map(row=>row.slice());
+   }
    for(let i=0;i<3;i++){
      r.focus=i;
      if(o.positions[i]>Math.max(0,view(r).lines.length-1))return null;
@@ -240,5 +272,5 @@
  }};
  return {book:B,records,direction,slug:'relay',finalId:'finish',saveKey:'midnight-relay-rescue-v2-',saveType:'midnight-rescue',responsiveCover:true,
    weather:'雪景',sample:'天快亮了，路灯一盏接一盏地熄灭。',begin,view,save,restore,rewind,status,switchTo,available,handoff,
-   outcome,illustration,album,reason,update,commit,initial,clear,minutes,cost,routeNodes,paths,check:()=>'',advance};
+   outcome,illustration,album,progress,chapterReview,reason,update,commit,initial,clear,minutes,cost,routeNodes,paths,check:()=>'',advance};
 });

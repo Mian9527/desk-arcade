@@ -49,7 +49,7 @@ function tone(type){
  notes.forEach((pitch,i)=>{
    const osc=audio.createOscillator(),vol=audio.createGain(),t=audio.currentTime+i*(type==='hit' ? .035 : .085);
    osc.type=type==='hit'?'sawtooth':'triangle';osc.frequency.value=pitch;
-   osc.connect(vol);vol.connect(audio.destination);vol.gain.setValueAtTime(.068,t);vol.gain.exponentialRampToValueAtTime(.0001,t+.26);osc.start(t);osc.stop(t+.27);
+   osc.connect(vol);vol.connect(audio.destination);vol.gain.setValueAtTime(.15,t);vol.gain.exponentialRampToValueAtTime(.0001,t+.26);osc.start(t);osc.stop(t+.27);
  });
 }
 const feedback=$('#toast');

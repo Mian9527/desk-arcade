@@ -26,7 +26,7 @@ window.FogSound=(()=>{
  function init(){
    const Audio=window.AudioContext||window.webkitAudioContext;
    if(!Audio)return false;
-   ctx=new Audio();out=ctx.createGain();out.gain.value=.65;out.connect(ctx.destination);
+   ctx=new Audio();out=ctx.createGain();out.gain.value=1.6;out.connect(ctx.destination);
    const hiss=ctx.createBuffer(1,3*ctx.sampleRate,ctx.sampleRate);
    const samples=hiss.getChannelData(0);
    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;

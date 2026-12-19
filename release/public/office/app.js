@@ -41,7 +41,7 @@
    if(!audio)audio=new AudioContext();
    if(audio.state==='suspended')audio.resume();
    const start=audio.currentTime+delay,q=audio.createOscillator(),v=audio.createGain();
-   q.type='sine';q.frequency.value=hz;v.gain.setValueAtTime(.032,start);v.gain.exponentialRampToValueAtTime(.0001,start+len);
+   q.type='sine';q.frequency.value=hz;v.gain.setValueAtTime(.096,start);v.gain.exponentialRampToValueAtTime(.0001,start+len);
    q.connect(v).connect(audio.destination);q.start(start);q.stop(start+len);
   }catch{}
  }

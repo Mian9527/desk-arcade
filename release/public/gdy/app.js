@@ -73,7 +73,7 @@ function tone(key){
     const t=audio.currentTime+i*(boom?.05:key==='tap'||key==='play'?.04:.088);
     src.type=boom?'sawtooth':'triangle';src.frequency.setValueAtTime(n,t);
     if(boom||key==='play')src.frequency.exponentialRampToValueAtTime(n*.48,t+.1);
-    vol.gain.setValueAtTime(key==='turn'?.088:key==='tap'?.035:.055,t);
+    vol.gain.setValueAtTime(key==='turn'?.18:key==='tap'?.1:.13,t);
     vol.gain.exponentialRampToValueAtTime(.0001,t+(boom?.47:key==='tap'?.07:.23));
     src.connect(vol);vol.connect(audio.destination);src.start(t);src.stop(t+.5);
   });

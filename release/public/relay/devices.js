@@ -147,11 +147,13 @@ window.RelayDevices=(()=>{
  function summary(r){
    const node=B.nodes[r.step],final=r.id==='finish',out=B.finale(r);
    const duration=Math.max(1,Math.ceil(r.elapsed/60000));
-   const choices=r.journal.filter(j=>B.nodes[j.id].part===node.part&&B.nodes[j.id].choice);
-   return `<div class="endCard">${plate(r)}${hold(final?'全篇完':'本章完',final?'结局 '+pad(out.ending+1)+' / '+pad(B.captions.length):pad(node.part+1)+' / 10')}
+   const {choices,findings}=E.chapterReview(r,node.part);
+   const rescue=final?`<div><dt>开场救援</dt><dd>零点十分 · ${E.outcome(r).title}</dd></div>`:'';
+   return `<div class="endCard">${plate(r)}${hold(final?'全篇完':'本章完',final?'本次结局 '+pad(out.ending+1)+' / '+pad(B.captions.length):pad(node.part+1)+' / 10')}
     <h2>${final?out.title:node.name}</h2>
-    <div class="dispatchLog">${final?'零点十分　'+E.outcome(r).title+'<br>':''}${choices.map(j=>j.choice).join('　·　')}</div>
-    <div class="endStats"><span>记录 ${r.bag.length} 份</span><span>用时 ${duration>=60?Math.floor(duration/60)+' 小时 ':''}${duration%60} 分钟</span></div>
+    <dl class="dispatchLog">${rescue}<div><dt>${final?'终章':'本章'}选择</dt><dd>${choices.join('<br>')}</dd></div>
+     ${final?'':`<div><dt>本章调查</dt><dd>${findings.join('、')}</dd></div>`}</dl>
+    <div class="endStats"><span>手记 ${r.bag.length} 份</span><span>相册 ${E.album(r).length} 幅</span><span>用时 ${duration>=60?Math.floor(duration/60)+' 小时 ':''}${duration%60} 分钟</span></div>
     <div class="selectors">${action('volumes','章节目录')+action('main','回到首页')}</div></div>`;
  }
  function content(r,local){

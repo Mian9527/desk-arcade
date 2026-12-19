@@ -50,7 +50,7 @@ function chime(notes){
   notes.forEach((hz,i)=>{
     const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+i*.09;
     o.frequency.value=hz;o.connect(v);v.connect(audio.destination);
-    v.gain.setValueAtTime(.045,t);v.gain.exponentialRampToValueAtTime(.0001,t+.23);
+    v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.0001,t+.23);
     o.start(t);o.stop(t+.24);
   });
 }

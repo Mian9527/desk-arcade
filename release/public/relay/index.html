@@ -13,7 +13,7 @@
  <link rel="stylesheet" href="relay.css">
  <link rel="stylesheet" href="rescue.css">
  <link rel="stylesheet" href="boards.css">
- <script defer src="/chat.js" data-chat="public" data-collapse="(max-width:700px), (max-height:600px)"></script>
+ <script defer src="/chat.js" data-chat="public" data-chat-preference="relay-chat-open" data-collapse="(max-width:700px), (max-height:600px)"></script>
  <script defer src="inquiry.js"></script>
  <script defer src="cases.js"></script>
  <script defer src="volume-01.js"></script>
@@ -45,7 +45,7 @@
    <div class="utilities">
     <button id="audio" title="声音" aria-label="声音" aria-pressed="false"><i data-icon="mute"></i></button>
     <button id="prefs" title="阅读设置" aria-label="阅读设置"><i data-icon="gear"></i></button>
-    <button id="memo" title="随手记 B" aria-label="随手记"><i data-icon="note"></i></button>
+    <button id="memo" title="随手记 · 与街机厅共用，仅保存在当前浏览器" aria-label="随手记"><i data-icon="note"></i></button>
    </div>
   </header>
   <section id="home">
@@ -66,7 +66,8 @@
     <div id="desk" tabindex="-1"></div>
     <button id="deviceNote" hidden role="status"></button>
     <div id="deskbar">
-     <button data-journal>记录</button><button data-guide>前情</button><button data-save>存档</button>
+     <button data-journal>手记</button><button data-guide>章节</button><button data-save>存档</button>
+     <button data-history hidden>全部回看</button>
      <button data-help>提示</button><button data-commit></button>
     </div>
    </section>
@@ -88,7 +89,7 @@
     </div>
     <div id="scroll" tabindex="-1"><article id="page"></article></div>
     <footer>
-     <button id="journal"><i data-icon="folder"></i>记录<b></b></button>
+     <button id="journal"><i data-icon="folder"></i>手记<b></b></button>
      <button id="readback"><i data-icon="history"></i>回看</button>
      <button id="auto" aria-pressed="false" hidden>自动</button>
      <button id="clear" aria-label="隐藏对话框" title="隐藏对话框 · V" hidden><i data-icon="eye"></i></button>
@@ -104,6 +105,6 @@
  </dialog>
  <div id="toast" role="status" hidden></div>
  <input type="file" id="upload" accept=".json,application/json" hidden>
- <section id="pad" hidden><div><strong>随手记</strong><button id="return">返回　Esc</button></div><textarea spellcheck="false" aria-label="随手记内容"></textarea></section>
+ <section id="pad" hidden><div><strong>随手记</strong><button id="return">返回</button></div><textarea placeholder="记录事项…" spellcheck="false" aria-label="随手记内容"></textarea></section>
 </body>
 </html>

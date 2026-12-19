@@ -20,7 +20,7 @@ window.FogSound=(()=>{
      clearInterval(timer);
      if(flag&&!context){
        context=new (window.AudioContext||window.webkitAudioContext)();
-       main=context.createGain();main.gain.value=.55;main.connect(context.destination);
+       main=context.createGain();main.gain.value=1.65;main.connect(context.destination);
        const buffer=context.createBuffer(1,context.sampleRate*3,context.sampleRate);
        const samples=buffer.getChannelData(0);
        for(let i=0;i<samples.length;i++)samples[i]=Math.random()-.5;

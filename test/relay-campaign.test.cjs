@@ -176,3 +176,64 @@ test('time model counts only the single route and six required boards per chapte
    for(const c of m.chapters)assert.ok(c.characters>6000&&c.minutes>=40&&c.minutes<65);
  }
 });
+test('chapter reviews preserve both decisions and six findings without duplicating the closing call',()=>{
+ const r=walk(routes[3]);
+ assert.equal(E.progress(E.begin()).rescue,'开场救援中');
+ assert.deepEqual(E.progress(E.rewind(r,'c01-1')),{overall:'全篇 6%',rescue:'开场救援已完成',task:'第一章调查 1/6'});
+ assert.match(E.progress(r).task,/6\/6/);
+ assert.equal(r.journal.filter(j=>j.choice).length,22);
+ assert.equal(r.journal.at(-1).choice,'');
+ for(let part=0;part<9;part++){
+   const rows=r.journal.filter(j=>B.nodes[j.id].part===part);
+   const summary=rows.at(-1);
+   assert.equal(B.nodes[summary.id].summary,true);
+   assert.notEqual(summary.text,rows.at(-2).text);
+   assert.equal(summary.lines,undefined);
+   const {choices,findings}=E.chapterReview(r,part);
+   assert.equal(choices.length,2);assert.equal(findings.length,6);
+   for(const item of [...choices,...findings])assert.ok(summary.text.includes(item));
+ }
+ assert.deepEqual(roundtrip(r).journal,r.journal);
+});
+test('the final card separates all fifteen pairs and keeps the last call available',()=>{
+ const scope={RelayGame:E,window:{}};
+ require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'devices.js'),'utf8'),scope);
+ const pairs=new Set();
+ for(const a of routes)for(const [report,daughter] of [[1,0],[1,1],[0,1]]){
+   const r=walk(a,{report,daughter}),before=E.save(r);
+   const html=scope.window.RelayDevices.content(r,{});
+   const ending=B.finale(r).title,rescue=E.outcome(r).title;
+   pairs.add(ending+rescue);
+   assert.ok(html.includes('<h2>'+ending+'</h2>'));
+   assert.ok(html.includes('<dt>开场救援</dt><dd>零点十分 · '+rescue+'</dd>'));
+   assert.ok(html.includes('<dt>终章选择</dt>'));
+   assert.match(html,/手记 70 份/);assert.match(html,/相册 95 幅/);
+   assert.equal(r.journal.at(-1).id,'c10s7');assert.ok(r.journal.at(-1).lines.length);
+   assert.deepEqual(E.save(r),before);
+ }
+ assert.equal(pairs.size,15);
+});
+test('lock guesses belong to the active puzzle, survive standby and v2 reload and clear on reset or completion',()=>{
+ const board=require('../release/public/relay/boards.js'),final=walk();
+ for(const [id,p] of Object.entries(B.tasks).filter(([,p])=>p.kind==='code')){
+   const r=E.rewind(final,id),legacy=E.save(r),local={};
+   assert.equal(legacy.v,2);assert.ok(!('lock' in legacy));assert.deepEqual(E.restore(legacy).tries,[]);
+   for(let k=1;k<=5;k++){
+     const guess=p.solution.map(v=>(v+k)%p.base);
+     assert.ok(E.update(r,board.act(p,guess,local,'try'),local.tries));
+   }
+   assert.equal(r.tries.length,4);
+   const original=r.focus;assert.ok(E.switchTo(r,(original+1)%3));
+   const copy=roundtrip(r);assert.deepEqual(copy.tries,r.tries);
+   assert.ok(E.switchTo(copy,original));
+   const data=E.save(copy);
+   for(const lock of [null,{id:'other',tries:copy.tries},...[
+     [null],[[0]],[[0,0,0,0]],[[0,1,2,p.base]],[p.solution],Array(5).fill(copy.tries[0])
+   ].map(tries=>({id,tries}))])assert.equal(E.restore({...data,lock}),null);
+   assert.ok(E.update(copy,board.act(p,[],local,'reset'),local.tries));
+   assert.deepEqual(roundtrip(copy).tries,[]);
+   const resolved=E.restore(data);
+   assert.ok(E.update(resolved,p.solution));assert.ok(E.commit(resolved));
+   assert.deepEqual(resolved.tries,[]);assert.ok(!('lock' in E.save(resolved)));
+ }
+});

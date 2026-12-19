@@ -103,6 +103,26 @@ test('all sixty boards can be operated using the same actions as the on-screen c
     tap('reset');assert.deepEqual(d,U.initial(p));
   }
 });
+test('board aids show the actual mismatch count and keep the draft when zooming',()=>{
+  for(const p of all){
+    const d=U.initial(p),l={};
+    if(p.kind==='layers'){
+      const count=U.wave(p,d).filter((v,i)=>v!==p.target[i]).length;
+      const html=B.render(p,d,l);
+      assert.ok(html.includes('还差 '+count+' 列'));
+      assert.equal(html.match(/ mismatch/g)?.length,count*2);
+      assert.match(B.render(p,p.solution,l),/所有列已对齐/);
+    }
+    if(['ink','pipe','light'].includes(p.kind)){
+      B.act(p,d,l,'cell',1);
+      const before=d.slice();
+      assert.deepEqual(B.act(p,d,l,'zoom'),before);
+      const html=B.render(p,d,l);
+      assert.match(html,/适应屏幕/);assert.match(html,/class="cursor"/);
+      assert.equal(html.match(/class="axis"/g).length,2*(p.size-1));
+    }
+  }
+});
 test('crossings respect direction, the lamp and the actual slower travel time',()=>{
   for(const p of all.filter(x=>x.kind==='cross')){
     assert.equal(U.cross(p,[0]),null);

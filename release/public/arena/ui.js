@@ -66,7 +66,7 @@ function chime(kind){
     const t=audio.currentTime+i*(kind==='tap'?.03:.075);
     const o=audio.createOscillator(),g=audio.createGain();
     o.type='triangle';o.frequency.value=freq;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.064,t+.009);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.009);
     g.gain.exponentialRampToValueAtTime(.0001,t+(kind==='tap'?.07:.29));
     o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.31);
   });
@@ -84,7 +84,7 @@ function closePop(){main.inert=false;modal.hidden=true;modal.innerHTML='';}
 function tone(start,stop,len,wave,level,delay=0){
  const at=audio.currentTime+delay,o=audio.createOscillator(),gain=audio.createGain();
  o.type=wave;o.frequency.setValueAtTime(start,at);o.frequency.exponentialRampToValueAtTime(stop,at+len);
- gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level,at+.005);gain.gain.exponentialRampToValueAtTime(.0001,at+len);
+ gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level*1.6,at+.005);gain.gain.exponentialRampToValueAtTime(.0001,at+len);
  o.connect(gain).connect(audio.destination);o.start(at);o.stop(at+len+.008);
 }
 function sfx(kind,vol=1){
@@ -114,6 +114,6 @@ function impactSound(e){
  }
  const at=audio.currentTime,src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
  src.buffer=metal;filter.type='bandpass';filter.frequency.value=block?3580:e.armored?1250:2350;filter.Q.value=.86;
- gain.gain.setValueAtTime(.135*level,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.052+force*.087);
+ gain.gain.setValueAtTime(.216*level,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.052+force*.087);
  src.connect(filter).connect(gain).connect(audio.destination);src.start(at);src.stop(at+.15);
 }

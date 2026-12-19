@@ -75,7 +75,7 @@ function sound(kind){
     notes.forEach((f,i)=>{
       const t=audio.currentTime+i*.087,o=audio.createOscillator(),v=audio.createGain();
       o.type=kind==='ouch'?'sawtooth':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(kind==='attack'?.32:.95),t+.1);
-      v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(kind==='attack'?.018:.05,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+.195);
+      v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(kind==='attack'?.054:.135,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+.195);
       o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.21);
     });
   }catch{}

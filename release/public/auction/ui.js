@@ -59,7 +59,7 @@ function chime(kind){
     const t=audio.currentTime+i*(kind==='tap'?.03:.075);
     const o=audio.createOscillator(),g=audio.createGain();
     o.type='triangle';o.frequency.value=freq;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.064,t+.009);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.009);
     g.gain.exponentialRampToValueAtTime(.0001,t+(kind==='tap'?.07:.29));
     o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.31);
   });

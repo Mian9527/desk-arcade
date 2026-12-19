@@ -39,7 +39,7 @@ function tone(hz,duration=.12,delay=0,end=hz,wave='sine'){
   if(audio.state==='suspended')audio.resume();
   const s=audio.currentTime+delay,o=audio.createOscillator(),v=audio.createGain();
   o.type=wave;o.frequency.setValueAtTime(hz,s);o.frequency.exponentialRampToValueAtTime(end,s+duration);
-  v.gain.setValueAtTime(.032,s);v.gain.exponentialRampToValueAtTime(.0001,s+duration);
+  v.gain.setValueAtTime(.096,s);v.gain.exponentialRampToValueAtTime(.0001,s+duration);
   o.connect(v);v.connect(audio.destination);o.start(s);o.stop(s+duration);
  }catch{}
 }

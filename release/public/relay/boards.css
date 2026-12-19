@@ -15,17 +15,27 @@
 .papers button i{min-width:1.3em;text-align:center;font-size:1.12em;font-variant-numeric:tabular-nums;color:var(--lead)}
 .sortFeed{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;padding:7px 9px;align-items:center;background:#0b1422;border:1px dashed #859ab58c;color:#b5c5d9}
 .sortFeed>i{flex:1;display:grid;place-items:center;min-width:1.6em;line-height:2;text-align:center;color:#9cafc7;background:#132335;font-variant-numeric:tabular-nums}
-#desk .sortFeed button{padding:4px 9px;font-size:.89em;min-height:35px}
+#desk .sortFeed button{padding:4px 9px;font-size:.89em;min-height:42px}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .links>div{display:grid;gap:7px;grid-auto-rows:1fr}
 #desk .links button{display:flex;gap:.6em;align-items:center;justify-content:space-between;min-width:0;text-align:left;flex-wrap:wrap}
 #desk .links>div+div button{justify-content:center}
 #desk .links small{color:var(--lead)}
-#desk .matrix{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,calc(var(--n) * clamp(48px,7.5dvh,75px)));align-self:center;gap:4px}
+.gridTools{display:flex;gap:14px;align-items:center;justify-content:center}
+.boardScroll{max-width:100%;overflow:auto;padding:4px;scrollbar-color:#638194 transparent;scrollbar-width:thin}
+#desk .matrix{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,calc(var(--n) * clamp(48px,7.5dvh,75px)));margin:auto;gap:4px}
+#desk .zoomed .matrix{width:calc(var(--n) * 84px)}
+#desk .zoomed .matrix.ink{width:calc(var(--n) * 64px + 4.3em)}
+#desk .zoomed .matrix.pipe{width:calc(var(--n) * 84px);margin-inline:auto}
+#desk .boardScroll:has(.pipe){padding-inline:6%}
+#desk .zoomed:has(.pipe){padding-inline:36px}
+#desk .matrix button.axis{box-shadow:inset 0 0 0 2px #4698cc}
+#desk .matrix button.cursor{outline:3px solid #ffb256;outline-offset:-3px}
+#desk .matrix.ink span{display:grid;place-items:center;background:#0b192b;padding-block:5px}
+#desk .matrix.ink span:has(+button){position:sticky;left:-4px;z-index:2;align-self:stretch}
 #desk .matrix button{position:relative;display:grid;place-items:center;padding:0;min-height:0;aspect-ratio:1;line-height:1;font-size:1.35em;color:#bfcede;touch-action:manipulation}
 #desk .matrix.ink{grid-template-columns:3.9em repeat(var(--n),1fr);gap:2px;width:min(100%,calc(var(--n) * 52px + 4.3em))}
 .matrix.ink span{align-self:center;text-align:center;display:block;line-height:1.1;font:bold 1em/1.1 monospace}
-.matrix.ink span:nth-child(-n+8):not(:first-child){white-space:normal}
 #desk .matrix.ink button{background:#cbd4d5;color:#365267;border-color:transparent;border-radius:1px}
 #desk .matrix.ink button[aria-pressed=true]{box-shadow:none;background:#09111d;border-color:#728698}
 #desk .matrix.ink button:hover{outline:1px solid var(--lead);z-index:1}
@@ -38,10 +48,13 @@
 #desk .pipe button{border:0;border-radius:1px;box-shadow:none}
 .matrix.pipe svg{width:100%;height:100%;fill:none;stroke:#8eacc6;stroke-width:16;stroke-linejoin:round}
 .matrix.pipe [aria-pressed=true] svg{stroke:var(--lead)}
-.dials,.aligner{display:grid;gap:10px}
-.dials>div{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 52px 54px 52px minmax(80px,.7fr);gap:8px;color:#efeff6}
+.dials,.aligner{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.dials>div{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 52px 54px 52px minmax(80px,.7fr);gap:0 8px;color:#efeff6}
+.dials b{grid-area:1/1}
+.dials small{font-size:max(14px,.88em);grid-area:2/1}
+.dials>div>:nth-child(n+3){grid-row:1/3}
 .dials b,.dials strong{font-size:.98em}
-.dials strong{text-align:center}
+.dials strong{text-align:center;font-family:var(--ui);letter-spacing:0}
 .dials span,.cipher strong{font:bold 1.5em/1.7 monospace;text-align:center;background:#020b13;letter-spacing:.05em}
 #desk .dials button,#desk .aligner button{padding:0;font-size:1.28em}
 .cipher{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.7vw,32px)}
@@ -49,10 +62,12 @@
 .cipher strong{color:var(--lead);letter-spacing:.11em}
 .cipher .row{display:flex;gap:10px;margin:0}
 .cipher .row button{flex:1}
-.slips{align-self:center}
-.slips>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:.34em .6em;border-bottom:1px solid #67788952;background:#14293d;font-variant-numeric:tabular-nums}
+.slips{display:block;align-self:center;margin:0;padding:0}
+.slips>div{display:grid;grid-template-columns:1fr 4.2em 4.2em;gap:6px;padding:.34em .6em;border-bottom:1px solid #67788952;background:#14293d;font-variant-numeric:tabular-nums}
+.slips .slipHead{background:#0a1626}
+.slips small{padding:.5em 0}
 .slips .own{background:#302c28}
-.slips span{color:var(--lead)}
+.slips span{text-align:center;color:var(--lead)}
 .slips span+span{color:#f5c785}
 .digits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #desk .digits button{padding:3px}
@@ -61,6 +76,10 @@
 .perforation i{display:block;border:1px solid #738ba5;max-width:18px;flex:1;aspect-ratio:1;border-radius:50%}
 .perforation i.dot{background:#f7d3a0;border-color:#ffe4bf}
 .aligner>div:nth-last-child(-n+2) .dot{background:var(--lead);border-color:var(--lead)}
+.aligner>div:nth-last-child(2) .dot{background:#f9f6ea;border-color:#fff}
+.perforation .mismatch{position:relative;outline:1px solid #ffac91;outline-offset:1px;border-radius:2px}
+.aligner>div:last-child .mismatch:after{content:"×";position:absolute;top:calc(100% + 1px);width:100%;color:#ffac91;font:bold 14px/1 var(--ui)}
+.differences{text-align:center}
 .travel{width:min(100%,790px);height:clamp(218px,33dvh,307px);position:relative;align-self:center}
 .travel svg{width:100%;height:100%;overflow:visible}
 .travel path{stroke:#7690aa;stroke-width:2.5;vector-effect:non-scaling-stroke}
@@ -81,15 +100,38 @@
 #sheet .volumeList i{font:600 .95em monospace;color:#8ee5d4}
 #sheet .volumeList button:disabled{opacity:.5}
 #sheet .volumeList button[aria-current=step],#sheet .volumeList button:hover:enabled{border-color:#8ee5d4;color:#8ee5d4}
-#desk .dispatchLog{max-width:38em;text-align:left;line-height:1.85;color:#d2dfec}
+#desk .dispatchLog{width:min(100%,32em);margin:0;text-align:left;line-height:1.75;color:#e2ebf8;border-block:1px solid var(--line)}
+.dispatchLog>div{display:grid;grid-template-columns:4.5em 1fr;gap:1em;padding:.55em 0}
+.dispatchLog>div+div{border-top:1px solid var(--line)}
+.dispatchLog dt{color:var(--lead);letter-spacing:.08em}
+.dispatchLog dd{margin:0}
+.storyProgress{display:flex;gap:5px 14px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:14px;margin-bottom:12px}
+.storyProgress span:first-child{color:var(--green);font-weight:700}
+.storyProgress span+span{border-left:1px solid var(--line);padding-left:14px}
+.caseBook .storyProgress{margin-top:12px}
+.archiveTools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--sheet);padding-bottom:10px}
+.archiveTools :is(input,select){width:100%;border:1px solid var(--line);border-radius:3px;background:var(--elevated);color:var(--ink);font:16px var(--ui);padding:8px;min-height:44px;color-scheme:dark}
+.archiveTools small{text-align:center;color:var(--dim)}
+.archiveRows button{overflow-wrap:anywhere}
+.archiveRows small{max-width:32%}
+@media(min-height:560px){
+ .archiveTools{position:sticky;top:0;z-index:1;box-shadow:0 -36px var(--sheet)}
+}
 #desk .endCard .selectors{flex-wrap:wrap;justify-content:center}
 #desk .endCard .lead-in{justify-content:center}
+@media(min-width:1080px) and (min-aspect-ratio:6/5) and (max-height:960px){
+ #desk[data-task=finish] .endCard{display:grid;grid-template-columns:1.1fr 1fr;gap:16px clamp(20px,3vw,52px);justify-items:center}
+ #desk[data-task=finish] .stillFrame{grid-area:1/1/6/2;width:100%;height:100%;min-height:260px}
+ #desk[data-task=finish] .endStats{justify-content:center;flex-wrap:wrap;gap:6px 16px}
+ #desk[data-task=finish] .selectors{margin-top:0}
+}
 @media(max-width:730px){
  .papers{grid-template-columns:1fr 1fr;gap:6px}
  .links{gap:7px}
  #desk .links button,#desk .crossing button{padding:5px}
- .dials>div{grid-template-columns:1fr 38px 35px 38px 50px;gap:4px}
- .dials small{font-size:11px}
+ .dials>div{grid-template-columns:1fr 44px 34px 44px 49px;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+ .dials>div>:nth-child(n+3){grid-row:1}
+ .dials small{grid-area:2/1/3/-1}
  .dials strong{font-size:13px}
  .cipher{grid-template-columns:1fr}
  .slips>div{padding:4px 8px}
@@ -98,14 +140,18 @@
  .ferry{min-width:78px}
  .ferry span{font-size:12px}
  .bank b{font-size:12px}
- #desk .travel button{font-size:12px;padding:4px;min-height:38px}
+ #desk .travel button{font-size:12px;padding:4px;min-height:42px;min-width:40px}
  .travel text{font-size:29px}
- .aligner>div{grid-template-columns:36px 1fr 36px;gap:5px}
+ .aligner>div{grid-template-columns:42px 1fr 42px;gap:5px}
  .perforation{padding-inline:4px}
  .matrix.ink span{font-size:.94em}
  .matrix.pipe:before,.matrix.pipe:after{font-size:1em}
  #sheet .volumeList{grid-template-columns:1fr}
- #desk .endCard .lead-in,#desk .endStats{flex-wrap:wrap}
+ #desk .endCard .lead-in,#desk .endStats{flex-wrap:wrap;justify-content:center}
+ .storyProgress{font-size:13px;gap:4px 7px}
+ .storyProgress span+span{padding-left:7px}
+ #deskbar button:not([data-commit]){min-width:40px;padding-inline:2px}
+ #deskbar{gap:4px}
 }
 @media(max-width:450px){
  #desk .papers button{padding:7px 6px;gap:4px}
@@ -113,7 +159,26 @@
  #desk .links button{font-size:13px}
  .matrix.ink span{font-size:12px}
  .travel{min-width:248px}
- .dials>div{grid-template-columns:1fr 32px 32px 32px 44px}
+ .slips>div{font-size:14px;grid-template-columns:1fr 3.8em 3.8em}
+ .slips .slipHead{font-size:14px}
+ .dials b{font-size:14px}
+ .dials span{font-size:21px}
+ .dials>div{grid-template-columns:1fr 42px 30px 42px 46px}
+ .aligner small{font-size:14px}
+ .perforation{gap:4px}
+ #deskbar [data-commit]{padding-inline:8px}
+ #deskbar [data-commit]:after{display:none}
+ .archiveRows button{font-size:15px;padding:10px;gap:7px}
+ .archiveTools .slim{padding-inline:8px}
+ .archiveTools small{font-size:13px}
+ .archiveTools:has(input:focus){position:static}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body.relay.onDesk.offDuty:not(:has(#arcade-chat[data-open])) #workspace{top:calc(var(--top) + 108px)}
+ #desk .endCard{gap:12px}
+ #desk .endCard .stillFrame{height:auto;aspect-ratio:16/9}
+ #desk .endCard .selectors{margin-top:0}
+ .endStats{font-size:14px}
 }
 
 

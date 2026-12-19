@@ -47,7 +47,7 @@
        const t=ctx.currentTime+i*.094,o=ctx.createOscillator(),g=ctx.createGain();
        o.type=kind==='pop'?'sawtooth':'triangle';o.frequency.setValueAtTime(v,t);
        o.frequency.exponentialRampToValueAtTime(v*(kind==='fire'||kind==='hit'||kind==='pop'?.26:1.07),t+.106);
-       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==='pop'?.036:.065,t+.009);
+       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==='pop'?.08:.145,t+.009);
        g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.21);
      });
    }catch{}
