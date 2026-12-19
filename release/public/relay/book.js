@@ -1,8 +1,8 @@
 'use strict';
 (function(root,make){
- if(typeof module==='object'&&module.exports)module.exports=make();
- else root.RelayBook=make();
-})(globalThis,function(){
+ if(typeof module==='object'&&module.exports)module.exports=make(require('./campaign.js'));
+ else root.RelayBook=make(root.RelayCampaign);
+})(globalThis,function(campaign){
  const roles=[
    {name:'徐允书',year:1999,job:'山线接线员',image:'seo',color:'#80ead7',office:'exchange',
     motive:'接起最后一通求救电话的人。她只有几分钟能把救援队送到正确的地方。'},
@@ -12,6 +12,32 @@
     motive:'失踪工人的女儿。父亲出事时她八岁。如今她接手了父亲的工作，也接管了整座车站的图纸。'}
  ];
  const scenes={exchange:'夜班总机',news:'东川日报暗房',tower:'山顶调度室',track:'上行站台',arcade:'旧市场',depot:'车辆检修库',library:'地下档案室',under:'半坡隧道',dawn:'天亮以后',hillside:'月岭市',market:'北坡商铺'};
+ // Only the three protagonists can switch timelines.
+ const callers=[...roles,
+   {name:'白贤洙',year:1999,job:'山线维修工',image:'father',color:'#ffca70'},
+   {name:'救援台',year:1999,job:'山线救援队',image:'dispatcher',color:'#ff9182'},
+   {name:'林顺玉',year:1999,job:'旧街裁缝',image:'lin',color:'#ffb78a'},
+   {name:'尹海真',year:2011,job:'暗房技师',image:'yun',color:'#b5d9ff'},
+   {name:'洪在民',year:1999,job:'小巴司机',image:'hong',color:'#c5e897'}
+ ];
+ const illustrations={
+   brief:'暴雪里，末班电车停在隧道口，断管向铁轨喷出积水。',
+   cast:'红电话旁放着接线耳机、相机和工程师的安全帽。',
+   call:'午夜的总机响起第一通求救电话。',tune:'录音机旁的示波器上跳动着杂乱的信号。',
+   askMap:'漏水浸透了挂在值班室的线路图。',locate:'父亲留下的铁盒上还贴着那颗草莓。',
+   plan:'检修手册摊在桌上，旧式机械铃压住图纸。',
+   dispatch:'值班员正准备向雪中的救援车发出信号。',wire:'红色和青色的插头垂在总机的铜插孔前。',
+   blocked:'湍急的水从检修通道正门灌入。',news:'暗房的红灯下，旧报纸上的油墨开始移位。',
+   memory:'裁切过的旧照片旁，红笔的痕迹依然清晰。',film:'放大镜下的胶片显出一排卷帘门。',
+   ledger:'地下档案室里，旧文件夹一层压着一层。',gate:'旧市场店铺的钥匙和标记牌。',
+   relay:'救援队在飘雪的市场入口等候电话指路。',route:'队员携带工具穿过旧市场的雨棚。',
+   amend:'计时表下的搜救照片出现了新的影像。',crisis:'撬棍伸进了变形的卷帘门。',
+   record:'录音灯亮了，麦克风旁摆着两盒空白磁带。',
+   report:'一枚硬币落在剪断的鞋带旁。',daughter:'停电的楼道里，父亲牵着年幼的夏景。',
+   mix:'两盒口信磁带已经装进双卡录音机。',outro:'潮湿的石阶旁，分机的听筒还连着电话线。',
+   end:'清晨的厨房里，第四副碗筷摆上了桌。','end-apple':'父亲把削好的苹果递给女儿。',
+   'end-credit':'电视的光照着更正启事和一支钢笔。','end-phone':'天亮以后，那部红电话仍留在调度台上。'
+ };
  const intro=[
    '一九九九年一月八日，暴雪压断了月岭山线的供水管。积水涌进检修通道。维修工白贤洙把一名年轻人推出险地，自己却没能回来。',
    '零点十分，最后的出口被水淹没。搜救队在山顶扑了个空。第二天，报纸说总机中断了求救电话。',
@@ -19,7 +45,6 @@
  ];
  const mission='这次，你有机会让白师傅也活着回来。让三个年代的人接力，在零点十分前把他救出来。';
  const rule='红电话曾从山线总机搬到报社，后来又回到车站。现在，三个年份的同一个午夜接通了。你在过去做的事，会改写后来的人手里的记录。只有拿过听筒的三个人，还记得原来发生过什么。';
- const chapters=['零点来电','找出入口','最后两分钟'];
  const records={
    incident:{name:'事故与电话',type:'背景',body:[...intro,mission,rule].join('\n\n')},
    people:{name:'三个年份的人',type:'人物',body:roles.map(p=>p.year+' 年　'+p.name+' · '+p.job+'\n'+p.motive).join('\n\n')},
@@ -90,5 +115,6 @@
    }
    return {kind,title,text:text.join('|')};
  }
- return {roles,intro,mission,rule,scenes,records,chapters,nodes,replies,ending};
+ const book={roles,callers,illustrations,intro,mission,rule,scenes,records,nodes,replies,ending};
+ return {...book,...campaign.build(book)};
 });

@@ -2,7 +2,7 @@
 (()=>{
  const E=RelayGame,B=E.book,D=RelayDevices;
  const $=s=>document.querySelector(s),rail=$('#rail'),workspace=$('#workspace'),desk=$('#desk'),mission=$('#mission');
- let ui,last='',local={from:-1},notice,commitTitle='';
+ let ui,last='',lastRun,local={from:-1},notice,commitTitle='';
  const readingPage=()=>['brief','cast'].includes(desk.dataset.task);
  function hasMore(){
    return !workspace.hidden&&readingPage()&&desk.scrollHeight-desk.clientHeight-desk.scrollTop>9;
@@ -14,7 +14,10 @@
    key.classList.toggle('more',hasMore());
  }
  const stepName=i=>B.roles[i].name;
- const stamp=r=>'00:'+String(B.nodes[r.step].minute).padStart(2,'0');
+ const stamp=r=>{
+   const t=B.nodes[r.step].minute;
+   return [Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':');
+ };
  const commitLabels={brief:'认识三个人',cast:'接起求救电话',tune:'保存铃声',plan:'告诉徐允书',wire:'接通',news:'查看旧底片',film:'告诉白夏景',gate:'发给总机',route:'通知队伍',amend:'回到总机',mix:'播放口信',end:'查看记录'};
  function message(text,problem=false){
    clearTimeout(notice);
@@ -41,7 +44,7 @@
      desk.scrollTop+=Math.max(66,desk.clientHeight-52);showAction();return;
    }
    if(r.id==='standby')return transfer(B.nodes[r.step].who);
-   if(r.id==='end')return $('#readback').click();
+   if(r.id==='finish')return $('#readback').click();
    if(r.id==='record')return transfer(r.clips[0]===-1?1:2);
    const error=E.reason(r);
    if(error)return message(error,true);
@@ -59,7 +62,21 @@
  function change(act,n){
    const r=ui.getRun();if(!r)return;
    let d=r.draft.slice();
+   if(act.startsWith('board-')&&B.tasks[r.id]){
+     const edited=RelayBoard.act(B.tasks[r.id],d,local,act.slice(6),n);
+     if(typeof edited==='string')return message(edited,true);
+     const keyboard=desk.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
+     if(!E.update(r,edited))return;
+     ui.sound.fx('click');refresh();
+     if(keyboard)desk.querySelector('[data-action="'+act+'"][data-index="'+n+'"]')?.focus({preventScroll:true});
+     return;
+   }
    switch(act){
+     case 'inspect':{
+       const v=E.view(r);
+       if(v.plate)ui.dialog(v.name,`<img class="fullFrame" src="${v.plate.file}.webp" alt="${v.plate.alt}">`);
+       return;
+     }
      case 'play':return recordTones();
      case 'tone':
        if(!E.clear(d[0]))return message('信号还不清晰，移动滑块再试。',true);
@@ -92,6 +109,7 @@
      case 'queue':d=d.includes(n)?d.filter(k=>k!==n):[...d,n];break;
      case 'reset':d=E.initial(r.id);local.from=-1;break;
      case 'replay':return ui.start(E.rewind(r));
+     case 'volumes':return $('#chapter').click();
      case 'main':return ui.leave();
      default:return;
    }
@@ -117,7 +135,7 @@
    el.setAttribute('aria-valuetext',r.id==='tune'?n+'，'+(E.clear(n)?'信号清晰':'有干扰'):n+'%');
  }
  function helper(){
-   const r=ui.getRun(),h=D.help[r?.id];if(!h)return;
+   const r=ui.getRun(),p=B.tasks[r?.id],h=p?[p.hint,RelayInquiry.solution(p)]:D.help[r?.id];if(!h)return;
    const hint=local.hint||0;
    ui.dialog('操作提示','<p>'+h.slice(0,hint+1).join('</p><p>')+'</p><div class="row">'+
      (hint+1<h.length?'<button class="slim" id="solve">查看具体做法</button>':'')+'<button class="primary" id="backToTask">返回现场</button></div>');
@@ -161,7 +179,7 @@
    const r=previous?.run;
    clearTimeout(notice);last='';
    document.body.classList.remove('onDesk','prologue','offDuty');
-   $('#start span').innerHTML=!r?'开始试玩':['brief','cast'].includes(r.step)?'继续了解前情':r.id==='end'?'回顾结局':'继续救援<small>'+B.roles[r.focus].year+'　'+E.status(r).percent+'%</small>';
+   $('#start span').innerHTML=!r?'接起电话':['brief','cast'].includes(r.step)?'继续前情':r.id==='finish'?'回顾结局':'继续故事<small>第 '+(E.status(r).part+1)+' 章　'+E.status(r).percent+'%</small>';
  };
  E.hotkey=e=>{
    const index=['KeyQ','KeyW','KeyE'].indexOf(e.code);
@@ -172,15 +190,17 @@
    return false;
  };
  E.onRender=(r,v)=>{
-   const prologue=['brief','cast'].includes(r.step),offDuty=['end','outro'].includes(r.step);
+   const prologue=['brief','cast'].includes(r.step),offDuty=!!B.nodes[r.step].summary||['end','outro'].includes(r.step);
    const who=B.roles[r.role];
    const key=r.step+'-'+v.id+'-'+r.focus;
-   const changed=last!==key;last=key;
+   const changed=last!==key||lastRun!==r;last=key;lastRun=r;
    if(changed){local={from:-1};desk.scrollTop=0}
    document.body.classList.toggle('prologue',prologue);
    document.body.classList.toggle('onDesk',v.desk);
    document.body.classList.toggle('offDuty',offDuty);
    document.body.style.setProperty('--lead',who.color);
+   const speaker=B.callers.find(p=>p.name===v.lines[r.beat]?.name);
+   $('#speaker').style.setProperty('--lead',speaker?.color||who.color);
    document.body.dataset.era=who.year;
    rail.hidden=prologue||offDuty;
    workspace.hidden=!v.desk;
@@ -195,32 +215,74 @@
      el.setAttribute('aria-label',p.year+' 年 · '+p.name+' · '+p.job+(next?' · 待接入':''));
    });
    if(!v.desk)return;
-   const header=prologue||offDuty||v.id==='standby'?'':`<header class="taskHead">
+   const header=prologue||offDuty||v.id==='standby'?'':`<header class="taskHead frameTitle">${D.plate(r)}
      <div><time>${who.year}　${stamp(r)}</time><span>${who.name}</span></div>
      <h2>${v.name}</h2><p>${v.goal}</p></header>`;
    desk.dataset.task=v.id;
    desk.innerHTML=header+D.content(r,local);
-   commitTitle=v.id==='standby'?'回到'+stepName(B.nodes[r.step].who):v.id==='record'?'接通'+stepName(r.clips[0]<0?1:2):commitLabels[v.id]||'继续';
-   $('[data-help]').hidden=!D.help[v.id];
-   $('[data-journal]').hidden=prologue||offDuty;
-   $('[data-guide]').hidden=prologue;
+   commitTitle=B.tasks[v.id]?(E.reason(r)?'核对':'收下线索'):v.id==='finish'?'回看故事':v.id==='end'?'接起电话':offDuty?'下一章':
+     v.id==='standby'?'回到'+stepName(B.nodes[r.step].who):v.id==='record'?'接通'+stepName(r.clips[0]<0?1:2):commitLabels[v.id]||'继续';
+   $('[data-help]').hidden=!D.help[v.id]&&!B.tasks[v.id];
+   $('[data-journal]').hidden=prologue;
+   $('[data-guide]').hidden=prologue||!!B.nodes[r.step].summary;
+   $('[data-guide]').textContent='章节';
    $('[data-save]').hidden=prologue;
    if(changed){desk.scrollTop=0;desk.focus({preventScroll:true})}
    showAction();
  };
+ function openAlbum(r,back){
+   const frames=E.album(r);
+   const parts=[...new Set(frames.map(f=>f.part))];
+   function grid(part,top=0){
+     const options=parts.map(n=>`<option value="${n}" ${n===part?'selected':''}>${n<0?'开场 · 月岭山线事故':B.chapters[n]}</option>`).join('');
+     const pictures=frames.map((f,i)=>f.part!==part?'':`<button data-photo="${i}">
+       <img loading="lazy" decoding="async" src="${f.file}.webp" alt=""><span>${f.name}</span></button>`).join('');
+     ui.dialog('回线相册',`<select aria-label="相册章节" id="albumPart">${options}</select>
+       <div class="contactSheet">${pictures}</div>`,back);
+     $('#sheet').scrollTop=top;
+     $('#albumPart').onchange=e=>grid(Number(e.target.value));
+     $('.contactSheet').onclick=e=>{
+       const el=e.target.closest('[data-photo]');
+       if(el)show(Number(el.dataset.photo),$('#sheet').scrollTop);
+     };
+   }
+   function show(i,top){
+     const f=frames[i];
+     ui.dialog(f.name,`<img class="fullFrame" src="${f.file}.webp" alt="${f.alt}">
+       <div class="row albumBar"><button class="slim" id="prevPhoto" ${!i?'disabled':''}>上一张</button><span>${i+1} / ${frames.length}</span>
+       <button class="slim" id="nextPhoto" ${i+1===frames.length?'disabled':''}>下一张</button></div>`,()=>grid(f.part,top));
+     const move=j=>show(j,frames[j].part===f.part?top:0);
+     $('#prevPhoto').onclick=()=>move(i-1);
+     $('#nextPhoto').onclick=()=>move(i+1);
+   }
+   grid(parts.at(-1));
+ }
  E.contents=(r,{dialog,ask,start,contents})=>{
    const who=r&&B.roles[B.nodes[r.id==='standby'?r.step:r.id].who];
-   const label=!r||['brief','cast'].includes(r.step)?B.mission:r.id==='end'?'已收线':
+   const label=!r||['brief','cast'].includes(r.step)?B.mission:r.id==='finish'?B.finale(r).title:
      who.year+' 年 · '+who.name+'　'+stamp(r)+'<br>'+B.nodes[r.id==='standby'?r.step:r.id].goal;
    const recent=r?.bag.length>2?B.records[r.bag.at(-1)]:null;
-   dialog('前情与进度',`<div class="caseBook"><h3>${r?.id==='end'?'本次救援':'当前任务'}</h3><p>${label}</p>
+   const current=r?E.status(r).part:0;
+   dialog('章节目录',`<div class="caseBook"><h3>${r?.id==='finish'?'结局':'当前任务'}</h3><p>${label}</p>
+    <div class="volumeList">${B.titles.map((t,i)=>`<button data-volume="${i}" ${i===current?'aria-current="step"':''} ${i>current?'disabled':''}><i>${String(i+1).padStart(2,'0')}</i>${t}</button>`).join('')}</div>
+    <div class="row">${r?'<button class="slim" id="restart">重新开始</button><button class="slim" id="album">回线相册</button>':''}
+    <button class="primary" id="resume">${r?'继续':'从头开始'}</button></div>
     ${recent?`<h3>刚刚发生的事</h3><p>${recent.body}</p>`:''}
     <h3>月岭山线事故</h3>${B.intro.map(t=>`<p>${t}</p>`).join('')}
     <h3>红电话</h3><p>${B.rule}</p>
     ${B.roles.map(p=>`<p><b style="color:${p.color}">${p.year}　${p.name}</b>　${p.motive}</p>`).join('')}
     <p>点人物或按 Q、W、E 切换，点“接入”回到当前任务。阅读和试错不扣时间。按 J 查记录，按 H 查看设备提示。</p>
-    <div class="row">${r?'<button class="slim" id="restart">重新开始</button>':''}
-    <button class="primary" id="resume">${r?'继续':'从头开始'}</button></div></div>`);
+    </div>`);
+   document.querySelectorAll('[data-volume]:enabled').forEach(button=>button.onclick=()=>{
+     const i=Number(button.dataset.volume);
+     if(!r)return start();
+     const step=B.chapterStart(i);
+     if(r.step===step&&r.id===step&&!r.beat)return $('#resume').click();
+     const copy=E.rewind(r,step);
+     if(!copy)return;
+     ask('从本章开头重读？',B.chapters[i]+'。自动进度将退回本章开头，手动存档保留。','重读',()=>start(copy),contents);
+   });
+   if($('#album'))$('#album').onclick=()=>openAlbum(r,contents);
    $('#resume').onclick=()=>{if(ui.getRun())ui.closeModal();else start(r)};
    if(r)$('#restart').onclick=()=>ask('重新开始？','会从两页前情开始。手动存档保留。','重新开始',()=>start(),contents);
  };

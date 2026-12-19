@@ -109,7 +109,7 @@ test('changing viewpoints retains the text position, pending work and independen
   r=snapshot(r);assert.ok(E.switchTo(r,2));assert.equal(r.beat,1);choose(r,0);
   assert.equal(r.id,'mix');snapshot(r);
 });
-test('all message pairs, recording orders and playback orders give three reachable endings',()=>{
+test('all message pairs and playback orders retain the three original rescue outcomes and unlock the next call',()=>{
   const cases=new Set(),people=new Set(),art=new Set(),ids=new Set();
   for(const first of [1,2])for(const a of [0,1])for(const b of [0,1])for(const head of [0,1]){
     const r=E.begin();
@@ -136,21 +136,22 @@ test('all message pairs, recording orders and playback orders give three reachab
         E.update(r,[head,1-head]);assert.ok(E.commit(r));
       }else proceed(r);
     }
-    assert.equal(E.view(r).minute,10);assert.equal(E.status(r).percent,100);
+    assert.equal(E.view(r).minute,10);assert.equal(E.status(r).part,0);assert.equal(E.status(r).percent,6);
     assert.equal(r.events.length,23);assert.equal(r.journal.length,23);
     assert.deepEqual(r.clips,[a,b]);assert.equal(r.order,head);
     assert.equal(E.view(r).name,E.outcome(r).title);cases.add(E.outcome(r).kind);
-    assert.equal(r.bag.length,Object.keys(E.records).length);
+    assert.equal(r.bag.length,Object.keys(E.records).filter(k=>!B.tasks[k]).length);
     assert.equal(new Set(r.bag).size,r.bag.length);
-    assert.ok(!E.commit(r));assert.ok(!E.switchTo(r,1));
+    assert.ok(!E.switchTo(r,1));
     r.elapsed=532341;snapshot(r);
     const cut=E.rewind(r);
     assert.equal(cut.id,'record');assert.equal(cut.events.length,19);
     assert.deepEqual(cut.clips,[-1,-1]);assert.equal(cut.order,-1);
     assert.equal(cut.elapsed,r.elapsed);assert.equal(r.events.length,23);snapshot(cut);
+    assert.ok(E.commit(r));assert.equal(r.id,'c01s1');snapshot(r);
   }
-  assert.equal(cases.size,3);assert.equal(people.size,3);assert.ok(art.size>=9);
-  assert.deepEqual(ids,new Set(Object.keys(B.nodes).filter(k=>k!=='end')));
+  assert.equal(cases.size,3);assert.equal(people.size,5);assert.deepEqual(people,new Set(['seo','kang','baek','dispatcher','father']));assert.ok(art.size>=9);
+  assert.deepEqual(ids,new Set(Object.keys(B.nodes).filter(k=>k!=='end'&&B.nodes[k].part===undefined)));
   const dir=path.join(__dirname,'../release/public/relay');
   for(const a of [...art,...people,...Object.keys(B.scenes),'cover','portrait']){
     assert.ok(fs.statSync(path.join(dir,a+'.webp')).size>10000,a);

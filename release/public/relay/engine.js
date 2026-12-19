@@ -1,9 +1,9 @@
 'use strict';
 (function(root,make){
- if(typeof module==='object'&&module.exports)module.exports=make(require('./book.js'),require('../fog/lines.js'));
- else root.RelayGame=make(root.RelayBook,root.NovelLines);
-})(globalThis,function(B,L){
- const {roles,nodes,scenes,records,chapters}=B;
+ if(typeof module==='object'&&module.exports)module.exports=make(require('./book.js'),require('../fog/lines.js'),require('./inquiry.js'));
+ else root.RelayGame=make(root.RelayBook,root.NovelLines,root.RelayInquiry);
+})(globalThis,function(B,L,U){
+ const {roles,callers,nodes,scenes,records,chapters}=B;
  const isInt=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
  const isList=(a,max,n)=>Array.isArray(a)&&a.length<=max&&a.every(x=>isInt(x,0,n));
  const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
@@ -13,41 +13,76 @@
  const cost=(a,b)=>paths.find(([u,v])=>u===a&&v===b||u===b&&v===a)?.[2];
  const minutes=path=>path.slice(1).reduce((n,b,i)=>n+cost(path[i],b),0);
  const defaults={tune:[18],plan:[],wire:[-1,-1],news:[0],film:[34],gate:[],route:[0],amend:[0],mix:[]};
- const initial=id=>defaults[id]?.slice()||[];
+ const initial=id=>B.tasks[id]?U.initial(B.tasks[id]):defaults[id]?.slice()||[];
  function active(r){
    if(r.step==='record'&&r.focus!==0&&r.clips[r.focus-1]===-1)return voice[r.focus];
    return nodes[r.step].who===r.focus?r.step:'standby';
  }
  function begin(){
    return {step:'brief',focus:2,clips:[-1,-1],order:-1,bag:['incident','people'],events:[],journal:[],elapsed:0,
-     draft:[],positions:[0,0,0],get id(){return active(this)},get role(){return this.focus},
+     answers:{},draft:[],positions:[0,0,0],get id(){return active(this)},get role(){return this.focus},
      get beat(){return this.positions[this.focus]},set beat(n){this.positions[this.focus]=n}};
  }
  const outcome=r=>B.ending(r.clips[0],r.clips[1],r.order);
- function phase(r){return nodes[r.step].minute<3||r.step==='blocked'?0:nodes[r.step].minute<8||r.step==='amend'?1:2}
- const status=r=>({part:phase(r),percent:r.step==='end'?100:Math.min(99,Math.floor(r.events.length*100/23))});
+ function illustration(r,id=r.id){
+   id=nodes[id]?.plate||id;
+   if(id==='end'){
+     const kind=outcome(r).kind;
+     id=kind===0?'end':kind===2?'end-phone':r.clips[0]===1?'end-apple':'end-credit';
+   }
+   if(!Object.hasOwn(B.illustrations,id))return null;
+   return {file:'art/'+id,alt:B.illustrations[id]};
+ }
+ const phase=r=>nodes[r.step].part||0;
+ function album(r){
+   const frames=new Map();
+   function add(id,label){
+     const picture=illustration(r,id);
+     if(!picture||frames.has(picture.file))return;
+     const node=nodes[id];
+     const name=picture.file.startsWith('art/chapter-')?B.stills[node.part][0]:B.tasks[node.plate]?.name||label;
+     frames.set(picture.file,{...picture,name,part:node.part??-1});
+   }
+   const current=r.id==='standby'?{id:r.step,name:nodes[r.step].name}:view(r);
+   for(const entry of [...r.journal,current]){
+     // Recording has no separate event. Its two speakers each save a reply.
+     if(voice.includes(entry.id))add('record',nodes.record.name);
+     add(entry.id,entry.name);
+   }
+   return [...frames.values()];
+ }
+ // The rescue and the following six inquiries together form chapter one.
+ // Each of the other chapters has six conversations, six puzzles and a closing call.
+ const lastEvent=24+14*chapters.length-1;
+ function status(r){
+   const part=phase(r),count=r.events.length;
+   const fraction=part?(count-24-14*part)/14:count/38;
+   return {part,percent:r.step==='finish'?100:Math.min(99,Math.floor((part+fraction)*100/chapters.length))};
+ }
  function view(r){
    const id=r.id,standby=id==='standby',scene=nodes[standby?r.step:id],role=roles[r.role];
    const {minute,goal,award}=scene;
    const art=standby?role.office:scene.art;
-   const name=standby?role.name:id==='end'?outcome(r).title:scene.name;
+   const name=standby?role.name:id==='end'?outcome(r).title:id==='finish'?B.finale(r).title:scene.name;
    const desk=standby||!!scene.desk;
-   const script=desk?[]:L.split((id==='outro'?outcome(r).text:scene.body).replaceAll('|','\n\n'));
-   const speaker=id==='outro'?null:roles.find(p=>p.name===script[r.beat]?.name);
-   const channel=speaker?speaker.year+' 年 · '+(speaker===role?speaker.job:'电话那头'):'';
+   const body=desk?'':scene.paragraphs?B.reading(scene,r):id==='outro'?outcome(r).text:scene.body;
+   const script=desk?[]:L.split(body.replaceAll('|','\n\n'));
+   const speaker=callers.find(p=>p.name===script[r.beat]?.name);
+   const channel=speaker&&id!=='outro'?speaker.year+' 年 · '+(speaker===role||!roles.includes(speaker)?speaker.job:'电话那头'):'';
    let options=[];
    if(!desk){
-     options=B.replies[id]?B.replies[id].map(([label],k)=>['clip'+k,label]):[[scene.next,scene.button||'继续']];
+     options=scene.choice?scene.choice.labels.map((label,k)=>[scene.choice.id+'-'+k,label]):
+       B.replies[id]?B.replies[id].map(([label],k)=>['clip'+k,label]):[[scene.next,scene.button||'继续']];
    }
-   return {id,mode:id,art,minute,goal,name,desk,award,lines:script,text:L.transcript(script),style:desk?'work':'',options,
-     get:[],q:null,channel,chapter:chapters[phase(r)],narrator:id==='outro'?'月岭':role.name,stop:true,finish:' '};
+   return {id,mode:id,art,plate:illustration(r),minute,goal,name,desk,award,lines:script,text:L.transcript(script),style:desk?'work':'',options,
+     get:[],q:null,channel,chapter:chapters[phase(r)],narrator:id==='outro'?'月岭':scene.previous&&!r.beat?'现场记录':role.name,stop:true,finish:' '};
  }
  function switchTo(r,i){
-   if(!isInt(i,0,2)||i===r.focus||['brief','cast','end','outro'].includes(r.step))return false;
+   if(!isInt(i,0,2)||i===r.focus||nodes[r.step].summary||['brief','cast','end','outro'].includes(r.step))return false;
    r.focus=i;return true;
  }
  function handoff(r){
-   if(r.id!==r.step||nodes[r.step].desk||r.step==='outro')return -1;
+   if(r.id!==r.step||nodes[r.step].desk||nodes[r.step].choice||r.step==='outro')return -1;
    const next=nodes[nodes[r.step].next];
    if(!next||next.who===r.focus)return -1;
    return r.beat===view(r).lines.length-1?next.who:-1;
@@ -58,6 +93,7 @@
  }
  function valid(id,d){
    if(!Array.isArray(d))return false;
+   if(B.tasks[id])return U.valid(B.tasks[id],d);
    switch(id){
      case 'tune':return d.length>=1&&isInt(d[0],0,100)&&isList(d.slice(1),3,1);
      case 'plan':case 'gate':return isList(d,1,2);
@@ -77,6 +113,7 @@
  function reason(r){
    const d=r.draft;
    if(r.id!==r.step||!valid(r.id,d))return '先回到任务所在的年代。';
+   if(B.tasks[r.id])return U.failure(B.tasks[r.id],d);
    switch(r.id){
      case 'tune':
        if(!clear(d[0]))return '沿着信号变强的方向慢慢调，等杂音消失。';
@@ -97,7 +134,7 @@
        return d.at(-1)===5?'':'点亮相邻的地点，一路走到三号门。';
      case 'record':return '分别接通 2011 年和 2023 年，录下他们的话。';
      case 'mix':return d.length===2?'':'点选两段口信，排好播放顺序。';
-     case 'end':return '已收线。';
+     case 'finish':return '已收线。';
      default:return '';
    }
  }
@@ -111,7 +148,11 @@
    if(!pick)return false;
    r.journal.push({id:v.id,name:v.name,text:v.text,art:v.art,choice:pick[1],get:[]});
    r.events.push([v.id,dest]);
-   if(B.replies[v.id]){
+   const node=nodes[v.id];
+   if(node.choice){
+     r.answers[node.choice.id]=v.options.indexOf(pick);
+     enter(r,node.next);
+   }else if(B.replies[v.id]){
      r.clips[r.focus-1]=v.options.indexOf(pick);
      r.beat=0;r.focus=0;
      if(!r.clips.includes(-1))enter(r,'mix');
@@ -122,7 +163,8 @@
    const v=view(r);
    if(!v.desk||reason(r))return false;
    const node=nodes[v.id],rec=records[node.award];
-   const text=rec?.body||(v.id==='cast'?records.people.body:v.id==='brief'?records.incident.body:'两段口信已经送到了分机。');
+   const text=rec?.body||(v.id==='cast'?records.people.body:v.id==='brief'?records.incident.body:
+     v.id==='end'?outcome(r).title:node.summary?r.journal.at(-1).text:'两段口信已经送到了分机。');
    r.journal.push({id:v.id,name:v.name,art:v.art,text,choice:'',get:rec?[node.award]:[]});
    r.events.push([r.id,r.draft.slice()]);
    if(rec)r.bag.push(node.award);
@@ -146,8 +188,8 @@
    return r;
  }
  function restore(o){
-   if(o?.v!==2||!Array.isArray(o.events)||o.events.length>30||!isInt(o.focus,0,2)||
-     !isList(o.positions,3,100)||o.positions.length!==3||!isInt(o.elapsed,0,3600000000))return null;
+   if(o?.v!==2||!Array.isArray(o.events)||o.events.length>lastEvent||!isInt(o.focus,0,2)||
+     !isList(o.positions,3,512)||o.positions.length!==3||!isInt(o.elapsed,0,3600000000))return null;
    const r=replay(o.events);
    if(!r||!valid(r.step,o.draft)||r.focus!==o.focus&&!switchTo(r,o.focus))return null;
    for(let i=0;i<3;i++){
@@ -159,23 +201,31 @@
  }
  function rewind(r,step='record'){
    if(step==='brief')return begin();
-   const n=r.events.findIndex(([key])=>step==='record'?voice.includes(key):key===step);
+   const n=r.step===step?r.events.length:r.events.findIndex(([key])=>step==='record'?voice.includes(key):key===step);
    if(n<0)return null;
    const copy=replay(r.events.slice(0,n));if(!copy||copy.step!==step)return null;
    copy.elapsed=r.elapsed;return copy;
  }
  const direction={rain:['cover','arcade','track','market','hillside'],setting(r,v){
    let art=v.art;const speaker=v.lines[r.beat]?.name;
-   const someone=roles.findIndex(p=>p.name===speaker),focus=someone<0?r.role:someone;
+   const person=callers.find(p=>p.name===speaker)||(v.id==='outro'?null:roles[r.role]);
    if(v.id==='outro')art=r.beat<2?'exchange':r.beat<4?'under':outcome(r).kind===2?'tower':'dawn';
    if(v.id==='blocked'&&r.beat>=4)art='exchange';
    if(v.id==='relay'&&r.beat>=2)art='exchange';
    if(v.id==='memory'&&r.beat===3)art='depot';
-   const people=v.desk||v.id==='outro'||speaker==='白贤洙'||speaker==='救援台'?[]:
-     [{src:roles[focus].image,side:'solo',remote:focus!==r.role}];
-   return {art,people,place:scenes[art]};
+   const previous=nodes[v.id]?.previous;
+   const evidence=previous&&r.beat===0;
+   const still=nodes[v.id]?.index===6&&r.beat>0&&r.beat<=3&&!v.desk;
+   const people=v.desk||!person||evidence||still?[]:
+     [{src:person.image,side:'solo',remote:person!==roles[r.role]}];
+   const place=scenes[art];
+   if(!v.desk){
+     if(evidence)art=illustration(r,previous).file;
+     else if(still||r.beat===Number(!!previous))art=v.plate.file;
+   }
+   return {art,people,place};
  }};
- return {book:{...B,tasks:{}},records,direction,slug:'relay',saveKey:'midnight-relay-rescue-v2-',saveType:'midnight-rescue',responsiveCover:true,
+ return {book:B,records,direction,slug:'relay',finalId:'finish',saveKey:'midnight-relay-rescue-v2-',saveType:'midnight-rescue',responsiveCover:true,
    weather:'雪景',sample:'天快亮了，路灯一盏接一盏地熄灭。',begin,view,save,restore,rewind,status,switchTo,available,handoff,
-   outcome,reason,update,commit,initial,clear,minutes,cost,routeNodes,paths,check:()=>'',advance};
+   outcome,illustration,album,reason,update,commit,initial,clear,minutes,cost,routeNodes,paths,check:()=>'',advance};
 });

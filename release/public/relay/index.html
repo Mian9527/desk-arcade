@@ -12,11 +12,26 @@
  <link rel="stylesheet" href="/fog/stage.css">
  <link rel="stylesheet" href="relay.css">
  <link rel="stylesheet" href="rescue.css">
- <script defer src="/chat.js" data-chat="public"></script>
+ <link rel="stylesheet" href="boards.css">
+ <script defer src="/chat.js" data-chat="public" data-collapse="(max-width:700px), (max-height:600px)"></script>
+ <script defer src="inquiry.js"></script>
+ <script defer src="cases.js"></script>
+ <script defer src="volume-01.js"></script>
+ <script defer src="volume-02.js"></script>
+ <script defer src="volume-03.js"></script>
+ <script defer src="volume-04.js"></script>
+ <script defer src="volume-05.js"></script>
+ <script defer src="volume-06.js"></script>
+ <script defer src="volume-07.js"></script>
+ <script defer src="volume-08.js"></script>
+ <script defer src="volume-09.js"></script>
+ <script defer src="volume-10.js"></script>
+ <script defer src="campaign.js"></script>
  <script defer src="book.js"></script>
  <script defer src="/fog/lines.js"></script>
  <script defer src="engine.js"></script>
  <script defer src="sound.js"></script>
+ <script defer src="boards.js"></script>
  <script defer src="devices.js"></script>
  <script defer src="controls.js"></script>
  <script defer src="/fog/app.js"></script>
@@ -37,11 +52,11 @@
    <div class="signature">
     <div class="frequency" aria-hidden="true"><b>00</b><em>:</em><b>00</b><svg viewBox="0 0 284 40" fill="none"><path stroke="currentColor" stroke-width="2" d="M0 20h46l5 -7 5 17 4 -10h41l4 -12 5 27 8 -33 5 18h50l6 -9 5 16 7 -6 7 -1h86"/></svg></div>
     <h1>零点<span>回线</span></h1>
-    <div class="byline">三重视角<span></span>悬疑冒险<span></span>试玩约 10 分钟</div>
+    <div class="byline">三重视角<span></span>全十章<span></span>约 8 小时</div>
    </div>
    <div class="entry">
-    <button id="start" class="primary"><i data-icon="phone"></i><span>开始试玩</span><i data-icon="next"></i></button>
-    <button id="contents"><i data-icon="book"></i>前情与进度</button>
+    <button id="start" class="primary"><i data-icon="phone"></i><span>接起电话</span><i data-icon="next"></i></button>
+    <button id="contents"><i data-icon="book"></i>章节目录</button>
     <button id="storage"><i data-icon="save"></i>存档管理</button>
    </div>
   </section>
@@ -63,9 +78,9 @@
    </div>
    <div id="tools" class="paper">
     <div class="readerTop">
-     <button id="chapter" title="回线记录"><i data-icon="book"></i><span></span></button>
+    <button id="chapter" title="章节目录"><i data-icon="book"></i><span></span></button>
      <button id="saves"><i data-icon="save"></i>存档</button>
-     <div class="meter" role="progressbar" aria-label="试玩进度" aria-valuemin="0" aria-valuemax="100"><b></b></div>
+    <div class="meter" role="progressbar" aria-label="故事进度" aria-valuemin="0" aria-valuemax="100"><b></b></div>
     </div>
     <div id="speaker" hidden><strong></strong><span></span><div id="marks"></div></div>
     <div id="scroll" tabindex="-1"><article id="page"></article></div>

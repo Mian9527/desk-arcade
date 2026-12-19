@@ -37,7 +37,13 @@
     for(const el of [open,pane])el.setAttribute('aria-label','全局聊天');
   }
   host.toggleAttribute('data-hall',!!hall);
-  host.toggleAttribute('data-open',true);
+  const collapse=document.currentScript?.dataset.collapse;
+  if(collapse){
+    const compact=matchMedia(collapse);
+    pane.hidden=compact.matches;
+    compact.addEventListener('change',e=>{if(e.matches)hide()});
+  }
+  host.toggleAttribute('data-open',!pane.hidden);
   const channels={public:[],room:[]},drafts={public:'',room:''},unread={public:0,room:0};
   let channel='public',info={},socket=null,standalone=false,retry,away=false,ready=false;
   let failureTimer,waiting=null,ackTimer;

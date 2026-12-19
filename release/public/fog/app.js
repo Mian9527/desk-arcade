@@ -57,10 +57,11 @@
    store(key+'style',JSON.stringify({theme,font,size,air,motion,speed}));
    rain();syncButton();
  }
+ const inStory=()=>playing&&run?.id!==(E.finalId||'end')&&!document.hidden&&pad.hidden&&!away;
  function clock(){
    const time=Date.now();
    if(run&&ticking>0)run.elapsed+=Math.max(0,Math.min(120000,time-ticking));
-   ticking=playing&&run?.id!=='end'&&!document.hidden&&pad.hidden&&!modal.open&&!away?time:0;
+   ticking=inStory()&&!modal.open?time:0;
  }
  const createFile=r=>({type:saveType,date:Date.now(),game:E.save(r)});
  function decode(o){
@@ -385,7 +386,8 @@
  function record(k,back){
    if(!run||!available().includes(k))return;
    const f=E.records[k];
-   dialog(f.name,`<div class="prose filetext">${prose(f.body)}</div>`,back);
+   const picture=E.illustration?.(run,f.plate||k);
+   dialog(f.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:''}<div class="prose filetext">${prose(f.body)}</div>`,back);
  }
  function files(){
    const keys=available().slice().reverse();
@@ -402,7 +404,8 @@
    dialog('回看',`<div class="files">${logs.map((j,i)=>`<button data-log="${i}"><i>${String(logs.length-i).padStart(2,'0')}</i><span>${j.name}</span><small>${B.scenes[j.art]}</small></button>`).join('')}</div>`);
    const entry=(i,top)=>{
      const j=logs[i];
-     dialog(j.name,`<div class="prose filetext">${prose(j.text)}</div>${j.choice?'<p class="footnote">当时选择　'+j.choice+'</p>':''}
+     const picture=E.illustration?.(run,j.id);
+     dialog(j.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:''}<div class="prose filetext">${prose(j.text)}</div>${j.choice?'<p class="footnote">当时选择　'+j.choice+'</p>':''}
       <div class="row"><button class="slim" id="before" ${i===logs.length-1?'disabled':''}>上一页</button><button class="slim" id="later" ${!i?'disabled':''}>下一页</button></div>`,()=>{history();sheet.scrollTop=top});
      $('#before').onclick=()=>entry(i+1,top);$('#later').onclick=()=>entry(i-1,top);
    };
@@ -569,7 +572,7 @@
  // The public channel can reconnect without sending the story, choices or files.
  function presence(){
    if(ws?.readyState!==WebSocket.OPEN)return;
-   const active=!!(playing&&run?.id!=='end'&&pad.hidden&&!document.hidden&&!away);
+   const active=!!inStory();
    if(lastSeen===active)return;
    lastSeen=active;ws.send(JSON.stringify({op:'state',active}));
  }

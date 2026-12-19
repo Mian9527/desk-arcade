@@ -96,7 +96,12 @@ function loadAssets(dir,prefix){
   }
 }
 loadAssets(root,'/');
+const relayBook=require('./public/relay/book.js');
 const novelAssets=[
+  ...['campaign.js','cases.js','inquiry.js','boards.js','boards.css',
+      ...relayBook.chapters.map((_,i)=>'volume-'+String(i+1).padStart(2,'0')+'.js'),
+      ...relayBook.callers.map(p=>p.image+'.webp'),...Object.keys(relayBook.illustrations).map(id=>'art/'+id+'.webp')
+  ].map(name=>'/relay/'+name),
   ...["stage.css","lines.js","direction.js","cabin.webp","station.webp","apartment.webp","lamplight.webp","bazaar.webp","empty.webp","counter.webp","radio.webp","noodles.webp","shutter.webp","waterline.webp","switchboard.webp","pontoon.webp","openwater.webp","repair.webp","console.webp","yan.webp","xu.webp","xi.webp","gu.webp","he.webp","tao.webp","lu.webp","tang.webp"].map(name=>'/fog/'+name),
   ...["index.html","cover.webp","relay.css","portrait.webp","market.webp","devices.js","rescue.css","book.js","engine.js","controls.js","sound.js","stamp.svg","seo.webp","kang.webp","baek.webp","exchange.webp","news.webp","tower.webp","track.webp","arcade.webp","depot.webp","library.webp","under.webp","dawn.webp","hillside.webp"].map(name=>'/relay/'+name)
 ];

@@ -3,6 +3,11 @@ window.RelayDevices=(()=>{
  const E=RelayGame,B=E.book;
  const roleName=i=>B.roles[i].name;
  const art=(file,extra='')=>`<img src="${file}.webp" alt="" draggable="false" ${extra}>`;
+ function plate(r,cls='',caption=''){
+   const img=E.illustration(r);
+   if(!img)return '';
+   return `<button class="stillFrame ${cls}" data-action="inspect" aria-label="查看插图 · ${E.view(r).name}"><img src="${img.file}.webp" alt="${img.alt}" draggable="false">${caption}</button>`;
+ }
  const pad=n=>String(n).padStart(2,'0');
  const action=(k,t,active=false,n='')=>`<button data-action="${k}" data-index="${n}" aria-pressed="${active}">${t}</button>`;
  const hold=(caption,dest='')=>`<span class="lead-in">${caption}${dest?'<b>'+dest+'</b>':''}</span>`;
@@ -44,14 +49,14 @@ window.RelayDevices=(()=>{
  function range(name,n){
    return `<input class="slide" type="range" value="${n}" min="0" max="100" step="1" aria-label="${name}">`;
  }
- function brief(){
-   return `<div class="briefCard"><div class="archivePicture">${art('track')}<strong>月岭山线</strong><time>1999. 01. 08</time></div>
+ function brief(r){
+   return `<div class="briefCard">${plate(r,'archivePicture','<strong>月岭山线</strong><time>1999. 01. 08</time>')}
      <div class="firstNews"><small>东川日报　 /　旧闻重读</small><h2>最后一班电车停在半坡</h2>
      <p>${B.intro[0]}</p><p>${B.intro[1]}</p><div class="twenty"><small>2023. 01. 08　｜　二十四年后</small><p>${B.intro[2]}</p></div><p class="openingGoal">${B.mission}</p></div>
      </div>`;
  }
- function cast(){
-   return `<div class="castBrief"><h2>同一部电话，三个午夜</h2><p>${B.rule}</p>
+ function cast(r){
+   return `<div class="castBrief"><div class="frameTitle">${plate(r)}<h2>同一部电话，三个午夜</h2><p>${B.rule}</p></div>
     <div class="portraits">${B.roles.map((p,i)=>`<section style="--hue:${p.color}"><div>${art(p.image)}<b>${p.year}</b></div>
       <strong>${p.name}<small>${p.job}</small></strong><p>${p.motive}</p></section>`).join('')}</div>
     <p class="operate">点角色或按 Q、W、E 换人。先从徐允书的夜班开始，找出白师傅的位置。阅读时不会消耗救援时间。</p></div>`;
@@ -72,7 +77,7 @@ window.RelayDevices=(()=>{
      </div></div>`;
  }
  function wire(d,local){
-   const cap=['A　排水廊','B　总机监听'],to=['站内广播','救援台','录音机'];
+   const cap=['A 排水廊','B 总机监听'],to=['站内广播','救援台','录音机'];
    const colors=['#83edd1','#ffc77b'];
    const path=d.map((j,i)=>j===-1?'':`<path stroke="${colors[i]}" stroke-width="4.6" d="M0 ${i*100+50} C100 ${i*100+50+36} 108 ${33.33+66.66*j+52} 200 ${33.33+66.66*j}"/>`).join('');
    return `<div class="socketBox"><div class="wiring">
@@ -134,15 +139,28 @@ window.RelayDevices=(()=>{
  }
  function end(r){
    const out=E.outcome(r);
-   return `<div class="endCard">${hold('试玩结束','结局 '+pad(out.kind+1)+' / 03')}<h2>${out.title}</h2>
+   return `<div class="endCard">${plate(r)}${hold('零点十分','救援结果 '+pad(out.kind+1)+' / 03')}<h2>${out.title}</h2>
+      <p>通话断了七秒。候车室里，另一部电话响了。</p>
       <div class="endStats"><span>已改写 2 份记录</span> <span>本次用时 ${Math.max(1,Math.ceil(r.elapsed/60000))} 分钟</span></div>
-      <div class="selectors">${action('replay','重录最后两段口信')+action('main','回到首页')}</div></div>`;
+      <div class="selectors">${action('replay','重录口信')+action('main','回到首页')}</div></div>`;
+ }
+ function summary(r){
+   const node=B.nodes[r.step],final=r.id==='finish',out=B.finale(r);
+   const duration=Math.max(1,Math.ceil(r.elapsed/60000));
+   const choices=r.journal.filter(j=>B.nodes[j.id].part===node.part&&B.nodes[j.id].choice);
+   return `<div class="endCard">${plate(r)}${hold(final?'全篇完':'本章完',final?'结局 '+pad(out.ending+1)+' / '+pad(B.captions.length):pad(node.part+1)+' / 10')}
+    <h2>${final?out.title:node.name}</h2>
+    <div class="dispatchLog">${final?'零点十分　'+E.outcome(r).title+'<br>':''}${choices.map(j=>j.choice).join('　·　')}</div>
+    <div class="endStats"><span>记录 ${r.bag.length} 份</span><span>用时 ${duration>=60?Math.floor(duration/60)+' 小时 ':''}${duration%60} 分钟</span></div>
+    <div class="selectors">${action('volumes','章节目录')+action('main','回到首页')}</div></div>`;
  }
  function content(r,local){
    const d=r.draft;
+   if(B.tasks[r.id])return RelayBoard.render(B.tasks[r.id],d,local);
+   if(B.nodes[r.id]?.summary)return summary(r);
    switch(r.id){
-     case 'brief':return brief();
-     case 'cast':return cast();
+     case 'brief':return brief(r);
+     case 'cast':return cast(r);
      case 'standby':return standby(r);
      case 'tune':return tune(d);
      case 'plan':return plan(d);
@@ -157,5 +175,5 @@ window.RelayDevices=(()=>{
    }
    return '';
  }
- return {content,help,scope};
+ return {content,help,scope,plate};
 })();
