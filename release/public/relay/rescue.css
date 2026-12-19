@@ -59,7 +59,11 @@ body.onDesk #rail [data-call] i{top:auto;max-width:none;right:10px;padding:5px 7
 .twenty{border-top:1px solid #17304855;padding-top:.7em}
 .twenty p{padding-top:.37em}
 #desk .openingGoal{font:700 .94em/1.72 var(--ui);color:#873922;border-left:3px solid #a65436;padding-left:.85em}
-.relay.novel #speaker span{font-size:14px;letter-spacing:.06em;color:#cedeef}
+.relay.novel #speaker span{font-size:clamp(14px,1.16vw,21px);letter-spacing:.06em;color:#cedeef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.relay.novel #tools:is([data-kind=narration],[data-kind=record]) #speaker span{display:block}
+@media (min-width:741px) and (min-height:601px) and (min-aspect-ratio:11/10){
+ .relay.novel #rail button[data-call] i{inset:auto auto 0 0;width:44%;max-width:none;font-size:clamp(13px,1.08vw,19px);justify-content:center;padding:3px;letter-spacing:.08em}
+}
 #deskbar [data-commit].more:after{content:"↓"}
 #desk .castBrief{display:grid;gap:clamp(13px,1.7dvh,26px);margin:auto;line-height:1.66}
 #desk .castBrief>p{color:#d3e0ef;max-width:64em}
@@ -184,7 +188,7 @@ body.onDesk #rail [data-call] i{top:auto;max-width:none;right:10px;padding:5px 7
  #workspace{--space:20px}
  .firstNews{line-height:1.74}
  .briefCard{grid-template-columns:32% 1fr}
- body.relay.novel #rail{top:calc(50% - var(--depth)*.5 + 60px)}
+ body.relay.novel #rail{top:calc(50% - var(--depth)*.5 + 42px)}
 }
 @media(max-height:760px) and (orientation:landscape){
  #desk{padding-block:14px;gap:12px;font-size:calc(16px * var(--a))}
@@ -320,8 +324,10 @@ body.onDesk #rail [data-call] i{top:auto;max-width:none;right:10px;padding:5px 7
  body.relay.onDesk:not(:has(#arcade-chat[data-open])) #rail b{font-size:14px}
  body.relay.novel .readerTop{top:var(--top);left:calc(var(--safeX) + 113px)}
  body.relay.novel #chapter{max-width:min(23vw,201px)}
- body.relay.novel #rail{top:calc(var(--top) + 53px)}
- body.relay.novel #rail img{height:min(11.5dvh,45px)}
+ body.relay.novel #rail{top:calc(var(--top) + 57px);bottom:calc(var(--bar) + var(--depth) + 18px);grid-template-rows:repeat(3,minmax(0,1fr));max-height:150px}
+ body.relay.novel #rail button{min-height:0}
+ body.relay.novel #rail img{height:100%;min-height:0}
+ body.relay.novel #rail span{gap:2px}
  body.relay.novel #stage #answers{max-height:calc(100% - 73px);left:49%;transform:translateX(-50%)}
  body.relay.novel #stage #answers button{min-height:39px;padding-block:6px}
  #workspace{top:calc(var(--top) + 53px);bottom:8px;--space:14px}
@@ -342,7 +348,11 @@ body.onDesk #rail [data-call] i{top:auto;max-width:none;right:10px;padding:5px 7
  .portraits strong{font-size:16px}
  .portraits section>div{height:15dvh}
  .firstNews{padding:15px;font-size:15px}
- body.relay.novel #rail{top:calc(var(--top) + 60px)}
+}
+@media(orientation:landscape) and (max-height:365px){
+ body.relay.novel #rail img{display:none}
+ body.relay.novel #rail span{flex-direction:row;align-items:center;gap:7px;padding:0;margin:auto}
+ body.relay.novel #rail button[data-call] i{inset:auto 0 0 auto;font-size:9px;writing-mode:vertical-rl}
 }
 /* Each image can be opened without changing the player's draft. */
 #desk .stillFrame{display:block;position:relative;overflow:hidden;border:0;padding:0;background:#0b1624;cursor:zoom-in;isolation:isolate}

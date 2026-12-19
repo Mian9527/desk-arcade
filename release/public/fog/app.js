@@ -192,8 +192,8 @@
  }
  function showLine(v,instant=false){
    const row=v.lines[run.beat];
-   full=row.text;
-   $('#speaker strong').textContent=row.name||v.narrator||'沈砚';
+   full=E.lineText?.(row)??row.text;
+   $('#speaker strong').textContent=row.name||(v.narrator??'沈砚');
    speaker.classList.toggle('narrated',!row.name);
    $('#speaker span').textContent=v.channel||'';
    answers.hidden=marks.hidden=true;
@@ -400,12 +400,16 @@
  }
  function history(){
    const logs=run.journal.slice().reverse();
-   if(isNovel()&&run.beat+Number(complete)>0)logs.unshift({...current,name:'本段',text:NovelLines.transcript(current.lines.slice(0,run.beat+Number(complete))),choice:''});
+   if(isNovel()&&run.beat+Number(complete)>0){
+     const lines=current.lines.slice(0,run.beat+Number(complete));
+     logs.unshift({...current,name:'本段',lines,text:NovelLines.transcript(lines),choice:''});
+   }
    dialog('回看',`<div class="files">${logs.map((j,i)=>`<button data-log="${i}"><i>${String(logs.length-i).padStart(2,'0')}</i><span>${j.name}</span><small>${B.scenes[j.art]}</small></button>`).join('')}</div>`);
    const entry=(i,top)=>{
      const j=logs[i];
      const picture=E.illustration?.(run,j.id);
-     dialog(j.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:''}<div class="prose filetext">${prose(j.text)}</div>${j.choice?'<p class="footnote">当时选择　'+j.choice+'</p>':''}
+     const content=j.lines&&E.renderLog?E.renderLog(j.lines):prose(j.text);
+     dialog(j.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:''}<div class="prose filetext">${content}</div>${j.choice?'<p class="footnote">当时选择　'+j.choice+'</p>':''}
       <div class="row"><button class="slim" id="before" ${i===logs.length-1?'disabled':''}>上一页</button><button class="slim" id="later" ${!i?'disabled':''}>下一页</button></div>`,()=>{history();sheet.scrollTop=top});
      $('#before').onclick=()=>entry(i+1,top);$('#later').onclick=()=>entry(i-1,top);
    };

@@ -27,7 +27,9 @@ test('ten chapters with six investigations and two choices each; no unknown flag
      for(const {text,conditions} of n.paragraphs){
        assert.doesNotMatch(text,/[\[\]@<>|]|undefined|TODO/);
        if(text.includes('【')){
-         const name=text.match(/^【(.*?)】/)?.[1];assert.ok(people.has(name),text);seen.add(name);
+         const name=text.match(/^【(.*?)】/)?.[1];
+         if(name==='心声')assert.ok(text.slice(4).trim());
+         else{assert.ok(people.has(name),text);seen.add(name)}
        }
        for(const [k,x]of conditions){assert.ok(ids.has(k),n.id+' '+k);assert.ok(Number.isInteger(x)&&x>=0&&x<=(k==='ending'?4:1))}
      }
@@ -35,6 +37,36 @@ test('ten chapters with six investigations and two choices each; no unknown flag
    }
  }
  assert.ok(seen.has('林顺玉')&&seen.has('尹海真')&&seen.has('洪在民'));
+});
+test('speech, narration, private thoughts and findings keep their source on every route',()=>{
+ const heard=new Set(),thoughts=new Set();
+ for(const answers of routes){
+   let records=0;
+   const run=walk(answers,{visit(r,v,n){
+     if(v.desk)return;
+     for(const [i,row] of v.lines.entries()){
+       assert.doesNotMatch(row.text,/【|】/);
+       if(row.name){
+         assert.equal(row.kind,'speech');assert.equal(row.source,row.name);
+         assert.ok(B.callers.some(c=>c.name===row.name));heard.add(row.name);
+       }else if(n.previous&&i===0){
+         assert.equal(row.kind,'record');assert.equal(row.source,B.records[n.previous].name);
+         assert.equal(row.text,B.records[n.previous].body);records++;
+       }else if(row.kind==='thought'){
+         assert.equal(row.source,B.roles[r.role].name);thoughts.add(n.part);
+       }else assert.equal(row.kind,'narration');
+     }
+   }});
+   assert.equal(records,60);
+   const call=run.journal.find(j=>j.id==='call').lines;
+   assert.deepEqual(call.map(x=>x.kind),['speech','speech','speech','speech','narration']);
+   assert.equal(call[4].source,'徐允书视角');
+   assert.equal(run.journal.find(j=>j.id==='report').lines[0].kind,'thought');
+   assert.equal(run.journal.find(j=>j.id==='outro').lines.at(-1).source,'');
+   assert.deepEqual(E.restore(E.save(run)).journal,run.journal);
+ }
+ assert.equal(heard.size,8);
+ for(let i=0;i<10;i++)assert.ok(thoughts.has(i),'missing chapter '+(i+1));
 });
 test('five complete routes and every rescue result; artwork remains available throughout',()=>{
  const outcomes=new Set(),art=new Set(),actors=new Set(),choices=new Set();

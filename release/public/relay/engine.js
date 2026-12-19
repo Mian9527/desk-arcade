@@ -59,6 +59,17 @@
    const fraction=part?(count-24-14*part)/14:count/38;
    return {part,percent:r.step==='finish'?100:Math.min(99,Math.floor((part+fraction)*100/chapters.length))};
  }
+ // Only tagged speakers speak aloud. Keep the original beats for v2 saves,
+ // including quoted words in narration and the result of the last investigation.
+ function readLines(body,scene,role){
+   return L.split(body.replaceAll('|','\n\n')).map(({name,text},i)=>{
+     if(name==='心声')return {name:'',text,kind:'thought',source:role.name};
+     if(name)return {name,text,kind:'speech',source:name};
+     if(!i&&scene.previous)return {name,text,kind:'record',source:records[scene.previous].name};
+     const source=scene.id==='outro'&&i>0?'':role.name+'视角';
+     return {name,text,kind:'narration',source};
+   });
+ }
  function view(r){
    const id=r.id,standby=id==='standby',scene=nodes[standby?r.step:id],role=roles[r.role];
    const {minute,goal,award}=scene;
@@ -66,16 +77,17 @@
    const name=standby?role.name:id==='end'?outcome(r).title:id==='finish'?B.finale(r).title:scene.name;
    const desk=standby||!!scene.desk;
    const body=desk?'':scene.paragraphs?B.reading(scene,r):id==='outro'?outcome(r).text:scene.body;
-   const script=desk?[]:L.split(body.replaceAll('|','\n\n'));
-   const speaker=callers.find(p=>p.name===script[r.beat]?.name);
-   const channel=speaker&&id!=='outro'?speaker.year+' 年 · '+(speaker===role||!roles.includes(speaker)?speaker.job:'电话那头'):'';
+   const script=desk?[]:readLines(body,scene,role),line=script[r.beat];
+   const speaker=callers.find(p=>p.name===line?.name);
+   const channel=speaker&&id!=='outro'?speaker.year+' 年 · '+(speaker===role||!roles.includes(speaker)?speaker.job:'电话那头'):
+     line?.kind==='narration'||line?.kind==='record'?line.source:'';
    let options=[];
    if(!desk){
      options=scene.choice?scene.choice.labels.map((label,k)=>[scene.choice.id+'-'+k,label]):
        B.replies[id]?B.replies[id].map(([label],k)=>['clip'+k,label]):[[scene.next,scene.button||'继续']];
    }
    return {id,mode:id,art,plate:illustration(r),minute,goal,name,desk,award,lines:script,text:L.transcript(script),style:desk?'work':'',options,
-     get:[],q:null,channel,chapter:chapters[phase(r)],narrator:id==='outro'?'月岭':scene.previous&&!r.beat?'现场记录':role.name,stop:true,finish:' '};
+     get:[],q:null,channel,chapter:chapters[phase(r)],narrator:line?.kind==='thought'?line.source:'',stop:true,finish:' '};
  }
  function switchTo(r,i){
    if(!isInt(i,0,2)||i===r.focus||nodes[r.step].summary||['brief','cast','end','outro'].includes(r.step))return false;
@@ -146,7 +158,7 @@
    if(v.desk||r.beat!==v.lines.length-1)return false;
    const pick=v.options.find(([id])=>id===dest);
    if(!pick)return false;
-   r.journal.push({id:v.id,name:v.name,text:v.text,art:v.art,choice:pick[1],get:[]});
+   r.journal.push({id:v.id,name:v.name,text:v.text,lines:v.lines,art:v.art,choice:pick[1],get:[]});
    r.events.push([v.id,dest]);
    const node=nodes[v.id];
    if(node.choice){
@@ -165,7 +177,8 @@
    const node=nodes[v.id],rec=records[node.award];
    const text=rec?.body||(v.id==='cast'?records.people.body:v.id==='brief'?records.incident.body:
      v.id==='end'?outcome(r).title:node.summary?r.journal.at(-1).text:'两段口信已经送到了分机。');
-   r.journal.push({id:v.id,name:v.name,art:v.art,text,choice:'',get:rec?[node.award]:[]});
+   const lines=node.summary?r.journal.at(-1).lines:undefined;
+   r.journal.push({id:v.id,name:v.name,art:v.art,text,lines,choice:'',get:rec?[node.award]:[]});
    r.events.push([r.id,r.draft.slice()]);
    if(rec)r.bag.push(node.award);
    if(r.id==='mix')r.order=r.draft[0];

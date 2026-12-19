@@ -14,6 +14,20 @@
    key.classList.toggle('more',hasMore());
  }
  const stepName=i=>B.roles[i].name;
+ const cues={
+   speech:['对话','M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M8 9h8 M8 12.5h5'],
+   narration:['旁白','M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1Z M12 6v14'],
+   thought:['心声','M8 16a4 4 0 0 1-3.5-7A5 5 0 0 1 13 5a5.5 5.5 0 1 1 4 10q-4 3-9 1Z M8 19h.5 M5 21h.3'],
+   record:['现场记录','M8 3h8v4H8z M8 5H5v16h14V5h-3 M9 12h6 M9 16h4']
+ };
+ function cue(kind){
+   const [label,path]=cues[kind];
+   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}`;
+ }
+ E.lineText=row=>row.kind==='speech'?'“'+row.text+'”':row.text;
+ E.renderLog=lines=>lines.map(row=>
+   `<p class="logLine" data-kind="${row.kind}"><b>${cue(row.kind)}</b>${row.source?`<strong>${row.source}</strong>`:''}<br>${E.lineText(row).replaceAll('\n','<br>')}</p>`
+ ).join('');
  const stamp=r=>{
    const t=B.nodes[r.step].minute;
    return [Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':');
@@ -199,8 +213,12 @@
    document.body.classList.toggle('onDesk',v.desk);
    document.body.classList.toggle('offDuty',offDuty);
    document.body.style.setProperty('--lead',who.color);
-   const speaker=B.callers.find(p=>p.name===v.lines[r.beat]?.name);
-   $('#speaker').style.setProperty('--lead',speaker?.color||who.color);
+   if(!v.desk){
+     const row=v.lines[r.beat],speaker=B.callers.find(p=>p.name===row.name);
+     $('#tools').dataset.kind=row.kind;
+     $('#tools').style.setProperty('--speaker',speaker?.color||who.color);
+     $('#lineKind').innerHTML=cue(row.kind);
+   }
    document.body.dataset.era=who.year;
    rail.hidden=prologue||offDuty;
    workspace.hidden=!v.desk;

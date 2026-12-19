@@ -29,11 +29,28 @@ body.relay.dark{--sheet:#060e1c;--elevated:#122035}
 .relay.novel .readerTop{color:#f2f5fc}
 .relay.novel #location{font-family:var(--ui);font-weight:600;font-size:16px;color:white}
 .relay.novel #location svg{color:var(--lead)}
-.relay.novel #tools{border:1px solid #9db0d257;border-top:2px solid var(--lead);border-radius:0;background:linear-gradient(120deg,#071123fa,#101d32f0);box-shadow:0 9px 50px #060c1d75}
+.relay [data-kind=speech]{--cue:var(--speaker,#91ebda)}
+.relay [data-kind=narration]{--cue:#c8ddf6}
+.relay [data-kind=thought]{--cue:#dbc6ff}
+.relay [data-kind=record]{--cue:#ffda8f}
+.relay.novel #tools{border:1px solid #9db0d257;border-top:2px solid var(--cue);border-radius:0;background:linear-gradient(120deg,#071123fa,#101d32f0);box-shadow:0 9px 50px #060c1d75}
 .relay.novel #tools:before,.relay.novel #tools:after,.relay.novel #speaker strong:before,.relay.novel #speaker strong:after{display:none}
-.relay.novel #speaker{margin-top:-15px}
-.relay.novel #speaker strong{position:relative;font-family:var(--ui);font-size:clamp(19px,1.4vw,26px);font-weight:800;letter-spacing:.16em;border-radius:0;background:var(--lead);color:#081424;box-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding:8px 32px 8px 24px;min-width:6.5em;text-shadow:none}
-.relay.novel #speaker.narrated strong{color:var(--lead);background:#182840;box-shadow:inset 3px 0 var(--lead)}
+.relay.novel #speaker{margin-top:-15px;gap:clamp(12px,1.3vw,25px)}
+.relay .linePlate{display:flex;align-items:center;flex:none;gap:.72em;background:var(--cue);color:#081424;font:700 clamp(19px,1.43vw,28px)/1.35 var(--ui);letter-spacing:.08em;text-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - .68em) 100%,0 100%);padding:.41em 1.45em .41em .95em}
+.relay #lineKind,.relay .logLine b{display:inline-flex;align-items:center;gap:.4em;font:700 .88em/1.45 var(--ui);letter-spacing:.08em}
+.relay :is(#lineKind,.logLine b) svg{flex:none;width:1.24em;height:1.24em;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.9}
+.relay.novel #speaker .linePlate strong{font:inherit;letter-spacing:.1em;color:inherit;box-shadow:none;background:none;min-width:0;padding:0 0 0 .75em;border-radius:0;border-left:1px solid #08142466}
+.relay.novel #speaker strong:empty{display:none}
+.relay.novel #tools[data-kind=narration] .linePlate{background:#213653;color:var(--cue);box-shadow:inset 4px 0 var(--cue)}
+.relay.novel #tools[data-kind=narration] #words{color:#dbe7f5}
+.relay.novel #tools[data-kind=thought] #words{color:#f1e8ff}
+.relay.novel #tools[data-kind=record] #words{border-left:3px solid var(--cue);padding-left:.84em;color:#fff1d1}
+.relay.novel #tools #page.done #words:after{background:var(--cue)}
+.relay .logLine{line-height:1.75;text-align:left}
+.relay .logLine+.logLine{padding-top:.72em;margin-top:.72em;border-top:1px solid var(--line)}
+.relay .logLine b{color:var(--cue);font-size:.82em;vertical-align:middle}
+.relay .logLine strong{margin-left:.8em;font:600 .9em var(--ui);vertical-align:middle}
+.relay .logLine[data-kind=narration] strong,.relay .logLine[data-kind=record] strong{font-size:.8em;color:var(--dim);font-weight:500}
 .relay.novel #words{font-family:var(--ui);color:#f4f6f9;letter-spacing:.035em;font-weight:400}
 .relay:not(.sans).novel #words,.relay:not(.sans) .prose{font-family:"Songti SC","SimSun",serif}
 .relay.novel footer{border-top-color:#95a5c037}
@@ -95,7 +112,8 @@ body.relay.dark{--sheet:#060e1c;--elevated:#122035}
  #rail strong{font-size:13px}
  #rail b{font-size:16px}
  #rail img{height:54px}
- .relay.novel #speaker strong{font-size:17px}
+ .relay .linePlate{font-size:17px;padding-inline:.74em 1.23em;gap:.5em}
+ .relay.novel #speaker .linePlate strong{padding-left:.55em}
  .relay .entry{width:min(96%,335px)}
  .relay.novel #stage #answers{max-height:calc(100% - 295px);width:94vw}
  .relay.novel #stage #cast img.solo{height:min(54dvh,92vw);left:61%;bottom:calc(.51 * var(--depth))}
@@ -115,6 +133,20 @@ body.relay.dark{--sheet:#060e1c;--elevated:#122035}
  .relay.novel #stage #cast img.solo{height:78dvh;left:38%;bottom:calc(var(--depth)*.23)}
 }
 
+/* Keep the switchboard at the screen edge, independent of the reading column. */
+@media (min-width:741px) and (min-height:601px) and (min-aspect-ratio:11/10){
+ .relay.novel{--rail-width:clamp(146px,min(16.8vw,28dvh),312px);--rail-gap:clamp(40px,8vw,176px)}
+ .relay.novel #rail{left:var(--safeX);width:var(--rail-width);gap:clamp(10px,1.45dvh,20px)}
+ .relay.novel #rail button{border-radius:4px}
+ .relay.novel #rail img{height:clamp(65px,min(11.8dvh,10.5vw),162px);width:44%;object-position:50% 9%}
+ .relay.novel #rail span{gap:clamp(5px,.72dvh,11px);padding:0;margin-inline:auto}
+ .relay.novel #rail strong{font-size:clamp(16px,min(1.58vw,2.4dvh),27px);letter-spacing:.08em;white-space:nowrap}
+ .relay.novel #rail b{font-size:clamp(21px,min(2.12vw,3.45dvh),40px)}
+ .relay.novel #stage #cast img.solo{left:50%;max-width:calc(100vw - 2 * (var(--safeX) + var(--rail-width) + 8px + var(--rail-gap)));object-position:50% 68%}
+}
+@media (max-height:600px) and (orientation:landscape){
+ .relay .linePlate{font-size:15px;padding-block:.31em}
+}
 /* The poster is framed independently of the game stage. */
 body.relay:not(.reading) #scene{background-color:#061327;background-position:80% top}
 body.relay:not(.reading) .mast{justify-content:flex-start;gap:12px}
