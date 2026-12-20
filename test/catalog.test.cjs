@@ -8,6 +8,12 @@ const root=path.join(__dirname,'../release/public');
 const read=(...names)=>fs.readFileSync(path.join(root,...names),'utf8').replace(/\r\n/g,'\n');
 const html=read('index.html');
 
+test('大厅在所有宽度默认收起聊天，展开时才为聊天预留一栏',()=>{
+  assert.match(html,/<script defer src="\/chat\.js" data-collapse="all"><\/script>/);
+  assert.match(html,/<div class="tools">[^]*?<button id="chatToggle"[^>]*aria-expanded="false"[^>]*>[^]*?<sup hidden><\/sup><\/button>/);
+  assert.match(read('hall.css'),/main:has\(> #arcade-chat\[data-open\]\)\{display:grid/);
+});
+
 test('hall generation is current and repeatable, including the count and category tabs',()=>{
   assert.equal(render(html)===html,true,'Run node scripts/build-hall.cjs');
   const links=[...html.matchAll(/<a class="game ([a-z]+)" href="([a-z]+)\/" aria-label="([^"]+)"/g)];

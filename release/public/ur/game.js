@@ -268,6 +268,7 @@
       '<p><b>操作</b>　点「掷骰」后点发光的目的格。键盘用空格掷骰或执行唯一走法，数字选步，H 提示，Esc 暂停。概率条亮边表示当前一掷可走的点数。</p>'+
       '<p><b>双河远征</b>　五局三胜，双方轮换先手。每站开局选一种共同规则，棋子从三枚渐增至七枚。单局与远征各留一份进度。</p>'+
       route+choices(button(g?'resume':'home',g?'返回':'知道了','gold')));
+    window.ArcadeSolo?.guide?.('#caption');
   }
   function report(end=false){
     const [a,b]=g.stats,tour=g.mode==='tour',done=g.phase==='done';

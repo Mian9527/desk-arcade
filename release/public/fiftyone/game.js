@@ -233,7 +233,7 @@
       if(kind==='confirm') fn?.();
       return;
     }
-    if(kind==='help') {pause();popup('五十一 · 桌边小册',$('guide').innerHTML);return;}
+    if(kind==='help') {pause();popup('五十一 · 桌边小册',$('guide').innerHTML);window.ArcadeSolo?.guide?.('#heading');return;}
     if(kind==='home') return home();
     if(!s) {
       if(kind==='new') return fresh(x,opts);

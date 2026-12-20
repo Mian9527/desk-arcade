@@ -211,6 +211,7 @@
       <p><strong>计分</strong>　从开局算起，每多回收一张 +15，揭暗牌 +10，每步 −1，重发另扣 10，提示 −5，撤销另扣 2。收尾照常计步。用时不影响得分。</p>
       <p>精选题与每日局有解，提示优先走已验证路线，偏离后只提供建议。随机局不保证有解。暂停可认输。每种模式和翻法各续存一局，每日挑战按本机日期轮换。</p>`,
       [[game?'继续游戏':'知道了',game?resume:refresh]]);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   $('rules').onclick=rules;
   $('journal').onclick=()=>{

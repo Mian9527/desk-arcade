@@ -73,6 +73,7 @@
   }
   function help() {
     dialog('help','玩法 · 金拉米',$('guide').innerHTML+'<div class="sticky">'+btn('back',s&&!s.result?'返回暂停页':'知道了','gold')+'</div>');
+    window.ArcadeSolo?.guide?.('#heading');
   }
   function back() {
     if(popup==='paused') return;

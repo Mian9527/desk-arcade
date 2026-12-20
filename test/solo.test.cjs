@@ -12,7 +12,7 @@ function fixture(){
     style:{},open:false,setAttribute(){},append(){},showModal(){this.open=true},close(){this.open=false}
   });
   Object.assign(doc,{
-    hidden:false,title:'游戏',querySelector:()=>null,body:{append(){}},
+    hidden:false,title:'游戏',querySelector:()=>null,body:{append(){}},head:{append(){}},
     createElement:tag=>tag==='dialog'?memo:{style:{},attachShadow:()=>root},
   });
   let pauses=0;
@@ -27,6 +27,7 @@ function fixture(){
   const storage=new Map();
   vm.runInNewContext(code,{
     document:doc,window:w,location:{pathname:'/testgame/',protocol:'https:',host:'arcade.example'},
+    getComputedStyle:node=>node.style,
     WebSocket:Socket,Event,clearTimeout,setTimeout(){throw Error('unexpected reconnect')},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
   });
@@ -40,6 +41,38 @@ function fixture(){
   }
   return {w,doc,memo,field,key,sent,connections,pauses:()=>pauses};
 }
+test('manual close forwards exactly one return action and never guesses between choices',()=>{
+  const {w,doc}=fixture();
+  let pinned,returns=0,stopped=0;
+  const back={click(){returns++}},other={click(){assert.fail('wrong manual action')}};
+  const panel={style:{overflowY:'auto'},scrollTop:100,classList:new Set(),
+    querySelectorAll:selector=>selector==='#back'?[back]:[other,back]};
+  const heading={parentElement:panel,style:{color:'rgb(42, 50, 68)'},
+    querySelector:()=>pinned,append(button){assert.equal(pinned,undefined);pinned=button}};
+  doc.querySelector=s=>s==='#title'?heading:null;
+  doc.createElement=tag=>({tag,classList:new Set(),remove(){pinned=undefined},
+    setAttribute(key,value){this[key]=value}});
+  const {guide}=w.ArcadeSolo;
+  guide('#title');
+  assert.equal(pinned,undefined);
+  guide('#title','#back');
+  assert.equal(panel.scrollTop,0);
+  assert.equal(pinned.tag,'button');
+  assert.equal(pinned.type,'button');
+  assert.equal(pinned['aria-label'],'关闭');
+  assert.ok(pinned.classList.has('on-paper'));
+  const click=()=>pinned.onclick({stopPropagation(){stopped++}});
+  click();
+  assert.equal(returns,1);
+  guide('#title',()=>{returns+=10});
+  click();
+  assert.equal(returns,11);
+  assert.equal(stopped,2);
+  panel.querySelectorAll=()=>[back];
+  guide('#title');
+  click();
+  assert.equal(returns,12);
+});
 test('chat focus and B in a chat field do not open a modal or pause the game',()=>{
   const {w,key,memo,pauses}=fixture();
   w.dispatchEvent(new Event('focusin'));

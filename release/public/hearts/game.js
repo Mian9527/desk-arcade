@@ -319,7 +319,7 @@
       case 'pause': pause();break;
       case 'back': close();if(playing) render();break;
       case 'menu': close();menu();break;
-      case 'rules': show('rules','怎么玩',$('#rules').innerHTML);break;
+      case 'rules': show('rules','怎么玩',$('#rules').innerHTML);window.ArcadeSolo?.guide?.('#sheettitle');break;
       case 'stats': records();break;
       case 'quick': case 'match':
         if(g && g.phase!=='done')

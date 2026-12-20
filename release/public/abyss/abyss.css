@@ -362,3 +362,6 @@ svg.line{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;st
   *{transition:none!important;animation:none!important}
   #motes{display:none}
 }
+
+#panel{padding-block-start:0}
+#panel>.modalHead{position:sticky;top:0;z-index:5;background:#0d3549;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

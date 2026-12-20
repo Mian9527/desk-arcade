@@ -105,6 +105,8 @@ input{border-radius:.5em;padding:.55em;background:#fff9ea;min-width:0;width:100%
  #ticket>section{gap:.64em}
  h1{font-size:3.4em}h2{font-size:1.5em}
  #sheet{max-height:72dvh}
+ #ticket:has(#sheet:not([hidden]) .arcade-guide-close)+#table{display:none}
+ main:has(#sheet:not([hidden]) .arcade-guide-close){padding-bottom:1rem}
  body.play #table{order:-1}
  body.play #ticket{padding:1em 1.22em}
  body.play #ticket>section{gap:.46em}

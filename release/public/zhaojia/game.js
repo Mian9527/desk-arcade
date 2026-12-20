@@ -224,6 +224,7 @@ function panel(){
  }
  overlay.innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-label="${title}"><h2>${title}</h2><div class="scroll">${body}</div><div class="buttons">${end}</div></section>`;
  overlay.querySelector('.modal>.buttons button').focus({preventScroll:true});
+ if(layer==='help')window.ArcadeSolo?.guide?.('#overlay .modal>h2');
 }
 function render(){
  clearTimeout(timer);

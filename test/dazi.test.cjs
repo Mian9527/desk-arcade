@@ -188,9 +188,12 @@ test('Node 模拟拒写、提示出牌、随手记暂停、手动恢复与重开
       addEventListener(name,fn){events.set(id+name,fn)}};
   }
   const document=Object.assign(node('doc'),{querySelector:node,hidden:false});
-  const window=Object.assign(node('window'),{Dazi:E,ArcadeSolo:{active:v=>activity.push(v)}});
+  // 规则模块在 VM 外加载，直接指定两副需要出牌的起手，避免随机天胡。
+  let seed=123;
+  const Dazi={...E,start:(mode,limit)=>E.start(mode,limit,seed++)};
+  const window=Object.assign(node('window'),{Dazi,ArcadeSolo:{active:v=>activity.push(v)}});
   const jobs=new Set();
-  const context={window,document,Date:{now:()=>123},localStorage:{
+  const context={window,document,localStorage:{
     getItem(){return null},setItem(){throw Error('read only')}
   },setTimeout(fn){jobs.add(fn);return fn},clearTimeout(fn){jobs.delete(fn)}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../release/public/dazi/app.js'),'utf8'),context);

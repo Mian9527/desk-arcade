@@ -281,7 +281,8 @@
     }
     switch(op) {
       case 'audio':sound=!sound;save('sound',sound?'on':'off');ping();break;
-      case 'help':return show('找朋友 · 玩法',$('#rules').innerHTML);
+      case 'help':show('找朋友 · 玩法',$('#rules').innerHTML);
+        window.ArcadeSolo?.guide?.('#title');return;
       case 'journal':return show('牌谱 · 只记已见的牌',journal());
       case 'pause':return pause();
       case 'resume':paused=false;viewer=humans===1?0:-1;break;

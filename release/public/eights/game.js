@@ -279,7 +279,7 @@
       unlock(); tone([660,880]);
       return;
     }
-    if (action==='help') return show('help','玩法教学',button('close','返回')+$('guide').innerHTML);
+    if (action==='help') {show('help','玩法教学',button('close','返回')+$('guide').innerHTML);window.ArcadeSolo?.guide?.('#heading');return}
     if (action==='close'||action==='resume') return closePanel();
     if (action==='pause') return pause();
     if (action==='menu') return menu();

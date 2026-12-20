@@ -317,3 +317,8 @@ h2 {font:700 1.6rem/1.4 var(--serif);letter-spacing:.07em;color:var(--gold)}
 @media(prefers-reduced-motion:reduce){
   * {animation:none!important;transition:none!important}
 }
+
+#panel{padding-block-start:0}
+#panel>.sheetHeading{position:sticky;top:0;z-index:5;background:#163944;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);display:flex;align-items:center;justify-content:space-between;gap:.5em;flex:none}
+#panel>.sheetHeading h2{margin:0;flex:1}
+#panel>.sheetHeading button{position:static;order:1;flex:none;min-width:36px;min-height:36px}

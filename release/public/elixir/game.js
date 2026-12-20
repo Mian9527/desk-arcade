@@ -344,6 +344,7 @@
     shell.inert=true;overlay.hidden=false;
     overlay.innerHTML=`<section class="panel modal" role="dialog" aria-modal="true" aria-label="炼金手札">${html}</section>`;
     if(!document.querySelector('dialog[open]')) overlay.querySelector('button').focus({preventScroll:true});
+    if(kind==='help')window.ArcadeSolo?.guide?.('#overlay .modal>h2');
     report();
   }
   function close(resume=true) {

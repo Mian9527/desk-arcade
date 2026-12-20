@@ -200,7 +200,7 @@
   window.addEventListener('arcade-pause',()=>pause());
   window.addEventListener('pagehide',()=>{pause();save()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-  $('rules').onclick=()=>{pause();$('guide').showModal()};
+  $('rules').onclick=()=>{pause();$('guide').showModal();window.ArcadeSolo?.guide?.('#guideTitle','#close');};
   $('close').onclick=()=>$('guide').close();
   $('pause').onclick=()=>pause(!paused);
   $('back').onclick=$('choose').onclick=menu;

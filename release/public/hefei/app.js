@@ -206,6 +206,7 @@
     root.inert=!!modal;
     if(modal){
       $('sheet').innerHTML=dialog();$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});
+      if(modal==='help')window.ArcadeSolo?.guide?.('#sheet>h2');
     }
     if(live && s.turn!==0)timer=setTimeout(()=>{
       if(document.hidden)return pause();

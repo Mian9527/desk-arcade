@@ -120,6 +120,7 @@
     '<h3>半辣上 · 只计娱乐积分</h3><p>'+E.points.slice(r.min,r.cap+1).map((v,i)=>(i+r.min)+'番 '+v+'分').join('　')+'</p>'+
     '<p>点胡由出牌者付两倍底分，自摸三家各付一份。包牌只代付自摸三份。供出第四组者包十二章（暗杠计组，第四组暗杠无人包），供齐三元第三刻者包大三元，两者重合先算大三元。</p>'+
     '<p>东南八局从东圈起，每局换庄，四局转南圈，不连庄。流局零分，累计最高者胜，可并列。自动存一桌，另开覆盖。提示的余张只扣已知牌，可能在别家手里。电脑不看暗牌或牌墙。</p>',btn('cancel',game?'回到牌桌':'知道了','primary'));
+   window.ArcadeSolo?.guide?.('#mtitle');
  }
  function start(s) {
    close(); game=s; moves={}; revealed=false; sorted=false; tip=''; focus=-1; player=0;

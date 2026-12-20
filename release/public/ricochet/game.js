@@ -250,6 +250,7 @@
   function closeRules() { if(g)pausedMenu();else home(); }
   function rules() {
     dialog('rules','操作手册','玩法规则','',[['知道了',closeRules,true]]);
+    window.ArcadeSolo?.guide?.('#heading');
     const add=value=>{const el=document.createElement('p');el.textContent=value;$('message').append(el);};
     add('在棋盘上按住拖动，沿虚线方向松开发射。移到发射器下方松开可取消。也可用 ← → 微调，空格发射，R 召回，Esc 暂停。');
     add('矿石数字代表耐久。利用侧墙和顶壁反弹，首颗落地的位置决定下一轮发射点。召回会立即结束本轮，飞行后段自动加速。');

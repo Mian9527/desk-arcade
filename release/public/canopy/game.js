@@ -118,6 +118,7 @@
       '雨后树枝下垂，金菇可弹射。躲开蜂兵，留意摇枝。跌落或撞蜂回到最近收发点，扣 3 秒、断连送，随后有 4 秒保护。',
       'P 或 Esc 暂停。短局只记通关最高分，长邮可续投当前一路。'
     ],[[state?'返回暂停':'知道了',state?paused:menu]]);
+    window.ArcadeSolo?.guide?.('#headline');
   }
   function fresh(level){
     begin(R.create(level,level?level*173+8:Math.floor(Math.random()*4294967296)));

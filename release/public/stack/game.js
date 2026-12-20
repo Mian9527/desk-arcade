@@ -109,6 +109,7 @@
      '<p><b>试载</b>　交付会在塔顶或桥中加重并测试双向强风。过关得一星，最终留在结构上的木料不超预算、试载风险不超 80% 各加一星。蓝图保存最佳解，可在重玩时叠加对照。</p>'+
      '<p><b>快捷键</b>　1–7 选材，← → 移动，R 旋转，F 铆接，空格落下，Z 撤销，Enter 试载，Esc 暂停。每步本机自动保存。</p>'+
      row(btn('back',state?'返回工地':'知道了','gold')),back);
+   window.ArcadeSolo?.guide?.('#heading');
  }
  function checkpoint(){
    if(state.status==='build'||state.status==='supply'){

@@ -142,6 +142,7 @@
       '<p>八局联赛按两名队员的累计积分之和决胜，个人分也记在牌谱里。本桌固定座次搭档，不换位、不抄底。规则采用多种公开玩法中的一套组合。</p>'+
       E.tables.map((t,j)=>j===i?'':'<h3>'+t.name+'</h3>'+spec(j)).join(''),
       [[g?'返回':'知道了',back]],'rules');
+    window.ArcadeSolo?.guide?.('#heading');
   }
   $('help').onclick=rules;
   function journal() {

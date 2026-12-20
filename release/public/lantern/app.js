@@ -262,6 +262,7 @@ else (() => {
   }
   function help(){
     panel('help','狮队手册','玩法教学','',[['知道了',closeHelp]]);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   function finish(){
     if(s.phase==='gift'){

@@ -186,3 +186,8 @@ input[name="code"]::placeholder{letter-spacing:.03em;font:500 18px "Microsoft Ya
  .lobby .pick button{font-size:11px}.actions .link{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#panel{padding-block-start:0}
+#panel>.sheetHeading{position:sticky;top:0;z-index:5;background:#11386a;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);display:flex;align-items:center;justify-content:space-between;gap:.5em;flex:none}
+#panel>.sheetHeading h2{margin:0;flex:1}
+#panel>.sheetHeading button{position:static;order:1;flex:none;min-width:36px;min-height:36px}

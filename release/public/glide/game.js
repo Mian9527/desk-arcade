@@ -286,6 +286,7 @@
   $('help').onclick=$('manual').onclick=()=>{
     readingInFlight=view==='paused';
     panel('rules','飞行规则','云海滑翔','',readingInFlight?'返回暂停':'知道了');
+    window.ArcadeSolo?.guide?.('#headline','#go');
   };
   $('logbook').onclick=()=>{
     panel('hangar','机翼涂装','远征徽章','选择涂装','装备并返回');

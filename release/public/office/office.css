@@ -135,3 +135,8 @@ h2{text-align:center;letter-spacing:.04em;color:#124e41;font-size:1.68em;font-we
 #pins [data-target]{pointer-events:auto;cursor:pointer}
 #pins [data-target]:hover{outline:2px solid #fff}
 #pins [data-target] svg{pointer-events:none}
+
+#dialog{padding-block-start:0}
+#dialog>.sheetHeading{position:sticky;top:0;z-index:5;background:var(--white);padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);display:flex;align-items:center;justify-content:space-between;gap:.5em;flex:none}
+#dialog>.sheetHeading h2{margin:0;flex:1}
+#dialog>.sheetHeading button{position:static;order:1;flex:none;min-width:36px;min-height:36px}

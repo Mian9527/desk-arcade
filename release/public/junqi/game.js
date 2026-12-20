@@ -91,6 +91,7 @@ $('pause').onclick=pause;
 $('help').onclick=()=>{
  const running=live;
  modal('行军手册',$('manual').content.cloneNode(true),[[running?'继续对局':'知道了',running?resume:close]]);
+ window.ArcadeSolo?.guide?.('#caption');
 };
 for(const ev of ['arcade-pause','blur','pagehide'])window.addEventListener(ev,pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});

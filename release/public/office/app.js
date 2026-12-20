@@ -53,8 +53,8 @@
  const roles={staff:'员工',chief:'主管'};
  function popup(key,title,body,close=''){
   mode=key;veil.hidden=false;
-  dialog.innerHTML=(close?'<button class="close" data-act="'+close+'" aria-label="关闭">'+icon('close')+'</button>':'')+
-   '<h2 id="heading">'+title+'</h2>'+body;
+  dialog.innerHTML='<div class="sheetHeading">'+(close?'<button class="close" data-act="'+close+'" aria-label="关闭">'+icon('close')+'</button>':'')+
+   '<h2 id="heading">'+title+'</h2></div>'+body;
   dialog.scrollTop=0;
   home.inert=play.inert=true;
  }

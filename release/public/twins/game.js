@@ -395,6 +395,7 @@ $('help').onclick=()=>{
    text.push('点远处石砖或右击可标记机关。Z 收回选择或撤销，R 重置，H 先看策略再看操作。Esc 暂停，B 随手记。');
    modal('遗迹手记',advanced?'两人一起走一拍':'让两界同时点亮',text.join('\n\n'),
      [['知道了',close],[advanced?'基础玩法':'合拍玩法',()=>rules(!advanced)]],close,true);
+   window.ArcadeSolo?.guide?.('#heading','#options button:first-child');
  }
  rules(paired);
 };

@@ -92,6 +92,7 @@ function pause(){
 function rules(){
  prior=panel;
  popup('rules','上桌指南',$('manual').innerHTML,btn('close',prior?'返回':page==='game'?'回到牌桌':'知道了','primary'));
+ window.ArcadeSolo?.guide?.('#overlay .paper>h2');
 }
 function openGame(){
  page=s.phase==='end'?'end':'game';ready=false;seat=0;

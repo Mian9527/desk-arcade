@@ -258,3 +258,6 @@ dialog.chatpause[open]{position:fixed;inset:0;margin:auto;z-index:50;box-shadow:
  #flash:not([hidden]){animation-name:gild}
  .ghost,.commit strong{animation:gild .39s ease-out}
 }
+
+#sheet{padding-block-start:0}
+#sheet>.heading{position:sticky;top:0;z-index:5;background:#154043;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

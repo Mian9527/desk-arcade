@@ -399,6 +399,7 @@
         if (running && !tick()) return;
         if (running) saveGame();
         sheet('help','单人　 /　数织','怎样织画','',scene==='desk'?[['go','继续游戏']]:[['close','知道了']]);
+        window.ArcadeSolo?.guide?.('#heading');
         break;
       case 'album': album(); break;
       case 'tab': page = i; album(); break;

@@ -97,6 +97,7 @@
     if(type==='record') content=`<h2 id="heading">本桌记分</h2>${matrix(state.history.map((r,i)=>({reason:(i+1)+' · '+(r.winner<0?'流局':names[r.winner]+'胡'),row:r.delta})).concat({reason:'总分',row:state.scores}))}${btn('close','返回','gold')}`;
     if(type==='log') content=`<h2 id="heading">牌局记录</h2><p>最新在前 · 共 ${state.events.length} 项</p>${btn('close','返回','gold')}<div class="events">${state.events.slice().reverse().map(e=>'<p>'+eventLabel(e)+'</p>').join('')}</div>`;
     panel.innerHTML=content; $('shade').hidden=false;panel.focus();panel.scrollTop=0;
+    if(type==='help')window.ArcadeSolo?.guide?.('#heading');
   }
   function close() {
     if(back==='pause' && modal!=='pause') {dialog('pause');return;}

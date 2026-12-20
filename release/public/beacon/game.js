@@ -199,6 +199,7 @@
       '<p><strong>潮穴</strong>　第 13 潮起部分航路出现紫色漩涡。海怪会从此处抄近道。开战后用任一灯镜照中漩涡，可让后续海怪回到原入口。</p>'+
       '<p><strong>存档</strong>　自动保留最近一局。离开页面、开启随手记或输入聊天会暂停守夜。</p>',
       [['知道了',()=>state?paused():dismiss(),true]]);
+    window.ArcadeSolo?.guide?.('#dialogTitle');
   }
   $('rules').onclick=rules;
   modal.addEventListener('cancel',e=>{

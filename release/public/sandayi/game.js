@@ -241,6 +241,7 @@ function dialog(type){
   sheet.innerHTML='<h2 id="heading">'+title+'</h2><div class="copy">'+body+'</div><div class="controls">'+actions+'</div>';
   if(!sheet.open)sheet.showModal();
   sheet.querySelector('.copy').scrollTop=0;
+  if(type==='rules')window.ArcadeSolo?.guide?.('#heading');
 }
 function closeSheet(){
   modal='';sheet.close();

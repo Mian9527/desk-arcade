@@ -226,3 +226,6 @@ article .result h2{font-size:22px}
  #latest{bottom:72px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#pop{padding-block-start:0}
+#panel>.bar{position:sticky;top:0;z-index:5;background:#103656;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

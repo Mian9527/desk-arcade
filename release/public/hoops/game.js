@@ -132,6 +132,7 @@
    '<p><b>防守</b>　靠近持球人，看到蓄力条按 J 跳起封盖，K 切人，L 近身抢断。投出后跟随黄圈，站到落点自动抢板，起跳能先拿球。</p>'+
    '<p><b>计分</b>　弧外 3 分，弧内 2 分。换权要先运球或传出弧线，进攻限时 16 秒。进球后对方弧外开球。先达目标即胜。</p>'+
    '<p><b>联赛</b>　连闯五站，每过一站选一项强化。落败可重试本场。联赛在本机自动保存，关键球不影响联赛。按 P 或 Esc 暂停。</p>',[[g?'返回暂停':'知道了',g?showPause:home]]);
+  window.ArcadeSolo?.guide?.('#heading');
  }
  $('help').onclick=help;$('pause').onclick=pause;
  modal.addEventListener('cancel',e=>{

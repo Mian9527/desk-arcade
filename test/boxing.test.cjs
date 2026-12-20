@@ -232,7 +232,7 @@ function boxingSession(){
     return elements.get(selector);
   }
   const document=Object.assign(target('document'),{
-    hidden:false,body:el('body'),activeElement:el('body'),createElement:el,
+    hidden:false,head:el('head'),body:el('body'),activeElement:el('body'),createElement:el,
     getElementById:el,querySelector:el,querySelectorAll:()=>[]
   });
   const window=Object.assign(target('window'),{

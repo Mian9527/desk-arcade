@@ -144,6 +144,7 @@
       '自定积分 · 负方 0 分。四局棋会打满四局，轮换先手，看总分。重开只洗本局。每手自动存档。',
       '金圈选中，绿点可走，红框可吃，青框是提示。方向键移动焦点，回车选择。'
     ],[[back===pauseMenu?'返回暂停':'知道了',back]],back,'双 人 规 则　 /　'+(k==='yue'?'全盘':'半盘'));
+    window.ArcadeSolo?.guide?.('#heading');
   }
   $('help').onclick=()=>{if(!popup.open)help();};
   function pauseMenu(){

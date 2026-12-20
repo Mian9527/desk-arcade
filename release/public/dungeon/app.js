@@ -94,7 +94,7 @@ soundUI();
 function dialog(id,title,html,close=false,narrow=false){
   screen=id;shade.hidden=false;home.inert=play.inert=$('#top').inert=true;
   modal.dataset.screen=id;modal.className=narrow?'narrow':'';
-  modal.innerHTML=(close?act('close',ic('close'),'close','aria-label="返回"'):'')+'<h2 id="title">'+title+'</h2>'+html;
+  modal.innerHTML='<div class="sheetHeading">'+(close?act('close',ic('close'),'close','aria-label="返回"'):'')+'<h2 id="title">'+title+'</h2></div>'+html;
   modal.scrollTop=0;soundUI();resetInput();
 }
 function dismiss(){

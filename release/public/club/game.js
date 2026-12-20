@@ -358,6 +358,7 @@
     cancelAnimationFrame(frame);
     sheet.innerHTML='<div class="modalTitle"><h3>'+title+'</h3>'+btn('close',close)+'</div>'+body;
     if(!sheet.open)sheet.showModal();
+    sheet.scrollTop=0;
     active()
   }
   function closeModal(){

@@ -487,3 +487,6 @@ dialog.book,dialog.history{width:min(615px,95vw)}
  #meta span+span:before{display:none}
 }
 @media(max-width:350px){header button,header a{padding-inline:6px}nav{gap:3px}}
+
+dialog#modal{padding-block-start:0}
+dialog>.head{position:sticky;top:0;z-index:5;background:#103a3a;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

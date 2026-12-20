@@ -149,6 +149,7 @@
     if (screen) return;
     const next=playing()?pause:()=>{};
     dialog('help','单人 · 不限时','巡游法则',$('guide').content.cloneNode(true),[['知道了',next]],next);
+    window.ArcadeSolo?.guide?.('#paneltitle');
   };
   $('pause').onclick=()=>playing()?pause():finish();
   window.addEventListener('arcade-pause',pause);

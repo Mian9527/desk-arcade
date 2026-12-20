@@ -276,6 +276,7 @@
       '<h3>03　送跑者回家</h3><p>三好出局，两好后的界外球不再加好球。四坏保送，挤满时得分。三出局换边。一、二垒安打后可冒险多跑一垒。滚地球可能双杀，高飞接杀时三垒跑者可能得分。</p>'+
       '<h3>04　最后一分</h3><p>九局起主队下半领先即胜。平局延长，每半局二垒先放一名跑者。长局逐球保存。Esc 暂停，B 随手记。</p>',
       [['知道了',back,'hot']],back);
+    window.ArcadeSolo?.guide?.('#caption');
   }
   function card(back){popup('逐局比分',linecard(),[['返回',back,'hot']],back)}
   $('how').onclick=()=>{const playing=live;if(playing)active(false);help(playing?pausedMenu:home)};

@@ -103,6 +103,7 @@
       for(let i=1;i<=8;i++)list.append(el('p',E.titles[i]+'　'+walks[i]));
       list.append(el('p','除桂马外不能越子。棋驹下方小箭头标示可走方向，长线可远行。点方向开关可隐藏。'));
       modal('棋驹走法',[list],[['返回',first],['进阶规则',rules,'primary']],back);
+      window.ArcadeSolo?.guide?.('#heading',()=>{close();back()});
     };
     const rules=()=>{
       const details=el('div','','lessontext');
@@ -116,8 +117,12 @@
         '快捷操作　方向键移格，回车或空格选定，Esc 取消选择或暂停。复盘时左右键切换。B 打开随手记。'
       ])details.append(el('p',t));
       modal('进阶规则',[details],[['走法',more],['知道了',back,'primary']],back);
+      window.ArcadeSolo?.guide?.('#heading',()=>{close();back()});
     };
-    const first=()=>modal('新手入门',intro,[['棋驹走法',more],['进阶规则',rules],was==='menu'?['试试第一题',()=>start(new E.Match('lesson',1,0)),'primary']:['返回',back,'primary']],back);
+    const first=()=>{
+      modal('新手入门',intro,[['棋驹走法',more],['进阶规则',rules],was==='menu'?['试试第一题',()=>start(new E.Match('lesson',1,0)),'primary']:['返回',back,'primary']],back);
+      window.ArcadeSolo?.guide?.('#heading',()=>{close();back()});
+    };
     first();
   }
   function levelSelect(){

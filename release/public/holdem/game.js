@@ -318,7 +318,7 @@
     switch(id){
       case 'sound':
         sound=!sound;$('#sound').textContent=sound?'音效开':'音效关';tone();save();break;
-      case 'help':open('help','怎么玩',$('#guide').innerHTML,btn('close','知道了','primary'));break;
+      case 'help':open('help','怎么玩',$('#guide').innerHTML,btn('close','知道了','primary'));window.ArcadeSolo?.guide?.('#title');break;
       case 'new':return g?restart():command('fresh');
       case 'restart':return restart();
       case 'fresh':{

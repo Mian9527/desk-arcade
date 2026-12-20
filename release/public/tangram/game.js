@@ -142,6 +142,7 @@
       '<p>靠近顶点或边线时自动吸附。一步提示会描出一块参考位置，可以手动摆放或请系统放入。已有摆法与提示冲突时，先移开挡住的纸片。</p>'+
       '<p>键盘 1–7 选片，方向键移动，Shift 微调，回车吸附，Q / E 旋转，F 翻面，Z / Y 撤销或重做，H 提示，Esc 暂停。</p>',backButton());
     else if(game)openDialog('pause','歇一歇','<p>'+title(game.mode,game.index)+'　·　'+game.moves+' 步　·　'+clock(game.ms)+'</p><p>'+($('storage').hidden?'当前拼法已保存在本机。':'本页关闭后进度可能丢失。')+'</p>',backButton()+button('home','主菜单'));
+    if(help)window.ArcadeSolo?.guide?.('#modaltitle');
   }
   function close(){
     if(dialogType==='win'){return leave();}

@@ -160,3 +160,6 @@ canvas{width:100%;aspect-ratio:3/2;display:block;cursor:crosshair;touch-action:m
  .menu button{padding:8px 14px}.menu>p{margin:6px 0}.seal{display:none}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+#panel:has(>.split:first-child){padding-block-start:0}
+#panel>.split:first-child{position:sticky;top:0;z-index:5;background:#f8e9c7;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

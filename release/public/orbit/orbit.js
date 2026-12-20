@@ -155,6 +155,7 @@
   function guide() {
     previous=screen;
     show('guide');
+    window.ArcadeSolo?.guide?.('#guide>h2','#understood');
   }
   function closePanel() {
     if(previous==='home') show('home');

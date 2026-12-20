@@ -252,6 +252,7 @@
       <p><strong>07　寻函与夜展。</strong> 红信封上按 C 才会取函，携带至撤离 +240，本馆常亮视距 +1。蓝镜成对互通，蓝莲首次踩中降一格警戒并断灯两拍。待在帷幕中可以等候钟声或阵雨，右上角显示临近的时机。</p>
       <p>W ↗　D ↘　S ↙　A ↖　空格等待　Q 诱饵再点格　E 断灯　Z 撤销　H 提示　R 信物　C 寻函 / 取函　Esc 暂停</p>`,
       [['知道了',back]],back);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   $('#rules').onclick=()=>rules(run?resume:home);
   function finish(){

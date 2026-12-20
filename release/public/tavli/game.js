@@ -159,6 +159,7 @@
   $('#help').onclick=()=>{
     freeze();
     ask('rules','','',[[g&&paused?'返回暂停页':'知道了',()=>{if(g&&paused)pause();}]]);
+    window.ArcadeSolo?.guide?.('#rules h2',()=>$('#responses button').click());
   };
   $('#pause').onclick=pause;
   $('#back').onclick=resume;

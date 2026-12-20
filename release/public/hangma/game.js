@@ -91,6 +91,7 @@
   <h3>本作选用的桌规</h3>
   <p>以上为民间玩法组合。简化翻牌为随机揭一张，末张只判胡，财后再打财由后者接续限制。无抢杠、一炮多响或杠即结算。多重承包先算直接承包，反包取座次在前者。八局茶会按总分排名，同分并列。</p>
   </div>`,btn(prev==='pause'||screen==='table'&&!s.result?'paused':s?.result?'result':'menu','知道了','gold'));
+  window.ArcadeSolo?.guide?.('#heading');
  }
  function tile(t,j,extra=''){
   if(t===null)return '<span class="tile back"></span>';

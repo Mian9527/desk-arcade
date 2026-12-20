@@ -234,7 +234,7 @@
   function operate(op){
     if(op==='sound'){sound=!sound;write('sound',sound?'on':'off');toolbar();chime(523,659);return}
     if(op==='help'){
-      popup('help','水巷牌谱 · 怎么玩',$('guide').innerHTML,btn('close',active()?'继续游戏':'知道了','primary'));return;
+      popup('help','水巷牌谱 · 怎么玩',$('guide').innerHTML,btn('close',active()?'继续游戏':'知道了','primary'));window.ArcadeSolo?.guide?.('#heading');return;
     }
     if(op==='close'){close();return}
     if(op==='yes'){close();confirmAction();return}

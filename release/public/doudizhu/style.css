@@ -40,7 +40,9 @@ h1 small{font:800 .22em/1.05 serif;border:2px solid #fa835d;background:#b83832;b
 .sheet p{line-height:1.75}
 .sheet h3,.sheet b,.sheet td:last-child{color:var(--gold)}
 .sheet .row{margin-top:1.3em;justify-content:center;flex-wrap:wrap}
-.back{float:right;position:sticky;top:0}
+.sheet:has(>.sheetHeading){padding-top:0}
+.sheetHeading{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5em;background:#103f46;padding:.6em 0;border-bottom:1px solid #dfb76d66}
+.sheetHeading h2{margin:0;font-size:1.75em}
 .entry,.calc{border-bottom:1px solid #87cabb42;padding:.58em .4em;color:#c3eadf}
 .calc{font-size:.93em;background:#041e2b86;border-radius:.72em;padding:1em}
 table{width:100%;border-collapse:collapse;text-align:center}

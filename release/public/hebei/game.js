@@ -192,11 +192,12 @@
    case 'city':city=b;option=false;break;
    case 'option':option=!option;break;
    case 'sound':muted=!muted;write('hebei.mute',muted?'1':'0');sound();tone();return;
-   case 'guide':return show(`<h2>燕赵家庭桌</h2>
+   case 'guide':show(`<h2>燕赵家庭桌</h2>
     <p>四人轮流摸打一张，四组顺子、刻子或杠加一对将可胡，也可做七对。胡优先于碰杠，再轮到下家吃。多人可胡时按顺序取首家。</p>
     ${Object.entries(rules).map(([id,d])=>'<h3>'+E.tables[id].name+'</h3><p>'+d+' 可选「'+E.tables[id].extra+'」。</p>').join('')}
     <p>底分 1 分。自摸、杠上开花各翻倍，清一色、七对、一条龙等加倍见结算。唐山、保定可跟庄，流局也可结算跟庄。这里采用简化积分桌规。</p>
     <p>点手牌两次出牌，或用方向键和回车。H 提示，Esc 暂停。单局和八局分别保存。结算后打开复盘明细可逐手看各家手牌。</p>`);
+     window.ArcadeSolo?.guide?.('dialog[open]>h2');return;
    case 'close':panel.close();return;
    case 'history':review=game.records.at(-1).moves.length;return recap();
    case 'step':review=n;return recap();

@@ -138,7 +138,7 @@
       '<div class="row">'+btn('home','回牌馆')+btn('log','复盘')+btn(final?'again':'next',final?'再来一场':'下一局','gold')+'</div>';
   }
   function help(){
-    return `<h2>一局上手</h2>
+    return `
     <p>轮流行动。地主拿底牌先出，其余人联手，有一人先走完就全队赢。点牌抬起，点「出牌」确认。可横划多选，点「提示」轮换推荐组合，癞子有多解时可换型。</p>
     <h3>开局与抢牌</h3>
     <p>起叫座位按局轮换。叫分必须加高，叫满 3 分或其他人连续放弃即定庄。抢地主桌以 1 分起，叫过“不叫”的人退出，首叫后余家各抢一次，有人抢才可回抢。全员不叫重发一次，再流局由新起叫者以 1 分接庄。地主出牌前可选明牌，公开手牌并翻倍。</p>
@@ -156,8 +156,9 @@
   }
 
   function layer(){
-    if(panel==='help')return btn('close','返回','back')+help()+btn('close','知道了','gold');
-    if(panel==='log')return btn('close','返回','back')+'<h2>本局牌谱</h2>'+
+    const heading=title=>'<div class="sheetHeading"><h2>'+title+'</h2>'+btn('close','返回','back')+'</div>';
+    if(panel==='help')return heading('一局上手')+help()+btn('close','知道了','gold');
+    if(panel==='log')return heading('本局牌谱')+
       (s.record.length?'':'<p>第一手还没叫。这里将按时间倒序记录本局行动。</p>')+
       s.record.slice().reverse().map((m,i)=>'<div class="entry">'+(s.record.length-i)+'　'+m+'</div>').join('')+
       (s.phase==='end'?'<h3>各家余牌</h3>'+s.hands.map((h,i)=>'<p>'+seat(i)+'　'+(h.map(id=>faces[L.rank(id)]).join(' ')||'出完')+'</p>').join(''):'');

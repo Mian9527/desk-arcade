@@ -113,8 +113,8 @@
     document.querySelector('header').inert=true;
     const panel=$('panel');
     panel.className=wide?'wide':'';
-    panel.innerHTML='<h2 id="heading">'+heading+'</h2>'+body+
-      (handlers.close?'<button id="close" data-act="close" aria-label="关闭">×</button>':'');
+    panel.innerHTML='<div class="sheetHeading"><h2 id="heading">'+heading+'</h2>'+
+      (handlers.close?'<button id="close" data-act="close" aria-label="关闭">×</button>':'')+'</div>'+body;
     panel.onclick=e=>{
       const btn=e.target.closest('[data-act]');
       if(btn&&panel.contains(btn)&&!btn.disabled)handlers[btn.dataset.act]?.();

@@ -97,6 +97,7 @@
       app.innerHTML=$('rules').innerHTML;
       app.querySelector('.sample').innerHTML=line([0,1,2,3,4,5,6,7,8,10,10,10,27,27]);
       app.querySelector('.variants').innerHTML=Object.values(E.tables).map(r=>'<p><b>'+r.name+'</b>　'+r.detail+'</p>').join('');
+      window.ArcadeSolo?.guide?.('#app article>h2');
     }
     if(mode==='over') app.innerHTML=results();
     if(mode==='pause') app.innerHTML='<section class="card"><div class="eyebrow">'+E.tables[state.rule].name+'　/　'+round(state)+'</div><h2>歇一会儿</h2><p>'+

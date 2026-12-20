@@ -190,6 +190,7 @@
     if(live){previous='play';resumeWhenClosed=true}
     else resumeWhenClosed=false;
     open('茶社牌谱',$('guide').innerHTML,button('back',resumeWhenClosed?'继续对局':'返回','gold'));
+    window.ArcadeSolo?.guide?.('#caption');
     $('example').innerHTML=[[0,1,2],[12,13,14],[22,22,22],[27,27,27],[31,31]].map(a=>'<span class="group">'+a.map(t=>chip(t)).join('')+'</span>').join('');
   }
   function scores(){

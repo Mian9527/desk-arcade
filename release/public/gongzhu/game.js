@@ -86,6 +86,7 @@
   function showHelp(){
     const table=tables[g?.mode||mode];
     open('help','拱猪怎么玩','<div class="intro"><strong>'+table.name+'</strong>　'+table.rule+'</div>'+$('#guide').innerHTML,btn('back',active()&&!paused?'返回牌局':'知道了','gold'));
+    window.ArcadeSolo?.guide?.('#heading');
   }
   function menu(){
     const resumes=Object.values(slots).filter(Boolean).map(a=>btn('load-'+key(a.long),

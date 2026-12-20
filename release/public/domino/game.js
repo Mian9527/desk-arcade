@@ -275,6 +275,7 @@
       <p>轻松的阿帆随机选牌，高手会留后路。试试把两端都留成你手中最多的数字。</p>
       <p>数字 1 至 9、0 选前十张，方向键左右选端，空格抽牌或停手。Esc 取消选牌或暂停。B 打开随手记。</p>`,
       btn('back','知道了','hot'));
+    window.ArcadeSolo?.guide?.('#heading');
   }
 
   function action(key, t) {

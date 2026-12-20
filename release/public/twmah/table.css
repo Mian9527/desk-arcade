@@ -117,3 +117,7 @@ button.pick{font-size:min(5.8vw,1.5rem)}
 button.pick{font-size:1.54rem}.commands{margin-top:.65rem}
 main{padding-bottom:3.2rem}
 }
+
+#guide{padding-block-start:0}
+#guide>form{position:sticky;top:0;z-index:5;justify-content:space-between;background:#123f40;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+#guide>form button{flex:none;font-size:clamp(14px,1em,20px)}

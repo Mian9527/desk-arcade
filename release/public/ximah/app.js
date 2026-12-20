@@ -69,6 +69,7 @@ function guide(){
   <p>吃碰后打出一张。摸牌后可暗杠四张，或为碰过的牌补杠。杠后从牌尾补摸。最后一张仅能胡或过。</p>
   <h3>操作</h3><p>点手牌预选，再点同一张或按「打出」。方向键选牌，回车出牌，H 提示，Esc 暂停。提示里的余量只扣除自己已知和桌上可见的牌。八局赛按累计积分排名，连庄也算一局，逐步自动保存。</p>
   ${rulebook(r)}<footer>${button('back',s?'返回牌桌':'知道了',true)}</footer>`);
+  window.ArcadeSolo?.guide?.('#sheet>h2');
 }
 function setup(){
   modal('setup','桌规与选项',`<div id="checks">${Object.entries(checkboxes).filter(([k])=>table<2||k==='rotate').map(([k,v])=>`<label><input type="checkbox" name="${k}" ${extras[k]?'checked':''}> ${v}</label>`).join('')}</div><section id="review">${rulebook(E.rules(table,extras))}</section><footer>${button('back','取消')}${button('confirm','采用桌规',true)}</footer>`);

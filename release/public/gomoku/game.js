@@ -199,6 +199,7 @@
       '<p><strong>找胜点</strong>　冲四只差一处成五，必须及时堵住。活三再下一步能成两头都通的活四。试着在交叉处同时造出两处威胁。</p>'+
       '<p>红点标记末手，青菱标记建议。方向键移动，回车落子，Esc 暂停，B 打开随手记。离开棋室自动保存，复盘只看不改。</p>',
       [primary('知道了',back)],back);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   click('help',rules);
   function pause() {

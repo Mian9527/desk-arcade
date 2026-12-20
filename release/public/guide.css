@@ -1,0 +1,60 @@
+/* Only the current manual heading is pinned. Replacing its text restores the
+   normal heading when the same panel is reused for a match or a decision. */
+.arcade-guide-scroll:has(.arcade-guide-close):not(:has([hidden] .arcade-guide-close)){
+  /* A padded scrollport otherwise exposes a line of text ABOVE the sticky bar. */
+  padding-block-start:0!important;
+}
+.arcade-guide-scroll:has(.arcade-guide-close):not(:has([hidden] .arcade-guide-close))>:first-child:not(h2,[hidden]){
+  margin-block-start:.55rem;
+}
+h2:has(> .arcade-guide-close){
+  --guide-paper:#0d2532;
+  position:sticky;
+  top:0;
+  z-index:6;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-block:clamp(7px,1vh,12px);
+  background:var(--guide-paper);
+  background:color-mix(in srgb,var(--guide-paper) 95%,currentColor);
+  border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);
+  text-wrap:balance;
+}
+h2:has(> .arcade-guide-close.on-paper){--guide-paper:#fff6e3}
+h2>button.arcade-guide-close{
+  all:unset;
+  box-sizing:border-box;
+  position:relative;
+  flex:none;
+  --close-size:40px;
+  width:var(--close-size);
+  height:var(--close-size);
+  min-width:var(--close-size);
+  max-width:var(--close-size);
+  border:1px solid color-mix(in srgb,currentColor 32%,transparent);
+  border-radius:12px;
+  background:color-mix(in srgb,currentColor 9%,transparent);
+  color:inherit;
+  touch-action:manipulation;
+  cursor:pointer;
+}
+h2>button.arcade-guide-close::before,h2>button.arcade-guide-close::after{
+  content:"";
+  position:absolute;
+  top:calc(50% - 1px);
+  left:calc(50% - 9px);
+  height:2px;
+  width:18px;
+  background:currentColor;
+  border-radius:2px;
+  transform:rotate(45deg);
+}
+h2>button.arcade-guide-close::after{transform:rotate(-45deg)}
+h2>button.arcade-guide-close:is(:hover,:active){background:color-mix(in srgb,currentColor 18%,transparent)}
+h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-height:500px){
+  h2:has(> .arcade-guide-close){padding-block:3px;line-height:1.2}
+  h2>button.arcade-guide-close{--close-size:36px}
+}

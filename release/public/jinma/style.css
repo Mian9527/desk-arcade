@@ -128,3 +128,6 @@ article p{line-height:1.72}
  .center{--w:1.77rem;font-size:.94em}
  .center .seal{font-size:1.2em}
 }
+
+#sheet article:has(>.bar:first-child){padding-block-start:0}
+#sheet article>.bar:first-child{position:sticky;top:0;z-index:5;background:#14373a;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

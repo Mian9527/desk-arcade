@@ -176,6 +176,7 @@
       (r.bao?'三家各计，明杠和特殊杠每家另给 1 分，暗杠 2 分，流局也计。':'自摸三家给，接炮只计点炮家。')+
       '庄胡或流局连庄，闲家胡轮庄。八局总分最高者胜。地方玩法选编，尾牌和番表按本桌简化。</p>'+
       '<p>键盘 ← → 选牌，回车出牌，H 提示，空格过，Esc 暂停。离开页面后需手动继续。</p>'+btn('back','知道了','primary'));
+    window.ArcadeSolo?.guide?.('#headline');
   }
   function summary(){
     const {winner:w,from,detail:d,fan,bills,delta,total}=s.result,done=s.round===s.limit;

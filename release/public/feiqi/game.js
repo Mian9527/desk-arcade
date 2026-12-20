@@ -147,6 +147,7 @@
     <p>香港社赛参考储蓄互助社赛例，香港家庭参考乐晖中心教学及民间规则。其余为常见规则组合。自动跳飞、赛程、积分和自定选项为本作约定，不限时。</p>
     <p>空格掷骰，数字 1–4 按机号选机，H 提示，Esc 暂停。自动掷骰只代掷，仍需自己选机。</p>`,
     [[mode==='menu'?'知道了':'返回暂停',mode==='menu'?menu:pausePanel]]);
+    window.ArcadeSolo?.guide?.('#paper>h2');
   }
   $('rules').onclick=rules;
   $('pause').onclick=pause;

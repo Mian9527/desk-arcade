@@ -185,6 +185,7 @@ function popup(){
   app.inert=!!overlay;
   document.querySelector('header').inert=!!overlay;
   if(overlay){layer.querySelector('button').focus({preventScroll:true});layer.firstChild.scrollTop=0}
+  if(overlay==='help')window.ArcadeSolo?.guide?.('#popupTitle');
 }
 function paint(){
   clearTimeout(timer);

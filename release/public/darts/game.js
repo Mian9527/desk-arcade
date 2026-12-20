@@ -100,6 +100,7 @@
       <p><strong>读盘</strong>　数字对应扇区，外窄环 D 双倍，内窄环 T 三倍。外牛 25，内牛 50，可作双倍。盘外 0 分。</p>
       <p><strong>减分赛</strong>　每轮最多三镖，恰好减到零且最后一镖为双倍才赢。负分、剩 1 或非双倍清零都算爆分，整轮作废。剩 40 打 D20。可点「换线」试其他双倍收尾。</p></div>`+
       row(btn('back','知道了','primary'));
+    window.ArcadeSolo?.guide?.('#panel>h2');
     redraw();
   }
   function records(){

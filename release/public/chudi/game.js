@@ -113,6 +113,7 @@
       <p>${r.guard?'下家剩一张，领出单牌须出最大，跟单能压必须用最大。仍可领组合。':''}${r.dragon?'发到十三种点数即胜，多人同时集齐从首家顺位判定。':''}各地有不同习惯，这里是家庭组合，港澳桌依香港资料，未单列澳门规则。</p>
       <p>反复点提示可换方案，也能点牌型挑组合。方向键移到手牌，空格选牌，回车出牌，P 过牌，H 提示，Esc 暂停。按钮也可用 Tab 和回车。两种赛制分开自动保存。</p>
       </div>${btn('back',mode==='paused'?'返回暂停页':'知道了','gold wide')}`);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   function persist(){
     slots[game.limit]=game;

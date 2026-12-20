@@ -146,6 +146,7 @@ function help(inMatch){
   '<p><b>2P</b>　方向键移动，逗号垫传、句号扣拦、斜杠切人。触屏使用各自摇杆和按钮。单人也能点球场选位置。</p>'+
   '<p>球落地或触网，对方得分并发球。快赛和双人先得 5 分，巡回赛先得 7 分，平局下一球决胜。</p>',
   [[inMatch?'返回暂停':'知道了',back]],back);
+ window.ArcadeSolo?.guide?.('#heading');
 }
 $('quick').onclick=()=>showGame(V.start());
 $('duo').onclick=()=>showGame(V.start('duo'));

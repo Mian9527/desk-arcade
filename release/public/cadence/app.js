@@ -154,6 +154,7 @@
     <p>当前${C.levels[level]}难度的正拍、稳拍和擦边时差依次为 ±${C.windows[level].join('、±')} 毫秒。轨道下方的白点居中表示同步，左早右晚。</p>
     <p>单曲准度 60% 过关，通关最新解锁曲再开下一首。巡演还要达到屏幕上的重音、连击、正拍、长按或合奏目标。双键有一键漏拍，这一组会断连。</p>
     <p>Esc 暂停。每四小节自动保存一次，暂停续演从当前乐句开头重来。只保留一场未完成的正式演出。按 B 打开随手记。</p>`,'明白了');
+    window.ArcadeSolo?.guide?.('#popup .stack>h2');
   }
   function updateSound(){
     band.quiet(data.mute);

@@ -98,6 +98,7 @@
       <small>各地有不同打法。本馆取四人常见版本，分歧处按上文约定，非统一竞赛规则。</small>`,
       inMenu?btn('menu','返回选桌'):s.phase==='end'?btn('result','返回结算','gold'):
         btn('pause','返回暂停')+btn('resume','继续对局','gold'));
+    window.ArcadeSolo?.guide?.('#heading','.foot button:first-child');
   }
   function pause(){
     if(inMenu || s.phase==='end')return;

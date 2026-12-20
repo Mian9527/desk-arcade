@@ -100,6 +100,7 @@
       <p>方向键左右移牌，↑ 或空格选牌，↓ 清空，H 提示，回车出牌，P 跳过，Esc 暂停。B 打开随手记。暂停和切到后台都需手动返回。</p>
       <small>传统桌参考 Pagat《Zheng Fen》。另两桌为自定玩法，不代表地方标准。</small>`,
       btn('close','知道了','primary'));
+    window.ArcadeSolo?.guide?.('#caption');
   }
   function start(){
     close(); humans=local;

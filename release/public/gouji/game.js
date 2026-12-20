@@ -82,6 +82,7 @@
       '<h3>看联邦总分</h3><p>从头科到大落依次 +4、+2、0、0、−2、−4。同队相加，只给正分方积分，包揽前三叫串三户，改计本桌奖励。连局累计，平分和局。</p>'+
       '<details><summary>桌规取舍与键盘</summary><p>参考青岛日报规则、2015 青岛赛事报道和山东民间玩法，均为家庭改编。自定首局你先、次局大落先、民间预留每人至少一张 3 和 4，统一无宣点、无革命、自动接风，串三户仍照常进贡。快桌为 72 张缩编。可用 Tab 和空格选牌，H 提示，Enter 出牌，P 过，Esc 暂停。B 随手记。</p></details>',
       btn('back',app.className==='match'?'返回牌桌':'知道了','gold'));
+    window.ArcadeSolo?.guide?.('#heading');
   }
   function pause(){
     if(!playing)return;

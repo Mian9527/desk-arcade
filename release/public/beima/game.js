@@ -91,6 +91,7 @@
       <p>各倍相乘再加赢家杠分（明杠或补杠每组 1、暗杠 2），作为每家一份。庄家胡每份再翻倍，庄家输只翻庄家份。自摸三家各付；接炮按预设，抢杠按点炮。例：素牌桌闲家自摸，庄家付 4，另两家各付 2。</p>
       <p>荒庄不计分。庄胡或荒庄连庄，否则下家接庄。八局赛按八次结算累计，最高分获胜，可并列。切出会暂停，需手动继续。短局离开菜单即结束。</p>
       <div class="row">${button('return','知道了','main')}</div>`);
+    window.ArcadeSolo?.guide?.('#layer .help>h2');
   }
   // Figures are drawn locally so ranks and suits don't depend on Mahjong fonts.
   const layouts=[[],[[18,25]],[[18,13],[18,37]],[[9,10],[18,25],[27,40]],

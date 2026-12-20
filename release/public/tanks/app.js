@@ -62,7 +62,7 @@
  function dialog(id,title,body,large=false,cancel=true){
    resetControls();screen=id;overlay.hidden=false;menu.inert=nav.inert=wait.inert=game.inert=true;
    panel.className=large?'large':'';
-   panel.innerHTML=(cancel?btn('close',ic('close'),'close','aria-label="关闭"'):'')+'<h2 id="heading">'+title+'</h2>'+body;
+   panel.innerHTML='<div class="sheetHeading">'+(cancel?btn('close',ic('close'),'close','aria-label="关闭"'):'')+'<h2 id="heading">'+title+'</h2></div>'+body;
    panel.scrollTop=0;soundIcon();A.drawIcons(panel);
  }
  function pick(k,title,names,options,enabled=true){

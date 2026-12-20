@@ -191,6 +191,7 @@
       '<p><strong>着陆</strong>　飞到右端绿灯上方，短按稳索刹车，再松手缓降。保持机身水平、吊舱平稳。越快、余油和机体越多，得分越高。</p>'+
       '<small>也可按住屏幕按钮，支持双指。P / Esc 暂停，B 随手记。</small>',
       [[state?'返回暂停':'知道了',()=>{if(state){view='play';pause()}else home()}]]);
+    window.ArcadeSolo?.guide?.('#title');
   }
   function finish(){
     const s=state,win=s.phase==='won',n=E.count(s),points=E.score(s);

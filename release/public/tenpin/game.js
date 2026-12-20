@@ -80,6 +80,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('help').onclick=()=>{
  const playing=mode==='play';if(playing)state('paused');
  popup('瞄准一号瓶旁的空隙','站位决定起点，准星是直线经过前排的位置。点球道或用方向键微调，空格投球。后四关锁定站位和准星。旋转负数向左、正数向右，慢球弯得更急。球道有轻微侧偏，蓝色油区会随投球缩短，虚线只预测前段。\n\n残局只有一次机会。巡回三站分别要达到 120、175、225 分。对战每格换人，总分高者胜。\n\n首球全中 X 加后两球，次球补中 / 加下一球，待结算显示 …。第十格全中再投两球，补中再投一球。Esc 暂停。',[[playing?'继续游戏':'知道了',playing?resume:menu]])
+ window.ArcadeSolo?.guide?.('#panel>h2');
 };
 function prepare(){
  a=bot()?T.cpu(s):[0,lockedAim()||0,0,2];if(lockedAim())selected=2;delay=bot()?1050:0;

@@ -429,3 +429,6 @@ button.suit{padding:.48em .95em;flex-direction:column;gap:.13em;background:linea
 html:is([data-motion=off],[data-motion=fade]) #felt *{transition:none!important;animation:none!important}
 html[data-motion=slide] .piece{transition:transform .26s cubic-bezier(.2,.65,.28,1)!important}
 html[data-motion=slide] .piece .tile{transition:filter .21s ease,outline-color .21s ease!important}
+
+dialog#modal{padding-block-start:0}
+dialog>header{position:sticky;top:0;z-index:5;background:#0d473f;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

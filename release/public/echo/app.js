@@ -78,7 +78,7 @@ function setup(){
 function modal(title,name,content,close='home',wide=false){
  panel=name;tip.hidden=true;home.inert=match.inert=true;veil.hidden=false;veil.inert=!pad.hidden;
  dialog.dataset.screen=name;dialog.className=wide?'wide':'';
- dialog.innerHTML=`<h2 id="headline">${title}</h2>${close?`<button class="exit" aria-label="关闭" data-act="${close}">${icon('close')}</button>`:''}${content}`;dialog.scrollTop=0;
+ dialog.innerHTML=`<div class="sheetHeading"><h2 id="headline">${title}</h2>${close?`<button class="exit" aria-label="关闭" data-act="${close}">${icon('close')}</button>`:''}</div>${content}`;dialog.scrollTop=0;
 }
 function dismiss(){
  panel='';veil.hidden=true;home.inert=match.inert=!pad.hidden;dialog.innerHTML='';delete dialog.dataset.screen;

@@ -403,6 +403,7 @@ function pop(kind){
  popup.innerHTML=`<h2 id="subtitle">${title}</h2>${content}<footer>${button('close',kind==='pause'?'继续远征':kind==='confirm'||kind==='rune'?'取消':'返回','primary')}</footer>`;
  if(!popup.open)popup.showModal();
  popup.scrollTop=0;
+ if(kind==='rules'||kind==='techhelp'||kind==='seals')window.ArcadeSolo?.guide?.('#subtitle');
 }
 function closePopup(){if(popup.open)popup.close();modal='';active()}
 function pause(){

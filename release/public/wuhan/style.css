@@ -150,3 +150,7 @@ h1{font-size:2rem;margin:0 0 .3rem}
 .decision{margin:.15em 0;min-height:1.95rem}
 #strip button,.calls button,.tools button{padding:.3em .7em}
 }
+
+#layer article:has(>.sheetHeading){padding-top:0}
+.sheetHeading{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5em;background:#0f3544;padding:.65em 0;border-bottom:var(--rim)}
+.sheetHeading .close{flex:none}

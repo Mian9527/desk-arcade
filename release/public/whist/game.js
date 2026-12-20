@@ -269,7 +269,7 @@
   function command(op,id) {
     switch (op) {
       case 'sound': data.sound=!data.sound; save(); sound([494,660]); break;
-      case 'help': show('help','新手教学',$('tutorial').innerHTML,btn('back',g?'继续打牌':'知道了','primary')); break;
+      case 'help': show('help','新手教学',$('tutorial').innerHTML,btn('back',g?'继续打牌':'知道了','primary'));window.ArcadeSolo?.guide?.('#heading');break;
       case 'map': map(); break;
       case 'short': case 'long':
         if (ongoing(data[op])) { g=data[op]; resume(); }

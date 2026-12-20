@@ -3,6 +3,39 @@
 (()=>{
  const slug=location.pathname.split('/')[1];
  let socket,reconnect,away=false,playing=false,last=null;
+ const guideStyle=document.createElement('link');
+ guideStyle.rel='stylesheet';
+ guideStyle.href='/guide.css';
+ document.head.append(guideStyle);
+ // Opt in after rendering a guide. Use the game's own return action, never
+ // dialog.close(): some games must restore a pause menu or a previous page.
+ function guide(selector,exit){
+   const heading=document.querySelector(selector);
+   if(!heading)return;
+   heading.querySelector('.arcade-guide-close')?.remove();
+   const panel=heading.parentElement;
+   if(typeof exit!=='function'){
+     const actions=panel.querySelectorAll(exit||'button:not([hidden])');
+     if(actions.length!==1)return;
+     exit=()=>actions[0].click();
+   }
+   const close=document.createElement('button');
+   close.type='button';
+   close.className='arcade-guide-close';
+   close.setAttribute('aria-label','关闭');
+   close.title='关闭';
+   // Keep each game's heading colour on a contrasting, opaque reading strip.
+   const rgb=getComputedStyle(heading).color.match(/\d+/g);
+   if(rgb&&rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<145)close.classList.add('on-paper');
+   close.onclick=e=>{e.stopPropagation();exit()};
+   heading.append(close);
+   for(let el=panel;el&&el!==document.body;el=el.parentElement){
+     if(!/auto|scroll/.test(getComputedStyle(el).overflowY))continue;
+     el.classList.add('arcade-guide-scroll');
+     el.scrollTop=0;
+     break;
+   }
+ }
  const memo=document.createElement('dialog');
  memo.setAttribute('aria-label','随手记');
  memo.style.cssText='position:fixed;inset:0;border:0;max-width:none;max-height:none;box-sizing:border-box;padding:0;margin:0;width:100vw;height:100dvh;background:white;color:#252826;z-index:999999';
@@ -58,7 +91,7 @@
    if(e.target.closest?.('#arcade-chat,input,select,textarea,[contenteditable=true]'))return;
    e.preventDefault();e.stopImmediatePropagation();toggle(true);
  },true);
- window.ArcadeSolo=Object.freeze({active(on){playing=!!on;report()},notes(){toggle(true)}});
+ window.ArcadeSolo=Object.freeze({active(on){playing=!!on;report()},notes(){toggle(true)},guide});
  document.addEventListener('visibilitychange',()=>document.hidden?pause():report());
  window.addEventListener('pagehide',()=>{
    away=true;pause();clearTimeout(reconnect);

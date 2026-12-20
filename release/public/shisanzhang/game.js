@@ -111,6 +111,7 @@
       <p>各地约定有别。互比与轮庄是两种民间玩法。特殊分表、青龙分值、倒水赔分和八局轮换采用本桌约定，可在开桌前选择。</p>
       <h3>快捷键</h3><p>1 / 2 / 3 放入对应牌墩，H 提示，Z 撤销，Esc 取消选牌或暂停。B 随手记。</p>`,
       button('close',view==='play'?'继续摆牌':'知道了','gold'));
+    window.ArcadeSolo?.guide?.('#sheettitle',()=>sheet.querySelector('.foot button').click());
   }
   function pause() {
     if(view!=='play'||popup==='pause') return;

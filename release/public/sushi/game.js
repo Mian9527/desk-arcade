@@ -175,6 +175,7 @@
       <p><em>⑥ 打烊结算</em>　时间到时达标且还有心即可获胜，另奖 15 枚币。小店过关进入下一天。第 7 天起可雇帮厨分担 3 盘，或多做 3 盘争取宣传奖。胜负都扣所选费用，保留本局收入和食谱进度。主动中止不结算。</p>
       <p>Esc 或 P 暂停，B 打开随手记。离开页面会自动暂停。</p>`,
       [['close', '知道了', 'teal']]);
+    window.ArcadeSolo?.guide?.('#modalTitle');
   }
   function pause() {
     if (state !== 'playing' && state !== 'paused') return;

@@ -96,6 +96,7 @@
       <p><b>四人轮抽</b>　一副牌均分，四人每轮各随机亮一张。先算出得 1 分，提示后答对为 0 分。无解全员 0 分。整副用完比总分。</p>
       <p>对战中报错或放弃，有解时由最快电脑得分。对手由本机模拟，竞速、星级和提示扣分为本作设计。游戏自动保存一局。按 P 暂停，B 随手记。</p></article>
       `+big('return','知道了'));
+    window.ArcadeSolo?.guide?.('#page>h2');
   }
   function request(config) {
     pending=config;

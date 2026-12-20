@@ -176,6 +176,7 @@
       '短局在铜牌线内完赛即胜。杯赛两轮用时与罚时相加，首轮失利仍可追回。杯赛会自动保存。紫线是本机同赛道最佳轨迹，赛后拖动滑条逐门对比。',
       'P 或 Esc 暂停，切走页面也会暂停。点「继续滑行」重新倒数。'
     ],[['知道了',back]]);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   $('help').onclick=help;$('pause').onclick=pause;
 

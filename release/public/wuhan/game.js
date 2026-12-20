@@ -157,13 +157,13 @@
     return Object.entries(W.fan(p,s.key).factors).filter(([,n])=>n).map(([k,n])=>k+' +'+n).join('，')||'口杠 0';
   }
   function record() {
-    return '<h2>桌上牌谱</h2><small>下家阿芦 → 对家江叔 → 上家小棠 → 你</small>'+
+    return '<small>下家阿芦 → 对家江叔 → 上家小棠 → 你</small>'+
       s.players.map((p,i)=>'<h3>'+names[i]+'　'+fanText(p)+'</h3><div class="review">'+exposed(p,i)+'</div><div class="review">'+(run(p.river))+'</div>').join('')+
       '<p>'+s.log.join(' / ')+'</p><h3>逐局积分　你 · 阿芦 · 江叔 · 小棠</h3>'+
       s.history.map((h,i)=>'<p>第 '+(i+1)+' 局　'+h.delta.map(sign).join('　')+'</p>').join('')+btn('back','返回','major');
   }
   function help() {
-    return '<h2>先开口，再凑将</h2>'+info(key,min)+
+    return info(key,min)+
       '<p>四人用 136 张，庄家先出。上家出牌才可吃顺子，任一家出牌可碰同牌或明杠。胡优先于碰杠，最后才吃，同级按下家顺序截胡。吃碰后直接出牌。</p>'+
       '<div class="review">'+run([0,1,2],'pack')+run([9,10,11],'pack')+run([24,25,26],'pack')+run([27,27,27],'pack')+run([4,4])+'</div>'+
       '<p>牌型示意（忽略本局标记）　四组顺子、刻子或杠，加一对将。必须吃、碰或明杠至少一次。小胡将牌限二、五、八，手里最多一张赖子。</p>'+
@@ -183,7 +183,10 @@
     else if(mode==='pause') html='<h2>暂歇片刻</h2>'+info(s.key,s.min)+scoreList()+'<div class="row">'+btn('continue','继续游戏','major')+btn('restart','重新开局')+btn('menu','主菜单')+'</div>';
     else if(mode==='end') html=results();
     l.hidden=!html;
-    l.innerHTML=html?'<article role="dialog" aria-label="牌局信息">'+(panel?btn('back','关闭','close'):'')+html+'</article>':'';
+    const title=panel==='help'?'先开口，再凑将':panel==='record'?'桌上牌谱':'';
+    const close=panel?btn('back','关闭','close'):'';
+    const top=title?'<div class="sheetHeading"><h2>'+title+'</h2>'+close+'</div>':close;
+    l.innerHTML=html?'<article role="dialog" aria-label="牌局信息">'+top+html+'</article>':'';
     if(l.firstChild) l.firstChild.scrollTop=0;
   }
   function render() {

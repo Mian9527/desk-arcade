@@ -192,3 +192,8 @@ dialog::backdrop{background:#12334794;backdrop-filter:blur(3px)}
   *,#board .stamp{transition:none;animation:none}
   #board .puff{display:none}
 }
+
+#sheet{padding-block-start:0}
+#sheet>.sheetHeading{position:sticky;top:0;z-index:5;background:var(--paper);padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);display:flex;align-items:center;justify-content:space-between;gap:.5em;flex:none}
+#sheet>.sheetHeading h2{margin:0;flex:1}
+#sheet>.sheetHeading button{position:static;order:1;flex:none;min-width:36px;min-height:36px}

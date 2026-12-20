@@ -184,6 +184,7 @@ function help(){
   <p>庄赢连庄，流局福州换庄、闽南连庄。闲家赢则泉州赢家坐庄，其余下家接庄。八局打完看总分，允许并列。两种赛程分别自动存档。</p>
   <h3>键盘</h3><p>← → 选牌，回车出牌，H 提示，空格过，Esc 暂停。B 随手记。所有操作也能点按。</p>`,
   btn(s?'resume':'menu',s?'继续游戏':'返回选桌','primary'),'help');
+  window.ArcadeSolo?.guide?.('#heading');
 }
 
 function end(){

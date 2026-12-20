@@ -490,3 +490,6 @@ main{position:relative;isolation:isolate}
 }
 
 .arcade-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 14px;border:1px solid #fff6c060;border-radius:22px;text-decoration:none;color:#fff4d9;background:#081f28ce;font:700 15px "Microsoft YaHei",sans-serif;white-space:nowrap}.arcade-back:hover{color:#ffd675}.back-group{display:flex;gap:14px;align-items:center}.back-group .profile{margin:0}@media(max-width:650px){.arcade-back{width:36px;height:36px;font-size:0!important;gap:0;padding:0}.back-group{gap:6px}.back-group .profile{max-width:34vw}}
+
+#modal .dialog{padding-block-start:0}
+.dialog>header{position:sticky;top:0;z-index:5;background:#174443;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

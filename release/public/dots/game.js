@@ -99,7 +99,7 @@
     window.ArcadeSolo?.active(next==='play');
   }
   function popup(title,body) {
-    $('sheet').innerHTML='<h2 id="dialogtitle">'+title+'</h2><button data-action="close" class="close" aria-label="关闭">'+icon('close')+'</button>'+body;
+    $('sheet').innerHTML='<div class="sheetHeading"><h2 id="dialogtitle">'+title+'</h2><button data-action="close" class="close" aria-label="关闭">'+icon('close')+'</button></div>'+body;
     if (!modal.open) modal.showModal();
   }
   function close() {

@@ -308,6 +308,7 @@
     add('p','撤销退回一步，时间继续。提示给出可行路线的下一步，不保证最短。限步用尽即结算。使用提示或撤销后单列助力纪录。');
     add('p','Z 撤销　H 提示　Esc 暂停或继续　B 随手记。各模式自动保留一局，计时从进入棋盘开始。');
     action(game?'继续拼图':'返回菜单',game?resume:menu,'teal');
+    window.ArcadeSolo?.guide?.('#sheet h2');
   }
   $('guide').onclick=guide;$('pause').onclick=pause;$('retry').onclick=restart;
   $('leave').onclick=()=>{tick();save();menu();};

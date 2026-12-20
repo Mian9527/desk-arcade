@@ -420,6 +420,7 @@
       '<p>新长线第 9 夜起，在「接应」中选路线，安排外勤、塔台或破冰车。每四夜接应一队，至少接回三队，末队必接。出发前可随时打开路线图预览。</p>',
       '<small>选人 1–5　切换面板 Q W E R　接应 T　交班 Enter　暂停 Esc　随手记 B。按钮获得焦点时 Enter 操作按钮。每个模式自动保留最近一局。</small>',
       btn(back,'知道了','primary')]));
+    window.ArcadeSolo?.guide?.('#caption');
   }
   function command(cmd,i,j){
     if(cmd==='sound'){

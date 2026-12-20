@@ -207,6 +207,7 @@
     app.dataset.serial=String(serial);
     app.dataset.page=screen;
     app.innerHTML=content();
+    if(screen==='help')window.ArcadeSolo?.guide?.('#app .panel>h2');
     if(changed) window.scrollTo(0,0);
     if(inside&&!changed) [...app.querySelectorAll('button')].find(b=>b.dataset.a===focus.dataset.a)?.focus({preventScroll:true});
     if(screen==='play'&&!human()) timer=setTimeout(()=>{

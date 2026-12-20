@@ -157,7 +157,7 @@ function hint(){
   else{tip='建议'+label(a)+(a.type==='过'?'，保留手里的搭子':'');table()}
 }
 function help(){
-  return `<h2>一盏茶，学会大贰</h2>
+  return `
   <h3>先看牌，再凑列</h3>
   <p>你先坐庄，青竹是下家，阿棠是上家。80 张牌，每个字四张。庄家 21 张先出，闲家各 20 张，余 19 张。起手三张相同叫坎，暗藏不可拆；四张为垅（提），亮出。起手多垅从第二垅起各补一张。</p>
   <div class="sample">${[1,6,9,3,13,13].map(tile).join('')}</div>
@@ -182,9 +182,11 @@ function modal(type){
   let html='';
   if(type==='pause')html=`<h2>茶歇片刻</h2><p>${presets[m.mode].name} · ${round()}</p><div class="actions">${b('close','继续游戏','primary')}${b('restart','重新开桌')}${b('menu','回到菜单')}</div>`;
   if(type==='help')html=help();
-  if(type==='log')html='<h2>本局牌谱</h2><ol>'+m.s.log.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
+  if(type==='log')html='<ol>'+m.s.log.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
   if(type==='confirm')html='<h2>重新开桌？</h2><p>新牌局会替换当前存档，包括联赛累计积分。</p><div class="actions">'+b('confirm','确认开桌','primary')+b('close','取消')+'</div>';
-  sheet.innerHTML=(type==='help'||type==='log'?b('close',screen==='play'?'返回暂停页':'关闭','dismiss'):'')+html;
+  const title=type==='help'?'一盏茶，学会大贰':type==='log'?'本局牌谱':'';
+  sheet.innerHTML=(title?'<div class="sheetHeading"><h2>'+title+'</h2>'+
+    b('close',screen==='play'?'返回暂停页':'关闭','dismiss')+'</div>':'')+html;
   // A pause triggered by the shared notebook must stay below its native modal.
   if(!sheet.open){
     if(type==='pause')sheet.show();

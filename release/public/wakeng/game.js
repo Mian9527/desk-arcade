@@ -207,6 +207,7 @@ function help(){
     <h3>怎样计分</h3><p>以叫分加花分或乘炸弹倍数得本局分值。坑主赢取或扣除两份，联手各反向一份。六局累计，个人最高分夺魁，同分并列。仅供娱乐。</p>
     <h3>操作</h3><p>再次点牌可撤选，连续点提示可换组合。理牌循环升序、降序和同点优先。键盘用左右选牌、空格切换、Enter 出牌、H 提示、P 过、Esc 暂停。叫分可按数字，0 跳过。B 随手记。同屏请轮流接手设备。</p>`,
     button('back',match?'继续游戏':'知道了','primary'));
+  window.ArcadeSolo?.guide?.('#caption');
 }
 function log(){
   const s=game();

@@ -129,6 +129,7 @@
       '第五站起每条路都有点灯任务。护封可免一次损失，急件限时点灯能获金灯。星灯试飞可单练，不消耗远征资源。',
       'Esc 或 P 暂停，B 打开随手记。'
     ],[['知道了',returnTo,'primary']]);
+    window.ArcadeSolo?.guide?.('#headline');
   }
   function chart(){
     g=null;

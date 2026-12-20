@@ -333,6 +333,7 @@
     el.dataset.page=key;
     el.innerHTML=top()+(view==='home'?sparks():'')+(view==='play'?phases[s.phase]():screens[view]())
       +(bad?'<aside>无法保存到本机，请勿刷新</aside>':'');
+    if(view==='rules')window.ArcadeSolo?.guide?.('#valley .panel>h2');
     window.ArcadeSolo?.active(playing());
     if(changed)window.scrollTo(0,0);
     fx=null;

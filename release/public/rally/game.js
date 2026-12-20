@@ -148,6 +148,7 @@
       <p>车队目标三选一。精准收漂可减缓磨损，穿门能充满涡轮，尾流超车可延长加速。达标后完赛多得 1 或 2 点维修费。分站前二得 2 点，其余得 1 点。各名次得 10、7、5、3 分。你冲线时，未完赛车手按进度排名。总分相同依次比较分站胜场和车号。</p>
       <p>计时赛只跑一圈，白色影子是本机最佳。锦标赛自动存档。Esc / P 暂停，B 随手记。</p>`,
       [['返回',returnTo,'yellow']],returnTo);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   function garage(returnTo){
     const option=(list,name,cur)=>'<div class="line">'+list.map((s,i)=>'<button data-part="'+name+'" data-id="'+i+'" class="'+(i===cur?'chosen':'')+'">'+s+'</button>').join('')+'</div>';

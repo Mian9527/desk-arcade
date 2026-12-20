@@ -123,7 +123,13 @@ tr.us{background:#254961;color:var(--gold);font-weight:bold}
 dialog{width:min(94vw,35rem);color:var(--cream);padding:1.35em;max-height:89dvh;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#020d1ed9}
 body:has(#sheet[open]){overflow:hidden}
+#sheet:not(.cinema){padding-block-start:0}
 .modalTitle{margin-bottom:1em}
+#sheet:not(.cinema)>.modalTitle{
+  position:sticky;top:0;z-index:2;padding:.8em 0 .65em;margin-bottom:.65em;
+  background:#13324e;border-bottom:1px solid var(--line)
+}
+.modalTitle button{flex:none;min-height:40px}
 dialog p{margin:.65em 0;font-size:.94em}
 article h4{font-size:1em;color:var(--gold);padding:0;margin-top:1.2em}
 #toast:not(:empty){pointer-events:none;position:fixed;bottom:12%;left:50%;transform:translateX(-50%);padding:.76em 1.45em;background:#ffdc79;color:var(--ink);border-radius:2em;box-shadow:0 .4em 3em #0006;z-index:99;font-weight:800;width:max-content;max-width:92vw}
@@ -193,6 +199,7 @@ article h4{font-size:1em;color:var(--gold);padding:0;margin-top:1.2em}
   #sheet{padding:1em}
 }
 @media(max-height:560px) and (orientation:landscape){
+  #sheet:not(.cinema)>.modalTitle{padding:.35em 0;margin-bottom:.4em}
   #shell{max-width:98vw;width:96vw}
   header{height:48px}
   .hero{min-height:0}

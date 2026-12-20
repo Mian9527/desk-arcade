@@ -124,3 +124,7 @@ dialog::backdrop{background:#0c242187;backdrop-filter:blur(4px)}
 #curtain button{min-width:7em}
 #curtain button+button{margin-left:.4em}
 @media(max-width:360px){#curtain>div{padding:1.1rem}}
+
+#modal{padding-block-start:0}
+#modal>.heading{position:sticky;top:0;z-index:5;background:#faebc7;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+#modal>.heading #close{min-width:38px;min-height:38px}

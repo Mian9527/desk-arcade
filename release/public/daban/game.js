@@ -115,6 +115,7 @@ function help(){
  <p>暗搭档局主家按底分的 2 倍、搭档 1 倍、每位打方 1 倍计输赢。明搭档局总分加倍，草原桌主方各 3 倍，连珠桌主家 4 倍、搭档 2 倍，打方各 2 倍。暗独打首出 +32，垫底 −32，其他和局，余家平摊；明独打翻倍。</p>
  <p>五局巡游累计最高者夺冠。仅本机娱乐分。两桌组合内蒙古流传的不同牌型与计分，不限定城市。快捷键 H 提示、Enter 出牌、空格 过、Esc 暂停。双人同屏请轮流看牌。</p>
  </section>`,btn('back','知道了','gold'));
+ window.ArcadeSolo?.guide?.('.sheet.help>h2');
 }
 function card(c,click=false){
  const r=E.rank(c),s=E.suit(c),big=E.ace(c,g.s),red=s===0||s===2||r===16;

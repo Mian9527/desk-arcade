@@ -209,6 +209,7 @@
     shade.hidden=false;
     shade.innerHTML='<div class="panel"><h2 id="heading">'+title+'</h2><div class="scroll">'+body+'</div><div class="begin">'+close+'</div></div>';
     shade.querySelector('button').focus({preventScroll:true});
+    if(which==='help')window.ArcadeSolo?.guide?.('#heading');
   }
   function clearPanel(){
     table.inert=false;shade.hidden=true;shade.innerHTML='';modal='';

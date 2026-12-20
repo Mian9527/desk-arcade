@@ -75,6 +75,7 @@
       '<h2>重新开赛？</h2><p>将覆盖'+title[which]+'现有的本机进度。</p>'+btn('new','重新开赛',which,'gold')+btn('close','取消');
     $('modal').scrollTop=0;reportActive();
     if(which!=='pause')$('modal').querySelector('button').focus({preventScroll:true})
+    if(which==='help')window.ArcadeSolo?.guide?.('#modal>h2');
   }
   function close(){
     modal='';$('shade').hidden=true;last=0;reportActive()

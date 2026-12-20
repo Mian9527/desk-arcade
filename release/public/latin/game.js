@@ -232,6 +232,7 @@
       '「分步提示」先指路，再解释，可选代填。题册零失误且没用提示得 ★。每日题按本地日期换题。进度保存在本机。',
       '方向键选格，1–9 填写，N 切笔记，删除键擦除，Z 撤销，H 提示，Esc 暂停，B 随手记。'
     ],[[playing?'返回暂停':'知道了',back]],back);
+    window.ArcadeSolo?.guide?.('#heading');
   }
   const remaining = () => g.grid.filter(d=>!d).length;
   function finish() {

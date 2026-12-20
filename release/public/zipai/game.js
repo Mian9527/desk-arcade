@@ -246,7 +246,7 @@
    case 'hint':hint=E.choose(E.view(state));if(state.phase==='打'){selected=hint;copy=0}render();break;
    case 'speed':speed=!speed;remember();render();break;
    case 'sort':order=(order+1)%3;remember();render();break;
-   case 'guide':popup('guide','从出一张牌开始',guide,btn('dismiss',page==='paused'?'继续游戏':'知道了','primary'));break;
+   case 'guide':popup('guide','从出一张牌开始',guide,btn('dismiss',page==='paused'?'继续游戏':'知道了','primary'));window.ArcadeSolo?.guide?.('#heading');break;
    case 'log':popup('log','本局牌谱',`<p>挡底 ${letters[state.face]}　·　你已过手或打过 ${show(state.players[0].stale)||'无'}</p>`+
     state.log.map((m,i)=>`<div>${state.log.length-i}　${m}</div>`).join(''),btn('dismiss',page==='paused'?'继续游戏':'返回','primary'));break;
    case 'pause':pause();break;

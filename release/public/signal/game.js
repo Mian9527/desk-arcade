@@ -610,6 +610,7 @@ function manual(){
     '<p><b>赢得萤光</b>　右上是耗电。预算内全灯吻合得一枚，耗电和备件都不高于参考再得一枚，本局不用提示再得一枚。提示依次给思路、位置与参考元件。</p>'+
     '<p><b>夜航篇与随机局</b>　捕闪和余辉会比较相邻两拍，轮值交替读取两路光。「全期对照」可看风向与各期灯谱，也能留一份样本，试过其他解法再取回。抢修按最终改动格数计算，按「任务单」查看当前规则。</p>'+
     '<p>快速点灯有三课。林间巡台与随机频段各自保留进度。B 打开随手记。</p>',[['知道了']]);
+  window.ArcadeSolo?.guide?.('#heading');
 }
 function soundLabel(){$('audio').textContent=data.mute?'音效关':'音效开'}
 $('audio').onclick=()=>{data.mute=!data.mute;unlockAudio();soundLabel();save();sfx(784)};

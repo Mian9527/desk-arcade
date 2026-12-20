@@ -217,3 +217,8 @@ aside{grid-column:2;grid-row:2/4;min-height:0;padding:.93em;display:grid;grid-te
 .money{position:relative}
 .money .earnings{position:absolute;display:block;color:#82ffe7;font-size:.67em;top:0;left:1.87em;animation:earning .86s both ease-out;text-shadow:0 .095em 0 #1a364a,0 0 5px #114b52}
 @keyframes earning{0%{transform:translate(0,.3em);opacity:0}23%{opacity:1}74%{opacity:1}100%{transform:translate(.27em,-1.13em);opacity:0}}
+
+#modal{padding-block-start:0}
+#modal>.sheetHeading{position:sticky;top:0;z-index:5;background:#213953;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);display:flex;align-items:center;justify-content:space-between;gap:.5em;flex:none}
+#modal>.sheetHeading h2{margin:0;flex:1}
+#modal>.sheetHeading button{position:static;order:1;flex:none;min-width:36px;min-height:36px}

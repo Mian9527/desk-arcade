@@ -187,3 +187,6 @@ summary{cursor:pointer}
  .hand button.lift{transform:translateY(-.58rem)}
  #toast{bottom:auto;top:8%;pointer-events:none}
 }
+
+#sheet{padding-block-start:0}
+#sheet>.between:first-child{position:sticky;top:0;z-index:5;background:#173c3e;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

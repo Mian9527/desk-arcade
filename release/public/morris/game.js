@@ -375,6 +375,7 @@
   $('guide').addEventListener('click',()=>{
     pause();
     book.showModal();
+    window.ArcadeSolo?.guide?.('#booktitle','#closebook');
   });
   $('closebook').addEventListener('click',()=>book.close());
   const updateSound = () => {

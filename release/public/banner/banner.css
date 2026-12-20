@@ -259,3 +259,6 @@ main>#scene{position:fixed;z-index:5}
  #mapWrap:has(#board.big){max-height:clamp(216px,calc(100dvh - 415px),49dvh)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+dialog#modal{padding-block-start:0}
+dialog>.head{position:sticky;top:0;z-index:5;background:#1d344b;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

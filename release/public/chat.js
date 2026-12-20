@@ -16,8 +16,8 @@
   const notes=document.querySelector('#pad,#notes,#note');
   const expand='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3h5v5m0-5-6 6M8 17H3v-5m0 5 6-6"/></svg>';
   root.innerHTML='<link rel="stylesheet" href="/chat.css">'+
-    '<button id="open" aria-label="在线聊天" aria-expanded="true" aria-controls="pane">'+icon+'<span>聊天</span><b hidden></b></button>'+
-    '<section id="pane" aria-label="在线聊天">'+
+    '<button id="open" aria-label="在线聊天" aria-expanded="false" aria-controls="pane">'+icon+'<span>聊天</span><b hidden></b></button>'+
+    '<section id="pane" aria-label="在线聊天" hidden>'+
       '<header><div id="grip">'+icon+'<strong>在线聊天</strong><small id="status" role="status"></small></div>'+
       '<nav aria-label="聊天频道"><button id="room" disabled>房间</button><button id="public" aria-pressed="true">全局</button></nav>'+
       '<button id="size" aria-label="放大聊天框" title="放大聊天框">'+expand+'</button>'+

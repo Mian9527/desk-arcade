@@ -268,3 +268,6 @@ p{font-size:14px;color:#b1c7e9;text-align:center;margin:17px auto;line-height:1.
 #draw-time.urgent{color:#ffb3ce;background:#be1d534d;border-color:#ff5884}
 @media(max-width:620px),(max-height:570px){#draw-time{font-size:14px}}
 @media(max-width:350px){#message{font-size:14px}#fine{font-size:10px}.command .guard{padding-inline:.62em}.power{gap:4px}}
+
+#modal section.rulebook{padding-block-start:0}
+#modal section>header{position:sticky;top:0;z-index:5;background:#12214a;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}

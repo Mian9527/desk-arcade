@@ -7,7 +7,12 @@ header,.foot,#pad div{justify-content:space-between}
 h1,h2{margin:0}
 h1{font-size:clamp(25px,2.1vw,39px);letter-spacing:.045em;gap:14px;font-weight:950}
 h1 img{width:1.55em;filter:drop-shadow(0 0 13px #0da4ff61)}
-.tools{gap:24px;font-size:15px}
+.tools{gap:12px;font-size:15px;white-space:nowrap}
+.tools button{min-height:42px}
+#chatToggle{position:relative}
+#chatToggle svg{color:#80eee1}
+#chatToggle[aria-expanded=true]{background:#174254;border-color:#448c9e}
+#chatToggle sup{position:absolute;right:-6px;top:-7px;min-width:20px;padding:0 5px;border-radius:12px;color:white;background:#c63850;font:700 12px/20px system-ui;box-shadow:0 0 0 2px #0f1931}
 svg{width:1.28em;height:1.28em;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
 button{color:inherit;font:inherit;cursor:pointer;gap:8px;letter-spacing:.03em;border-radius:12px;padding:10px 15px;background:#151d35cc;border:1px solid #485778a6}
 button:hover{background:#27344c}
@@ -143,7 +148,8 @@ img.picture{width:100%;height:100%;object-fit:cover;display:block}
  .search input{font-size:16px;height:40px}
  #collection{gap:4px 17px}
  #collection button{font-size:14px;padding:7px 0 9px}
- #hide,#filters button,.shuffle button{font-size:13px;padding:8px 10px}
+ .tools{gap:8px}
+ .tools button,#filters button,.shuffle button{font-size:13px;padding:8px 10px}
  #filters{gap:6px}
  .shelf{margin-bottom:13px}
  .game{border-radius:16px}
@@ -158,5 +164,12 @@ img.picture{width:100%;height:100%;object-fit:cover;display:block}
  .game .tag{font-size:13px}
  .favorite{width:40px;height:40px}
  .game strong{height:35px}
+}
+@media(max-width:390px){
+ #chatToggle span{display:none}
+ #chatToggle{justify-content:center;width:42px}
+ #chatToggle svg{width:20px;height:20px}
+ header{gap:10px}
+ header h1{font-size:clamp(17px,5.3vw,21px);gap:6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

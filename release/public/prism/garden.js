@@ -442,6 +442,7 @@
       <p><b>随机挑战</b>　八种主题轮流出现。胜利后可选下一庭的主题。每局限最优步数加三步，有一次提示。撤销退回步数，失败或重玩结束连胜。最佳纪录为 ${data.record} 连胜。</p>
       <p>点按元件，或用方向键选中、回车或空格旋转。T 切换昼夜，Z 撤销，H 提示，R 重玩，Esc 暂停。</p>
     </div>`,[['知道了',resume]],resume,true);
+    window.ArcadeSolo?.guide?.('#heading');
   }
 
   function seek(step) {
