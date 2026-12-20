@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#062a31">
+  <title>金拉米</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a href="/">‹ 街机厅</a>
+    <strong>金拉米</strong>
+    <nav>
+      <button data-do="sound" id="sound">音效开</button>
+      <button data-do="help">玩法</button>
+      <button data-do="pause" id="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <div role="status" id="message"></div>
+  <div id="warning" role="status"></div>
+  <dialog id="panel" aria-labelledby="heading"></dialog>
+  <template id="guide">
+    <article class="guide">
+      <h3>01　摸一张，弃一张</h3>
+      <p>你与电脑「白鹭」各有 10 张牌。首张明牌先问先手，再问后手。都不要，先手就得摸暗牌。之后每回合任选牌堆顶的暗牌或弃牌堆顶的明牌。</p>
+      <p>点选一张手牌预览弃后死牌，再按「弃牌」。刚拿的明牌这次不能弃，暗牌可以。金线标记顺子，青线标记同点组，未成组的就是死牌。</p>
+      <h3>02　把死牌压到 10 点以内</h3>
+      <div class="example"><span>♥ 4　♥ 5　♥ 6</span> 同花色连续至少三张</div>
+      <div class="example"><span>♠ 8　♥ 8　♣ 8</span> 同点数三张或四张</div>
+      <p>A 只作 1，不能接 K。J、Q、K 各 10 点，其余按牌面。一张牌只能用一次，牌桌自动找总死牌最少的分法。试试留住同花的 4 和 6，摸到 5 就能消掉 15 点。</p>
+      <h3>03　敲牌，还是等全配？</h3>
+      <p>选好要弃的牌，剩余死牌 ≤ 10 就能直接「敲牌」结束，也可普通弃牌再等一轮。对手可把散牌接到你的顺子两端或补成四张。系统自动为防守方寻找最优贴法，包括连贴和拆组。</p>
+      <p>贴完后，敲牌者死牌较少就赢差值。若被追平或反超，对手反敲，赢差值再加 25 分！例如你 6 点敲，对方从 14 贴到 5，反得 26 分。</p>
+      <p>死牌为零可「全配」，禁止贴牌，赢对手死牌点数再加 25 分。没有额外的 11 张全配。普通弃牌后暗牌剩 2 张，或本手达到 100 次弃牌，流局不计分。</p>
+      <h3>04　双人赛制</h3>
+      <p>单手局一手定输赢。百分赛每手轮换先手，先到 100 分获胜。两种模式各自动保存一桌。结算后可逐步复盘，「同牌再练」用原始发牌新开单手局，保留百分赛。</p>
+      <h3>快捷键</h3>
+      <p>F 拿明牌，D 摸暗牌，P 让牌。← → 选牌，Enter 弃牌，K 敲牌或全配，H 提示，Esc 暂停。也可用 Tab 选中按钮后按空格。B 打开随手记。</p>
+    </article>
+  </template>
+</body>
+</html>

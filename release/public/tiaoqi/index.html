@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>中国跳棋</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="game.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　返回街机厅</a>
+  <div class="brand"><i>✧</i> 中国跳棋</div>
+  <nav><button id="help">玩法</button><button id="audio">音效开</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+  <section class="sky" aria-label="六芒星棋桌">
+    <svg id="board" viewBox="-369 -395 738 790" role="group" aria-label="六角星棋盘">
+      <defs id="paint">
+        <radialGradient id="lake" cx=".4" cy=".35" r=".78"><stop stop-color="#305d69"/><stop offset=".68" stop-color="#163e50"/><stop offset="1" stop-color="#0b2036"/></radialGradient>
+        <linearGradient id="rim" x1=".1" y1=".1" x2=".7" y2="1"><stop stop-color="#fff0b2"/><stop offset=".25" stop-color="#a57038"/><stop offset=".52" stop-color="#ffeab1"/><stop offset=".78" stop-color="#a77540"/><stop offset="1" stop-color="#ffcf82"/></linearGradient>
+        <linearGradient id="well" x2=".2" y2="1"><stop stop-color="#061623"/><stop offset="1" stop-color="#194051"/></linearGradient>
+        <pattern id="waves" width="32" height="16" patternUnits="userSpaceOnUse"><path d="M0 0Q16 0 16 16Q16 0 32 0M0 8Q8 8 8 16M24 16Q24 8 32 8" stroke="#d6fae7" stroke-width=".7" fill="none"/></pattern>
+        <g id="cloud" fill="none" stroke="#edd4a3" stroke-linecap="round">
+          <path d="M0 9h82c18 0 18-16 6-16-11 0-10 11-3 10M23 3h48c0-23 25-22 30-12 14-7 24-1 23 12h36M96 10h84M35 16h104"/>
+        </g>
+      </defs>
+      <g id="base"></g><g id="pieces"></g><g id="trace"></g><g id="hits"></g>
+    </svg>
+  </section>
+  <aside>
+    <section id="menu">
+      <div class="stamp">星 月 棋 社　／　六 角 竞 逐</div>
+      <h1>中国跳棋</h1>
+      <p class="tagline">借一颗星，跳到银河对岸。</p>
+      <button id="resume" class="primary" hidden>继续对局</button>
+      <div class="line"><strong>棋桌</strong><button id="details" class="text">规则对照 ›</button></div>
+      <div id="tables" class="choices two"></div>
+      <p id="desc"></p>
+      <div class="setting"><strong>人数</strong><div id="counts" class="choices"></div></div>
+      <div class="setting"><strong>对手</strong><div id="humans" class="choices"></div></div>
+      <div class="setting"><strong>棋力</strong><div id="level" class="choices"></div></div>
+      <button id="start" class="primary">十子开局　→</button>
+      <div class="choices two modes"><button id="quick">三子快局</button><button id="cup">三局星杯</button></div>
+      <p id="record"></p>
+    </section>
+    <section id="live" hidden>
+      <div class="line"><span class="stamp" id="caption"></span><button id="home" class="text">回菜单</button></div>
+      <h2 id="turn"></h2>
+      <p id="notice"></p>
+      <div id="scores"></div>
+      <div id="guidance" role="status"></div>
+      <div class="choices actions"><button id="hint">提示</button><button id="manual">分段跳</button><button id="cancel">取消选子</button></div>
+      <button id="finish" class="primary" hidden>结束连跳</button>
+      <div id="recent"></div>
+      <div class="line lower"><button id="undo" class="text">悔棋</button><button id="restart" class="text">本局重开</button><button id="speed" class="text">常速</button></div>
+    </section>
+    <small id="storage" role="status"></small>
+  </aside>
+</main>
+<section id="rest" hidden><div>棋局暂停<button id="continue" class="primary">继续对局</button></div></section>
+<dialog id="sheet" aria-labelledby="title"><h2 id="title"></h2><div id="content"></div><div id="buttons"></div></dialog>
+</body>
+</html>

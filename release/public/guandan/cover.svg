@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+ <linearGradient id="sky" x2=".4" y2="1"><stop stop-color="#092132"/><stop offset=".54" stop-color="#14625f"/><stop offset="1" stop-color="#061d2a"/></linearGradient>
+ <linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fff0b9"/><stop offset=".6" stop-color="#f6b961"/><stop offset="1" stop-color="#dd673d"/></linearGradient>
+ <linearGradient id="paper" x2=".6" y2="1"><stop stop-color="#fffdf0"/><stop offset=".7" stop-color="#ffefce"/><stop offset="1" stop-color="#d79350"/></linearGradient>
+ <linearGradient id="ink" x2=".5" y2="1"><stop stop-color="#f96246"/><stop offset=".5" stop-color="#d6342f"/><stop offset="1" stop-color="#831638"/></linearGradient>
+ <linearGradient id="fade" x1="1" x2="0" y1="0" y2="1"><stop offset=".4" stop-color="#05212b" stop-opacity="0"/><stop offset="1" stop-color="#051624"/></linearGradient>
+ <pattern id="waves" width="80" height="42" patternUnits="userSpaceOnUse">
+ <path id="wave" d="M0 42a40 40 0 0 1 80 0M6 42a34 34 0 0 1 68 0M12 42a28 28 0 0 1 56 0M18 42a22 22 0 0 1 44 0M24 42a16 16 0 0 1 32 0" fill="none" stroke="#7de7bd" stroke-width="1.5"/>
+ </pattern>
+ <path id="heart" d="M0 76C-15 48-96 14-81-39Q-59-102 0-53Q59-102 81-39C96 14 15 48 0 76" fill="url(#ink)"/>
+ <path id="spade" d="M0-77C-22-39-108 6-70 50Q-38 80-9 39Q-10 68-37 79H37Q10 68 9 39Q38 80 70 50C108 6 22-39 0-77" fill="#123249"/>
+ <g id="card">
+  <rect x="-110" y="-161" width="226" height="332" rx="18" fill="#061727" opacity=".5"/>
+  <rect x="-113" y="-166" width="226" height="332" rx="18" fill="url(#paper)" stroke="#fff4bb" stroke-width="4"/>
+  <rect x="-100" y="-153" width="200" height="306" rx="11" stroke="#b47e43" fill="none" stroke-width="2"/>
+  <path d="M0-132 91 0 0 132-91 0Z M0-116 80 0 0 116-80 0Z" fill="none" stroke="#d6a45e" stroke-width="2"/>
+  <circle r="89" fill="none" stroke="#c68534" stroke-width="3" stroke-dasharray="1 7"/>
+ </g>
+ <g id="star" fill="#ffe9a9"><path d="M-13 0Q0 0 0-21Q0 0 13 0Q0 0 0 21Q0 0-13 0"/></g>
+ <g id="lamp">
+  <path d="M0 0V98M-5 72v30M5 72v29" stroke="#ffc666" stroke-width="3"/>
+  <rect x="-12" y="14" width="24" height="59" rx="4" fill="#f5b459"/>
+  <ellipse cy="44" rx="29" ry="24" fill="url(#ink)" stroke="#ffc666" stroke-width="2"/>
+  <ellipse cy="44" rx="16" ry="24" fill="#ff743c" stroke="#ffca69" stroke-width="2"/>
+  <ellipse cy="44" rx="6" ry="24" fill="#ffd277"/>
+ </g>
+ <g id="roof"><path d="M-100 0Q-85 10-74 4L0-25 74 4Q85 10 100 0L82 15H-82Z" fill="#092c38"/><path d="M-99 0Q-83 8-74 3L0-26 74 3Q83 8 99 0" fill="none" stroke="#efb05d" stroke-width="3"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V600H0Z"/>
+<g fill="none" stroke="#f5cf82">
+ <circle cx="491" cy="245" r="227" opacity=".5"/>
+ <circle cx="491" cy="245" r="238" stroke-dasharray="2 9" stroke-width="5"/>
+</g>
+<circle cx="491" cy="245" r="215" fill="url(#moon)"/>
+<path d="M25 189H332q40 0 40-20t-34-18q-32-60-72-4h-85M685 135h78q19 0 19-14t-23-9q-33-48-62-4H545" fill="none" stroke="#ffdc94" stroke-width="3"/>
+<path d="M0 319Q128 242 232 300Q344 212 414 261L562 360Q720 183 800 234V520H0Z" fill="#217c73"/>
+<path d="M0 330l114-56 125 57 117-29 127 63 192-45 125-57v337H0Z" fill="#0b4147"/>
+<g transform="translate(132 205)">
+ <path d="M0-86v38M-38-14v126H38V-14Z" stroke="#0a2b37" fill="#a25032" stroke-width="10"/>
+ <path d="M-26-18V98M0-18V98M26-18V98" stroke="#ffd581" stroke-width="10" stroke-dasharray="24 28"/>
+ <use href="#roof" transform="translate(0 -32) scale(.63)"/><use href="#roof" transform="translate(0 19) scale(.83)"/><use href="#roof" y="69"/>
+</g>
+<path d="M-30 359Q99 318 272 373L501 342 825 368V631H-30Z" fill="#082633"/>
+<path d="M0 387Q349 300 800 419V600H0Z" fill="url(#waves)" opacity=".35"/>
+<path d="M-12 12Q164 118 355-16" fill="none" stroke="#d9b46f" stroke-width="3"/>
+<use href="#lamp" transform="translate(62 43) scale(.85)"/><use href="#lamp" transform="translate(178 53) scale(.59)"/><use href="#lamp" transform="translate(262 32) scale(.42)"/>
+<g transform="translate(352 302) rotate(-32)">
+ <use href="#card"/><use href="#spade"/><use href="#spade" transform="translate(-73 -124) scale(.21)"/>
+</g>
+<g transform="translate(480 276) rotate(-7)">
+ <use href="#card"/><use href="#heart"/><use href="#heart" transform="translate(-73 -124) scale(.21)"/>
+</g>
+<g transform="translate(599 322) rotate(18)">
+ <use href="#card"/><use href="#heart"/><use href="#heart" transform="translate(-73 -124) scale(.21)"/><use href="#heart" transform="translate(73 124) scale(-.21)"/>
+ <path d="M-70-25Q-64-65-26-54" stroke="#ffad76" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <use href="#star" transform="translate(6 -12) scale(1.7)"/>
+</g>
+<path d="M-20 446Q206 381 385 461T822 357V600H0Z" fill="#115450"/>
+<path d="M-20 446Q206 381 385 461T822 357V600H0Z" fill="url(#waves)" opacity=".35"/>
+<path d="M-30 442Q206 381 385 461T822 357M270 447Q612 615 831 392" fill="none" stroke="#ffc46e" stroke-width="4"/>
+<path d="M0 486Q239 411 412 516T812 430V600H0Z" fill="#0a3442"/>
+<path fill="url(#fade)" d="M0 0H800V600H0Z"/>
+<use href="#star" x="718" y="70"/><use href="#star" x="752" y="309"/><use href="#star" x="371" y="77"/><use href="#star" x="249" y="305"/><use href="#star" x="608" y="500"/>
+</svg>

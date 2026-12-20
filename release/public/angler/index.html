@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>溪钓物语</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="lake.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <section id="home">
+    <img class="painting" src="cover.svg" alt="">
+    <div class="veil"></div>
+    <nav class="homebar"><a href="/">‹　街机厅</a><div><button data-do="help">钓法</button><button data-do="sound">音效开</button></div></nav>
+    <div class="welcome">
+      <div class="stamp">山 水 闲 记</div>
+      <h1>溪钓物语</h1>
+      <p>一溪浮光，等一尾鱼。</p>
+      <div class="modes">
+        <button data-do="short" class="primary"><strong>三竿小钓</strong><small>即刻下竿 · 挑战 170 分</small></button>
+        <button data-do="season"><strong id="seasonlabel">竞钓赛季</strong><small id="seasonnote">十二竿 · 三地巡游</small></button>
+      </div>
+      <div class="below"><button data-do="book" id="album">鱼种图鉴</button><button data-do="scores">本机纪录</button></div>
+    </div>
+  </section>
+  <section id="game" hidden>
+    <header>
+      <div class="total"><strong id="mode"></strong><button data-do="league" id="league" hidden></button><span id="round"></span><b id="score"></b></div>
+      <nav><button data-do="book">图鉴</button><button data-do="help">钓法</button><button data-do="sound">音效开</button><button data-do="pause">暂停</button></nav>
+    </header>
+    <div id="water">
+      <canvas id="lake" aria-label="水面、鱼群与浮漂"></canvas>
+      <div id="day"></div>
+      <div id="shoals"></div>
+      <div id="signal" role="status"></div>
+      <div id="wake" hidden></div>
+    </div>
+    <footer>
+      <div id="voyage">
+        <button data-do="site" id="site"></button><button data-do="job" id="job"></button>
+        <button data-do="river" id="river"></button><button data-do="gear" id="gear"></button>
+      </div>
+      <div class="tools">
+        <div class="readout">
+          <div id="tips"></div>
+          <div id="fightstats" hidden>
+            <div class="measure">余线 <i><b id="linefill"></b></i><strong id="linevalue"></strong></div>
+            <div class="measure">鱼力 <i><b id="energyfill"></b></i><strong id="energyvalue"></strong></div>
+            <b id="seconds"></b>
+          </div>
+          <div id="setup">
+            <button data-do="zone" id="zone"></button>
+            <button data-do="bait" id="bait"></button>
+            <button data-do="depth" id="depth"></button>
+          </div>
+          <div id="meter" hidden>
+            <div id="track"><i id="band"></i><i id="lead"></i><b id="needle"></b></div>
+            <div id="ticks"><span id="lefttick"></span><span id="middle"></span><span id="righttick"></span></div>
+          </div>
+        </div>
+        <button id="act" class="primary"></button>
+      </div>
+    </footer>
+  </section>
+  <aside id="warning" hidden>存储不可用，本次进度仅在页面内保留</aside>
+</main>
+<dialog id="panel" aria-labelledby="heading"><div class="sheet">
+  <div class="heading"><h2 id="heading"></h2><button data-do="back" id="close">返回</button></div>
+  <div id="content"></div>
+</div></dialog>
+</body>
+</html>

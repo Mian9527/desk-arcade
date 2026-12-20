@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#092b3a"/><stop offset=".54" stop-color="#217874"/><stop offset="1" stop-color="#ec955d"/></linearGradient>
+ <linearGradient id="bone" x2=".2" y2="1"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#edce96"/></linearGradient>
+ <linearGradient id="roof" x2=".1" y2="1"><stop stop-color="#257674"/><stop offset="1" stop-color="#092b34"/></linearGradient>
+ <linearGradient id="land" x2="0" y2="1"><stop stop-color="#083334"/><stop offset="1" stop-color="#062428"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ffe5a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffc160" stop-opacity="0"/></radialGradient>
+ <g id="lamp">
+  <path d="M0 -160V0M0 45V78M-4 61V77M4 61V77" stroke="#f5b358" stroke-width="3"/>
+  <circle cy="24" r="75" fill="url(#halo)"/>
+  <rect x="-13" width="26" height="49" rx="3" fill="#ffd376"/>
+  <rect x="-24" y="5" width="48" height="39" rx="17" fill="#ef4c2d"/>
+  <ellipse cy="24" rx="13" ry="19" fill="#ff8b37"/>
+  <path d="M0 6V43" stroke="#ffdb74" stroke-width="4"/>
+ </g>
+ <g id="tier">
+  <path d="M-106 65H106V127H-106Z" fill="#822f21"/>
+  <path d="M-96 75H96V111H-96Z" fill="#ffc16b"/>
+  <path d="M-94 94H94M-80 77V111M-42 77V111M-12 77V111M12 77V111M42 77V111M80 77V111" stroke="#ce552b" stroke-width="4"/>
+  <path d="M-102 61V119M-62 61V119M-25 61V119M25 61V119M62 61V119M102 61V119" stroke="#532922" stroke-width="9"/>
+  <path d="M-122 115H122V128H-122Z" fill="#12383a" stroke="#e5944e" stroke-width="3"/>
+  <path d="M-148 48Q-92 65 -48 12H48Q92 65 148 48L116 72H-116Z" fill="url(#roof)" stroke="#f7ba63" stroke-width="3"/>
+  <path d="M-148 48Q-120 64 -74 59H74Q120 64 148 48M-52 10H52" fill="none" stroke="#ffd58a" stroke-width="4"/>
+  <path d="M-37 18L-81 56M-21 18L-44 56M0 18V56M21 18L44 56M37 18L81 56" stroke="#46918a" stroke-width="3"/>
+  <use xlink:href="#lamp" transform="translate(-116 68) scale(.35)"/><use xlink:href="#lamp" transform="translate(116 68) scale(.35)"/>
+ </g>
+ <g id="tile">
+  <rect x="-2" y="6" width="128" height="175" rx="18" fill="#1c5346" stroke="#062c2c" stroke-width="5"/>
+  <rect x="-2" y="1" width="128" height="171" rx="17" fill="#5eac79"/>
+  <rect width="124" height="163" rx="16" fill="#c09557"/>
+  <rect width="124" height="151" rx="16" fill="url(#bone)" stroke="#fff3c7" stroke-width="4"/>
+ </g>
+ <g id="dot">
+  <circle r="23" fill="currentColor"/><circle r="15" stroke="#ffe9af" stroke-width="3" fill="none"/><circle r="6" fill="#ffebb7"/>
+ </g>
+ <g id="curl" fill="none" stroke="#f5ce88" opacity=".55" stroke-width="2">
+  <path d="M0 0h142a11 11 0 1 0-10-16 25 25 0 0 0-49-1 14 14 0 0 0-26 7H21M70 9H224"/>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V600H0Z"/>
+<circle cx="504" cy="196" r="280" fill="url(#halo)"/>
+<circle cx="504" cy="196" r="141" fill="#ffe2a0"/><circle cx="504" cy="196" r="150" fill="none" stroke="#ffe2a0" stroke-width="2"/>
+<g fill="#ffda90"><circle cx="291" cy="80" r="2"/><circle cx="361" cy="40" r="3"/><circle cx="680" cy="115" r="3"/><circle cx="210" cy="198" r="2"/><path d="M307 119l4 11 10 4-10 4-4 11-4-11-10-4 10-4zM709 189l3 8 9 3-9 3-3 9-3-9-9-3 9-3Z"/></g>
+<use xlink:href="#curl" x="124" y="231"/><use xlink:href="#curl" x="580" y="170"/><use xlink:href="#curl" x="201" y="169"/>
+<path d="M0 364L93 283 127 310 191 269 276 338 361 286 515 341 653 232 689 253 751 210 800 241V600H0" fill="#1e5553"/>
+<path d="M0 323L219 394 360 322 577 401 800 291V600H0" fill="#133e43"/>
+<g transform="translate(521 85)">
+ <path d="M0 -45V25" stroke="#7d3d24" stroke-width="5"/><circle cy="-20" r="8" fill="#cf7740"/>
+ <path d="M0 -9L-52 17H52Z" fill="#134347"/>
+ <use xlink:href="#tier" transform="scale(.84)"/>
+ <use xlink:href="#tier" transform="translate(0 81) scale(1.09 .96)"/>
+ <use xlink:href="#tier" transform="translate(0 172) scale(1.4 1.13)"/>
+</g>
+<path d="M0 371H310V358H739V371H800V600H0" fill="url(#land)"/>
+<path d="M0 378H310V365H739V378H800" fill="none" stroke="#fdb261" stroke-width="5"/>
+<use xlink:href="#lamp" transform="translate(73 61) scale(1.4)"/><use xlink:href="#lamp" transform="translate(160 26) scale(.78)"/>
+<use xlink:href="#lamp" transform="translate(745 52) scale(.95)"/>
+<ellipse cx="530" cy="542" rx="239" ry="35" fill="#021f24"/>
+<g transform="translate(306 365) rotate(-17)">
+ <use xlink:href="#tile"/>
+ <g color="#0a7064"><use xlink:href="#dot" x="34" y="36"/><use xlink:href="#dot" x="90" y="36"/><use xlink:href="#dot" x="34" y="116"/><use xlink:href="#dot" x="90" y="116"/></g>
+ <use xlink:href="#dot" x="62" y="76" color="#cf4029"/>
+</g>
+<g transform="translate(639 320) rotate(18)">
+ <use xlink:href="#tile"/>
+ <g color="#174769"><use xlink:href="#dot" x="34" y="38"/><use xlink:href="#dot" x="92" y="38"/><use xlink:href="#dot" x="34" y="113"/><use xlink:href="#dot" x="92" y="113"/></g>
+</g>
+<g transform="translate(455 326) rotate(3) scale(1.28)">
+ <use xlink:href="#tile"/>
+ <use xlink:href="#dot" transform="translate(62 76) scale(2.27)" color="#cb3d27"/>
+ <use xlink:href="#dot" x="62" y="76" color="#0d5650"/>
+</g>
+<use xlink:href="#curl" x="591" y="568"/>
+</svg>

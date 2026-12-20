@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<defs>
+ <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#092833"/><stop offset=".58" stop-color="#27746e"/><stop offset="1" stop-color="#051f29"/></linearGradient>
+ <linearGradient id="gold" x2=".5" y2="1"><stop stop-color="#fff4bd"/><stop offset="1" stop-color="#dfa35b"/></linearGradient>
+ <linearGradient id="face" x2=".2" y2="1"><stop stop-color="#fffdf1"/><stop offset=".76" stop-color="#fff4d4"/><stop offset="1" stop-color="#e4c995"/></linearGradient>
+ <linearGradient id="base"><stop stop-color="#075655"/><stop offset=".4" stop-color="#14a084"/><stop offset=".94" stop-color="#156556"/><stop offset="1" stop-color="#073335"/></linearGradient>
+ <radialGradient id="dot"><stop stop-color="#ffc36f"/><stop offset=".3" stop-color="#ab3026"/><stop offset=".53" stop-color="#ee6940"/><stop offset=".61" stop-color="#ffdb87"/><stop offset=".68" stop-color="#d34a32"/><stop offset="1" stop-color="#932621"/></radialGradient>
+ <filter id="shade" x="-50%" y="-40%" width="200%" height="200%"><feDropShadow dx="3" dy="15" stdDeviation="13" flood-color="#001822" flood-opacity=".66"/></filter>
+ <g id="tile">
+  <rect width="172" height="248" y="12" rx="22" fill="url(#base)"/>
+  <rect width="172" height="236" rx="22" fill="#b48f58"/>
+  <rect width="172" height="220" rx="20" fill="url(#face)" stroke="#ffefc0" stroke-width="3"/>
+  <rect x="6" y="6" width="160" height="208" rx="16" fill="none" stroke="white" stroke-width="3"/>
+ </g>
+ <g id="pip"><circle r="26" fill="#093f50"/><circle r="20" fill="#1d7282" stroke="#ffe7ab" stroke-width="3"/><circle r="10" fill="#12394a" stroke="#ffdc81" stroke-width="2"/></g>
+ <g id="reed" fill="url(#base)" stroke="#064942" stroke-width="2">
+  <path d="M-10 -32Q0 -38 10 -32L8 -6Q16 0 8 5L10 32Q0 38 -10 32L-8 6Q-16 0 -8 -6Z"/>
+  <path d="M-4 -26V-9M-4 9V25" stroke="#9be3a9" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <g id="petal"><path d="M0 0Q-28 -10 -12 -28Q-2 -36 0 -22Q10 -36 17 -20Q20 -6 0 0Z" fill="#f58662"/><circle r="6" fill="#ffce6e"/></g>
+ <g id="flower"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V600H0Z"/>
+<circle cx="490" cy="248" r="194" fill="url(#gold)"/>
+<g fill="none" stroke="#f4cf88"><circle cx="490" cy="248" r="205"/><circle cx="490" cy="248" r="224" stroke-dasharray="1 10" stroke-width="4"/>
+<path d="M91 213H332Q367 213 367 197T335 181H266Q238 181 238 166T263 151H450M54 226H270M583 140H785M639 128H840"/></g>
+<path fill="#328079" d="M0 215L87 175L166 248L233 228L298 284L419 208L553 274L683 223L800 247V600H0"/>
+<path fill="#104853" d="M0 237L74 285L156 268L311 373L612 290L800 185V600H0"/>
+<path fill="#082e38" d="M0 348L123 324L324 418L658 385L800 303V600H0"/>
+<g stroke="#4da092" fill="none" opacity=".42"><path d="M0 390H710M161 402H800M0 419H280M346 530H800M480 541H698M298 570H463"/></g>
+<path d="M-8 19Q98 102 225 82L334 119M54 58L170 22M793 412Q677 526 535 536L464 598M718 479L698 580" stroke="#051f28" stroke-width="14" fill="none"/>
+<use href="#flower" transform="translate(117 56) scale(.8)"/><use href="#flower" transform="translate(214 83) scale(.56)"/><use href="#flower" transform="translate(325 116) scale(.32)"/>
+<g filter="url(#shade)">
+ <g transform="translate(236 211) rotate(-21 86 120)"><use href="#tile"/><use href="#reed" x="50" y="59"/><use href="#reed" x="122" y="59"/><use href="#reed" x="50" y="161"/><use href="#reed" x="122" y="161"/></g>
+ <g transform="translate(556 176) rotate(19 86 120)"><use href="#tile"/><use href="#pip" x="46" y="51"/><use href="#pip" x="126" y="51"/><use href="#pip" x="46" y="169"/><use href="#pip" x="126" y="169"/><circle cx="86" cy="110" r="29" fill="url(#dot)"/></g>
+ <g transform="translate(401 238) rotate(-3 86 120)"><use href="#tile"/>
+ <circle cx="86" cy="110" r="66" fill="#0b514c" stroke="#d79943" stroke-width="5"/>
+ <circle cx="86" cy="110" r="54" stroke="#fee19d" stroke-width="10" stroke-dasharray="2 5" fill="none"/>
+ <circle cx="86" cy="110" r="43" fill="url(#dot)"/>
+ <use href="#flower" transform="translate(86 110) scale(.72)"/></g>
+</g>
+<use href="#flower" transform="translate(702 505) scale(1.15)"/><use href="#flower" transform="translate(625 528) scale(.62)"/><use href="#flower" transform="translate(766 456) scale(.5)"/>
+<use href="#petal" transform="translate(197 309) rotate(-28) scale(.58)"/><use href="#petal" transform="translate(377 191) rotate(52) scale(.55)"/><use href="#petal" transform="translate(311 516) rotate(-100) scale(.5)"/>
+</svg>

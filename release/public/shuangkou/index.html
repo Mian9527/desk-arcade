@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081f34">
+  <title>双扣</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header id="navbar">
+  <a href="/">‹ 街机厅</a><strong>双扣</strong>
+  <nav>
+    <button id="sound">音效开</button><button id="help">玩法</button>
+    <button id="journal" hidden>牌谱</button><button id="pause" hidden>暂停</button>
+  </nav>
+</header>
+<div id="warning" role="status" hidden></div>
+<main id="menu">
+  <div class="poster"><img src="cover.svg" alt=""><i>✦</i><i>✦</i></div>
+  <section class="welcome">
+    <div class="kicker">浙 南 牌 局　/　四 人 结 对</div>
+    <h1>双扣<small>瓯江<br>夜局</small></h1>
+    <p>你和对面的阿澜一队。两人抢先出完，就是双扣。</p>
+    <div id="tabs" class="row"></div>
+    <section id="preview"></section>
+    <label id="custom" hidden><input type="checkbox" id="mixed"> 自定桌规 · 大小王合出算对小王</label>
+    <div class="row startbar">
+      <button class="primary" id="quick">开一局</button>
+      <button id="series">八局联赛</button>
+    </div>
+    <div id="saves"></div>
+    <div class="fine">单机对战 · 三位电脑牌友 · 家庭积分 · 进度保存在本机</div>
+  </section>
+</main>
+<main id="game" hidden>
+  <div id="ribbon"><span id="mode"></span><span id="round"></span><button id="speed">常速</button></div>
+  <section id="felt" aria-label="牌桌">
+    <div class="ring"></div>
+    <div id="seats"></div>
+    <div class="middle">
+      <div id="turn" aria-live="polite"></div>
+      <div id="pile"></div>
+      <div id="combo"></div>
+      <div id="recent"></div>
+    </div>
+  </section>
+  <section id="console">
+    <div id="cue" role="status"></div>
+    <div id="hand" aria-label="你的手牌"></div>
+    <div id="controls">
+      <button id="sort">按组理牌</button><button id="clear">清空</button>
+      <button id="hint">提示</button><button id="pass">不要</button>
+      <button id="play" class="primary">出牌</button>
+    </div>
+    <div class="keys">点牌选取 · Shift 连选 · H 提示 · 空格 不要 · 回车 出牌 · Esc 暂停</div>
+  </section>
+</main>
+<div id="shade" hidden>
+  <section id="panel" role="dialog" aria-labelledby="heading" tabindex="-1">
+    <div class="kicker" id="eyebrow"></div><h2 id="heading"></h2>
+    <div id="content"></div>
+    <footer id="actions"></footer>
+  </section>
+</div>
+</body>
+</html>

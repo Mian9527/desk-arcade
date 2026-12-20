@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+ <linearGradient id="sky" x2=".22" y2="1"><stop stop-color="#093941"/><stop offset=".6" stop-color="#258976"/><stop offset="1" stop-color="#072e33"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffda83"/><stop offset="1" stop-color="#ee634b"/></linearGradient>
+ <linearGradient id="ivory" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff8dc"/><stop offset="1" stop-color="#f6cc8b"/></linearGradient>
+ <linearGradient id="jade"><stop stop-color="#083737"/><stop offset=".2" stop-color="#36ce99"/><stop offset=".85" stop-color="#09836f"/><stop offset="1" stop-color="#013c40"/></linearGradient>
+ <linearGradient id="veil" x2=".6" y2="-.4" x1=".18" y1=".95"><stop stop-color="#062329"/><stop offset="1" stop-color="#07232a" stop-opacity="0"/></linearGradient>
+ <g id="block">
+  <rect y="32" width="178" height="244" rx="23" fill="#032e30"/>
+  <rect y="23" width="178" height="244" rx="23" fill="url(#jade)"/>
+  <rect y="10" width="178" height="244" rx="23" fill="#d5985a"/>
+  <rect x="2" width="174" height="239" rx="21" fill="url(#ivory)" stroke="#ffebb2" stroke-width="4"/>
+  <rect x="12" y="10" width="154" height="219" rx="14" stroke="#d59658" opacity=".65" fill="none"/>
+ </g>
+ <g id="coin" stroke="currentColor" fill="none">
+  <circle r="29" stroke-width="7"/><circle r="21" stroke-width="3"/>
+  <path d="M0 -15L15 0 0 15 -15 0Z" stroke-width="6"/><circle r="5" fill="currentColor"/>
+ </g>
+ <g id="reed" fill="#087962" stroke="#045248" stroke-width="2">
+  <path d="M-9-31Q0-37 9-31L6-3H-6ZM-6 3H6L9 31Q0 37-9 31Z"/><rect x="-11" y="-4" width="22" height="8" rx="4"/>
+  <path d="M-3-27V-10M-3 10V27" stroke="#8cd581" stroke-width="4"/>
+ </g>
+ <g id="roof"><path d="M0 115V70Q45 77 57 51L74 27Q80 51 129 48T237 10Q241 48 281 52L376 60V116Z" fill="#0b4546"/>
+  <path d="M0 70Q45 77 57 51L74 27Q80 51 129 48T237 10Q241 48 281 52L376 60" fill="none" stroke="#ffc478" stroke-width="4"/>
+  <path d="M30 93Q109 84 145 64Q149 81 247 87L220 96H47" fill="#ae5238"/>
+  <path d="M54 102H218V115H54Z" fill="#faaf60" stroke="#0b4546" stroke-width="11" stroke-dasharray="9 13"/>
+ </g>
+ <g id="bird" fill="#ffebbd"><path d="M0 0Q35-6 52 14Q60-13 98-24Q70-8 55 24L46 20Q33 6 0 0Z"/></g>
+ <pattern id="wave" width="108" height="52" patternUnits="userSpaceOnUse"><path d="M0 52Q54-26 108 52M10 52Q54-11 98 52M20 52Q54 4 88 52M30 52Q54 19 78 52M40 52Q54 34 68 52" fill="none" stroke="#74d6b2" stroke-width="2"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V600H0Z"/>
+<circle cx="527" cy="239" r="195" fill="url(#sun)"/>
+<g stroke="#ffc56e" fill="none"><circle cx="527" cy="239" r="205"/><circle cx="527" cy="239" r="223" stroke-dasharray="1 9" stroke-width="6"/></g>
+<path d="M0 236Q73 156 150 202T303 214T494 260L800 302V420H0" fill="#217462"/>
+<path d="M0 245Q65 218 112 251T198 246L372 321H0" fill="#155957"/>
+<use href="#roof" transform="translate(-15 212) scale(1.3)"/><use href="#roof" transform="translate(600 235)"/>
+<path fill="#0b4444" d="M0 352H800V600H0Z"/><path fill="url(#wave)" opacity=".5" d="M0 352H800V600H0Z"/>
+<use href="#bird" transform="translate(92 105) rotate(8)"/><use href="#bird" transform="translate(236 76) scale(.56)"/><use href="#bird" transform="translate(200 157) scale(.45)"/>
+<g transform="translate(520 202) rotate(-16)">
+ <use href="#block"/>
+ <use href="#reed" x="47" y="69"/><use href="#reed" x="130" y="69"/><use href="#reed" x="47" y="170"/><use href="#reed" x="130" y="170"/>
+ <use href="#reed" x="89" y="119"/>
+</g>
+<g transform="translate(327 112) rotate(13)">
+ <use href="#block"/>
+ <use href="#coin" x="89" y="118" color="#cd4230" transform="translate(-80 -106) scale(1.9)"/>
+ <path d="M52 41H126M52 197H126" stroke="#d08c3f" stroke-width="5"/>
+</g>
+<path fill="url(#veil)" d="M0 300H800V600H0Z"/>
+<g transform="translate(429 275) rotate(12)">
+ <use href="#block"/><use href="#coin" x="50" y="52" color="#075856"/><use href="#coin" x="128" y="187" color="#075856"/>
+ <use href="#coin" x="89" y="119" color="#d74732"/>
+</g>
+<path d="M712 101Q713 134 740 135Q714 138 712 170Q707 136 683 135Q710 132 712 101M329 374Q332 397 351 399Q332 401 329 424Q326 401 307 399Q326 395 329 374" fill="#ffe5a0"/>
+</svg>

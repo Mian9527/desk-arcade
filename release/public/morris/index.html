@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102727">
+  <title>九子棋</title>
+  <link rel="icon" href="ivory.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　回街机厅</a>
+  <div class="brand">九子棋</div>
+  <nav><button id="sound" type="button">音效开</button><button id="guide" type="button">规则</button></nav>
+</header>
+<main>
+  <section id="field" aria-label="棋盘">
+    <div id="stone">
+      <svg id="beams" viewBox="0 0 768 768" aria-hidden="true"></svg>
+      <div id="grid" role="group" aria-label="二十四个棋位"></div>
+      <div id="curtain" hidden>棋局暂停</div>
+    </div>
+    <div class="caption" id="caption"></div>
+  </section>
+  <section id="panel" aria-label="棋局控制" tabindex="-1"></section>
+</main>
+<div id="notice" role="status"></div>
+<dialog id="book" aria-labelledby="booktitle">
+  <h2 id="booktitle">城堡棋谱</h2>
+  <p><strong>目标</strong>　提到对方连手中在内只剩两子，或让对方在移子时无路可走。残局则以题面为准。</p>
+  <p><strong>一 · 布子</strong>　象牙先行。双方各有九枚手子，每手放一枚到任意空点。全部布完才能移子。</p>
+  <p><strong>二 · 成磨</strong>　沿一条完整刻槽把三枚己子连成直线，立即提掉一枚敌子。优先提磨外的子，若敌子全在磨中则可任选。一次连成两磨也只提一子。</p>
+  <p><strong>三 · 移子</strong>　点选己子，再点沿线相邻的空点。不能跳过其他点，不能穿越中央的罗盘。拆开的磨可以重新连成，再提一子。</p>
+  <p><strong>四 · 飞子</strong>　布完后，盘面恰好剩三子的那一方可以飞到任意空点。提子可能让对方获得飞子机会，留意退路。</p>
+  <p><strong>和棋</strong>　移子阶段，同一方待走的相同局面第三次出现，或连续五十手没有提子，即为和棋。双方各走一次算两手。</p>
+  <p><strong>读盘</strong>　棋子下的青弧表示可移。金环为选中，青光为空位，红环为可提，蓝环为建议。金线标出新磨，青色虚线预览成磨。空位上的浅金虚圈是上手起点，红色虚圈是被提位置。</p>
+  <p><strong>操作</strong>　棋位从左至右 A 至 G，从下至上 1 至 7。方向键移焦，回车落子。按 H 查看建议，再按回车可采纳。Z 悔棋，Esc 取消选择或暂停，B 随手记。</p>
+  <button id="closebook" class="gold">返回</button>
+</dialog>
+</body>
+</html>

@@ -9,13 +9,29 @@
  <link rel="preload" as="image" href="cover.webp">
  <link rel="stylesheet" href="fog.css">
  <link rel="stylesheet" href="stage.css">
- <script defer src="/chat.js" data-chat="public"></script>
+ <link rel="stylesheet" href="tide.css">
+ <script defer src="/chat.js" data-chat="public" data-chat-preference="fog-chat-open" data-collapse="(max-width:700px), (max-height:600px)"></script>
+ <script defer src="inquiry.js"></script>
+ <script defer src="voyage-02.js"></script>
+ <script defer src="voyage-03.js"></script>
+ <script defer src="voyage-04.js"></script>
+ <script defer src="voyage-05.js"></script>
+ <script defer src="voyage-06.js"></script>
+ <script defer src="voyage-07.js"></script>
+ <script defer src="voyage-08.js"></script>
+ <script defer src="voyage-09.js"></script>
+ <script defer src="voyage-10.js"></script>
+ <script defer src="lost-sounds.js"></script>
+ <script defer src="campaign.js"></script>
  <script defer src="book.js"></script>
  <script defer src="lines.js"></script>
  <script defer src="direction.js"></script>
  <script defer src="engine.js"></script>
+ <script defer src="tape.js"></script>
  <script defer src="sound.js"></script>
  <script defer src="puzzles.js"></script>
+ <script defer src="plates.js"></script>
+ <script defer src="tide.js"></script>
  <script defer src="app.js"></script>
 </head>
 <body>
@@ -33,7 +49,7 @@
   <section id="home">
    <div class="signature">
     <h1><img src="title.webp" alt="雾港来信"></h1>
-    <div class="genre"><span></span>悬 疑 文 字 冒 险<span></span></div>
+    <div class="genre"><span></span>十章悬疑　七封家书<span></span></div>
    </div>
    <div class="entry">
     <button id="start" class="primary"><i data-icon="letter"></i><span>开始故事</span><i data-icon="next"></i></button>
@@ -43,6 +59,7 @@
   </section>
   <section id="play" hidden>
    <aside id="location"></aside>
+   <aside id="echoes" aria-label="调查视角" hidden></aside>
    <div id="stage" hidden>
     <div id="cast" aria-hidden="true"></div>
     <div id="answers" class="actions"></div>

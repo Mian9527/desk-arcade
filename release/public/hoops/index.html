@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>街角篮球</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="court.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header><a href="/">‹ 返回街机厅</a><b>街角篮球</b><button id="audio">音效 开</button><button id="help">玩法</button><button id="pause" hidden>暂停</button></header>
+<main>
+<section id="home">
+<div class="poster">
+<div class="copy"><strong>落日球场　 /　半场 2 对 2</strong>
+<h1>街角<br><span>篮球</span></h1>
+<p>单人挑战电脑　·　换权出线　·　限时 16 秒</p></div>
+</div>
+<div class="menu">
+<div class="team"><button id="prev" aria-label="上一队">‹</button><div><small id="style"></small><h2 id="team"></h2><div id="duo"></div></div><button id="next" aria-label="下一队">›</button></div>
+<button class="primary tile" id="quick">关键球 <span>5 : 5 开场　先到 7 分</span></button>
+<button class="tile" id="league">街区联赛 <span>五站夺冠　先到 11 分</span></button>
+<button class="tile" id="resume" hidden>继续联赛 <span></span></button>
+<p id="record"></p>
+</div>
+</section>
+<section id="game" hidden>
+<div id="board">
+<div class="club"><small>我方</small><b id="us"></b><strong id="left"></strong></div>
+<div class="time"><small id="goal"></small><b id="clock"></b></div>
+<div class="club rival"><strong id="right"></strong><b id="them"></b><small>电脑</small></div>
+</div>
+<div id="court"><canvas width="1100" height="768" aria-label="半场篮球，青色为我方，箭头指示当前操控球员"></canvas></div>
+<aside>
+<div class="round"><div class="strap" id="stage"></div><div id="boost"></div></div>
+<div class="live"><small id="phase"></small><h2 id="player"></h2><p id="hint"></p>
+<div class="meter"><i id="zone"></i><b id="needle"></b></div></div>
+<div class="inputs">
+<div id="pad" aria-label="移动摇杆"><i></i></div>
+<div id="moves">移动　<b>W A S D</b>　/　方向键</div>
+<div class="keys">
+<button data-key="shot"><kbd>J</kbd><span></span></button>
+<button data-key="pass"><kbd>K</kbd><span></span></button>
+<button data-key="pick"><kbd>L</kbd><span></span></button>
+<button data-key="dash"><kbd>空格</kbd><span></span></button>
+</div></div>
+<p class="tip">轻点投篮做假动作，长按到绿色区松开。换权后先带球或传到弧线外。</p>
+</aside>
+</section>
+<div id="notice" role="status"></div>
+</main>
+<div id="veil" hidden></div>
+<dialog id="modal" aria-labelledby="heading">
+<small id="label"></small><h2 id="heading"></h2>
+<div id="body"></div><div id="actions"></div>
+</dialog>
+</body>
+</html>

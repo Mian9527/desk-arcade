@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<script defer src="/chat.js"></script>
+<script defer src="/chat.js" data-collapse="(max-width:1099px)"></script>
 <script src="/reset.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>摸鱼街机厅</title><meta name="theme-color" content="#080d1e">
@@ -10,58 +10,776 @@
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="go" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
 <symbol id="team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21q0-7 7-7t7 7m0-17a4 4 0 0 1 0 8m2 2q4 2 4 7"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.74 5.64L21 9.6l-4.5 4.37 1.06 6.19L12 17.25l-5.56 2.91 1.06-6.19L3 9.6l6.26-.96z"/></symbol>
 </svg>
 <main>
 <header><h1><img src="./mark.svg" alt="">摸鱼街机厅</h1>
-<div class="tools"><div class="status" id="online">连接中</div><button id="hide" title="B 随手记"><svg viewBox="0 0 24 24"><path d="M19 13v7H4V5h7m-3 11 1-4 10-10 3 3-10 10z"/></svg>随手记 <kbd>B</kbd></button></div></header>
+<div class="tools"><div class="status" id="online">连接中</div><button id="hide" title="B 随手记"><svg viewBox="0 0 24 24"><path d="M19 13v7H4V5h7m-3 11 1-4 10-10 3 3-10 10z"/></svg>随手记 <kbd>B</kbd></button></div>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="搜游戏、玩法或拼音首字母" aria-label="搜索游戏" autocomplete="off" maxlength="54" spellcheck="false"><kbd>/</kbd></label>
+<nav id="collection" aria-label="选择游戏范围">
+ <button data-view="all" aria-pressed="true">全部 <small data-total>146</small></button>
+ <button data-view="fresh">新上架</button>
+ <button data-view="classics">经典馆</button>
+ <button data-view="regional">地方棋牌</button>
+ <button data-view="online">多人联机</button>
+ <button data-view="starred"><svg><use href="#star"/></svg>收藏</button>
+ <button data-view="recent">最近玩过</button>
+</nav>
+</header>
+<div class="shelf">
+<nav aria-label="按玩法筛选" id="filters">
+ <button data-filter="all" aria-pressed="true">不限玩法</button>
+ <button data-filter="story">剧情推理</button>
+ <button data-filter="action">动作街机</button>
+ <button data-filter="strategy">战棋策略</button>
+ <button data-filter="sim">经营养成</button>
+ <button data-filter="puzzle">益智解谜</button>
+ <button data-filter="table">棋类纸牌</button>
+ <button data-filter="sport">运动竞速</button>
+ <button data-filter="cards" hidden>扑克</button>
+ <button data-filter="tiles" hidden>麻将</button>
+ <button data-filter="tokens" hidden>字牌骨牌</button>
+ <button data-filter="boards" hidden>棋盘</button>
+</nav>
+<div class="shuffle"><output id="matches" aria-live="polite"></output><button id="pick" title="从当前结果中随机推荐"><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2M3 18h2c1.5 0 3-1 4.5-3m5-6c1.5-2 3-3 5-3H21m-3-3 3 3-3 3m0 6 3 3-3 3"/></svg>随机挑一款</button></div>
+</div>
 <section class="games" aria-label="游戏列表">
+<article class="slot" data-category="story" data-series="single">
 <a class="game relay" href="relay/" aria-label="零点回线"><div class="picture"></div>
 <div class="tag">全十章</div><div class="foot"><div><h2>零点回线</h2>
 <span><svg><use href="#team"/></svg>单人<i></i><b id="relay">三重视角</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="story" data-series="single">
 <a class="game fog" href="fog/" aria-label="雾港来信"><div class="picture"></div>
-<div class="tag">悬疑推理</div><div class="foot"><div><h2><img src="thumbs/fog-title.webp?v=ef4088ec24f2b24b" alt="雾港来信"></h2>
-<span><svg><use href="#team"/></svg>单人<i></i><b id="fog">文字冒险</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+<div class="tag">全十章</div><div class="foot"><div><h2><img src="thumbs/fog-title.webp?v=ef4088ec24f2b24b" alt="雾港来信"></h2>
+<span><svg><use href="#team"/></svg>单人<i></i><b id="fog">七封家书</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="online">
 <a class="game mahjong" href="mahjong/" aria-label="四川麻将"><div class="picture"></div>
 <div class="tag">换三张</div><div class="foot"><div><h2><img src="mahjong/logo.svg" alt="四川麻将"></h2>
 <span><svg><use href="#team"/></svg>1–4 人<i></i><b id="mahjong">血战 / 血流</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="online">
 <a class="game gdy" href="gdy/" aria-label="干瞪眼"><div class="picture"></div>
 <div class="tag">经典扑克</div><div class="foot"><div><h2><img src="gdy/logo.svg" alt="干瞪眼"></h2>
 <span><svg><use href="#team"/></svg>1–6 人<i></i><b id="gdy">顺接出牌</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="online">
 <a class="game banner" href="banner/" aria-label="王旗战纪"><div class="picture"></div>
 <div class="tag">奇幻策略</div><div class="foot"><div><h2><img src="banner/logo.svg" alt="王旗战纪"></h2>
 <span><svg><use href="#team"/></svg>1–4 人<i></i><b id="banner">回合战棋</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="online">
 <a class="game puffer" href="puffer/" aria-label="河豚吹牛局"><div class="picture"></div>
 <div class="tag">猜数桌游</div><div class="foot"><div><h2><img src="puffer/logo.svg" alt="河豚吹牛局"></h2>
 <span><svg><use href="#team"/></svg>1–10 人<i></i><b id="puffer">加码质疑</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="online">
 <a class="game echo" href="echo/" aria-label="时间分身"><div class="picture"></div>
 <div class="tag">时空对战</div><div class="foot"><div><h2><img src="thumbs/echo-title.webp?v=c9c11ed8e1444227" alt="时间分身"></h2>
 <span><svg><use href="#team"/></svg>1–4 人<i></i><b id="echo">十秒轮回</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="online">
 <a class="game parcel" href="parcel/" aria-label="怪物快递"><div class="picture"></div>
 <div class="tag">对战塔防</div><div class="foot"><div><h2><img src="thumbs/parcel-title.webp?v=0b14a517c0f7938b" alt="怪物快递"></h2>
 <span><svg><use href="#team"/></svg>1–4 人<i></i><b id="parcel">寄怪守城</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="online">
 <a class="game cart" href="cart/" aria-label="疯狂矿车"><div class="picture"></div>
 <div class="tag">道具竞速</div><div class="foot"><div><h2><img src="thumbs/cart-title.webp?v=bd9c881da9e028fb" alt="疯狂矿车"></h2>
 <span><svg><use href="#team"/></svg>1–8 人<i></i><b id="cart">矿轨飞驰</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="online">
 <a class="game office" href="office/" aria-label="工位躲猫猫"><div class="picture"></div>
 <div class="tag">欢乐躲藏</div><div class="foot"><div><h2><img src="thumbs/office-title.webp?v=6f7a7accb0bf87bb" alt="工位躲猫猫"></h2>
 <span><svg><use href="#team"/></svg>1–8 人<i></i><b id="office">办公室潜行</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="single">
 <a class="game dungeon" href="dungeon/" aria-label="小小地下城"><div class="picture"></div>
 <div class="tag">地城冒险</div><div class="foot"><div><h2><img src="thumbs/dungeon-title.webp?v=eceaaac58ed2b45b" alt="小小地下城"></h2>
 <span><svg><use href="#team"/></svg>单人<i></i><b id="dungeon">随机闯关</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="online">
 <a class="game tanks" href="tanks/" aria-label="坦克大战"><div class="picture"></div>
 <div class="tag">联机对战</div><div class="foot"><div><h2><img src="thumbs/tanks-title.webp?v=790f04b3097ed773" alt="坦克大战"></h2>
 <span><svg><use href="#team"/></svg>1–4 人<i></i><b id="tanks">彩弹乱斗</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="online">
 <a class="game arena" href="arena/" aria-label="碰碰擂台"><div class="picture"></div>
 <div class="tag">机甲对战</div><div class="foot"><div><h2><img src="thumbs/arena-title.webp?v=a973090ff1da7c6d" alt="碰碰擂台"></h2>
 <span><svg><use href="#team"/></svg>1–4 人<i></i><b id="arena">弹射生存</b></span></div>
 <strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="online">
 <a class="game auction" href="auction/" aria-label="开仓大吉"><div class="picture"></div>
 <div class="tag">竞价经营</div><div class="foot"><div><h2><img src="thumbs/auction-title.webp?v=012c409e8bdc0d3b" alt="开仓大吉"></h2>
 <span><svg><use href="#team"/></svg>1–4 人<i></i><b id="auction">暗标夺宝</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="online">
 <a class="game island" href="island/" aria-label="摸鱼小岛"><div class="picture"></div>
 <div class="tag">休闲钓鱼</div><div class="foot"><div><h2><img src="thumbs/island-title.webp?v=796a3c48291faeb5" alt="摸鱼小岛"></h2>
 <span><svg><use href="#team"/></svg>1–8 人<i></i><b id="island">海岛竞赛</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<!-- cabinets:start -->
+<article class="slot" data-category="action" data-series="original">
+<a class="game orbit" href="orbit/" aria-label="星环突围" data-new><img class="picture" alt="" loading="eager" decoding="async" width="480" height="360" src="orbit/cover.svg">
+<div class="tag">太空射击</div><div class="foot"><div><h2>星环突围</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="orbit">环轨生存</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game glide" href="glide/" aria-label="云海滑翔" data-new><img class="picture" alt="" loading="eager" decoding="async" width="480" height="360" src="glide/cover.svg">
+<div class="tag">飞行竞速</div><div class="foot"><div><h2>云海滑翔</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="glide">御风穿环</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game ricochet" href="ricochet/" aria-label="弹珠熔炉" data-new><img class="picture" alt="" loading="eager" decoding="async" width="480" height="360" src="ricochet/cover.svg">
+<div class="tag">物理弹射</div><div class="foot"><div><h2>弹珠熔炉</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="ricochet">瞄准连锁</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="original">
+<a class="game harvest" href="harvest/" aria-label="月兔农场" data-new><img class="picture" alt="" loading="eager" decoding="async" width="480" height="360" src="harvest/cover.svg">
+<div class="tag">农场经营</div><div class="foot"><div><h2>月兔农场</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="harvest">种植交单</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game convoy" href="convoy/" aria-label="蒸汽商队" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="convoy/cover.svg">
+<div class="tag">卡牌冒险</div><div class="foot"><div><h2>蒸汽商队</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="convoy">跑商构筑</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game beacon" href="beacon/" aria-label="灯塔守夜" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="beacon/cover.svg">
+<div class="tag">战术塔防</div><div class="foot"><div><h2>灯塔守夜</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="beacon">布阵守潮</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game prism" href="prism/" aria-label="棱镜花园" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="prism/cover.svg">
+<div class="tag">光路解谜</div><div class="foot"><div><h2>棱镜花园</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="prism">折射开花</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game sushi" href="sushi/" aria-label="猫掌寿司" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="sushi/cover.svg">
+<div class="tag">节奏料理</div><div class="foot"><div><h2>猫掌寿司</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="sushi">接单连击</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game switchyard" href="switchyard/" aria-label="小镇调车" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="switchyard/cover.svg">
+<div class="tag">铁路调度</div><div class="foot"><div><h2>小镇调车</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="switchyard">扳道通车</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game abyss" href="abyss/" aria-label="深海寻宝" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="abyss/cover.svg">
+<div class="tag">探索推理</div><div class="foot"><div><h2>深海寻宝</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="abyss">声呐探宝</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game brass" href="brass/" aria-label="百械斗场" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="brass/cover.svg">
+<div class="tag">自走战棋</div><div class="foot"><div><h2>百械斗场</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="brass">编队羁绊</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game dice" href="dice/" aria-label="骰塔远征" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="dice/cover.svg">
+<div class="tag">骰子构筑</div><div class="foot"><div><h2>骰塔远征</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="dice">投骰斗技</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game shadow" href="shadow/" aria-label="月影潜行" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="shadow/cover.svg">
+<div class="tag">回合潜入</div><div class="foot"><div><h2>月影潜行</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="shadow">潜行夺宝</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game grapple" href="grapple/" aria-label="飞索行者" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="grapple/cover.svg">
+<div class="tag">摆荡闯关</div><div class="foot"><div><h2>飞索行者</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="grapple">飞索速递</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="original">
+<a class="game rally" href="rally/" aria-label="峡湾拉力" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="rally/cover.svg">
+<div class="tag">漂移竞速</div><div class="foot"><div><h2>峡湾拉力</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="rally">弯道竞速</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="original">
+<a class="game angler" href="angler/" aria-label="溪钓物语" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="angler/cover.svg">
+<div class="tag">休闲钓鱼</div><div class="foot"><div><h2>溪钓物语</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="angler">抛竿控线</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="original">
+<a class="game delta" href="delta/" aria-label="河湾筑城" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="delta/cover.svg">
+<div class="tag">城市规划</div><div class="foot"><div><h2>河湾筑城</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="delta">拼地筑城</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="original">
+<a class="game mill" href="mill/" aria-label="齿轮工坊" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="mill/cover.svg">
+<div class="tag">自动化</div><div class="foot"><div><h2>齿轮工坊</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="mill">流水制造</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game elixir" href="elixir/" aria-label="星砂炼金术" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="elixir/cover.svg">
+<div class="tag">实验推理</div><div class="foot"><div><h2>星砂炼金术</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="elixir">配方研究</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game twins" href="twins/" aria-label="双生遗迹" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="twins/cover.svg">
+<div class="tag">双人解谜</div><div class="foot"><div><h2>双生遗迹</h2>
+<span><svg><use href="#team"/></svg>1–2 人<i></i><b id="twins">双影协作</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="original">
+<a class="game curling" href="curling/" aria-label="冰壶大师" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="curling/cover.svg">
+<div class="tag">冰上竞技</div><div class="foot"><div><h2>冰壶大师</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="curling">旋转控壶</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game sail" href="sail/" aria-label="群岛舰队" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="sail/cover.svg">
+<div class="tag">海战策略</div><div class="foot"><div><h2>群岛舰队</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="sail">风帆海战</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="original">
+<a class="game colony" href="colony/" aria-label="极夜基地" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="colony/cover.svg">
+<div class="tag">生存经营</div><div class="foot"><div><h2>极夜基地</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="colony">极地求生</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="original">
+<a class="game club" href="club/" aria-label="草根球会" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="club/cover.svg">
+<div class="tag">球队经理</div><div class="foot"><div><h2>草根球会</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="club">排兵布阵</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game cadence" href="cadence/" aria-label="雨巷鼓点" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="cadence/cover.svg">
+<div class="tag">音乐节奏</div><div class="foot"><div><h2>雨巷鼓点</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="cadence">节拍演奏</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game bazaar" href="bazaar/" aria-label="锦市行会" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="bazaar/cover.svg">
+<div class="tag">策略桌游</div><div class="foot"><div><h2>锦市行会</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="bazaar">商会博弈</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game signal" href="signal/" aria-label="萤火电台" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="signal/cover.svg">
+<div class="tag">逻辑机关</div><div class="foot"><div><h2>萤火电台</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="signal">拼接信号</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sim" data-series="original">
+<a class="game safari" href="safari/" aria-label="林野镜头" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="safari/cover.svg">
+<div class="tag">生态摄影</div><div class="foot"><div><h2>林野镜头</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="safari">野外观察</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="strategy" data-series="original">
+<a class="game fable" href="fable/" aria-label="灵兽山谷" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="fable/cover.svg">
+<div class="tag">驯兽冒险</div><div class="foot"><div><h2>灵兽山谷</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="fable">伙伴养成</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game stack" href="stack/" aria-label="浮塔工匠" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="stack/cover.svg">
+<div class="tag">物理建造</div><div class="foot"><div><h2>浮塔工匠</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="stack">平衡搭建</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game xiangqi" href="xiangqi/" aria-label="中国象棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="xiangqi/cover.svg">
+<div class="tag">经典对弈</div><div class="foot"><div><h2>中国象棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="xiangqi">楚河汉界</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game weiqi" href="weiqi/" aria-label="围棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="weiqi/cover.svg">
+<div class="tag">经典对弈</div><div class="foot"><div><h2>围棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="weiqi">围地提子</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game chess" href="chess/" aria-label="国际象棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="chess/cover.svg">
+<div class="tag">经典对弈</div><div class="foot"><div><h2>国际象棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="chess">王车易位</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game shogi" href="shogi/" aria-label="将棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="shogi/cover.svg">
+<div class="tag">经典对弈</div><div class="foot"><div><h2>将棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="shogi">持驹再战</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game draughts" href="draughts/" aria-label="西洋跳棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="draughts/cover.svg">
+<div class="tag">经典对弈</div><div class="foot"><div><h2>西洋跳棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="draughts">连跳升王</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game gomoku" href="gomoku/" aria-label="五子棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="gomoku/cover.svg">
+<div class="tag">经典对弈</div><div class="foot"><div><h2>五子棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="gomoku">连珠攻防</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game morris" href="morris/" aria-label="九子棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="morris/cover.svg">
+<div class="tag">古典棋局</div><div class="foot"><div><h2>九子棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="morris">连线成磨</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game oware" href="oware/" aria-label="非洲播棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="oware/cover.svg">
+<div class="tag">古典棋局</div><div class="foot"><div><h2>非洲播棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="oware">播种收获</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game tavli" href="tavli/" aria-label="双陆棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tavli/cover.svg">
+<div class="tag">古典棋局</div><div class="foot"><div><h2>双陆棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tavli">掷骰竞走</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game ur" href="ur/" aria-label="乌尔王棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="ur/cover.svg">
+<div class="tag">古典棋局</div><div class="foot"><div><h2>乌尔王棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="ur">花格竞走</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game pegs" href="pegs/" aria-label="孔明棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="pegs/cover.svg">
+<div class="tag">古典益智</div><div class="foot"><div><h2>孔明棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="pegs">跳吃留一</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game tangram" href="tangram/" aria-label="七巧板" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tangram/cover.svg">
+<div class="tag">古典益智</div><div class="foot"><div><h2>七巧板</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tangram">拼影成形</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game fifteen" href="fifteen/" aria-label="十五拼图" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="fifteen/cover.svg">
+<div class="tag">古典益智</div><div class="foot"><div><h2>十五拼图</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="fifteen">滑块归位</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game hanoi" href="hanoi/" aria-label="汉诺塔" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hanoi/cover.svg">
+<div class="tag">古典益智</div><div class="foot"><div><h2>汉诺塔</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hanoi">移塔巧思</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game dots" href="dots/" aria-label="点格棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="dots/cover.svg">
+<div class="tag">纸笔策略</div><div class="foot"><div><h2>点格棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="dots">圈地抢格</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game klondike" href="klondike/" aria-label="纸牌接龙" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="klondike/cover.svg">
+<div class="tag">古典纸牌</div><div class="foot"><div><h2>纸牌接龙</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="klondike">叠牌归花</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game hearts" href="hearts/" aria-label="红心避分" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hearts/cover.svg">
+<div class="tag">古典纸牌</div><div class="foot"><div><h2>红心避分</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hearts">避分吃墩</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game cribbage" href="cribbage/" aria-label="克里比奇" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="cribbage/cover.svg">
+<div class="tag">古典纸牌</div><div class="foot"><div><h2>克里比奇</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="cribbage">木钉记分</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game darts" href="darts/" aria-label="飞镖" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="darts/cover.svg">
+<div class="tag">经典竞技</div><div class="foot"><div><h2>飞镖</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="darts">三镖决胜</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game pool" href="pool/" aria-label="八球台球" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="pool/cover.svg">
+<div class="tag">经典竞技</div><div class="foot"><div><h2>八球台球</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="pool">走位清台</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game tenpin" href="tenpin/" aria-label="十瓶保龄球" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tenpin/cover.svg">
+<div class="tag">保龄球</div><div class="foot"><div><h2>十瓶保龄球</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tenpin">全中补中</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game golf" href="golf/" aria-label="海湾高尔夫" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="golf/cover.svg">
+<div class="tag">高尔夫</div><div class="foot"><div><h2>海湾高尔夫</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="golf">读风推杆</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game baseball" href="baseball/" aria-label="九局棒球" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="baseball/cover.svg">
+<div class="tag">棒球</div><div class="foot"><div><h2>九局棒球</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="baseball">投打对决</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game volley" href="volley/" aria-label="沙滩排球" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="volley/cover.svg">
+<div class="tag">沙排</div><div class="foot"><div><h2>沙滩排球</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="volley">接发扣杀</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game tennis" href="tennis/" aria-label="草地网球" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tennis/cover.svg">
+<div class="tag">网球</div><div class="foot"><div><h2>草地网球</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tennis">压线夺分</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game hoops" href="hoops/" aria-label="街角篮球" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hoops/cover.svg">
+<div class="tag">篮球</div><div class="foot"><div><h2>街角篮球</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hoops">急停跳投</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game slalom" href="slalom/" aria-label="雪山回转" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="slalom/cover.svg">
+<div class="tag">滑雪</div><div class="foot"><div><h2>雪山回转</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="slalom">穿旗速降</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="sport" data-series="classic">
+<a class="game boxing" href="boxing/" aria-label="拳台十二响" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="boxing/cover.svg">
+<div class="tag">拳击</div><div class="foot"><div><h2>拳台十二响</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="boxing">闪避反击</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game canopy" href="canopy/" aria-label="树冠邮差" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="canopy/cover.svg">
+<div class="tag">动作闯关</div><div class="foot"><div><h2>树冠邮差</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="canopy">树冠投递</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game lantern" href="lantern/" aria-label="灯市巡游" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="lantern/cover.svg">
+<div class="tag">休闲街机</div><div class="foot"><div><h2>灯市巡游</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="lantern">灯市穿行</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="action" data-series="original">
+<a class="game cavern" href="cavern/" aria-label="地心引航" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="cavern/cover.svg">
+<div class="tag">飞行探索</div><div class="foot"><div><h2>地心引航</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="cavern">洞窟穿梭</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="original">
+<a class="game cascade" href="cascade/" aria-label="窑火连彩" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="cascade/cover.svg">
+<div class="tag">益智</div><div class="foot"><div><h2>窑火连彩</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="cascade">连彩烧窑</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game nonogram" href="nonogram/" aria-label="方格织画" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="nonogram/cover.svg">
+<div class="tag">逻辑填格</div><div class="foot"><div><h2>方格织画</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="nonogram">像素织画</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game latin" href="latin/" aria-label="九宫数独" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="latin/cover.svg">
+<div class="tag">逻辑推理</div><div class="foot"><div><h2>九宫数独</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="latin">九宫填数</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game knight" href="knight/" aria-label="骑士巡游" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="knight/cover.svg">
+<div class="tag">棋盘解谜</div><div class="foot"><div><h2>骑士巡游</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="knight">跃马巡游</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="puzzle" data-series="classic">
+<a class="game nim" href="nim/" aria-label="取石奇局" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="nim/cover.svg">
+<div class="tag">益智对弈</div><div class="foot"><div><h2>取石奇局</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="nim">取石博弈</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game domino" href="domino/" aria-label="双六接龙" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="domino/cover.svg">
+<div class="tag">骨牌</div><div class="foot"><div><h2>双六接龙</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="domino">骨牌接龙</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game gin" href="gin/" aria-label="金拉米" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="gin/cover.svg">
+<div class="tag">传统纸牌</div><div class="foot"><div><h2>金拉米</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="gin">组牌敲门</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game whist" href="whist/" aria-label="惠斯特" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="whist/cover.svg">
+<div class="tag">传统纸牌</div><div class="foot"><div><h2>惠斯特</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="whist">搭档吃墩</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="classic">
+<a class="game eights" href="eights/" aria-label="疯狂八点" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="eights/cover.svg">
+<div class="tag">传统纸牌</div><div class="foot"><div><h2>疯狂八点</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="eights">变色出牌</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="dzpk 德州 扑克 澳门 无限注 texas holdem">
+<a class="game holdem" href="holdem/" aria-label="德州扑克" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="holdem/cover.svg">
+<div class="tag">澳门牌桌</div><div class="foot"><div><h2>德州扑克</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="holdem">七取五比牌</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="boards" data-keywords="xqaq 翻翻棋 台湾 粤式 揭棋 暗棋">
+<a class="game anqi" href="anqi/" aria-label="象棋暗棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="anqi/cover.svg">
+<div class="tag">民间棋盘</div><div class="foot"><div><h2>象棋暗棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="anqi">揭子攻防</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="boards" data-keywords="fxq 航空棋 飞机棋 飞行 香港 社赛 亲子 骰子">
+<a class="game feiqi" href="feiqi/" aria-label="飞行棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="feiqi/cover.svg">
+<div class="tag">休闲棋盘</div><div class="foot"><div><h2>飞行棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="feiqi">飞越航线</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="boards" data-keywords="zgtq 跳棋 六角星 等距跳 连跳 玻璃弹珠">
+<a class="game tiaoqi" href="tiaoqi/" aria-label="中国跳棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tiaoqi/cover.svg">
+<div class="tag">六角棋盘</div><div class="foot"><div><h2>中国跳棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tiaoqi">跨营连跳</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="boards" data-keywords="dsq 兽棋 动物棋 象鼠 兽穴 狮虎 跳河">
+<a class="game douqi" href="douqi/" aria-label="斗兽棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="douqi/cover.svg">
+<div class="tag">兽棋对弈</div><div class="foot"><div><h2>斗兽棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="douqi">跨河攻穴</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="boards" data-keywords="jq 军棋 陆战棋 四国 翻棋 暗棋 明棋 军旗">
+<a class="game junqi" href="junqi/" aria-label="军棋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="junqi/cover.svg">
+<div class="tag">铁路棋局</div><div class="foot"><div><h2>军棋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="junqi">工兵夺旗</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tokens" data-keywords="ssp 四色牌 四色象棋 台湾 金门 字牌 茶会">
+<a class="game sihuse" href="sihuse/" aria-label="四色牌" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="sihuse/cover.svg">
+<div class="tag">传统字牌</div><div class="foot"><div><h2>四色牌</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="sihuse">四色成组</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tokens" data-keywords="dtj 天九 粤式 港式 骨牌 双尊 文尊 武尊">
+<a class="game tianjiu" href="tianjiu/" aria-label="打天九" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tianjiu/cover.svg">
+<div class="tag">粤港骨牌</div><div class="foot"><div><h2>打天九</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tianjiu">文武收结</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tokens" data-keywords="scde 大贰 四川 重庆 泸州 长宁 内江 贯牌">
+<a class="game dazi" href="dazi/" aria-label="四川大贰" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="dazi/cover.svg">
+<div class="tag">川渝字牌</div><div class="foot"><div><h2>四川大贰</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="dazi">组牌算胡</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tokens" data-keywords="gxzp 桂林 大字牌 柳州 八一 十五胡 广西">
+<a class="game zipai" href="zipai/" aria-label="广西字牌" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="zipai/cover.svg">
+<div class="tag">广西字牌</div><div class="foot"><div><h2>广西字牌</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="zipai">吃比开舵</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tokens" data-keywords="phz 湖南 跑胡子 字牌 郴州 衡阳 十胡卡 常德 毛胡">
+<a class="game paohuzi" href="paohuzi/" aria-label="跑胡子" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="paohuzi/cover.svg">
+<div class="tag">湖南字牌</div><div class="foot"><div><h2>跑胡子</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="paohuzi">七门比胡</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="essd 24点 24 二十四点 算术 四则 分数 竞速 锦鲤">
+<a class="game twentyfour" href="twentyfour/" aria-label="二十四点" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="twentyfour/cover.svg">
+<div class="tag">四则运算</div><div class="foot"><div><h2>二十四点</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="twentyfour">巧算廿四</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="fjwsy 南平 福建 五十一 51 换牌 同花 顶牌 四二 双王 明算">
+<a class="game fiftyone" href="fiftyone/" aria-label="福建五十一" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="fiftyone/cover.svg">
+<div class="tag">闽北换牌</div><div class="foot"><div><h2>福建五十一</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="fiftyone">同花敲牌</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="zsy 上海 争上游 大怪路子 进贡 还贡 四同 革命">
+<a class="game shangyou" href="shangyou/" aria-label="争上游" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="shangyou/cover.svg">
+<div class="tag">争上游</div><div class="foot"><div><h2>争上游</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="shangyou">抢先走完</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="zf 争分 五十K 补牌 留分 同屏 争分扑克">
+<a class="game zhengfen" href="zhengfen/" aria-label="争分" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="zhengfen/cover.svg">
+<div class="tag">争分扑克</div><div class="foot"><div><h2>争分</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="zhengfen">收墩抢分</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="qf 湖南 千分 长沙 湘江 岳阳 洞庭 两副 三副 竞赛 同屏">
+<a class="game qianfen" href="qianfen/" aria-label="千分" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="qianfen/cover.svg">
+<div class="tag">千分扑克</div><div class="foot"><div><h2>千分</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="qianfen">抓分争游</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="sdh 三打哈 长沙 湘潭 湖南 去六 八底 四底 定主 埋底">
+<a class="game zhaojia" href="zhaojia/" aria-label="三打哈" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="zhaojia/cover.svg">
+<div class="tag">三打哈</div><div class="foot"><div><h2>三打哈</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="zhaojia">叫分扣底</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="ssz 十三水 十三张 港式 闽粤 倒水 打枪 头墩 福建 广东 香港">
+<a class="game shisanzhang" href="shisanzhang/" aria-label="十三张" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="shisanzhang/cover.svg">
+<div class="tag">十三水</div><div class="foot"><div><h2>十三张</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="shisanzhang">摆墩打枪</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="py 刨幺 东北 黑龙江 松江 大三 小三 林海 双副 炸弹">
+<a class="game paoyao" href="paoyao/" aria-label="刨幺" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="paoyao/cover.svg">
+<div class="tag">东北抓分</div><div class="foot"><div><h2>刨幺</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="paoyao">搭档追雪</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="wk 西安 陕西 挖坑 带花 黑挖 炸弹 三人同屏">
+<a class="game wakeng" href="wakeng/" aria-label="挖坑" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="wakeng/cover.svg">
+<div class="tag">陕西扑克</div><div class="foot"><div><h2>挖坑</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="wakeng">抢坑叫分</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="sdy 鞍山 辽宁 龙江 黑龙江 东北 三打一 扣底 叫分 同屏">
+<a class="game sandayi" href="sandayi/" aria-label="三打一" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="sandayi/cover.svg">
+<div class="tag">东北扑克</div><div class="foot"><div><h2>三打一</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="sandayi">定主扣底</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="wsk 510K 五十K 广丰 江西 石首 湖北 福州 福建 千分赛 接风">
+<a class="game wsk" href="wsk/" aria-label="五十K" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="wsk/cover.svg">
+<div class="tag">双副抓分</div><div class="foot"><div><h2>五十K</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="wsk">搭档接风</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="hs 红十 红10 吉林快十 吉林慢十 延边红十 嘉兴红十 六局 亮暗">
+<a class="game redten" href="redten/" aria-label="红十" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="redten/cover.svg">
+<div class="tag">搭档扑克</div><div class="foot"><div><h2>红十</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="redten">红十暗盟</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="zpy 找朋友 奉贤红五星 上海 灯会短局 双副平局制 三副升级 双副竞标 暗队 认友 同屏">
+<a class="game pengyou" href="pengyou/" aria-label="找朋友" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="pengyou/cover.svg">
+<div class="tag">暗队升级</div><div class="foot"><div><h2>找朋友</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="pengyou">认友抓分</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="cdp 炒地皮 浙西 江山 浙江 苏州 江苏 双副 升级 炒底 换庄 连炒练习">
+<a class="game chao" href="chao/" aria-label="炒地皮" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="chao/cover.svg">
+<div class="tag">江浙升级</div><div class="foot"><div><h2>炒地皮</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="chao">连炒换主</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="gz 拱猪 家常满圈 棋友桌 猪羊同圈 猪羊变色 对家双明 头张亮 博尔德明暗卖 倒羊二百 倒羊四百 千分场 同屏">
+<a class="game gongzhu" href="gongzhu/" aria-label="拱猪" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="gongzhu/cover.svg">
+<div class="tag">四人避分</div><div class="foot"><div><h2>拱猪</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="gongzhu">卖牌收墩</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="cdd 锄大地 锄大D 大老二 广东 香港 港澳 台湾 自定 余牌 八局联赛 同屏">
+<a class="game chudi" href="chudi/" aria-label="锄大地" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="chudi/cover.svg">
+<div class="tag">四人扑克</div><div class="foot"><div><h2>锄大地</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="chudi">抢先清手</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="dda 打大A 大A 内蒙古 草原桌 连珠桌 暗搭档 明独打 反主 五局巡游 同屏">
+<a class="game daban" href="daban/" aria-label="打大A" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="daban/cover.svg">
+<div class="tag">内蒙古扑克</div><div class="foot"><div><h2>打大A</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="daban">亮A认友</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="dgt 逮狗腿 安徽 六安 红心八 方块八 地主叫腿 明独打 五局轮庄">
+<a class="game dgg" href="dgg/" aria-label="逮狗腿" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="dgg/cover.svg">
+<div class="tag">六安扑克</div><div class="foot"><div><h2>逮狗腿</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="dgg">暗腿亮牌</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="bh 保皇 山东 青岛 暗保 潍坊 憋三 叫保 让位 明保 闷三 同盟 五局联赛">
+<a class="game baohuang" href="baohuang/" aria-label="保皇" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="baohuang/cover.svg">
+<div class="tag">山东扑克</div><div class="foot"><div><h2>保皇</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="baohuang">暗保联手</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="gj 够级 勾机 青岛 山东 够级牌 六人 新手快桌 青岛民间桌 青岛积分桌 开点 烧牌 联邦">
+<a class="game gouji" href="gouji/" aria-label="够级" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="gouji/cover.svg">
+<div class="tag">六人扑克</div><div class="foot"><div><h2>够级</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="gouji">隔座联邦</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="sk 双扣 温州传统 百变双扣 千变双扣 浙江 混王 连炸 接风 八局联赛">
+<a class="game shuangkou" href="shuangkou/" aria-label="双扣" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="shuangkou/cover.svg">
+<div class="tag">浙江扑克</div><div class="foot"><div><h2>双扣</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="shuangkou">搭档接风</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="pdk 跑得快 湖南十五张 湖南十六张 关牌桌 三人同屏 六局联赛 先出完">
+<a class="game pdk" href="pdk/" aria-label="跑得快" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="pdk/cover.svg">
+<div class="tag">三人扑克</div><div class="foot"><div><h2>跑得快</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="pdk">抢先跑完</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="sj tlj 升级拖拉机 单副打百分 双副升级 三副拖拉机 四人竞赛 华府 亮主 甩牌 抠底 同屏">
+<a class="game tractor" href="tractor/" aria-label="升级拖拉机" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tractor/cover.svg">
+<div class="tag">四人升级</div><div class="foot"><div><h2>升级拖拉机</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tractor">亮主抠底</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="gd 掼蛋 惯蛋 江苏 淮安经典 淮安 双副 竞技桌 逢人配 抗贡 进贡 过A 同屏">
+<a class="game guandan" href="guandan/" aria-label="掼蛋" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="guandan/cover.svg">
+<div class="tag">淮安扑克</div><div class="foot"><div><h2>掼蛋</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="guandan">进贡过A</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="cards" data-keywords="ddz 斗地主 三人叫分 三人抢地主 单癞子 武汉赖子 江浙沪双副 地主 农民 抢地主 六局夜赛 同屏">
+<a class="game doudizhu" href="doudizhu/" aria-label="斗地主" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="doudizhu/cover.svg">
+<div class="tag">叫分抢庄</div><div class="foot"><div><h2>斗地主</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="doudizhu">春天翻倍</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="hbmj 河北 石家庄 缺一门 带风字 唐山 翻混 保定 够八张 七对免够八 八局联赛">
+<a class="game hebei" href="hebei/" aria-label="河北麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hebei/cover.svg">
+<div class="tag">燕赵牌桌</div><div class="foot"><div><h2>河北麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hebei">三地桌规</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="sdmj qlmj 山东 济南 明楼 二五八将 补花 三口承包 青岛 扣听 翻混 飘胡 烟台 杠留尾 八局联赛">
+<a class="game qilu" href="qilu/" aria-label="山东麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="qilu/cover.svg">
+<div class="tag">齐鲁牌桌</div><div class="foot"><div><h2>山东麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="qilu">明楼扣听</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="sxmj 山西 推倒胡 太原立四 晋中 榆次 缺门上架 青龙 扣牌报听 一炮多响 八局赛">
+<a class="game jinma" href="jinma/" aria-label="山西麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="jinma/cover.svg">
+<div class="tag">晋地牌桌</div><div class="foot"><div><h2>山西麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="jinma">推倒立四</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="zymj hnmj 中原 河南 郑州 下跑 翻混 洛阳 河洛 杠次 信阳 大嘴 小嘴 开封 万岁山 八局联赛">
+<a class="game zhongyuan" href="zhongyuan/" aria-label="中原麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="zhongyuan/cover.svg">
+<div class="tag">河南麻将</div><div class="foot"><div><h2>中原麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="zhongyuan">四城换桌</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="hnmj 海南 海口 有番桌 文昌 花台桌 三道互包 无番自摸 抢杠 十六局长桌">
+<a class="game hainan" href="hainan/" aria-label="海南麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hainan/cover.svg">
+<div class="tag">琼岛牌桌</div><div class="foot"><div><h2>海南麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hainan">互包花台</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="gxmj 广西 南宁 九分起胡 全求人 翻马 柳州 七星烂 庄闲 桂林 追牌 三口包付 八局联赛">
+<a class="game guangxi" href="guangxi/" aria-label="广西麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="guangxi/cover.svg">
+<div class="tag">八桂牌桌</div><div class="foot"><div><h2>广西麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="guangxi">翻马追牌</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="ahmj hfmj 安徽 合肥 八支 必缺一门 蚌埠 推倒胡 芜湖 风牌 八局联赛">
+<a class="game hefei" href="hefei/" aria-label="安徽麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hefei/cover.svg">
+<div class="tag">江淮牌桌</div><div class="foot"><div><h2>安徽麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hefei">八支缺门</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="xbmj 西北 兰州 甘肃 两报 三报 悄悄胡 软甩 银川 宁夏 划水 西宁 青海 圈风 乌鲁木齐 新疆 杠后花 自定血战 报章 八局巡游 同屏">
+<a class="game northwest" href="northwest/" aria-label="西北麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="northwest/cover.svg">
+<div class="tag">西北四城</div><div class="foot"><div><h2>西北麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="northwest">七桌报听</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="xamj 陕西 西安 关中炮子 长安带字 推倒胡 五墩留底 二五八将 一炮多响 七对 八局赛">
+<a class="game ximah" href="ximah/" aria-label="西安麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="ximah/cover.svg">
+<div class="tag">陕西牌桌</div><div class="foot"><div><h2>西安麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="ximah">下炮留底</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="ynmj 云南 昆明 春城 曲靖 飞小鸡 飞白板 点鸡 杠补 双明牌 八局会">
+<a class="game yunma" href="yunma/" aria-label="云南麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="yunma/cover.svg">
+<div class="tag">滇中捉鸡</div><div class="foot"><div><h2>云南麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="yunma">双明补杠</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="gzmj 贵州 贵阳 遵义 捉鸡 麻将 豆通行证 乌骨鸡 听口加分 八局联赛">
+<a class="game guima" href="guima/" aria-label="贵州麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="guima/cover.svg">
+<div class="tag">黔地牌桌</div><div class="foot"><div><h2>贵州麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="guima">捉鸡计豆</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="jxmj 江西 南昌 赣州 上精 下精 正精 副精 霸王精 精钓 德国 八局联赛 同屏">
+<a class="game ganma" href="ganma/" aria-label="江西麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="ganma/cover.svg">
+<div class="tag">赣地牌桌</div><div class="foot"><div><h2>江西麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="ganma">翻精冲关</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="fjmj 福建 福州 厦门 泉州 榕城金雀 老桌小花池 鹭岛游金 刺桐十三张 海丝十六张 抢金 八局联赛">
+<a class="game fuma" href="fuma/" aria-label="福建麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="fuma/cover.svg">
+<div class="tag">闽地牌桌</div><div class="foot"><div><h2>福建麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="fuma">开金游金</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="dbmj 东北 黑龙江 哈尔滨 单宝换宝 四宝同桌 吉林 长春 立胡对宝 辽宁 沈阳 边夹单 碰开门 夹张 旋风杠 喜杠 报听">
+<a class="game dongma" href="dongma/" aria-label="东北麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="dongma/cover.svg">
+<div class="tag">关东牌桌</div><div class="foot"><div><h2>东北麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="dongma">开门报听</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="tjmj 天津 津门老桌 刮大风 小和练习 乘龙家桌 混儿 素胡 捉五龙 混吊 八盘联赛">
+<a class="game tianma" href="tianma/" aria-label="天津麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="tianma/cover.svg">
+<div class="tag">津门牌桌</div><div class="foot"><div><h2>天津麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="tianma">滚混捉五</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="bjmj 北京 素牌推倒胡 混儿推倒胡 捉五魁 吃碰提 七对 荒庄上楼 八局赛">
+<a class="game beima" href="beima/" aria-label="北京麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="beima/cover.svg">
+<div class="tag">京城牌桌</div><div class="foot"><div><h2>北京麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="beima">翻混捉五</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="njmj 南京 江苏 跑二十 城北跑十 进园子 比下胡 补花 软花 压绝 全球独钓 花杠 八局长桌">
+<a class="game nanjing" href="nanjing/" aria-label="南京麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="nanjing/cover.svg">
+<div class="tag">金陵牌桌</div><div class="foot"><div><h2>南京麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="nanjing">补花进园</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="shmj 上海 上海敲麻 清混碰 三口承包 百搭自摸 八局巡桌 一局快打">
+<a class="game shangma" href="shangma/" aria-label="上海麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="shangma/cover.svg">
+<div class="tag">沪上牌桌</div><div class="foot"><div><h2>上海麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="shangma">敲麻百搭</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="hzmj 杭州 浙江 萧山 白板自摸 翻财放冲 笃三老庄 萧山翻财 爆头 财飘 三摊承包 八局茶会">
+<a class="game hangma" href="hangma/" aria-label="杭州麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hangma/cover.svg">
+<div class="tag">钱塘牌桌</div><div class="foot"><div><h2>杭州麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hangma">翻财飘财</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="whmj 湖北 武汉 开口番 七皮四赖 口口番 红中发财杠 赖子 单杠 二五八将 起胡番">
+<a class="game wuhan" href="wuhan/" aria-label="武汉麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="wuhan/cover.svg">
+<div class="tag">江城牌桌</div><div class="foot"><div><h2>武汉麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="wuhan">开口翻番</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="csmj 湖南 长沙 长沙双鸟 长沙单鸟 大胡 小胡 板板胡 六六顺 缺一色 三同 起手胡 抓鸟 扎鸟 二五八将 海底漫游 杠上双开">
+<a class="game changma" href="changma/" aria-label="长沙麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="changma/cover.svg">
+<div class="tag">星城牌桌</div><div class="foot"><div><h2>长沙麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="changma">二五八将</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="twmj 台湾十六张 台湾麻将 16张 月下茶楼 南部桌 北部桌 北部宽平桌 五组一对 补花 庄连 平胡 一圈小聚 四圈长桌">
+<a class="game twmah" href="twmah/" aria-label="台湾十六张" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="twmah/cover.svg">
+<div class="tag">宝岛牌桌</div><div class="foot"><div><h2>台湾十六张</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="twmah">五组一对</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="xgmj 港式麻将 香港 旧章 花桌 清章 净桌 十番爆棚 八番爆棚 包牌 正花 东南八局 同屏">
+<a class="game hkmah" href="hkmah/" aria-label="港式麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="hkmah/cover.svg">
+<div class="tag">香江牌桌</div><div class="foot"><div><h2>港式麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="hkmah">三番起胡</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="gdmj 广东 广州推倒胡 广州鸡平胡 五番爆胡 四马抓马 抢补杠 八局巡回">
+<a class="game guangma" href="guangma/" aria-label="广东麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="guangma/cover.svg">
+<div class="tag">岭南牌桌</div><div class="foot"><div><h2>广东麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="guangma">鸡平抓马</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<article class="slot" data-category="table" data-series="regional" data-family="tiles" data-keywords="gbmj 国标麻将 竞赛麻将 81番种 赛事补充 无花自定 组合龙 七对 十三幺 不靠 东风一圈 四圈全赛 复盘">
+<a class="game mcr" href="mcr/" aria-label="国标麻将" data-new><img class="picture" alt="" loading="lazy" decoding="async" width="480" height="360" src="mcr/cover.svg">
+<div class="tag">国标牌桌</div><div class="foot"><div><h2>国标麻将</h2>
+<span><svg><use href="#team"/></svg>单机<i></i><b id="mcr">八番起和</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
+</article>
+<!-- cabinets:end -->
+<div id="empty" hidden><h2>没有找到游戏</h2><p></p><button id="clear">查看全部游戏</button></div>
 </section>
+<button id="up" title="回到搜索栏" aria-label="回到搜索栏" hidden><svg viewBox="0 0 24 24"><path d="M5 14l7-7 7 7M12 7v13M4 3h16"/></svg></button>
 </main>
 <section id="pad" hidden><div>随手记<button id="back">返回　Esc</button></div><textarea placeholder="记录事项…" aria-label="随手记" spellcheck="false"></textarea></section>
 </body></html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>点格棋</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="game.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header class="mast">
+  <a href="/" id="lobby"><span data-icon="back"></span>街机厅</a>
+  <button data-action="menu" id="home" hidden><span data-icon="back"></span>主菜单</button>
+  <span class="brand"><span data-icon="wheel"></span>海风游园会</span>
+  <nav>
+    <button data-action="help"><span data-icon="book"></span>玩法</button>
+    <button data-action="audio" id="audio" aria-label="音效"></button>
+  </nav>
+</header>
+<main>
+  <p id="warning" role="status" hidden>本机存档不可用，进度只保留至离开页面。</p>
+  <section id="menu">
+    <div class="hero">
+      <div class="intro">
+        <div class="ribbon">海 滨 棋 社</div>
+        <h1>点格棋</h1>
+        <p>连起两点，抢下方格。<br>封住最后一边，就能再画一笔！</p>
+        <div class="starts">
+          <button class="primary" data-action="quick">快速开局 <small>3 × 3</small><span data-icon="go"></span></button>
+          <button data-action="resume" id="resume" hidden>继续对局</button>
+        </div>
+        <div class="record" id="record"></div>
+      </div>
+      <figure><img src="cover.svg" alt="海边摩天轮旁，水手企鹅正举着铅笔在点阵上连线"></figure>
+    </div>
+    <div class="tickets">
+      <button data-action="single"><span data-icon="board"></span><span>自由对弈<small>自选棋盘与难度</small></span></button>
+      <button data-action="local"><span data-icon="pair"></span><span>同屏双人<small>两人轮流执笔</small></span></button>
+      <button data-action="puzzles"><span data-icon="bulb"></span><span>残局工坊<small id="solved"></small></span></button>
+      <button data-action="cup"><span data-icon="cup"></span><span>海风杯赛<small id="stage"></small></span></button>
+    </div>
+    <p class="foot">仅在本机保存进度　·　按 B 打开随手记</p>
+  </section>
+  <section id="match" hidden>
+    <div id="boardwrap">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" role="application" tabindex="0" aria-label="点格棋棋盘，方向键选边，回车确认"></svg>
+      <div id="veil" hidden><div id="message"></div></div>
+    </div>
+    <aside>
+      <svg id="pier" viewBox="0 0 360 88" aria-hidden="true" stroke="#173750" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="245" cy="45" r="31" fill="#ffd15b" stroke="none"/>
+        <path fill="#fffbed" d="M194 58q0-9 11-11 3-16 22-9 9-5 14 6 13 1 13 14zM15 39q1-9 13-10 8-22 25-7 16-4 18 10 9-1 12 7z" stroke="none"/>
+        <path fill="none" d="M115 25q8-2 13 4 4-7 12-8m30 3q6-1 10 4 3-6 9-6M86 49q7-2 12 4 3-6 10-7"/>
+        <g transform="translate(146 66)">
+          <path fill="#ef6747" d="M-42-6H32L19 7H-31Z"/>
+          <path d="M0-56V-7M0-55-20-49 0-44Z" fill="#ee6044"/>
+          <path fill="#fffae9" d="M-5-41V-11H-32ZM5-35 24-11H5Z"/>
+          <path d="M-4-22H-21L-26-16H-4Z" fill="#45b0b6" stroke="none"/>
+        </g>
+        <g transform="translate(304 16)">
+          <path fill="#fffae9" d="M-9 8H9L15 56H-15Z"/>
+          <path fill="#ef6747" stroke="none" d="M-9 17H9L11 28H-11ZM-11 38H11L13 49H-13Z"/>
+          <path fill="#ffd15b" d="M-7-5H7V8H-7Z"/>
+          <path d="M-12-5 0-14 12-5ZM-12 7H12V11H-12Z" fill="#ef6747"/>
+          <path fill="#61b5a8" d="M-32 54Q-25 45-15 50L-6 46Q9 43 15 50Q29 46 35 57H-32Z"/>
+        </g>
+        <path fill="none" d="M6 72H354M43 81H124M134 81H155M219 81H271M286 81H315" stroke="#177c91"/>
+      </svg>
+      <div class="heading"><span class="mode" id="mode"></span><strong id="size"></strong></div>
+      <div class="scores">
+        <div class="red" id="seat1"><span data-icon="star"></span><span id="name1"></span><strong id="score1"></strong></div>
+        <div class="blue" id="seat2"><span data-icon="ring"></span><span id="name2"></span><strong id="score2"></strong></div>
+      </div>
+      <div id="info"></div>
+      <div class="slip">
+        <h2 id="turn" aria-live="polite"></h2>
+        <p id="advice"></p>
+      </div>
+      <div id="actions" class="actions"></div>
+      <div id="review" hidden>
+        <label>复盘 <output id="step"></output><input type="range" min="0" id="slider" aria-label="复盘步数"></label>
+        <div class="actions">
+          <button data-action="prev" id="prev">上一步</button>
+          <button data-action="next" id="next">下一步</button>
+          <button data-action="exit">退出复盘</button>
+        </div>
+      </div>
+      <p class="keys">点击虚线落笔　·　方向键选边，回车确认</p>
+    </aside>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="dialogtitle"><div id="sheet"></div></dialog>
+</body>
+</html>

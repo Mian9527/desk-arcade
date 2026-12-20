@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211d49">
+  <title>月兔农场</title>
+  <link rel="stylesheet" href="farm.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="harbor.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="farm">
+    <header>
+      <a href="/">‹　回街机厅</a>
+      <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="cover.svg#s0"/></svg>月兔农场</div>
+      <nav>
+        <button data-do="rules">规则</button>
+        <button data-do="sound" id="sound">音效</button>
+        <button data-do="pause" id="pause" hidden>暂停</button>
+      </nav>
+    </header>
+    <main id="view"></main>
+    <footer id="save"></footer>
+    <dialog id="overlay" aria-labelledby="heading"></dialog>
+    <noscript>请启用 JavaScript 进入温室。</noscript>
+  </div>
+</body>
+</html>

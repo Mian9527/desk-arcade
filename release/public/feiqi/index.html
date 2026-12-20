@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>飞行棋</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="sky.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="map.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+<a href="/">‹ 返回街机厅</a>
+<div class="brand"><i>✦</i> 云岛航空</div>
+<nav><button id="rules">玩法</button><button id="sound">音效开</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+<section id="menu">
+<div class="poster">
+<div class="headline"><b>云 岛 环 飞　 /　 0 5 2</b><h1>飞行棋</h1><p>乘风跳格，穿越海峡，抢先归航！</p></div>
+</div>
+<article class="ticket settings">
+<div class="eyebrow"><span>出发大厅</span><small>本地对战　✈</small></div>
+<button id="resume" hidden></button>
+<div class="pair">
+<label>参赛方<select id="count"><option value="2">两方 · 对角</option><option value="3">三方</option><option value="4">四方</option></select></label>
+<label>座位<select id="humans"></select></label>
+</div>
+<div class="pair">
+<label>机队<select id="size"><option value="1">单机冲刺</option><option selected value="2">双机短局</option><option value="4">四机经典</option></select></label>
+<label>赛程<select id="rounds"><option value="1">单局决胜</option><option value="3">三局积分赛</option></select></label>
+</div>
+<label>飞行桌规<select id="preset">
+<option value="race">香港社赛 · 落岸即停</option><option value="family">香港家庭 · 三六全返</option>
+<option value="fleet">六点编队 · 叠机齐飞</option><option value="easy">五六轻航 · 连掷无罚</option><option value="custom">自定桌规</option>
+</select></label>
+<div id="custom" hidden>
+<label>起飞<select id="launch"><option value="246">偶数</option><option value="6">仅六</option><option value="56">五或六</option><option value="123456">任意点</option></select></label>
+<label>叠机<select id="group"><option value="single">逐架走</option><option value="all">整队走</option></select></label>
+<label>三连六<select id="three"><option value="lead">退领先机</option><option value="all">全员重飞</option><option value="none">不罚</option><option value="pass">停掷</option></select></label>
+<label>捷径<select id="air"><option value="stop">飞后停</option><option value="chain">直飞再跳</option><option value="jump">只跳</option><option value="off">无</option></select></label>
+<label>超点<select id="exact"><option value="back">反弹</option><option value="wait">禁走</option></select></label>
+</div>
+<p id="summary"></p>
+<button id="start" class="primary">开始飞行　→</button>
+</article>
+</section>
+<section id="game" hidden>
+<div class="chart"><svg id="board" viewBox="-430 -430 860 860" aria-label="云岛十字航路，顺时针飞行"></svg></div>
+<article class="ticket console">
+<div class="eyebrow"><span id="route"></span><small id="counter"></small></div>
+<div id="teams"></div>
+<div class="cut"></div>
+<div class="command"><div id="die" aria-hidden="true"></div>
+<div><b id="turn"></b><p id="prompt" aria-live="polite"></p></div></div>
+<div id="actions">
+<button id="roll" class="primary">掷骰子</button>
+<div id="choices"></div>
+</div>
+<div class="toolbar"><button id="hint">提示</button><button id="auto">自动掷骰关</button><button id="speed">常速</button></div>
+<div id="log" aria-live="polite"></div>
+<p id="table"></p>
+</article>
+</section>
+<p id="storage" role="status"></p>
+</main>
+<dialog id="sheet"><section id="paper"></section></dialog>
+</body>
+</html>

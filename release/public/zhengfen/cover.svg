@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="#2a777a"/><stop offset=".46" stop-color="#98c7b3"/><stop offset=".78" stop-color="#ffe5a6"/><stop offset="1" stop-color="#f8a869"/>
+ </linearGradient>
+ <linearGradient id="ground" x2=".8" y2=".5"><stop stop-color="#071f27"/><stop offset="1" stop-color="#12514a"/></linearGradient>
+ <linearGradient id="ivory" x2=".38" y2="1"><stop stop-color="#fffcdf"/><stop offset="1" stop-color="#ebce91"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#c67c30"/><stop offset=".5" stop-color="#ffedab"/><stop offset="1" stop-color="#ec9c39"/></linearGradient>
+ <pattern id="ripple" width="72" height="36" patternUnits="userSpaceOnUse">
+  <path d="M0 36a36 36 0 0 1 72 0m-64 0a28 28 0 0 1 56 0m-48 0a20 20 0 0 1 40 0m-32 0a12 12 0 0 1 24 0" stroke="#78c1a2" fill="none"/>
+ </pattern>
+ <path id="heart" d="M0 19C-6 11-25-2-18-14Q-11-24 0-13Q11-24 18-14C25-2 6 11 0 19Z"/>
+ <path id="ace" d="M0-22C-6-14-25 0-18 10Q-12 18-3 10L-8 21H8L3 10Q12 18 18 10C25 0 6-14 0-22Z"/>
+ <path id="star" d="M0-21Q2-2 16 0Q2 2 0 21Q-2 2-16 0Q-2-2 0-21" fill="#ffefa7"/>
+ <g id="blank">
+  <rect x="-99" y="-154" width="198" height="308" rx="18" fill="#041f27" opacity=".48" transform="translate(-6 10)"/>
+  <rect x="-99" y="-154" width="198" height="308" rx="18" fill="url(#ivory)" stroke="#fff7cf" stroke-width="4"/>
+  <rect x="-88" y="-143" width="176" height="286" rx="12" stroke="#be8b4b" stroke-width="2" fill="none"/>
+ </g>
+ <g id="pine" fill="#103f42">
+  <path d="M0 0L-33 40-14 36-49 70-18 62-58 102H58L18 62 49 70 14 36 33 40Z"/>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V600H0Z"/>
+<circle cx="516" cy="210" r="164" fill="#ffe7a1"/>
+<circle cx="516" cy="210" r="179" stroke="#ffefbe" fill="none" opacity=".8"/>
+<path fill="#fffad6" opacity=".63" d="M-10 137H89q40-37 85 0h90l53 9H-10M800 92H707q-20-28-50-3l-97 8h260M138 176h246l-75-6H190Z"/>
+<path fill="#699990" d="M0 198L48 177 93 196 204 128 312 232 435 170 577 247 695 148 800 205V410H0Z"/>
+<path fill="#387674" d="M0 142L90 232 155 209 266 271 446 202 652 287 800 181V370H0Z"/>
+<path fill="#f6d59b" d="M0 300H800V393H0Z"/>
+<path fill="#1c5756" d="M0 225L130 286 254 309 72 313 183 320H0M800 197L688 273 462 328H800"/>
+<use href="#pine" transform="translate(13 140) scale(1.4)"/><use href="#pine" transform="translate(75 214) scale(.8)"/>
+<path stroke="#103f42" fill="none" stroke-width="4" d="M117 94q17-2 27 9 3-10 19-15m21-23q13 0 20 7 6-9 19-9M78 59q13 0 20 7 6-9 19-9"/>
+<path fill="url(#ground)" d="M0 286Q210 391 431 339T800 278V600H0Z"/>
+<path fill="url(#ripple)" opacity=".14" d="M0 347H800V600H0Z"/>
+<path d="M-10 301Q170 393 366 368T810 301" fill="none" stroke="#e3b970" stroke-width="4"/>
+<g transform="translate(384 301) rotate(-26)" fill="#b93626">
+ <use href="#blank"/>
+ <use href="#heart" x="-57" y="-108"/><use href="#heart" x="57" y="-108"/>
+ <use href="#heart"/><use href="#heart" x="-57" y="108"/><use href="#heart" x="57" y="108"/>
+</g>
+<g transform="translate(504 274) rotate(-5)" fill="#123f40">
+ <use href="#blank"/>
+ <g id="side"><use href="#ace" x="-54" y="-107"/><use href="#ace" x="-54" y="-36"/><use href="#ace" y="-72"/>
+ <use href="#ace" x="54" y="-107"/><use href="#ace" x="54" y="-36"/></g>
+ <use href="#side" transform="rotate(180)"/>
+</g>
+<g transform="translate(626 302) rotate(17)">
+ <use href="#blank"/>
+ <path id="diamond" d="M-62-127l14 19-14 19-14-19Z" fill="#c63f28"/><use href="#diamond" transform="rotate(180)"/>
+ <circle r="76" fill="#b63422"/><circle r="68" fill="none" stroke="#f8cd7f" stroke-width="2"/>
+ <path d="M-49-29L-21-5 0-41 21-5 49-29 35 19H-35ZM-35 26H35V35H-35Z" fill="url(#gold)"/>
+ <path d="M0-15L10 0 0 13-10 0Z" fill="#a22e21"/>
+</g>
+<path d="M326 436Q518 480 708 422L660 473 698 500Q518 563 339 503L371 469Z" fill="#90271c"/>
+<path d="M321 433Q514 496 693 431L698 485Q514 550 318 485Z" fill="#db5032" stroke="url(#gold)" stroke-width="5"/>
+<path d="M353 472Q512 524 666 468" fill="none" stroke="#ffdf89" stroke-width="3"/>
+<g transform="translate(515 491)"><circle r="53" fill="#90311f" stroke="url(#gold)" stroke-width="6"/><circle r="43" fill="url(#gold)"/><use href="#heart" transform="scale(1.5)" fill="#bf3720"/></g>
+<use href="#star" x="291" y="138"/><use href="#star" x="735" y="141"/><use href="#star" x="230" y="374"/>
+<use href="#star" x="742" y="461"/><use href="#star" transform="translate(267 165) scale(.5)"/>
+<rect x="15" y="15" width="770" height="570" rx="28" fill="none" stroke="#ffdd92" stroke-width="2"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260">
+<defs>
+<linearGradient id="ice" x2=".6" y2="1"><stop stop-color="#fff9c5"/><stop offset=".42" stop-color="#c6efef"/><stop offset=".54" stop-color="#7595b1"/><stop offset="1" stop-color="#31375b"/></linearGradient>
+<linearGradient id="red" x2=".2" y2="1"><stop stop-color="#ffaf50"/><stop offset=".3" stop-color="#e82d38"/><stop offset="1" stop-color="#590f47"/></linearGradient>
+<linearGradient id="metal" x2=".3" y2="1"><stop stop-color="#fff5ae"/><stop offset=".42" stop-color="#ebb05a"/><stop offset=".61" stop-color="#9a5140"/><stop offset="1" stop-color="#f7c170"/></linearGradient>
+<linearGradient id="violet" x2=".3" y2="1"><stop stop-color="#ab80d6"/><stop offset=".38" stop-color="#644795"/><stop offset=".63" stop-color="#402654"/><stop offset="1" stop-color="#1a1235"/></linearGradient>
+<radialGradient id="fire"><stop stop-color="#fffed4"/><stop offset=".3" stop-color="#ffc356"/><stop offset="1" stop-color="#ff125c" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="151" cy="243" rx="108" ry="12" fill="#080d23" opacity=".64"/>
+<g stroke="#17132d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path fill="url(#violet)" d="M76 151 121 160 111 224 81 245 50 236ZM163 164 210 145 239 236 179 240Z"/>
+<path fill="url(#violet)" d="M74 76 140 52 218 73 215 154 167 205 115 198 73 147Z"/>
+<path fill="url(#metal)" d="M76 83 138 109 217 80 194 131 144 180 94 141Z"/>
+<path fill="#421d45" d="M103 125 142 101 181 125 143 178Z"/>
+<path fill="#fe6945" d="M122 133 141 110 162 133 143 160Z"/>
+<path fill="url(#violet)" d="M81 39 124 16 172 29 187 80 140 111 95 85Z"/>
+<path fill="url(#metal)" d="M80 66 64 16 114 49 145 8 160 48 202 20 188 68 131 85Z"/>
+<path fill="#211435" d="M92 57 168 58 138 92Z"/>
+<path fill="#ffd06b" stroke="#ff5039" d="M109 65 149 65 132 80Z"/>
+<path fill="url(#violet)" d="M13 106 32 58 72 46 99 69 68 131 38 139ZM187 89 226 47 272 67 296 124 229 143Z"/>
+<path fill="url(#violet)" d="M10 160 48 124 86 149 73 211 42 225 7 213ZM209 161 257 126 286 155 289 208 231 222 213 207Z"/>
+<path d="M19 105 61 109 76 79M215 97 244 113 280 102M51 136 33 170 11 175M222 161 255 177 273 169M122 180 145 191 175 178" stroke="#f0ac65" fill="none" stroke-width="6"/>
+<path d="M18 181 45 177 71 189M42 181 32 218M227 191 278 178M251 189 261 214" fill="none"/>
+<circle cx="143" cy="134" r="43" fill="url(#fire)" stroke="none"/></g></svg>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#14445c">
+  <title>云海滑翔</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="flight.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main id="game" data-view="home">
+  <canvas id="sky" aria-label="滑翔赛道，按住画面拖动控制方向"></canvas>
+  <div id="veil"></div>
+  <nav>
+    <a href="/" id="back"><span>‹</span> 回街机厅</a>
+    <div class="actions">
+      <button id="logbook" aria-label="机库与远征徽章">
+        <svg viewBox="0 0 30 24" width="23" height="20" fill="currentColor"><path d="M0 16 15 4l15 12-13-4-2 8-2-8Z"/></svg>机库
+      </button>
+      <button id="help" aria-label="飞行规则"><span>飞行</span>规则</button>
+      <button id="audio" aria-label="切换音效" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="on" d="M16 9q3 3 0 6M19 6q6 6 0 12"/>
+          <path class="off" d="m16 10 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+      <button id="pause" aria-label="暂停" hidden>Ⅱ</button>
+    </div>
+  </nav>
+  <section id="home">
+    <div class="intro">
+      <div class="mark"><svg viewBox="0 0 88 28" width="70" height="27"><path fill="#ec5932" d="M0 25 40 0l46 14-44-3z"/><path fill="#103b52" d="m23 22 17-8 19 1-17 8-3 5-4-7z"/></svg>逐风飞行俱乐部</div>
+      <h1>云海滑翔</h1>
+      <p>俯冲蓄速，借风而起，穿过山谷间的光环。</p>
+    </div>
+    <div class="modes">
+      <button id="race" aria-pressed="true">
+        <svg viewBox="0 0 32 32"><circle cx="15" cy="18" r="11"/><path d="M12 3h6m-3 4V3m10 7 2-2M15 12v6l4 2"/></svg>
+        <span>短程计时<small>2.8 公里 · 20 环</small></span>
+      </button>
+      <button id="trip" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><path d="M2 26 14 5l12 21zm6-11 5 2 3-3 4 3m0-2 3-4 8 15h-6"/></svg>
+        <span>长途远征<small>无限航程 · 可续飞</small></span>
+      </button>
+    </div>
+    <div id="record"></div>
+    <div class="row">
+      <button class="primary" id="start">开始飞行</button>
+      <button id="fresh" hidden>另起航程</button>
+    </div>
+    <small id="storage" hidden>本机未能写入存档，本次仅在内存保留</small>
+    <div class="tips"><kbd>W A S D</kbd> 或 <kbd>方向键</kbd> 飞行　<kbd>空格</kbd> 冲刺　<kbd>P</kbd> 暂停</div>
+    <div class="touchTips">按住画面拖动飞行，按住冲刺键加速</div>
+  </section>
+  <section id="hud" hidden>
+    <div class="timing dark"><small id="mode"></small><b id="clock"></b><span id="bonus"></span></div>
+    <div id="route" class="dark">
+      <span id="region"></span><span id="distance"></span>
+      <div class="bar"><i id="progress"></i></div>
+      <div id="mission" hidden>
+        <span id="objective"></span>
+        <span id="feather" title="风羽可在触云或耗尽升力时自动救援一次">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M4 17C2 9 12 1 22 2l-1 6-6 1 5 1-3 5-6 1 3 1q-3 3-8 2l-3 4H1L15 8Z"/></svg>
+        </span>
+      </div>
+    </div>
+    <div id="flight" class="dark">
+      <div id="dive" class="dark" hidden><span id="action"></span><div class="bar"><i id="charge"></i></div></div>
+      <div><b id="speed"></b> km/h　<b id="alt"></b> m</div>
+      <div class="bar"><i id="fuel"></i></div>
+      <small id="energy"></small>
+    </div>
+    <div id="streak" class="dark"></div>
+    <div id="call"></div>
+    <div id="flash"></div>
+    <div id="hint" class="dark"></div>
+    <div id="fork" hidden>
+      <span id="leftPass"><b id="leftName"></b>
+        <svg viewBox="0 0 120 24" aria-label="顺风线高度走势"><path d="M0 12H120"/><polyline id="leftProfile"/></svg>
+        <small id="leftInfo"></small></span>
+      <span id="rightPass"><b id="rightName"></b>
+        <svg viewBox="0 0 120 24" aria-label="险峰线高度走势"><path d="M0 12H120"/><polyline id="rightProfile"/></svg>
+        <small id="rightInfo"></small></span>
+    </div>
+    <div id="stick" hidden><i></i></div>
+    <button id="burst">冲刺</button>
+  </section>
+  <div id="overlay" hidden>
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="headline">
+      <div class="mark" id="tag"></div>
+      <h2 id="headline"></h2>
+      <div id="fleet" hidden>
+        <canvas width="816" height="272" id="sample" aria-label="滑翔翼涂装预览"></canvas>
+        <div id="swatches" aria-label="可预览的涂装">
+          <button id="paint0">初阳</button><button id="paint1">晴空</button>
+          <button id="paint2">琥珀</button><button id="paint3">暮星</button>
+          <button id="paint4">碧潮</button><button id="paint5">星轨</button>
+        </div>
+      </div>
+      <div id="rules" hidden>
+        <p><strong>掌舵</strong>　方向键或 WASD 控制，向上抬升，向下俯冲。鼠标或触屏在任意空处按住拖动，松开回正。转向有惯性，提前收手。</p>
+        <p><strong>瞄准</strong>　菱形预示现在松手会从哪里穿过光环，绿色表示对准，金色表示精准。穿环以机身中心为准，错过会断连。</p>
+        <p><strong>掠风</strong>　主动俯冲 15 米，翼尖发亮后抬头，获得 1.1 秒免费冲刺。松开俯冲后有 1.25 秒拉起，穿环后可再次蓄势。</p>
+        <p><strong>续航</strong>　穿环恢复升力。遇到分叉任选一侧，绿环补 30 升力并托举，金环送 1.4 秒冲刺。按住空格或冲刺键消耗升力提速。高度或升力归零时，若无风羽则结束。</p>
+        <p><strong>计时</strong>　飞过终点线即完赛。每连续穿过 3 环，下一环起倍率加 1，最高 5 倍。每环减 0.1 秒乘倍率，精准另减 0.25 秒，金环另减 0.6 秒。最终成绩不超过 28、36、47 秒分别获得金、银、铜翼。</p>
+        <p><strong>远征</strong>　每米 1 分。普通环 100 分乘倍率，精准和金环各翻倍。每段 20 环，末环选择下一段。左侧绿环走顺风线，环大风缓。右侧金环走险峰线，速度更快、风更强，穿环得分翻倍。错过末环进入顺风线。</p>
+        <p><strong>换线</strong>　第 5 段起，分叉前预告弯道和风况，折线表示高度变化。暂停可比较下段目标。冲顶段最难，下一段可休整补给。阵风左右交替，波流带来升降，尾风会提高速度。</p>
+        <p><strong>接力</strong>　沿粉色缎带连穿 3 个带旗光环，额外得 1,200 分和 12 升力。中途改走另一环仅中断接力，正常穿环照样计分。遇到换位弯，跟随同色光环逐步换边。</p>
+        <p><strong>追风环</strong>　险峰线上，紫环随风移动，后期还会上下起伏，基础分 150。将菱形对准星标，星标预示你抵达时的环心位置。</p>
+        <p><strong>风羽</strong>　完成本段目标得 1,500 分和一枚风羽。风羽最多带一枚，遇险时自动救援一次。过环、救援和暂停时自动保存远征，可回菜单续飞。</p>
+        <p><strong>机库</strong>　首次完成各山谷目标会解锁对应的机翼涂装。在险峰线上完成目标可得金章，四地金章集齐后解锁星轨。</p>
+      </div>
+      <p id="message"></p>
+      <p id="approach" hidden></p>
+      <div id="plans" hidden>
+        <b id="planTitle"></b>
+        <div id="planWind"></div>
+        <div id="planRidge"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <button class="primary" id="go"></button>
+      <div class="row">
+        <button id="retry">重新飞行</button>
+        <button id="leave">主菜单</button>
+      </div>
+      <div id="options" hidden>
+        <button id="manual">查看规则</button>
+        <button id="mute">关闭音效</button>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

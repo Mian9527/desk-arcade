@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#081d33">
+  <title>天津麻将</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 街机厅</a><strong>天津麻将</strong>
+  <nav>
+    <button data-do="sound" id="sound">音效开</button>
+    <button data-do="speed" id="speed" hidden>常速</button>
+    <button data-do="help" id="help">玩法</button>
+    <button data-do="pause" id="pause" hidden>暂停</button>
+  </nav>
+</header>
+<main id="app"></main>
+<div id="warning" role="status"></div>
+<template id="rules">
+  <article>
+    <div class="eyebrow">第一巡　/　海河牌社</div>
+    <h2>摸一张，打一张</h2>
+    <p>你坐头家，对手依次是柳姨、阿津、海叔。136 张牌，庄家 14 张先出，闲家 13 张，轮到你时自动摸牌。金角是混儿，可代任意牌凑和，不能打、碰或杠。</p>
+    <p>点一张牌预览打出后的听口，再点同一张或「出牌」确认。「提示」会选一张建议牌。未见张数包括对家的手牌和底牌，只是上限。</p>
+    <h3>四副一将，只能自摸</h3>
+    <p>每副用同门连续三张、相同三张或一杠。字牌不能成顺。再凑一对作将。不能吃、点和、抢杠或七对。普通桌须满 2 番，杠分另计。</p>
+    <div class="sample"></div>
+    <p>上例假设翻九条。摸五万补中张，捉五与万子龙共 7 番，无混再翻倍，每家出 14 分。碰走一副还能做龙，碰走两副就放不下龙了。</p>
+    <h3>翻混与算番</h3>
+    <p>按两骰点数从墙尾留墩翻牌。中下滚用翻牌和下一种，九回一，东南西北、中发白各自循环。上中下滚再加上一种，翻风则四风全混。翻出的那张留在桌上。</p>
+    <p>提溜 1。素胡指手里没有混儿，×2。最后摸牌和一张混儿配将，或与两个混儿单独成副，算混吊或双混吊，×2。双混补四、六万可叠捉五。</p>
+    <p>捉五 3，最后摸五万或混儿做四五六万中张。一条龙 4，同门 123、456、789。合计先加成 7，本混龙（龙与翻牌同门）再 ×2。双混吊叠捉五龙时，捉五须独立于龙。各种拆法取合法最高分。</p>
+    <h3>碰、杠和补牌</h3>
+    <p>别人打牌，你有两张一样的可碰，碰后直接出牌。有三张可明杠。摸牌后可用四张暗杠，或给碰组加杠。杠从墙尾补，底牌耗尽再取活墙末张，补牌即和另 ×2。最后一张活牌打出即荒，不再碰杠。</p>
+    <p>明杠和加杠每家给 1 分，暗杠每家给 2 分，荒牌照计。和牌者收三家番分。庄和连庄，闲和轮庄。荒牌连庄，唯独庄无杠而闲有杠时轮庄（黄杠时连庄）。</p>
+    <h3>本馆四桌</h3><div class="variants"></div>
+    <p>各桌统一不设天和地和加番、坐拉庄或金杠。刮大风的混吊须搭配其他番种。家庭与练习桌按本馆所列组合执行，仅记娱乐积分。</p>
+    <p>极少数情况下（如刮大风四副已亮、余两张混儿），若全是混儿且不能和，本馆才放开打混，按小相公处理，本盘失去和牌资格，打出的混儿无人可碰杠。</p>
+    <h3>键鼠与续玩</h3>
+    <p>← → 选牌，Enter 出牌，H 提示，W 和牌，P 碰，空格过，Esc 暂停。也可 Tab 选按钮后按空格或回车。B 留给随手记。切走后需手动继续。</p>
+    <p>一盘和八盘各留一桌，自动保存每一步。八盘结束以累计分最高为胜，同分并列。开同长度新桌会先询问。暂停可重开，重新洗牌并清零本桌积分。</p>
+    <button class="gold" data-do="back">我知道了</button>
+  </article>
+</template>
+</body></html>

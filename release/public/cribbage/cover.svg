@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 900">
+<defs>
+  <radialGradient id="felt" cx=".63" cy=".44" r=".73"><stop stop-color="#397978"/><stop offset=".52" stop-color="#164849"/><stop offset="1" stop-color="#082428"/></radialGradient>
+  <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path stroke="#ebf8cc" opacity=".055" d="M0 0l6 6m-6 0 6-6"/></pattern>
+  <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#985629"/><stop offset=".18" stop-color="#fff2ad"/><stop offset=".44" stop-color="#d49540"/><stop offset=".7" stop-color="#ffe994"/><stop offset="1" stop-color="#a96b34"/></linearGradient>
+  <linearGradient id="wood" x2=".1" y2="1"><stop stop-color="#5c241e"/><stop offset=".21" stop-color="#b65930"/><stop offset=".5" stop-color="#723025"/><stop offset=".73" stop-color="#a34422"/><stop offset="1" stop-color="#56221a"/></linearGradient>
+  <linearGradient id="ivory" x2=".8" y2=".9"><stop stop-color="#fffdeb"/><stop offset="1" stop-color="#f7dfac"/></linearGradient>
+  <linearGradient id="edge"><stop stop-color="#281315"/><stop offset=".07" stop-color="#75311e"/><stop offset=".12" stop-color="#431718"/><stop offset=".9" stop-color="#210f17"/><stop offset="1" stop-color="#71321e"/></linearGradient>
+  <pattern id="grain" width="430" height="120" patternUnits="userSpaceOnUse">
+    <path fill="none" stroke="#340d12" stroke-width="3" opacity=".3" d="M0 6Q34 4 99 8T250 6T430 6M0 20C122 25 130 60 271 36T430 20M0 29C122 34 130 69 271 45T430 29M0 54C119 42 171 84 308 57L430 54M0 75C68 65 126 98 223 86S359 74 430 75M0 91C162 92 176 123 321 102L430 91M0 110Q50 102 97 110T250 110T430 110M119 18q70 35 143 3Z"/>
+    <path stroke="#ffc177" opacity=".26" fill="none" stroke-width="2" d="M0 15Q44 9 96 15T276 15L430 15M0 37Q160 72 231 56T430 37M0 85Q50 82 150 96T430 85M155 24q26 9 72 0Z"/>
+  </pattern>
+  <filter id="shadow" x="-60%" y="-60%" width="230%" height="250%"><feGaussianBlur stdDeviation="15"/></filter>
+  <g id="hole"><circle r="15" fill="url(#gold)"/><circle cy="-2" r="12" fill="#2d1210"/><ellipse cy="1" rx="9" ry="8" fill="#120f11"/></g>
+  <g id="five"><use xlink:href="#hole"/><use xlink:href="#hole" x="43"/><use xlink:href="#hole" x="86"/><use xlink:href="#hole" x="129"/><use xlink:href="#hole" x="172"/></g>
+  <g id="row"><use xlink:href="#five"/><use xlink:href="#five" x="243"/><use xlink:href="#five" x="486"/></g>
+  <g id="star"><path fill="url(#gold)" d="M0-88 15-15 88 0 15 15 0 88-15 15-88 0-15-15Z"/><path fill="#8d4831" d="M0-88 15-15 0 0-15-15-88 0 0 0-15 15 0 88 0 0 15 15 88 0 0 0Z"/></g>
+  <g id="dial"><circle r="76" fill="none" stroke="url(#gold)" stroke-width="5"/><circle r="67" fill="none" stroke="#f8d184" stroke-width="9" stroke-dasharray="2 7"/><use xlink:href="#star" transform="rotate(45) scale(.77)"/><use xlink:href="#star"/><circle r="11" fill="url(#gold)"/></g>
+  <linearGradient id="coral"><stop stop-color="#661931"/><stop offset=".21" stop-color="#ff7153"/><stop offset=".34" stop-color="#ffc199"/><stop offset=".45" stop-color="#ff6749"/><stop offset=".71" stop-color="#be2431"/><stop offset=".9" stop-color="#711331"/><stop offset="1" stop-color="#ed6534"/></linearGradient>
+  <linearGradient id="blue"><stop stop-color="#172745"/><stop offset=".21" stop-color="#20b9ef"/><stop offset=".34" stop-color="#b9ffff"/><stop offset=".45" stop-color="#52dffc"/><stop offset=".71" stop-color="#1377c7"/><stop offset=".9" stop-color="#0a356f"/><stop offset="1" stop-color="#43cde9"/></linearGradient>
+  <g id="peg">
+    <ellipse rx="44" ry="14" cy="1" fill="#2f1016" opacity=".55"/>
+    <path d="M-15 1l-9-99h48L15 1Q0 13-15 1"/>
+    <path fill="url(#gold)" d="M-25-103q25-10 50 0v15q-25 12-50 0Z"/>
+    <path d="M-20-96Q-12-123-34-150Q-52-195-31-218Q0-238 31-218Q52-195 34-150Q12-123 20-96Q0-90-20-96"/>
+    <ellipse rx="36" ry="16" cy="-212" stroke="url(#gold)" stroke-width="4"/>
+    <ellipse cx="-10" rx="17" ry="6" cy="-214" fill="#fff" opacity=".54"/>
+    <path fill="url(#gold)" d="M-41-183q41 19 82 0v13q-41 20-82 0Z"/>
+    <path fill="#ffeed0" opacity=".75" d="M-35-194l4-12 5 18 8 4-9 2-5 16-3-17-11-4Z"/>
+  </g>
+  <path id="heart" fill="#c63232" d="M0 32C-8 18-40 0-28-21Q-15-37 0-19Q15-37 28-21C40 0 8 18 0 32"/>
+  <path id="spade" fill="#122e36" d="M0-37C-6-25-37-8-33 11Q-28 35-5 19L-13 36H13L5 19Q28 35 33 11C37-8 6-25 0-37"/>
+  <g id="card"><rect x="-126" y="-181" width="252" height="370" rx="20" fill="#b4885b" stroke="#562b21" stroke-width="3"/><rect x="-126" y="-186" width="252" height="370" rx="20" fill="url(#ivory)"/><rect x="-114" y="-174" width="228" height="346" rx="14" fill="none" stroke="#b57a40" stroke-width="2"/></g>
+</defs>
+<path fill="url(#felt)" d="M0 0h1200v900H0z"/><path fill="url(#weave)" d="M0 0h1200v900H0z"/>
+<g opacity=".19" transform="translate(758 361) scale(4.8)"><use xlink:href="#dial"/></g>
+<g transform="translate(172 384) rotate(-23) skewX(12) scale(1 .79)">
+  <rect x="-15" y="65" width="952" height="470" rx="86" fill="#041215" filter="url(#shadow)"/>
+  <rect y="53" width="920" height="460" rx="73" fill="url(#edge)"/>
+  <rect y="40" width="920" height="460" rx="73" fill="none" stroke="#ac6537" stroke-width="4"/>
+  <rect y="12" width="920" height="460" rx="73" fill="#43171a" stroke="#b36e39" stroke-width="4"/>
+  <rect width="920" height="460" rx="73" fill="url(#wood)" stroke="url(#gold)" stroke-width="6"/>
+  <rect width="920" height="460" rx="73" fill="url(#grain)"/>
+  <rect x="19" y="19" width="882" height="422" rx="59" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <g fill="none" stroke="url(#gold)" stroke-width="4">
+    <rect x="49" y="49" width="820" height="362" rx="55"/>
+    <rect x="70" y="70" width="778" height="320" rx="40"/>
+    <path d="M115 230H805M115 183H805M115 277H805"/>
+    <path d="M335 85V375M578 85V375" stroke-dasharray="3 8"/>
+  </g>
+  <use xlink:href="#row" x="128" y="108"/><use xlink:href="#row" x="128" y="154"/>
+  <use xlink:href="#row" x="128" y="306"/><use xlink:href="#row" x="128" y="352"/>
+  <g transform="translate(460 230)"><circle r="93" fill="#552321"/><use xlink:href="#dial"/></g>
+  <use xlink:href="#star" transform="translate(180 230) scale(.44)"/><use xlink:href="#star" transform="translate(742 230) scale(.44)"/>
+  <path fill="#20121b" opacity=".68" filter="url(#shadow)" d="M128 305l121-131 90-15-55 129-107 34ZM372 154l113-115 92 17-65 88-101 24Z"/>
+</g>
+<use xlink:href="#peg" fill="url(#blue)" transform="translate(585 341) rotate(-5) scale(1.1)"/>
+<use xlink:href="#peg" fill="url(#coral)" transform="translate(431 537) rotate(-6) scale(1.3)"/>
+<use xlink:href="#peg" fill="url(#coral)" transform="translate(550 486) rotate(-6) scale(.89)"/>
+<use xlink:href="#peg" fill="url(#blue)" transform="translate(340 406) rotate(-5) scale(.86)"/>
+<g fill="#050e16" opacity=".76" filter="url(#shadow)"><ellipse cx="845" cy="668" rx="303" ry="152"/></g>
+<g transform="translate(693 607) rotate(-17)">
+  <use xlink:href="#card"/><rect x="-113" y="-174" width="226" height="344" rx="12" fill="#153c48" stroke="url(#gold)" stroke-width="4"/>
+  <path stroke="url(#gold)" fill="none" stroke-width="3" d="M0-158 100 0 0 158-100 0ZM-95-154H95V154H-95Z"/><use xlink:href="#dial"/>
+</g>
+<g transform="translate(819 563) rotate(6)">
+  <use xlink:href="#card"/><use xlink:href="#spade" transform="translate(-86 -137) scale(.58)"/><use xlink:href="#spade" transform="scale(2.5)"/>
+</g>
+<g transform="translate(976 582) rotate(24)">
+  <use xlink:href="#card"/>
+  <use xlink:href="#heart" x="-63" y="-104"/><use xlink:href="#heart" x="63" y="-104"/><use xlink:href="#heart"/>
+  <g transform="rotate(180)"><use xlink:href="#heart" x="-63" y="-104"/><use xlink:href="#heart" x="63" y="-104"/></g>
+</g>
+</svg>

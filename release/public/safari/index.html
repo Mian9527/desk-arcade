@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>林野镜头</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="ecology.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="wildlife.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="safari">
+<header>
+<a href="/" id="back">‹　回街机厅</a>
+<div class="brand"><i class="iris"></i>林野镜头</div>
+<nav><button id="sound">音效开</button><button id="guide">拍摄指南</button></nav>
+</header>
+<main>
+<section id="menu" class="screen">
+ <div class="glimmer"></div>
+ <div class="intro">
+  <div class="kicker"><i class="iris"></i> 自然摄影手记　/　第一卷</div>
+  <h1>林野镜头</h1>
+  <p>穿过松林，沿足迹去看晨光里的生灵。</p>
+  <div class="starts">
+   <button id="quick" class="gold">快速拍摄</button>
+   <button id="tour">考察旅程</button>
+  </div>
+  <div class="captions"><span>90 秒 · 拍下两种动物</span><span>四站 · 专题与路线选择</span></div>
+  <button id="resume" hidden>继续考察</button>
+  <div class="shelf"><button id="album">我的相册</button><button id="book">物种图鉴</button></div>
+  <small id="records"></small><small id="high"></small>
+ </div>
+ <div class="plate">01　/　梅花鹿　　松影谷</div>
+</section>
+<section id="camp" class="screen paper" hidden></section>
+<section id="play" class="screen" hidden>
+ <div class="status"><strong id="location"></strong><span id="timer"></span><span id="film"></span><button id="notes">手记</button><button id="pause">暂停</button></div>
+ <div class="task"><b id="mission"></b><span id="bonus"></span></div>
+ <div class="rig">
+  <div class="wild"><canvas id="field" width="1440" height="810" aria-label="拖动取景框，点动物对焦，点金色足迹追踪"></canvas>
+   <span id="sign" hidden></span><span id="toast" role="status" hidden></span><div id="flash"></div>
+  </div>
+  <aside>
+   <canvas id="lens" width="480" height="300" aria-label="取景预览"></canvas>
+   <div class="meter"><b id="subject"></b><span id="rating"></span></div>
+   <div id="advice"></div>
+   <div id="details"></div>
+   <div class="zoom"><button id="out" aria-label="缩小">−</button><b id="scale"></b><button id="in" aria-label="放大">＋</button></div>
+   <div class="actions"><button id="focus">对焦</button><button id="shoot" class="gold">快门</button></div>
+   <div class="tools"><button id="blind">潜伏</button><button id="end">收工</button></div>
+  </aside>
+ </div>
+ <div class="strip"><span id="trail"></span><span id="noise"></span><button id="gear" disabled></button></div>
+ <div id="hint">点动物对焦 · 拖动取景 · 滚轮变焦 · 空格拍摄 · 点金色足迹追踪珍稀动物</div>
+</section>
+<section id="result" class="screen paper" hidden></section>
+<section id="collection" class="screen paper" hidden></section>
+</main>
+<div id="notice" hidden>本机存储不可用，本次进度仅临时保留。</div>
+<dialog id="popup"></dialog>
+</div>
+</body>
+</html>

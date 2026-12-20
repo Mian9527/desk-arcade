@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082f30">
+<title>斗兽棋</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="forest.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="mind.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header class="rail">
+  <a href="/">‹ 返回街机厅</a>
+  <strong>斗兽棋</strong>
+  <nav><button id="sound">音效开</button><button id="help">玩法</button></nav>
+</header>
+<div id="warning" role="alert" hidden></div>
+<main>
+  <section id="home">
+    <div class="poster">
+      <div><span class="kicker">双 河 谷　 /　八 兽 争 锋</span>
+        <h1>斗兽棋</h1><p>小鼠拦江，狮虎飞渡。谁先闯进对方兽穴？</p>
+      </div>
+    </div>
+    <section class="paper options">
+      <h2>开一桌</h2>
+      <div class="tabs" id="mode" aria-label="对手"></div>
+      <div class="tabs" id="level" aria-label="电脑难度"></div>
+      <div class="label">棋桌<span>左右切换查看规则差异</span></div>
+      <div class="tabs" id="table" aria-label="棋桌"></div>
+      <div id="extras" hidden></div>
+      <p id="rules"></p>
+      <div class="label">赛制<span>每种赛制独立存档</span></div>
+      <div class="tabs" id="format" aria-label="赛制"></div>
+      <p id="detail"></p>
+      <button class="gold" id="start">开始对局</button>
+      <div id="saves"></div>
+    </section>
+  </section>
+  <section id="arena" hidden>
+    <aside class="paper summary">
+      <div class="mini"></div>
+      <div class="inset">
+        <span class="kicker" id="type"></span>
+        <h2 id="contest"></h2>
+        <div id="score"></div>
+        <div class="legend"><span>穴</span> 攻入即胜　 <span>阱</span> 落陷失力</div>
+        <p id="brief"></p>
+      </div>
+    </aside>
+    <div class="center">
+      <div id="turn"></div>
+      <div class="frame">
+        <div id="files" aria-hidden="true">ABCDEFG</div>
+        <div id="ranks" aria-hidden="true">987654321</div>
+        <div id="board" role="group" aria-label="斗兽棋盘"></div>
+      </div>
+      <div id="cue" role="status"></div>
+    </div>
+    <aside class="paper dock">
+      <div class="inset">
+        <div class="toolrow">
+          <button id="hint">提示</button><button id="undo">悔棋</button><button id="pause">暂停</button>
+        </div>
+        <div id="last"></div>
+        <div class="label">行棋录<span id="remaining"></span></div>
+        <ol id="log"></ol>
+        <div class="toolrow"><button id="restart">本局重开</button><button id="back">返回菜单</button></div>
+      </div>
+    </aside>
+    <div id="veil" hidden>
+      <section class="paper inset">
+        <span class="kicker">双 河 谷</span><h2>对局已暂停</h2>
+        <p id="paused"></p>
+        <button class="gold" id="resume">继续对局</button>
+        <div class="toolrow"><button id="again">本局重开</button><button id="leave">返回菜单</button></div>
+      </section>
+    </div>
+  </section>
+</main>
+<dialog id="sheet" class="paper inset" aria-labelledby="title">
+  <h2 id="title"></h2>
+  <div id="body"></div>
+  <div id="actions"></div>
+</dialog>
+</body>
+</html>

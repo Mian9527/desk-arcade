@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07314b">
+<title>雪山回转</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main id="slalom">
+ <canvas id="snow" aria-label="滑雪赛道" hidden></canvas>
+ <header>
+  <a href="/">‹　返回街机厅</a>
+  <nav><button id="sound">音效 开</button><button id="help">滑雪教学</button><button id="pause" hidden>Ⅱ 暂停</button></nav>
+ </header>
+ <section id="home">
+  <div class="menu">
+   <div class="brand"><svg viewBox="0 0 72 30" width="60" height="25" aria-hidden="true"><path fill="currentColor" d="M0 29 30 1l7 8-9 9-3-4-14 15zm18 0L48 1l24 28H57L45 13 30 29Z"/></svg>高山竞速　/　1 人</div>
+   <h1>雪山<span>回转</span></h1>
+   <p class="lead">穿过两杆，切向金色雪线，抢下每一秒。</p>
+   <div class="tracks">
+    <button id="prev" aria-label="上一座山">‹</button>
+    <div><strong id="hill"></strong><small id="difficulty"></small><p id="desc"></p></div>
+    <button id="next" aria-label="下一座山">›</button>
+   </div>
+   <div class="modes">
+    <button id="quick" class="primary">短局计时 <span>↗</span><small id="shortrecord"></small></button>
+    <button id="cup">两轮杯赛 <span>↗</span><small id="longrecord"></small></button>
+   </div>
+   <button id="resume" hidden></button>
+   <button id="ghost" aria-pressed="true">个人轨迹　开</button>
+   <p class="keys">← → 压刃　 ↑ 收身　 ↓ 刹车　 P 暂停</p>
+  </div>
+ </section>
+ <section id="race" hidden>
+  <div id="hud">
+   <div class="panel"><small id="mode"></small><strong id="timer"></strong><small id="target"></small></div>
+   <div class="panel" id="guide">
+    <div><b id="gate"></b> <i id="range"></i></div>
+    <div id="bar"><div id="window"><span id="cut"></span></div><div id="pin"></div></div>
+    <small id="split"></small>
+   </div>
+   <div class="panel" id="ski"><small id="surface"></small><strong id="velocity"></strong> km/h<small id="stance"></small></div>
+  </div>
+  <div id="progress"><div></div></div>
+  <div id="callout" aria-live="polite"></div>
+  <div id="buttons">
+   <div><button data-input="left" aria-label="向左压刃">◀</button><button data-input="right" aria-label="向右压刃">▶</button></div>
+   <div><button data-input="brake">刹车</button><button data-input="tuck">收身</button></div>
+  </div>
+ </section>
+ <section id="shade" hidden>
+  <div id="card" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
+   <div id="eyebrow"></div>
+   <h2 id="heading"></h2>
+   <div id="body"></div>
+   <div id="actions"></div>
+  </div>
+ </section>
+ <div id="storage" hidden role="status"></div>
+</main>
+</body>
+</html>

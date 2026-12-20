@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2832">
+<title>汉诺塔</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="land" aria-hidden="true">
+  <div class="mist"></div>
+  <svg class="birds" viewBox="0 0 230 100" fill="currentColor">
+    <path d="M2 41Q28 37 47 58Q63 37 94 41Q63 46 50 66L46 78L42 65Q30 50 2 41"/>
+    <path d="M100 8Q117 10 124 22Q140 13 156 20Q136 20 123 30Q117 16 100 8M142 65Q162 51 184 60Q191 39 219 37Q193 45 187 69Q163 57 142 65"/>
+  </svg>
+  <div class="lights"></div>
+</div>
+<header>
+  <a href="/" class="plain"><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M4 12h17"/></svg>回街机厅</a>
+  <div class="brand">汉诺塔</div>
+  <nav>
+    <button class="plain" id="sound"><svg viewBox="0 0 24 24"><path d="M4 10h4l5-5v14l-5-5H4zM16 8q5 4 0 8m3-11q7 7 0 14"/></svg><span>音效开</span></button>
+    <button class="plain" id="help"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>玩法</button>
+  </nav>
+</header>
+<main>
+  <section id="home">
+    <div id="menu">
+      <div class="kicker"><span></span> 云 山 九 重 <span></span></div>
+      <h1>汉诺塔</h1>
+      <p class="tag">一盘一移，把整座塔搬到对岸。</p>
+      <button class="choice primary" id="quick" aria-label="七步小局">
+        <svg viewBox="0 0 40 40"><path d="M4 34h32M7 28h26v4H7zM11 21h18v4H11zM15 14h10v4H15zM20 14V6m-2 0 2-3 2 3-2 3z"/></svg>
+        <strong>七步小局</strong><small>三盘入门</small>
+      </button>
+      <button class="choice" id="campaign" aria-label="云路挑战">
+        <svg viewBox="0 0 40 40"><path d="M2 32 14 11l6 10 6-15 12 26zM10 18l4 1 3-3M22 16l3-2 2 3 3-1M20 21l-5 11"/></svg>
+        <strong>云路挑战</strong><small>六章廿四关</small>
+      </button>
+      <button class="choice" id="free" aria-label="自由沙盘">
+        <svg viewBox="0 0 40 40"><path d="M3 33h34M8 30V7m12 23V7m12 23V7M3 26h10v4H3zM16 22h8v4h-8zM15 26h10v4H15zM29 26h6v4h-6z"/></svg>
+        <strong>自由沙盘</strong><small>自定起终局</small>
+      </button>
+      <button class="resume" id="resume" hidden></button>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="strip">
+      <div class="info">
+        <small id="mode"></small>
+        <h2 id="level"></h2>
+        <span id="variant"></span>
+      </div>
+      <button class="target" id="inspect" aria-label="放大查看目标摆法" aria-haspopup="dialog">
+        <small>目标摆法<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6m-3-3h6"/></svg></small>
+        <span id="goal"></span>
+      </button>
+      <div class="stats">
+        <div><small>已走</small><b id="steps">0</b></div>
+        <div><small>最少</small><b id="par">7</b></div>
+        <div><small>还需</small><b id="left">7</b></div>
+      </div>
+    </div>
+    <div id="board" role="group" aria-label="棋盘"></div>
+    <div id="message" role="status"></div>
+    <div id="tools">
+      <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5l-6 6 6 6M4 11h10q7 0 7 9"/></svg>撤销</button>
+      <button id="redo"><svg viewBox="0 0 24 24"><path d="M15 5l6 6-6 6m5-6H10q-7 0-7 9"/></svg>重做</button>
+      <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17C9 13 5 13 5 9a7 7 0 0 1 14 0c0 4-4 4-4 8zM10 21h4"/></svg>提示</button>
+      <button id="demo"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg>演示</button>
+      <button id="restart"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>重开</button>
+      <button id="pause"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="4"/></svg>暂停</button>
+    </div>
+    <div id="demoTools" hidden>
+      <button id="auto">停一下</button>
+      <button id="next">走一步</button>
+      <button id="speed">速度 ×1</button>
+      <button id="exit">返回原局</button>
+    </div>
+    <div id="legend">数字键选柱　·　Z 撤销　Y 重做　H 提示　Esc 暂停　·　B 随手记</div>
+  </section>
+</main>
+<div id="shade" hidden>
+  <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1"></section>
+</div>
+<div id="storage" role="status" hidden></div>
+</body>
+</html>

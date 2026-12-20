@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#125357">
+  <title>小镇调车</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="yard.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="travel.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="paint.js"></script>
+  <script defer src="yard.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 80 64" aria-hidden="true">
+        <g stroke="#203e43" stroke-width="4" stroke-linejoin="round">
+          <path d="M10 48V13H39V24H65V47Z" fill="#e9543e"/>
+          <path fill="#ffcc54" d="M5 15V8H42V15ZM50 24 46 11H65L61 24ZM58 54V44H68L76 54Z"/>
+          <path fill="#fffbdd" d="M18 22H30V34H18Z"/>
+          <path fill="#127472" d="M7 42H66V49H7Z"/>
+          <circle cx="22" cy="50" r="10" fill="#ffda73"/>
+          <circle cx="49" cy="51" r="8" fill="#ffda73"/>
+          <path d="M22 49L50 52"/>
+        </g>
+      </svg>
+      <h1>小镇调车</h1>
+    </div>
+    <nav>
+      <a href="/">‹ 回街机厅</a>
+      <button id="album">集章册</button>
+      <button id="sound">音效开</button>
+      <button id="rules">玩法规则</button>
+    </nav>
+  </header>
+  <div class="board">
+    <section class="scene">
+      <div class="map">
+        <canvas width="1200" height="720" aria-label="铁路地图，左侧南北车库发车，右侧按字母对应站台"></canvas>
+        <div id="levers"></div>
+        <span id="badge" hidden>已暂停 · 可调道岔</span>
+      </div>
+      <div class="strip"><b id="tag">调度指南</b><span id="hint">把列车送到同字母的站台，过桥前记得让车。</span></div>
+    </section>
+    <aside>
+      <section id="menu">
+        <div class="heading"><h2>选择班次</h2><b id="stars">★ 0 / 18</b></div>
+        <div id="list"></div>
+        <button id="endless" class="primary"><span>∞　长途值班</span><small id="record"></small></button>
+        <button id="daily"><span>☀　今日班表</span><small id="dayBest"></small></button>
+        <p id="storage">进度自动保存在本机</p>
+      </section>
+      <section id="panel" hidden>
+        <div class="heading"><h2 id="shift"></h2><b id="clock"></b></div>
+        <div class="score">
+          <div>到站<b id="progress"></b></div>
+          <div>得分<b id="points"></b></div>
+          <div>安全<b id="lives"></b></div>
+        </div>
+        <button id="mission" hidden aria-label="查看本站任务和班表">
+          <span class="seal" id="symbol"></span>
+          <span class="job"><b id="goal"></b><span class="meter"><span id="filled"></span></span><small id="routeStatus"></small></span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <div class="departures">
+          <button id="north" class="dispatch"><b>北</b><span></span><em>发车 F</em></button>
+          <button id="south" class="dispatch"><b>南</b><span></span><em>发车 J</em></button>
+        </div>
+        <div class="transport">
+          <button id="pause" class="primary">Ⅱ 暂停</button>
+          <button id="speed">1×</button>
+          <button id="undo">↶ 回退</button>
+        </div>
+        <div class="tools"><button id="back">选关</button><button id="retry">重玩</button></div>
+      </section>
+    </aside>
+  </div>
+  <footer><span>●</span> 黄线表示当前路线　 <strong>Q / W</strong> 信号灯　 <strong>1 – 5</strong> 道岔　 <strong>空格</strong> 暂停　 <strong>Z</strong> 回退</footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">调度员手册</h2>
+  <ol>
+    <li><b>认站台</b>　车顶字母和颜色对应终点。通常从上到下是 A 枫林、B 海湾、C 蜜田、D 紫藤。花市会换站，看右侧站牌。</li>
+    <li><b>扳道岔</b>　点击黄色箭头或按数字键。沿黄线看去向，车头过岔即锁定这一段。第 4 关起，4 号向上直达最上站，5 号向下直达最下站。</li>
+    <li><b>错开发车</b>　每班就绪后 4 秒自动发车，也可点北库 F、南库 J 抢先出发。两车同时进桥会急刹，先让一列领先一个车身。</li>
+    <li><b>红灯让车</b>　点绿色信号或按 Q / W 拦车，再点放行。信号只管还没过灯的车。外侧捷径不经过信号灯。</li>
+    <li><b>守时得分</b>　急刹、错站、超时各扣一颗心，扣完结束。闪电特快通常只有 12 秒。车顶倒计时显示剩余时限，「余量」是扣除最快行程后还能等的秒数。越早到站、连送越多，分数越高。</li>
+    <li><b>暂停与回退</b>　空格暂停后仍可调度。Z 通常回退约 5 秒，错站时尽量回到走错的岔口前。短关不限次数，按剩余心数评星。</li>
+    <li><b>长途与今日班表</b>　长途每段选下一条线路，今日班表每天固定三段。点任务票可看详情。每连送 8 列补一颗心，回退票起始 2 张，集章补 1 张，上限 3 张。</li>
+    <li><b>选线路</b>　宽裕班每列多 2 秒。加班车多一批，送达每列多 50 分。从长途第 4 段起，加班车还会遇上换站、自动换向或单侧外线检修。选路前会预告。</li>
+    <li><b>接力过桥</b>　长途和今日班表里，两库列车交替过桥，紧跟前车且没有急刹，后车送对站再加 80 分。发车按钮或放行提示变金色时可以试试。错过不扣分。</li>
+    <li><b>收集车站章</b>　完成任务并收班得章，加 250 分。本段无失误也没用回退票，改得金章和 500 分。没拿章也能继续。打开集章册可换车身涂装。</li>
+  </ol>
+  <button class="primary" id="close">知道了</button>
+</dialog>
+<dialog id="station" class="ticketWindow" aria-labelledby="stationTitle">
+  <div class="receipt">
+    <span class="seal" id="stationSeal"></span>
+    <div><h2 id="stationTitle"></h2><p id="award"></p></div>
+  </div>
+  <p class="bill" id="bill"></p>
+  <h3 id="chooseLine"></h3>
+  <div id="offers"></div>
+  <button id="leaveStation" class="plain">保存并回选关</button>
+</dialog>
+<dialog id="manifest" class="ticketWindow" aria-labelledby="lineName">
+  <div class="receipt">
+    <span class="seal" id="lineSeal"></span>
+    <div><h2 id="lineName"></h2><p id="lineGoal"></p></div>
+  </div>
+  <p id="lineTip"></p>
+  <p class="bill" id="legStats"></p>
+  <h3>待发班次</h3>
+  <div id="timetable"></div>
+  <p id="legend" class="fine"></p>
+  <button class="primary" id="closeManifest">返回调度</button>
+</dialog>
+<dialog id="passport" class="ticketWindow" aria-labelledby="albumTitle">
+  <div class="heading"><h2 id="albumTitle">小镇集章册</h2><b id="stampCount"></b></div>
+  <p class="fine" id="career"></p>
+  <div id="stamps"></div>
+  <p class="fine" id="origin"></p>
+  <h3>车库涂装</h3>
+  <div id="paints"></div>
+  <button class="primary" id="closeAlbum">返回</button>
+</dialog>
+<dialog id="restart" class="ticketWindow" aria-labelledby="restartTitle">
+  <h2 id="restartTitle">重新发车？</h2>
+  <p>将从第一段重新开始，替换这趟行程的进度。已收集的车站章和本机纪录会保留。</p>
+  <button id="cancelRestart" class="primary">保留进度</button>
+  <div class="tools"><button id="repeatSeed">重跑原班表</button><button id="changeSeed">随机新班表</button></div>
+</dialog>
+<dialog id="finish" aria-labelledby="result">
+  <h2 id="result"></h2>
+  <div id="medal"></div>
+  <p id="summary"></p>
+  <button class="primary" id="next"></button>
+  <div class="tools"><button id="choose">选关</button><button id="again">重玩</button></div>
+</dialog>
+</body>
+</html>

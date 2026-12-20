@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d2427">
+<title>将棋</title>
+<link rel="icon" href="stone.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="match.js"></script>
+<script defer src="mind.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　回街机厅</a>
+  <div class="brand" hidden>将棋</div>
+  <nav><button id="sound">音效开</button><button id="guide">棋规</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main id="home">
+  <article>
+    <div class="eyebrow">月 下 棋 庭</div>
+    <h1>将棋</h1>
+    <p>九路攻防，取敌之子为己用。</p>
+    <div class="menu">
+      <button id="resume" aria-label="继续对局" class="primary" hidden>继续对局<small></small></button>
+      <button id="short" aria-label="诘将棋练习" class="primary">诘将棋练习<small></small></button>
+      <button id="long" aria-label="完整对局">完整对局<small>电脑 · 同屏</small></button>
+      <button id="learn" aria-label="新手入门">新手入门<small>走法与打入</small></button>
+    </div>
+    <div id="record"></div>
+    <button id="archive" hidden>上局复盘</button>
+  </article>
+</main>
+<main id="table" hidden>
+  <section class="players">
+    <div id="toprack" class="stand"></div>
+    <div id="turn" aria-live="polite"></div>
+    <div id="bottomrack" class="stand"></div>
+  </section>
+  <section class="stage" aria-label="棋盘">
+    <div id="board" role="group" aria-label="方向键移动，回车选子或落子"></div>
+    <div id="files" aria-hidden="true"></div>
+    <div id="ranks" aria-hidden="true"></div>
+  </section>
+  <section class="tools">
+    <h2 id="mode"></h2>
+    <div id="help" role="status"></div>
+    <div class="pair">
+      <button id="hint">提示</button><button id="undo">悔棋</button>
+      <button id="marks">方向开</button><button id="review">复盘</button>
+    </div>
+    <div class="scroll">
+      <h3>棋谱 <span id="count"></span></h3>
+      <div id="log"></div>
+    </div>
+    <div id="playactions">
+      <button id="claim" hidden>入玉计点</button>
+      <button id="finish">认输</button><button id="reset">重来</button>
+    </div>
+    <div id="replay" hidden>
+      <button id="prev">上手</button><button id="next">下手</button><button id="back">退出复盘</button>
+    </div>
+  </section>
+</main>
+<aside id="warning" role="alert" hidden></aside>
+<dialog id="sheet" aria-labelledby="heading">
+  <h2 id="heading"></h2><div id="content"></div><div id="actions"></div>
+</dialog>
+</body>
+</html>

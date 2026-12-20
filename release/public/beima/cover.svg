@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 600">
+<defs>
+ <linearGradient id="sky" x2="0.3" y2="1"><stop stop-color="#0a2036"/><stop offset=".36" stop-color="#375371"/><stop offset=".57" stop-color="#d27a62"/><stop offset="1" stop-color="#291736"/></linearGradient>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#203955"/><stop offset="1" stop-color="#0a192b"/></linearGradient>
+ <linearGradient id="jade" x2=".8" y2=".2"><stop stop-color="#12494f"/><stop offset=".35" stop-color="#37b291"/><stop offset=".9" stop-color="#06635b"/><stop offset="1" stop-color="#023e45"/></linearGradient>
+ <linearGradient id="ivory" x2=".8" y2=".95"><stop stop-color="#fff"/><stop offset=".54" stop-color="#ffefcb"/><stop offset="1" stop-color="#e1b580"/></linearGradient>
+ <linearGradient id="moon" x2=".3" y2="1"><stop stop-color="#fff4bb"/><stop offset=".75" stop-color="#fdb375"/><stop offset="1" stop-color="#f1684d"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffdc65"/><stop offset=".52" stop-color="#f85128"/><stop offset="1" stop-color="#94152a"/></radialGradient>
+ <pattern id="grid" width="14" height="18" patternUnits="userSpaceOnUse"><rect width="10" height="14" fill="#f3945d"/><path d="M5 0v14M0 6h10" stroke="#7f4643" stroke-width="2"/></pattern>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dy="12" dx="4" stdDeviation="9" flood-color="#041121" flood-opacity=".8"/></filter>
+ <g id="eaves">
+  <path fill="#132339" d="M-224 0Q-57 -22 -10 -78L0 -105L10 -78Q57 -22 224 0L260 -11Q246 10 201 19L176 39H-176L-201 19Q-246 10 -260 -11Z"/>
+  <path fill="none" stroke="#e6a65e" stroke-width="4" d="M-260 -11Q-225 14 -35 -55Q0 -71 35 -55Q225 14 260 -11M-182 27H182"/>
+  <path fill="none" stroke="#9a6554" stroke-width="3" d="M-216 10L-189 16H189L216 10M-145 2H145M-95 -13H95M-55 -30H55"/>
+ </g>
+ <g id="lamp">
+  <path d="M0 -240V96" stroke="#f0bc65" stroke-width="3"/>
+  <ellipse rx="45" ry="50" fill="url(#glow)"/>
+  <g stroke="#8b1c24" stroke-width="2" fill="none" opacity=".55"><ellipse rx="28" ry="50"/><ellipse rx="11" ry="50"/></g>
+  <path d="M-19 -48H19M-20 47H20" stroke="#ecaa54" stroke-width="9"/><path d="M-18 -54H18M-18 53H18" stroke="#541829" stroke-width="7"/>
+  <path d="M-6 75L-10 126H10L6 75Z" fill="#d42e25"/><circle cy="72" r="6" fill="#f5bc57"/>
+ </g>
+ <g id="tile">
+  <rect x="-79" y="-86" width="158" height="222" rx="21" fill="url(#jade)" stroke="#042936" stroke-width="2"/>
+  <rect x="-79" y="-99" width="158" height="221" rx="21" fill="#bf8a59"/>
+  <rect x="-79" y="-110" width="158" height="219" rx="21" fill="url(#ivory)"/>
+  <rect x="-74" y="-105" width="148" height="209" rx="18" fill="none" stroke="#fff6d9" stroke-width="3"/>
+ </g>
+ <g id="coin" fill="currentColor">
+  <circle r="26"/><circle r="21" stroke="#fff4ce" fill="none" stroke-width="2"/><circle r="14" stroke="#fff4ce" fill="none" stroke-dasharray="2 5.33" stroke-width="7"/><circle r="6" fill="#fff6cd"/>
+ </g>
+ <g id="stick" fill="#037164" stroke="#024342" stroke-width="2">
+  <rect x="-11" y="-42" width="22" height="84" rx="7"/>
+  <path d="M-13 -29H13M-13 0H13M-13 29H13" stroke-width="7"/><path d="M-6 -38V38" stroke="#63cf97" stroke-width="3"/>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V600H0z"/>
+<circle cx="534" cy="198" r="163" fill="url(#moon)"/>
+<circle cx="534" cy="198" r="176" stroke="#ffc977" stroke-width="1" opacity=".6" fill="none"/>
+<g fill="#ffe3a5"><circle cx="240" cy="62" r="2"/><circle cx="290" cy="111" r="3"/><circle cx="339" cy="45" r="2"/><circle cx="385" cy="100" r="2"/><circle cx="709" cy="49" r="3"/><circle cx="203" cy="168" r="2"/></g>
+<path fill="#fff0b4" opacity=".55" d="M205 161H314q32 -40 66 -10q34 -11 52 4h42l20 6zm385 30h66q33 -37 64 -9h80v9zM339 103h62q12 -16 29 -6h72l-13 6z"/>
+<path d="M488 104q19 -2 29 12q3 -12 23 -13q-19 8 -21 21q-10 -15 -31 -20M549 84q15 1 22 10q6 -9 18 -8l-18 14Z" fill="#532936"/>
+<path fill="#3c374c" d="M0 280L187 213L265 258L339 220L585 271L737 229L800 261V430H0Z"/>
+<g transform="translate(315 227) scale(.66)">
+ <rect x="-175" width="350" height="230" fill="#632f32"/><rect x="-152" y="18" width="304" height="66" fill="url(#grid)"/>
+ <use xlink:href="#eaves" transform="scale(.86)"/><use xlink:href="#eaves" transform="translate(0 96)"/>
+ <rect x="-174" y="136" width="348" height="58" fill="url(#grid)"/>
+</g>
+<path fill="url(#ink)" d="M0 294q121 66 247 59l199 8q187 -27 354 -91v330H0Z"/>
+<path d="M0 314q71 57 234 63M0 332q71 57 234 63M800 275l-156 59" fill="none" stroke="#cf7753" stroke-width="4"/>
+<use xlink:href="#lamp" transform="translate(83 104) scale(1.23)"/>
+<use xlink:href="#lamp" transform="translate(164 64) scale(.74)"/>
+<use xlink:href="#lamp" transform="translate(755 110) scale(.84)"/>
+<g filter="url(#shadow)">
+ <g transform="translate(653 340) rotate(22)"><use xlink:href="#tile"/><use xlink:href="#stick" transform="translate(-27 -38)"/><use xlink:href="#stick" transform="translate(26 36)"/></g>
+ <g transform="translate(385 376) rotate(-22)"><use xlink:href="#tile"/><use xlink:href="#coin" color="#116363" transform="scale(2.45)"/><use xlink:href="#coin" color="#bb2e24" transform="scale(.86)"/></g>
+ <g transform="translate(538 395) rotate(-4) scale(1.16)">
+  <use xlink:href="#tile"/>
+  <g color="#17446a"><use xlink:href="#coin" x="-35" y="-61"/><use xlink:href="#coin" x="35" y="61"/></g>
+  <g color="#05705b"><use xlink:href="#coin" x="35" y="-61"/><use xlink:href="#coin" x="-35" y="61"/></g>
+  <use xlink:href="#coin" color="#ce3028" transform="scale(1.16)"/>
+ </g>
+</g>
+<path fill="#ffb960" d="M265 304l5 16 14 5-14 4-5 17-5-17-13-4 13-5zm449 171 6 21 19 5-19 5-6 22-5-22-19-5 19-5zM451 204l3 12 12 4-12 3-3 11-3-11-11-3 11-4z"/>
+</svg>

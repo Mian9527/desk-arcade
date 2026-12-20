@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>山东麻将</title>
+<link rel="stylesheet" href="table.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<a href="/">‹ 街机厅</a>
+<b id="brand">齐鲁牌社</b>
+<nav>
+<button data-do="help">玩法</button>
+<button data-do="sound" id="sound">音效开</button>
+<button data-do="pause" id="pause" hidden>暂停</button>
+</nav>
+</header>
+<div id="warning" role="status"></div>
+<section id="home"></section>
+<section id="play" hidden></section>
+<section id="shade" hidden><article role="dialog" aria-modal="true" aria-labelledby="title" tabindex="-1"></article></section>
+</main>
+</body>
+</html>

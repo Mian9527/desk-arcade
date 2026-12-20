@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>十三张</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header class="mast">
+  <a href="/">‹ 返回街机厅</a>
+  <strong><img src="mark.svg" alt="">十三张</strong>
+  <nav><button data-act="audio" id="audio">音效开</button><button data-act="teach">玩法教学</button><button data-act="pause" id="pause" hidden>暂停</button></nav>
+</header>
+<div id="warning" role="status" hidden></div>
+<main id="game"></main>
+<dialog id="sheet" aria-labelledby="sheettitle"></dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>

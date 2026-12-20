@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1a4d59"/><stop offset=".43" stop-color="#80b5a4"/><stop offset=".7" stop-color="#fbd395"/><stop offset="1" stop-color="#ad6250"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffdd9b"/><stop offset="1" stop-color="#ffd691" stop-opacity="0"/></radialGradient>
+ <linearGradient id="lake" x2=".25" y2="1"><stop stop-color="#448583"/><stop offset=".56" stop-color="#113e46"/><stop offset="1" stop-color="#07242c"/></linearGradient>
+ <linearGradient id="jade" x2="0.85" y2=".45"><stop stop-color="#083934"/><stop offset=".65" stop-color="#108570"/><stop offset="1" stop-color="#44bc91"/></linearGradient>
+ <linearGradient id="bone" x2=".3" y2="1"><stop stop-color="#fffdea"/><stop offset=".75" stop-color="#ffe9b9"/><stop offset="1" stop-color="#e8bf81"/></linearGradient>
+ <pattern id="ripples" width="123" height="33" patternUnits="userSpaceOnUse"><path stroke="#f8cc81" stroke-width="1.4" d="M30 6h65M3 17h31m29 6h39M0 26h12m100 0h11"/></pattern>
+ <g id="house">
+  <path fill="#102e38" d="M0 0h173v86H0z"/>
+  <path fill="#e9d7ae" d="M0 7l24-13v-18l20-6v-20l30 14v21l19 9v20l87 3v69H0z"/>
+  <path fill="#173644" d="M94 14l-4-16 24 8 38-4 40-14-17 28-68 13zM6 19v67H-5V8zm1-12L-9 3l32-11v-14l19-9v-23l-9-10 46 25 8-2-10 10-30-14v19L28-17V0z"/>
+  <path fill="#486266" d="M95 16l82-1v71H95zM29 11l6-4v19l-6 4zm31 5 11 3v16l-11-2z"/>
+  <path stroke="#fb9956" stroke-width="12" stroke-dasharray="8 6" d="M108 35h57M108 65h57M11 60h59"/>
+  <path stroke="#082f34" stroke-width="4" d="M94 22v63m41-64v65M0 83h179"/>
+ </g>
+ <g id="tile">
+  <rect x="-13" y="26" rx="20" width="191" height="243" fill="#082e32"/>
+  <rect x="-10" y="16" rx="20" width="191" height="246" fill="url(#jade)" stroke="#05605a" stroke-width="3"/>
+  <rect x="-4" y="8" rx="20" width="189" height="240" fill="#b68650"/>
+  <rect width="188" height="237" rx="18" fill="url(#bone)" stroke="#fff7cc" stroke-width="4"/>
+  <rect x="9" y="10" width="170" height="215" rx="13" fill="none" stroke="#bb8136" opacity=".48" stroke-width="2"/>
+ </g>
+ <g id="rod" stroke="#13574d" stroke-width="4" fill="#18936b"><path d="M0 0q16 7 32 0L26 30l5 8-5 8 6 32q-16-7-32 0l6-32-5-8 5-8z"/><path d="M12 10v18m0 20v19" stroke="#a4cf89"/></g>
+ <g id="coin"><circle r="31" fill="none" stroke="currentColor" stroke-width="7"/><circle r="21" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="7 3"/><circle r="11" fill="currentColor"/></g>
+ <g id="leaf"><path d="M0 0q15-39 81-42Q54-17 0 0"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v720H0z"/>
+<circle cx="603" cy="207" r="350" fill="url(#glow)"/>
+<circle cx="603" cy="207" r="126" fill="#ffebb3"/>
+<path fill="#fff2b9" opacity=".52" d="M68 165h329l-167 5 252 7H200zm530 64h362v12H712l94-7zm-222-91 177 6H336z"/>
+<path fill="#63958a" d="M0 173l80 71 57-40 34 9 28-12 50 35 88-61 22 16 63-59 34 29 42 66 50 19 52 50 70-77 20 5 22-15 19 5 80-88 36 40 68-64 45 32v281H0z"/>
+<path fill="#387377" d="M0 153l63 30 32 44 55 17 81 59 48-18 23-24 22 6 39-48 82 82 27 9 35 32 119-42 84-43 79-1 98-63 73-42v311H0z"/>
+<g stroke="#203b3f" stroke-width="4" fill="none" stroke-linecap="round"><path d="M566 151q14 1 23 9 5-12 23-18m20 37q10-3 18 1 6-11 16-14m-145 28q17 1 23 5 1-6 14-12"/></g>
+<path fill="#19525c" d="M0 253l95 7 20 29 112 13 95 44 90-11 125 33 174-52 112-75 137-20v236H0z"/>
+<g opacity=".78"><use href="#house" transform="translate(260 378) scale(.57)"/><use href="#house" transform="translate(377 390) scale(.41)"/></g>
+<use href="#house" transform="translate(134 364) scale(.93)"/><use href="#house" transform="translate(-50 324) scale(1.4)"/>
+<path fill="url(#lake)" d="M0 434h960v286H0z"/>
+<path fill="url(#ripples)" opacity=".35" d="M0 443h950v43H124l236 13-81 63H39z"/>
+<path fill="#0c343f" d="M0 414h298l94 26-189 12L0 445z"/>
+<g fill="#082e35"><path d="M960 0H657l99 17 57 18 71 64-16-48 92 102zM0 0h188L55 36 0 92z"/>
+<use href="#leaf" transform="translate(840 40) rotate(175) scale(1.65)"/><use href="#leaf" transform="translate(873 76) rotate(149) scale(1.3)"/><use href="#leaf" transform="translate(920 97) rotate(124) scale(1.45)"/><use href="#leaf" transform="translate(64 40) rotate(74)"/><use href="#leaf" transform="translate(51 35) rotate(45) scale(1.5)"/></g>
+<ellipse cx="665" cy="609" rx="323" ry="72" fill="#06232e" opacity=".8"/>
+<g transform="translate(394 339) rotate(-17)">
+ <use href="#tile"/><use href="#rod" x="47" y="29"/><use href="#rod" x="104" y="29"/><use href="#rod" x="47" y="132"/><use href="#rod" x="104" y="132"/>
+</g>
+<g transform="translate(750 258) rotate(16)">
+ <use href="#tile"/><g color="#164762"><use href="#coin" x="52" y="52"/><use href="#coin" x="136" y="52"/><use href="#coin" x="52" y="184"/><use href="#coin" x="136" y="184"/></g><use href="#coin" color="#c73f2b" x="94" y="118"/>
+</g>
+<g transform="translate(552 351) rotate(4) scale(1.16)"><use href="#tile"/>
+ <g transform="translate(94 118)" fill="none"><circle r="69" stroke="#123d4e" stroke-width="9"/><circle r="54" stroke="#147465" stroke-width="11" stroke-dasharray="8 4.12"/>
+ <path stroke="#b93027" stroke-width="8" d="M-35 0Q-52-32-20-21Q-20-50 0-32Q20-50 20-21Q52-32 35 0Q52 32 20 21Q20 50 0 32Q-20 50-20 21Q-52 32-35 0Z"/><circle r="20" stroke="#b93027" stroke-width="7"/><circle r="10" fill="#db5838"/></g>
+</g>
+<path d="M0 646l209 40 180-10 226 44H0z" fill="#08212c" opacity=".68"/>
+<g fill="#fed78a"><circle cx="360" cy="483" r="4"/><circle cx="810" cy="614" r="4"/><circle cx="382" cy="336" r="3"/><circle cx="321" cy="521" r="2"/><circle cx="863" cy="581" r="3"/></g>
+</svg>

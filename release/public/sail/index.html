@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>群岛舰队</title>
+<link rel="icon" href="cover.svg" type="image/svg+xml">
+<link rel="stylesheet" href="sail.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="chart.js"></script>
+<script defer src="sail.js"></script>
+</head>
+<body>
+<header>
+ <a href="/">‹　街机厅</a>
+ <div class="brand"><i></i>群岛舰队</div>
+ <nav><button data-do="sound" id="sound">音效开</button><button data-do="help">航海手册</button><button data-do="pause" id="stop" hidden>暂停</button></nav>
+</header>
+<main>
+ <section id="view"></section>
+ <section id="battle" hidden>
+  <div class="map">
+   <div id="weather"></div>
+   <canvas aria-label="战术海图，点舰船查看射界，点海面选择航向和帆速"></canvas>
+   <div class="legend"><span>青线 航迹</span><span>金箭 我方炮火</span><span>红箭 敌方炮火</span><span>扇形 射界</span></div>
+  </div>
+  <aside id="rail"></aside>
+ </section>
+</main>
+<div id="notice" role="status" hidden></div>
+<div id="veil" hidden><article id="panel" role="dialog" aria-modal="true" aria-label="航海台"></article></div>
+</body>
+</html>

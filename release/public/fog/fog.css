@@ -86,6 +86,11 @@ footer{border-top:1px solid var(--line);min-height:clamp(76px,10.5vh,110px);gap:
 .primary{background:var(--green);color:var(--sheet);font-weight:600;letter-spacing:.06em;box-shadow:0 3px 7px #301c0d1a;border:1px solid #16262614}
 #next{margin-left:auto;padding:0 clamp(15px,2vw,38px);min-height:48px;font-size:1.08em}
 #next .down{transform:rotate(90deg)}
+/* Reserve the final label even while scrolling. Otherwise the footer can wrap
+   and keep switching between "more" and the action when at the bottom. */
+#next .stepLabel{display:grid;align-items:center;min-width:0}
+#next .stepLabel:before,#next .stepLabel>span{grid-area:1 / 1}
+#next .stepLabel:before{content:attr(data-measure);visibility:hidden}
 #journal b{font-variant-numeric:tabular-nums}
  #next{white-space:normal;line-height:1.55}
  #toast{position:fixed;top:10vh;left:50%;transform:translateX(-50%);max-width:85vw;z-index:4000;pointer-events:none;background:#0a272bec;color:#fff3d9;border:1px solid #dbc9a760;box-shadow:0 8px 18px #001d2777;border-radius:5px;padding:14px 22px;font-size:15px;text-align:center}

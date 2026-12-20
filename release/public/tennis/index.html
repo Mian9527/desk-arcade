@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092f28">
+<title>草地网球</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script><script defer src="court.js"></script><script defer src="game.js"></script>
+</head>
+<body>
+<header>
+ <a href="/">‹ 返回街机厅</a>
+ <strong><i class="ball"></i> 草地网球</strong>
+ <nav><button id="sound">音效 开</button><button id="help">玩法</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main id="home">
+ <section class="intro">
+  <div class="eyebrow"><i></i> 夏日巡回赛　/　单打</div>
+  <h1>草地<span>网球</span></h1>
+  <p>一拍拉开空当，下一拍轻轻放短。</p>
+  <div class="options">
+   <button id="resume" hidden></button>
+   <button id="quick" class="hot">抢七快赛 <small>1 人 · 对电脑</small></button>
+   <button id="cup">三场地杯赛 <small>1 人 · 自动保存</small></button>
+   <button id="duo">同屏双人 <small>2 人 · 共用键盘</small></button>
+  </div>
+  <div id="record"></div>
+ </section>
+ <section class="poster">
+  <img src="cover.svg" alt="夕阳球场上的球拍与飞驰的网球">
+  <div class="setup">
+   <div><b>自由选场</b><div class="toggles" id="courts"><button>草地</button><button>红土</button><button>硬地</button></div></div>
+   <div><b>快赛对手</b><div class="toggles" id="levels"><button>新秀</button><button>高手</button><button>王牌</button></div></div>
+  </div>
+ </section>
+</main>
+<main id="match" hidden>
+ <section class="play">
+  <div class="score">
+   <div class="team"><strong id="near"></strong><small id="gamesa"></small><b id="a"></b></div>
+   <div class="center"><small id="stage"></small><b id="state"></b></div>
+   <div class="team far"><strong id="far"></strong><small id="gamesb"></small><b id="b"></b></div>
+  </div>
+  <div class="arena">
+   <canvas width="1000" height="740" id="court" tabindex="-1" aria-label="网球场，近端为一号选手"></canvas>
+   <div id="call" hidden></div>
+   <div id="hint"></div>
+  </div>
+  <div class="ticker"><b id="action"></b><span id="count"></span></div>
+ </section>
+ <aside>
+  <div class="placard"><div class="eyebrow" id="format"></div><h2 id="venue"></h2><p id="surface"></p></div>
+  <section id="keys"></section>
+  <p id="coach"></p>
+ </aside>
+ <section id="touch">
+  <div id="stick" aria-label="拖动控制方向"><i></i></div>
+  <button data-hit="lob">挑高</button><button data-hit="drop">放短</button><button data-hit="drive" class="hot">击球</button>
+ </section>
+ <p id="compact"></p>
+</main>
+<dialog id="panel" aria-labelledby="headline"><div id="content"></div></dialog>
+<div id="warning" hidden>存储不可用，进度仅保留在当前页</div>
+</body>
+</html>

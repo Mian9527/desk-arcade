@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#082f36">
+  <title>云南麻将</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹ 街机厅</a>
+    <strong>云南麻将</strong>
+    <nav>
+      <button data-act="sound" id="sound">音效开</button>
+      <button data-act="help">玩法</button>
+      <button data-act="pause" id="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <main id="game"></main>
+  <div id="notice" role="status"></div>
+  <dialog id="sheet" aria-labelledby="caption"></dialog>
+  <template id="guide">
+    <article>
+      <h3>一局怎么打</h3>
+      <p>你坐下方，和三位电脑牌友用万、筒、条与七种字牌共 136 张。庄家先打，依次轮到右、上、左。摸牌自动完成。点一张手牌看听口，再点同张或「打出」确认。碰、吃后也要打一张。胡牌结束本局，八局会以累计积分最高者为胜，允许并列。只有家庭娱乐积分。</p>
+      <p>普通胡牌要凑 4 组加 1 对。组可以是同门连续三张、三张相同或四张相同的杠。字牌不能排顺子。例子如下。</p>
+      <div id="example"></div>
+      <p>上家打出能补顺子的牌可吃（看桌规），任一家打出的牌可用同牌两张碰或三张杠。自己集齐四张可暗杠，碰后加一张可补杠，别人可以抢这张胡。先胡再杠再碰再吃，同类按离出牌者近者优先，胡可一炮多响。</p>
+      <h3>昆明 · 春城</h3>
+      <p>可以吃，平胡也能接炮。只取最高番。平胡 0 按 1 计，幺牌（只含一九与字）和软烂（字不重，同门相隔至少三）1，七星软烂和七对 2，清一色、龙七对、杠上花、海底自摸 4，双龙七对 8，天胡 12。幺牌、烂牌和七对须无副露也无杠，四张相同算两对和一龙。</p>
+      <p>自摸三家各付番数的两倍，点炮者付两倍，未胡旁家各付一倍。明杠、补杠每家给 1，暗杠给 2，杠上炮不计末杠。摸尽流局照计杠，庄顺移。过胡后只能接更高番，摸吃碰杠解除。</p>
+      <h3>曲靖 · 飞小鸡 / 飞白板</h3>
+      <p>分别用一条 / 白板百搭。小鸡桌不吃，白板桌开吃。手里的百搭可补将、顺子、刻子或七对，吃碰和打出按本牌。明杠最多带一飞，补杠可用一飞，暗杠最多带三飞。单吊百搭只接本牌。杠后从两张明牌择一补摸。含明牌剩 20 张流局，最后仍可杠。流局连庄。</p>
+      <p>零番只能自摸。主型取最高，平胡 0，大对胡、混一色、五六星烂 2，清一色、七对、七星烂、全求人（四明组单吊接炮）、手提十三幺 3。烂牌每门只选 147、258、369 之一，字牌不重。十三幺集齐一九与七字再重一张。烂牌与十三幺按原面。手中摸齐四张百搭可直接满番胡。</p>
+      <p>另加门清自摸、无百搭或百搭归位、抢杠、杠上花或杠上炮各 1，杠补五筒胡改加 2。最高 3 番。过胡（含放弃自摸）禁接炮，过碰杠禁同牌再碰杠，自己摸吃碰杠后解除。小鸡桌可开点鸡，每抓到一只鸡结算向三家各收 1 分，打出也算，流局照计。</p>
+      <h3>本作的桌规取舍</h3>
+      <p>各地有异，均为民间玩法选编。曲靖两桌采用自定番表与换分，0 到 3 番依次 1、2、4、8 分。自摸每家付，点炮只由放炮者付，抢杠由补杠者付三份，无独立杠分。昆明飞小鸡是自定混合桌，在春城基础上叠加一条百搭、飞杠和双明补张，留两张，特殊散牌按原面。各桌赢家坐庄，多响由放炮者坐庄。</p>
+      <h3>牌桌小抄</h3>
+      <p>角标「飞」是百搭。听口只用自己和公示的牌推算，余量是未见上限，包括别人手里的牌。提示会比较搭子和听口。左右键选牌，回车出牌，H 提示，P 暂停。切出后请手动继续。八局会每步自动存，短局不会覆盖八局会。</p>
+    </article>
+  </template>
+</body>
+</html>

@@ -2,6 +2,31 @@
 // Desk sounds, tide and a sparse original six-note motif. Silence never conceals evidence.
 window.FogSound=(()=>{
  let ctx,out,wind,storm,active=false,timer=0,phrase=0;
+ const samples=new Map();
+ let playing;
+ function stopCue(){
+   if(!playing)return;
+   const {clip,level}=playing;
+   playing=null;
+   level.gain.setTargetAtTime(0,ctx.currentTime,.008);
+   clip.stop(ctx.currentTime+.04);
+ }
+ function cue(name){
+   if(!ctx||!active)return;
+   stopCue();
+   if(!samples.has(name)){
+     const wave=HarborTape.synth(name);
+     const buffer=ctx.createBuffer(1,wave.length,HarborTape.rate);
+     buffer.getChannelData(0).set(wave);
+     samples.set(name,buffer);
+   }
+   const clip=ctx.createBufferSource(),level=ctx.createGain();
+   clip.buffer=samples.get(name);
+   clip.connect(level).connect(out);
+   playing={clip,level};
+   clip.onended=()=>{if(playing?.clip===clip)playing=null;level.disconnect()};
+   clip.start();
+ }
  function tone(hz,time,seconds,volume,type='sine',end=hz){
    if(!ctx||!active)return;
    const amp=ctx.createGain(),osc=ctx.createOscillator();
@@ -62,5 +87,5 @@ window.FogSound=(()=>{
    if(kind==='click'){tone(390,t,.06,.042,'triangle',230);tone(540,t+.01,.05,.025);return}
    tone(285,t,.09,.02,'triangle',198);
  }
- return {enable,scene,fx};
+ return {enable,scene,fx,cue,stopCue};
 })();

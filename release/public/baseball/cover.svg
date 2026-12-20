@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#191847"/><stop offset=".48" stop-color="#c23b68"/><stop offset=".8" stop-color="#ff9246"/>
+  </linearGradient>
+  <linearGradient id="sun" x2="0" y2="1">
+    <stop stop-color="#fff697"/><stop offset=".64" stop-color="#ff8131"/><stop offset="1" stop-color="#ec3363"/>
+  </linearGradient>
+  <linearGradient id="shell" x2=".4" y2="1">
+    <stop stop-color="#66fff2"/><stop offset=".35" stop-color="#08bac8"/><stop offset=".65" stop-color="#195790"/><stop offset="1" stop-color="#191c50"/>
+  </linearGradient>
+  <radialGradient id="leather" cx=".33" cy=".25" r=".76">
+    <stop offset=".6" stop-color="#fffee2"/><stop offset=".86" stop-color="#ffcb85"/><stop offset=".88" stop-color="#ef7768"/><stop offset="1" stop-color="#ac3356"/>
+  </radialGradient>
+  <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle r="2" cx="3" cy="3" fill="#261a4f" opacity=".36"/></pattern>
+  <pattern id="lamp" width="26" height="24" patternUnits="userSpaceOnUse"><rect width="20" height="18" rx="4" fill="#fffec7"/></pattern>
+  <path id="seam" d="M-86-42Q-8-9-34 88M30-91Q5-18 92 22"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v720H0z"/>
+<circle cx="558" cy="347" r="306" fill="url(#sun)"/>
+<path fill="#c93665" d="M160 323l800-12v6zm-40 48 840-24v15zm100 43 740-27v19zm15 49 725-26v18z"/>
+<path fill="#fa8062" d="M0 145l331-83L0 183zm0 98L420 99 0 272zm960-90L765 172l195-38z"/>
+<path fill="url(#dots)" d="M0 0h406L0 256zm960 0H652l308 435z"/>
+<path fill="#2b2154" d="M0 266l188 98 93-6 183 72 496-134v424H0z"/>
+<path fill="#11173d" d="M0 301l220 112 539 100 201-211v418H0z"/>
+<path fill="#06b7c3" d="M0 301l338 162L0 329zm0 69 341 127L0 392zm960-45L813 466l147-96z"/>
+<g transform="translate(36 39) skewY(16)">
+  <path d="M71 59v231m28-231v231" stroke="#231e49" stroke-width="16"/>
+  <rect x="-7" y="-8" width="193" height="107" rx="8" fill="#251a47"/>
+  <rect width="178" height="91" fill="url(#lamp)"/>
+</g>
+<path fill="#fff3bc" d="M0 274l220 85L0 289zm960 4-161 118 161-95z"/>
+<!-- Follow-through, trailing ribbons and the far shoulder -->
+<path fill="#ff692f" d="M960 90Q653 102 236 338L661 191 267 367Q789 188 960 223z"/>
+<path fill="#ffef9c" d="M960 97Q707 107 329 303 691 166 960 164z"/>
+<g stroke="#111633" stroke-width="12" stroke-linejoin="round">
+  <path fill="#158899" d="M574 326q-83 4-118 65l-6 67 113 43 123-133z"/>
+  <path fill="#173765" d="M559 611l260-70 141 117v62H487z"/>
+  <path fill="#faf2c5" d="M568 298l115-30 80 40q92 63 93 181l21 88-57 50-254 27 22-55-82-130 15-103z"/>
+  <path fill="#14acb7" d="M648 311l-35 34 22 94 72 110-101 51-22-51-12 81 257-29 33-32-27-145-72-95z" stroke="none"/>
+  <path fill="url(#dots)" stroke="none" d="M720 389l104-3 37 173-178 39z"/>
+  <path fill="#142345" d="M560 625l278-42 13 38-290 44z"/>
+  <path fill="#ffc552" d="M615 622l55-10 6 31-56 8z" stroke-width="6"/>
+  <path fill="#ed7340" d="M597 234l-17 87 22 47 100-65-29-100z"/>
+  <path fill="#143756" d="M556 312l22 14 22 26 98-67 27 24-129 76z"/>
+  <!-- Profile under the visor -->
+  <path fill="#ffb566" d="M518 163l162 6-36 99-61 45-39-3-17-40-26-10 15-40z"/>
+  <path fill="#e7573b" stroke="none" d="M581 297l47-34-54-3 36-41-91-5 85-29 58 13-27 64z"/>
+  <path fill="#111633" d="M534 215l51 8-38 11z" stroke-width="6"/>
+  <path fill="#fffcca" stroke="none" d="M547 231l27 1-19 9z"/>
+  <path fill="none" stroke-width="7" d="M538 279l33-6"/>
+  <path fill="url(#shell)" d="M495 184q-6-87 65-126 75-40 142 10 59 47 29 153l-37 18-15 31-45 10-20-64z"/>
+  <path fill="#12cdd0" stroke="none" d="M526 132Q587 46 692 90q-48-57-119-25-41 19-47 67"/>
+  <path fill="#fffbbd" stroke="none" d="M535 111q40-62 108-50-65 9-108 50"/>
+  <path fill="#172b54" d="M625 209l-206-10q-28-10 8-20l94-19z"/>
+  <path fill="#48ede1" stroke="none" d="M430 186l94-19 67 28-75-15z"/>
+  <path d="M656 196q21-25 34 4l-11 40-32 8z" fill="#107e9f" stroke-width="7"/>
+  <circle cx="666" cy="215" r="10" fill="#101c41" stroke="none"/>
+  <!-- Arm across the chest and batting gloves -->
+  <path fill="#ffbc68" d="M757 354l-86 64-101-58-58 63 134 110q45 26 93-7l91-79z"/>
+  <path fill="#ea5940" stroke="none" d="M566 427l75 47 48 3 79-47-41 94-51 10z"/>
+  <path fill="#fff4c2" d="M772 310q72-9 94 117l-94 72-93-84z"/>
+  <path fill="#20c6c3" d="M688 406l89 78-17 19-98-83z" stroke-width="8"/>
+  <path fill="#15a9b6" stroke="none" d="M801 351l9 61-62 18 29 31 77-42z"/>
+  <path fill="#133354" d="M570 345l57 42-59 82-51-46z"/>
+  <path fill="#fff6be" stroke-width="7" d="M580 352l19 14-57 81-19-15z"/>
+  <path fill="#ffbf57" d="M505 330l413-139q32-9 39 21t-25 41L516 359z"/>
+  <path fill="#fff8bd" stroke="none" d="M637 299l284-100 19 7z"/>
+  <path fill="#e24838" d="M475 307l55 10 33 37-14 49-44 13-66-37-3-40z"/>
+  <path fill="#fff9ce" d="M464 306l43-19 48 26 4 33-41 26-78-20z"/>
+  <path fill="none" stroke-width="7" d="M483 301l48 31-9 26m-61-39 44 28-6 16m-45 7 36 21"/>
+  <path fill="#ff5b30" d="M449 329l-48 15q-18 11-6 31t31 7l36-22z"/>
+</g>
+<path fill="#fff8ad" d="M181 291L635 34 367 239 559 156 353 330 624 229 313 400 143 426z"/>
+<path fill="#fff" d="M175 310l-95-3 95-25-29-88 70 58 177-131-73 132 76 27-80 47 21 94-102-60-134 34z"/>
+<g transform="translate(254 295) rotate(-22)">
+  <circle r="101" fill="#141439"/><circle r="94" fill="url(#leather)"/>
+  <use href="#seam" fill="none" stroke="#cd2637" stroke-width="4"/>
+  <use href="#seam" fill="none" stroke="#e53641" stroke-width="17" stroke-dasharray="5 9"/>
+  <path fill="#fff" d="M-64-54q43-50 90-23-48-9-90 23"/>
+</g>
+<path fill="#00cecd" d="M960 504L570 720h119l271-178zm0 87L740 720h91l129-94zM0 672l258 48H0z"/>
+<path fill="#ffe879" d="M960 548L701 720h25zM133 183l-30 4 29 7 7 28 6-28 28-5-27-5-6-32zM836 95l-23 5 21 5 9 23 5-22 23-5-23-6-6-20z"/>
+</svg>

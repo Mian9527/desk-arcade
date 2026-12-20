@@ -1,13 +1,121 @@
 'use strict';
-const $=s=>document.querySelector(s),note=$('textarea'),pad=$('#pad');
-const initial={relay:'三重视角',fog:'文字冒险',mahjong:'血战 / 血流',gdy:'顺接出牌',banner:'回合战棋',puffer:'加码质疑',echo:'十秒轮回',parcel:'寄怪守城',cart:'矿轨飞驰',office:'办公室潜行',dungeon:'随机闯关',tanks:'彩弹乱斗',arena:'弹射生存',island:'海岛竞赛',auction:'暗标夺宝'};
+const $=s=>document.querySelector(s),note=$('#pad textarea'),pad=$('#pad'),search=$('#search');
+const catalog=$('.games'),matches=$('#matches'),empty=$('#empty');
+const covers=[...catalog.querySelectorAll('.game')];
+const initial=Object.fromEntries(covers.map(el=>{const b=el.querySelector('b');return [b.id,b.textContent]}));
+const ids=new Set(Object.keys(initial));
+const categoryName={story:'剧情 推理 故事 阅读',table:'棋牌 桌游',sport:'体育 运动 竞速',puzzle:'益智 解谜',sim:'模拟 养成 经营',action:'街机 动作',strategy:'战棋 策略'};
+const familyName={cards:'扑克 纸牌',tiles:'麻将',tokens:'字牌 骨牌',boards:'棋类 棋盘'};
+const aliases={
+ relay:'ldhx 零点',fog:'wglx 雾岗',mahjong:'scmj 麻将 血战 川麻',gdy:'干瞪眼 扑克',puffer:'htcnj 骰子',banner:'wqzj',echo:'sjfs',parcel:'gwkd',cart:'fkkc',office:'gwdmm',dungeon:'xxdxc',tanks:'tkdz',arena:'pptt',auction:'kcdj',island:'myxd',
+ orbit:'xhtw',glide:'yhxx',ricochet:'dzrl',harvest:'ytnc',convoy:'szsd',beacon:'dtsy',prism:'ljhy',sushi:'mzss',switchyard:'xzdc',abyss:'shxb',
+ brass:'bxdc 自走棋',dice:'styz',shadow:'yyqx',grapple:'fsxz',rally:'xwll 赛车',angler:'xdwy',delta:'hwzc',mill:'clgf',elixir:'xsljs',twins:'ssyj 同屏 合作',curling:'bhds',sail:'qdjd',colony:'jyjd',club:'cgqh 足球',cadence:'yxgd 音游',bazaar:'jshh',signal:'yhdt',safari:'lyjt 拍照',fable:'lssg 宠物',stack:'ftgj',
+ xiangqi:'zgxq xq',weiqi:'wq 围碁 go',chess:'gjxq 西洋棋',shogi:'jq 日本',draughts:'xytq checkers',gomoku:'wzq',morris:'jzq',oware:'fzbq',tavli:'slq backgammon',ur:'wewq',pegs:'kmq 独立钻石',tangram:'qqb',fifteen:'swpt 15拼图 华容道',hanoi:'hnt',dots:'dgq 点线棋',klondike:'zpjl 纸牌 solitaire',hearts:'hxbf 红桃大战',cribbage:'klbq',darts:'fb',pool:'bqtq 桌球 8球',
+ tenpin:'spblq',golf:'hwgef',baseball:'jjbq',volley:'stpq',tennis:'cdwq',hoops:'jjlq',slalom:'xshz',boxing:'qtsex',canopy:'sgyc',lantern:'dsxy',cavern:'dxyh',cascade:'yhlc',nonogram:'fgzh 数织',latin:'jgsd 数独 sudoku',knight:'qsxy',nim:'qsqj',domino:'sllj 多米诺',gin:'jlm',whist:'hst',eights:'fkbd'
+};
+function read(key){
+ try{
+   const rows=JSON.parse(localStorage.getItem('arcade.hall.'+key));
+   if(Array.isArray(rows))return [...new Set(rows.filter(id=>ids.has(id)))];
+ }catch{}
+ return [];
+}
+function save(key,list){try{localStorage.setItem('arcade.hall.'+key,JSON.stringify(list))}catch{}}
+const starred=new Set(read('favorites'));
+let recent=read('recent').slice(0,16);
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s·.，、_-]/g,'');
+const items=covers.map((el,index)=>{
+ const box=el.parentNode,{category,series}=box.dataset;
+ const id=el.querySelector('b').id,title=el.getAttribute('aria-label');
+ const family=box.dataset.family||({gdy:'cards',mahjong:'tiles',xiangqi:'boards',weiqi:'boards',gomoku:'boards'})[id];
+ const terms=norm([title,id,aliases[id],box.dataset.keywords,el.textContent,categoryName[category],
+   series==='online'?'联网 多人 联机':'单机',series==='classic'?'经典':'',family&&'地方棋牌',familyName[family]].join(' '));
+ const star=document.createElement('button');star.className='favorite';
+ star.innerHTML='<svg aria-hidden="true"><use href="#star"/></svg>';
+ const label=()=>{star.title=(starred.has(id)?'取消收藏':'收藏')+'《'+title+'》';star.setAttribute('aria-label',star.title);star.setAttribute('aria-pressed',String(starred.has(id)))};
+ label();box.append(star);
+ star.onclick=()=>{if(starred.has(id))starred.delete(id);else starred.add(id);save('favorites',[...starred]);label();apply()};
+ el.addEventListener('click',()=>{recent=[id,...recent.filter(k=>k!==id)].slice(0,16);save('recent',recent)});
+ return {id,el,box,category,series,family,terms,index,label};
+});
+const sections=[...document.querySelectorAll('[data-view]')],filters=[...document.querySelectorAll('[data-filter]')];
+let view='all',kind='all',shown=[],picked;
+function within({id,series,family}){
+ if(view==='starred')return starred.has(id);
+ if(view==='recent')return recent.includes(id);
+ if(view==='fresh')return series==='original'||series==='classic'||series==='regional';
+ if(view==='classics')return series==='classic';
+ if(view==='online')return series==='online';
+ if(view==='regional')return !!family;
+ return true;
+}
+const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
+function rank(row){
+ if(view==='recent')return recent.indexOf(row.id);
+ if(view==='all'&&kind==='all'&&!search.value){
+   const i=featured.indexOf(row.id);
+   if(i>=0)return i;
+ }
+ return row.index+featured.length;
+}
+function apply(){
+ const words=search.value.trim().split(/\s+/).map(norm).filter(Boolean);
+ const scope=items.filter(row=>within(row)&&words.every(w=>row.terms.includes(w)));
+ const filterKey=row=>view==='regional'?row.family:row.category;
+ const kinds=new Set(scope.map(filterKey));
+ if(!kinds.has(kind)&&!words.length)kind='all';
+ for(const b of sections)b.setAttribute('aria-pressed',String(b.dataset.view===view));
+ for(const b of filters){
+   b.setAttribute('aria-pressed',String(b.dataset.filter===kind));
+   b.hidden=b.dataset.filter!=='all'&&!kinds.has(b.dataset.filter)&&b.dataset.filter!==kind;
+ }
+ shown=scope.filter(row=>kind==='all'||filterKey(row)===kind).sort((a,b)=>rank(a)-rank(b));
+ const visible=new Set(shown);
+ for(const row of items)row.box.hidden=!visible.has(row);
+ for(const row of shown)catalog.insertBefore(row.box,empty);
+ matches.value=shown.length+' 款';
+ $('#pick').disabled=!shown.length;
+ if(picked&&!visible.has(picked)){picked.box.classList.remove('picked');picked=null}
+ empty.hidden=!!shown.length;
+ if(!shown.length){
+  const msg=!words.length&&kind==='all'&&view==='starred'?['还没有收藏','点封面右上角的星星，把喜欢的游戏放在这里。']:
+    !words.length&&kind==='all'&&view==='recent'?['还没有游玩记录','从大厅进入游戏后，这里会保留最近的入口。']:
+    ['没有找到游戏','试试其他关键词或切换游戏范围。'];
+  empty.querySelector('h2').textContent=msg[0];empty.querySelector('p').textContent=msg[1];
+ }
+}
+function choose(v,k='all'){
+ view=v;kind=k;apply();
+ const route=[view,kind].filter(x=>x!=='all').join('/');
+ history.replaceState(null,'',location.pathname+location.search+(route?'#'+route:''));
+}
+function fromHash(){
+ const parts=location.hash.slice(1).split('/');
+ view=sections.find(b=>parts.includes(b.dataset.view))?.dataset.view||'all';
+ kind=filters.find(b=>parts.includes(b.dataset.filter))?.dataset.filter||'all';
+ apply();
+}
+for(const b of sections)b.onclick=()=>{search.value='';choose(b.dataset.view)};
+for(const b of filters)b.onclick=()=>choose(view,b.dataset.filter);
+search.oninput=apply;
+$('#clear').onclick=()=>{search.value='';choose('all');search.focus()};
+$('#pick').onclick=()=>{
+ if(!shown.length)return;
+ const pool=shown.length>1?shown.filter(r=>r!==picked):shown;
+ picked?.box.classList.remove('picked');picked=pool[Math.floor(Math.random()*pool.length)];
+ picked.box.classList.add('picked');picked.el.focus({preventScroll:true});picked.box.scrollIntoView({block:'center'});
+};
+$('#up').onclick=()=>{window.scrollTo(0,0);search.focus({preventScroll:true})};
+window.addEventListener('scroll',()=>$('#up').hidden=scrollY<innerHeight*.7,{passive:true});
+window.addEventListener('hashchange',fromHash);
+fromHash();
 let pushed=false,refreshing=false;
 function render(games){
  let total=0;
  for(const [key,v] of Object.entries(games)){
    total+=v.online;
    const slot=$('#'+key);if(!slot)continue;
-   slot.textContent=v.active?v.active+((key==='fog'||key==='relay')?' 人阅读中':key==='dungeon'?' 人冒险中':' 局对战中'):v.online?v.online+' 人在线':initial[key];
+   slot.textContent=v.active?v.active+((key==='fog'||key==='relay')?' 人阅读中':key==='dungeon'?' 人冒险中':slot.closest('[data-new]')?' 人游玩中':' 局对战中'):v.online?v.online+' 人在线':initial[key];
  }
  $('#online').textContent=total?total+' 人在线':'已连接';
 }
@@ -33,8 +141,15 @@ note.oninput=()=>{try{localStorage.setItem('hall-notes',note.value);}catch{}};
 $('#hide').onclick=()=>toggle(true);$('#back').onclick=()=>toggle(false);
 document.addEventListener('keydown',e=>{
  if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey||e.repeat)return;
- if(e.code==='KeyB'&&pad.hidden){e.preventDefault();toggle(true);}
- if(e.key==='Escape'&&!pad.hidden)toggle(false);
+ if(!pad.hidden){if(e.key==='Escape')toggle(false);return}
+ if(e.target===search){
+   if(e.key==='Escape'){e.preventDefault();search.value='';apply();search.blur()}
+   if(e.key==='Enter'&&shown.length===1){e.preventDefault();shown[0].el.click()}
+   return;
+ }
+ if(e.target.closest?.('input,select,textarea,[contenteditable=true],#arcade-chat'))return;
+ if(e.key==='/'){e.preventDefault();search.focus();search.select()}
+ if(e.code==='KeyB'){e.preventDefault();toggle(true)}
 });
-window.addEventListener('pageshow',refresh);
-document.addEventListener('visibilitychange',refresh);setInterval(refresh,5000);
+window.addEventListener('pageshow',()=>{refresh();apply()});
+window.addEventListener('visibilitychange',refresh);setInterval(refresh,5000);

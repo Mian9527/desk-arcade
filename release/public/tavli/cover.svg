@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+  <radialGradient id="felt" cx=".67" cy=".38" r=".76">
+    <stop stop-color="#588a77"/><stop offset=".54" stop-color="#1b4c49"/><stop offset="1" stop-color="#081b1e"/>
+  </radialGradient>
+  <linearGradient id="timber" x2="0" y2="1">
+    <stop stop-color="#462213"/><stop offset=".12" stop-color="#b56b3b"/><stop offset=".26" stop-color="#6e2915"/><stop offset=".41" stop-color="#863d1e"/><stop offset=".64" stop-color="#502012"/><stop offset=".82" stop-color="#a25529"/><stop offset="1" stop-color="#301509"/>
+  </linearGradient>
+  <linearGradient id="brass" x2="1" y2=".3">
+    <stop stop-color="#813c0b"/><stop offset=".2" stop-color="#ffcf77"/><stop offset=".36" stop-color="#b0651b"/><stop offset=".71" stop-color="#fff0a1"/><stop offset="1" stop-color="#9e5110"/>
+  </linearGradient>
+  <radialGradient id="amber" cx=".64" cy=".8" r=".79">
+    <stop stop-color="#fff2ab"/><stop offset=".27" stop-color="#ffb629"/><stop offset=".62" stop-color="#f07b05"/><stop offset=".9" stop-color="#a33e03"/><stop offset="1" stop-color="#ffab13"/>
+  </radialGradient>
+  <linearGradient id="edge">
+    <stop stop-color="#602307"/><stop offset=".13" stop-color="#fea51f"/><stop offset=".29" stop-color="#a94802"/><stop offset=".64" stop-color="#773003"/><stop offset=".92" stop-color="#ff9d0d"/><stop offset="1" stop-color="#7f2c01"/>
+  </linearGradient>
+  <radialGradient id="onyx" cx=".38" cy=".31" r=".71">
+    <stop stop-color="#587480"/><stop offset=".53" stop-color="#20323f"/><stop offset=".87" stop-color="#091323"/><stop offset="1" stop-color="#506576"/>
+  </radialGradient>
+  <linearGradient id="shine" x2=".18" y2="1">
+    <stop stop-color="#fffde1" stop-opacity=".96"/><stop offset="1" stop-color="#ffffef" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".52" y2=".94">
+    <stop stop-color="white"/><stop offset=".44" stop-color="#e9fff8" stop-opacity=".88"/><stop offset=".83" stop-color="#acd1bf" stop-opacity=".78"/><stop offset="1" stop-color="#fffde4"/>
+  </linearGradient>
+  <linearGradient id="side" x2="0" y2="1">
+    <stop stop-color="#eaffdc"/><stop offset=".32" stop-color="#6e998e"/><stop offset=".82" stop-color="#477372"/><stop offset="1" stop-color="#ccf5d9"/>
+  </linearGradient>
+  <linearGradient id="shade" x1=".17" y1=".97" x2=".65" y2=".42">
+    <stop stop-color="#06171a" stop-opacity=".98"/><stop offset="1" stop-color="#06171a" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="grain" width="131" height="19" patternUnits="userSpaceOnUse">
+    <path d="M0 1Q62 6 131 1M0 6Q54 1 131 6M0 13Q61 19 131 13M0 17Q68 10 131 17" stroke="#300e07" stroke-width="1.2" fill="none" opacity=".4"/>
+  </pattern>
+  <pattern id="weave" width="5" height="4" patternUnits="userSpaceOnUse">
+    <path d="M0 2L2 0M1 4L5 0" stroke="#ffe9a6" opacity=".13" stroke-width=".8"/>
+  </pattern>
+  <filter id="shadow" x="-.5" y="-.6" width="2.1" height="2.5"><feGaussianBlur stdDeviation="7"/></filter>
+  <g id="pair">
+    <path d="M0 0H106L53 312Z" fill="#b8562f" stroke="#482b1a" stroke-width="2"/>
+    <path d="M6 2H100L53 274Z" fill="none" stroke="#efb26e" stroke-width="2"/>
+    <path d="M53 165L60 204 53 246 46 204Z" fill="#efc082"/>
+    <path d="M106 0H212L159 312Z" fill="#e0c190" stroke="#482b1a" stroke-width="2"/>
+    <path d="M112 2H206L159 274Z" fill="none" stroke="#a57240" stroke-width="2"/>
+    <path d="M159 165L166 204 159 246 152 204Z" fill="#8b5434"/>
+  </g>
+  <g id="row">
+    <use xlink:href="#pair"/><use xlink:href="#pair" x="212"/><use xlink:href="#pair" x="424"/><use xlink:href="#pair" x="636"/><use xlink:href="#pair" x="848"/>
+  </g>
+  <g id="gleam">
+    <ellipse rx="55" ry="48" fill="none" stroke-width="2.5" stroke="#fffaba" opacity=".58"/>
+    <ellipse rx="46" ry="40" fill="none" stroke="#180403" stroke-opacity=".48" stroke-width="3.2"/>
+    <ellipse rx="43" ry="37" fill="none" stroke="#fff3c2" stroke-opacity=".42" stroke-width="1.5"/>
+    <ellipse transform="translate(-11 -19) rotate(-18)" rx="35" ry="17" fill="url(#shine)" opacity=".77"/>
+    <path d="M-58 -10Q-42 -57 12 -51" stroke="#fffde2" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M9 46Q25 45 36 35" stroke="#ffedab" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g id="chip">
+    <ellipse cx="6" cy="23" rx="66" ry="53" fill="#0c0807" opacity=".7" filter="url(#shadow)"/>
+    <path d="M-61 0V17A61 53 0 0 0 61 17V0Z" fill="url(#edge)" stroke="#542306" stroke-width="2"/>
+    <ellipse rx="61" ry="53" fill="url(#amber)" stroke="#ffaa28" stroke-width="3"/>
+    <use xlink:href="#gleam"/>
+  </g>
+  <g id="black">
+    <ellipse cx="6" cy="22" rx="66" ry="53" fill="#030506" opacity=".75" filter="url(#shadow)"/>
+    <path d="M-61 0V17A61 53 0 0 0 61 17V0Z" fill="#0c1620" stroke="#070c12" stroke-width="3"/>
+    <ellipse rx="61" ry="53" fill="url(#onyx)" stroke="#84999d" stroke-width="3"/>
+    <use xlink:href="#gleam"/>
+  </g>
+  <g id="pip">
+    <circle r="8.5" cy="1.5" fill="#fff"/><circle r="8.5" fill="#0f383a"/><circle cx="-1" cy="-2" r="6.8" fill="#061f26"/>
+  </g>
+  <g id="die">
+    <rect x="-55" y="-36" width="125" height="120" rx="19" filter="url(#shadow)" fill="#0d1c17" opacity=".76"/>
+    <path d="M-60 -46Q-59 -61 -42 -60H45Q60 -59 60 -38L66 52Q65 76 46 77H-34Q-52 76 -55 57Z" fill="url(#side)" stroke="#c7dec2" stroke-width="2"/>
+    <rect x="-60" y="-60" width="120" height="112" rx="16" fill="url(#glass)" stroke="#fffee8" stroke-width="3.5"/>
+    <rect x="-55" y="-55" width="110" height="102" rx="13" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M-58 -10V-43Q-57 -59 -42 -59H50Z" fill="url(#shine)" opacity=".76"/>
+    <use xlink:href="#pip" x="-32" y="-35"/><use xlink:href="#pip" x="32" y="27"/>
+    <use xlink:href="#pip" y="-4"/>
+    <ellipse cx="-27" cy="65" rx="8" ry="4.5" fill="#203f3e"/><ellipse cx="38" cy="65" rx="8" ry="4.5" fill="#203f3e"/>
+  </g>
+</defs>
+<rect width="800" height="600" fill="url(#felt)"/>
+<g transform="translate(-118 151) rotate(-17) skewX(9)">
+  <use xlink:href="#row"/><use xlink:href="#row" transform="translate(0 715) scale(1 -1)"/>
+  <rect width="1070" height="755" fill="url(#weave)"/>
+  <rect y="-67" width="1100" height="70" fill="url(#timber)" stroke="url(#brass)" stroke-width="6"/>
+  <rect y="-67" width="1100" height="70" fill="url(#grain)"/>
+  <path d="M0 15H1100M0 700H1100" fill="none" stroke="#ffe9b3" stroke-dasharray="9 6" stroke-width="2"/>
+  <g transform="translate(165 -75)">
+    <rect width="84" height="860" fill="url(#timber)" stroke="#542713" stroke-width="5"/>
+    <rect width="84" height="860" fill="url(#grain)"/>
+    <rect width="84" height="67" rx="4" fill="url(#brass)" stroke="#452507" stroke-width="3"/>
+    <rect y="26" width="84" height="16" fill="url(#brass)" stroke="#5f360e" stroke-width="2"/>
+    <path d="M42 196L64 236 42 276 20 236Z" stroke="#ffe0a3" fill="none" stroke-width="2"/>
+    <path d="M42 206L47 230 57 236 47 242 42 266 37 242 27 236 37 230Z" fill="url(#brass)"/>
+  </g>
+</g>
+<use xlink:href="#black" transform="translate(282 75) scale(.83)"/>
+<use xlink:href="#black" transform="translate(324 159) scale(.88)"/>
+<use xlink:href="#black" transform="translate(371 246) scale(.91)"/>
+<use xlink:href="#chip" transform="translate(594 14) scale(.86)"/>
+<use xlink:href="#chip" transform="translate(642 98) scale(.9)"/>
+<use xlink:href="#black" transform="translate(764 413) scale(1.13)"/>
+<use xlink:href="#black" transform="translate(709 302) scale(1.07)"/>
+<use xlink:href="#die" transform="translate(343 383) rotate(-21) scale(1.07)"/>
+<g transform="translate(519 252) rotate(13) scale(1.15)">
+  <use xlink:href="#die"/><use xlink:href="#pip" x="32" y="-35"/><use xlink:href="#pip" x="-32" y="27"/>
+</g>
+<use xlink:href="#chip" transform="translate(687 533) scale(1.25)"/>
+<use xlink:href="#chip" transform="translate(626 426) scale(1.19)"/>
+<use xlink:href="#chip" transform="translate(622 404) scale(1.19)"/>
+<use xlink:href="#chip" transform="translate(618 382) scale(1.19)"/>
+<use xlink:href="#chip" transform="translate(507 495) scale(1.26)"/>
+<rect width="800" height="600" fill="url(#shade)"/>
+</svg>

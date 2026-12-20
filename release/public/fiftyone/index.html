@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#092e35">
+  <title>福建五十一</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹ 街机厅</a><strong>福建五十一</strong>
+    <nav>
+      <button data-act="sound" id="sound">音效开</button>
+      <button data-act="help">玩法</button>
+      <button data-act="pause" id="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <aside id="warning" role="alert"></aside>
+  <main id="app"></main>
+  <dialog id="panel" aria-labelledby="heading"></dialog>
+  <template id="guide">
+    <h3>一　收齐一色</h3>
+    <p>你和两位或三位电脑牌友逆时针轮流行动。首局你先手，以后向右轮换。先手六张先弃一张，其他人五张。五张全同花才有分，杂花计零。A 算 11，J、Q、K 各 10，数字照算。</p>
+    <h3>二　每回合选一招</h3>
+    <p><b>摸牌</b>　摸一张暗牌后任选一张弃到桌面，可弃刚摸的牌。若桌上原有五张，把原五张封存，只留下新弃牌。最后一张摸完须先弃牌，再各记手分。</p>
+    <p><b>整换</b>　拿走全部桌牌，交出等量手牌。比如桌上三张，选三张手牌再点整换。桌满五张可整手换，也可点一张桌牌和一张手牌单换。换出的牌留给下一家。</p>
+    <p><b>敲牌 · 暗算</b>　轮到你且还没摸换时，五张同花可以敲牌。刚凑齐要等下轮。四二桌另有门槛。敲后别人看不到你的牌，依次选顶或不顶。</p>
+    <h3>三　敢不敢顶</h3>
+    <p>不顶保留自己手分。敲牌者与顶牌者比点，最高者收下所有参与者手分，其余参与者记零。例如你有 45 点，顶了 45 点的敲牌人，平点算顶赢，你得 90。多人顶且最高同点按最后顶者赢，双王桌先比是否无王。</p>
+    <p><b>明算</b>　同花 A、K、Q、J、10 合计 51，立即记 102，无需等下轮，也不能顶。其余人各记手分。起手明算在本人首次行动时检查，先手先弃一张。</p>
+    <h3>四　可选变体</h3>
+    <p>常规桌用 52 张牌。四二桌只限制暗算，顶牌没有门槛。双王桌多两张王，各当任意花色的 10 点，可以组成 51。四条桌有四张相同牌面加任意一张，立即明算得 204。</p>
+    <p>短局比本局得分，可并列。长赛有人达到目标后比累计，第一并列就加赛。每次操作后自动保存，短局与长赛各留一份。</p>
+    <h3>五　本桌约定</h3>
+    <p>取材自 Pagat 记录的闽北南平玩法及其变体。首局你先、同点多人顶的次序、累计同分加赛及起手明算时机采用本桌约定。为防反复互换，连续整整两圈无人摸牌后，下家须摸牌或敲牌。</p>
+    <p>键盘数字 1–6 选手牌，Shift 加数字选桌牌。D 摸牌，H 提示，S 理牌，空格确认选牌，Esc 暂停，B 随手记。也可用 Tab 和回车操作按钮。</p>
+  </template>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092e36">
+<title>台湾十六张</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="table.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header id="bar">
+<a href="/">‹　返回街机厅</a>
+<span>月下茶楼　<i>✿</i>　台湾十六张</span>
+<nav>
+<button id="sound">音效 开</button>
+<button id="help">玩法</button>
+<button id="pause" hidden>暂停</button>
+</nav>
+</header>
+<main id="stage"></main>
+<div role="status" id="notice"></div>
+<dialog id="guide" aria-label="玩法与计分">
+<form method="dialog"><button>返回牌桌 ×</button></form>
+<h2>上桌第一手</h2>
+<p>你在下方，右手边是下家小满，接着是阿榕、青禾。你先坐庄，起手 17 张，选一张孤牌打出。其他人各 16 张，摸一打一直到胡牌。花会亮出并自动从尾部补到非花。</p>
+<div id="demo"></div>
+<p>凑够 <b>五组面子 ＋ 一对眼</b>。同门连续三张是顺子，三个相同是刻子，四个相同开杠也算一组，补一张。眼是两张一样的牌，字也行。只差一张时看听牌提示，余量扣掉已知牌，可能在别人手里或牌尾。</p>
+<p>点击选牌，再点同一张或「打出」。方向键选择，回车确认，空格过牌，Esc 暂停。点「提示」只给建议。理牌会按万、筒、条、字排列，开局和新摸的牌靠右留缝。</p>
+<h3>谁能接牌</h3>
+<p>先胡，按下家顺序截胡，限一家。再问明杠、碰，最后只有下家可以吃。点吃牌按钮上完整的顺子即可。吃碰后不能立刻打回同张。摸牌后可暗杠或给已有的碰加杠，只有加杠可抢胡。放过别人打的胡牌，自己下次摸牌前不能再胡该张。</p>
+<p>144 张留尾 16 张，补花和杠从尾部取，保留数固定。最后一打只可胡。无人胡则流局。庄家胡或流局都连庄，闲家胡则下家坐庄。四次换庄为一圈，四圈依次东南西北。长桌按总分比名次，同分并列。</p>
+<h3>家庭积分 · 每笔怎么算</h3>
+<p>放铳者一人付，自摸由其余三家各付。每笔 <b>底 3 ＋ 牌型台数</b>，无台也能胡。收付任一方是庄家再加 1，连 N 拉 N 另加 2N。例如连二时闲家自摸，庄家比另外两家多付 5 分。</p>
+<h3>南北桌的不同约定</h3>
+<table><thead><tr><th>桌规</th><th>天胡</th><th>人胡</th><th>正花</th><th>平胡</th></tr></thead>
+<tbody><tr><td>南部</td><td>24</td><td>16</td><td>1</td><td>严</td></tr>
+<tr><td>北部</td><td>16</td><td>8</td><td>1</td><td>严</td></tr>
+<tr><td>北部宽平</td><td>16</td><td>8</td><td>0</td><td>宽</td></tr></tbody></table>
+<p>按公开玩法选编，非统一标准。严平胡无花无字，宽平胡允许花和字眼。都需五顺、听多种牌、接他人打出的牌。按当前座风东南西北配春夏秋冬和梅兰竹菊，每张正花依桌计台。</p>
+<h3>本桌台数速查</h3>
+<dl>
+<dt>1 台</dt><dd>门清、自摸、独听、半求人、门风刻、圈风刻、中发白各刻、杠开、抢杠、海底自摸或河底接胡。</dd>
+<dt>2 台</dt><dd>平胡、三暗刻、全求人。五组全明时接胡算全求人，自摸算半求人，两者都不再算独听。</dd>
+<dt>3 台</dt><dd>门清自摸合算，暗杠不破门清。</dd>
+<dt>4 台</dt><dd>碰碰胡、混一色、小三元。</dd>
+<dt>5 台</dt><dd>四暗刻。接胡补成的刻子不算暗刻。</dd>
+<dt>8 台</dt><dd>五暗刻、清一色、大三元、小四喜。八花齐亮时，一家集八算八仙过海，七对一算七抢一，由有一花者付。两种花胡只计 8 台及庄连。</dd>
+<dt>16 台</dt><dd>字一色、大四喜、地胡。无人吃碰杠前，闲家首摸自摸为地胡，首摸前接胡为人胡。庄家起手胡为天胡。</dd>
+</dl>
+<p>本店约定：三元或风牌全刻为大，缺一刻以该对作眼为小，取代对应字刻台。暗刻取最高档。其他相容项累加，含正花与一色、起手胡与门清。多种拆法取最高台。全程仅用娱乐积分。</p>
+</dialog>
+<dialog id="confirm" aria-label="另开一桌"><h2>另开一桌？</h2><p>会覆盖此模式的旧进度，其他模式不受影响。</p><form method="dialog"><button value="no">保留进度</button><button value="yes" class="major">重新开局</button></form></dialog>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09132b">
+<title>雨巷鼓点</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="stage.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="art" aria-hidden="true"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<header>
+<a href="/" aria-label="回街机厅"><span>‹</span> 街机厅</a>
+<div class="tools">
+<button id="help">玩法</button>
+<button id="adjust">节拍校准</button>
+<button id="sound">声音 开</button>
+</div>
+</header>
+<main id="menu"></main>
+<section id="live" hidden>
+<div class="hud">
+<div><strong id="track"></strong><small id="goal"></small></div>
+<div class="digits"><strong id="score"></strong><small id="chain"></small></div>
+<button id="quiet">静音</button><button id="pause">暂停</button>
+</div>
+<progress id="progress" value="0" max="1"></progress>
+<canvas id="board" aria-label="从左到右 D F J K 四条音轨，可直接触摸，音符到达判定线时敲击"></canvas>
+</section>
+<dialog id="popup"></dialog>
+<div role="status" id="warning"></div>
+</body>
+</html>

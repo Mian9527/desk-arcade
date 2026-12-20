@@ -1,0 +1,129 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:clamp(14px,min(1.1vw,1.92vh),28px)/1.55 "Microsoft YaHei","PingFang SC",sans-serif;background:#06282c;color:#fffbe7;--cream:#f8eecb;--leaf:#105e55;--edge:1px solid #c3ccaa61;--gold:#ffda90}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 18% 0,#1a605e,transparent 66%),repeating-radial-gradient(ellipse at 94% 103%,#0c3538 0 2px,transparent 3px 1.6rem)}
+button,a{color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button{background:#0a4546;border:var(--edge);border-radius:.48em;padding:.53em .93em}
+button:hover:enabled{background:#1d6963}
+button:disabled{cursor:default;filter:saturate(.66)}
+button.gold{background:linear-gradient(#ffe49c,#e2af58);color:#462800;box-shadow:0 .14em #97551d}
+button.gold:hover:enabled{background:#ffefca}
+button.red,h1 small,.seal{background:#ab311e;color:#fff8db}
+:focus-visible{outline:3px solid #ffb345;outline-offset:2px}
+header,nav,.launch,.bar,.person,.shown,.river,.focus,.tail,.rack,.actions,.row,.group,.strip,#example{display:flex;align-items:center;gap:.65em}
+header{width:93%;height:4rem;margin:auto;justify-content:space-between;font-size:.86em}
+header strong,h1,h2,h3,.seal,.person i{font-family:"Songti SC",SimSun,serif;letter-spacing:.075em}
+header strong{font-size:1.38em}
+h1,h2,h3,p{margin:0}
+main{display:grid;align-content:center;grid-template-columns:100%;width:min(91%,76rem);min-height:calc(100svh - 4.1rem);margin:auto;padding-bottom:2rem}
+.welcome{display:grid;grid-template-columns:1.35fr 1fr;overflow:hidden;border-radius:1.25rem;border:1px solid #ffde97;box-shadow:0 2em 3em #0018187d}
+.poster{background:url(cover.svg) center/cover;min-height:37rem}
+.intro{background:linear-gradient(125deg,#fff9e4,#f1e0b5);color:#173c39;padding:2.3em;display:grid;align-content:center;gap:1.1em;box-shadow:inset 0 0 0 .55em #fffae4,inset 0 0 0 .62em #ab9347}
+.kicker{color:#7c3420;font-weight:bold}
+h1{font-size:3.42em;line-height:1.1}
+h1 small{display:inline-block;font-size:.37em;vertical-align:top;border-radius:12%;padding:.22em .19em;margin-left:.24em}
+.sub,footer{font-size:.88em;color:#41564a}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.presets button,.quiet,.continue{color:#134941;background:#fffbea7a;border:1px solid #4570689c}
+.presets button:hover:enabled,.intro button.quiet:hover,.continue:hover:enabled,.presets .on{background:#0d5a50;color:white}
+.feature{min-height:3.2em}
+.extra{min-height:2.7em;font-size:.91em}
+.launch button{flex:1;padding-block:.85em}
+.launch button:not(.gold){color:white}
+footer{text-align:center}
+.bar{gap:1em;margin-bottom:.56em}
+.bar b{color:var(--gold);font-size:1.15rem}
+.bar small{margin-right:auto}
+.bar button{font-size:.85em;background:#0f4546;color:white}
+.felt{display:grid;grid-template-columns:1fr .7fr 1fr;grid-template-areas:"top top top" "left tea right" "bottom bottom bottom";gap:.5rem;background:radial-gradient(ellipse,#137360,#0b4649);padding:.72rem;border:.23em double #ccad65;border-radius:1.25em;box-shadow:inset 0 0 3rem #002728}
+.seat0{grid-area:bottom}.seat1{grid-area:right}.seat2{grid-area:top}.seat3{grid-area:left}
+.seat{display:grid;min-width:0;align-content:start;gap:.35rem;padding:.56rem .8rem;background:#032e36c2;border:var(--edge);border-radius:.7rem}
+.seat.current{background:#153d38;border-color:var(--gold);box-shadow:inset 0 0 1rem #fdd78224}
+.person{font-size:.88rem}
+.person i{display:grid;place-items:center;height:2.12em;width:2.12em;border-radius:50%;background:#f3dfad;color:#16564b;font-style:normal;font-weight:bold}
+.person strong{color:var(--gold);margin-left:auto}
+.person u{text-decoration:none;color:var(--gold)}
+.seat2,.seat0{grid-template-columns:22% 1fr;column-gap:1.3rem}
+.seat2 .river,.seat0 .river{grid-column:1/-1;height:2.64rem}
+.shown,.river{flex-wrap:wrap;gap:.12rem;align-content:start}
+.river{height:7.05rem;overflow-y:auto;scrollbar-width:thin;padding:.18rem .15rem}
+.group{display:inline-flex;gap:.08em;margin-right:.32em;font-size:.88em}
+.shown:empty{display:none}
+.center{grid-area:tea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem}
+.focus{padding:.65em 1.25em;background:#00222a70;border-block:var(--edge);text-align:center}
+.focus .chip{font-size:1.5em}
+.focus strong{display:block;color:var(--gold)}
+.seal{font-size:1.75em;padding:0 .24em;border:3px double var(--cream);border-radius:.22em;transform:rotate(-9deg)}
+.tail{font-size:.92rem;gap:.23em}
+.stock b{font:700 1.45em Georgia;color:var(--gold)}
+.chip{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;justify-content:center;position:relative;font:bold 1em/1.02 SimSun,serif;color:#12314b;background:linear-gradient(123deg,#fffdf1,#ffecbf);width:1.61em;height:2.2em;border-radius:.2em;box-shadow:inset 0 -.125em #d2ac69,0 .08em #003e39;padding-bottom:.12em}
+.chip svg{width:96%;height:95%}
+.chip em,.c31{font-style:normal;color:#a62514}.c32{color:#006650}
+.chip.back{background:repeating-linear-gradient(45deg,#105449 0 4px,#146c5b 4px 6px);box-shadow:inset 0 0 0 1px #9eccbb}
+.chip.wild:after{content:"飞";font:700 .53em/1.4 sans-serif;background:#a72e1c;color:white;position:absolute;right:-.1em;top:-.2em;border-radius:50%;width:1.4em;text-align:center}
+.chip.latest{outline:2px solid #ffbd46}
+.strip{justify-content:center;flex-wrap:wrap;gap:.45em 1.4em;text-align:center;padding:.8em 0 1.26em;font-size:.9em}
+.strip strong{color:var(--gold)}
+.rack,.actions,.row,#example{justify-content:center;flex-wrap:wrap}
+.rack{gap:.22rem;min-height:5rem}
+button.piece{padding:0;border:0;background:none;font-size:min(2.38rem,3.42vw)}
+button.piece:hover:enabled{background:none}
+button.chosen{outline:3px solid #ffcc70;transform:translateY(-.33em)}
+button.drawn{margin-left:.38em}
+.actions,.row{margin-top:.9em}
+.actions button{min-width:5em}
+#notice{text-align:center;color:var(--gold)}
+dialog{width:min(92vw,38rem);max-height:88svh;overflow:auto;color:inherit;background:#0d3538;border:1px solid var(--gold);border-radius:1rem;text-align:center;padding:1.4rem}
+dialog::backdrop{background:#011c22d9}
+dialog p,dialog h3,table{margin:.7em 0}
+dialog article{text-align:left}
+dialog h2,dialog h3{color:var(--gold)}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:var(--edge);padding:.28em}
+.reveal,#example{font-size:min(1.03rem,3.05vw)}
+@media(max-width:1100px){
+main{width:96%}.intro{padding:1.4em;gap:.65em}.poster{min-height:30rem}
+.presets button{padding:.64em .18em}
+}
+@media(max-width:760px){
+header{font-size:.83rem;height:3.4rem}header strong{display:none}
+nav{gap:.34rem}nav button{padding:.54rem}
+main{padding-bottom:4rem}
+.welcome{display:block}
+.poster{height:min(52vw,16rem);min-height:0}
+h1{font-size:2.24rem}
+.intro{gap:.67rem}
+.feature{font-size:.94rem}
+.bar{gap:.53rem;flex-wrap:wrap;font-size:.83em}
+.bar b{font-size:.97rem;margin-right:auto}
+.bar small{order:6;width:100%}
+.felt{grid-template-columns:1fr 1fr;grid-template-areas:"top top" "left right" "tea tea" "bottom bottom";gap:.25rem;padding:.32rem}
+.seat{grid-template-columns:100%;padding:.27rem}
+.person{gap:.22em;font-size:.8rem}
+.person i{width:1.68em;height:1.68em}
+.river,.shown{font-size:min(2.95vw,.9rem)}
+.river{height:5.9rem}
+.seat2 .river,.seat0 .river{height:2.35rem}
+.center{flex-direction:row;gap:.66rem;font-size:.83rem;flex-wrap:wrap}
+.focus{padding:.18rem .36rem;gap:.36em}
+.focus .chip,.seal{font-size:1.15rem}
+.tail{font-size:.83rem}
+.rack{max-width:20rem;row-gap:.8rem;margin:auto}
+button.piece{font-size:min(6.64vw,1.48rem)}
+button.drawn{margin-left:0}
+.strip{display:grid;font-size:.85rem;gap:.15rem}
+.actions,.row{gap:.4rem;font-size:.91rem}
+.actions button{padding:.55rem;min-width:4em}
+}
+@media(max-height:540px) and (min-width:761px){
+main{padding-bottom:3.2rem}
+header{height:2.8rem}.intro{gap:.48rem}
+.bar{font-size:.84rem}.seat{padding:.25rem}
+.felt{gap:.24rem;padding:.33rem}
+.river{height:3.8rem;font-size:.74rem}
+.seat2 .river,.seat0 .river{height:2.1rem}
+.center{font-size:.76rem;gap:.24rem}
+.focus{padding:.12em .42em}
+.strip{padding:.45rem 0 .7rem}
+.rack{min-height:0}button.piece{font-size:1.5rem}
+.actions{margin-top:.45rem}
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#092f3b">
+  <title>炒地皮</title>
+  <link rel="icon" type="image/svg+xml" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header><a href="/">‹ 返回街机厅</a><strong>炒地皮</strong><nav>
+    <button data-op="sound" id="sound">音效开</button>
+    <button data-op="help">玩法</button>
+    <button data-op="pause" id="pause" hidden>暂停</button>
+  </nav></header>
+  <main id="app"></main>
+  <aside id="notice" role="status" hidden></aside>
+  <dialog id="sheet" aria-labelledby="heading"></dialog>
+  <template id="guide">
+    <h3>先试一次连炒</h3>
+    <p>菜单选「连炒练习」，亮 ♦2，点提示选好八张，打底。西家用小王对把底拿走，你再亮大王对改无主，重新打底。留住大王对到最后一墩，试着守底！</p>
+    <h3>你与北家搭档，对抗东西两家</h3>
+    <p>两副共 108 张，每人 25 张，留底 8 张。每墩四家各出一手，赢家收分并领下一墩。5 值 5 分，10、K 各值 10 分，共 200 分。庄方守底，另一队叫闲方，要抢到上台线。</p>
+    <h3>明炒 · 南 → 东 → 北 → 西</h3>
+    <p>一次发齐，先从南家开始。单张级牌亮主，级牌对可直接亮或反主。首副最后亮或反的人坐庄，续副由上副定庄。三家过，庄家取底，任选八张打底，可埋分。全过则看底里首张级牌，没级看最高牌，王为无主，照底后封炒。</p>
+    <p>打底后轮询另三家，可用更高的对炒底，换主、收八张再打底，三家都过后庄家首出。由小到大为单级、♦级对、♣级对、♥级对、♠级对、小王对、大王对。王对只在炒底时用，定无主。默认炒底不移庄，勾选自定规则可让炒家立即接庄，本副级牌保持不变。</p>
+    <h3>牌力与跟牌</h3>
+    <p>所有主牌算一门，从大到小为大王、小王、正级、其余同大的副级、主花色 A 至 2（跳过级牌）。无主时没有主花色。副牌各算一门。江山另有常主 ♥5，压过大王。</p>
+    <p>可领单张、完全相同的一对、同门连续两对及以上的拖拉机。本桌不甩杂牌。打 4 时同门 33、55 相连，副级与正级相连，同大的副级之间不连，♥5 不连王。</p>
+    <p>跟同样张数，有这门必须先跟足。不足就全跟再垫。跟对子、拖拉机须尽量凑对，优先跟得出的最长连对。缺门才能用同型全主牌毙副牌，不能混垫抢墩。同门同型比最大张，相等先出赢。</p>
+    <h3>江山 · 五十K</h3>
+    <p>同一花色的 5、10、K 可合出，按印刷花色成组，♥5 和级牌也可归队。有同花五十K必跟，否则跟该门。主花五十K调主时，无同组须交最大三张主，不够再垫。缺副门可用主花五十K毙。本桌五十K抠底按 8 倍。</p>
+    <h3>两地桌规与计分</h3>
+    <p>江山桌 80 分上台，每档 40 分，♥5 对可盖大王对定无主。苏州桌按 120 分上台、每档 60 分的玩法移植到双副，四王齐出可指定主花或无主，不设红五常主和五十K。这里采用家庭明炒简化规则，各地另有不同约定。</p>
+    <p>闲方赢末墩才抠底，底分另计，单张 ×2，对子 ×4，拖拉机每对 ×4。闲方零分庄升三级，未满一档升二级，满一档未上台升一级。守成换对家庄。达到上台线则下家接庄，闲方超出部分每满一档升一级。</p>
+    <p>一副定胜负以上台与否判输赢。长线两队各从 2 起，按新庄一方的等级打，先升过 A 获胜。短局和长线各自动留一桌，练习独立且不保存。只有娱乐积分。</p>
+    <h3>操作</h3>
+    <p>点牌选取，再点撤下。提示会选一手合法牌。方向键移到牌面，空格选牌，H 提示，回车确认所选，Esc 暂停。离开后手动继续。电脑只看自己的牌与公开记录。</p>
+  </template>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092f35">
+<title>中原麻将</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="table.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<a href="/">‹ 返回街机厅</a>
+<strong>中原麻将</strong>
+<nav><button id="sound">音效 开</button><button id="help">玩法</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<div id="notice" role="status" hidden></div>
+<section id="lobby">
+<div class="art"><div><span>豫 · 四方牌局</span><h1>中原麻将</h1><p>一人对战三位电脑　／　家庭娱乐积分</p></div></div>
+<div class="setup">
+<div class="eyebrow">选一张牌桌</div>
+<div id="cities"></div>
+<article id="intro"></article>
+<div id="variants"></div>
+<div id="runs"></div>
+<div class="begin"><button data-do="short" class="gold">快速一局</button><button data-do="long">八局联赛</button></div>
+<button id="resume" data-do="resume" hidden></button>
+<p class="fine">联赛逐手自动保存，快速一局不占用联赛存档。</p>
+</div>
+</section>
+<section id="game" hidden>
+<div class="board"><section id="rivers"></section><aside id="info"></aside></div>
+<div class="dock">
+<div class="line"><div id="cue" role="status"></div><div id="tools"><button data-do="speed" id="speed">常速</button><button data-do="sort">理牌</button><button data-do="hint" id="hint">提示</button></div></div>
+<div id="hand"></div>
+<div id="moves"></div>
+</div>
+</section>
+<dialog id="sheet" aria-labelledby="heading"><div id="inside"></div></dialog>
+</main>
+</body>
+</html>

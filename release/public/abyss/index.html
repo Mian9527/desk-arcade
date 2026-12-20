@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#051d32">
+  <title>深海寻宝</title>
+  <link rel="stylesheet" href="abyss.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="voyage.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="scene" aria-hidden="true"><div id="motes"></div></div>
+  <header>
+    <a class="nav" href="/"><svg><use href="icons.svg#back"/></svg>回街机厅</a>
+    <div class="navs">
+      <button class="nav" data-do="book"><svg><use href="icons.svg#book"/></svg>图鉴<span class="wide">与改装</span></button>
+      <button class="nav" data-do="help"><svg><use href="icons.svg#help"/></svg>规则</button>
+      <button class="nav" id="sound" data-do="sound"><svg><use href="icons.svg#sound"/></svg><span class="wide">音效</span></button>
+      <button class="nav" id="pause" data-do="pause" hidden><svg><use href="icons.svg#pause"/></svg>暂停</button>
+    </div>
+  </header>
+  <main id="home">
+    <div class="intro">
+      <div class="kicker"><i></i>深海勘探队　/　鹦鹉螺号</div>
+      <h1>深海<span>寻宝</span></h1>
+      <p class="tagline">读懂声呐的回声，把失落的珍宝带回母港。</p>
+      <div class="modes">
+        <button data-do="short" aria-pressed="true"><svg><use href="icons.svg#port"/></svg><strong>浅海快探</strong><small>一层 · 带回 2 件宝藏</small></button>
+        <button data-do="deep" aria-pressed="false"><svg><use href="icons.svg#dive"/></svg><strong>无尽深潜</strong><small>自选航线 · 五层探遗迹</small></button>
+      </div>
+      <button class="primary launch" id="launch" data-do="start">开始探险</button>
+      <button class="resume" data-do="resume" id="resume" hidden></button>
+      <div id="records"></div>
+    </div>
+  </main>
+  <main id="play" hidden>
+    <section id="chart">
+      <div class="row chartHead"><strong id="area"></strong><span id="track" hidden></span><span id="depth"></span></div>
+      <div class="frame">
+        <div class="axis columns" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><i>G</i><i>H</i><i>I</i></div>
+        <div class="axis rows" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i></div>
+        <div id="board" role="group" aria-label="声呐海图"></div>
+      </div>
+      <div class="row legend">
+        <span><b class="risk">▲</b> 暗礁</span>
+        <span><b class="loot">◆</b> 宝藏</span>
+        <span><svg><use href="icons.svg#air"/></svg> 补氧 +6</span>
+        <span><svg><use href="icons.svg#port"/></svg> 母港</span>
+        <span id="legendExtra" hidden></span>
+      </div>
+    </section>
+    <aside>
+      <button id="brief" data-do="brief" hidden>
+        <span class="painting" id="art" aria-hidden="true"></span>
+        <span class="row briefTop"><b id="briefTitle"></b><span id="briefReward"></span></span>
+        <span id="progress"></span>
+        <span id="condition"></span>
+        <span id="star"></span>
+      </button>
+      <section class="telemetry">
+        <div class="row gauges"><strong>氧气 <b id="oxygen"></b></strong><span id="hull"></span></div>
+        <div class="meter"><i id="level"></i></div>
+        <div class="row objective"><span id="target"></span><span id="cargo"></span></div>
+      </section>
+      <section class="console">
+        <div class="row label"><span>航行控制</span><button data-do="hint"><svg><use href="icons.svg#idea"/></svg><span id="hints"></span></button></div>
+        <div class="tools">
+          <button data-do="move"><svg><use href="icons.svg#move"/></svg>航行</button>
+          <button data-do="mark"><svg><use href="icons.svg#mark"/></svg>标记</button>
+          <button data-do="scan"><svg><use href="icons.svg#scan"/></svg><span id="charges"></span></button>
+        </div>
+        <p id="instruction"></p>
+        <div id="readout"></div>
+        <p id="message" aria-live="polite"></p>
+      </section>
+      <div class="actions">
+        <button class="primary" id="return" data-do="return"></button>
+        <button class="primary" data-do="dive" id="dive" hidden>继续下潜</button>
+      </div>
+      <p class="keys">方向键移动光标 · 空格执行 · F 标记 · R 探测</p>
+    </aside>
+  </main>
+  <div id="warning" hidden>本地存储不可用，本次进度仅在此页保留。</div>
+  <div id="veil" hidden>
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+      <div class="row modalHead"><h2 id="panelTitle"></h2><button data-do="close" aria-label="关闭" id="close">×</button></div>
+      <div id="body"></div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>中国象棋</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="board.js"></script>
+  <script defer src="records.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="top">
+ <a href="/">‹　回街机厅</a>
+ <div><button id="help">棋规</button><button id="sound">音效开</button></div>
+</header>
+<main>
+ <section id="home">
+  <canvas id="hero" width="1700" height="1560" aria-hidden="true"></canvas>
+  <div class="intro">
+   <div class="eyebrow">楚 河 <span>◆</span> 汉 界</div>
+   <h1>中国象棋</h1>
+   <p id="records"></p>
+   <nav>
+    <button class="primary" id="solo">人机对弈</button><button id="pair">同屏双人</button>
+    <button class="panel" id="puzzle"><small>短局 · 限步杀棋</small>残局七题<span>›</span></button>
+    <button class="panel" id="trail"><small>长线 · 择路闯关</small>山河五关<span>›</span></button>
+   </nav>
+   <button id="resume" hidden>续弈</button>
+   <p class="notice" role="status"></p>
+  </div>
+ </section>
+ <section id="table" hidden>
+   <canvas id="board" width="1800" height="2000" tabindex="0" aria-label="棋盘，用方向键移动光标，回车选子或落子"></canvas>
+   <aside>
+    <div class="heading"><h2 id="match"></h2><button id="pause">暂停</button></div>
+    <p id="caption"></p>
+    <div class="turn" id="turn" role="status"></div>
+    <p id="message"></p>
+    <div class="ledger">
+      <div class="columns"><span>回合</span><span>红方</span><span>黑方</span></div>
+      <div id="history"></div>
+    </div>
+    <div class="tools">
+      <button id="undo">悔棋</button><button id="review">复盘</button><button id="danger" aria-pressed="false">险情</button>
+      <button id="clue">提示</button><button id="restart">重开</button><button id="exit">菜单</button>
+    </div>
+    <div id="replay" hidden>
+     <input type="range" min="0" value="0" id="seek" aria-label="选择复盘手数">
+     <div><button id="prev">上一步</button><button id="next">下一步</button><button id="back">结束复盘</button></div>
+    </div>
+    <div class="notice" role="status"></div>
+   </aside>
+ </section>
+ <section id="curtain" hidden>
+  <div>
+   <h2>对弈已暂停</h2>
+   <p>棋局停在离开前的这一步。</p>
+   <button class="primary" id="continue">继续对弈</button>
+   <button id="leave">返回菜单</button>
+  </div>
+ </section>
+</main>
+<dialog id="modal" aria-labelledby="title">
+ <div class="heading"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div>
+ <div id="content"></div>
+</dialog>
+<template id="rules">
+ <article>
+  <h3>第一手怎么走</h3>
+  <p>红方先行。点自己的棋子，再点绿色圆点走子或红角框吃子。再点原子可取消。比如开局点右炮，再点同排正中，把炮架在中兵背后。</p>
+  <p>绿圈和虚线标出上手，红圈表示被将。“险情”用叹号标记对手按当前站位能吃的己子，不预测走后的局面。选子时也能看出哪些着法能解将。</p>
+  <h3>各子走法</h3>
+  <p><b>车</b>走直线，不能穿子。<b>炮</b>平时如车，吃子必须恰好隔一枚棋子。<b>马</b>先走直一步，再斜一步成日字，第一步有子就蹩腿。</p>
+  <p><b>相、象</b>斜走两格，不越河，中点不能有子。<b>仕、士</b>斜走一格。<b>帅、将</b>横竖一步。士与将帅都不能出己方九宫，双方将帅不能在同一竖线上直接照面。</p>
+  <p><b>兵、卒</b>向前一步，越过河界后还能横走一步，始终不能后退。</p>
+  <h3>取胜与休闲裁决</h3>
+  <p>不可让己方将帅受攻。被将必须应将。无合法着法即负，被将称将死，未被将称困毙。残局在指定红方步数内取胜才过题。</p>
+  <p>同一局面且同方行棋第三次出现，若从首次到第三次只有一方每手都将军，长将方负，否则和棋。长捉按重复处理。双方只余将帅士象、连续 120 手不吃子或整局达到 480 手均判和。一手指一方走一次。</p>
+  <h3>对弈与记录</h3>
+  <p>同屏轮流用红、黑两方，悔棋退一手。人机悔到自己上次落子前。山河五关每关二选一，胜后才能前进，失败可改路。每种模式保留一盘，重开覆盖该模式进度，已完成的成绩保留。结算后可复盘。</p>
+  <p>点棋盘或切到棋盘后用方向键移动，回车或空格选子、落子。Esc 取消选择或暂停。B 打开随手记。</p>
+ </article>
+</template>
+</body>
+</html>

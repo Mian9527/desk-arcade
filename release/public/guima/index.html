@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>贵州麻将</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+<a href="/">‹ 返回街机厅</a>
+<strong>贵州麻将</strong>
+<nav>
+<button data-cmd="sound" id="sound">音效开</button>
+<button data-cmd="help">玩法教学</button>
+<button data-cmd="pause" id="pause" hidden>暂停</button>
+</nav>
+</header>
+<div id="warn" role="status"></div>
+<main id="stage"></main>
+<section id="sheet" role="dialog" aria-labelledby="heading" hidden></section>
+</body>
+</html>

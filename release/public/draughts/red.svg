@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+<linearGradient id="redrim" x2="28%" y2="100%"><stop stop-color="#ffb393"/><stop offset=".31" stop-color="#f55941"/><stop offset=".76" stop-color="#742020"/><stop offset="1" stop-color="#3f0b11"/></linearGradient>
+<radialGradient id="reddisk" cx=".32" cy=".15" r=".87"><stop stop-color="#ff906e"/><stop offset=".4" stop-color="#f35337"/><stop offset=".9" stop-color="#bd2521"/><stop offset=".97" stop-color="#ff7052"/><stop offset="1" stop-color="#8c151b"/></radialGradient>
+<g id="redpiece">
+<circle cx="50" cy="54" r="45" fill="url(#redrim)" stroke="#5d1618"/>
+<circle cx="50" cy="54" r="43" fill="none" stroke="#fff0b8" stroke-opacity=".3" stroke-width="3.4" stroke-dasharray=".8 2.4"/>
+<circle cx="50" cy="46" r="45" fill="url(#reddisk)" stroke="#973025"/>
+<g fill="none" stroke="#811c17" stroke-opacity=".58">
+<circle cx="50" cy="46" r="37.5" stroke-width="1.8"/>
+<circle cx="50" cy="46" r="32" stroke-width=".9"/>
+<circle cx="50" cy="46" r="34.6" stroke-dasharray=".75 3.12" stroke-width="2"/>
+<path d="M50 21Q51 43 73 46Q52 47 50 71Q48 48 27 46Q48 44 50 21Z" fill="#bc3125" fill-opacity=".65"/>
+<path d="M40 36l10 6 10-6-6 10 6 10-10-6-10 6 6-10Z" fill="#ff9563"/>
+<circle cx="50" cy="46" r="4" fill="#ffbb78"/></g>
+<path d="M13 25A43 43 0 0 1 75 11M21 22A37 37 0 0 1 61 11M20 70A37 37 0 0 0 81 67" stroke="#fffce5" stroke-opacity=".63" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</g></defs><use href="#redpiece"/></svg>

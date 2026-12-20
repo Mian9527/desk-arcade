@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091821">
+  <title>德州扑克</title>
+  <link rel="icon" type="image/svg+xml" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹ 街机厅</a>
+    <strong>♠　德州扑克</strong>
+    <nav>
+      <button id="sound" data-do="sound">音效开</button>
+      <button data-do="archive">牌谱</button>
+      <button data-do="help">玩法</button>
+      <button id="pause" data-do="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <div id="warning" role="status"></div>
+  <main id="app"></main>
+  <dialog id="modal" aria-labelledby="title"></dialog>
+  <template id="guide">
+    <article>
+      <h3>第一手 · 看底牌，等高亮</h3>
+      <p>你坐在下方，与 1 至 9 名电脑玩家比牌。目标是拿下底池。别人都弃牌，你立即赢得剩余筹码。留到最后则比最大的五张牌。筹码只供本机计分，无实际价值，不可交易、充值或提现。</p>
+      <p>金框轮到你。免费时可过牌，有人下注后可以跟齐或弃牌放弃本手。想给对手压力就选「加到」，数字是这一轮你的总额，包含已经下的注。全下须再确认一次。例：盲注 5 / 10，前家加到 30，完整增量为 20，下一家最小加到 50。</p>
+      <h3>轮次 · 顺时针行动</h3>
+      <p>首手你持按钮 D，此后每手向左轮转。按钮后两位下小盲和大盲。从按钮左手起发两圈，每人两张暗牌。翻前从大盲左手开始，若无人加注，大盲仍能选择加注。此后从按钮左侧首个可以行动的人开始。</p>
+      <p>标准 52 张。翻牌、转牌、河牌前各烧一张，再依次发 3、1、1 张公牌。每轮跟齐后推进。无法再下注时自动跑完。单挑按本桌约定由按钮付小盲，翻前先说话、翻后后说话。</p>
+      <h3>七取五 · 由大到小</h3>
+      <p>同花顺 ＞ 四条 ＞ 葫芦 ＞ 同花 ＞ 顺子 ＞ 三条 ＞ 两对 ＞ 一对 ＞ 高牌。A K Q J 10 同花为最大同花顺。A 2 3 4 5 是最小顺子。可用 0、1 或 2 张底牌，花色等值。牌型后列出比较点数，按顺序看首个差异。</p>
+      <p>依澳门第 11/2008 号批示《德州扑克法定规章》第十五条第（三）项，默认四条不比较第五张。开桌前可改用「比较踢脚」练习常见差异。其余牌型同值时依次比较有效踢脚。公牌就是最佳五张时，同值者平分，不能约定分池。</p>
+      <h3>无限注 · 全下与分池</h3>
+      <p>开注至少一大盲。加注至少增加本轮上次完整增量。只有全下可不足额，已行动者再次面对的累计增量达到完整额度才重新获得加注权。本桌短开注后按当前注加一大盲作为最小完整加到。大盲不足时仍按标准大盲起跟，仅一人有余筹时最多跟到实际最高注。</p>
+      <p>未被跟到的部分先退回。按各人投入分主池和边池，弃牌者不能分得筹码，短码只争自己跟到的部分。依第十条，本桌以顶部标明的固定荷官位置为准，平分余筹从荷官左手起顺时针逐枚给该池平局赢家，独立于按钮。</p>
+      <h3>本桌约定 · 固定盲注常规桌</h3>
+      <p>依第十六条模拟抽取 3% 至 5%，每手合计最多 5 个大盲。本桌最小筹码为 1，整手向下取整，按主池至各边池累计占比分配扣额。默认未翻牌免抽，可在开桌前关闭。入桌与用尽后补入为所选 40、100 或 200 大盲，电脑用尽自动补入。上述细节为模拟约定，各场所可有差异。</p>
+      <h3>操作与记录</h3>
+      <p>F 弃牌，C 过牌或跟注，R 确认输入的下注额，1 至 4 选最小、半池、四分之三池、满池，A 全下，Esc 暂停。比例按跟齐后的底池计算增量。B 打开随手记。切出页面后需手动继续。</p>
+      <p>每次行动自动保存当前桌。结算可接着打、逐步复盘或收藏本手。保留最近 12 手和 20 手收藏。新桌会替换原桌，已有牌谱保留。数据仅在本浏览器中，清理网站数据会删除进度。</p>
+    </article>
+  </template>
+</body>
+</html>

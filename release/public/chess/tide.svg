@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none" stroke="#87c5a2">
+<defs>
+ <pattern id="foam" width="70" height="36" patternUnits="userSpaceOnUse">
+  <path d="M0 36Q35 0 70 36M7 36Q35 9 63 36M14 36Q35 18 56 36M21 36Q35 27 49 36M-35 18Q0 -18 35 18Q70 -18 105 18M-28 18Q0 -9 28 18M-21 18Q0 0 21 18M42 18Q70 -9 98 18M49 18Q70 0 91 18"/>
+ </pattern>
+ <g id="needle"><path d="M0 -400L28 -42 0 0 -28 -42Z"/><path d="M0 0V-400L28 -42Z" fill="#acd4b0" opacity=".22"/><path d="M0 -330v-12m-30 4v9m60 0v-9"/></g>
+ <g id="pair"><use href="#needle"/><use href="#needle" transform="rotate(45) scale(.7)"/></g>
+</defs>
+<path opacity=".24" fill="url(#foam)" d="M0 0H1600V1000H0Z"/>
+<g transform="translate(1440 208)" opacity=".55" stroke="#e3b975">
+ <circle r="314"/><circle r="320"/><circle r="296" stroke-width="9" stroke-dasharray="1 9.33"/><circle r="234"/><circle r="228"/>
+ <use href="#pair"/><use href="#pair" transform="rotate(90)"/><use href="#pair" transform="rotate(180)"/><use href="#pair" transform="rotate(270)"/>
+ <path d="M-1500 0H600M0 -800V900M-1100 1100L600 -600M-400 -400L600 600" stroke-dasharray="3 9"/>
+</g>
+<g opacity=".44"><circle cx="30" cy="920" r="275"/><circle cx="30" cy="920" r="260"/><circle cx="30" cy="920" r="244" stroke-dasharray="3 9"/></g>
+</svg>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#041e2a">
+  <title>取石奇局</title>
+  <link rel="icon" href="stone.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　返回街机厅</a>
+  <nav>
+    <button id="guide">玩法</button>
+    <button id="sound" aria-pressed="true">音效开</button>
+    <button id="pause" hidden>暂停</button>
+  </nav>
+</header>
+<main>
+  <section id="home">
+    <div class="art" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>
+    <div class="menu">
+      <div class="label">一人对弈　✦　同屏双人</div>
+      <h1>取石奇局</h1>
+      <p>每回合选一堆，取走一颗或更多。</p>
+      <div id="rule" class="group" role="group" aria-label="规则">
+        <button>普通 · 取尽者胜</button><button>取尽者负</button>
+      </div>
+      <div id="opponent" class="group" role="group" aria-label="对手">
+        <button>学徒</button><button>棋手</button><button>宗师</button><button>同屏双人</button>
+      </div>
+      <div class="pair">
+        <button id="shape">经典 3 · 5 · 7</button><button id="first">我方先手</button>
+      </div>
+      <button class="primary" id="start">快速对局</button>
+      <button class="resume" id="continue" hidden></button>
+      <div class="routes pair">
+        <button id="puzzle">残局拾贝<small id="short"></small></button>
+        <button id="voyage">潮汐远航<small id="long"></small></button>
+      </div>
+      <div class="foot"><span id="record"></span><button id="last" hidden>上局复盘 ›</button></div>
+    </div>
+  </section>
+  <section id="atlas" hidden>
+    <div class="sectiontitle"><h2 id="route"></h2><button class="home">主菜单</button></div>
+    <p id="intro"></p>
+    <button class="resume" id="sail" hidden></button>
+    <div id="stages"></div>
+    <p>一星通关，独立过关得两星。全程无失误，再添一星。</p>
+  </section>
+  <section id="play" hidden>
+    <div class="sectiontitle">
+      <div><div class="label" id="mode"></div><h2 id="match"></h2></div>
+      <b id="rulebadge"></b>
+    </div>
+    <div id="layout">
+      <div class="field">
+        <div class="bar"><strong id="turn"></strong><span id="left"></span></div>
+        <div id="board" aria-label="取石棋盘"></div>
+        <div class="takebar" id="takebar">
+          <div class="stepper">
+            <button id="less" aria-label="少取一颗">−</button>
+            <b id="amount">取 1 颗</b>
+            <button id="more" aria-label="多取一颗">＋</button>
+            <button id="all">整堆</button>
+          </div>
+          <button class="primary" id="take">确认取石</button>
+        </div>
+        <div id="scrub" hidden>
+          <button id="prev">上一步</button>
+          <input id="slider" type="range" min="0" aria-label="复盘手数">
+          <button id="next">下一步</button>
+        </div>
+      </div>
+      <aside>
+        <div class="banner"></div>
+        <div class="info">
+          <div class="label" id="topic"></div>
+          <p id="message" role="status"></p>
+          <div id="log"></div>
+          <div id="bits" hidden>
+            <div id="columns"></div>
+            <button id="explain">怎么看奇偶？</button>
+          </div>
+          <div id="tools">
+            <button id="hint">提示</button><button id="undo">悔棋</button>
+            <button id="restart">重开</button><button class="home">主菜单</button>
+          </div>
+          <div id="reviewtools" hidden>
+            <button id="mistake">找失误</button>
+            <button id="return">返回结算</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <p class="keys">数字选堆　↑ ↓ 换堆　← → 调数量　空格取石　P 暂停　B 随手记</p>
+  </section>
+  <section id="break" class="sheet" hidden>
+    <div class="label">取 石 奇 局</div>
+    <h2>对局暂停</h2>
+    <p id="summary"></p>
+    <button id="resume" class="primary">继续对局</button>
+    <div class="pair"><button id="retry">重新开局</button><button class="home">主菜单</button></div>
+  </section>
+  <section id="result" class="sheet" hidden>
+    <div class="label" id="tag"></div>
+    <h2 id="outcome"></h2>
+    <p id="reason"></p>
+    <div id="stars"></div>
+    <p id="score"></p>
+    <button class="primary" id="again">再来一局</button>
+    <div class="pair"><button id="replay">逐步复盘</button><button id="repeat">重玩本关</button></div>
+    <div class="pair"><button id="chart">返回选关</button><button class="home">主菜单</button></div>
+  </section>
+</main>
+<div id="notice" role="alert" hidden></div>
+<dialog id="modal" aria-labelledby="title">
+  <h2 id="title"></h2>
+  <div id="body"></div>
+  <div class="pair"><button id="cancel">取消</button><button id="ok" class="primary">知道了</button></div>
+</dialog>
+</body>
+</html>

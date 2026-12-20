@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+<linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fff9c1"/><stop offset=".45" stop-color="#ffd061"/><stop offset=".7" stop-color="#c87618"/><stop offset="1" stop-color="#ffec8f"/></linearGradient>
+<g id="crown" fill="url(#gold)" stroke="#733513" stroke-width="1.8" stroke-linejoin="round">
+<path d="M29 60L21 33L38 44L50 24L62 44L79 33L71 60Z"/>
+<path d="M29 60H71V65H29Z"/><circle cx="21" cy="32" r="3.5"/><circle cx="79" cy="32" r="3.5"/><circle cx="50" cy="23" r="4"/>
+<path d="M50 38L56 47L50 55L44 47Z" fill="#ae2823"/><path d="M30 43L35 54M70 43L65 54M34 62H65" stroke="#fff9bf"/>
+</g></defs><use href="#crown"/></svg>

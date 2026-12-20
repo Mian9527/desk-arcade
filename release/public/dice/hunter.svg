@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260">
+<defs>
+<linearGradient id="ice" x2=".6" y2="1"><stop stop-color="#fff9c5"/><stop offset=".42" stop-color="#c6efef"/><stop offset=".54" stop-color="#7595b1"/><stop offset="1" stop-color="#31375b"/></linearGradient>
+<linearGradient id="red" x2=".2" y2="1"><stop stop-color="#ffaf50"/><stop offset=".3" stop-color="#e82d38"/><stop offset="1" stop-color="#590f47"/></linearGradient>
+<linearGradient id="metal" x2=".3" y2="1"><stop stop-color="#fff5ae"/><stop offset=".42" stop-color="#ebb05a"/><stop offset=".61" stop-color="#9a5140"/><stop offset="1" stop-color="#f7c170"/></linearGradient>
+<linearGradient id="violet" x2=".3" y2="1"><stop stop-color="#ab80d6"/><stop offset=".38" stop-color="#644795"/><stop offset=".63" stop-color="#402654"/><stop offset="1" stop-color="#1a1235"/></linearGradient>
+<radialGradient id="fire"><stop stop-color="#fffed4"/><stop offset=".3" stop-color="#ffc356"/><stop offset="1" stop-color="#ff125c" stop-opacity="0"/></radialGradient>
+<linearGradient id="leaf" x2=".65" y2="1"><stop stop-color="#abffce"/><stop offset=".4" stop-color="#249e91"/><stop offset=".85" stop-color="#155260"/><stop offset="1" stop-color="#222448"/></linearGradient>
+<radialGradient id="pearl" cx=".35" cy=".2" r=".8"><stop stop-color="#f5ffe7"/><stop offset=".34" stop-color="#73fff1"/><stop offset="1" stop-color="#145874"/></radialGradient>
+<linearGradient id="night" x2=".3" y2="1"><stop stop-color="#562c7d"/><stop offset=".53" stop-color="#2b2458"/><stop offset="1" stop-color="#181835"/></linearGradient>
+<path id="star" fill="#fff1a3" stroke="none" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/>
+</defs>
+<ellipse cx="151" cy="243" rx="108" ry="12" fill="#080d23" opacity=".64"/>
+<g stroke="#17132d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<!-- Wind-torn mantle, boots and quiver -->
+<path fill="url(#leaf)" d="M112 99Q82 83 48 123L16 119 29 142 3 191 46 177 10 223 74 207 57 232 144 191Z"/>
+<path fill="#166267" stroke="none" d="M82 123 26 172 54 162 32 195 80 170 67 194 105 156Z"/>
+<path d="M85 156 51 74 32 83 53 174Z" fill="#652b43"/>
+<path d="M48 122 71 111M54 140 77 129M28 54 47 94M43 39 60 87" stroke="#f3c579"/>
+<path d="M12 38 29 43 36 68 19 62ZM33 22 51 37 53 61 36 48Z" fill="#f1ab59"/>
+<path d="m99 165-17 37-30 27-3 14h41l9-10-2-7 31-22 35 1 17 38h42l-3-12-18-8-14-41-36-15Z" fill="#281c3b"/>
+<path fill="url(#leaf)" d="m90 198 22 12-17 18-17 7-21 1 19-15Zm72 11 29-13 8 27 16 11-35 3Z"/>
+<path d="m100 95-19 70-19 29 38-3-3 11 39-15 30 7-9-30 3-54Z" fill="url(#leaf)"/>
+<path fill="url(#metal)" d="m91 147 71-13 3 14-78 16Z"/>
+<path fill="#4f2150" d="m73 171 13-29 24 9-6 27-17 8Z"/>
+<path d="m79 157 10 8 16-5" fill="none" stroke="#e6ad59"/>
+<path fill="url(#metal)" d="m128 148 9-16 17 10-9 15Z"/>
+<!-- Hood frames an obsidian visor -->
+<path d="M61 115C99 74 42 57 106 32L160 18Q143 34 172 54L191 92 153 126 123 108 91 120Z" fill="url(#leaf)"/>
+<path d="M81 101Q84 52 146 31L114 66 142 55 98 101Z" fill="#9effdb" opacity=".48" stroke="none"/>
+<path d="M106 93 151 50 183 91 151 118Z" fill="#15162d"/>
+<path d="m117 72 24 8 9 15-19-2Zm42 8 12-9 5 12-16 11Z" fill="#78ffe6" stroke="none"/>
+<path d="M98 83 149 44 184 74 154 65 141 80 132 66Z" fill="url(#metal)"/>
+<path fill="url(#pearl)" d="m141 58 9-22 10 22-12 14Z"/>
+<path fill="#203753" d="m95 96 54 11 30-13-14 26-33 15Z"/>
+<path fill="url(#leaf)" d="M126 111 65 96 30 103 10 85 21 115 77 126Z"/>
+<!-- Drawn bow and arrow -->
+<path fill="url(#leaf)" d="M157 119 192 120 207 107 234 104 235 128 173 142Z"/>
+<path d="M200 115 212 131 229 125 225 107Z" fill="url(#metal)"/>
+<path d="M185 9Q229 4 235 53Q254 93 231 111Q265 129 234 169Q218 210 183 207L207 188 215 165 226 157 230 126 211 108 226 80 209 50 210 29Z" fill="url(#metal)"/>
+<path d="M188 12 108 109 185 206" stroke="#ffe8bc" stroke-width="2" fill="none"/>
+<path d="M74 111 270 109" stroke="#ffe799"/>
+<path d="M245 98 295 109 244 126 258 109Z" fill="url(#pearl)"/>
+<path d="m64 105 31-1 13 7-25 9-22-2 15-7Z" fill="#d0ffe9"/>
+<path d="m126 122-26 21-28-14 5-16 19 5 16-16 16 2Z" fill="url(#ice)"/>
+<path d="m102 111 11-10 15 3-1 16-17 9Z" fill="#49304d"/>
+<path d="m211 113 13-12 13 10-3 11-12 5Z" fill="#322943"/>
+<use href="#star" x="275" y="92"/><use href="#star" transform="translate(262 132) scale(.6)"/>
+</g></svg>

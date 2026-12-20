@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>齿轮工坊</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="mill.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="mill.js"></script>
+</head>
+<body>
+<main id="mill">
+<header><a href="/">‹ 回街机厅</a><strong>第 07 车间</strong><button id="guide">工坊手册</button><button id="sound">音效 开</button></header>
+<section id="home">
+<div class="poster"><img src="cover.svg" alt="晨光下的绿搪瓷冲床与黄铜齿轮"></div>
+<div class="intro"><small>七号机械厂　/　生产一科</small>
+<h1>齿轮工坊</h1>
+<p>铺好传送带，让整座工厂转起来。</p>
+<div class="enter">
+<button class="primary" id="quick">短单开工</button>
+<button id="jobs">订单簿</button>
+<button id="career">长线建厂</button>
+<button id="archive">厂史簿 · 0/11</button>
+</div>
+<p id="record"></p>
+</div>
+</section>
+<section id="floor" hidden>
+<div class="line"><button id="menu">‹ 菜单</button><h2 id="name"></h2><div id="meter"></div><button id="run" class="primary">开机</button><button id="step" title="暂停并前进一拍">单步</button><button id="speed">1×</button></div>
+<div class="factory">
+<div class="work">
+<div id="bench"><canvas id="map" aria-label="工坊布局，方向键选格，回车铺设" tabindex="0"></canvas></div>
+<div class="edit">
+<button id="turn">转向 →</button><button data-mode="rotate">旋转</button><button data-mode="remove">拆除</button><button data-mode="copy">复制</button><button id="undo">撤销</button><button id="reset">重试</button>
+</div>
+</div>
+<aside>
+<div class="paper">
+<div class="label"><b id="kind">交货单</b><button id="goal">星级目标</button></div>
+<div id="orders"></div><div id="money"></div>
+</div>
+<div id="lab" hidden>
+<button id="route">科技路线</button><button id="dispatch">定量排程</button>
+<button id="control">分流调度</button>
+<div id="stock" hidden></div>
+</div>
+<div class="label"><b>设备架</b><button id="recipes">配方表</button><button id="plan">看图纸</button></div>
+<div id="rack"></div>
+<div class="note" id="info"></div>
+</aside>
+</div>
+<div id="tip" role="status"></div>
+</section>
+<footer><span id="storage"></span><span>B　随手记</span></footer>
+<dialog id="paper"><h2 id="headline"></h2><div id="detail"></div><div class="actions" id="choices"></div></dialog>
+</main>
+</body>
+</html>

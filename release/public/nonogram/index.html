@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#191834">
+<title>方格织画</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="charts.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+ <a href="/">‹　返回街机厅</a>
+ <span class="brand">✦　方格织画</span>
+ <button id="sound" data-act="sound">音效开</button>
+ <button data-act="help">玩法</button>
+ <button id="pause" data-act="pause" hidden>暂停</button>
+</header>
+<div id="warning" role="alert" hidden></div>
+<main>
+ <section id="home" class="panel">
+  <div class="intro">
+   <div class="eyebrow">✦　单人　 /　数织解谜</div>
+   <h1>方格<span>织画</span></h1>
+   <p>数清每一段，织出藏在格子里的小世界。</p>
+   <div class="choices">
+    <button class="mint" id="resume" data-act="resume" hidden></button>
+    <button class="gold" data-act="quick"><strong>快速一局</strong><small id="quickNote"></small></button>
+    <button data-act="album"><strong>星线画册</strong><small id="albumNote"></small></button>
+    <button data-act="race"><strong>飞梭挑战</strong><small id="best"></small></button>
+   </div>
+   <div class="minor">单击涂色　·　右键标空　·　按住划线</div>
+  </div>
+  <figure>
+   <img src="cover.svg" width="800" height="600" alt="星月下，金色绣绷里睡着一只蓬尾小狐狸">
+   <i>✦</i><i>✦</i><i>✦</i>
+   <figcaption>月下奇想<small>卷五　/　赤狐</small></figcaption>
+  </figure>
+ </section>
+ <section id="album" class="panel" hidden>
+  <div class="row"><button data-act="home">‹　主菜单</button><h2>星线画册</h2><span id="collection"></span></div>
+  <nav id="tabs" aria-label="画册分卷"></nav>
+  <div id="cards"></div>
+  <div class="row footer"><span>每幅独立续玩　·　无提示且零失误可得三星</span><button id="next" class="gold" data-act="next"></button></div>
+ </section>
+ <section id="desk" hidden>
+  <div class="cloth">
+   <div id="fabric" aria-label="数织棋盘" role="group">
+    <div id="corner">✦</div>
+    <div id="columns"></div>
+    <div id="rows"></div>
+    <div id="board" tabindex="0" role="application" aria-label="方向键移动，空格涂色，X 标空"></div>
+   </div>
+  </div>
+  <aside class="panel">
+   <div class="row"><span id="chapter" class="eyebrow"></span><strong id="clock"></strong></div>
+   <div class="row"><h2 id="name"></h2><span id="lives"></span></div>
+   <div class="row track"><div><i id="meter"></i></div><span id="count"></span></div>
+   <div class="tools">
+    <button data-act="fill" id="fill">▰ 涂色</button>
+    <button data-act="cross" id="cross">× 标空</button>
+    <button data-act="undo" id="undo">↶ 撤销</button>
+    <button data-act="hint" id="hint">✦ 提示</button>
+   </div>
+   <div role="status" id="message"></div>
+   <div class="minor keys">方向键移动　空格涂色　X 标空<br>Z 撤销　H 提示　Esc 暂停　B 随手记</div>
+   <div class="row bottom"><button data-act="retry">重新开始</button><button id="leave" data-act="leave"></button></div>
+  </aside>
+ </section>
+</main>
+<section id="shade" hidden>
+ <div class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
+  <div class="eyebrow" id="ribbon"></div>
+  <h2 id="heading"></h2>
+  <div id="souvenir"></div>
+  <div id="details"></div>
+  <div id="lesson" hidden>
+   <p>左边看每一行，上方看每一列。数字表示连续涂色的格数，多段按顺序排列，段间至少空一格。</p>
+   <div class="demo"><b>2　1</b><i></i><i></i>×<i></i>×</div>
+   <p>上例是五格中「2　1」的一种排法。五格中「5」要涂满，「3」不管怎样摆，中间一格必涂。「0」表示整条留空。</p>
+   <p>选工具后点格，按住横划或竖划，松开落笔。左上角显示划线长度。右键可直接标空。划过已定格会自动跳过。涂足一行或列的色块，余格自动标空。涂完所有色块就获胜。</p>
+   <p>一笔有错整笔退回，消耗一颗心。三颗用完本局失败。撤销只退回正确笔画。提示会解释必然落点。</p>
+   <p>完成得一星，无提示得两星，再无失误得三星。同星只留最快时间。画册按图自动保存，飞梭挑战只记最高幅数。</p>
+   <p>键盘用方向键移动，空格涂色，X 标空，Z 撤销，H 提示，Esc 暂停。B 打开随手记。</p>
+  </div>
+  <div id="options"></div>
+ </div>
+</section>
+</body>
+</html>

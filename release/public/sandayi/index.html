@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102e32">
+<title>三打一</title>
+<link rel="icon" href="cover.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+<a href="/">‹ 街机厅</a>
+<b>三打一</b>
+<nav><button id="sound" data-go="sound">音效开</button><button data-go="rules">玩法</button><button id="pause" data-go="pause" hidden>暂停</button></nav>
+</header>
+<main id="app"></main>
+<aside id="notice" role="status" hidden></aside>
+<dialog id="sheet" aria-labelledby="heading"></dialog>
+<template id="guide">
+<h3>01　竞叫独庄</h3>
+<p>四人逆时针，每家 12 张，留 6 张底。首副南家先叫，以后轮换。每人一次，超过前面的最高分或过。前两家都过，第三家至少 65，再过则末家至少 70。叫满直接坐庄。叫得越高，越难守住。</p>
+<h3>02　看底、扣底、定主</h3>
+<p>庄家把底牌收入手中。叫 60 或 65 时大家都看得到原底，叫 70 以上只有庄家能看。庄从 18 张里暗扣 6 张，选一种花色做主。鞍山先扣后选，其他桌先选后扣。可多留主、藏分或扣光一门，以后缺门能用主牌截分。</p>
+<h3>03　每人一张，有门必跟</h3>
+<p>庄先领，以后赢家领。双王、四张 2 和所选花色同属主门。领主必须跟主，领副必须跟那门副牌，缺门可以用主牌毙，也可垫别门。例：红桃主，领黑桃 5，黑桃 2 是主，手里有黑桃 7 就必须跟 7。</p>
+<p>大王 ＞ 小王 ＞ 2 ＞ 主门 A 至 3 ＞ 首领副门 A 至 3。其他副门不能赢，同级先出大。牌面实心菱标是主，角上数字标出分值。点牌选中，再点「出牌」。</p>
+<h3>04　抢分，盯住末墩</h3>
+<p>每墩的 5 得 5 分、10 和 K 各 10 分，全副 100。闲家合力抓到 105 减叫分就破庄，例如叫 65，闲得 40 即破。地方桌闲家拿末墩（抠底）也直接赢，扣下的牌不加给闲家。庄要守住末墩且不被破。自定收底桌另算。</p>
+<p>家庭积分按叫 60、65、70、75、80 分别记 1 至 5 份，闲家每人一份，庄家反向三份。地方桌未抠底时，正常守庄或破牌 ×1，闲分到翻牌线 ×2，闲分为零算光牌。抠底只用抠底倍率。</p>
+<div id="variants"></div>
+<p>地方桌全过时常主（王和 2）最多者 −3，其余各 +1。鞍山并列先叫者负。龙江并列先比有大王、再比有小王，持有者负，再同先叫者负。全无常主则龙江比 A 数，多者负，同数先叫负。</p>
+<h3>05　围桌长赛</h3>
+<p>八副累计，最高分夺冠，同分共享。全过也算一副。短局和八副各自自动保存。多人同屏按南、东、北、西依次加入，轮到时把设备交给相应座位，其余人回避。</p>
+<p>快捷键　H 提示　R 理牌　P 暂停　回车确认已选牌（焦点在按钮时按按钮操作）。同屏以触控或鼠标交接。B 为街机厅随手记。</p>
+</template>
+</body>
+</html>

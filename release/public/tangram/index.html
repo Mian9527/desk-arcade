@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5efdb">
+<title>七巧板</title>
+<link rel="stylesheet" href="paper.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header class="top">
+  <a href="/" id="back">‹　回街机厅</a>
+  <button data-act="home" id="brand"><svg viewBox="0 0 32 32" width="29" height="29" aria-hidden="true"><path d="M1 1H31L16 16Z" fill="#d85938"/><path d="M1 2V32L16 17Z" fill="#21877e"/><path d="M31 2V32H1Z" fill="#e8ac40"/></svg>七巧板</button>
+  <span class="gap"></span>
+  <button data-act="help">玩法</button><button data-act="sound" id="sound">音效开</button><button data-act="pause" id="pause" hidden>暂停</button>
+</header>
+<div id="storage" hidden role="status">本机存档不可用，进度仅保留到本页关闭。</div>
+<main>
+  <section id="home">
+    <div class="intro">
+      <div class="kicker"><i></i>手作纸艺　·　益智拼图</div>
+      <h1>七巧板<small>巧<br>思</small></h1>
+      <p>七片彩纸，一幅剪影。<br>从小屋的第一道屋脊，拼到月下的猫。</p>
+      <div class="actions">
+        <button class="primary" data-act="quick"><strong>快速一局</strong><span id="qnote">晨光小屋 · 余三片　→</span></button>
+        <button class="ink" data-act="route"><strong>连续图册</strong><span id="rnote"></span></button>
+        <button data-act="single">自选关卡</button>
+        <button data-act="studio">自由创作</button>
+      </div>
+      <button id="recent" data-act="resume" hidden></button>
+    </div>
+    <figure class="cover">
+      <img src="cover.svg" width="800" height="600" alt="七块彩纸拼成的望月猫，坐在金色圆月和青山前">
+      <figcaption>图册之五　/　望月猫</figcaption>
+    </figure>
+  </section>
+  <section id="album" hidden>
+    <div class="heading"><button data-act="home">‹　主菜单</button><h2 id="albumtitle"></h2><span class="gap"></span><button id="continue" class="primary" data-act="resume" hidden></button></div>
+    <div id="pages"></div>
+  </section>
+  <section id="play" hidden>
+    <div class="board">
+      <div class="mat">
+        <svg id="field" tabindex="-1" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="拼图桌面">
+          <defs id="defs"></defs>
+          <g id="silhouette"></g><g id="tiles"></g><g id="ghost"></g>
+        </svg>
+      </div>
+      <div id="tray" aria-label="纸片盒"></div>
+    </div>
+    <aside>
+      <div class="topic"><span class="kicker" id="mode"></span><h2 id="puzzle"></h2></div>
+      <div class="stats"><span id="percent"></span><span id="steps"></span><time id="timer">00:00</time></div>
+      <div class="track"><div id="progress"></div></div>
+      <div id="message" role="status"></div>
+      <div class="edit">
+        <div id="chosen"></div>
+        <div class="tools">
+          <button data-act="left" title="Q 逆时针 45°">↶ 左转</button><button data-act="right" title="E 顺时针 45°">↷ 右转</button><button data-act="flip" title="F 平行四边形翻面">翻面</button>
+          <button data-act="remove" title="退回纸片盒">取下</button><button data-act="undo" title="Z 撤销">撤销</button><button data-act="redo" title="Y 重做">重做</button>
+        </div>
+      </div>
+      <div class="assist">
+        <button data-act="hint" class="ink" id="hint">一步提示</button><button data-act="place" class="primary" id="place" hidden>帮我放入</button>
+        <button data-act="collect" class="primary" id="collect" hidden>收进作品集</button>
+      </div>
+      <div class="extras"><button data-act="restart">重新开始</button><button data-act="list" id="list">返回选题</button></div>
+      <p class="keys">拖动或选片后点桌面　·　双击右转<br>数字选片　Q / E 旋转　F 翻面　Z 撤销</p>
+    </aside>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="modaltitle"><div id="paper"></div></dialog>
+<noscript>请打开 JavaScript 来拼图。</noscript>
+</body>
+</html>

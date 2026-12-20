@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a1126">
+  <title>五子棋</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="board.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div id="shell">
+    <header>
+      <a href="/" id="hall">‹　回街机厅</a>
+      <button id="home" hidden>‹　回棋室</button>
+      <div class="tools">
+        <button id="audio" aria-pressed="true">音效开</button>
+        <button id="help">玩法</button>
+        <button id="pause" hidden>暂停</button>
+      </div>
+    </header>
+    <main>
+      <section id="menu">
+        <div class="panorama"></div>
+        <div class="welcome">
+          <div class="kicker"><i></i>月 下 对 弈<i></i></div>
+          <h1>五子棋<small aria-hidden="true"></small></h1>
+          <p class="intro">黑先白后，横、竖或斜线连成五子即胜。</p>
+          <div class="choices">
+            <button id="resume" hidden></button>
+            <button id="normal" class="primary" aria-label="开始对弈">开始对弈<span>15 路 · 自由五子</span></button>
+            <button id="short" aria-label="九路快局">九路快局<span>执黑 · 初学</span></button>
+            <button id="setup" aria-label="自选对局">自选对局<span>人机 / 同屏双人</span></button>
+            <div class="twins">
+              <button id="training" aria-label="解题训练">
+                <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 8l25 1v27L9 35zM4 6h5v31H4zm30 1h5v31h-5zM15 16h13m-13 6h6m-6 6h11"/><circle cx="27" cy="22" r="2"/></svg>
+                <b>解题训练</b><span id="lessonStat"></span>
+              </button>
+              <button id="challenge" aria-label="连胜挑战">
+                <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M2 34l10-16 5 6L26 8l16 26ZM13 34l4-10m4-7 5 3 5-3M5 38h29"/><circle cx="11" cy="10" r="4"/></svg>
+                <b>连胜挑战</b><span id="runStat"></span>
+              </button>
+            </div>
+          </div>
+          <div class="records"><span id="wins"></span><button id="last" hidden>上局复盘　›</button></div>
+        </div>
+      </section>
+      <section id="table" hidden>
+        <div class="slab">
+          <canvas id="board" width="900" height="900" tabindex="0" aria-label="五子棋棋盘，用方向键移动，回车落子"></canvas>
+        </div>
+        <aside>
+          <div class="caption"><span id="mode"></span><span id="rule"></span></div>
+          <div class="players">
+            <div id="black"><i></i><b></b></div><small>对</small><div id="white"><i></i><b></b></div>
+          </div>
+          <h2 id="turn" aria-live="polite"></h2>
+          <div class="status"><span id="count"></span><span id="recent"></span></div>
+          <div id="special"></div>
+          <div id="message" role="status"></div>
+          <div id="actions">
+            <button id="hint">落点分析</button>
+            <button id="undo">悔棋</button>
+            <button id="review">复盘</button>
+            <button id="reset">重新开局</button>
+          </div>
+          <div id="replay" hidden>
+            <input id="history" type="range" min="0" value="0" aria-label="复盘手数">
+            <div><button id="first">开局</button><button id="back">上手</button><button id="next">下手</button><button id="end">终局</button></div>
+            <button id="leave" class="primary">退出复盘</button>
+          </div>
+          <p id="guide">点击交点落子 · 方向键移动，回车确认</p>
+        </aside>
+      </section>
+    </main>
+    <p id="storage" role="alert" hidden>存档不可用，本次进度仅在当前页面保留。</p>
+  </div>
+  <div id="shade" hidden>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
+      <div class="kicker"><i></i>五 子 棋<i></i></div>
+      <h2 id="heading"></h2>
+      <div id="details"></div>
+      <div id="buttons"></div>
+    </section>
+  </div>
+</body>
+</html>

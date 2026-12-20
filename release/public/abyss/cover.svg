@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 1080" width="1440" height="1080" fill="none">
+<defs>
+ <linearGradient id="water" x2=".22" y2="1">
+  <stop stop-color="#007f91"/><stop offset=".28" stop-color="#035876"/><stop offset=".65" stop-color="#022c4c"/><stop offset="1" stop-color="#030f27"/>
+ </linearGradient>
+ <radialGradient id="sun"><stop stop-color="#caffef"/><stop offset=".26" stop-color="#42f6dc" stop-opacity=".77"/><stop offset="1" stop-color="#0097a8" stop-opacity="0"/></radialGradient>
+ <radialGradient id="aura"><stop stop-color="#75fff4" stop-opacity=".7"/><stop offset="1" stop-color="#0de5d4" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gleam"><stop stop-color="#fffada"/><stop offset=".22" stop-color="#ffe870" stop-opacity=".9"/><stop offset="1" stop-color="#ffa223" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rays" x2=".1" y2="1"><stop stop-color="#a3fff1" stop-opacity=".48"/><stop offset="1" stop-color="#28ddde" stop-opacity="0"/></linearGradient>
+ <linearGradient id="beam" x2=".32" y2="1"><stop stop-color="#fffea6" stop-opacity=".98"/><stop offset=".7" stop-color="#76fff2" stop-opacity=".34"/><stop offset="1" stop-color="#8efedf" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99f"/><stop offset=".22" stop-color="#ffc33c"/><stop offset=".63" stop-color="#fa831b"/><stop offset=".84" stop-color="#c84c1c"/><stop offset="1" stop-color="#722c29"/></linearGradient>
+ <linearGradient id="metal" x2=".18" y2="1"><stop stop-color="#bbfdf1"/><stop offset=".25" stop-color="#528ea2"/><stop offset=".6" stop-color="#183659"/><stop offset="1" stop-color="#05162c"/></linearGradient>
+ <radialGradient id="glass" cx=".37" cy=".3" r=".72"><stop stop-color="#8efffa"/><stop offset=".42" stop-color="#06bbdc"/><stop offset=".79" stop-color="#06456e"/><stop offset="1" stop-color="#0d2142"/></radialGradient>
+ <linearGradient id="tent" x2="0" y2="1"><stop stop-color="#64fff1"/><stop offset=".5" stop-color="#51c9ff"/><stop offset="1" stop-color="#af79ff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="ruin" x2=".32" y2="1"><stop stop-color="#248793"/><stop offset=".41" stop-color="#145369"/><stop offset="1" stop-color="#071f39"/></linearGradient>
+ <linearGradient id="branch" x2="0" y2="1"><stop stop-color="#ffb297"/><stop offset=".3" stop-color="#ff7078"/><stop offset="1" stop-color="#74206b"/></linearGradient>
+ <linearGradient id="dark" x2="1" y2=".1"><stop stop-color="#02132b" stop-opacity=".81"/><stop offset="1" stop-color="#031d37" stop-opacity="0"/></linearGradient>
+ <pattern id="dust" width="309" height="263" patternUnits="userSpaceOnUse" fill="#a4fff7">
+  <circle cx="78" cy="34" r="1.6"/><circle cx="164" cy="81" r="2.6"/><circle cx="173" cy="103" r="1"/><circle cx="43" cy="175" r="1.3"/><circle cx="118" cy="220" r="1.8"/><circle cx="240" cy="124" r="1.4"/><circle cx="251" cy="113" r=".9"/><circle cx="288" cy="189" r="2"/><circle cx="23" cy="241" r="1.1"/>
+ </pattern>
+ <g id="fish"><path d="M-22 2Q-8-10 11 0L22-8L20 6L11 3Q-7 12-22 2" fill="currentColor"/></g>
+ <g id="school">
+  <use xlink:href="#fish"/><use xlink:href="#fish" transform="translate(44 30) scale(.64)"/><use xlink:href="#fish" transform="translate(54 -14) scale(.9)"/><use xlink:href="#fish" transform="translate(30 13) scale(.5)"/><use xlink:href="#fish" transform="translate(101 5) scale(.83)"/><use xlink:href="#fish" transform="translate(135 -7) scale(.54)"/><use xlink:href="#fish" transform="translate(78 41) scale(.48)"/><use xlink:href="#fish" transform="translate(136 28) scale(.65)"/>
+ </g>
+ <g id="bubble">
+  <circle r="12" fill="#65d9ed" fill-opacity=".19" stroke="#80f5ff" stroke-width="1.2"/>
+  <path d="M-8-3Q-6-9 0-9" stroke="#efffff" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g id="jelly">
+  <circle r="152" fill="url(#aura)"/>
+  <g stroke="url(#tent)" stroke-linecap="round">
+   <path d="M-40 6C-67 50 1 80-43 141M-30 10C-39 94 19 79-5 169M15 6C-22 64 71 99 34 163M30 10Q17 45 46 81T33 183" stroke-width="3"/>
+   <path d="M-16 14C-47 84 31 62 3 139M8 15C-28 58 52 99 15 190" stroke-width="8"/>
+  </g>
+  <path d="M-59 9C-54-74 54-74 59 9Q44 30 0 18Q-45 33-59 9Z" fill="url(#tent)" stroke="#acfff8" stroke-width="3"/>
+  <ellipse cy="11" rx="52" ry="10" fill="#4469d2" stroke="#5bfaf9" stroke-width="4"/>
+  <path d="M-44-9Q-27-34-7-34M-28 6Q-26-27-6-39Q17-36 26 6" stroke="#eeffff" stroke-width="4" opacity=".6"/>
+  <circle cx="-38" cy="10" r="4" fill="#fff"/><circle cx="7" cy="13" r="4" fill="#fff"/><circle cx="38" cy="10" r="3" fill="#fff"/>
+ </g>
+ <g id="coral" stroke="url(#branch)" stroke-linecap="round">
+  <path d="M0 0Q0-67-23-133T-28-200M-3-26Q12-71 42-90T68-165M-9-96Q-79-117-73-173M-28-154L-49-170L-56-202" stroke-width="13"/>
+  <path d="M-20-119Q8-131 5-165L18-192M32-84Q15-114 30-154M58-101Q90-104 102-150M71-142L50-171L54-193M-78-143L-100-156L-110-187M-30-169L-7-190L-6-220M5-161L-10-173" stroke-width="7"/>
+ </g>
+ <g id="frond" fill="currentColor"><path d="M0 0Q-33-122-94-174Q-25-151 2-50Q-34-190 23-253Q-7-192 18-48Q31-186 100-204Q54-174 27-43Q81-149 132-113Q62-106 19 1Z"/></g>
+ <g id="stone">
+  <path d="M-45 0L-49-276L-60-287L-57-328L59-329L60-293L44-277L47-70L41-58L48-52L46 0Z" fill="url(#ruin)"/>
+  <path d="M-49-274L-27-274L-26 0H-47M-60-311L-9-317L0-300L6-318L60-316L56-332L-55-333Z" fill="#41abb1" opacity=".52"/>
+  <path d="M10-281H45V-130L28-101L42-107L45 0H10M-60-288L45-282L-51-268Z" fill="#031d36" opacity=".6"/>
+  <path d="M-34-181L-23-200L-11-181L-23-162Z M-23-158V-104M-23-204V-245" stroke="#63efe0" stroke-width="4"/>
+ </g>
+ <path id="spark" d="M0-19L4-4L15 0L4 4L0 19L-4 4L-15 0L-4-4Z" fill="#fff8a4"/>
+</defs>
+<!-- Sunlit thermocline and shafts of surface light -->
+<path fill="url(#water)" d="M0 0H1440V1080H0Z"/>
+<ellipse cx="888" cy="23" rx="890" ry="717" fill="url(#sun)"/>
+<path fill="url(#rays)" d="M785 0H1012L313 859H48ZM1053 0H1142L810 779H643ZM1170 0H1210L1093 833H978ZM743 0H685L78 514ZM991 0H1051L570 717Z"/>
+<path fill="#81f7e0" opacity=".43" d="M0 17Q241 47 391 14T800 22L604 36L555 55L340 37L210 51ZM533 78L814 39L1032 54L1264 23L1440 29L1440 53L1192 48L1027 78L800 58ZM679 90L909 85L850 111ZM997 13L1093 25L1226 8Z"/>
+<path d="M0 683L83 531L174 563L342 434L393 485L484 466L625 744L827 589L921 630L1105 486L1211 507L1378 269L1440 341V1080H0" fill="#072e48" opacity=".47"/>
+<!-- A ray gliding behind the expedition -->
+<path d="M268 237Q427 162 597 210Q653 197 738 147Q730 187 703 211Q745 222 775 267Q686 225 611 241Q525 297 447 272Q381 262 330 271Q376 236 420 224Q330 219 268 237" fill="#084863" opacity=".56"/>
+<use xlink:href="#school" transform="translate(900 195) rotate(-17) scale(.87)" color="#086175"/>
+<use xlink:href="#school" transform="translate(490 391) rotate(18) scale(1.2)" color="#084463"/>
+<use xlink:href="#stone" transform="translate(721 817) rotate(-11) scale(.67)" opacity=".56"/>
+<use xlink:href="#stone" transform="translate(440 744) rotate(9) scale(.92)" opacity=".6"/>
+<path fill="#041b34" d="M0 323L89 370L118 488L198 502L228 686L367 620L464 697L492 762L632 814L687 873V1080H0"/>
+<path fill="url(#dark)" d="M0 0H950V1080H0Z"/>
+<path fill="url(#dust)" opacity=".66" d="M0 0H1440V1080H0Z"/>
+<!-- Broken observatory -->
+<ellipse cx="1320" cy="635" rx="329" ry="370" fill="url(#aura)" opacity=".75"/>
+<g transform="translate(1330 671) rotate(11)">
+ <circle r="189" stroke="#04243a" stroke-width="70" stroke-dasharray="684 202 292 10"/>
+ <circle r="196" stroke="url(#ruin)" stroke-width="49" stroke-dasharray="83 6 91 4 83 5 88 3 77 9 204 220 81 5 77 5 83 14 100 8"/>
+ <circle r="162" stroke="#38ecdc" stroke-width="5" stroke-dasharray="549 181 280 8"/>
+ <circle r="195" stroke="#65f7e3" stroke-width="9" stroke-dasharray="3 13 3 14 21 39" opacity=".8"/>
+ <path d="M-29-221L0-250L31-221L18-166L0-135L-24-165Z" fill="#0a3954" stroke="#4aa6a7" stroke-width="5"/>
+ <path d="M0-221L13-197L0-168L-13-197Z" fill="#8effe8"/>
+</g>
+<use xlink:href="#stone" transform="translate(1083 930) rotate(6) scale(.78)"/>
+<use xlink:href="#stone" transform="translate(1360 900) rotate(10) scale(1.24)"/>
+<use xlink:href="#school" transform="translate(972 627) rotate(-15) scale(1.1)" color="#05223b"/>
+<use xlink:href="#jelly" transform="translate(631 325) rotate(18) scale(.88)"/>
+<use xlink:href="#jelly" transform="translate(714 383) rotate(6) scale(.36)"/>
+<use xlink:href="#jelly" transform="translate(541 246) rotate(14) scale(.36)"/>
+<use xlink:href="#jelly" transform="translate(1257 587) rotate(-14) scale(.5)"/>
+<use xlink:href="#jelly" transform="translate(1198 636) rotate(-9) scale(.25)"/>
+<!-- Seabed, fan corals and salvage -->
+<path d="M0 767L416 811L603 899L685 863L741 782L826 752L980 782L1019 812L1094 781L1166 823L1440 702V1080H0" fill="#06253f"/>
+<use xlink:href="#frond" transform="translate(979 821) scale(.72)" color="#128888"/>
+<use xlink:href="#coral" transform="translate(716 852) rotate(-17) scale(.65)"/>
+<path d="M572 907L652 846L698 805L783 784L857 766L961 793L1061 863L1197 790L1440 810V1080H472Z" fill="url(#ruin)"/>
+<path d="M675 851L736 818L913 798L854 826L1020 853L802 849L790 895L748 841Z" fill="#1d6b78"/>
+<path d="M652 857L764 850L729 941L697 916L588 986ZM830 865L977 854L1099 919L831 920Z" fill="#092541"/>
+<ellipse cx="846" cy="728" rx="200" ry="182" fill="url(#gleam)" opacity=".76"/>
+<g transform="translate(844 754) rotate(-8)" stroke-linejoin="round">
+ <path d="M-72-21L-88-61Q-84-88-60-94H49Q74-94 83-67L68-25Z" fill="#8d3d26" stroke="#ffc042" stroke-width="9"/>
+ <path d="M-72-51L-76-69Q-75-81-49-84L55-82L65-57Z" fill="#451e32"/>
+ <path d="M-75-17L-55-42L-36-37L-12-59L4-52L32-66L65-31L69-16Z" fill="#ffef60"/>
+ <path d="M-70-23H71L54 50H-60Z" fill="#7d3929" stroke="#ffc23b" stroke-width="8"/>
+ <path d="M-63 7H64M-60 28H58" stroke="#471e30" stroke-width="5"/>
+ <path d="M-49-25L-42 47M48-24L40 50" stroke="url(#gold)" stroke-width="12"/>
+ <path d="M-70-22H72" stroke="#fff699" stroke-width="11"/>
+ <rect x="-16" y="-20" width="34" height="32" rx="7" fill="#ffbe20" stroke="#fff593" stroke-width="4"/>
+ <path d="M0-11V2" stroke="#74361d" stroke-width="7"/>
+ <ellipse cy="-43" rx="132" ry="54" fill="url(#gleam)"/>
+ <use xlink:href="#spark" x="-58" y="-84"/><use xlink:href="#spark" x="43" y="-58"/><use xlink:href="#spark" x="-4" y="-116"/>
+</g>
+<g fill="#ffe77d" stroke="#f79c28" stroke-width="3"><ellipse cx="914" cy="793" rx="17" ry="6"/><ellipse cx="934" cy="803" rx="15" ry="5"/><ellipse cx="788" cy="815" rx="12" ry="4"/><ellipse cx="892" cy="819" rx="14" ry="5"/></g>
+<!-- Lamplight and the brass research submersible -->
+<path fill="url(#beam)" d="M870 493L920 524L972 849L581 804Z"/>
+<g transform="translate(1050 387) rotate(-13)" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#0a2439" stroke-width="8">
+  <path d="M-84 77L-69 140H97L116 75" stroke-width="17"/>
+  <path d="M-116 126L-102 141H127" stroke="url(#metal)" stroke-width="22"/>
+  <path d="M-39-96V-155Q-39-173-60-173H-84" stroke="#113a53" stroke-width="24"/>
+  <path d="M-45-96V-155Q-45-167-60-167H-84" stroke="#4eabb1" stroke-width="7"/>
+  <path d="M-71-191L-68-155L-96-149V-196Z" fill="url(#gold)" stroke-width="5"/>
+  <path d="M-73-90L-67-129H38L69-90Z" fill="url(#gold)"/>
+  <path d="M25-128V-155" stroke-width="11"/>
+  <circle cx="25" cy="-156" r="12" fill="#ff6953" stroke-width="5"/>
+  <path d="M82-45Q155-121 195-87L182-14L213 10L186 24L199 96Q128 104 80 44Z" fill="url(#gold)"/>
+  <path d="M157-24H231V25H146Z" fill="url(#metal)"/>
+  <path d="M231 0Q198-80 231-86Q269-83 231 0Q264 79 231 86Q193 78 231 0" fill="#f4832a"/>
+  <circle cx="231" r="17" fill="url(#metal)"/>
+  <path d="M-69-104C-226-93-232 85-83 110C12 126 155 98 173 12C183-54 87-121-69-104Z" fill="url(#gold)"/>
+  <path d="M63-92Q145-33 85 88L111 72Q166-27 99-80Z" fill="#fff3c4" stroke="none"/>
+  <path d="M-166 54Q-102 146 93 87Q137 73 162 36Q-23 100-166 54" fill="url(#metal)" stroke-width="5"/>
+  <circle cx="-78" cy="-3" r="99" fill="url(#metal)"/>
+  <circle cx="-78" cy="-3" r="80" fill="#ffbd40" stroke-width="5"/>
+  <circle cx="-78" cy="-3" r="69" fill="url(#glass)"/>
+  <circle cx="60" cy="-16" r="26" fill="url(#metal)" stroke-width="5"/>
+  <circle cx="60" cy="-16" r="17" fill="url(#glass)" stroke-width="4"/>
+  <path d="M-159 46L-130 82L-158 103L-193 62Z" fill="url(#gold)"/>
+  <ellipse cx="-177" cy="84" rx="34" ry="15" transform="rotate(47 -177 84)" fill="#fff9b7" stroke-width="5"/>
+ </g>
+ <circle cx="-78" cy="-3" r="90" stroke="#bbdfd7" stroke-width="6" stroke-dasharray="1 34.34"/>
+ <path d="M-134-15Q-127-49-90-58M-74-57L-63-55" stroke="#ecfffe" stroke-width="10"/>
+ <path d="M-126 22Q-88 67-27 20Q-72 93-126 22Z" fill="#1ae9ec" opacity=".66"/>
+ <path d="M-24-98Q41-102 73-84" stroke="#ffffbe" stroke-width="8"/>
+ <path d="M-3 50H48M18 36H69" stroke="#99472e" stroke-width="6"/>
+ <circle cx="-177" cy="84" r="87" fill="url(#gleam)"/>
+ <circle cx="25" cy="-156" r="33" fill="url(#gleam)" opacity=".6"/>
+</g>
+<use xlink:href="#bubble" x="1320" y="316"/><use xlink:href="#bubble" transform="translate(1352 298) scale(.58)"/>
+<use xlink:href="#bubble" transform="translate(1391 267) scale(1.3)"/><use xlink:href="#bubble" transform="translate(1372 221) scale(.69)"/>
+<use xlink:href="#bubble" transform="translate(767 551) scale(.73)"/><use xlink:href="#bubble" transform="translate(792 516) scale(.43)"/>
+<use xlink:href="#bubble" transform="translate(749 613) scale(.42)"/>
+<!-- Shadowed reef framing the foreground -->
+<use xlink:href="#coral" transform="translate(1292 900) rotate(21) scale(1.27)"/>
+<use xlink:href="#frond" transform="translate(1410 914) rotate(-13) scale(1.45)" color="#043247"/>
+<use xlink:href="#frond" transform="translate(1171 956) rotate(-17) scale(.84)" color="#0e646e"/>
+<path d="M0 865L219 878L409 1025L605 946L794 987L891 934L973 977L1159 883L1237 907L1381 801L1440 791V1080H0" fill="#041329"/>
+<use xlink:href="#frond" transform="translate(108 983) rotate(-10) scale(1.46)" color="#031125"/>
+<use xlink:href="#frond" transform="translate(1079 1057) rotate(12) scale(1.1)" color="#04142b"/>
+<use xlink:href="#coral" transform="translate(1436 1111) rotate(-20) scale(1.28)" opacity=".55"/>
+</svg>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070d1d">
+  <title>星环突围</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="orbit.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="flight.js"></script>
+  <script defer src="orbit.js"></script>
+</head>
+<body>
+  <main id="home">
+    <div class="poster"></div>
+    <nav>
+      <a href="/">‹　回街机厅</a>
+      <button id="rules">飞行指南</button>
+      <button class="audio">音效</button>
+    </nav>
+    <section class="intro">
+      <div class="tag"><svg width="45" height="29" viewBox="0 0 45 29" aria-hidden="true"><circle cx="22" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M0 26 45 1 32 15 32 9Z"/></svg> ORBIT BREAKER</div>
+      <h1>星环<span>突围</span></h1>
+      <p class="lead">自动索敌开火，冲进弹幕，为主炮充能。</p>
+      <div class="modes" role="group" aria-label="航行模式">
+        <button id="short" aria-pressed="true">突围行动</button>
+        <button id="endless" aria-pressed="false">无尽远征</button>
+      </div>
+      <p id="mission"></p>
+      <button id="outfit"><i id="emblem" aria-hidden="true"></i><span>新局副武器</span><strong id="loadout"></strong><b>机库　›</b></button>
+      <div class="best">本机最高分 <b id="high"></b><span id="record"></span></div>
+      <button class="primary" id="launch"></button>
+      <button id="fresh" hidden>放弃进度，重新出发</button>
+      <small id="storage" hidden>本地存储不可用，进度仅在本页保留</small>
+    </section>
+    <footer><span class="keys"><kbd>WASD</kbd> 移动　<kbd>空格</kbd> 冲刺　<kbd>Esc</kbd> 暂停</span><span class="touch">拖动操纵机体　另一指轻触冲刺</span></footer>
+  </main>
+  <section id="game" hidden aria-label="战场">
+    <header>
+      <div class="vitals"><strong id="hp"></strong><div id="armor"></div></div>
+      <div class="center"><strong id="zone"></strong><div class="bar"><i id="progress"></i></div></div>
+      <div class="points"><strong id="score"></strong><small id="combo"></small></div>
+      <button class="audio">音效</button><button id="pause" aria-label="暂停">Ⅱ</button>
+    </header>
+    <div id="space">
+      <canvas id="sky" width="1280" height="720" aria-label="用方向键移动，空格冲刺"></canvas>
+      <output id="notice" hidden></output>
+      <output id="effects" hidden></output>
+    </div>
+    <div class="dock">
+      <div><strong id="level"></strong><div class="bar"><i id="energy"></i></div></div>
+      <div><strong id="boost"></strong><div class="bar"><i id="charge"></i></div></div>
+      <button id="dash">冲刺</button>
+    </div>
+  </section>
+  <div id="overlay" hidden>
+    <section id="guide" class="panel" hidden>
+      <div class="tag">PILOT MANUAL</div>
+      <h2>飞行指南</h2>
+      <p><b>操纵</b>　方向键或 WASD 移动。也可在战场任意位置按住拖动，像摇杆一样控制方向。主炮自动瞄准最近目标。红弹接近时，机舱白圈标出受击范围。</p>
+      <p><b>相位冲刺</b>　按空格、Shift、鼠标右键或冲刺按钮。触屏拖动时可用另一指轻触。沿移动方向短暂无敌，撞敌并清除附近红弹。</p>
+      <p><b>武装</b>　靠近绿色晶体，升级后点击或按 1～3 选择。晶体、冲撞和消弹都能充能，充满后自动超载 5 秒，加快射击并吸取全场晶体。超载时晶体只给经验，冲撞和消弹仍可续充。</p>
+      <p><b>航线</b>　每段 28 秒，转场修复 1 点装甲。避开陨石、红弹和预警线，第三段之后击破日蚀核心。</p>
+      <p><b>连击</b>　3 秒内连续击破可叠加至三倍得分，受伤清零。按 Esc 或 P 暂停，两种模式各自自动存档。</p>
+      <details>
+        <summary>如何搭配武装和刷新选项</summary>
+        <p>开局在机库任选一件副武器，最多装三种，每种四级。装满后仍能强化，主炮和通用组件不占槽。升级时金色文字表示会解锁联动。</p>
+        <p>每环可换两批选项，击破精英再补一次，最多存三次。点击「换一批」或按 R。装甲只剩两点时必有紧急焊接。</p>
+        <div id="recipes"></div>
+      </details>
+      <details>
+        <summary>辨认敌舰和危险标记</summary>
+        <p>尖翼侦察机直追，紫翼狙击舰瞄准后齐射，长吻冲锋舰会沿虚线突进。黄翼游隼绕侧开火，先横移再切入内圈。</p>
+        <p>正面带金弧的盾卫能减免炮弹和导弹伤害。绕到侧后、用轨道炮或直接冲撞。双舱巢舰被击毁后分裂出两架幼机，冲刺击破可阻止分裂。</p>
+        <p>粉色布雷艇会在你的位置投雷。红圈蓄满前远离，或冲刺穿过雷心拆除。粗红线是激光预警，边缘红箭头预告弹幕，绿色标记处留有缺口。</p>
+      </details>
+      <details>
+        <summary>无尽远征与中途换装</summary>
+        <p>每环击破首领后修满装甲，可把一件副武器换成同等级的另一种，再从三条航线中选一条。奖励仅限当环，首领也会使用对应招式。</p>
+        <p>第 3 环起精英有护卫，第 4 环起每段还有另一种危险穿插出现，第 6 环起首领战也会遇到双重威胁。</p>
+        <p>从第 7 环起，选航线时还要留意双向主炮、螺旋弹环或追猎编队。额外规则每环重新选择。</p>
+      </details>
+      <button id="understood" class="primary">明白了</button>
+    </section>
+    <section id="hangar" class="panel" hidden>
+      <div class="tag">HANGAR</div>
+      <h2 id="baytitle"></h2>
+      <p id="bayintro"></p>
+      <div id="mounted" role="group" aria-label="选择要卸下的武器"></div>
+      <div id="arsenal" role="group" aria-label="选择副武器"></div>
+      <div id="synergies"></div>
+      <div class="tools"><button id="closebay">取消</button><button id="fit" class="primary">确认装配</button></div>
+    </section>
+    <section id="options" class="panel" hidden>
+      <div class="tag" id="eyebrow"></div>
+      <h2 id="heading"></h2>
+      <p id="summary"></p>
+      <p id="cause" hidden></p>
+      <p id="routeinfo" hidden></p>
+      <details id="kit"><summary id="kitname"></summary><div id="report"></div><div id="equipment"></div></details>
+      <div id="choices"></div>
+      <button id="reroll" hidden></button>
+      <button id="refit" hidden>进机库换装 · 保留等级</button>
+      <button class="primary" id="go"></button>
+      <div class="tools"><button id="retry">重新开始</button><button id="help">飞行指南</button><button class="audio">音效</button><button id="back">主菜单</button></div>
+    </section>
+    <section id="confirm" class="panel" hidden>
+      <h2>重新开始？</h2>
+      <p>这会覆盖当前模式的航行进度，最高分保留。</p>
+      <div class="tools"><button id="cancel">取消</button><button id="reset" class="primary">确认重开</button></div>
+    </section>
+  </div>
+</body>
+</html>

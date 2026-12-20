@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#072c33">
+  <title>广东麻将</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav>
+    <button id="speed" hidden>常速</button>
+    <button id="sound">音效 开</button>
+    <button id="rules">玩法</button>
+    <button id="pause" hidden>暂停</button>
+    <button id="chatBtn">聊天<sup hidden></sup></button>
+  </nav>
+</header>
+<main>
+  <div id="warning" role="status"></div>
+  <section id="menu">
+    <div class="poster">
+      <div class="eyebrow">珠 江 夜 泊　◆　四 人 牌 局</div>
+      <h1>广东麻将</h1>
+      <p>木棉花开，三位街坊等你入座。</p>
+    </div>
+    <section class="invite">
+      <div id="tables" aria-label="选择桌规"></div>
+      <div id="intro" aria-live="polite"></div>
+      <div class="row launch">
+        <button class="gold" data-start="1">快开一局</button>
+        <button data-start="8">八局巡回</button>
+      </div>
+      <button id="resume" hidden></button>
+      <small>单人对三位电脑 · 本地自动存档 · 家庭娱乐积分</small>
+    </section>
+  </section>
+  <section id="game" hidden>
+    <div id="round"></div>
+    <div id="felt">
+      <section id="seat2" class="seat"></section>
+      <section id="seat3" class="seat"></section>
+      <div id="dial" aria-live="polite"></div>
+      <section id="seat1" class="seat"></section>
+      <section id="seat0" class="seat"></section>
+    </div>
+    <div class="tray">
+      <div id="prompt" role="status"></div>
+      <div id="rack" aria-label="手牌"></div>
+      <div class="row tools">
+        <button id="sort">理牌</button>
+        <button id="hint">提示</button>
+        <div class="row" id="actions"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="sheettitle"><div id="content"></div></dialog>
+</body>
+</html>

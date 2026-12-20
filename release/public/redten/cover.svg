@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#09293b"/><stop offset=".47" stop-color="#38808b"/><stop offset=".74" stop-color="#fbb483"/></linearGradient>
+ <linearGradient id="snow" x2=".3" y2="1"><stop stop-color="#fff9dd"/><stop offset="1" stop-color="#78b4bc"/></linearGradient>
+ <linearGradient id="ink" x2=".1" y2="1"><stop stop-color="#164957"/><stop offset="1" stop-color="#061d2a"/></linearGradient>
+ <linearGradient id="paper" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset=".6" stop-color="#ffecc4"/><stop offset="1" stop-color="#f0ba83"/></linearGradient>
+ <linearGradient id="ruby" x2="0" y2="1"><stop stop-color="#ff613a"/><stop offset="1" stop-color="#a91424"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffbd73" stop-opacity=".85"/><stop offset="1" stop-color="#ffba70" stop-opacity="0"/></radialGradient>
+ <pattern id="flakes" width="118" height="91" patternUnits="userSpaceOnUse"><path fill="#f9ffff" d="M10 13l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="76" cy="36" r="2" fill="#fff"/><circle cx="44" cy="74" r="3" fill="#ffeec4"/><circle cx="53" cy="17" r="1" fill="#fff"/></pattern>
+ <path id="tree" d="M0 0l-12 35 7-2-17 30 12-4-22 30 15-4-22 33 35-8v25h8v-25l35 8-22-33 15 4-22-30 12 4-17-30 7 2z"/>
+ <g id="grove"><use href="#tree" transform="translate(0 50) scale(.6)"/><use href="#tree" x="35"/><use href="#tree" transform="translate(77 30) scale(.8)"/><use href="#tree" transform="translate(105 57) scale(.6)"/></g>
+ <path id="heart" d="M0-39C-47-109-130-36 0 62 130-36 47-109 0-39Z"/>
+ <path id="gem" d="M0-72 53 0 0 72-53 0Z"/>
+ <g id="card">
+  <rect x="-99" y="-146" width="204" height="300" rx="20" fill="#101d29" opacity=".36" transform="translate(6 10)"/>
+  <rect x="-102" y="-150" width="204" height="300" rx="19" fill="#bd7045"/>
+  <rect x="-102" y="-156" width="204" height="300" rx="19" fill="url(#paper)" stroke="#fff6d8" stroke-width="4"/>
+  <g fill="none" stroke="#c9864b" stroke-width="2">
+   <rect x="-90" y="-144" width="180" height="276" rx="12"/>
+   <path d="M-90-72Q0-80 23-144M90 60Q0 68-23 132M-90 60Q0 68 23 132M90-72Q0-80-23-144" opacity=".5"/>
+   <ellipse cy="-6" rx="79" ry="102"/><ellipse cy="-6" rx="74" ry="97"/>
+  </g>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0h800v600H0z"/>
+<circle cx="521" cy="205" r="297" fill="url(#glow)"/>
+<circle cx="521" cy="205" r="169" fill="#ffcb8c"/>
+<circle cx="521" cy="205" r="179" fill="none" stroke="#ffdf9a" stroke-width="2"/>
+<path fill="#ffe1ad" opacity=".7" d="M275 109h159l-38 6H219zM634 147h166v9H584zM73 203h233l-62 6H28z"/>
+<path fill="#457582" d="M0 254l117-82 67 64 82-103 84 82 70-51 173 107 140-87 67 61v220H0z"/>
+<path fill="url(#snow)" d="M0 254l117-82 67 64-61-32-17 28-7-28zm136 47 130-168 84 82-76-43 18 54-38-35-17 42-6-22zm451-20 146-97 67 61-67-32 6 28-28-14z"/>
+<path fill="#28606b" d="M0 224l168 102 97-50 140 71 395-121v269H0z"/>
+<g fill="#164655"><use href="#grove" x="54" y="255"/><use href="#grove" x="170" y="278"/><use href="#grove" x="288" y="286"/><use href="#grove" x="675" y="268"/></g>
+<path fill="url(#snow)" d="M0 358q244 53 424 10t376-22v254H0"/>
+<path fill="url(#ink)" d="M0 310q350 187 800 97v193H0"/>
+<path fill="#a5d6cf" d="M0 299q350 187 800 96v31Q286 498 0 327z"/>
+<path fill="url(#flakes)" opacity=".62" d="M0 0h800v550H0z"/>
+<g transform="translate(442 278) rotate(-19)">
+ <use href="#card"/><use href="#gem" fill="url(#ruby)" y="-5"/><use href="#gem" transform="translate(-68 -113) scale(.28)" fill="#ba2431"/><use href="#gem" transform="translate(68 101) scale(.28)" fill="#ba2431"/>
+</g>
+<g transform="translate(595 305) rotate(14)">
+ <use href="#card"/><use href="#heart" fill="url(#ruby)" y="-1"/>
+ <path fill="#ffaf72" d="M-50-18q-2-33 30-25-22 1-30 25"/>
+ <use href="#heart" transform="translate(-68 -113) scale(.29)" fill="#ba2431"/><use href="#heart" transform="translate(68 101) rotate(180) scale(.29)" fill="#ba2431"/>
+</g>
+<g fill="#0a2e38"><use href="#grove" transform="translate(-36 182) scale(2.1)"/><use href="#grove" transform="translate(717 254) scale(1.7)"/></g>
+<path fill="url(#ink)" d="M0 362q131 59 295 100t505-24v162H0z"/>
+<path fill="#ffda9a" d="M250 470q176 50 488-2-212 63-488 2M686 85l4 17 16 4-16 4-4 17-4-17-17-4 17-4zM311 278l4 23 21 4-21 4-4 23-5-23-19-4 19-4z"/>
+<path fill="url(#flakes)" d="M525 485h275v108H525z"/>
+</svg>

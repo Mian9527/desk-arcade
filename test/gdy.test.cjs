@@ -158,6 +158,40 @@ test('干瞪眼 · 王不能单出，百搭牌可切换解释，跟牌时只保�
   Game.act(g,0,{op:'play',cards:[4,8,52],key:both[1].key});
   assert.deepEqual(g.top.values,[3,4,5]);assert.equal(R.wildText(g.top),'小王当3');
 });
+test('干瞪眼 · 同组牌用王补顺子，手选、提示与托管都先取最大的合法顺子',()=>{
+  for(const [hand,expected] of [
+    [[52,4,8],[4,5,6]],[[24,53,28,44],[9,10,11]],[[24,28,52,53],[9,10,11,12]],
+    [[106,90,94],[12,13,14]],[[40,44,53],[12,13,14]],[[52,24,32],[9,10,11]]
+  ]){
+    const best=R.suggest(hand,null,{})[0];
+    assert.deepEqual(best.values,expected);
+    assert.deepEqual(R.forms(best.cards)[0].values,expected);
+    assert.equal(Game.choose(hand,null,{},[4]).key,best.key);
+    const g=sample([hand,[0,1]]);
+    play(g,...best.cards);
+    assert.deepEqual(g.top.values,expected);
+  }
+  const lower=R.suggest([20,24,52],form(12,16,20),{short:true});
+  assert.deepEqual(lower.map(m=>m.values),[[7,8,9]]);
+  assert.deepEqual(R.suggest([8,4,52],null,{short:true}).filter(m=>m.kind==='run').map(m=>m.low),[4,3]);
+});
+test('干瞪眼 · 玩家可点选同一组牌的每个大小，服务器按选中的顺子结算',()=>{
+  const hand=[24,28,52,53];
+  const all=R.forms(hand).filter(m=>m.kind==='run');
+  assert.deepEqual(all.map(m=>m.low),[9,8,7]);
+  for(const move of all){
+    const g=sample([[...hand,45],[3,4]]);
+    Game.act(g,0,{op:'play',cards:hand.slice().reverse(),key:move.key});
+    assert.deepEqual(g.top.values,move.values);
+    assert.equal(g.log.at(-1).move.key,move.key);
+    assert.deepEqual(g.players[0].hand,[45]);
+  }
+  const g=sample([[16,20,24,44],[25,28,52,45]]);
+  play(g,16,20,24);
+  rejected(g,()=>Game.act(g,1,{op:'play',cards:[25,28,52],key:'run-9-3'}),/确认大小王/);
+  play(g,25,28,52);
+  assert.deepEqual(g.top.values,[8,9,10]);
+});
 test('干瞪眼 · 三炸四炸同长度可跳，王炸最大，打出的炸弹各翻一倍',()=>{
   const triple=form(48,49,50),four=form(0,1,2,3),rocket=form(52,53);
   assert.ok(R.beats(triple,form(48)));assert.ok(R.beats(triple,form(4,5,6)));

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#062f36">
+  <title>江西麻将</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹ 街机厅</a>
+    <strong>江西麻将</strong>
+    <nav>
+      <button data-act="sound" id="sound">音效开</button>
+      <button data-act="guide">玩法</button>
+      <button data-act="pause" id="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <aside id="warning" role="status" hidden></aside>
+  <main id="root"></main>
+  <section id="veil" hidden></section>
+  <template id="help">
+    <article>
+      <h3>第一圈 · 先看金边</h3>
+      <p>四人各抓 13 张，首局你坐庄，多一张先打。点手牌选中，查看打出后的听口，再点一次或按「出牌」。轮到你时自动摸牌。用「提示」看看建议，想自己判断可点别张。</p>
+      <p>凑四组和一对相同的将。每组可为三张相同的刻子、同门连续三张，或四张相同的杠。任意三种不同的风、或中发白也能成顺。例如东南北、二三四万、三四五筒、三个发、一对白。</p>
+      <p>上家打出的牌可吃成顺，任何一家打出的牌可碰或明杠。吃碰后直接打一张。摸牌后可暗杠或给碰牌补杠，杠后从尾部补摸。开局庄家不能起手杠。胡优先，其次碰杠，最后吃，同级从下家起只取一家。补杠可被抢胡。点「过」只跳过当前选项。</p>
+      <h3>上精能替牌，下精只算分</h3>
+      <p>掷两骰倒数取墩，上张为正精，同门下一张为副精。九回一，东南西北循环，中发白循环。两者均能在胡牌时补任意缺口，吃碰杠只按原样。拿走别人打出的精就归你。金标「正」「副」只标上精。</p>
+      <p>每翻独立数持牌（含亮出的组），正精 2 分，副精 1 分。满 5 分冲关，5 乘 2、6 乘 3、7 乘 4，依次类推。仅一家有分为霸王精，再翻倍。每家与其余三家分别结差。普通杠每家收 2，精杠收 10。流局也算精杠。</p>
+      <h3>两张地方桌</h3>
+      <p><b>南昌</b>　留末尾 17 墩，发牌后立即按起手算一次下翻。用精平胡能接炮。天胡、地胡乘 20，精钓另加 5。</p>
+      <p><b>赣州</b>　留到翻精墩及邻近下翻牌。终局按最终持牌分别算下、左、右三翻。需要替牌的平胡仅可自摸或抢杠，特殊牌型和德国可接炮。天地胡乘 32。</p>
+      <h3>胡牌算分 · 家庭桌约定</h3>
+      <p>基础分 1。碰碰胡、门清七对（四张同牌算两对）、十三烂乘 2，七星十三烂乘 4。十三烂需 14 张无重复，同门数字相隔至少 3，七星还要七种字牌原张齐全。能按原牌成胡优先按原牌判。</p>
+      <p>精未替牌就是德国，乘 2 加 5。此时四家都没持上精则升为德中德，乘 4 加 5。摸前四副加一张精，摸来配将为精钓，再乘 2。自摸乘 2，杠开改乘 4。点炮家乘 2，补杠被抢者乘 4。庄家起手或庄家首打成胡按天地胡，替代摸炮倍率。庄家参与的每笔胡分乘 2，最后各加固定分。</p>
+      <p>各地口径不同。本桌合并常见玩法，冲关三家结差，不包付，不设过胡锁、抄庄及连庄加成。杠牌全亮，最后一张只可胡。胡者下局坐庄，流局庄不变。总分最高胜出，可并列。仅供家庭娱乐。</p>
+      <h3>操作与进度</h3>
+      <p>← → 选牌，回车出牌，H 提示，Esc 暂停。聚焦按钮时可用回车点击。切走后需手动继续。同屏时按提示传给下一位，交接前先遮住屏幕。短局和八局各有一份自动存档，保存在本设备。</p>
+    </article>
+  </template>
+</body>
+</html>

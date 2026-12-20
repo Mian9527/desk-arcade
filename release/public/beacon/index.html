@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>灯塔守夜</title>
+  <link rel="stylesheet" href="beacon.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div id="scene"><div class="sky"></div><div class="stars"></div></div>
+  <header>
+    <a href="/">‹　街机厅</a>
+    <div class="brand"><span>✦</span> 灯塔守夜</div>
+    <nav>
+      <button id="sound">音效开</button>
+      <button id="rules">规则</button>
+      <button id="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <main id="home">
+    <section>
+      <div class="eyebrow">✦　海 岸 塔 防　 ───　 单 人</div>
+      <h1>灯塔守夜</h1>
+      <p class="intro">沿礁石筑起防线，用最后一束光，守住归航的路。</p>
+      <h2>选择海域</h2>
+      <div id="maps"></div>
+      <div id="hint"></div>
+      <div id="modes">
+        <button data-mode="short" aria-pressed="true">黎明短局<small>守住 6 潮</small></button>
+        <button data-mode="endless" aria-pressed="false">无尽守夜<small>星铸与悬赏</small></button>
+      </div>
+      <div id="voyage" hidden>
+        <button id="random" aria-pressed="true">自由航线</button>
+        <button id="daily" aria-pressed="false">今日同局</button>
+        <small id="voyageHint"></small>
+      </div>
+      <div id="record"></div>
+      <div class="row actions">
+        <button id="start" class="gold">开始守夜　›</button>
+        <button id="resume" hidden></button>
+      </div>
+      <div id="storage" hidden>本机存储不可用，本次仅保留在当前页面。</div>
+    </section>
+  </main>
+  <main id="game" hidden>
+    <div class="hud">
+      <strong id="region"></strong>
+      <div><svg viewBox="0 0 24 24"><path d="M2 8Q5 5 9 8T16 8T23 8M2 13Q5 10 9 13T16 13T23 13M2 18Q5 15 9 18T16 18T23 18"/></svg><span>潮次</span><b id="wave"></b></div>
+      <div><svg viewBox="0 0 24 24"><path d="M13 2Q15 8 8 12L6 7Q-1 20 12 22Q25 20 17 7L16 11ZM10 21Q8 18 13 15Q17 19 14 21"/></svg><span>灯火</span><b id="hp"></b></div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7L16 12L12 17L8 12Z"/></svg><span>金币</span><b id="gold"></b></div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1V7M12 17V23M1 12H7M17 12H23"/><circle cx="12" cy="12" r="1"/></svg><span>击退</span><b id="kills"></b></div>
+    </div>
+    <div id="play">
+      <div id="seaside">
+        <section id="board">
+          <canvas id="ocean" width="1080" height="660" aria-label="海岸航线与防御阵地"></canvas>
+          <div id="pads"></div>
+          <div id="message" role="status" hidden></div>
+          <button id="wake" hidden>已自动暂停　·　点击继续守夜</button>
+        </section>
+        <section id="deck" aria-label="本潮战术">
+          <button id="vault">守夜日志</button>
+          <div id="callout"></div>
+          <button id="bounty" hidden></button>
+          <button id="repair" hidden></button>
+          <button id="focus" hidden></button>
+        </section>
+      </div>
+      <aside>
+        <div id="forecast">
+          <div class="row">
+            <h2 id="forecastTitle"></h2>
+            <button id="intel">情报 ›</button>
+          </div>
+          <div id="enemies"></div>
+          <div id="rift" hidden></div>
+          <div class="row"><span id="weather"></span><span id="remaining"></span></div>
+          <div class="meter"><div id="progress"></div></div>
+        </div>
+        <div id="shop">
+          <div class="row"><h2 id="context">选择防御塔</h2><button id="cancel" hidden>取消</button></div>
+          <p id="tip"></p>
+          <div id="build"></div>
+          <div id="inspect" hidden></div>
+        </div>
+        <div id="commands">
+          <div class="row">
+            <button id="flash"><span id="lensName">灯塔聚光</span><small id="charge"></small></button>
+            <button id="lens">换镜</button>
+          </div>
+          <div class="row">
+            <button id="speed" aria-label="切换游戏速度">1×</button>
+            <button class="gold" id="launch">迎击第 1 潮</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <footer><span id="perks"></span><span>空格 暂停　 F 灯镜　 Q 集火　 1–4 选塔　 Esc 取消</span></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialogTitle">
+    <div id="modalInner">
+      <div class="eyebrow">✦　灯 塔 守 夜</div>
+      <h2 id="dialogTitle"></h2>
+      <div id="details"></div>
+      <div id="options"></div>
+    </div>
+  </dialog>
+</body>
+</html>

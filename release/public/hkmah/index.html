@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05252c">
+<title>港式麻将</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+ <a href="/">‹　返回街机厅</a>
+ <nav><button data-do="help">玩法与番表</button><button data-do="sound">音效开</button><button data-do="pause" hidden>暂停</button></nav>
+</header>
+<main>
+ <section id="home">
+  <div class="art"></div>
+  <div class="welcome">
+   <small class="label">维 港  ·  夜 场　／　四 人 桌</small>
+   <h1>港式麻将</h1>
+   <p>三家牌友等你入座。凑齐四组一对，够番就胡。</p>
+   <div class="desks">
+    <button data-do="old"><b>旧章 · 花桌</b><small>三番起　十番爆棚</small></button>
+    <button data-do="clean"><b>清章 · 净桌</b><small>三番起　八番爆棚</small></button>
+   </div>
+   <div id="brief"></div>
+   <div class="setup">
+    <button data-do="custom">自定桌规 ›</button>
+    <label>入座 <select id="humans"><option value="1">单人对电脑</option><option value="2">双人同屏</option><option value="3">三人同屏</option><option value="4">四人同屏</option></select></label>
+   </div>
+   <div class="modes">
+    <button data-do="short" class="primary">快速一局</button>
+    <button data-do="long">东南八局</button>
+   </div>
+   <button id="resume" data-do="resume" hidden></button>
+   <small class="foot">纯娱乐积分　·　每步自动保存到此设备</small>
+  </div>
+ </section>
+ <section id="game" hidden>
+  <div class="strip">
+   <strong id="round"></strong><span id="rule"></span>
+   <button data-do="speed">常速</button>
+  </div>
+  <div class="felt">
+   <div id="opponents"></div>
+   <div class="mid">
+    <div id="mine"></div>
+    <div id="focus"></div>
+    <div id="log"></div>
+   </div>
+   <div class="rack">
+    <div class="notice"><strong id="prompt" role="status"></strong><div id="tools"><button data-do="hint">提示</button><button data-do="sort">理牌</button></div></div>
+    <div id="hand"></div>
+    <div id="insight"></div>
+    <div id="actions"></div>
+   </div>
+  </div>
+ </section>
+ <output id="warning" hidden></output>
+</main>
+<dialog id="modal" aria-labelledby="mtitle">
+ <article><h2 id="mtitle"></h2><div id="body"></div><div id="buttons"></div></article>
+</dialog>
+</body>
+</html>

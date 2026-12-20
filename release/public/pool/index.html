@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>八球台球</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="table.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header id="nav">
+  <a href="/">‹　街机厅</a>
+  <span class="brand"><i></i>八球台球</span>
+  <span class="gap"></span>
+  <button id="sound">声音开</button>
+  <button id="help">玩法</button>
+  <button id="pause" hidden>暂停</button>
+</header>
+<main>
+  <section id="home">
+    <div class="art"></div>
+    <div class="welcome">
+      <div class="kicker">美式落袋　◆　经典八球</div>
+      <h1>八球台球</h1>
+      <p>选准袋口，留好下一杆。清完己方球，再打黑八。</p>
+      <div class="routes">
+        <button id="quick" class="gold"><strong>残局速打</strong><small>五道球局 · 一至五杆</small></button>
+        <button id="match"><strong>完整对局</strong><small>三档电脑 · 同屏双人</small></button>
+        <button id="tour"><strong>巡回挑战</strong><small id="tourtext">五局三胜 · 自选球台</small></button>
+        <button id="practice"><strong>自由练习</strong><small>随心摆球 · 试验杆法</small></button>
+      </div>
+      <div class="links"><button id="resume" hidden>继续对局</button><button id="records">本机纪录</button><button id="learn">新手教学</button></div>
+      <small id="storage" role="status"></small>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div id="board">
+      <div class="seat" id="left"></div>
+      <div id="round"></div>
+      <div class="seat" id="right"></div>
+    </div>
+    <div id="stage">
+      <canvas id="table" width="2240" height="1240" aria-label="球台，点按或拖动瞄准"></canvas>
+      <span id="badge" hidden></span>
+    </div>
+    <div id="notice" aria-live="polite"></div>
+    <div id="tools">
+      <div class="rack">
+        <button id="guide">长辅助线</button><button id="suggest">参考瞄准</button>
+        <button id="review">回看</button><button id="edit">摆球</button>
+      </div>
+      <div class="fine">
+        <button id="minus" aria-label="逆时针微调">−</button><div><small>微调</small><b id="angle"></b></div><button id="plus" aria-label="顺时针微调">＋</button>
+      </div>
+      <div class="spin">
+        <button id="english" aria-label="杆法盘，上高杆，下低杆，左右加塞"><i></i></button>
+        <button id="neutral" title="恢复中杆">中杆</button>
+      </div>
+      <label class="strength">力度 <output id="percent"></output>
+        <input id="power" aria-label="力度" type="range" min="4" max="100" step="1" value="50">
+      </label>
+      <button id="fire" class="gold">击球</button>
+    </div>
+    <div class="tips" id="tips"></div>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="heading">
+  <div class="modal">
+    <button id="close" aria-label="关闭">×</button>
+    <div class="kicker" id="tag"></div>
+    <h2 id="heading"></h2>
+    <div id="copy"></div>
+    <div id="choices"></div>
+  </div>
+</dialog>
+</body>
+</html>

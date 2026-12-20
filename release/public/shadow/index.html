@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08131f">
+<title>月影潜行</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="guide.js"></script>
+<script defer src="art.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　回街机厅</a>
+  <span class="signature"><i></i>月影潜行</span>
+  <nav><button id="rules">玩法</button><button id="sound">音效 · 开</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+  <section id="home">
+    <div class="poster"></div>
+    <div class="intro">
+      <div class="kicker"><span></span> 雾港美术馆　/　午夜场</div>
+      <h1>月影潜行</h1>
+      <p class="slogan">带走一颗星，别惊醒整座城。</p>
+      <div class="tickets">
+        <button id="quick" aria-label="单馆速潜"><strong>单馆速潜</strong><small>一座展厅　·　约 3 分钟</small><em>↗</em></button>
+        <button id="long" aria-label="连续委托"><strong>连续委托</strong><small id="ticket">四馆连潜　·　月白来信</small><em>↗</em></button>
+      </div>
+      <div id="choose"><button id="left" aria-label="上一馆">‹</button><span id="picked"></span><button id="right" aria-label="下一馆">›</button></div>
+      <button id="archive" aria-label="委托簿"><span>委托簿</span><span id="collected"></span><span>换一单　›</span></button>
+      <div id="continues"></div>
+      <p id="records"></p>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="scene">
+      <div class="scenehead"><div><span id="series"></span><h2 id="title"></h2></div><div id="twist"></div></div>
+      <canvas width="1080" height="706" tabindex="0" aria-label="等距展厅。点亮边邻格走动，方向与右侧按键一致。"></canvas>
+      <div class="legend"><span>红面　视线</span><span>虚线　巡路</span><span>紫帷　藏身</span><span>金环　声响</span><span>青门　撤离</span></div>
+    </div>
+    <aside>
+      <div class="objective"><span id="turn"></span><div id="target"></div><div id="contract"></div></div>
+<div class="meter"><strong id="alert"></strong><div id="bars" role="img"></div><span id="light"></span></div>
+      <div id="log" aria-live="polite"></div>
+      <div class="operations">
+        <div class="direction">
+          <button data-a="3">↖ A</button><button data-a="0">W ↗</button>
+          <button data-a="2">↙ S</button><button data-a="1">D ↘</button>
+        </div>
+        <div class="tools">
+          <button data-a="4">等待 <kbd>空格</kbd></button>
+          <button id="lure"></button><button data-a="5"></button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="back">撤销 Z</button><button id="hint">提示 H</button><button id="look">预判 F</button>
+      </div>
+      <div id="mission" hidden>
+        <button id="brief"></button>
+        <div class="special"><button id="letter"></button><button id="relic"></button></div>
+      </div>
+      <div id="inspect"></div>
+      <div id="pocket"></div>
+    </aside>
+  </section>
+  <div id="storage" role="status"></div>
+</main>
+<dialog id="panel" aria-labelledby="heading"><div class="inset">
+  <div class="kicker" id="caption"></div><h2 id="heading"></h2>
+  <div id="detail"></div><div id="buttons"></div>
+</div></dialog>
+</body>
+</html>

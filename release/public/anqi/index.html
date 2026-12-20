@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>象棋暗棋</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="brain.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　返回街机厅</a>
+  <b>月 下 棋 社</b>
+  <nav><button id="help">玩法</button><button id="sound">音效开</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img src="cover.svg" alt="" class="painting">
+    <div class="menu">
+      <div class="inscription">双 人 对 弈　 /　卷 一</div>
+      <h1>象棋暗棋<small>弈</small></h1>
+      <div class="options" id="tables" aria-label="选择棋桌">
+        <button data-mode="folk">民间翻翻棋</button><button data-mode="taiwan">台湾暗棋</button><button data-mode="yue">粤式揭棋</button>
+      </div>
+      <p id="summary"></p>
+      <div class="options" id="players" aria-label="选择对手">
+        <button data-vs="ai">单人对电脑</button><button data-vs="local">双人同屏</button>
+      </div>
+      <div class="starts">
+        <button data-start="quick" class="primary">三子快局<small>先取三子 · 40 手</small></button>
+        <button data-start="single">完整一局<small>按本桌胜负</small></button>
+        <button data-start="cup">四局棋会<small>轮换先手 · 积分</small></button>
+      </div>
+      <button id="resume" hidden></button>
+      <div class="foot">每手自动保存　·　仅限本机娱乐积分</div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="arena">
+      <div class="seats"><div id="one"></div><strong id="step"></strong><div id="two"></div></div>
+      <div id="frame">
+        <svg viewBox="0 0 900 1000" class="lines" aria-hidden="true">
+          <path d="M50 50H850V950H50ZM50 150H850M50 250H850M50 350H850M50 450H850M50 550H850M50 650H850M50 750H850M50 850H850M150 50V450M250 50V450M350 50V450M450 50V450M550 50V450M650 50V450M750 50V450M150 550V950M250 550V950M350 550V950M450 550V950M550 550V950M650 550V950M750 550V950M350 50L550 250M350 250L550 50M350 750L550 950M350 950L550 750"/>
+          <text x="270" y="516">楚 河</text><text x="630" y="516">汉 界</text>
+        </svg>
+        <div id="board" aria-label="棋盘，方向键移动，回车选择"></div>
+      </div>
+      <div id="message" role="status"></div>
+      <div class="tools"><button id="hint">提示</button><button id="cancel">取消选择</button><button id="restart">重开</button><button id="giveup">认输</button></div>
+    </div>
+    <aside>
+      <div class="inscription" id="format"></div>
+      <h2 id="table"></h2>
+      <div id="guide"></div>
+      <div class="ledger">
+        <h3>取子簿 <small id="quiet"></small></h3>
+        <div id="taken"></div>
+      </div>
+      <h3>近手 <small>左上 A1 · 向右递增字母</small></h3>
+      <ol id="log"></ol>
+    </aside>
+  </section>
+</main>
+<div id="warning" role="alert" hidden></div>
+<dialog id="popup" aria-labelledby="heading">
+  <div class="inscription" id="eyebrow"></div>
+  <h2 id="heading"></h2><div id="content"></div>
+  <div id="choices"></div>
+</dialog>
+</body>
+</html>

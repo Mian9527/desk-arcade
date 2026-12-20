@@ -52,9 +52,11 @@ function soloPresence(){return {
   close(){this.rooms.clear()}
 };
 }
+const cabinets=require('./cabinets.cjs').map(game=>game.id);
 const services={
   relay:soloPresence(),
   fog:soloPresence(),
+  ...Object.fromEntries(cabinets.map(name=>[name,soloPresence()])),
   mahjong:new MahjongRooms(),
   gdy:new GdyRooms(),
   banner:new BannerRooms(),
@@ -87,7 +89,7 @@ const assets=new Map();
 function loadAssets(dir,prefix){
   for(const f of fs.readdirSync(dir,{withFileTypes:true})){
     if(!/^[\w.-]+$/.test(f.name)||f.name.startsWith('.'))continue;
-    if(f.isDirectory()&&['thumbs','relay','fog','art','material','auction','arena','island','tanks','dungeon','office','cart','parcel','echo','puffer','banner','gdy','mahjong'].includes(f.name)){loadAssets(path.join(dir,f.name),prefix+f.name+'/');continue;}
+    if(f.isDirectory()&&['thumbs','art','material',...Object.keys(services)].includes(f.name)){loadAssets(path.join(dir,f.name),prefix+f.name+'/');continue;}
     const ext=path.extname(f.name);if(!mime[ext]||!f.isFile())continue;
     const pathName=prefix+f.name,buf=fs.readFileSync(path.join(dir,f.name));
     const etag='"'+createHash('sha256').update(buf).digest('hex').slice(0,24)+'"';
@@ -97,7 +99,13 @@ function loadAssets(dir,prefix){
 }
 loadAssets(root,'/');
 const relayBook=require('./public/relay/book.js');
-const novelAssets=[
+const gameAssets=[
+  '/solo.js',
+  ...cabinets.flatMap(name=>['/'+name+'/index.html','/'+name+'/cover.svg']),
+  ...['inquiry.js','campaign.js','plates.js','tide.css','tide.js','lost-sounds.js','tape.js',
+    ...require('./public/fog/book.js').landscapes.slice(1).map(name=>name+'.webp'),
+    ...Array.from({length:9},(_,i)=>'voyage-'+String(i+2).padStart(2,'0')+'.js')
+  ].map(name=>'/fog/'+name),
   ...['campaign.js','cases.js','inquiry.js','boards.js','boards.css',
       ...relayBook.chapters.map((_,i)=>'volume-'+String(i+1).padStart(2,'0')+'.js'),
       ...relayBook.callers.map(p=>p.image+'.webp'),...Object.keys(relayBook.illustrations).map(id=>'art/'+id+'.webp')
@@ -105,12 +113,12 @@ const novelAssets=[
   ...["stage.css","lines.js","direction.js","cabin.webp","station.webp","apartment.webp","lamplight.webp","bazaar.webp","empty.webp","counter.webp","radio.webp","noodles.webp","shutter.webp","waterline.webp","switchboard.webp","pontoon.webp","openwater.webp","repair.webp","console.webp","yan.webp","xu.webp","xi.webp","gu.webp","he.webp","tao.webp","lu.webp","tang.webp"].map(name=>'/fog/'+name),
   ...["index.html","cover.webp","relay.css","portrait.webp","market.webp","devices.js","rescue.css","book.js","engine.js","controls.js","sound.js","stamp.svg","seo.webp","kang.webp","baek.webp","exchange.webp","news.webp","tower.webp","track.webp","arcade.webp","depot.webp","library.webp","under.webp","dawn.webp","hillside.webp"].map(name=>'/relay/'+name)
 ];
-for(const item of ['/index.html',...novelAssets,'/shared-frame.js',...['index.html','cover.webp','title.webp','fog.css','engine.js','book.js','sound.js','puzzles.js','stamp.svg','app.js','pier.webp','home.webp','studio.webp','diner.webp','booth.webp','bay.webp','lane.webp','shed.webp'].map(f=>'/fog/'+f),...['index.html','mahjong.css','rules.js','tiles.js','motion.js','table.js','app.js','cover.webp','felt.webp','logo.svg'].map(f=>'/mahjong/'+f),...['index.html','gdy.css','rules.js','app.js','cards.js','table.js','cover.webp','avatars.webp','logo.svg'].map(f=>'/gdy/'+f),...['index.html','rules.js','art.js','battle.js','app.js','war.js','banner.css','cover.webp','logo.svg','portraits.webp','army.webp','tiles.webp'].map(f=>'/banner/'+f),'/puffer/index.html','/puffer/app.js','/puffer/table.css','/puffer/cover.webp','/puffer/logo.svg','/echo/index.html','/echo/engine.js','/echo/net.js','/echo/scene.js','/echo/app.js','/echo/echo.css','/echo/cover.webp','/echo/logo.webp','/parcel/index.html','/parcel/parcel.css','/parcel/engine.js','/parcel/app.js','/parcel/scene.js','/parcel/cover.webp','/parcel/logo.webp','/cart/index.html','/cart/cart.css','/cart/engine.js','/cart/app.js','/cart/scene.js','/cart/cover.webp','/cart/logo.webp','/office/index.html','/office/office.css','/office/logic.js','/office/app.js','/office/scene.js','/office/three.js','/office/cover.webp','/office/logo.webp','/art/dahuang.webp','/island/title.webp','/dungeon/index.html','/dungeon/art/keyart.jpg','/dungeon/art/weapons.webp','/dungeon/engine.js','/dungeon/app.js','/tanks/index.html','/tanks/art/cover.webp','/tanks/art/title.webp','/tanks/art/blocks.webp','/tanks/world.js','/island/index.html','/arena/index.html','/auction/index.html','/island/game.wasm','/art/pilots.webp'])
+for(const item of ['/index.html',...gameAssets,'/shared-frame.js',...['index.html','cover.webp','title.webp','fog.css','engine.js','book.js','sound.js','puzzles.js','stamp.svg','app.js','pier.webp','home.webp','studio.webp','diner.webp','booth.webp','bay.webp','lane.webp','shed.webp'].map(f=>'/fog/'+f),...['index.html','mahjong.css','rules.js','tiles.js','motion.js','table.js','app.js','cover.webp','felt.webp','logo.svg'].map(f=>'/mahjong/'+f),...['index.html','gdy.css','rules.js','app.js','cards.js','table.js','cover.webp','avatars.webp','logo.svg'].map(f=>'/gdy/'+f),...['index.html','rules.js','art.js','battle.js','app.js','war.js','banner.css','cover.webp','logo.svg','portraits.webp','army.webp','tiles.webp'].map(f=>'/banner/'+f),'/puffer/index.html','/puffer/app.js','/puffer/table.css','/puffer/cover.webp','/puffer/logo.svg','/echo/index.html','/echo/engine.js','/echo/net.js','/echo/scene.js','/echo/app.js','/echo/echo.css','/echo/cover.webp','/echo/logo.webp','/parcel/index.html','/parcel/parcel.css','/parcel/engine.js','/parcel/app.js','/parcel/scene.js','/parcel/cover.webp','/parcel/logo.webp','/cart/index.html','/cart/cart.css','/cart/engine.js','/cart/app.js','/cart/scene.js','/cart/cover.webp','/cart/logo.webp','/office/index.html','/office/office.css','/office/logic.js','/office/app.js','/office/scene.js','/office/three.js','/office/cover.webp','/office/logo.webp','/art/dahuang.webp','/island/title.webp','/dungeon/index.html','/dungeon/art/keyart.jpg','/dungeon/art/weapons.webp','/dungeon/engine.js','/dungeon/app.js','/tanks/index.html','/tanks/art/cover.webp','/tanks/art/title.webp','/tanks/art/blocks.webp','/tanks/world.js','/island/index.html','/arena/index.html','/auction/index.html','/island/game.wasm','/art/pilots.webp'])
   if(!assets.has(item))throw Error('缺少资源 '+item);
 const content=createHash('sha256');
 content.update(fs.readFileSync(path.join(__dirname,'chat.cjs')));
 for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.update(name).update(file.etag);
-for(const name of ['server.cjs','transport.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
+for(const name of ['server.cjs','cabinets.cjs','transport.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
 const version=content.digest('hex').slice(0,12);
 const allowed=remote=>{
   if(!remote)return false;
@@ -128,7 +136,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
     res.end(JSON.stringify({game:'arcade',version,ok:true,games:activity()}));return;
   }
   function redirect(target){res.writeHead(302,{'Location':target,'Cache-Control':'no-store'});res.end();}
-  if(/^\/(relay|fog|island|auction|arena|tanks|dungeon|office|cart|parcel|echo|puffer|banner|gdy|mahjong)$/.test(pathname))return redirect(pathname+'/'+req.url.slice(pathname.length));
+  if(pathname[0]==='/'&&Object.hasOwn(services,pathname.slice(1)))return redirect(pathname+'/'+req.url.slice(pathname.length));
   if(pathname==='/'&&req.url.includes('?')){
     const code=new URL(req.url,origin).searchParams.get('room');
     if(code&&/^\d{4}$/.test(code)){
@@ -158,6 +166,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
 const routes=new Map([['/mahjong/play','mahjong'],['/gdy/play','gdy'],['/banner/play','banner'],['/puffer/play','puffer'],['/play','auction'],['/auction/play','auction'],['/island/play','island'],['/arena/play','arena'],['/tanks/play','tanks'],['/dungeon/play','dungeon'],['/office/play','office'],['/cart/play','cart'],['/parcel/play','parcel'],['/echo/play','echo']]);
 routes.set('/relay/play','relay');
 routes.set('/fog/play','fog');
+for(const name of cabinets)routes.set('/'+name+'/play',name);
 routes.set('/chat','hall');
 httpServer.on('upgrade',(req,socket,head)=>{
   const name=routes.get(req.url);

@@ -117,6 +117,16 @@ function syncSelection(){
     if(b.getAttribute('aria-pressed')!==String(pressed))b.setAttribute('aria-pressed',pressed);
   }
 }
+function interpretations(list,current){
+  const allRuns=list.every(m=>m.kind==='run');
+  return '<span class="meanings" role="group" aria-label="选择王的用法">'+list.map(m=>{
+    const active=m.key===current.key;
+    const label=R.caption(m)+' · '+R.wildText(m);
+    const title=allRuns?m.values.map(n=>R.faces[n]).join('·'):R.caption(m);
+    return btn('wild','<i aria-hidden="true">'+(active?'✓':'')+'</i>'+title,'change',
+      'data-meaning="'+m.key+'" aria-pressed="'+active+'" aria-label="'+label+'" title="'+label+'"');
+  }).join('')+'</span>';
+}
 function controls(){
   if(play.hidden)return;
   const g=state.game,turn=mineNow(),auto=onAuto(),ready=turn&&!auto&&!pending;
@@ -133,10 +143,10 @@ function controls(){
   else if(choice){
     const sub=R.wildText(choice);
     const text=R.caption(choice)+(sub?' · '+sub:'');
-    info=possible.length>1?btn('wild',text+icon('swap'),'change','title="切换牌型"'):text;
+    info=possible.length>1?interpretations(possible,choice):text;
   }else if(selected.size)info=R.invalid([...selected],g.top,state.opts,hints);
   else info=g.top?R.follow(g.top,hints):'';
-  const cue='<strong>'+icon('cards')+'轮到你出牌</strong>';
+  const cue='<strong>'+icon('cards')+(possible.length>1?(possible.every(m=>m.kind==='run')?'选顺子':'选牌型'):'轮到你出牌')+'</strong>';
   label.innerHTML=ready?cue+(info?'<span class="advice">'+info+'</span>':''):info;
   play.classList.toggle('myturn',ready);
   $('#myMove').hidden=!ready;
@@ -265,11 +275,15 @@ Object.assign(ops,{
     selected.clear();for(const id of choice.cards)selected.add(id);
     meaning=choice.key;tone('tap');controls();
   },
-  wild(){
+  wild(button){
+    if(!mineNow()||pending||onAuto())return;
     const list=R.forms([...selected],state.game.top,state.opts);
-    if(list.length<2)return;
-    meaning=list[(list.findIndex(m=>m.key===meaning)+1)%list.length].key;
+    const choice=list.find(m=>m.key===button.dataset.meaning);
+    if(!choice)return;
+    const keyboard=button.matches(':focus-visible');
+    meaning=choice.key;
     controls();tone('tap');
+    if(keyboard)$('#turn [aria-pressed="true"]').focus({preventScroll:true});
   },
   sort(){
     descending=!descending;save('order',descending?'desc':'asc');

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768">
+<defs>
+  <linearGradient id="wall" x2=".68" y2="1"><stop stop-color="#bbb394"/><stop offset=".45" stop-color="#9d9780"/><stop offset="1" stop-color="#6e7261"/></linearGradient>
+  <linearGradient id="brass" x2=".67" y2="1"><stop stop-color="#fff2b0"/><stop offset=".3" stop-color="#975e37"/><stop offset=".63" stop-color="#e3b974"/><stop offset="1" stop-color="#865331"/></linearGradient>
+  <radialGradient id="lichen"><stop stop-color="#53633a"/><stop offset=".61" stop-color="#526035" stop-opacity=".72"/><stop offset="1" stop-color="#455432" stop-opacity="0"/></radialGradient>
+  <filter id="rough"><feTurbulence baseFrequency=".36" numOctaves="3" stitchTiles="stitch" seed="37"/><feColorMatrix type="saturate" values="0"/></filter>
+  <pattern id="seams" width="186" height="126" patternUnits="userSpaceOnUse">
+    <path d="M0 1H186M0 65H186M23 1V65M121 65V126" fill="none" stroke="#f4e2a8" stroke-width="2"/>
+    <path d="M0 0H186M0 64H186M22 0V64M120 64V126" fill="none" stroke="#192d2b" stroke-width="2"/>
+  </pattern>
+  <path id="channels" d="M84 84H684V684H84ZM184 184H584V584H184ZM284 284H484V484H284ZM84 384H284M484 384H684M384 84V284M384 484V684"/>
+  <g id="clasp"><path d="M10 115V40L40 10H115L88 30H45L30 45V88Z" fill="url(#brass)" stroke="#453120" stroke-width="2"/><path d="M38 17L51 30 30 51 17 38Z" fill="#253d32" stroke="#e0ad68" stroke-width="2"/><circle cx="34" cy="34" r="6" fill="url(#brass)"/></g>
+  <g id="moss">
+    <ellipse rx="115" ry="29" fill="url(#lichen)"/>
+    <path fill="#5d692f" opacity=".72" d="M-88 0Q-81-9-71-2Q-65-17-54-4Q-33-22-15-7Q-3-10 8 0L25-7 39-4 55-8 81 0 69 2 32 2 28 10 4 4-23 13-26 6-48 10-60 6Z"/>
+    <path fill="#a8a04e" d="M-60-7l5-2 3 4-4 2zm20 1 8-3 2 2-6 3zm73 9 7-2-1 4-6 1zm13-8 6-1v4h-8zM-8 4l8-3 1 4-7 2"/>
+  </g>
+  <g id="socket"><circle r="16" cy="2" fill="#e4ce98"/><circle r="16" fill="#293632"/><circle r="12" fill="#121e20" stroke="#b19260" stroke-width="2"/><circle r="8" fill="#304038"/></g>
+  <g id="notch"><path d="M0-64L11-13 0 0-11-13Z" fill="#334540"/><path d="M0-62V0L10-13Z" fill="url(#brass)"/><path d="M0-59L-5-51H5Z" fill="#443b2b"/></g>
+</defs>
+<rect x="4" y="4" width="760" height="760" rx="47" fill="#34322a" stroke="#20221b" stroke-width="7"/>
+<rect x="10" y="10" width="748" height="748" rx="36" fill="#374737" stroke="url(#brass)" stroke-width="8"/>
+<rect x="25" y="25" width="718" height="718" rx="15" fill="url(#wall)" stroke="#363d33" stroke-width="6"/>
+<rect x="30" y="30" width="708" height="708" rx="11" fill="url(#seams)" opacity=".13"/>
+<path d="M27 35L739 30 727 42H47L41 728 29 735Z" fill="#efe3b3" opacity=".51"/>
+<path d="M742 35V738H31L44 727H727L729 42Z" fill="#302d22" opacity=".53"/>
+<path fill="none" stroke="#534b39" stroke-width="2" opacity=".54" d="M34 298l56-15 21 7 21-12 34 5 17-14M90 283l-2-17 33-23M508 34l-10 71 8 25-3 32 41 38M504 129l28 6 15-8 10 9M731 523l-35 27-4 20-27 22-1 23-39 34M693 568l-19-4-13 5-8-7M286 731l-40-77 2-23-53-14-6-50M248 631l18-17-2-21"/>
+<use href="#moss" transform="translate(106 86) rotate(90)"/><use href="#moss" transform="translate(69 180) rotate(90)"/>
+<use href="#moss" transform="translate(263 192) scale(.74)"/><use href="#moss" transform="translate(400 689) scale(1.41)"/>
+<use href="#moss" transform="translate(589 516) rotate(90)"/><use href="#moss" transform="translate(665 360) rotate(90) scale(.66)"/>
+<use href="#moss" transform="translate(516 80) scale(.59)"/><use href="#moss" transform="translate(300 452) rotate(90) scale(.54)"/>
+<rect x="30" y="30" width="708" height="708" rx="10" filter="url(#rough)" opacity=".42"/>
+<g fill="none" stroke-linejoin="round">
+  <use href="#channels" y="2" stroke="#d3c397" stroke-width="15"/>
+  <use href="#channels" stroke="#353931" stroke-width="14"/>
+  <use href="#channels" stroke="#202d28" stroke-width="10"/>
+  <use href="#channels" y="1" stroke="#576348" stroke-width="5"/>
+</g>
+<use href="#clasp"/><use href="#clasp" transform="rotate(90 384 384)"/><use href="#clasp" transform="rotate(180 384 384)"/><use href="#clasp" transform="rotate(270 384 384)"/>
+<g transform="translate(384 384)" opacity=".92">
+  <circle r="68" fill="#686855" stroke="#ded2a3" stroke-width="2"/><circle r="66" fill="#88856d" stroke="#343a30" stroke-width="3"/>
+  <circle r="54" fill="none" stroke="#454938" stroke-width="5" stroke-dasharray="2 5.0686"/>
+  <path d="M-32-32L0-15 32-32 15 0 32 32 0 15-32 32-15 0Z" fill="#5e5e45" stroke="#414637" stroke-width="2"/>
+  <use href="#notch"/><use href="#notch" transform="rotate(90)"/><use href="#notch" transform="rotate(180)"/><use href="#notch" transform="rotate(270)"/>
+  <circle r="13" fill="#293934" stroke="url(#brass)" stroke-width="5"/>
+</g>
+<use href="#socket" x="84" y="84"/>
+<use href="#socket" x="384" y="84"/>
+<use href="#socket" x="684" y="84"/>
+<use href="#socket" x="684" y="384"/>
+<use href="#socket" x="684" y="684"/>
+<use href="#socket" x="384" y="684"/>
+<use href="#socket" x="84" y="684"/>
+<use href="#socket" x="84" y="384"/>
+<use href="#socket" x="184" y="184"/>
+<use href="#socket" x="384" y="184"/>
+<use href="#socket" x="584" y="184"/>
+<use href="#socket" x="584" y="384"/>
+<use href="#socket" x="584" y="584"/>
+<use href="#socket" x="384" y="584"/>
+<use href="#socket" x="184" y="584"/>
+<use href="#socket" x="184" y="384"/>
+<use href="#socket" x="284" y="284"/>
+<use href="#socket" x="384" y="284"/>
+<use href="#socket" x="484" y="284"/>
+<use href="#socket" x="484" y="384"/>
+<use href="#socket" x="484" y="484"/>
+<use href="#socket" x="384" y="484"/>
+<use href="#socket" x="284" y="484"/>
+<use href="#socket" x="284" y="384"/>
+</svg>

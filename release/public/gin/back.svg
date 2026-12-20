@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 168">
+<defs>
+  <pattern id="tiles" width="20" height="26" patternUnits="userSpaceOnUse">
+    <path d="M0 13 10 0l10 13-10 13Z" stroke="#58b1a5" fill="none"/>
+    <path d="m10 10 2 3-2 3-2-3Z" fill="#ffd18b"/>
+  </pattern>
+</defs>
+<rect width="120" height="168" fill="#073749"/>
+<rect x="6" y="6" width="108" height="156" fill="url(#tiles)" stroke="#efc078" stroke-width="2"/>
+<path d="M60 17 106 84 60 151 14 84Z" stroke="#ffdd91" stroke-width="3" fill="#072738"/>
+<path d="M60 27 99 84 60 141 21 84Z" stroke="#d0a369" fill="none"/>
+<path d="M60 57C56 65 34 74 34 88Q36 107 56 97L51 109H69L64 97Q84 107 86 88C86 74 64 65 60 57" fill="#ffdc93"/>
+<path d="m45 80 9 4 6-11 6 11 9-4-4 11H49Z" fill="#073749"/>
+</svg>

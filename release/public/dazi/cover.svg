@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 720" width="960" height="720">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="#0d303a"/><stop offset=".38" stop-color="#508984"/><stop offset=".68" stop-color="#ffb476"/><stop offset="1" stop-color="#733428"/>
+ </linearGradient>
+ <linearGradient id="lake" x2=".2" y2="1">
+  <stop stop-color="#58948b"/><stop offset=".45" stop-color="#19474a"/><stop offset="1" stop-color="#0a232d"/>
+ </linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffcf82" stop-opacity=".86"/><stop offset="1" stop-color="#ffb166" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ivory" x2=".85" y2="1">
+  <stop stop-color="#ffefbb"/><stop offset=".36" stop-color="#fffbe1"/><stop offset="1" stop-color="#dda86c"/>
+ </linearGradient>
+ <pattern id="water" width="117" height="38" patternUnits="userSpaceOnUse"><path d="M27 3h42m6 0h13M0 21h34m16 0h5m15 8h40" stroke="#a3dcc2" stroke-width="2"/></pattern>
+ <pattern id="weave" width="30" height="30" patternUnits="userSpaceOnUse">
+  <path d="M0 0 30 30M30 0 0 30M0 15 15 0 30 15 15 30Z" fill="none" stroke="#efc686" stroke-width="1.8"/>
+ </pattern>
+ <g id="roof">
+  <path d="M-53 0Q-26 3 0-21Q26 3 53 0L43 8H-43Z"/>
+  <path d="M-33 8H33V32H-33Z"/>
+  <path d="M-26 18H26" stroke="#e69253" stroke-width="11" stroke-dasharray="6 6"/>
+  <path d="M-53 0Q-26 3 0-21Q26 3 53 0" stroke="#eab276" fill="none" stroke-width="2"/>
+ </g>
+ <g id="tower" fill="#143740">
+  <path d="M-4 0 0-62 4 0"/>
+  <use xlink:href="#roof" transform="scale(.66)"/>
+  <use xlink:href="#roof" transform="translate(0 23) scale(.79)"/>
+  <use xlink:href="#roof" transform="translate(0 50) scale(.93)"/>
+  <use xlink:href="#roof" transform="translate(0 83) scale(1.1)"/>
+  <use xlink:href="#roof" transform="translate(0 120) scale(1.32)"/>
+ </g>
+ <g id="bird"><path d="M-22 -8Q-9 -9 0 0Q4 -9 16 -11Q4 -6 0 5Q-11 -5 -22 -8" fill="#103640"/></g>
+ <g id="lantern">
+  <path d="M0 -180V85" stroke="#d18848" stroke-width="3"/>
+  <circle r="104" fill="url(#glow)" opacity=".48"/>
+  <rect x="-21" y="-49" width="42" height="98" rx="6" fill="#271b21" stroke="#f9c477" stroke-width="3"/>
+  <rect x="-40" y="-39" width="80" height="78" rx="27" fill="#da3c27"/>
+  <ellipse rx="31" ry="39" fill="#ff6b31"/><ellipse rx="18" ry="39" fill="#ff9e46"/>
+  <path d="M-38 -21H38M-38 21H38M-6 61V97M0 61V103M6 61V97" stroke="#ffd17d" stroke-width="3" fill="none"/>
+ </g>
+ <g id="slab">
+  <rect x="-74" y="-160" width="152" height="354" rx="16" fill="#0a1c22" opacity=".52"/>
+  <rect x="-74" y="-171" width="148" height="352" rx="15" fill="#823c25" stroke="#402520" stroke-width="4"/>
+  <rect x="-74" y="-178" width="148" height="351" rx="14" fill="#dc9155"/>
+  <rect x="-74" y="-182" width="148" height="348" rx="14" fill="url(#ivory)" stroke="#fff3ce" stroke-width="4"/>
+  <path d="M-62 -152V136q17 0 17 17H45q0-17 17-17V-152q-17 0-17-17H-45q0 17-17 17Z" fill="none" stroke="#b97845" stroke-width="3"/>
+ </g>
+ <g id="pip" fill="currentColor">
+  <circle r="18"/><circle r="12" fill="none" stroke="#ffdfa2" stroke-width="2"/><path d="M0 -8 7 0 0 8 -7 0Z" fill="#ffe2a6"/>
+ </g>
+ <g id="flower">
+  <path d="M0 -7C-48 -52 -11 -74 0 -59C11 -74 48 -52 0 -7" fill="currentColor"/>
+  <path d="M0 -14V-40" stroke="#ffdb98" stroke-width="3"/>
+ </g>
+ <g id="medal">
+  <use xlink:href="#flower"/><use xlink:href="#flower" transform="rotate(60)"/><use xlink:href="#flower" transform="rotate(120)"/>
+  <use xlink:href="#flower" transform="rotate(180)"/><use xlink:href="#flower" transform="rotate(240)"/><use xlink:href="#flower" transform="rotate(300)"/>
+  <use xlink:href="#pip"/>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0H960V720H0Z"/>
+<circle cx="567" cy="230" r="330" fill="url(#glow)"/>
+<circle cx="567" cy="230" r="151" fill="#ffdf98"/><circle cx="567" cy="230" r="161" fill="none" stroke="#ffda89" stroke-width="2"/>
+<path d="M0 287 156 224 204 237 269 216 350 261 469 280 588 233 615 243 720 194 794 202 893 142 960 153V465H0Z" fill="#b5785d" opacity=".68"/>
+<path d="M0 230 125 188 191 256 273 265 375 315 450 301 520 336 784 255 960 181V483H0Z" fill="#406666"/>
+<path d="M0 308Q140 215 225 321T529 394L960 260V480H0Z" fill="#234957"/>
+<use xlink:href="#tower" transform="translate(382 244) scale(1.13)"/>
+<use xlink:href="#tower" transform="translate(201 308) scale(.68)"/>
+<use xlink:href="#bird" transform="translate(464 163)"/><use xlink:href="#bird" transform="translate(512 127) scale(.7)"/><use xlink:href="#bird" transform="translate(449 117) scale(.5)"/>
+<path fill="#102f38" d="M0 348 202 377 362 363 504 392 960 331V466H0Z"/>
+<path fill="url(#lake)" d="M0 420H960V720H0Z"/>
+<path fill="url(#water)" d="M0 421H960V720H0Z" opacity=".3"/>
+<path d="M340 428h112m-99 7h44m11 0h15m-53 15h70m-66 13h28m-12 10h69m-92 13h49m-41 29h23" stroke="#fcbc70" stroke-width="4" opacity=".67"/>
+<path d="M0 0H340Q260 82 131 87L0 177ZM783 0H960V179Z" fill="#0c252c"/>
+<use xlink:href="#lantern" transform="translate(199 115) scale(.68)"/>
+<use xlink:href="#lantern" transform="translate(85 172) scale(1.16)"/>
+<use xlink:href="#lantern" transform="translate(898 112) scale(.83)"/>
+<path d="M0 603Q421 624 960 409V720H0Z" fill="#091e26"/>
+<g transform="translate(641 376) rotate(-26) translate(-104 -3)">
+ <use xlink:href="#slab"/><rect x="-62" y="-169" width="124" height="321" rx="8" fill="#123e41"/>
+ <rect x="-62" y="-169" width="124" height="321" rx="8" fill="url(#weave)"/>
+</g>
+<g transform="translate(667 372) rotate(24) translate(106 0)" color="#164449">
+ <use xlink:href="#slab"/><use xlink:href="#pip" x="-26" y="-115"/><use xlink:href="#pip" x="26" y="-115"/>
+ <use xlink:href="#medal" transform="scale(.85)"/>
+ <use xlink:href="#pip" x="-26" y="110"/><use xlink:href="#pip" x="26" y="110"/>
+</g>
+<g transform="translate(650 348) rotate(-7)" color="#b9291b">
+ <use xlink:href="#slab"/>
+ <use xlink:href="#pip" x="-26" y="-119"/><use xlink:href="#pip" x="26" y="-119"/>
+ <circle r="54" cy="-6" fill="none" stroke="#b9291b" stroke-width="3"/>
+ <use xlink:href="#medal" transform="translate(0 -6) scale(.78)"/>
+ <use xlink:href="#pip" x="-26" y="107"/><use xlink:href="#pip" x="26" y="107"/>
+</g>
+<path d="M960 506 Q848 648 632 685" fill="none" stroke="#52786a" stroke-width="9"/>
+<g fill="#689582"><path d="M878 585Q864 498 920 422Q916 515 878 585M881 582Q933 558 960 577Q940 602 881 582M819 624Q834 549 812 509Q791 560 819 624M820 623Q911 602 947 662Q881 665 820 623M753 653Q693 637 692 564Q733 593 753 653M753 652Q825 658 844 720Q798 707 753 652"/></g>
+<g fill="#ffd17b"><circle cx="241" cy="188" r="3"/><circle cx="768" cy="80" r="4"/><circle cx="869" cy="390" r="5"/><circle cx="514" cy="559" r="3"/><circle cx="603" cy="598" r="5"/><circle cx="541" cy="577" r="2"/><circle cx="788" cy="117" r="2"/></g>
+</svg>

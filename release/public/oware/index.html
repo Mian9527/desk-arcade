@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>非洲播棋</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹　回街机厅</a>
+    <nav><button id="sound">音效 开</button><button id="guide">玩法</button><button id="pause" hidden>暂停</button></nav>
+  </header>
+  <main>
+    <section id="home">
+      <div class="poster">
+        <div class="kicker"><i class="sun"></i> OWARE <span>西非传统棋艺</span></div>
+        <h1>非洲播棋</h1>
+        <p>逆时针播下种籽，先收满 <strong>25</strong> 粒获胜。</p>
+        <div id="seats" role="group" aria-label="对手">
+          <button data-level="0" aria-pressed="true">新手</button><button data-level="1">棋手</button><button data-level="2">大师</button><button data-level="3">同屏双人</button>
+        </div>
+        <button id="quick" class="primary wide">快速对局</button>
+        <button id="resume" class="wide" hidden>续玩对局</button>
+        <div class="modes">
+          <button id="lessons">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 38V19M22 28Q6 30 5 11Q24 11 22 28ZM22 21Q20 6 39 4Q39 21 22 21ZM7 39Q22 31 37 39"/></svg>
+            <span>残局练习<small id="pass"></small></span>
+          </button>
+          <button id="cup">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 6H34Q34 24 22 28Q10 24 10 6ZM22 28V36M12 38H32M10 10H4Q3 21 15 21M34 10H40Q41 21 29 21Z"/><path d="M22 11L25 15 22 19 19 15Z"/></svg>
+            <span>日轮杯赛<small id="tour"></small></span>
+          </button>
+        </div>
+        <div id="stats"></div>
+      </div>
+      <div id="display" aria-hidden="true"></div>
+    </section>
+    <section id="table" hidden>
+      <div class="gamehead"><b id="mode"></b><span id="turn"></span><button id="hint" hidden>解题提示</button></div>
+      <div class="bank" id="north"></div>
+      <div id="board" aria-label="播种棋盘"></div>
+      <div class="bank" id="south"></div>
+      <div id="actions">
+        <div class="command"><div id="message" role="status"></div><button class="primary" id="commit">确认播种</button></div>
+        <div class="tools"><button id="undo">悔棋</button><button id="review">复盘</button><button id="speed">动画 开</button><button id="restart">重开</button><button id="menu">主菜单</button></div>
+      </div>
+      <div id="replay" hidden>
+        <div id="report"></div>
+        <div class="tools"><button id="prev">上一步</button><input type="range" id="slider" min="0" aria-label="复盘手数"><button id="next">下一步</button><button id="back">结束复盘</button></div>
+      </div>
+    </section>
+  </main>
+  <div id="notice" role="status"></div>
+  <dialog id="dialog" aria-labelledby="heading"><h2 id="heading"></h2><div id="details"></div><div id="choices"></div></dialog>
+</body>
+</html>

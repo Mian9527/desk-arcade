@@ -36,11 +36,11 @@
  cue('pontoon','tang','seal self post return');
  cue('pontoon','xu','xu');
  cue('waterline','lu','lu');
- cue('openwater','','end');
+ cue('openwater','','shore');
  const actors={'沈砚':'yan','许鹤年':'xu','沈汐':'xi','何青':'he','陆遥':'lu','顾姨':'gu','陶师傅':'tao','老唐':'tang'};
  const left=new Set(['yan','xi','lu','gu']);
  const first={dock:1,ticket:1,diner:1,confront:1,seal:2,home:1,studio:1};
- const rain=['cover','pier','lane','shed','bay','waterline','station','bazaar','empty','pontoon','openwater','shutter'];
+ const rain=['cover','pier','lane','shed','bay','waterline','station','bazaar','empty','pontoon','openwater','shutter','tidehouse','nets'];
  const places={
    cabin:'渡轮 · 客舱',station:'雾港 · 客运站',repair:'省城 · 工作室',bazaar:'鱼市',empty:'夜市后巷',
    counter:'售票处',radio:'广播站',console:'广播站 · 录音室',lamplight:'家中',apartment:'家中',noodles:'面摊',
@@ -68,7 +68,7 @@
    if(id==='light'&&n>=3){art='shed';cast=''}
    if(id==='signal')art='shed';
    if(id==='return'&&n>=7){art='switchboard';cast='yan'}
-   if(id==='end'&&n>=2){art='bay';cast='yan'}
+   if(id==='shore'&&n>=2){art='bay';cast='yan'}
    if(id==='playback'&&n<=1){cast='yan';remote=false}
    if(voice&&voice!=='yan')cast=voice;
    if(cast==='yan')remote=false;
@@ -80,7 +80,7 @@
        people.push({src:cast,side:near?'left':'right',dim:voice==='yan'});
      }else people.push({src:cast,side:'solo',remote,dim:false});
    }
-   return {art,people,place:places[art]};
+   return {art,people,place:v.place||places[art]};
  }
  return {setting,byPage,rain,actors};
 });

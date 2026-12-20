@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="340" viewBox="0 0 460 340">
+<filter id="wood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .19" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values=".75 0 0 0 0 .42 0 0 0 0 .24 0 0 0 0 0 1 0 0 0"/></filter>
+<path d="M0 0h460v340H0z" filter="url(#wood)"/>
+<g fill="none" stroke="#512219" stroke-width="1" opacity=".35">
+<path d="M0 130C145 130 160 80 288 98S370 130 460 130M0 126C145 126 160 76 288 94S370 126 460 126M0 285C120 285 90 303 219 303S354 285 460 285M0 260C120 260 90 297 211 297S354 260 460 260"/>
+<ellipse cx="255" cy="110" rx="49" ry="5"/><ellipse cx="254" cy="110" rx="32" ry="2.5"/></g></svg>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092732">
+<title>武汉麻将</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <a href="/">‹ 街机厅</a>
+ <span id="caption">晴川夜渡</span>
+ <nav>
+  <button data-do="sound" id="sound">音效开</button>
+  <button data-do="help">玩法</button>
+  <button data-do="pause" id="pause" hidden>暂停</button>
+ </nav>
+</header>
+<section id="home">
+ <div class="art"></div>
+ <div class="intro">
+  <div class="kicker">江 城 牌 局　 /　四 人 桌</div>
+  <h1>武汉麻将</h1>
+  <p>你与三位电脑牌友，临江打上一桌。</p>
+  <div id="tables"></div>
+  <div id="explain"></div>
+  <div class="row" id="limit"></div>
+  <div id="starts"></div>
+  <div id="resume"></div>
+  <small>家庭娱乐积分　·　短局与八局赛分开保存</small>
+ </div>
+</section>
+<section id="board" hidden>
+ <div id="strip"></div>
+ <div id="felt"></div>
+ <div id="rack"></div>
+</section>
+<div id="layer" hidden></div>
+<div id="warning" role="status"></div>
+</main>
+</body>
+</html>

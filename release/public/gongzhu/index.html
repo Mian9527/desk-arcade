@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#112832">
+  <title>拱猪</title>
+  <link rel="icon" type="image/svg+xml" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <strong>拱猪</strong>
+  <nav>
+    <button id="audio" data-do="audio">音效开</button>
+    <button data-do="help">玩法</button>
+    <button id="pause" data-do="pause" hidden>暂停</button>
+  </nav>
+</header>
+<div id="storage" role="status" hidden></div>
+<main id="app"></main>
+<dialog id="panel" aria-labelledby="heading"></dialog>
+<template id="guide">
+  <h3>先学一墩</h3>
+  <p>你坐南，出牌顺序为南 → 东 → 北 → 西。每人 13 张，不换牌。先各自决定卖什么，再开打。领牌的人出什么花色，你有就得跟，没有才可垫别的花色。只比领出花色，A 最大，接着 K、Q、J、10 到 2。最大者收四张，再领一墩。</p>
+  <p>例如东领 ♠9，北出 ♠K，西垫 ♥A。你若有 ♠Q 可趁机送猪，北收这一墩，通常要扣 150。想抢羊，留好大方块。红桃随时能领。</p>
+  <h3>先躲猪，再想怎么赢</h3>
+  <p>♠Q 猪 −100，♦J 羊 +100。♥A、K、Q、J 依次扣 50、40、30、20。♥10 至 5 各扣 10，♥4 至 2 为零。变色桌例外，♥10 至 2 按点扣，唯独 ♥4 扣 10。</p>
+  <p>♣10 变压器让同一人收到的分数乘 2。若除此以外一张分牌也没拿，单得 +50。零分红桃也是分牌，和它一起拿就只有 0。收齐 13 张红桃叫全红，红桃改得 +200。连猪、羊、变压器都收齐叫猪羊满圈，家常桌未卖时共 +800。</p>
+  <h3>卖牌就是亮牌加倍</h3>
+  <p>点手里的 ♠Q、♦J、♥A、♣10，可多选或不卖。猪和羊各翻倍，♥A 让全部红桃翻倍，♣10 改为乘 4 或单得 +100。变色桌没有卖牌。倒羊桌卖羊变负。博尔德桌连续点可循环切换暗卖、明卖和取消，明卖按基础值乘 4，变压器变乘 8 或单得 +200。</p>
+  <p>一个花色第一次被领出时，已卖的该花色牌不能领也不能跟，手里该花色只有这一张时例外。缺门垫牌可以扔掉卖牌。暗卖打出时才公示。</p>
+  <p>采用棋友桌首引时，首副由拿到 ♠2 的人任选首牌，之后由上副收猪者先出。棋友桌全红指收全红的人若也收猪，猪就变正。头张亮桌先各看一张，此时亮牌按基础值乘 4，变压器改乘 8 或单得 +200。放弃头张亮仍可在发齐后普通卖牌。</p>
+  <h3>积分与操作</h3>
+  <p>一副打完 13 墩，最高分胜，同分并列。千分场逐副累加，任一人到 −1000 或更低时比总分，双明桌按队算。桌面为本副试算，点牌谱查看收牌和历史。电脑与提示只根据该席手牌和公开信息判断。</p>
+  <p>点击选牌，再点同一张或点「出牌」。也可用左右键选牌，回车确认，空格切换卖牌，Esc 暂停。多人同屏时，按提示交给下一位再看牌。每种赛程在本机各留一桌，另开同赛程会替换存档。</p>
+</template>
+</body>
+</html>

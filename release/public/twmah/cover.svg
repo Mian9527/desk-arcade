@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<defs>
+ <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#112c42"/><stop offset=".63" stop-color="#177b77"/><stop offset="1" stop-color="#102d37"/></linearGradient>
+ <linearGradient id="moon" x2=".2" y2="1"><stop stop-color="#ffefb5"/><stop offset="1" stop-color="#ed865d"/></linearGradient>
+ <linearGradient id="face" x2=".4" y2="1"><stop stop-color="#fffef3"/><stop offset="1" stop-color="#eed5aa"/></linearGradient>
+ <linearGradient id="shade" x2=".1" y2="1"><stop stop-color="#072433" stop-opacity="0"/><stop offset="1" stop-color="#061e2c"/></linearGradient>
+ <path id="petal" d="M0 4C-35-9-19-40-3-31L0-27 5-32C24-34 27-7 0 4" fill="currentColor"/>
+ <g id="bloom">
+ <use href="#petal" transform="rotate(0)"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+ <circle r="9" fill="#e89c49"/><circle cx="-2" cy="-1" r="5" fill="#fff0ac"/>
+ </g>
+ <g id="leaf"><path d="M0 0Q24-43 89-19Q35-18 0 0" fill="#49af90"/><path d="M0 0Q45-18 89-19Q42 7 0 0" fill="#176e69"/></g>
+ <g id="tile">
+ <rect x="-88" y="-84" width="176" height="242" rx="19" fill="#082a34"/>
+ <rect x="-88" y="-96" width="176" height="242" rx="19" fill="#1d7c73" stroke="#083d43" stroke-width="4"/>
+ <rect x="-88" y="-110" width="176" height="242" rx="19" fill="#c28a56"/>
+ <rect x="-88" y="-122" width="176" height="242" rx="19" fill="url(#face)" stroke="#fff6d3" stroke-width="4"/>
+ <rect x="-79" y="-113" width="158" height="224" rx="14" fill="none" stroke="#c99866" stroke-width="2"/>
+ </g>
+ <g id="coin" fill="none" stroke="currentColor"><circle r="29" stroke-width="6"/><circle r="20" stroke-width="9" stroke-dasharray="4 3"/><circle r="10" stroke-width="5"/><circle r="4" fill="currentColor"/></g>
+ <g id="stick" fill="#127965" stroke="#0d4e49" stroke-width="3">
+ <rect x="-10" y="-34" width="20" height="68" rx="7"/><path stroke-width="7" stroke-linecap="round" d="M-13-29H13M-13 0H13M-13 29H13"/>
+ <path stroke="#f7dc8b" d="M-4-23V-6M-4 6V23"/></g>
+ <path id="cloud" d="M0 0h148q25 0 24-12t-23-12H94q-15 0-15-9t15-9h150q18 0 18 10t-18 10h-32" fill="none" stroke="#f5ca88" stroke-width="4" stroke-linecap="round"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V600H0Z"/>
+<circle cx="497" cy="235" r="201" fill="url(#moon)"/>
+<g stroke="#ffd697" fill="none"><circle cx="497" cy="235" r="214"/><circle cx="497" cy="235" r="225" stroke-dasharray="2 10" stroke-width="5"/></g>
+<use href="#cloud" x="130" y="164"/><use href="#cloud" x="596" y="128"/><use href="#cloud" x="36" y="221" opacity=".55"/>
+<path fill="#258e80" d="M0 248Q103 179 207 272T444 293T671 233T800 144V600H0"/>
+<path fill="#135561" d="M0 320Q115 237 288 325T534 350Q636 273 800 261V600H0"/>
+<path fill="#0c3844" d="M0 374Q115 281 313 391T800 327V600H0"/>
+<path fill="url(#shade)" d="M0 251H800V600H0Z"/>
+<g fill="#0a2735"><path d="M0 0H72Q95 88 305 94L208 101Q68 109 0 44M800 0H713Q702 47 613 74Q746 49 800 35"/>
+<path d="M32 32Q10 103 75 155Q37 103 56 51M87 77L148 19L112 84"/></g>
+<use href="#leaf" transform="translate(192 92) rotate(-40)"/>
+<use href="#leaf" transform="translate(720 44) rotate(124)"/>
+<g color="#ef6450"><use href="#bloom" transform="translate(104 74) scale(1.15)"/><use href="#bloom" transform="translate(175 99) scale(.57)"/><use href="#bloom" transform="translate(674 51) scale(.65)"/></g>
+<g color="#ffb489"><use href="#bloom" transform="translate(49 105) scale(.58)"/><use href="#bloom" transform="translate(152 29) scale(.47)"/></g>
+<ellipse cx="524" cy="493" rx="243" ry="43" fill="#051c28" opacity=".55"/>
+<g transform="translate(385 305) rotate(-23)">
+ <use href="#tile"/><use href="#stick" y="-56"/><use href="#stick" x="-38" y="47"/><use href="#stick" x="38" y="47"/>
+</g>
+<g transform="translate(637 323) rotate(22)">
+ <use href="#tile"/>
+ <path d="M-55 97Q38 43 0-69M-27 73L46 57M7 15L-51-11" fill="none" stroke="#793b2f" stroke-width="9"/>
+ <use href="#leaf" transform="translate(-23 72) rotate(-84) scale(.52)"/><use href="#leaf" transform="translate(6 -24) rotate(-23) scale(.64)"/>
+ <g color="#c63132"><use href="#bloom" transform="translate(-9 -54) scale(1.2)"/><use href="#bloom" transform="translate(-35 2) scale(.66)"/><use href="#bloom" transform="translate(35 46) scale(.79)"/></g>
+</g>
+<g transform="translate(497 351) rotate(-3) scale(1.13)">
+ <use href="#tile"/><g color="#164b62"><use href="#coin" x="-39" y="-65"/><use href="#coin" x="39" y="-65"/></g>
+ <use href="#coin" color="#c52e29"/><g color="#147762"><use href="#coin" x="-39" y="65"/><use href="#coin" x="39" y="65"/></g>
+</g>
+<use href="#leaf" transform="translate(660 515) rotate(-40) scale(1.4)"/>
+<use href="#leaf" transform="translate(651 515) rotate(13) scale(1.3)"/>
+<use href="#leaf" transform="translate(644 522) rotate(156)"/>
+<g color="#eb5843"><use href="#bloom" transform="translate(644 507) rotate(15) scale(1.2)"/><use href="#bloom" transform="translate(691 540) scale(.69)"/></g>
+<g color="#ff9873"><use href="#petal" transform="translate(258 265) rotate(-52) scale(.59)"/><use href="#petal" transform="translate(744 183) rotate(37) scale(.5)"/><use href="#petal" transform="translate(294 167) rotate(49) scale(.4)"/></g>
+</svg>

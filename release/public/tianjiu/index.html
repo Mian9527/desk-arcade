@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>打天九</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="cover.svg">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+<a href="/">‹ 返回街机厅</a>
+<strong>打天九</strong>
+<nav>
+<button id="sound" data-do="sound">音效开</button>
+<button data-do="rules">玩法教学</button>
+<button id="pause" data-do="pause" hidden>暂停</button>
+</nav>
+</header>
+<main id="game"></main>
+<p role="status" id="storage"></p>
+<dialog id="panel" aria-labelledby="heading"></dialog>
+</body>
+</html>

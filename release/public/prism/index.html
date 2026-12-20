@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09162e">
+  <title>棱镜花园</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="garden.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="wild.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="garden.js"></script>
+</head>
+<body>
+  <div id="sky" aria-hidden="true"></div>
+  <div id="fireflies" aria-hidden="true"></div>
+  <svg id="palette" width="0" height="0" aria-hidden="true"></svg>
+  <header>
+    <a href="/" class="small"><svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>回街机厅</a>
+    <div class="brand">棱 镜 花 园</div>
+    <nav>
+      <button class="small" id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8M20 5q7 7 0 14"/></svg><span>音效</span></button>
+      <button class="small" id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 5 2.3q-2 1.2-2 3M12 17h.1"/></svg>规则</button>
+      <button class="small" id="pause" hidden>Ⅱ 暂停</button>
+    </nav>
+  </header>
+  <main>
+    <section id="menu">
+      <div class="crest">✦</div>
+      <h1>棱镜花园</h1>
+      <p>转动镜面，调和光色，唤醒沉睡的宝石花。</p>
+      <div class="options">
+        <button class="primary" id="begin"><span>进入花园</span><small></small></button>
+        <button id="choose"><span>关卡图鉴</span><small></small></button>
+        <button id="daily"><span>每日花阵</span><small></small></button>
+        <button id="random"><span>随机挑战</span><small></small></button>
+      </div>
+      <div class="shortcuts">
+        <button id="advanced">✧ 进阶篇 21 — 40</button>
+        <button id="master">✦ 大师篇 41 — 60</button>
+      </div>
+    </section>
+    <section id="play" hidden>
+      <div class="frame">
+        <div id="board" role="group" aria-label="光路棋盘">
+          <svg id="bed" aria-hidden="true"></svg>
+          <svg id="beams" aria-hidden="true"></svg>
+          <div id="cells"></div>
+        </div>
+      </div>
+      <aside>
+        <div class="chapter" id="chapter"></div>
+        <h2 id="title"></h2>
+        <div class="score"><strong id="steps"></strong><span id="par"></span></div>
+        <div id="cycle" role="group" aria-label="切换昼夜，不消耗步数" hidden>
+          <button id="dawn" title="切换到白昼 (T)"></button>
+          <button id="dusk" title="切换到月夜 (T)"></button>
+        </div>
+        <div id="goalTitle"></div>
+        <div id="goals"></div>
+        <div id="tip" aria-live="polite"></div>
+        <div class="actions" id="controls">
+          <button id="undo">↶ 撤销</button>
+          <button id="reset">⟳ 重玩</button>
+          <button id="hint">✧ 提示</button>
+        </div>
+        <button id="home">返回花园</button>
+        <div id="review" hidden>
+          <input type="range" min="0" step="1" id="timeline" aria-label="复盘步数">
+          <div class="actions">
+            <button id="prev">上一步</button>
+            <button id="next">下一步</button>
+            <button id="exit">回到结算</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="overlay" hidden>
+    <section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+      <div class="crest">✦</div>
+      <h2 id="heading"></h2>
+      <div id="content"></div>
+      <div id="buttons"></div>
+    </section>
+  </div>
+  <div id="warning" role="status" hidden>无法写入本机存档，进度仅在本页保留</div>
+</body>
+</html>

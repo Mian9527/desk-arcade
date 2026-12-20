@@ -1,0 +1,71 @@
+'use strict';
+// One socket for public chat and activity. Play state, scores and notes stay on this device.
+(()=>{
+ const slug=location.pathname.split('/')[1];
+ let socket,reconnect,away=false,playing=false,last=null;
+ const memo=document.createElement('dialog');
+ memo.setAttribute('aria-label','随手记');
+ memo.style.cssText='position:fixed;inset:0;border:0;max-width:none;max-height:none;box-sizing:border-box;padding:0;margin:0;width:100vw;height:100dvh;background:white;color:#252826;z-index:999999';
+ // Native dialogs provide focus trapping, but only ordinary elements can host a shadow tree.
+ const content=document.createElement('div');
+ content.style.height='100%';
+ memo.append(content);
+ const panel=content.attachShadow({mode:'open'});
+ panel.innerHTML='<style>section{display:flex;flex-direction:column;height:100%;background:white;color:#292d34;font:15px system-ui,sans-serif}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding:14px 20px;background:#f7f8fa}button{border:0;background:none;color:inherit;cursor:pointer;font:inherit}textarea{border:0;outline:0;resize:none;padding:24px;flex:1;color:inherit;background:white;font:inherit;line-height:1.6}</style><section><header>随手记<button>返回　Esc</button></header><textarea aria-label="随手记内容" placeholder="记录事项…" spellcheck="false"></textarea></section>';
+ const field=panel.querySelector('textarea'),favicon=document.querySelector('link[rel=icon]');
+ let title,icon;
+ document.body.append(memo);
+ function report(){
+   if(socket?.readyState!==WebSocket.OPEN)return;
+   const active=playing&&!away&&!document.hidden&&!memo.open;
+   if(last!==active){last=active;socket.send(JSON.stringify({op:'state',active}))}
+ }
+ function pause(){window.dispatchEvent(new Event('arcade-pause'));report()}
+ function connect(){
+   if(away||socket||!/^https?:$/.test(location.protocol))return;
+   const ws=socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/'+slug+'/play');
+   window.ArcadeChat?.attach(ws);
+   ws.addEventListener('open',()=>{last=null;report()});
+   ws.addEventListener('close',()=>{
+     if(socket!==ws)return;
+     socket=null;
+     if(!away)reconnect=setTimeout(connect,3000);
+   });
+ }
+ function toggle(on){
+   if(on===memo.open)return;
+   if(on){
+     title=document.title;icon=favicon?.getAttribute('href');
+     try{field.value=localStorage.getItem('hall-notes')||''}catch{}
+     memo.showModal();pause();document.title='随手记';
+     if(favicon)favicon.href='data:,';
+     field.focus();
+   }else{
+     memo.close();document.title=title;
+     if(icon)favicon.setAttribute('href',icon);
+     report();
+   }
+ }
+ panel.querySelector('button').onclick=()=>toggle(false);
+ memo.addEventListener('cancel',e=>{e.preventDefault();toggle(false)});
+ field.oninput=()=>{try{localStorage.setItem('hall-notes',field.value)}catch{}};
+ window.addEventListener('keydown',e=>{
+   if(memo.open){
+     if(e.key==='Escape'){e.preventDefault();toggle(false)}
+     e.stopImmediatePropagation();return;
+   }
+   if(e.isComposing||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.code!=='KeyB')return;
+   if(e.target.closest?.('#arcade-chat,input,select,textarea,[contenteditable=true]'))return;
+   e.preventDefault();e.stopImmediatePropagation();toggle(true);
+ },true);
+ window.ArcadeSolo=Object.freeze({active(on){playing=!!on;report()},notes(){toggle(true)}});
+ document.addEventListener('visibilitychange',()=>document.hidden?pause():report());
+ window.addEventListener('pagehide',()=>{
+   away=true;pause();clearTimeout(reconnect);
+   socket?.close();socket=null;
+ });
+ window.addEventListener('pageshow',()=>{away=false;connect();report()});
+ // Chat handles its keyboard events in the shadow root. A modal pause here
+ // would immediately make that input inert and redirect focus back to play.
+ connect();
+})();

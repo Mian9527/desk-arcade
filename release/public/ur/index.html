@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08192b">
+<title>乌尔王棋</title>
+<link rel="icon" href="lotus.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<div id="page">
+<header class="bar">
+  <a href="/" class="back"><span aria-hidden="true">‹</span> 回街机厅</a>
+  <b id="heading" hidden>乌尔王棋</b>
+  <nav>
+    <button id="sound" data-do="sound" aria-pressed="true">音效开</button>
+    <button data-do="rules">玩法</button>
+    <button id="stop" data-do="pause" hidden>暂停</button>
+  </nav>
+</header>
+<main id="home">
+  <div class="hero"></div>
+  <section class="splash">
+    <div class="eyebrow">双河之地　 · 　二十格竞走</div>
+    <h1>乌尔王棋</h1>
+    <div class="crest"><img src="lotus.svg" alt=""></div>
+    <p>四骰问路，踏花连行。谁能先把全部棋子送出棋盘？</p>
+    <div id="continue"></div>
+    <div class="entries">
+      <button data-do="quick" aria-label="三子快局" class="gold"><img src="ivory.svg" alt=""><span>三子快局<small>单人 · 轻装入门</small></span></button>
+      <button data-do="tour" aria-label="双河远征" class="sea"><img src="lotus.svg" alt=""><span>双河远征<small>选路 · 五局三胜</small></span></button>
+      <button data-do="full">七子正局</button>
+      <button data-do="duo">同屏双人</button>
+    </div>
+    <div class="prefs">
+      <button id="style" data-do="style"></button>
+      <button id="record" data-do="record">本机战绩</button>
+    </div>
+  </section>
+</main>
+<main id="match" hidden>
+  <div class="titleline"><b id="name"></b><button data-do="rules" id="route"></button><button data-do="report">查看战报</button></div>
+  <div class="desk">
+    <section class="field">
+      <div class="player" id="blue"></div>
+      <div id="board" aria-label="棋盘，数字表示从各自营地出发后的格数"></div>
+      <div class="player" id="white"></div>
+      <div class="legend"><span><img src="lotus.svg" alt="">花格连掷</span><span><i>盾</i>守子安全</span><span>共道 5 → 12 可吃子</span><span>15 出场</span></div>
+    </section>
+    <aside class="tray">
+      <div class="turn" id="turn"></div>
+      <div id="dice"></div>
+      <div class="guide" id="guide" role="status"></div>
+      <div class="actions" id="actions"></div>
+      <div id="assist"></div>
+      <div class="prob">
+        <b>四骰概率</b><span id="chances"></span>
+        <div id="odds"></div>
+      </div>
+    </aside>
+  </div>
+  <div id="last"></div>
+  <div class="keys">空格 掷骰或走唯一一步　 · 　数字键 1–8 选步　 · 　H 提示　 · 　Esc 暂停</div>
+</main>
+</div>
+<div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="caption"></section></div>
+<div id="warning" hidden role="alert">浏览器无法保存，进度仅在此页保留。</div>
+</body>
+</html>

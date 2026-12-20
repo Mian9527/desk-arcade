@@ -427,6 +427,18 @@ dialog.book,dialog.history{width:min(615px,95vw)}
 #turn strong svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 #turn .advice{padding-left:12px;border-left:1px solid #a65a148c;min-width:0}
 #turn .change{min-height:30px;padding:3px 10px;font-size:15px;color:#ffecac;white-space:normal;box-shadow:none}
+#turn .meanings{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+#turn .meanings .change{gap:3px;min-height:34px;white-space:nowrap;letter-spacing:0;border:1px solid #a05210;background:#fff2c5;color:#6a3606;font-variant-numeric:tabular-nums}
+#turn .change i{width:1em;font-style:normal;font-weight:900}
+#turn .change[aria-pressed=true]{color:#fffbea;background:#154e42;border-color:#074432;box-shadow:0 2px 0 #0c362b}
+#turn .change:focus-visible{outline:2px solid #202b2a;outline-offset:1px}
+@media(max-width:560px){
+ #turn:has(.meanings) strong svg{display:none}
+ #turn .meanings .change{min-height:31px;gap:1px;padding-inline:5px;font-size:13px}
+ #turn .meanings .change[aria-pressed=false] i{display:none}
+ #turn:has(.change:nth-child(4)) strong{display:none}
+ #turn:has(.change:nth-child(4)) .advice{padding-left:0;border:0}
+}
 @keyframes turnIn{from{opacity:.5;transform:translateY(8px) scale(.9)}60%{transform:translateY(-3px) scale(1.04)}}
 .myturn #hand:before{
  content:"";position:absolute;pointer-events:none;left:50%;bottom:-7px;transform:translateX(-50%);
@@ -475,4 +487,3 @@ dialog.book,dialog.history{width:min(615px,95vw)}
  #meta span+span:before{display:none}
 }
 @media(max-width:350px){header button,header a{padding-inline:6px}nav{gap:3px}}
-

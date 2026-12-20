@@ -32,8 +32,31 @@ test('hall thumbnail URLs are immutable only for the matching bytes and account 
     bytes+=buf.length;
   }
   const games=[...html.matchAll(/<a class="game ([a-z]+)"/g)].map(m=>m[1]);
-  assert.equal(games.length,15);
-  for(const key of games)assert.ok(css.includes('url(thumbs/'+key+'.webp?v='),key);
+  const cabinets=require('../release/cabinets.cjs').map(game=>game.id);
+  assert.equal(games.length,15+cabinets.length);
+  assert.equal(new Set(games).size,games.length);
+  for(const key of cabinets)assert.ok(games.includes(key),key);
+  for(const key of games){
+    if(!cabinets.includes(key)){
+      assert.ok(css.includes('url(thumbs/'+key+'.webp?v='),key);
+      continue;
+    }
+    const art=key+'/cover.svg';
+    assert.ok(html.includes('src="'+art+'"'),key);
+    assert.match(fs.readFileSync(path.join(dir,art),'utf8'),/<svg\b/);
+    const entry=fs.readFileSync(path.join(dir,key,'index.html'),'utf8');
+    const scripts=Array.from(entry.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/g));
+    assert.deepEqual(scripts.slice(0,2).map(m=>m[1]),['/chat.js','/solo.js'],key);
+    assert.ok(scripts.length>2&&scripts.every(m=>/\bdefer\b/.test(m[0])),key);
+    assert.match(scripts[0][0],/\bdata-chat="public"/);
+    for(const [,ref] of entry.matchAll(/<(?:script|link|img|use)\b[^>]*\b(?:src|href)=["']([^"'#]+)(?:#[^"']*)?["']/g)){
+      if(ref.startsWith('data:'))continue;
+      assert.doesNotMatch(ref,/^(?:[a-z]+:|\/\/)/i,key);
+      const file=ref.startsWith('/')?path.join(dir,ref):path.join(dir,key,ref);
+      assert.ok(fs.existsSync(file),key+' missing '+ref);
+    }
+    assert.ok(html.includes('href="'+key+'/"'));
+  }
   assert.ok(bytes<850000);
 });
 function client(seat,protocol='arcade.v2'){

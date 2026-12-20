@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08162e">
+<title>骑士巡游</title>
+<link rel="icon" href="horse.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　返回街机厅</a>
+  <div><button id="help">玩法</button><button id="sound" aria-pressed="true">音效开</button></div>
+</header>
+<main>
+  <section id="home">
+    <div class="picture"><img src="cover.svg" alt=""><i></i><i></i></div>
+    <div class="intro">
+      <div class="tag">单人　✦　棋盘解谜</div>
+      <h1>骑士巡游</h1>
+      <p>每一步走「日」，每一格只留一枚足印。</p>
+      <nav>
+        <button id="resume" class="hot" hidden>继续巡游 <small></small></button>
+        <button id="quick" class="hot">残局速玩 <small></small></button>
+        <button id="atlas">巡游图册 <small></small></button>
+      </nav>
+      <button id="choose" class="plain">选择残局</button>
+    </div>
+  </section>
+  <section id="library" hidden>
+    <div class="tag" id="collection"></div>
+    <h2 id="book"></h2>
+    <p id="score"></p>
+    <div id="cards"></div>
+    <div class="bar"><button id="homebtn">主菜单</button><button id="switchbook"></button></div>
+  </section>
+  <section id="rest" hidden>
+    <img src="horse.svg" alt="">
+    <div class="tag">手动继续</div>
+    <h2>巡游暂停</h2>
+    <p id="restname"></p>
+    <div class="bar">
+      <button id="continue" class="hot">继续巡游</button>
+      <button id="resthome">主菜单</button>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="boardframe">
+      <div id="board" role="group" aria-label="巡游棋盘"></div>
+    </div>
+    <div class="desk">
+      <div class="tag" id="number"></div>
+      <h2 id="name"></h2>
+      <p id="goal"></p>
+      <div class="progress"><strong id="count"></strong><span id="remaining"></span><span id="stars"></span></div>
+      <div class="track"><i id="fill"></i></div>
+      <div class="key"><span>⚑ 起点</span><span>◎ 圈内为出路数</span><span id="blocked">× 封锁</span><span>◆ 接起点</span></div>
+      <div id="notice" role="status"></div>
+      <button id="rewind" class="hot" hidden></button>
+      <div class="tools">
+        <button id="undo">回退 <kbd>Z</kbd></button>
+        <button id="hint">提示 <kbd>H</kbd></button>
+        <button id="trail" aria-pressed="false">轨迹</button>
+        <button id="restart">重开</button>
+        <button id="pause">暂停</button>
+        <button id="pick">选关</button>
+      </div>
+      <p class="keys">方向键移动　回车落子　Esc 暂停　B 随手记</p>
+    </div>
+  </section>
+</main>
+<footer id="storage" role="status"></footer>
+<dialog id="panel" aria-labelledby="paneltitle">
+  <div class="tag" id="kicker"></div>
+  <h2 id="paneltitle"></h2>
+  <div id="body"></div>
+  <div class="bar" id="actions"></div>
+</dialog>
+<template id="guide">
+  <div class="demo" aria-hidden="true"><img src="horse.svg" alt=""><i></i></div>
+  <p>从马所在格出发，横走两格再竖一格，或竖走两格再横一格。直接点亮圈落子，可以跳过障碍和旧足印。</p>
+  <p>亮圈中的数字是跳过去后还可走的方向数，零代表落下便停。深色格的数字是足印顺序，旗帜是起点，打叉格不用走。残局只需接完余下几步。</p>
+  <p><b>开放</b>　走遍后，终点与起点不能相隔一个马步。<br><b>闭合</b>　最后停在能一跳回起点的格子。无需再跳。<br>带小菱形的格子都与起点相连。</p>
+  <p><b>得星</b>　通关一星，不用提示两星，再无回退三星。各关自动保存，重开保留最高星数。</p>
+  <p>先考虑出路少的格子。闭合时，记得留一个菱形到最后。提示会给出验证过的下一步或建议回退。</p>
+</template>
+</body>
+</html>

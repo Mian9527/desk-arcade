@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 900" width="1200" height="900">
+<defs>
+  <linearGradient id="night" x2=".84" y2="1"><stop stop-color="#050b1c"/><stop offset=".5" stop-color="#172858"/><stop offset="1" stop-color="#080b23"/></linearGradient>
+  <radialGradient id="aurora"><stop stop-color="#28b5ff"/><stop offset=".4" stop-color="#3961c9" stop-opacity=".72"/><stop offset="1" stop-color="#5b36b8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="star"><stop stop-color="white"/><stop offset=".12" stop-color="#ffecd4"/><stop offset=".34" stop-color="#ff9d55" stop-opacity=".6"/><stop offset="1" stop-color="#ff531a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="planet" cx=".34" cy=".68" r=".74">
+    <stop stop-color="#060c20"/><stop offset=".64" stop-color="#0c1a43"/><stop offset=".83" stop-color="#244983"/><stop offset=".94" stop-color="#497abc"/><stop offset="1" stop-color="#8ae3ff"/>
+  </radialGradient>
+  <linearGradient id="rim" x2=".6" y2=".7"><stop stop-color="#304ee5" stop-opacity="0"/><stop offset=".4" stop-color="#9bf8ff"/><stop offset=".8" stop-color="#ffd9b0"/><stop offset="1" stop-color="#ff7141"/></linearGradient>
+  <linearGradient id="ring"><stop stop-color="#638dff" stop-opacity="0"/><stop offset=".33" stop-color="#ff7454"/><stop offset=".66" stop-color="#fff6c5"/><stop offset="1" stop-color="#ff713d"/></linearGradient>
+  <linearGradient id="chassis" x2=".23" y2="1"><stop stop-color="#bdeaff"/><stop offset=".25" stop-color="#f7ffff"/><stop offset=".5" stop-color="#9fbce3"/><stop offset=".55" stop-color="#4b628d"/><stop offset=".91" stop-color="#263663"/><stop offset="1" stop-color="#789dd8"/></linearGradient>
+  <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ffd387"/><stop offset=".2" stop-color="#ff8b36"/><stop offset=".68" stop-color="#ed431e"/><stop offset="1" stop-color="#8e2c33"/></linearGradient>
+  <linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#daffff"/><stop offset=".28" stop-color="#38ecff"/><stop offset=".54" stop-color="#107bb0"/><stop offset="1" stop-color="#091731"/></linearGradient>
+  <linearGradient id="jet"><stop stop-color="#146eff" stop-opacity="0"/><stop offset=".73" stop-color="#13cfff" stop-opacity=".52"/><stop offset="1" stop-color="#dcffff"/></linearGradient>
+  <radialGradient id="flare"><stop stop-color="white"/><stop offset=".17" stop-color="#8fffff"/><stop offset=".48" stop-color="#21c1ff" stop-opacity=".6"/><stop offset="1" stop-color="#009dff" stop-opacity="0"/></radialGradient>
+  <pattern id="stars" width="393" height="251" patternUnits="userSpaceOnUse">
+    <path stroke="#d3f5ff" stroke-width="2" stroke-linecap="round" d="M65 39h.1m63 185h1M190 111h.5M377 31h.5M292 202h1M27 109h1M217 71h.1"/>
+    <path stroke="#a7deff" d="M116 30h2M104 69h1M192 138h1M18 192h1M236 213h2M312 80h1M349 4h1M184 46h1M131 214h2M102 153h1M49 175h1M27 26h1M387 225h1M250 52h1M326 146h1M348 206h1M256 138h1M38 60h2"/>
+    <circle cx="270" cy="20" r="13" fill="url(#flare)" opacity=".65"/>
+  </pattern>
+  <path id="arc" d="M-855 0a855 172 0 0 0 1710 0"/>
+  <g id="stone">
+    <path fill="#080f28" d="M-44-18-10-44 30-34 49 7 12 37-22 35-53 9Z"/>
+    <path fill="#26365a" d="M-44-18-10-44 30-34 15-21-22-10-53 9Z"/>
+    <path fill="#4a5e88" d="M30-34 49 7 27-4 16 14 15-21Z"/>
+    <path fill="#151e40" d="M-22-10 15-21 16 14-20 28-32 4Z"/>
+    <path fill="#8298bb" d="M-10-44 30-34 49 7 25-29Z"/>
+    <path fill="#ffb974" d="M-44-18-10-44 30-34-8-40Z"/>
+  </g>
+  <g id="wing">
+    <path fill="#111b39" stroke="#5877a7" stroke-width="3" d="M105 19-49 142-204 188-131 91-154 63-70 19Z"/>
+    <path fill="url(#chassis)" d="M96 22-78 146-194 182-65 55Z"/>
+    <path fill="#daecff" d="M96 22-84 111-194 182-65 55Z"/>
+    <path fill="url(#paint)" d="M44 46-96 125-194 182-65 55Z"/>
+    <path fill="#27324e" d="M-81 78-72 94-165 157Z"/>
+    <path fill="#7994c4" d="M-83 117-111 144-182 171Z"/>
+    <path fill="#172440" d="M-126 112-106 92-39 75-67 91Z"/>
+    <path stroke="#faffff" stroke-width="2" d="M82 28-72 67-177 166" fill="none"/>
+    <path fill="#192844" d="M-143 141-68 130-39 132-166 156Z"/>
+    <path fill="#ff9156" d="M-87 134-39 132-120 145Z"/>
+    <path fill="#09132d" stroke="#5b79a4" stroke-width="3" d="M-179 46-144 31-41 32 44 54-37 80-149 83-180 71Z"/>
+    <path fill="url(#chassis)" d="M-139 34-44 35 53 50-38 72-148 80Z"/>
+    <path fill="#24354e" d="M-137 40-38 44-77 65-141 68Z"/>
+    <path stroke="#759dc0" stroke-width="4" d="M-119 44l-5 20m15-19-5 18m15-18-5 17m15-16-5 15"/>
+    <path fill="url(#paint)" d="M-57 35 62 49-31 66-68 65-27 51Z"/>
+    <path fill="#d8fbff" d="M-172 42-150 39-155 77-174 72Z"/>
+    <path fill="#fff" d="M-140 39-81 35-144 53Z"/>
+  </g>
+  <g id="exhaust">
+    <path fill="url(#jet)" d="M-860 18-160-19-152 12Z"/>
+    <path fill="url(#jet)" d="M-710 6-170-7-170 7Z"/>
+    <ellipse fill="url(#flare)" cx="-177" cy="0" rx="100" ry="47"/>
+    <path fill="#f5ffff" d="M-350 3-169-5-169 5Z"/>
+  </g>
+  <g id="hunter">
+    <path fill="#152043" stroke="#d29195" stroke-width="2" d="M50-29-16-35-44-21 1-9-60 3-4 12-39 32 23 26 49 8 21 3Z"/>
+    <path fill="#ed544c" d="M49-28-19-32-44-21 13-23 0-9ZM48 8-39 32 22 25Z"/>
+    <path fill="#ffdbc1" d="M-60 3 14-10-9 4 12 10Z"/>
+    <circle r="25" cx="1" fill="url(#star)"/>
+    <path fill="url(#ring)" d="M29-8 207-16 28-2Z"/>
+  </g>
+</defs>
+<path fill="url(#night)" d="M0 0h1200v900H0z"/>
+<ellipse fill="url(#aurora)" transform="rotate(-32 636 334)" cx="636" cy="334" rx="1020" ry="380"/>
+<path fill="url(#stars)" d="M0 0h1200v900H0z"/>
+<g transform="translate(655 374) rotate(-24)" fill="none" stroke="url(#ring)">
+  <ellipse rx="855" ry="172" stroke-width="5"/>
+  <ellipse rx="851" ry="148" stroke-width="2"/>
+  <ellipse rx="851" ry="135" stroke-dasharray="35 12 2 5" stroke-width="4"/>
+</g>
+<circle cx="628" cy="429" r="365" fill="url(#planet)" stroke="url(#rim)" stroke-width="5"/>
+<path fill="#4256a0" opacity=".32" d="M294 285Q536-7 892 189Q595 60 294 285M263 430Q458 92 972 312Q461 150 263 430M270 498Q530 165 985 445Q560 217 270 498"/>
+<circle cx="836" cy="124" r="207" fill="url(#star)"/>
+<path fill="#fff5cf" d="M508 200 835 120 1084 66 836 129Z"/>
+<g transform="translate(655 374) rotate(-24)" fill="none" stroke="url(#ring)">
+  <use xlink:href="#arc" stroke-width="44" opacity=".23"/>
+  <use xlink:href="#arc" stroke-width="9"/>
+  <use xlink:href="#arc" stroke-width="4" transform="scale(1 1.21)" stroke-dasharray="75 5 180 3 4 3"/>
+  <use xlink:href="#arc" stroke-width="2" transform="scale(1 1.33)"/>
+  <use xlink:href="#arc" stroke-width="5" transform="scale(1 .86)" stroke-dasharray="12 6 4 6"/>
+  <use xlink:href="#arc" stroke-width="2" transform="scale(1 .7)"/>
+</g>
+<use xlink:href="#hunter" transform="translate(385 237) rotate(-26) scale(.63)"/>
+<use xlink:href="#hunter" transform="translate(1080 518) rotate(-18) scale(.86)"/>
+<use xlink:href="#hunter" transform="translate(959 585) rotate(-18) scale(.46)"/>
+<g fill="url(#ring)">
+  <path d="M35 519 382 281 139 458ZM704 723 1034 536 783 682ZM770 703 932 599 826 675Z"/>
+</g>
+<use xlink:href="#stone" transform="translate(114 170) rotate(51) scale(1.4)"/>
+<use xlink:href="#stone" transform="translate(202 220) rotate(21) scale(.42)"/>
+<use xlink:href="#stone" transform="translate(329 63) rotate(117) scale(.26)"/>
+<use xlink:href="#stone" transform="translate(1114 298) rotate(-77) scale(.66)"/>
+<use xlink:href="#stone" transform="translate(1159 228) rotate(-57) scale(.22)"/>
+<g transform="translate(779 335) rotate(-32) scale(1.16)">
+  <use xlink:href="#exhaust" y="-58"/>
+  <use xlink:href="#exhaust" y="58"/>
+  <use xlink:href="#wing" transform="scale(1 -1)"/>
+  <use xlink:href="#wing"/>
+  <path fill="#0e1934" stroke="#739dc7" stroke-width="3" d="M-166-24-92-50 30-45 135-27 279 1 63 42-53 52-154 34Z"/>
+  <path fill="url(#chassis)" d="M-154-16-72-47 34-41 277 0 82 32-47 41-157 22Z"/>
+  <path fill="#f6fcff" d="M-62-42 29-44 277 0 93-8 48-3-77-15-145-14Z"/>
+  <path fill="url(#paint)" d="M99-31 277 0 213 9 168-7 88-14Z"/>
+  <path fill="#162240" d="M112 3 211 11 88 30-23 29-65 5Z"/>
+  <path fill="#547798" d="M118 9 166 15 82 25 2 25Z"/>
+  <path fill="#ff7a34" d="M-153-9-60-39-14-27-45 6-145 23Z"/>
+  <path fill="#153259" d="M-33-16Q8-72 116-7L137 4 19 19-55 9Z"/>
+  <path fill="url(#glass)" d="M-23-18Q26-63 116 0L50 8-37 4Z"/>
+  <path fill="#e3ffff" d="M-21-18Q21-60 101-10Q30-43-21-11Z"/>
+  <path fill="#20355c" d="M14-36Q-3-22 4 9L17 11Q5-19 21-36Z"/>
+  <path fill="#badefa" d="M-48-1 9 13 133 1 18 25-75 20-142 31Z"/>
+  <path fill="url(#paint)" d="M-24 11 65 14 15 24-44 21Z"/>
+  <path fill="#142446" d="M-136 21-49-4-95-15-162-17Z"/>
+  <path fill="#94add2" d="M-157-17-95-15-155-7Z"/>
+  <path fill="#ff6421" d="M-93-9-137-10-194-58-157-51Z"/>
+  <path fill="#f5fcff" d="M-112-17-194-58-157-51Z"/>
+  <path fill="#ffebbb" d="M100-31 282 0 154-18Z"/>
+  <use xlink:href="#exhaust" transform="scale(.92 1.05)"/>
+</g>
+<use xlink:href="#stone" transform="translate(1139 770) rotate(-46) scale(2.64)"/>
+<use xlink:href="#stone" transform="translate(949 740) rotate(-22) scale(.66)"/>
+<use xlink:href="#stone" transform="translate(882 711) rotate(-52) scale(.24)"/>
+<use xlink:href="#stone" transform="translate(595 888) rotate(19) scale(1.12)"/>
+</svg>

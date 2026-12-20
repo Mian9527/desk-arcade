@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="450" viewBox="0 0 960 300">
+<defs>
+  <radialGradient id="sea" cx=".59" cy=".05" r=".88"><stop stop-color="#2ac8cb"/><stop offset=".5" stop-color="#075881"/><stop offset="1" stop-color="#061630"/></radialGradient>
+  <radialGradient id="glint"><stop stop-color="#f8ffff"/><stop offset=".2" stop-color="#94fff6"/><stop offset="1" stop-color="#22dfe6" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sun"><stop stop-color="#ffffdc"/><stop offset=".24" stop-color="#ffde68"/><stop offset="1" stop-color="#f86735" stop-opacity="0"/></radialGradient>
+  <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#ffed90"/><stop offset=".53" stop-color="#ffa32b"/><stop offset="1" stop-color="#b34721"/></linearGradient>
+  <linearGradient id="ice" x2=".1" y2="1"><stop stop-color="#eefffb"/><stop offset=".67" stop-color="#63e0f1"/><stop offset="1" stop-color="#3382c2"/></linearGradient>
+  <linearGradient id="twilight" x2=".2" y2="1"><stop stop-color="#3a1470"/><stop offset=".6" stop-color="#314b91"/><stop offset="1" stop-color="#071537"/></linearGradient>
+  <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#5c2647"/><stop offset=".55" stop-color="#cd5255"/><stop offset="1" stop-color="#341735"/></linearGradient>
+  <linearGradient id="shaft" x2=".12" y2="1"><stop stop-color="#c6fffa" stop-opacity=".44"/><stop offset="1" stop-color="#6bfbf4" stop-opacity="0"/></linearGradient>
+  <g id="ocean">
+    <path fill="url(#sea)" d="M0 0H320V100H0Z"/>
+    <path fill="url(#shaft)" d="M98 0H143L55 100H2ZM155 0H175L109 100H90ZM192 0H246L217 100H129Z"/>
+  </g>
+  <g id="shore">
+    <path fill="#0d4059" opacity=".7" d="M0 75L33 67L56 78L89 74L120 85L167 81L202 89L277 68L300 54L320 60V100H0Z"/>
+    <path fill="#041932" d="M0 49L22 66L44 61L69 86L107 93L125 89L167 98L210 83L237 88L254 78L283 74L308 45L320 44V100H0Z"/>
+    <path fill="#0b7f80" d="M48 100Q30 67 12 57Q37 61 47 83Q42 59 53 42Q48 69 58 86Q57 67 83 63Q63 71 63 100M253 100Q246 77 223 72Q244 69 255 89Q251 69 265 52Q259 72 263 88L278 67L265 100"/>
+    <path fill="#040f28" d="M0 65L58 88L111 100H0ZM221 100L279 79L320 65V100Z"/>
+  </g>
+  <g id="spark"><path fill="#fffdb3" d="M0-5L1-1L5 0L1 1L0 5L-1 1L-5 0L-1-1Z"/></g>
+  <g id="shoal" fill="#061c40">
+    <path d="M0 0Q6-4 11 0L15-3V3L11 1Q6 5 0 0M18-6Q22-9 26-6L29-8V-4L26-5Q21-3 18-6M21 2Q28-2 34 2L38-1V5L34 3Q28 7 21 2M9 9Q14 5 19 9L22 7V11L19 10Q14 12 9 9"/>
+  </g>
+  <g id="medusa">
+    <circle r="30" fill="url(#glint)" opacity=".65"/>
+    <path fill="none" stroke="url(#ice)" stroke-width="1.7" stroke-linecap="round" d="M-12 1C-20 11-2 18-9 34M-4 1C-9 17 8 21-1 37M4 2C1 16 16 19 9 31M12 1C7 12 24 13 17 28"/>
+    <path fill="url(#ice)" stroke="#bafff8" d="M-18 1C-15-22 15-22 18 1Q12 8-1 5Q-13 9-18 1"/>
+    <ellipse cy="2" rx="16" ry="3" fill="#3376ac" stroke="#a7ffef" stroke-width="2"/>
+    <path d="M-12-5Q-10-10-5-10" stroke="white" fill="none" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="rock"><path fill="#101b37" d="M0 0L16-45L26-34L43-81L51-62L62-39L71-45L86 0Z"/><path fill="#411d3a" d="M8 0L16-43L19-28L12-8L45-75L53-46L39-50L25-11L49-28L65-9Z"/><path stroke="#ff9d59" stroke-width="2" fill="none" d="M44-76L36-48L40-42L33-25M16-44L15-33"/></g>
+  <g id="pillar">
+    <path fill="#07304e" d="M-13 0H10V-64L16-69V-76H-18V-69L-13-64Z"/>
+    <path fill="#398787" d="M-13 0H-7V-64H10L-13-68ZM-18-76H16V-73H-18Z"/>
+    <path fill="#51eddd" d="M-4-47L0-56L4-47L0-38Z"/>
+  </g>
+  <g id="crystal">
+    <path fill="#a5fffc" d="M0-28L14 0L0 28L-14 0Z"/>
+    <path fill="#2dcfea" d="M0-28L14 0L0 28Z"/>
+    <path fill="#124b99" d="M0-11L9 0L0 23L-7 0Z"/>
+    <path fill="#fff" d="M0-9L4 0L0 10L-4 0Z"/>
+  </g>
+</defs>
+<!-- First descent, watchtower, twin bays -->
+<g>
+  <use xlink:href="#ocean"/>
+  <use xlink:href="#shore"/>
+  <use xlink:href="#medusa" transform="translate(186 38) rotate(14) scale(1.35)"/>
+  <use xlink:href="#medusa" transform="translate(130 55) rotate(-13) scale(.63)"/>
+  <use xlink:href="#medusa" transform="translate(237 32) rotate(7) scale(.56)"/>
+  <use xlink:href="#shoal" transform="translate(64 29) rotate(19)"/>
+  <use xlink:href="#spark" x="154" y="27"/><use xlink:href="#spark" x="215" y="48"/>
+</g>
+<g transform="translate(320 0)">
+  <use xlink:href="#ocean"/>
+  <path fill="#ffdb81" opacity=".62" d="M188 32L0 48V85L188 36L320 56V23Z"/>
+  <use xlink:href="#shore"/>
+  <path fill="#05213e" d="M116 100L155 78L195 69L219 78L246 100Z"/>
+  <path fill="#ffe2b9" stroke="#122f46" stroke-width="2" d="M173 82L178 43H196L201 82Z"/>
+  <path fill="#f06a40" d="M178 48H196L197 55L176 61ZM175 68L198 62L199 70L174 77Z"/>
+  <path fill="#082c46" d="M173 39H201V45H173ZM174 28L187 14L200 28Z"/>
+  <rect x="178" y="28" width="18" height="11" fill="#fff792"/>
+  <circle cx="187" cy="33" r="30" fill="url(#sun)" opacity=".84"/>
+  <use xlink:href="#shoal" transform="translate(72 45) rotate(-10)"/>
+  <use xlink:href="#spark" x="186" y="33"/>
+</g>
+<g transform="translate(640 0)">
+  <use xlink:href="#ocean"/>
+  <path fill="#114159" d="M0 100V50L56 39L71 19L110 42L120 70L165 100ZM320 100V25L262 38L244 20L231 34L221 78L174 100"/>
+  <path fill="#26a6a6" d="M56 39L71 19L110 42L120 70L103 48ZM262 38L244 20L231 34L221 78L238 36Z"/>
+  <use xlink:href="#shore"/>
+  <path fill="none" stroke="#95ffdc" stroke-width="2" stroke-dasharray="3 4" d="M145 99Q156 56 95 58M172 99Q181 54 239 47"/>
+  <circle cx="95" cy="58" r="20" fill="url(#glint)"/><circle cx="239" cy="47" r="20" fill="url(#sun)"/>
+  <use xlink:href="#shoal" transform="translate(131 22) rotate(8)"/>
+</g>
+<!-- Distress capsule, lost cargo, volcanic reef -->
+<g transform="translate(0 100)">
+  <use xlink:href="#ocean"/>
+  <use xlink:href="#shore"/>
+  <g transform="translate(187 52) rotate(12)" stroke="#061c33" stroke-linejoin="round" stroke-width="3">
+    <path fill="url(#brass)" d="M-16-25H16L27 9L20 26H-20L-27 9Z"/>
+    <path stroke="#fef6d4" stroke-width="7" d="M-22 9H22"/>
+    <path d="M-27 15H27" stroke-width="6"/>
+    <circle r="13" cy="-5" fill="#103d57"/>
+    <path d="M0-13V3M-8-5H8" stroke="#f3fff0" stroke-width="5"/>
+    <path d="M-9-26V-33H9V-26" fill="#ff6153"/>
+    <circle cy="-32" r="16" stroke="none" fill="url(#sun)"/>
+  </g>
+  <path fill="none" stroke="#ffed90" stroke-width="2" d="M165 34Q149 46 164 60M156 27Q130 46 155 67M220 33Q234 45 220 62M229 26Q252 47 228 69"/>
+  <use xlink:href="#shoal" x="66" y="47"/>
+</g>
+<g transform="translate(320 100)">
+  <path fill="url(#twilight)" d="M0 0H320V100H0Z"/>
+  <path fill="url(#shaft)" d="M120 0H236L156 100H62Z"/>
+  <use xlink:href="#shore"/>
+  <g transform="translate(189 48)">
+    <circle r="45" fill="none" stroke="#2de1ef" stroke-dasharray="9 4"/>
+    <circle r="36" fill="none" stroke="#8bffff" stroke-width="1.4"/>
+    <circle r="35" fill="url(#sun)"/>
+    <path d="M-19-11L0-21L19-11V11L0 23L-19 11Z" fill="url(#brass)" stroke="#fff3aa" stroke-width="2"/>
+    <path d="M-18-10L0 1L18-10V10L0 21Z" fill="#bc592c"/>
+    <path fill="none" stroke="#ffef8c" stroke-width="3" d="M0 22V0L-18-10M0 0L18-10"/>
+    <use xlink:href="#spark" x="20" y="-14"/>
+  </g>
+</g>
+<g transform="translate(640 100)">
+  <path fill="url(#sand)" d="M0 0H320V100H0Z"/>
+  <use xlink:href="#rock" transform="translate(54 100) scale(.85)"/>
+  <circle cx="187" cy="40" r="40" fill="url(#sun)"/>
+  <use xlink:href="#rock" x="147" y="100"/>
+  <use xlink:href="#rock" transform="translate(222 100) scale(.68)"/>
+  <path stroke="#ffe6a7" stroke-width="2" fill="none" d="M149 40V13H171M201 13H226V40M149 59V83H171M201 83H226V59"/>
+  <path stroke="#ffcb8b" d="M135 48H240"/>
+  <use xlink:href="#spark" x="122" y="65"/><use xlink:href="#spark" x="237" y="25"/>
+</g>
+<!-- Whale, drowned cathedral, eye stones -->
+<g transform="translate(0 200)">
+  <use xlink:href="#ocean"/>
+  <use xlink:href="#shore"/>
+  <g transform="translate(175 50) rotate(-7)">
+    <path fill="url(#ice)" stroke="#cafff8" stroke-width="1.5" d="M-61 7C-64-16-30-31-2-19Q26-10 49 1Q62 4 65-6Q49-15 53-29Q73-25 73-12Q75-30 96-30Q96-12 79-7Q65 34 0 23Q-55 27-61 7Z"/>
+    <path fill="#f0fffb" d="M-58 9Q-29 15-12 8Q8 27 52 11Q36 29-19 23Q-56 21-58 9"/>
+    <path fill="#4296ce" d="M-17 4Q-12 25 16 31Q7 7-17 4"/>
+    <circle cx="-40" cy="-1" r="3.3" fill="#062442"/>
+    <circle cx="-41" cy="-2" r="1.4" fill="#fff"/>
+  </g>
+  <use xlink:href="#shoal" transform="translate(71 38) scale(.7)"/>
+  <g stroke="#9cfff9" fill="none"><circle cx="121" cy="38" r="2"/><circle cx="108" cy="26" r="4"/><circle cx="121" cy="14" r="3"/></g>
+</g>
+<g transform="translate(320 200)">
+  <use xlink:href="#ocean"/>
+  <use xlink:href="#pillar" transform="translate(95 100) rotate(-12) scale(.73)"/>
+  <use xlink:href="#pillar" transform="translate(135 94)"/>
+  <use xlink:href="#pillar" transform="translate(248 93)"/>
+  <path d="M136 32Q190-19 248 32" fill="none" stroke="#09324e" stroke-width="11"/>
+  <path d="M136 32Q190-19 248 32" fill="none" stroke="#39b7af" stroke-width="5" stroke-dasharray="10 3"/>
+  <use xlink:href="#shore"/>
+  <path stroke="#163452" stroke-width="4" d="M191 12V32"/>
+  <circle cx="191" cy="59" r="38" fill="url(#sun)"/>
+  <circle cx="191" cy="73" r="7" fill="#954623"/>
+  <path d="M163 69Q172 63 172 47C172 23 210 23 210 47Q210 62 219 69V73H163Z" fill="url(#brass)" stroke="#5f3926" stroke-width="2"/>
+  <path d="M170 64H211M179 52Q179 39 189 37" fill="none" stroke="#fff7a0" stroke-width="3"/>
+  <use xlink:href="#spark" x="218" y="65"/>
+</g>
+<g transform="translate(640 200)">
+  <path fill="url(#twilight)" d="M0 0H320V100H0Z"/>
+  <g transform="translate(185 47)" stroke="#b8bdff" fill="none">
+    <ellipse rx="97" ry="31" transform="rotate(13)" stroke-dasharray="6 4"/>
+    <ellipse rx="97" ry="31" transform="rotate(-13)"/>
+    <circle r="44" stroke="#6892ed" stroke-width="5" stroke-dasharray="2 10"/>
+  </g>
+  <use xlink:href="#shore"/>
+  <circle cx="157" cy="48" r="40" fill="url(#glint)"/><circle cx="213" cy="48" r="40" fill="url(#glint)"/>
+  <use xlink:href="#crystal" x="157" y="48"/><use xlink:href="#crystal" x="213" y="48"/>
+  <use xlink:href="#spark" x="130" y="24"/><use xlink:href="#spark" x="232" y="62"/>
+</g>
+</svg>

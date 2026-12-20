@@ -1,0 +1,55 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 24% 70%,#332055,transparent 64%),#0b0c22;color:#fff6db;font:clamp(15px,1.05vw,22px)/1.45 system-ui,"Microsoft Yahei",sans-serif;min-height:100dvh}
+header,main{width:min(94%,142vh,1640px);margin:auto}
+header{display:flex;align-items:center;gap:.55em;height:8vh;min-height:54px}
+header b{margin-right:auto;letter-spacing:.14em}
+a{color:#5eeadf;text-decoration:none;margin-right:1em}
+button{color:inherit;background:#29274b;border:1px solid #48416e;font:inherit;font-weight:750;border-radius:.65em;cursor:pointer;padding:.68em 1em;transition:.14s;touch-action:manipulation}
+button:hover:enabled,button:focus-visible{border-color:#64ffe9;background:#393961;box-shadow:0 0 14px #67ffea28}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.56;cursor:default}
+header button{padding:.34em .68em;font-size:.88em}
+.hot,.hot:hover:enabled,.hot:focus-visible{background:linear-gradient(105deg,#ffbb55,#ff745e);color:#281629;border-color:#ffd882;box-shadow:0 4px #b53555}
+.hot:hover:enabled{filter:brightness(1.14)}
+section{display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:1em}
+#home{margin:5vh auto 0;max-width:1240px;grid-template-columns:1.6fr 1fr}
+.poster,aside,.stage,dialog{border-radius:1.2em;overflow:hidden;border:1px solid #544377;box-shadow:0 14px 55px #08051555}
+.poster{background:linear-gradient(25deg,#100b36 3%,transparent 55%),url(cover.svg) center/cover;display:flex;align-items:end;padding:6%}
+small,#notice{color:#66fce4;letter-spacing:.07em;font-weight:bold}
+h1{font-size:clamp(68px,7vw,124px);margin:.17em 0;line-height:1;transform:skew(-10deg);text-shadow:0 5px #ff5467,0 10px #842356}
+aside,dialog{background:linear-gradient(140deg,#211f43,#13132e);padding:1.35em;display:flex;flex-direction:column;gap:.68em;justify-content:center}
+#home aside{padding:2em 1.45em;gap:.85em}
+#home aside>button{text-align:left;font-size:1.1em;padding:1em}
+span{float:right;font-size:.76em;opacity:.85;line-height:1.95}
+h3,h2{margin:0}h3{font-size:.88em;border-top:1px solid #464064;padding-top:1em;color:#bab4dc}
+.adjust{display:flex;align-items:center;justify-content:space-between;border-radius:.7em;background:#100f29;padding:.22em;border:1px solid transparent}
+.adjust button{padding:.2em;font-size:1.16em;min-width:2em}
+.selected,#resume{border-color:#58f4da;color:#58f4da}
+#controls{display:grid;gap:.45em}
+#status,footer,p{color:#c9c2e3;font-size:.86em}
+#status{min-height:2.9em;color:#ffcc86}
+.stage{position:relative;background:#0f0b22;display:grid;place-items:center}
+canvas{width:100%;height:min(70vh,58vw);display:block;touch-action:none;cursor:crosshair}
+#flash{position:absolute;top:36%;font-size:clamp(36px,5vw,88px);font-weight:1000;color:#fff9d4;text-shadow:0 4px #fe4966,0 0 26px #ff377e;transform:skew(-10deg);pointer-events:none}
+#sheet{grid-column:1/-1;display:grid;gap:4px}
+.row{display:grid;grid-template-columns:1.4fr repeat(9,1fr) 1.55fr 1.2fr;gap:3px;text-align:center;font-variant-numeric:tabular-nums}
+.row div{background:#21203f;border-radius:6px;display:grid;place-items:center;padding:.18em .05em}
+.row strong{color:#ffcb69}.row .now{background:#354462;outline:1px solid #67ffe4}
+#notice{text-align:center;font-size:.78em;margin-top:.5em}
+dialog{color:inherit;width:min(92%,440px);overflow:auto}
+dialog:not([open]){display:none}
+dialog::backdrop{background:#07051aca;backdrop-filter:blur(6px)}
+p{white-space:pre-line;line-height:1.8;margin:.4em 0}
+@media(max-width:880px),(orientation:portrait){
+header b{font-size:0}header,main{width:96%}
+#home,#play{grid-template-columns:1fr;margin:0 auto;gap:.46em;max-width:600px}
+.poster{height:31dvh;background-position:center 42%}h1{font-size:6.6dvh}
+#home aside,aside{padding:.75em;gap:.5em}#home aside>button{padding:.65em}
+canvas{height:min(44dvh,86vw)}
+.row{font-size:clamp(10px,2.65vw,15px);gap:1px}.row div{border-radius:3px}
+#controls{grid-template-columns:1fr 1fr;font-size:.85em}
+#play aside{display:grid;grid-template-columns:1fr auto;align-items:center}
+#controls,#status,#throw{grid-column:1/-1}
+h2{font-size:1em}#status{min-height:0}footer{display:none}
+#play{padding-bottom:4em}small{font-size:.75em}
+}

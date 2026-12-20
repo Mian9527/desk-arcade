@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#072d33">
+<title>国标麻将</title>
+<link rel="stylesheet" href="jade.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="score.js"></script><script defer src="engine.js"></script><script defer src="game.js"></script>
+</head>
+<body>
+<header><a href="/">‹ 返回街机厅</a><strong>国标麻将</strong><nav><button id="audio" data-a="audio">音效 开</button><button data-a="help">玩法</button><button data-a="book">番表</button><button id="pause" hidden data-a="pause">暂停</button></nav></header>
+<main id="game"></main>
+<div id="notice" role="status"></div>
+<div id="veil" hidden><section id="sheet" role="dialog" aria-labelledby="panel-heading" aria-modal="true"></section></div>
+</body>
+</html>

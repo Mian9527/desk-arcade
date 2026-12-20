@@ -44,12 +44,13 @@ async function connect(t,game,name=''){
 }
 
 test('chat script, style and public channel work on the hall and all games',async t=>{
-  const games=['hall','dungeon','fog','relay',...multiplayer];
+  const publicOnly=['fog','relay',...require('../release/cabinets.cjs').map(game=>game.id)];
+  const games=['hall','dungeon',...publicOnly,...multiplayer];
   for(const key of games){
     const res=await fetch(origin+'/'+(key==='hall'?'':key+'/'));
     assert.equal(res.status,200);
     const html=await res.text();
-    assert.equal(html.includes('data-chat="public"'),key==='fog'||key==='relay',key);
+    assert.equal(html.includes('data-chat="public"'),publicOnly.includes(key),key);
     assert.equal(html.split('/chat.js').length,2,key);
   }
   for(const asset of ['/chat.css','/chat.js'])assert.equal((await fetch(origin+asset)).status,200);

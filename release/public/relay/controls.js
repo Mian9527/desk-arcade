@@ -285,46 +285,6 @@
    const {overall,rescue,task}=E.progress(r);
    return `<small class="storyProgress">${[overall,rescue,task].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')}</small>`;
  }
- // Only offer chapters represented in the current save. Keep the filter and
- // reading position while drilling into a result, never across a new run.
- E.archive=(title,entries,open)=>{
-   const notes=title==='手记',part=j=>B.nodes[j.id]?.part??-1;
-   const parts=[...new Set(entries.map(part))].sort((a,b)=>a-b);
-   const options=parts.map(n=>`<option value="${n}">${n<0?'开场救援':B.chapters[n]}</option>`).join('');
-   let selected='',query='',reverse=false;
-   function list(top=0){
-     ui.dialog(title+' · '+entries.length,`<div class="archiveTools">
-       <select aria-label="筛选章节" id="archivePart"><option value="">全部章节</option>${options}</select>
-       <button id="archiveOrder" class="slim"></button>
-       <input id="archiveQuery" type="search" aria-label="搜索${title}" placeholder="搜索标题、人物或正文" autocomplete="off">
-       <small role="status" id="archiveCount"></small></div><div class="files archiveRows"></div>`);
-     const picker=$('#archivePart'),search=$('#archiveQuery'),order=$('#archiveOrder'),rows=$('.archiveRows');
-     picker.value=selected;search.value=query;
-     function filter(){
-       const term=query.trim().toLowerCase();
-       const results=entries.filter(j=>(selected===''||part(j)===Number(selected))&&
-         (!term||[j.name,j.body,j.type,j.text,j.choice,B.scenes[j.art],B.nodes[j.id]?.summary?'章末小结':''].join(' ').toLowerCase().includes(term)));
-       if(reverse)results.reverse();
-       order.textContent=reverse?'最早在前':'最近在前';
-       $('#archiveCount').textContent=results.length?'共 '+results.length+' 条':'没有匹配的内容';
-       rows.innerHTML=results.map((j,i)=>{
-         const n=part(j),label=n<0?'开场':'第'+(n+1)+'章';
-         return notes?`<button data-file="${j.id}"><small>${j.type}</small><span>${j.name}</span></button>`:
-           `<button data-log="${i}"><small>${label}</small><span>${j.name}</span><small>${B.nodes[j.id]?.summary?'章末小结':B.scenes[j.art]}</small></button>`;
-       }).join('');
-       rows.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
-         const savedTop=$('#sheet').scrollTop;
-         open(results,i,()=>list(savedTop));
-       });
-       $('#sheet').scrollTop=0;
-     }
-     picker.onchange=()=>{selected=picker.value;filter()};
-     search.oninput=()=>{query=search.value;filter()};
-     order.onclick=()=>{reverse=!reverse;filter()};
-     filter();$('#sheet').scrollTop=top;
-   }
-   list();
- };
  E.readingHelp=`<p class="footnote">点画面继续阅读，点选项作答。随手记与街机厅共用，仅保存在当前浏览器。</p>
    <details><summary>键盘快捷键</summary><p>空格继续，数字键选择，V 隐藏对话，B 打开随手记，Esc 返回。</p></details>`;
  E.contents=(r,{dialog,ask,start,contents})=>{

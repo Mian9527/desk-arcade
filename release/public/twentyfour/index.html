@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>二十四点</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+ <a href="/">‹　返回街机厅</a>
+ <div class="bar">
+  <button id="sound" data-act="sound">音效开</button>
+  <button data-act="help">玩法说明</button>
+  <button id="pause" data-act="pause" hidden>暂停</button>
+ </div>
+</header>
+<p id="notice" role="status" hidden></p>
+<main id="game">
+ <section id="home">
+  <div class="art">
+   <img src="cover.svg" alt="">
+   <div class="brand"><div class="overline">锦 鲤 算 坊</div>
+   <h1>二十四点</h1>
+   <p>四张牌，三步运算，恰好二十四。</p></div>
+  </div>
+  <div class="paper menu">
+   <button id="resume" class="gold wide" data-act="resume" hidden></button>
+   <div class="caption"><b>选桌规</b><button class="link" data-act="custom">自选牌面 ›</button></div>
+   <div id="rules"></div>
+   <div id="detail"></div>
+   <button class="wide primary line" data-act="free"><b>随手一局</b><span>单人 · 不限时　›</span></button>
+   <button class="wide line" data-act="race"><b>人机竞速</b><span>你与电脑 · 5 题　›</span></button>
+   <button class="wide line" data-act="table"><b>四人轮抽</b><span id="length"></span></button>
+   <div class="caption pace"><span>电脑速度</span><div id="pace"></div></div>
+   <div class="tear"></div>
+   <button class="wide line gold" data-act="tour"><b>锦鲤闯关</b><span id="progress"></span></button>
+   <div id="stats"></div>
+  </div>
+ </section>
+ <section id="desk" hidden>
+  <div class="caption head"><h2 id="mode"></h2><strong id="time"></strong></div>
+  <progress id="meter" max="1" value="1"></progress>
+  <div id="score"></div>
+  <p id="rule"></p>
+  <div id="cards"></div>
+  <div id="task" role="status"></div>
+  <div id="ops"></div>
+  <div class="row" id="actions">
+   <button data-act="undo">撤销</button><button data-act="reset">重摆</button><button data-act="sort">理牌</button><button data-act="hint">提示</button>
+  </div>
+  <div id="work"></div>
+  <div class="row foot">
+   <button class="quiet" data-act="give">放弃本题</button>
+   <button class="outline" data-act="none">报无解</button>
+  </div>
+  <div class="keys">按牌位 1～4 选牌　 + − * / 运算　 Z 撤销　 P 暂停　 B 随手记</div>
+ </section>
+ <section class="paper sheet" id="page" hidden></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>十瓶保龄球</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header><a href="/">‹ 返回街机厅</a><b>十瓶保龄球</b><button id="sound">音效 开</button><button id="help">玩法</button><button id="pause" hidden>暂停</button></header>
+<main>
+<section id="home">
+<div class="poster"><div><small>★　霓虹球馆　/　夜场开放</small><h1>十瓶<br>保龄球</h1></div></div>
+<aside>
+<small id="record"></small>
+<button id="resume" hidden></button>
+<button class="hot" id="short">残局挑战 <span>1 人 · 一球清台</span></button>
+<button id="tour">十格巡回 <span>1 人 · 三站夺冠</span></button>
+<h3>自由对战　·　十格</h3>
+<div class="adjust"><button id="prev">‹</button><strong id="oil"></strong><button id="next">›</button></div>
+<button id="cpu">挑战电脑 <span>1 人</span></button>
+<button id="duo">同屏轮流 <span>2 人</span></button>
+</aside></section>
+<section id="play" hidden>
+<div id="sheet"></div>
+<div class="stage"><canvas width="960" height="800" aria-label="球道，点击或拖动调整准星"></canvas><div id="flash"></div></div>
+<aside>
+<small id="info"></small>
+<h2 id="turn"></h2>
+<div id="status" aria-live="polite"></div>
+<div id="controls"></div>
+<button id="throw" class="hot">投球　空格</button>
+<footer>点球道瞄准 · ↑ ↓ 选项 · ← → 调整<br>蓝色油区滑，出油后弯得更快</footer>
+</aside></section>
+<div id="notice"></div>
+</main>
+<dialog id="panel"></dialog>
+</body></html>

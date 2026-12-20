@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720">
+<defs>
+ <linearGradient id="sky" x2=".18" y2="1"><stop stop-color="#164181"/><stop offset=".48" stop-color="#12afc3"/><stop offset="1" stop-color="#bff7d2"/></linearGradient>
+ <linearGradient id="dusk" x2=".6" y2="1"><stop stop-color="#081634" stop-opacity="0"/><stop offset="1" stop-color="#081426"/></linearGradient>
+ <radialGradient id="rubber" cx=".32" cy=".14" r=".85"><stop stop-color="#ffdc63"/><stop offset=".5" stop-color="#ff812e"/><stop offset=".82" stop-color="#fa4930"/><stop offset="1" stop-color="#a22539"/></radialGradient>
+ <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><circle r="2.1" cx="4" cy="4" fill="#172349"/></pattern>
+ <pattern id="mesh" width="60" height="80" patternUnits="userSpaceOnUse"><path d="M0 0L60 80M60 0L0 80" stroke="#163053" stroke-width="3"/></pattern>
+ <pattern id="lit" width="33" height="33" patternUnits="userSpaceOnUse"><path fill="#54f8df" d="M5 2h15v6H5z"/></pattern>
+ <clipPath id="sphere"><circle r="162"/></clipPath>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v720H0z"/>
+<circle cx="629" cy="357" r="290" fill="#ffee96"/>
+<path fill="url(#dots)" opacity=".33" d="M0 0h560L0 452zM960 375v345H510z"/>
+<g fill="#e5ffdf"><path d="M0 370L553 39 0 307zM95 358l255-147-127 84zM320 153L584 0H470zM19 485l468-233L0 533zM704 370l256 230v-44zM637 363l211 357h112z"/><path d="M30 428l370-188L0 432zM0 180L351 0h-51z"/></g>
+<path fill="#176282" d="M0 458l113-20v43h56v-54h35v-62h78v74h58v31h52v-70h70v41h67v-53h43v-74h71v95h69v48h58v-42h63v-38h127v343H0z"/>
+<path fill="#10274a" d="M0 480h92v51h61v-26h44v33h77V412h42v-16h46v83h75v61h50v-61h64v47h133v-96h84v-18h39v-33h41v-46h99v130h27v257H0z"/>
+<path fill="url(#lit)" opacity=".6" d="M287 431h55v85h-55zM868 348h67v123h-67zM702 440h63v73h-63z"/>
+<path fill="url(#mesh)" d="M0 360l960 158v202H0z"/>
+<path stroke="#111938" stroke-width="12" d="M0 373l960 160M124 361v359M505 422v298M902 481v239"/>
+<path fill="url(#dusk)" d="M0 324h960v396H0z"/>
+<g transform="rotate(-12 714 328)" stroke="#0a1733" stroke-linejoin="round">
+ <path d="M928 -80L634 88l-7 292 353-69V-80z" stroke-width="17" fill="#d9fff3"/>
+ <path d="M952 -26L659 119l-6 224 315-65z" fill="#48cbc9" stroke-width="10"/>
+ <path d="M959 -18L677 285v49l86-11L971 98z" fill="#9ff4df" stroke="none"/>
+ <path d="M970 59L790 133l-8 161 188-44" stroke="#fffde2" fill="none" stroke-width="18"/>
+ <path d="M995 287l-87 23-24-33 98-29" fill="#fe542e" stroke-width="13"/>
+ <path d="M558 313Q650 399 645 561L830 561Q818 440 904 312Z" fill="#051840" opacity=".67" stroke-width="13"/>
+ <g fill="none" stroke="#ffffed" stroke-width="9">
+  <path d="M563 318l72 92 77 72 65 81m-151-245 74 92 72 74 56 66M698 318l65 92 60 72M766 318l75 96M833 318l35 45M897 318l-63 90-70 78-66 77M835 318l-67 92-68 76-54 68M770 318l-67 93-63 76M704 318l-67 93M640 318l-41 51"/>
+  <path d="M601 368q128 36 265 0M629 432q109 28 208 0M641 502q92 20 185 0M645 561l-3 26m186-26 9 32m-62-30 8 26m-77-27-5 28"/>
+ </g>
+ <ellipse cx="727" cy="305" rx="189" ry="37" fill="none" stroke-width="29"/>
+ <ellipse cx="727" cy="305" rx="189" ry="37" fill="none" stroke="#ff5733" stroke-width="14"/>
+</g>
+<g transform="translate(527 227) rotate(24)" stroke="#12132b" stroke-width="10" fill="none">
+ <circle r="166" stroke="#fffac7" stroke-width="26"/>
+ <circle r="162" fill="url(#rubber)" stroke-width="15"/>
+ <g clip-path="url(#sphere)">
+  <path fill="url(#dots)" stroke="none" d="M-187-40Q-50 185 167-46L184 178H-187Z"/>
+  <path fill="#77183d" opacity=".54" stroke="none" d="M-160 20Q-12 204 169-12L162 172H-162Z"/>
+  <path d="M-170-24Q-11 52 174-57M-93-155Q20-7-59 162M-12-171C-13-67 96-84 102-13S20 89 73 162M-168-67Q-73-64-72-11T-146 88"/>
+  <path stroke="#fff59c" stroke-width="8" d="M-138-52a146 146 0 0 1 41-58M-66-128q46-26 100-11"/>
+ </g>
+</g>
+<path fill="#fffcd8" d="M745 178l19 59 64-15-49 45 44 44-63-19-22 55 1-62-57 2 50-33zM337 66l7 33 33 7-33 7-7 33-7-33-33-7 33-7zM491 412l7 29 29 7-29 7-7 29-7-29-29-7 29-7z"/>
+</svg>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081e25">
+<title>孔明棋</title>
+<link rel="icon" href="stone.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<div class="scenery" aria-hidden="true">
+  <div class="lantern"></div><div class="lantern"></div>
+  <i></i><i></i><i></i><i></i><i></i><i></i>
+</div>
+<header>
+  <a href="/" class="back">回街机厅</a>
+  <div><button id="rules">玩法</button><button id="sound" aria-pressed="true">音效开</button></div>
+</header>
+<main>
+  <section id="home">
+    <div class="eyebrow">一 人 独 弈</div>
+    <h1>孔明棋</h1>
+    <p class="saying">隔子一跃，千变归一</p>
+    <nav>
+      <button class="primary" data-action="start" data-id="lesson-0" aria-label="入门小局">入门小局 <small>一跳学会</small></button>
+      <button data-action="start" data-id="classic" aria-label="经典全局">经典全局 <small>十字盘 · 33 孔</small></button>
+      <button data-action="daily" aria-label="每日一局">每日一局 <small id="day"></small></button>
+      <button data-action="trail" aria-label="山行长卷">山行长卷 <small id="progress"></small></button>
+    </nav>
+    <div class="links"><button data-action="lessons">选小局</button><button data-action="records">最佳纪录</button></div>
+    <button hidden id="last"></button>
+  </section>
+  <section id="play" hidden>
+    <div class="eyebrow" id="mode"></div>
+    <h2 id="name"></h2>
+    <p id="goal"></p>
+    <div id="counts">
+      <div>余子<strong id="left"></strong></div>
+      <div>已跳<strong id="jumps"></strong></div>
+      <div>最长连跳<strong id="chain"></strong></div>
+    </div>
+    <p role="status" id="message"></p>
+    <div id="tools">
+      <button data-action="undo" id="undo" title="Z">撤销</button>
+      <button data-action="hint" id="hint" title="H">提示</button>
+      <button data-action="reset">重开</button>
+      <button data-action="pause" title="Esc">暂停</button>
+    </div>
+    <div id="transport" hidden>
+      <button data-action="prev">上一步</button><button data-action="auto">自动</button><button data-action="next">下一步</button>
+      <button data-action="end">结束重播</button>
+    </div>
+    <div class="links" id="playlinks">
+      <button data-action="home">主菜单</button><button id="choose">选局</button><button data-action="replay" id="replay">重播</button>
+    </div>
+  </section>
+  <section id="rest" hidden>
+    <div class="eyebrow">孔 明 棋</div><h2>暂歇</h2>
+    <p id="restname"></p>
+    <button class="primary" data-action="resume">继续对局</button>
+    <button data-action="home">主菜单</button>
+  </section>
+  <div id="table">
+    <div id="board" role="group" aria-label="棋盘"></div>
+  </div>
+</main>
+<footer><span id="storage"></span><span id="keys">方向键移位　空格落子　Z 撤销　H 提示　B 随手记</span></footer>
+<dialog id="panel" aria-labelledby="title">
+ <div id="frame">
+  <div class="eyebrow" id="subtitle"></div><h2 id="title"></h2>
+  <div id="copy"></div>
+  <div id="buttons"></div>
+ </div>
+</dialog>
+</body>
+</html>

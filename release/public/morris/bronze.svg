@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+<linearGradient id="bronzerim" x2=".78" y2="1"><stop stop-color="#ffd293"/><stop offset=".29" stop-color="#d98049"/><stop offset=".5" stop-color="#93452c"/><stop offset=".78" stop-color="#56271f"/><stop offset="1" stop-color="#d98049"/></linearGradient>
+<radialGradient id="bronzeface" cx=".3" cy=".22" r=".85"><stop stop-color="#ffc994"/><stop offset=".66" stop-color="#d98049"/><stop offset="1" stop-color="#93452c"/></radialGradient>
+<path id="bronzemark" d="M50 71L43 61 48 49 34 58 27 53 39 46 27 48 22 39 41 42 27 36 25 27 45 35 48 28 58 28 64 34 55 34 54 41 75 27 73 36 59 42 78 39 73 48 61 46 73 53 66 58 52 49 57 61Z" fill-rule="evenodd"/>
+</defs>
+<circle cx="50" cy="54" r="44" fill="#56271f" stroke="#401c19" stroke-width="2"/>
+<circle cx="50" cy="50" r="44" fill="url(#bronzerim)" stroke="#56271f" stroke-width="1.5"/>
+<circle cx="50" cy="48" r="40" fill="#93452c" stroke="#ffc994" stroke-width="1.5"/>
+<circle cx="50" cy="48" r="37.5" fill="url(#bronzeface)" stroke="#401c19" stroke-width="1.3"/>
+<circle cx="50" cy="48" r="34" fill="none" stroke="#56271f" stroke-width="2" stroke-dasharray="1.5 4" opacity=".8"/>
+<circle cx="50" cy="48" r="31" fill="none" stroke="#ffc994" stroke-width="1.2"/>
+<use href="#bronzemark" fill="#ffd293" transform="translate(0 1)"/>
+<use href="#bronzemark" fill="#401c19" transform="translate(0 -1)"/>
+<path d="M14 41Q21 12 54 11Q24 16 14 41" fill="#ffc994" opacity=".88"/>
+<path d="M45 21L50 18 55 21 50 24Z" fill="#56271f"/></svg>

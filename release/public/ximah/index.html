@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>西安麻将</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+<a href="/">‹ 返回街机厅</a><span id="brand">长安　◆　夜局</span>
+<nav><button id="audio">音效开</button><button id="guide">玩法</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+<section id="home">
+<div class="art"><img src="cover.svg" alt="月下钟楼和筒子牌"></div>
+<div class="intro">
+<small>陕 西　·　四 人 牌 桌</small>
+<h1>西安麻将</h1>
+<p>一人对三台电脑　/　只计家庭娱乐积分</p>
+<div id="tables"></div>
+<button id="custom">调整桌规　›</button>
+<div class="start"><button class="hot" id="quick">开一局</button><button id="tour">八局赛</button></div>
+<button id="resume" hidden></button>
+<p id="brief"></p>
+</div>
+</section>
+<section id="game" hidden>
+<div class="bar"><strong id="round"></strong><span id="rule"></span><button id="speed">常速</button><button id="book">牌谱</button></div>
+<div id="felt"></div>
+<div id="desk">
+<div class="bar"><span id="say" role="status"></span><button id="sort">理牌</button><button id="hint">提示</button></div>
+<div id="hand"></div>
+<div id="info"></div>
+<div id="actions"></div>
+</div>
+</section>
+<div id="notice" role="alert"></div>
+</main>
+<dialog id="sheet"></dialog>
+</body>
+</html>

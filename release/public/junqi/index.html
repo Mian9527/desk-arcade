@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>军棋</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="brain.js"></script>
+<script defer src="match.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header><a href="/">‹ 返回街机厅</a><strong>★　军 棋</strong><nav><button id="sound">音效开</button><button id="help">玩法</button></nav></header>
+<p id="warning" role="status"></p>
+<main id="home">
+  <section class="poster">
+    <div><small>山 海 铁 路　 /　 战 术 棋 局</small><h1>军棋</h1><p>穿山过隘，奇兵夺旗</p></div>
+  </section>
+  <section class="paper options">
+    <small>作 战 室　 /　 选择棋桌</small>
+    <div id="modes" class="grid"></div>
+    <label>桌规<select id="table"></select></label>
+    <p id="summary"></p>
+    <div class="grid">
+      <label>席位<select id="players"><option value="1">单人 · 参谋</option><option value="0">单人 · 入门</option><option value="2">双人同屏</option></select></label>
+      <label>赛程<select id="series"><option value="short">短局</option><option value="one">完整一局</option><option value="five">五局联赛</option></select></label>
+    </div>
+    <p id="duration"></p>
+    <button id="start" class="primary">开始对局</button>
+    <button id="resume" hidden>继续存档</button>
+  </section>
+</main>
+<main id="play" hidden>
+  <section class="paper orders">
+    <small id="round"></small><h2 id="turn"></h2>
+    <div id="army"></div>
+    <p id="message" aria-live="polite"></p>
+    <div class="grid controls">
+      <button id="shuffle">重新布阵</button><button id="ready" class="primary">出征</button>
+      <button id="hint">提示</button><button id="pause">暂停</button>
+      <button id="zoom">放大棋盘</button>
+    </div>
+  </section>
+  <div id="scroll"><section id="board" aria-label="军棋棋盘"></section></div>
+  <aside class="paper">
+    <small id="ruleset"></small><p id="ruletext"></p>
+    <h3>战报 <span id="count"></span></h3>
+    <div id="history"></div>
+    <h3>行军图例</h3>
+    <p>双线铁路　细线公路<br>◎ 行营免战　◇ 大本营<br>● 可走　橙框可攻　★ 暗子</p>
+    <p>司令 › 军长 › 师长 › 旅长 › 团长 › 营长 › 连长 › 排长 › 工兵</p>
+    <p id="record"></p>
+  </aside>
+</main>
+<section id="overlay" hidden>
+  <article class="paper" role="dialog" aria-labelledby="caption">
+    <small>山 海 铁 路　 /　 军 棋</small><h2 id="caption"></h2>
+    <div id="details"></div>
+    <div id="buttons"></div>
+  </article>
+</section>
+<template id="manual">
+  <h3>第一手怎么走</h3>
+  <p>布阵时点两枚己子互换，点「出征」后点自己的棋，再点亮点移动或橙框交战。再点原子取消。「提示」只标出建议，不会替你落子。翻棋直接点盖子，每翻一次也占一手。</p>
+  <h3>夺旗与联防</h3>
+  <p>两国各 25 子，赤在下、青在上。暗棋只见己军，明棋出征后全明。四国按下赤、左青、上金、右紫轮流，赤金对青紫，盟军不可互吃。常规四暗，双明可看盟友。司令阵亡亮本军旗，失旗或轮到时无路可走则整军退场。歼灭对面全部军队获胜。自己先出局可看盟友继续作战。</p>
+  <p>军旗放一处大本营，地雷限后两排，炸弹禁第一排，行营留空。军旗和雷不动。通常进任何大本营就扎根，活本营桌除外。</p>
+  <h3>行军与交锋</h3>
+  <p>公路一步，行营可沿斜线出入，营内免战。铁路直行或沿外角弧线不限站，不可越子。工兵可连续换轨，飞炸桌的炸弹也能换轨。</p>
+  <p>司令（令）＞军长（军）＞师长＞旅长＞团长＞营长＞连长＞排长＞工兵（兵）。同阶或碰炸弹同尽。工兵挖雷存活，其他军阶撞雷阵亡，炸弹雷桌一律同尽。军旗（旗）被任何子夺走即出局，包括炸弹。暗棋战报只报攻守结果，点暗子可查看移动与战绩。</p>
+  <h3>两国翻棋</h3>
+  <p>两军打散盖放，大本营当普通站，无司令亮旗。甲乙轮流翻，按桌规定色，未定色只可翻，极端情况下末翻者执末子颜色。定色后可翻或走，不能吃盖子。清除目标方三雷才可夺其已翻军旗。全翻桌还要翻完所有盖子。有子可翻就不算困毙。</p>
+  <h3>家庭积分 · 自定</h3>
+  <p>胜 2 分，最后夺旗另加 1 分，特色桌有额外奖励，和各 1 分，负 0 分。短局到限比存军，每枚军旗 10 点，其余每子 1 点，含暗子，同点和。连续 70 手无交战先判和。完整局两国 400 手、四国 800 手仍未结束判和。联赛五局轮换先手，累计积分高者胜，同分并列。仅存最近一桌。</p>
+  <p>键盘用 Tab 聚焦，棋盘方向键选站，回车或空格落子。Esc 暂停。手机四国可放大并拖动棋盘。失焦暂停后需手动继续。</p>
+</template>
+</body>
+</html>

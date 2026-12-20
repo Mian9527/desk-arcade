@@ -13,8 +13,11 @@ function random(seed){
 }
 const size=text=>text.replace(/[^\p{Script=Han}]/gu,'').length;
 
-test('ten chapter catalogue and a complete first chapter with local artwork',()=>{
+test('all ten chapters have local artwork, investigations, clues and three levels of help',()=>{
  assert.equal(chapters.length,10);
+ assert.deepEqual(E.book.counts,[11,6,6,6,6,6,6,6,6,6]);
+ assert.equal(Object.keys(tasks).length,65);
+ assert.equal(E.book.letters.length,7);
  const fs=require('node:fs'),path=require('node:path');
  for(const [id,p] of Object.entries(pages)){
    assert.ok(p.name&&p.text,id);
@@ -24,6 +27,7 @@ test('ten chapter catalogue and a complete first chapter with local artwork',()=
  for(const [id,q] of Object.entries(tasks)){
    assert.ok(pages[id]&&q.hints.length===3&&q.title,id);
    assert.equal(new Set(q.hints).size,3,id);
+   assert.equal(new Set(q.voices).size,3,id);
    if(q.kind==='proof')for(const k of q.items)assert.ok(records[k],id);
  }
 });
@@ -51,9 +55,9 @@ test('every interaction supports retry, solution, partial save and escalating he
  assert.deepEqual(ok,[order.answer]);
 });
 
-test('all routes reach the handoff, with no missing exhibit or premature reveal',()=>{
+test('complete routes visit all three companions and all five endings, with no missing exhibit or premature reveal',()=>{
  const rand=random(791153),nodes=new Set(),edges=new Set(),found=new Set(),ends=new Set(),orders=new Set();
- const routeSizes=[],storySizes=[],lengths=[];
+ const routeSizes=[],storySizes=[],lengths=[],finals=new Set();
  for(let i=0;i<2400;i++){
    const r=E.begin();
    let words=0,extra=0;
@@ -77,7 +81,7 @@ test('all routes reach the handoff, with no missing exhibit or premature reveal'
      }
      if(i<4)assert.deepEqual(E.restore(JSON.parse(JSON.stringify(E.save(r)))),r,id);
      if(id==='end'){assert.equal(options.length,0);break}
-     assert.ok(options.length>0&&r.path.length<130,id);
+     assert.ok(options.length>0&&r.path.length<340,id);
      assert.equal(new Set(options.map(o=>o[0])).size,options.length,id);
      const [dest,label]=options[rand(options.length)];
      extra+=size(label);
@@ -89,12 +93,15 @@ test('all routes reach the handoff, with no missing exhibit or premature reveal'
    assert.equal(E.status(r).percent,100);
    assert.equal(r.path.filter(k=>tasks[k]).length,Object.keys(tasks).length);
    lengths.push(r.path.length);storySizes.push(words);routeSizes.push(words+extra);
-   ends.add(r.path.at(-4));
+   assert.ok(E.book.letters.every(id=>r.bag.includes(id)));
+   assert.ok(r.path.indexOf('shore')<130);
+   ends.add(r.path[r.path.indexOf('shore')-3]);
+   finals.add(E.ending(r).id);
    orders.add(r.path.filter(id=>['studio','ticket','diner'].includes(id)).join('-'));
  }
  assert.deepEqual([...nodes].sort(),Object.keys(pages).sort());
  assert.deepEqual([...found].sort(),Object.keys(records).sort());
- assert.equal(ends.size,3);assert.equal(orders.size,6);
+ assert.equal(ends.size,3);assert.equal(orders.size,6);assert.equal(finals.size,5);
  const stats=a=>[Math.min(...a),Math.round(a.reduce((p,c)=>p+c,0)/a.length),Math.max(...a)];
  console.log({nodes:nodes.size,edges:edges.size,steps:stats(lengths),mainCharacters:stats(storySizes),withExhibits:stats(routeSizes)});
 });
@@ -117,7 +124,7 @@ test('visual novel cues cover every scene, speaker and variation without leaking
    do{
      const v=E.view(run);
      assert.doesNotMatch(v.text,/[【】]|undefined|NaN/);
-     assert.equal(!v.lines.length,!!(v.q||v.style==='letter'));
+     assert.equal(!v.lines.length,!!(v.q||['letter','report','finish'].includes(v.style)),v.id);
      for(let k=0;k<Math.max(1,v.lines.length);k++){
        run.beat=k;
        const {art,people}=d.setting(run,v),line=v.lines[k];
@@ -133,12 +140,12 @@ test('visual novel cues cover every scene, speaker and variation without leaking
      if(v.q)run.draft=v.q.answer.slice();
      const opt=v.options[rand(v.options.length)][0];
      choices.add(opt);assert.ok(E.advance(run,opt));
-   }while(run.path.length<105);
+   }while(run.path.length<340);
  }
  for(const art of [...backgrounds,...cast])assert.ok(fs.existsSync(path.join(__dirname,'../release/public/fog',art+'.webp')),art);
  assert.equal(cast.size,8);
- assert.equal(backgrounds.size,24);
- assert.equal(choices.size,99);
+ assert.equal(backgrounds.size,33);
+ assert.equal(choices.size,Object.keys(pages).length-1);
 });
 
 test('old and mid-line saves restore correctly and branches reference only known states',()=>{

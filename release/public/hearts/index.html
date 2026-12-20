@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#092b33">
+  <title>红心避分</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/" aria-label="回街机厅">‹ 街机厅</a>
+    <strong>红心避分</strong>
+    <nav>
+      <button id="audio" data-do="audio">音效开</button>
+      <button data-do="rules">玩法</button>
+      <button id="pause" data-do="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <div id="notice" role="status" hidden>浏览器无法保存，进度仅本页有效</div>
+  <dialog id="sheet" aria-labelledby="sheettitle"></dialog>
+  <template id="rules">
+    <div class="copy">
+      <h3>目标 · 少拿分</h3>
+      <p>你坐南边，和三位电脑牌搭比低分。每张红心记 1 分，黑桃 Q 记 13 分。每副共 26 分。快速局只打一副，整场到某人累计满 100 分的那副结束。总分最低者赢，同分共享胜利。</p>
+      <h3>开局 · 先换三张</h3>
+      <p>每人 13 张，按向左、向右、向对面、不传的顺序循环。传牌时点三张，再点「确认传牌」。再次点选可撤回。传来新牌后，点「开始出牌」。首副可以先把危险的大牌送给左手。</p>
+      <h3>每墩 · 有花跟花</h3>
+      <p>拿到梅花 2 的人先出这张。按左手、对面、右手、你这个顺序循环出牌。四张为一墩，领出的花色中最大者收下全墩并领下一墩。A 最大，2 最小。没有该花色才可垫其他牌，垫牌永远赢不了这一墩。</p>
+      <p>首墩缺梅花时不能垫分牌，除非只剩分牌。有人垫过红心之后叫「破心」，在此之前，除非只剩红心，不能领出红心。黑桃 Q 不会破心。</p>
+      <h3>试一墩</h3>
+      <p>左手领黑桃 9，对面跟黑桃 K，右手垫方块 A。轮到你，若有黑桃 5 和黑桃 Q，出 Q 就能把 13 分给对面。方块 A 再大也接不走这一墩。</p>
+      <h3>长线 · 防全收，算总分</h3>
+      <p>一人包揽全部 26 分称为「全收」。这人改记 0 分，其余各加 26 分。观察对手名下的本副分和缺门标记，必要时抢一张红心阻断全收。若自己已吃黑桃 Q，又有一串顶张，也可以冒险全收。</p>
+      <p>整场中留意谁接近 100 分。你领先时可以让落后者触线。你落后时应争取把分送给领先者，同时别让整场过早结束。</p>
+      <h3>操作与续玩</h3>
+      <p>点亮牌直接打出。方向键移到可用牌，空格或回车操作，选满三张可按回车确认。Esc 暂停或返回。「跳到我」跳过当前电脑回合，切到「极速」可持续加快。点「牌谱」回看每墩。</p>
+      <p>每次出牌自动保存到本浏览器，保留一桌。暂停后可回菜单续玩。按 B 打开随手记时自动暂停。</p>
+    </div>
+  </template>
+</body>
+</html>

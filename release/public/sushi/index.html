@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>猫掌寿司</title>
+  <meta name="theme-color" content="#103b47">
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <nav>
+    <a href="/"><i data-icon="back"></i>回街机厅</a>
+    <div>
+      <button data-do="practice"><i data-icon="drum"></i>试拍</button>
+      <button data-do="rules"><i data-icon="rules"></i>规则</button>
+      <button data-do="sound" aria-label="音效" aria-pressed="true"><i data-icon="sound"></i><span>音效</span></button>
+      <button data-do="pause" hidden><i data-icon="pause"></i>暂停</button>
+    </div>
+  </nav>
+  <div id="stage">
+    <section id="home">
+      <div class="picture"><img src="cover.svg" draggable="false" alt="三花猫师傅挥着猫掌，端出招牌三文鱼寿司"><b>✦</b><b>✦</b><b>✦</b></div>
+      <div class="paper">
+        <div class="title">
+          <div class="eyebrow"><i data-icon="paw"></i>海 街 料 理 屋</div>
+          <h1>猫掌寿司</h1>
+          <p>跟着节拍捏寿司，招待每一只小猫</p>
+        </div>
+        <div class="choices">
+          <button class="choice red" data-do="lunch"><i data-icon="sun"></i><span>午市挑战<small>75 秒 · 上满 10 盘</small></span><i data-icon="next"></i></button>
+          <button class="choice teal" data-do="shop"><i data-icon="shop"></i><span>经营小店<small id="day"></small></span><i data-icon="next"></i></button>
+          <button class="book" data-do="book"><span>店铺升级 · 食谱</span><span><i data-icon="coin"></i><strong id="balance"></strong><i data-icon="next"></i></span></button>
+        </div>
+        <div class="records"><span>午市最高<b id="lunchRecord">0</b></span><span>单日最高<b id="shopRecord">0</b></span><span>最佳连击<b id="comboRecord">0</b></span></div>
+      </div>
+    </section>
+    <section id="kitchen" hidden>
+      <header>
+        <div><small id="mode"></small><strong id="clock"></strong></div>
+        <div><small>出餐目标</small><strong id="goal"></strong></div>
+        <div><small>得分</small><strong id="score"></strong></div>
+        <div><small id="comboName">连击</small><strong id="combo"></strong></div>
+        <div><small>口碑</small><strong id="lives"></strong></div>
+      </header>
+      <div class="scenery">
+        <div class="hills"></div>
+        <div id="seats"></div>
+      </div>
+      <div class="track"><div id="belt"></div><div id="mission" hidden></div><div id="flights"></div></div>
+      <div class="worktop">
+        <div class="board">
+          <div id="mix"></div>
+          <button data-do="undo" aria-label="撤回上一种食材"><i data-icon="undo"></i>撤回</button>
+        </div>
+        <div class="rhythm">
+          <div><span id="hint"></span><span id="charge"></span></div>
+          <div id="meter" class="meter"><div class="zone"></div><b class="pulse"></b></div>
+          <div class="beatInfo"><span id="bpm"></span><span id="judgement" aria-live="polite"></span><span id="heat" aria-hidden="true"></span></div>
+        </div>
+        <div id="bins"></div>
+        <button class="choice red" data-do="action"><i data-icon="paw"></i><strong id="act"></strong><kbd>空格</kbd></button>
+      </div>
+      <div id="notice" aria-live="polite"></div>
+    </section>
+    <section id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+      <article>
+        <h2 id="modalTitle"></h2>
+        <div id="detail"></div>
+        <footer id="actions"></footer>
+      </article>
+    </section>
+  </div>
+  <aside><span id="save">进度保存在本机</span><span id="keys">B 随手记</span></aside>
+</main>
+</body>
+</html>

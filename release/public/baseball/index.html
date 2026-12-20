@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111830">
+<title>九局棒球</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="field.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+<a href="/">‹ 返回街机厅</a><b>九局棒球</b>
+<nav><button id="sound">音效 开</button><button id="how">玩法</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+<section id="menu">
+  <div class="cover">
+    <div class="logo"><small>★　落日湾球场　★</small><h1>九局<span>棒球</span></h1></div>
+  </div>
+  <div class="modes">
+    <small>单人　/　对战电脑</small>
+    <h2>主场开赛</h2>
+    <button class="hot" id="quick">满垒逆转<span>九局下 · 2 比 4 · 一出局</span></button>
+    <button id="nine">完整九局<span>自由赛 · 选择对手</span></button>
+    <button id="season">落日湾赛季<span>三场常规赛 · 争夺决赛席位</span></button>
+    <div id="saves"></div>
+    <footer id="stats"></footer>
+  </div>
+</section>
+<section id="play" hidden>
+  <div class="score">
+    <div id="clubs"></div>
+    <div id="inning"></div>
+    <div id="count"></div>
+    <div id="bases" aria-label="垒包"></div>
+  </div>
+  <div class="park">
+    <canvas width="1000" height="660" aria-label="球场。击球时可点球场挥棒，投球时可点九宫格瞄准。"></canvas>
+    <div id="burst" hidden></div>
+  </div>
+  <aside>
+    <small id="mode"></small>
+    <h2 id="turn"></h2>
+    <div id="feed" role="status"></div>
+    <div id="choices"></div>
+    <button id="action" class="hot"></button>
+    <footer id="tip"></footer>
+    <button id="card">逐局比分</button>
+  </aside>
+</section>
+<div id="warning" role="status"></div>
+</main>
+<dialog id="modal" aria-labelledby="caption"></dialog>
+</body>
+</html>

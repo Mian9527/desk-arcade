@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1c31">
+  <title>惠斯特</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹ 返回街机厅</a>
+    <strong>惠斯特</strong>
+    <nav>
+      <button id="sound" data-op="sound">音效开</button>
+      <button data-op="help">玩法</button>
+      <button id="pause" data-op="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="sheet" aria-labelledby="heading"></dialog>
+  <template id="tutorial">
+    <h3>四人两队 · 一人操作</h3>
+    <p>你坐南边，北边的白帆是你的电脑搭档。东西两家是对手。四人各出一张叫一墩。每副共 13 墩，两人合计拿到第 7 墩就赢下这一副。</p>
+    <h3>出第一张</h3>
+    <p>每人 13 张，无大小王。庄家亮出发给自己的最后一张，它的花色就是本副的「将」。不用叫牌，庄家左手先出，顺序为南 → 西 → 北 → 东。第二副起轮流坐庄。</p>
+    <h3>轮到你，点亮牌直接打出</h3>
+    <p>领出时任意出。有领出花色必须跟同花，缺门可垫其他花色或用将牌抢墩，不强制出将或盖大。A 最大，依次是 K、Q、J、10 至 2。</p>
+    <p>有将看最大的将，无将看领出花色最大的一张。赢家收墩，下一墩由赢家领出。例：红心为将，西领 ♠K，白帆跟 ♠A，东跟 ♠3。你有 ♠2 就必须跟，白帆赢。没有黑桃时可垫 ♣2，留住红心让搭档赢。</p>
+    <h3>残局与五分赛</h3>
+    <p>残局接手前九墩的结果，你先领出，再打四墩。试着换顺序重打，航图会记住各关最高墩数。五分赛每副仅赢家得分，赢 8 墩得 2 分，赢 13 墩得 7 分。无额外奖励，累计先到 5 分赢得整场。</p>
+    <h3>观察与操作</h3>
+    <p>看「牌谱」查明谁缺哪门。搭档暂时领先时，考虑留大牌。提示只看你能看到的牌，不保证取胜。点「快速」可加快电脑，点「跳到我」直接看下一次选择。</p>
+    <p>左右键选亮牌，回车或空格出牌，Esc 暂停。两种模式各自动保留一桌，另开同类会替换进度。离开页面、打开随手记或聊天输入后须手动继续。</p>
+  </template>
+</body>
+</html>

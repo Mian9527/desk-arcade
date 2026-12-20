@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>萤火电台</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+<a href="/">‹ 回街机厅</a>
+<div class="call"><i></i> 萤火电台</div>
+<nav><button id="audio">音效开</button><button id="manual">玩法</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+<section id="home">
+<div class="sky"></div><div class="motes" aria-hidden="true"></div>
+<div class="welcome">
+<div class="eyebrow"><b></b> 森林夜间广播　·　逻辑机关</div>
+<h1>萤火电台</h1>
+<p>接起一束光，让整片森林踩准节拍。</p>
+<div class="choices">
+<button data-go="quick" aria-label="快速点灯" class="amber">快速点灯<small>从第一盏灯学起</small></button>
+<button data-go="trail" aria-label="林间巡台">林间巡台<small id="progress"></small></button>
+<button data-go="random" aria-label="随机频段">随机频段<small id="randominfo"></small></button>
+</div>
+<div id="local"></div>
+</div>
+</section>
+<section id="map" hidden>
+<div class="pagehead"><button data-go="home">‹ 主菜单</button><h2>林间巡台</h2><span id="total"></span></div>
+<div class="tabs" id="chapters">
+<button data-map="0">林间篇<small>基础与合流</small></button>
+<button data-map="1">夜航篇<small>追风与抢修</small></button>
+</div>
+<p id="chapterinfo"></p>
+<div id="routes"></div>
+</section>
+<section id="tuner" hidden>
+<div class="pagehead"><button data-go="home">‹ 主菜单</button><h2>随机频段</h2></div>
+<div class="dial"><div id="needle"></div></div>
+<div id="resume"></div>
+<div class="tabs" id="styles">
+<button data-style="free">自由接线</button>
+<button data-style="fix">旧台抢修</button>
+<button data-style="wind">追风调频</button>
+<button data-style="relay">接力连播</button>
+</div>
+<p id="styleinfo"></p>
+<div class="choices" id="tiers"></div>
+<div class="codebar">
+<label for="code">题号</label>
+<input id="code" type="text" maxlength="16" placeholder="例如 F23-1B" autocomplete="off" spellcheck="false">
+<button id="replay">按题号重玩</button>
+</div>
+<div id="invalid" role="status"></div>
+<details id="history" hidden>
+<summary>最近六题 · 选择题号重玩</summary>
+<div id="recent"></div>
+</details>
+</section>
+<section id="play" hidden>
+<div class="pagehead"><button id="back"></button><h2 id="title"></h2><button id="task">任务单</button><div id="budget"></div></div>
+<div class="console">
+<div class="bench">
+<div id="conditions" hidden></div>
+<div id="prompt" role="status"></div>
+<div id="rack">
+<div class="letters"><span>光源</span><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>收灯</span></div>
+<div id="board">
+<svg id="wires" viewBox="0 0 700 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="slots"></div>
+</div>
+</div>
+<div class="tools">
+<button data-tool="rotate">旋转</button><button data-tool="erase">拆除</button><button data-tool="probe">测灯</button><button data-tool="restore" id="original" hidden>复原</button><button id="undo">撤销</button><button id="reset">重接</button><button id="hint">提示</button>
+</div>
+<div class="foot" id="readout"></div>
+<div id="probe" hidden></div>
+</div>
+<div class="receiver">
+<div id="scope">
+<div class="row"><button id="compare" title="对照光源、目标和实际输出">全期对照</button><div id="phases"></div></div>
+<div id="waves" title="点亮条上的任意一拍定位"></div>
+<div class="row deck"><button id="step">单步</button><button id="run">循环</button><button id="speed">常速</button><output id="beat"></output></div>
+</div>
+<div class="tray">
+<div class="row"><strong>元件盒</strong><span>再点同款可旋转</span></div>
+<div id="parts"></div>
+<div id="description"></div>
+</div>
+<button id="send" aria-label="发报验收" class="amber">发报验收</button>
+</div>
+</div>
+<div id="keys">左键安装 · 点同款旋转 · 右键拆除　/　方向键定位 · 1–9 选件 · 回车安装 · R 转向 · Z 撤销 · 空格循环 · Esc 暂停</div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="heading">
+<div class="eyebrow"><b></b> 萤火电台</div>
+<h2 id="heading"></h2><div id="body"></div>
+<div id="actions"></div>
+</dialog>
+<noscript>请启用 JavaScript 后再来接线。</noscript>
+</body>
+</html>

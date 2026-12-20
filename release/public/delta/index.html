@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>河湾筑城</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="art.js"></script>
+<script defer src="play.js"></script>
+</head>
+<body>
+<canvas id="bay" aria-label="河湾六角地图，拖动平移，点击空地预览，滚轮或双指缩放"></canvas>
+<main id="home">
+<div class="intro">
+<div class="kicker"><span></span> 河 湾 营 造 志 <span></span></div>
+<h1>河湾筑城</h1>
+<p>沿河安家，依山种田。<br>让每一段路和每一道水都有去处。</p>
+<div class="starts">
+<button id="resume" hidden></button>
+<button id="quick" class="accent">短岛 · 初晴岛 <small>12 步</small></button>
+<button id="long">长期 · 无尽河湾 <small>沙盘</small></button>
+<button id="stories">更多剧本 <small>双帆港 / 青谷围垦</small></button>
+</div>
+<div id="record"></div>
+</div>
+</main>
+<nav>
+<a href="/">‹ 街机厅</a>
+<button id="rules">玩法</button>
+<button id="sound">音效开</button>
+<button id="pause" hidden>暂停</button>
+</nav>
+<section id="game" hidden>
+<header id="resources"></header>
+<aside id="ledger">
+<button id="goal"></button>
+<div id="forecast"></div>
+<button id="civic" hidden></button>
+</aside>
+<div id="view">
+<button id="craft" hidden title="工匠营造 T">工匠</button>
+<button id="patrol" hidden title="定位下一处险情 F">寻险</button>
+<button id="out" aria-label="缩小">−</button><button id="center">全景</button><button id="in" aria-label="放大">＋</button>
+</div>
+<div id="control">
+<div id="look" hidden>
+<button id="detail">地块详情</button>
+<button id="jump">巡线</button>
+<button id="overview">结束巡查</button>
+</div>
+<div id="tips" aria-live="polite"></div>
+<div id="rack">
+<div id="hand">
+<button data-slot="0"><canvas width="198" height="184"></canvas><span></span></button>
+<button data-slot="1"><canvas width="198" height="184"></canvas><span></span></button>
+<button data-slot="2"><canvas width="198" height="184"></canvas><span></span></button>
+</div>
+<div class="actions">
+<button id="rotate">旋转 R</button>
+<button id="build" class="accent" disabled>确认铺设</button>
+<button id="undo">撤销</button>
+<button id="manage">营造</button>
+</div>
+</div>
+</div>
+</section>
+<dialog id="modal"><article id="page"></article></dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

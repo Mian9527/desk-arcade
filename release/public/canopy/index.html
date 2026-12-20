@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#072e32">
+<title>树冠邮差</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main id="app" data-view="home">
+  <div id="forest"></div>
+  <canvas id="scene" hidden aria-label="树冠邮路，左右移动，落在信件或邮筒的树枝上"></canvas>
+  <nav>
+    <a href="/">‹　街机厅</a>
+    <div>
+      <button id="guide">玩法</button>
+      <button id="audio" aria-pressed="true">音效开</button>
+      <button id="pause" hidden>Ⅱ 暂停</button>
+    </div>
+  </nav>
+  <section id="home">
+    <div class="edition"><span>✦　森林邮政</span> 单人街机</div>
+    <h1>树冠<span>邮差</span></h1>
+    <p>踏枝起跳，穿过五片森林，把信送上云端。</p>
+    <div class="tickets">
+      <button class="ticket primary" id="quick"><span>限时速递<small>60 秒 · 集齐 6 枚邮戳</small></span><b>▶</b></button>
+      <button class="ticket" id="journey"><span>森林长邮<small id="routeNote">15 条邮路 · 自动续存</small></span><b>➜</b></button>
+    </div>
+    <p class="best" id="best"></p>
+    <div class="how"><kbd>←</kbd> <kbd>→</kbd> 移动　<kbd>空格</kbd> 振翅　自动弹跳</div>
+  </section>
+  <section id="hud" hidden>
+    <div class="meters">
+      <span id="place"></span><span>邮戳 <strong id="stamps"></strong></span>
+      <span><strong id="time"></strong> 秒</span>
+      <span id="score"></span>
+    </div>
+    <div id="task"></div>
+  </section>
+  <footer id="controls" hidden>
+    <button data-pad="left" aria-label="左移">◀</button><button data-pad="right" aria-label="右移">▶</button>
+    <span class="how"><kbd>A</kbd> <kbd>D</kbd> 移动　<kbd>空格</kbd> 振翅　<kbd>P</kbd> 暂停</span>
+    <button data-pad="fly">振翅</button>
+  </footer>
+  <div id="veil" hidden>
+    <section class="sheet" aria-labelledby="headline">
+      <div id="seal">森林邮政</div>
+      <h2 id="headline"></h2>
+      <div id="info"></div>
+      <div id="actions"></div>
+    </section>
+  </div>
+  <output id="notice" hidden></output>
+</main>
+</body>
+</html>

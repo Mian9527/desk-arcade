@@ -2,6 +2,7 @@
 (()=>{
  const $=s=>document.querySelector(s);
  const E=window.RelayGame||window.FogGame,B=E.book,sound=window.FogSound;
+ const question=id=>B.tasks[id]||B.reels?.[id];
  const title=document.title,slug=E.slug||'fog',saveType=E.saveType||'fog-letters';
  const favicon=$('link[rel=icon]').getAttribute('href');
  const paths={
@@ -85,11 +86,10 @@
  }
  window.addEventListener('storage',e=>{if(e.key===key+0)saveConflict()});
  function drawStart(){
-   const previous=getSlot(0);
-   if(E.menu){E.menu(previous);return}
-   $('#start span').innerHTML=previous?(previous.run.id==='end'?'回顾章末':'继续故事')+'<small>第一章　'+E.status(previous.run).percent+'%</small>':'开始故事';
+   E.menu(getSlot(0));
  }
  function setView(on){
+   E.stopTape?.();
    playing=on;
    document.body.classList.toggle('reading',on);
    home.hidden=on;play.hidden=!on;
@@ -108,17 +108,23 @@
  }
  function go(dest){
    if(!playing||modal.open||!pad.hidden||!run)return;
-   const puzzle=!!B.tasks[run.id];
+   E.stopTape?.();
+   const puzzle=!!question(run.id);
    const error=E.check(run)||E.errorFor?.(run,dest);
-   if(error){if(puzzle)warn(error);else alertBar(error);sound.fx('wrong');return}
+   if(error){
+     if(E.rememberAttempt?.(run)){showQuestion();autosave()}
+     if(puzzle)warn(error);else alertBar(error);
+     sound.fx('wrong');return;
+   }
    const former=run.role;
    if(!E.advance(run,dest))return;
    sound.fx(former!==run.role?'switch':puzzle?'open':'page');
    render();autosave();presence();
  }
  function showQuestion(){
-   const q=B.tasks[run.id];
-   $('#puzzle').innerHTML=FogPuzzles.render(q,run.draft);
+   E.stopTape?.();
+   const q=question(run.id);
+   $('#puzzle').innerHTML=FogPuzzles.render(q,run.draft,run);
    syncButton();
  }
  function warn(text){
@@ -222,8 +228,9 @@
    document.body.classList.toggle('paperView',!novel);
    stage.hidden=speaker.hidden=$('#auto').hidden=$('#clear').hidden=!novel;
    $('#chapter span').textContent=v.chapter||'第一章 · '+B.chapters[0];
-   $('.meter b').style.width=s.percent+'%';
-   $('.meter').setAttribute('aria-valuenow',s.percent);
+   const progress=s.progress??s.percent;
+   $('.meter b').style.width=progress+'%';
+   $('.meter').setAttribute('aria-valuenow',progress);
    $('#location').innerHTML=icon('pin')+(staging.place||B.scenes[v.art]);
    $('#readback').disabled=!run.journal.length&&!run.beat;
    $('#hint').hidden=!v.q;
@@ -242,9 +249,7 @@
      showLine(v,instant);
    }else{
      autoplay(false);cast.replaceChildren();answers.replaceChildren();
-     const end=v.id==='end'?(v.finish||`<div class="finish"><span>已收录 ${run.bag.length} 条手记</span><span>用时 ${minute(run.elapsed)} 分钟</span></div>
-      <div class="actions"><button data-do="slots">${icon('save')}保存本章进度</button><button data-do="home">${icon('back')}返回主菜单</button></div>
-      <p class="footnote">本次开放第一章，后续章节待更新。</p>`):'';
+     const end=v.id==='end'?(v.finish||E.settlement?.(run)||''):'';
      page.className=v.style||'';
      page.innerHTML=`<h2 class="heading">${v.name}</h2><div class="prose">${run.id==='end'?'':prose(v.text)}</div>${rewards?'<div class="rewards">'+rewards+'</div>':''}${v.q?'<div id="puzzle" class="puzzle"></div>':''}${choices?'<div class="actions">'+choices+'</div>':''}${end}`;
      if(v.q)showQuestion();
@@ -288,10 +293,12 @@
    if(!playing||next.hidden)return;
    const lower=!typing&&scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop>12;
    const text=lower?'下翻':next.dataset.label;
-   const which=(lower?'down':'next')+text;
+   const which=(lower?'down':'next')+next.dataset.label;
    if(next.dataset.which!==which){
      next.dataset.which=which;next.dataset.down=lower?'yes':'';
-     next.innerHTML=text+'<i class="'+(lower?'down':'')+'">'+icon('next')+'</i>';
+     next.innerHTML='<span class="stepLabel"><span></span></span><i class="'+(lower?'down':'')+'">'+icon('next')+'</i>';
+     next.firstElementChild.dataset.measure=next.dataset.label;
+     next.firstElementChild.firstElementChild.textContent=text;
    }
  }
  scroll.onscroll=syncButton;
@@ -303,19 +310,19 @@
  page.onclick=e=>{
    const b=e.target.closest('button');
    if(!b||!playing)return;
-   const d=b.dataset,q=B.tasks[run.id];
+   const d=b.dataset,q=question(run.id);
    if(d.go)return go(d.go);
    if(d.file)return record(d.file);
    if(d.do==='slots')return slots();
    if(d.do==='home')return leave();
    if(!q)return;
    let ok=true;
-   if(d.do==='reset')run.draft=E.initial(q);
+   if(d.do==='reset'){run.draft=E.initial(q);if(run.tries)run.tries=[]}
    else if(d.dial!==undefined)ok=E.pick(run,+d.dial,(run.draft[d.dial]+10+Number(d.dir))%10);
    else if(d.row!==undefined)ok=E.pick(run,+d.row,+d.pick);
    else if(d.pick!==undefined)ok=E.pick(run,+d.pick);
    else return;
-   if(!ok){warn('已选满。再点一次选中的条目即可取消。');return}
+   if(!ok){warn(q.board==='route'?B.P.routeError(q,[...run.draft,+d.pick]):'已选满。再点一次选中的条目即可取消。');return}
    sound.fx('click');
    const index=Array.from($('#puzzle').querySelectorAll('button')).indexOf(b);
    const top=scroll.scrollTop;
@@ -325,6 +332,7 @@
  };
 
  function dialog(title,html,back){
+   E.stopTape?.();
    autoplay(false);if(typing)finishLine();hideUI(false);
    $('#modalHead').textContent=title;
    returnFn=back;$('#up').hidden=!back;
@@ -333,6 +341,7 @@
    $('#close').focus({preventScroll:true});clock();
  }
  function closeModal(){
+   E.stopTape?.();
    if(modal.open)modal.close();
    returnFn=null;clock();
  }
@@ -372,60 +381,82 @@
  $('#prefs').onclick=settings;
  function contents(){
    const saved=run||getSlot(0)?.run;
-   if(E.contents)return E.contents(saved,{dialog,ask,playing,start,closeModal,contents});
-   const state=saved?E.status(saved):null;
-   dialog('章节目录',`<div class="contents">${B.chapters.map((t,i)=>i===0?
-    `<button id="current"><span>01</span>${t}<small>${state?(state.percent===100?'已读完':state.percent+'%'):'开始'}</small></button>`:
-    `<div aria-label="第${i+1}章待更新"><span>${String(i+1).padStart(2,'0')}</span>第${'一二三四五六七八九十'[i]}章${icon('lock')}</div>`).join('')}</div>
-    <p class="footnote">全篇十章。本次开放第一章，进度会自动保存在当前浏览器。</p>
-    ${saved?'<div class="row"><button id="restart" class="slim">从头开始</button></div>':''}`);
-   $('#current').onclick=()=>playing?closeModal():start(saved);
-   if(saved)$('#restart').onclick=()=>ask('重新开始','将替换自动存档，手动存档会保留。','重新开始',()=>start(),contents);
+   E.contents(saved,{dialog,ask,playing,start,closeModal,contents});
  }
  $('#contents').onclick=$('#chapter').onclick=contents;
  function record(k,back){
    if(!run||!available().includes(k))return;
    const f=E.records[k];
    const picture=E.illustration?.(run,f.plate||k);
-   dialog(f.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:''}<div class="prose filetext">${prose(f.body)}</div>`,back);
+   dialog(f.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:E.plate?.(run,f.plate||k)||''}<div class="prose filetext">${prose(f.body)}</div>`,back);
+ }
+ // Only offer chapters represented in the current save. Keep the filter and
+ // reading position while drilling into a result, never across a new run.
+ function archive(title,entries,open){
+   const notes=title==='手记',part=j=>B.nodes?(B.nodes[j.id]?.part??-1):((notes?j:B.pages[j.id]).chapter-1);
+   const summary=j=>B.nodes?B.nodes[j.id]?.summary:B.pages[j.id]?.style==='report';
+   const parts=[...new Set(entries.map(part))].sort((a,b)=>a-b);
+   const options=parts.map(n=>`<option value="${n}">${n<0?'开场救援':B.chapters[n]}</option>`).join('');
+   let selected='',query='',reverse=false;
+   function list(top=0){
+     dialog(title+' · '+entries.length,`<div class="archiveTools">
+       <select aria-label="筛选章节" id="archivePart"><option value="">全部章节</option>${options}</select>
+       <button id="archiveOrder" class="slim"></button>
+       <input id="archiveQuery" type="search" aria-label="搜索${title}" placeholder="搜索标题、人物或正文" autocomplete="off">
+       <small role="status" id="archiveCount"></small></div><div class="files archiveRows"></div>`);
+     const picker=$('#archivePart'),search=$('#archiveQuery'),order=$('#archiveOrder'),rows=$('.archiveRows');
+     picker.value=selected;search.value=query;
+     function filter(){
+       const term=query.trim().toLowerCase();
+       const results=entries.filter(j=>(selected===''||part(j)===Number(selected))&&
+         (!term||[j.name,j.body,j.type,j.text,B.pages?.[j.id]?.place,j.lines?.map(l=>l.source).join(" "),j.choice,B.scenes[j.art],summary(j)?'章末小结':''].join(' ').toLowerCase().includes(term)));
+       if(reverse)results.reverse();
+       order.textContent=reverse?'最早在前':'最近在前';
+       $('#archiveCount').textContent=results.length?'共 '+results.length+' 条':'没有匹配的内容';
+       rows.innerHTML=results.map((j,i)=>{
+         const n=part(j),label=n<0?'开场':'第'+(n+1)+'章';
+         return notes?`<button data-file="${j.id}"><small>${j.type}</small><span>${j.name}</span></button>`:
+           `<button data-log="${i}"><small>${label}</small><span>${j.name}</span><small>${summary(j)?'章末小结':B.scenes[j.art]}</small></button>`;
+       }).join('');
+       rows.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
+         const savedTop=$('#sheet').scrollTop;
+         open(results,i,()=>list(savedTop));
+       });
+       $('#sheet').scrollTop=0;
+     }
+     picker.onchange=()=>{selected=picker.value;filter()};
+     search.oninput=()=>{query=search.value;filter()};
+     order.onclick=()=>{reverse=!reverse;filter()};
+     filter();$('#sheet').scrollTop=top;
+   }
+   list();
  }
  function files(){
    const keys=available().slice().reverse();
-   if(E.archive)return E.archive('手记',keys.map(key=>({id:key,...B.records[key]})),(rows,i,back)=>record(rows[i].id,back));
-   const list=keys.map(k=>`<button data-file="${k}"><small>${B.records[k].type}</small><span>${B.records[k].name}</span>${icon('next')}</button>`).join('');
-   dialog('手记'+(keys.length?' · '+keys.length:''),list?`<div class="files">${list}</div>`:'<p>路上收集的资料会记在这里。</p>');
-   sheet.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{
-     const top=sheet.scrollTop;
-     record(b.dataset.file,()=>{files();sheet.scrollTop=top});
-   });
+   archive('手记',keys.map(key=>({id:key,...B.records[key]})),(rows,i,back)=>record(rows[i].id,back));
  }
  function history(ending=false){
    const logs=run.journal.slice().reverse();
    if(isNovel()&&run.beat+Number(complete)>0){
      const lines=current.lines.slice(0,run.beat+Number(complete));
-     logs.unshift({...current,name:'本段',lines,text:NovelLines.transcript(lines),choice:''});
+     logs.unshift({...current,name:'本段 · '+current.name,lines,text:NovelLines.transcript(lines),choice:''});
    }
    const entry=(rows,i,back)=>{
      const j=rows[i];
      const picture=E.illustration?.(run,j.id);
      const content=j.lines&&E.renderLog?E.renderLog(j.lines):prose(j.text);
-     dialog(j.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:''}<div class="prose filetext">${content}</div>${j.choice?'<p class="footnote">当时选择　'+j.choice+'</p>':''}
+     dialog(j.name,`${picture?`<img class="logFrame" src="${picture.file}.webp" alt="${picture.alt}">`:E.plate?.(run,j.id)||''}<div class="prose filetext">${content}</div>${j.choice?'<p class="footnote">当时选择　'+j.choice+'</p>':''}
       ${ending?'<div class="row"><button class="slim" id="allLogs">全部回看</button><button class="primary" id="toEnding">返回结算</button></div>':
        `<div class="row"><button class="slim" id="before" ${i===rows.length-1?'disabled':''}>上一页</button><button class="slim" id="later" ${!i?'disabled':''}>下一页</button></div>`}`,back);
      if(ending){$('#allLogs').onclick=()=>history();$('#toEnding').onclick=closeModal;return}
      $('#before').onclick=()=>entry(rows,i+1,back);$('#later').onclick=()=>entry(rows,i-1,back);
    };
    if(ending)return entry(logs,0,closeModal);
-   if(E.archive)return E.archive('回看',logs,entry);
-   dialog('回看',`<div class="files">${logs.map((j,i)=>`<button data-log="${i}"><i>${String(logs.length-i).padStart(2,'0')}</i><span>${j.name}</span><small>${B.scenes[j.art]}</small></button>`).join('')}</div>`);
-   sheet.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>{
-     const top=sheet.scrollTop;
-     entry(logs,+b.dataset.log,()=>{history();sheet.scrollTop=top});
-   });
+   archive('回看',logs,entry);
  }
  $('#journal').onclick=files;$('#readback').onclick=()=>history();
  function hints(){
-   const q=B.tasks[run.id];if(!q)return;
+   const q=question(run.id);if(!q)return;
    const n=run.help[run.id]||0;
    dialog('提示',`<h3>${q.title}</h3>${n?`<ol class="hints">${q.hints.slice(0,n).map(t=>'<li>'+t+'</li>').join('')}</ol>`:'<p>提示会逐条展开，最后一条会给出解法。</p>'}
     <div class="row"><button class="slim" id="again">回去试试</button>${n<q.hints.length?`<button class="primary" id="more">${n===q.hints.length-1?'查看解法':n?'下一条提示':'第一条提示'}</button>`:''}</div>`);
@@ -573,6 +604,7 @@
  new ResizeObserver(rain).observe(canvas);
  reduce.addEventListener?.('change',rain);
  function updateSound(){
+   E.stopTape?.();
    const on=audio&&!document.hidden&&pad.hidden&&!away;
    const enabled=sound.enable(on);sound.scene(exterior.has(activeScene));
    if(on&&!enabled){audio=false;alertBar('当前浏览器未能启用声音')}
@@ -634,7 +666,7 @@
    if(!e.persisted)return;
    away=false;connect();clock();rain();updateSound();syncButton();
  });
- E.install?.({dialog,ask,closeModal,slots,start,leave,alertBar,sound,readEnding:()=>history(true),
+ E.install?.({dialog,ask,closeModal,slots,start,leave,alertBar,sound,contents,files,history,autosave,readEnding:()=>history(true),
    update(){autoplay(false);render();autosave();presence()},getRun:()=>playing?run:null});
  decorateChat();style();setView(false);connect();
 })();

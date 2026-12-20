@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#062632">
+  <title>保皇</title>
+  <link rel="icon" href="cover.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹ 返回街机厅</a>
+    <strong>保皇</strong>
+    <nav>
+      <button data-do="sound" id="sound">音效开</button>
+      <button data-do="rules">玩法</button>
+      <button data-do="pause" hidden id="pause">暂停</button>
+    </nav>
+  </header>
+  <main id="scene"></main>
+  <aside id="warning" role="status" hidden></aside>
+  <section id="shade" hidden><article id="sheet" role="dialog" aria-labelledby="heading" tabindex="-1"></article></section>
+  <template id="guide">
+    <div class="copy">
+      <h3>五人两派，先走为上</h3>
+      <p>你坐下方，另四位是电脑。皇帝和侍卫配合，革命党三人阻击。皇侍同人就是独保，一对四。牌桌从你到右下、右上、左上、左下逆时针轮转。皇帝领第一手。</p>
+      <h3>先看身份，再看张数</h3>
+      <p>侍卫可明保（全桌积分翻倍）或暗保。暗保时革命党同时选择是否响应革命，两票就强制亮保并翻倍。单票只亮投票者。若没人逼出身份，侍卫牌打出时揭晓，不再翻倍。独保也能明暗表态。</p>
+      <p>当侍卫，尽量放皇帝的小牌过去。革命党可用大套牌夺回领出权。皇帝别急着压每一家，先看谁会让你走。</p>
+      <h3>跟牌示例</h3>
+      <p>普通牌只能同点，可加任意大小王或老花，也可单出或混出王。老花 ＞ 大王 ＞ 小王 ＞ 2 ＞ A ＞ K … ＞ 3。跟牌张数相等，两手从小到大逐张比，每张都要大。比如 9、9、小王可以用 J、J、大王压，三个 2 不行。</p>
+      <p>有人加牌，过牌者仍能再跟。其他人都过，最后出牌的人重新领出，已走则下个在场者接风。四个名次确定时直接排定末位。</p>
+      <h3>青岛 · 标记暗保</h3>
+      <p>取标记小王的一支，采用四副精简配牌，去 3、4、5 和三张 6，每人 33 张。带皇印的大王定皇帝，带侍印的小王定侍卫，仍按普通王比大小。同点先用无印牌。联赛大落给头科、二落给二科各一张最大牌，对方回最低牌，皇侍印牌不动。</p>
+      <h3>潍坊 · 叫保憋三</h3>
+      <p>四副留五张 3，每人起手 41 张。无 3 用 2 向有多余 3 的人换，没有 2 则受赠。皇牌持有人用同花同点三张（4 到 A）叫保，第四张升为老花，持有者当侍卫。集齐四张则独保。可让给上家，首让免贴，之后有 2 贴一张。无组自动让，一圈后有组必叫，全桌无组重发。</p>
+      <p>3 必须最后单独领出。只剩 3 时，上一手若被压就被闷，先闷垫底，后闷倒数第二，依次前推。3 成功走掉后下家领。单大王可用三张 2 灭，单老花按桌规用四或五张 2 灭。灭后按这组 2 继续跟。</p>
+      <p>联赛先换 3 再交贡，不回贡。被闷者给闷住他的人一张最大牌（皇牌与 3 除外）。再由输方交 2，缺则免。暗保皇帝两份、侍卫一份，对应三位革命党依座次各一份。明保皇侍各三份，独保四份。和局只计闷贡。</p>
+      <h3>名次与家庭积分</h3>
+      <p>皇侍的名次和越小越好。基分＝6 减皇侍名次之和。皇帝拿两倍基分，侍卫一倍，革命党每人取反。独保按第一到第五名依次得 16、4、0、−4、−16，另外四人平分反数。明保或革命成功再翻倍。</p>
+      <p>潍坊被闷会改变名次。另可自定每闷由被闷者转 1 分给闷牌者，不翻倍，不影响阵营胜负。五局累计最高者夺魁，同分并列。各地口径不一，本作组合以上规则供休闲对局。</p>
+      <h3>手牌与快捷键</h3>
+      <p>每摞同点牌合放，点牌选整摞，跟牌时优先凑够所需张数。用 − / ＋ 微调，点王可加挂。点提示可轮换方案，蓝点标出可用牌。H 提示，Enter 出牌，空格过牌，Esc 暂停。B 随手记。离开页面需手动恢复，进度仅保存在本机。</p>
+    </div>
+  </template>
+</body>
+</html>

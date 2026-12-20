@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#195265">
+<title>浮塔工匠</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="motion.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<div id="world">
+<header>
+ <a href="/" id="hall">‹ 回街机厅</a>
+ <button id="pause" hidden>Ⅱ 暂停</button>
+ <span id="mast">天空港 · 第七船坞</span>
+ <button id="sound">音效 开</button><button id="rules">玩法</button>
+</header>
+<main id="home">
+ <div class="cover"></div>
+ <section id="menu">
+  <div class="ribbon">天空港建造社</div>
+  <h1>浮塔工匠</h1>
+  <p class="tag">吊起一根木头，给云海造一座城。</p>
+  <div class="choices">
+   <button id="quick" aria-label="短局委托" class="gold"><strong>短局委托</strong><span>三份急件　›</span></button>
+   <button id="career" aria-label="工程师生涯"><strong>工程师生涯</strong><span id="careerinfo"></span></button>
+   <button id="high" aria-label="云顶冲高"><strong>云顶冲高</strong><span id="highinfo"></span></button>
+  </div>
+  <button id="resume" hidden></button>
+  <small id="storage"></small>
+ </section>
+</main>
+<main id="play" hidden>
+ <section id="sky">
+  <div id="readout">
+   <div id="brief" class="card"></div>
+   <div id="meter" class="card"></div>
+  </div>
+  <div id="yard">
+   <canvas id="scene" aria-label="建造区，点按定位，拖动后松手落下"></canvas>
+   <div id="advice" role="status" aria-live="polite"></div>
+  </div>
+ </section>
+ <footer>
+  <div id="stock"></div>
+  <div id="controls">
+   <div class="toolset">
+    <button id="left" aria-label="向左一格">◀</button>
+    <button id="right" aria-label="向右一格">▶</button>
+    <button id="turn">旋转</button>
+    <button id="pin">铆接</button>
+    <button id="repair" aria-pressed="false">检修</button>
+    <button id="undo">撤销</button>
+    <button id="plan">蓝图</button>
+   </div>
+   <div class="actions">
+    <button id="drop" class="gold">松手落下</button>
+    <button id="proof">试载交付</button>
+    <button id="patch" hidden>补铆</button>
+    <button id="lift" hidden>拆回</button>
+   </div>
+  </div>
+ </footer>
+</main>
+<div id="veil" hidden>
+ <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
+  <div class="trim"></div>
+  <div id="paper"></div>
+ </section>
+</div>
+</div>
+</body>
+</html>

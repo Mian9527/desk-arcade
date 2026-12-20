@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102d2b">
+<title>围棋</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/" class="back">回街机厅</a>
+  <div class="tools">
+    <button id="help">玩法说明</button>
+    <button id="sound" aria-pressed="true">音效 开</button>
+    <button id="pause" hidden>暂停</button>
+    <button id="home" hidden>主菜单</button>
+  </div>
+</header>
+<main id="menu">
+  <div class="intro">
+    <div class="name"><h1>围棋</h1><span class="seal">竹下</span></div>
+    <p class="motto">围地为胜　·　黑先，白贴 7 目半</p>
+    <div class="choices" aria-label="选择对手和执子">
+      <button data-side="1" aria-pressed="true">我执黑</button>
+      <button data-side="2" aria-pressed="false">我执白</button>
+      <button data-side="0" aria-pressed="false">同屏双人</button>
+    </div>
+    <div class="starts">
+      <button data-size="9" aria-label="九路入门"><strong>九路入门</strong><small>短局　9 × 9</small></button>
+      <button data-size="13" aria-label="十三路对弈"><strong>十三路对弈</strong><small>中局　13 × 13</small></button>
+      <button data-size="19" aria-label="十九路长局"><strong>十九路长局</strong><small>全盘　19 × 19</small></button>
+    </div>
+    <div class="extras"><button id="learn">吃子与救子</button><button id="saved">续局与复盘</button></div>
+    <p id="record"></p>
+  </div>
+</main>
+<main id="table" hidden>
+  <div class="wood">
+    <canvas width="1200" height="1200" id="board" tabindex="0" role="application" aria-label="围棋棋盘，方向键移动，回车落子"></canvas>
+  </div>
+  <aside>
+    <div class="caption"><span id="mode"></span><span id="step"></span></div>
+    <div id="players">
+      <div class="player"><canvas id="black" width="280" height="210"></canvas><div><b id="one"></b><small id="bc"></small></div></div>
+      <div class="player"><canvas id="white" width="280" height="210"></canvas><div><b id="two"></b><small id="wc"></small></div></div>
+    </div>
+    <section aria-live="polite" aria-atomic="true">
+      <h2 id="status"></h2>
+      <p id="note"></p>
+    </section>
+    <div id="count" hidden></div>
+    <input id="slider" type="range" min="0" max="1" value="0" aria-label="复盘进度" hidden>
+    <div id="actions"></div>
+    <p id="guide"></p>
+  </aside>
+</main>
+<div id="notice" role="status" hidden>本机存储不可用，本次进度仅留在当前页面。</div>
+<dialog id="modal" aria-labelledby="heading">
+  <h2 id="heading"></h2>
+  <div id="content"></div>
+  <div id="buttons"></div>
+</dialog>
+</body>
+</html>

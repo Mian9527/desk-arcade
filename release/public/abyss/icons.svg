@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4M11 5L4 12L11 19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20ZM9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.01" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="port" viewBox="0 0 24 24"><path d="M12 8a3 3 0 1 1 0-6a3 3 0 1 1 0 6ZM12 8V21M8 11H16M3 15Q4 20 12 21Q20 20 21 15L18 17M3 15L6 17" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="dive" viewBox="0 0 24 24"><path d="M3 6Q5 3 8 6T14 6T21 6M6 11L12 15L18 11M6 17L12 21L18 17" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M12 12L20 5M22 12A10 10 0 1 1 12 2M18 12A6 6 0 1 1 12 6M12 12h.1" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="M3 11L21 3L13 21L11 13Z" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M5 22V4Q9 2 13 4T21 4V14Q17 16 13 14T5 14" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="idea" viewBox="0 0 24 24"><path d="M9 21H15M9 17Q9 15 7 13A7 7 0 1 1 17 13Q15 15 15 17ZM12 17V12L10 10M12 12L14 10" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="air" viewBox="0 0 24 24"><path d="M8 21a6 6 0 1 1 0-12a6 6 0 1 1 0 12ZM5 15Q5 13 7 12M17 10a4 4 0 1 1 0-8a4 4 0 1 1 0 8ZM20 17a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="gold" viewBox="0 0 24 24"><path d="M3 10V7Q3 4 7 4H17Q21 4 21 7V10ZM3 10V20H21V10M7 4V20M17 4V20M11 10V13H13V10" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="reef" viewBox="0 0 24 24"><path d="M2 20L7 6L11 14L16 3L22 20ZM7 6L10 12M13 16L16 10L17 13" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r0" viewBox="0 0 24 24"><path d="M9 21Q1 19 3 10T15 3Q23 5 21 13T10 17Q6 13 9 9T16 10Q17 14 13 13M9 21L19 20L21 13" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r1" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 0-18a9 9 0 1 1 0 18ZM6 11Q7 7 11 6" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r2" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20ZM7 17L10 10L17 7L14 14Z" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r3" viewBox="0 0 24 24"><path d="M7 19Q7 23 11 21Q13 19 10 15Q6 11 11 8L6 7L9 4L13 4L15 2L17 7Q13 10 17 12Q19 17 13 18M10 5h1" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r4" viewBox="0 0 24 24"><path d="M5 19L2 6L8 11L12 4L16 11L22 6L19 19ZM5 16H19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r5" viewBox="0 0 24 24"><path d="M13 5L18 10M15 7L12 10Q8 9 6 12L3 17L7 21L13 18Q16 16 15 12L18 9L21 6L17 2L13 5ZM6 14L10 18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r6" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20ZM12 5L14 10L19 12L14 14L12 19L10 14L5 12L10 10Z" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r7" viewBox="0 0 24 24"><path d="M8 19L10 7H14L16 19ZM6 21H18M8 7L12 3L16 7ZM3 8H6M18 8H21M9 14L15 11" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r8" viewBox="0 0 24 24"><path d="M3 18L17 3L21 7L6 21ZM12 9L15 12M7 16h1M10 13h1" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r9" viewBox="0 0 24 24"><path d="M5 3H19M5 21H19M7 3Q6 8 12 12Q6 16 7 21M17 3Q18 8 12 12Q18 16 17 21M9 18H15" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r10" viewBox="0 0 24 24"><path d="M5 5V10Q5 14 12 14Q19 14 19 10V5M12 21V2M10 5L12 2L14 5M3 7L5 4L7 7M17 7L19 4L21 7" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r11" viewBox="0 0 24 24"><path d="M4 20L13 11M9 19L7 17M12 16L10 14M16 12a5 5 0 1 1 0-10a5 5 0 1 1 0 10ZM16 7h.1" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r12" viewBox="0 0 24 24"><path d="M4 9H20L17 19H7ZM4 9L9 5H15L20 9M10 5V2H14V5M6 22H18M12 16Q9 15 12 12Q15 15 12 16Z" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r13" viewBox="0 0 24 24"><path d="M3 18H21Q18 16 18 11Q18 5 12 5Q6 5 6 11Q6 16 3 18ZM10 21H14M11 5V2H13V5M5 15H19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<symbol id="r14" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12ZM12 16a4 4 0 1 1 0-8a4 4 0 1 1 0 8ZM12 1V4M12 20V23" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/></symbol>
+<g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<symbol id="glow" viewBox="0 0 24 24"><path d="M9 3Q9 11 2 12Q9 13 9 21Q10 13 16 12Q10 11 9 3ZM18 2V9M15 5.5H21M19 15V21M16 18H22"/></symbol>
+<symbol id="beacon" viewBox="0 0 24 24"><path d="M5 21H19M8 20L10 10H14L16 20M8 10H16M9 10V6H15V10M8 6L12 2L16 6M3 5L6 7M3 10L6 9M21 5L18 7M21 10L18 9M9 17L15 14"/></symbol>
+<symbol id="bays" viewBox="0 0 24 24"><path d="M12 3V21M3 12H9M3 12L6 9M3 12L6 15M21 12H15M21 12L18 9M21 12L18 15M2 5Q5 2 9 5M15 19Q18 22 22 19"/></symbol>
+<symbol id="pod" viewBox="0 0 24 24"><path d="M8 3H16Q20 7 20 13L18 19H6L4 13Q4 7 8 3ZM4 14H20M12 6V12M9 9H15M3 22H21"/></symbol>
+<symbol id="signal" viewBox="0 0 24 24"><path d="M5 9L12 6L19 9V17L12 21L5 17ZM5 9L12 13L19 9M12 13V21M2 7Q5 2 12 2Q19 2 22 7"/></symbol>
+<symbol id="survey" viewBox="0 0 24 24"><path d="M2 8V3H7M17 3H22V8M2 16V21H7M17 21H22V16M5 17L9 10L11 13L15 6L19 17Z"/></symbol>
+<symbol id="whale" viewBox="0 0 24 24"><path d="M2 15C3 8 10 7 15 13Q20 16 20 10Q16 10 16 6Q20 6 20 8Q21 5 23 5L22 11Q22 19 13 20Q4 21 2 15ZM6 14H6.2M8 7Q8 3 5 3M10 7Q10 4 13 4M3 17H10"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M3 18H21Q18 16 18 11Q18 5 12 5Q6 5 6 11Q6 16 3 18ZM10 21H14M11 5V2H13V5M5 15H19M3 7L2 11M21 7L22 11"/></symbol>
+<symbol id="vault" viewBox="0 0 24 24"><path d="M4 21V10Q4 4 12 2Q20 4 20 10V21M2 21H22M8 21V11Q8 7 12 6Q16 7 16 11V21M12 10L14 13L12 16L10 13Z"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12ZM12 16a4 4 0 1 1 0-8a4 4 0 1 1 0 8ZM12 1V4M12 20V23M4 4L6 6M20 4L18 6"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2L21 6Q21 17 12 22Q3 17 3 6ZM8 12L11 15L16 9"/></symbol>
+<symbol id="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="heat" viewBox="0 0 24 24"><path d="M3 20H21M6 16Q3 13 6 10T6 4M12 16Q9 13 12 10T12 4M18 16Q15 13 18 10T18 4"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M9 2H15V9H22V15H15V22H9V15H2V9H9Z"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 13H7L10 4L14 20L17 13H22M4 7Q1 10 4 17M20 7Q23 10 20 17"/></symbol>
+<symbol id="calm" viewBox="0 0 24 24"><path d="M2 8Q6 5 10 8T22 8M2 15Q6 12 10 15T22 15"/></symbol>
+<symbol id="mirror" viewBox="0 0 24 24"><path d="M12 2V22M2 5L9 9V15L2 19ZM22 5L15 9V15L22 19Z"/></symbol>
+<symbol id="fault" viewBox="0 0 24 24"><path d="M2 13H10V5H21M17 2L21 5L17 8M22 12H15V20H3M6 17L3 20L6 23"/></symbol>
+</g>
+<symbol id="sub" viewBox="0 0 48 30">
+ <g stroke="#071b31" stroke-linejoin="round" stroke-width="2">
+ <path d="M17 9V3H11M11 27H32" stroke="#b1f6ff" stroke-width="3"/>
+ <path d="M35 15L45 8V25L35 18" fill="#ff8838"/>
+ <rect x="3" y="6" width="36" height="20" rx="10" fill="#ffb83d"/>
+ <circle cx="15" cy="16" r="7" fill="#39dbf4"/>
+ <path d="M27 14H33M27 18H33"/>
+ </g><circle cx="13" cy="14" r="2.8" fill="#fff"/>
+</symbol>
+</svg>

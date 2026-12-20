@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#154357"/><stop offset=".32" stop-color="#318888"/><stop offset=".57" stop-color="#f6b66a"/><stop offset=".7" stop-color="#f47147"/>
+  </linearGradient>
+  <linearGradient id="sea" x2=".15" y2="1">
+   <stop stop-color="#23888b"/><stop offset=".48" stop-color="#0a5265"/><stop offset="1" stop-color="#062537"/>
+  </linearGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff5ad"/><stop offset="1" stop-color="#ff9962"/></linearGradient>
+  <linearGradient id="paper" x2=".45" y2="1"><stop stop-color="#fffef2"/><stop offset=".57" stop-color="#fff1cf"/><stop offset="1" stop-color="#f3a259"/></linearGradient>
+  <linearGradient id="fold" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#ffbe4e"/><stop offset=".45" stop-color="#ff7035"/><stop offset="1" stop-color="#c02f29"/></linearGradient>
+  <g id="card">
+   <rect x="-6" y="6" width="195" height="285" rx="18" fill="#051d30" opacity=".42"/>
+   <rect width="195" height="285" rx="18" fill="url(#paper)" stroke="#fff9df" stroke-width="4"/>
+   <rect x="11" y="11" width="173" height="263" rx="11" fill="none" stroke="#d79962" stroke-width="2"/>
+  </g>
+  <path id="spade" d="M0-65C-15-37-61-20-61 16C-61 51-27 60-7 31Q-7 51-26 65H26Q7 51 7 31C27 60 61 51 61 16C61-20 15-37 0-65Z"/>
+  <path id="heart" d="M0 60C-6 45-61 9-61-20C-61-64-16-71 0-41C16-71 61-64 61-20C61 9 6 45 0 60"/>
+  <path id="wing" d="M0 0Q21-2 32 8Q41-6 72-11Q46 0 34 17Q16 4 0 0Z"/>
+  <path id="roof" d="M-42 0Q-21-4 0-19Q21-4 42 0L33 6H-33Z"/>
+  <path id="gleam" d="M-5 0Q0-1 0-9Q0-1 5 0Q0 1 0 9Q0 1-5 0"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H960V520H0Z"/>
+ <circle fill="url(#sun)" cx="666" cy="311" r="226"/>
+ <circle fill="none" stroke="#ffe898" opacity=".45" stroke-width="2" cx="666" cy="311" r="241"/>
+ <g fill="#fff8cc" opacity=".65">
+  <path d="M78 189L275 173L295 155L372 149L422 165H490L517 175ZM710 182L931 141L960 141V160ZM860 203L960 187V196Z"/>
+  <use href="#gleam" x="129" y="94"/><use href="#gleam" x="603" y="46"/><use href="#gleam" x="911" y="90"/>
+ </g>
+ <path fill="#577477" d="M0 259L51 225L190 324L274 287L327 314L446 265L550 360L723 390L833 321L885 339L960 264V462H0Z"/>
+ <path fill="#245366" d="M0 339L68 296L134 324L207 316L341 383L535 426L792 386L892 377L960 330V465H0Z"/>
+ <g fill="#113f4c">
+  <path d="M0 380Q97 354 170 398L243 403Q372 403 420 453H0ZM763 447Q858 395 960 380V462Z"/>
+  <g transform="translate(259 312)">
+   <path d="M-19 90L-15 0H15L19 90M-2 0V-35H2V0Z"/>
+   <use href="#roof" transform="scale(.68)"/><use href="#roof" transform="translate(0 26) scale(.85)"/>
+   <use href="#roof" y="52"/><use href="#roof" transform="translate(0 78) scale(1.14)"/>
+   <path stroke="#ffd789" stroke-width="7" stroke-dasharray="3 6" d="M-10 11H12M-11 37H13M-13 63H16"/>
+  </g>
+  <use href="#wing" transform="translate(322 107) rotate(-8)"/>
+  <use href="#wing" transform="translate(253 139) scale(.6)"/>
+  <use href="#wing" transform="translate(395 65) scale(.48)"/>
+ </g>
+ <path fill="url(#sea)" d="M0 444H960V720H0Z"/>
+ <path fill="#ffd48c" d="M442 445H960L590 457ZM613 468L957 459L858 470ZM727 495L931 478L879 492ZM123 460L386 449L328 459Z"/>
+ <path fill="#59d6bb" opacity=".65" d="M8 527L370 477L275 497ZM390 672L859 566L707 618ZM732 703L960 642V660ZM791 550L960 506V517ZM0 558L212 531L91 556Z"/>
+ <path fill="#082937" d="M165 614L782 492L871 480L702 570L420 617L621 563Z"/>
+ <g transform="translate(311 274) rotate(-31)">
+  <use href="#card"/>
+  <path fill="#e54a35" d="M32 17L44 35L32 54L20 35ZM95 64L151 137L95 210L39 137Z"/>
+ </g>
+ <g transform="translate(476 146) rotate(-10)" fill="#ef5037">
+  <use href="#card"/><use href="#heart" transform="translate(33 36) scale(.25)"/>
+  <use href="#heart" transform="translate(96 127) scale(.91)"/>
+ </g>
+ <g transform="translate(654 158) rotate(13)" fill="#0b3946">
+  <use href="#card"/><use href="#spade" transform="translate(32 36) scale(.25)"/>
+  <use href="#spade" transform="translate(99 132)"/>
+  <path d="M62 150Q45 129 88 99Q60 133 62 150" fill="#48a699"/>
+ </g>
+ <path fill="#ffedb6" d="M265 389L596 432L931 337L742 511L471 561Z"/>
+ <path fill="url(#fold)" d="M280 397L606 443L922 345L717 520L470 557Z"/>
+ <path fill="#aa312b" d="M280 397L606 443L470 557Z"/>
+ <path fill="#ffb541" d="M299 409L603 450L560 482Z"/>
+ <path fill="#ffe3a2" d="M470 557L596 432L919 345Z"/>
+ <path fill="#f25a36" d="M470 557L696 430L717 520Z"/>
+ <path fill="#ae372e" d="M696 430L717 520L783 464Z"/>
+ <path fill="#87e4cc" d="M70 602L446 539Q337 529 319 499Q369 521 455 516L394 483L520 536L743 496L894 439L802 498L927 461L758 545L255 627L438 569Z"/>
+ <path fill="#fffae0" d="M309 569L485 541L436 517L532 535L701 502Q802 491 885 409Q881 440 837 471L911 450L775 511L524 557L648 525Z"/>
+ <path fill="#fff9db" d="M109 503L293 460L372 462ZM226 536L371 508L401 519ZM512 621L857 535L728 586Z"/>
+ <g fill="#fff7c1">
+  <use href="#gleam" transform="translate(401 210) scale(2.7)"/>
+  <use href="#gleam" transform="translate(850 302) scale(1.8)"/>
+  <use href="#gleam" transform="translate(822 567) scale(2)"/>
+  <circle cx="892" cy="405" r="8"/><circle cx="914" cy="383" r="4"/><circle cx="762" cy="549" r="7"/>
+  <circle cx="364" cy="491" r="5"/><circle cx="301" cy="518" r="7"/><circle cx="273" cy="513" r="3"/>
+ </g>
+</svg>

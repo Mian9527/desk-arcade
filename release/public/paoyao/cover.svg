@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 600">
+ <defs>
+  <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#0c3946"/><stop offset=".5" stop-color="#429995"/><stop offset=".79" stop-color="#f9dcab"/></linearGradient>
+  <linearGradient id="card" x2=".3" y2="1"><stop stop-color="#fffcef"/><stop offset="1" stop-color="#f2dbab"/></linearGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffd27e"/><stop offset="1" stop-color="#fb5b3b"/></linearGradient>
+  <linearGradient id="drift" x2=".3" y2="1"><stop stop-color="#98ccc3"/><stop offset="1" stop-color="#38747a"/></linearGradient>
+  <path id="fir" d="M0 0l-14 35 7-2-17 28 11-3-18 33 11-4-21 35 34-8v18H7v-18l34 8-21-35 11 4-18-33 11 3L7 33l7 2Z"/>
+  <path id="snow" d="M0 1l14 34-15-8-13 8zm-7 33l-17 27 20-11 13 4-12-11zm0 25l-24 32 27-15 18 1-16-8zm-6 26l-28 37 33-17 29 4-27-11z" fill="#b7e2d1"/>
+  <g id="tree"><use xlink:href="#fir"/><use xlink:href="#snow"/></g>
+  <g id="forest">
+   <use xlink:href="#fir" transform="translate(0 20) scale(.85)"/><use xlink:href="#fir" x="37"/>
+   <use xlink:href="#fir" transform="translate(70 39) scale(.7)"/><use xlink:href="#fir" transform="translate(105 24) scale(.84)"/>
+  </g>
+  <g id="flake" stroke="#fff2ce" fill="none" stroke-width="3" stroke-linecap="round">
+   <path id="branch" d="M0-18v36M-5-13l5 5 5-5M-5 13l5-5 5 5"/>
+   <use xlink:href="#branch" transform="rotate(60)"/><use xlink:href="#branch" transform="rotate(-60)"/>
+  </g>
+  <g id="paper">
+    <rect width="185" height="287" x="-7" y="8" rx="16" fill="#082634" opacity=".45"/>
+    <rect width="185" height="287" rx="16" fill="url(#card)" stroke="#fff9de" stroke-width="4"/>
+    <rect width="161" height="263" x="12" y="12" rx="9" fill="none" stroke="#ceab74" stroke-width="1.5"/>
+  </g>
+  <path id="spade" d="M0-40C-9-23-37-16-36 5q4 30 32 13l-9 18h26L4 18Q32 35 36 5C37-16 9-23 0-40"/>
+  <path id="heart" d="M0 34C-60-10-27-50 0-24 27-50 60-10 0 34"/>
+  <path id="four" fill-rule="evenodd" d="M43 21H32L18 46v6h17v8h8v-8h5v-7h-5zm-8 10v14h-9z"/>
+  <path id="ace" fill-rule="evenodd" d="M28 21h9l14 39h-9l-3-9H26l-3 9h-9zm4 10-4 14h9z"/>
+  <path id="spark" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#fff4bc"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h800v600H0z"/>
+ <circle cx="538" cy="260" r="214" fill="url(#sun)"/>
+ <circle cx="538" cy="260" r="227" stroke="#fad393" stroke-width="2" fill="none" opacity=".6"/>
+ <path d="M0 207h325l-185 10H0zm0 37h406l-260 17H0zm650-98 150-29v29z" fill="#ffe4ab" opacity=".56"/>
+ <path fill="#296574" d="M0 355 178 184l83 74 44-27 109 109 127-136 49 55 103-97 107 112v212H0Z"/>
+ <path fill="#d6e9d3" d="m75 283 103-99 83 74 44-27 29 29-33-12-41 35-69-48 14 37-39-48-70 56 29-37zm530-38 88-83 107 112-103-80 20 40-36-37z"/>
+ <g fill="#134652">
+   <use xlink:href="#forest" x="0" y="245"/><use xlink:href="#forest" x="105" y="258"/><use xlink:href="#forest" x="210" y="271"/>
+   <use xlink:href="#forest" x="315" y="260"/><use xlink:href="#forest" x="675" y="254"/>
+ </g>
+ <path d="M0 331Q316 417 800 295V600H0Z" fill="url(#drift)"/>
+ <g transform="translate(154 298)">
+  <path fill="#632f24" d="M0 34 46 0h91l27 30v48H0Z"/><path d="M0 34 46 0l35 31v44H0Z" fill="#b34c30"/>
+  <path d="M44 3h91l44 31H78Z" fill="#193c43"/><path d="M-15 40 40-6h103l36 31H78L42 4Z" fill="#fef2d4"/>
+  <path d="M20 35h32v24H20zM93 42h21v16H93zm33 0h21v16h-21z" fill="#ffbf4a"/>
+  <path d="M36 35v24M20 47h32" stroke="#803319" stroke-width="4"/>
+  <path d="M97-4v-21h15V0Z" fill="#763626"/><path d="M95-25h20" stroke="#fff4ce" stroke-width="7"/>
+  <path fill="#eafbe4" opacity=".5" d="M107-30q25-22-20-38t-68-50q0 27 53 51t35 37"/>
+ </g>
+ <path d="M0 386Q134 337 311 372T800 332V600H0Z" fill="#d5e9d5"/>
+ <g fill="#0b3241">
+  <use xlink:href="#tree" transform="translate(35 152) scale(2.2)"/><use xlink:href="#tree" transform="translate(105 278) scale(1.25)"/>
+  <use xlink:href="#tree" transform="translate(778 192) scale(2)"/>
+ </g>
+ <g transform="translate(308 213) rotate(-23)" fill="#143745">
+  <use xlink:href="#paper"/><use xlink:href="#four"/><use xlink:href="#spade" transform="translate(33 78) scale(.34)"/>
+  <use xlink:href="#spade" transform="translate(94 145) scale(1.5)"/>
+ </g>
+ <g transform="translate(433 150) rotate(-4)" fill="#d34029">
+  <use xlink:href="#paper"/><use xlink:href="#four"/><path d="m33 64 12 15-12 15-12-15zm60 21 45 59-45 59-45-59z"/>
+ </g>
+ <g transform="translate(566 157) rotate(15)" fill="#d34029">
+  <use xlink:href="#paper"/><use xlink:href="#ace"/>
+  <use xlink:href="#heart" transform="translate(33 78) scale(.37)"/>
+  <use xlink:href="#heart" transform="translate(93 146) scale(1.69)"/>
+  <use xlink:href="#flake" transform="translate(93 142) scale(1.24)"/>
+  <use xlink:href="#ace" transform="translate(185 287) rotate(180)"/>
+ </g>
+ <path fill="#457f82" d="M0 392Q194 366 431 431T800 369V600H0Z"/>
+ <path fill="#a9d9cb" d="M180 395Q323 402 456 432T800 362V450L559 500Z"/>
+ <path fill="#123b45" d="M0 387C300 341 501 588 800 374V600H0Z"/>
+ <path fill="#092b36" d="M0 421C290 380 544 624 800 414V600H0Z"/>
+ <g fill="#082832"><use xlink:href="#tree" transform="translate(746 319) scale(1.6)"/><use xlink:href="#tree" transform="translate(670 410) scale(1.2)"/><use xlink:href="#tree" transform="translate(795 347) scale(2.15)"/></g>
+ <use xlink:href="#flake" x="135" y="96"/><use xlink:href="#flake" x="757" y="61"/><use xlink:href="#flake" x="288" y="159"/>
+ <use xlink:href="#spark" x="65" y="68"/><use xlink:href="#spark" x="213" y="152"/><use xlink:href="#spark" x="381" y="81"/><use xlink:href="#spark" x="587" y="89"/><use xlink:href="#spark" x="540" y="483"/>
+ <g fill="#fff6ce"><circle cx="222" cy="39" r="4"/><circle cx="60" cy="120" r="3"/><circle cx="335" cy="51" r="3"/><circle cx="268" cy="202" r="4"/><circle cx="691" cy="86" r="4"/><circle cx="198" cy="115" r="2"/><circle cx="420" cy="454" r="4"/></g>
+</svg>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>跑胡子</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header class="bar">
+<a href="/">‹ 返回街机厅</a>
+<strong><img src="mark.svg" alt="">跑胡子</strong>
+<nav>
+<button data-act="audio" id="audio">音效开</button>
+<button data-act="guide">玩法教学</button>
+<button data-act="pause" id="pause" hidden>暂停</button>
+</nav>
+</header>
+<main id="app"></main>
+<dialog id="sheet" aria-labelledby="heading"></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

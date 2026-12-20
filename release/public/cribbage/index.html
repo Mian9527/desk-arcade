@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>克里比奇</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header class="bar">
+<a href="/" class="exit">‹　回街机厅</a>
+<div class="brand"><img src="mark.svg" alt="">克里比奇</div>
+<nav>
+<button data-do="sound" id="sound">音效开</button>
+<button data-do="rules">玩法教学</button>
+<button data-do="pause" id="pause" hidden>暂停</button>
+</nav>
+</header>
+<main id="app"></main>
+<dialog id="panel" aria-labelledby="heading"></dialog>
+<div role="status" id="status"></div>
+</body>
+</html>

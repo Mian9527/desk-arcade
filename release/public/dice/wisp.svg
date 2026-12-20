@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260">
+<defs>
+<linearGradient id="ice" x2=".6" y2="1"><stop stop-color="#fff9c5"/><stop offset=".42" stop-color="#c6efef"/><stop offset=".54" stop-color="#7595b1"/><stop offset="1" stop-color="#31375b"/></linearGradient>
+<linearGradient id="red" x2=".2" y2="1"><stop stop-color="#ffaf50"/><stop offset=".3" stop-color="#e82d38"/><stop offset="1" stop-color="#590f47"/></linearGradient>
+<linearGradient id="metal" x2=".3" y2="1"><stop stop-color="#fff5ae"/><stop offset=".42" stop-color="#ebb05a"/><stop offset=".61" stop-color="#9a5140"/><stop offset="1" stop-color="#f7c170"/></linearGradient>
+<linearGradient id="violet" x2=".3" y2="1"><stop stop-color="#ab80d6"/><stop offset=".38" stop-color="#644795"/><stop offset=".63" stop-color="#402654"/><stop offset="1" stop-color="#1a1235"/></linearGradient>
+<radialGradient id="fire"><stop stop-color="#fffed4"/><stop offset=".3" stop-color="#ffc356"/><stop offset="1" stop-color="#ff125c" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="151" cy="243" rx="108" ry="12" fill="#080d23" opacity=".64"/>
+<g stroke="#17132d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path fill="url(#red)" d="M129 228Q14 195 69 72Q68 124 94 120Q76 69 158 9Q133 57 172 85Q201 108 211 40Q270 123 206 181Q246 174 253 131Q258 221 129 228Z"/>
+<path fill="#ff9935" stroke="none" d="M144 214Q83 176 109 110Q116 134 127 115L138 66Q153 111 174 107T207 91Q223 156 173 178Z"/>
+<circle cx="143" cy="146" r="115" fill="url(#fire)" stroke="none"/>
+<path fill="url(#violet)" d="M144 86 206 116 182 184 142 229 100 185 73 112Z"/>
+<path fill="url(#metal)" d="M75 140Q43 117 34 68L58 96 95 109 142 88 185 105 240 76 228 112 192 145 178 191 140 214 105 190Z"/>
+<path fill="#2c163c" d="M77 114 143 139 201 113 171 173 138 200 109 172Z"/>
+<path fill="#fff7a9" stroke="#ff5b33" d="M94 134 132 148 121 162 106 155ZM151 150 183 132 168 157 156 162Z"/>
+<path fill="#e7314a" d="M141 82 161 116 142 142 121 116Z"/>
+<path d="M139 98 142 121" stroke="#fff5ac"/>
+<path fill="url(#red)" d="M35 221Q6 197 33 149Q26 174 48 179T35 221ZM252 210Q224 195 248 164Q245 183 264 173L278 140Q293 200 252 210Z"/></g></svg>

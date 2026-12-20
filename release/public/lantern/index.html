@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d20">
+  <title>灯市巡游</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="lantern.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="paint.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">‹　返回街机厅</a>
+    <nav>
+      <button id="guide">玩法教学</button>
+      <button id="sound">音效 开</button>
+      <button id="pause" hidden>暂停</button>
+    </nav>
+  </header>
+  <main>
+    <section id="home">
+      <div class="poster" aria-hidden="true"></div>
+      <div class="menu">
+        <div class="eyebrow">横向清版　◆　1–2 人同机</div>
+        <h1>灯市<span>巡游</span></h1>
+        <p class="intro">一鼓惊纸影，双狮闹长街。</p>
+        <div id="people" role="group" aria-label="游玩人数">
+          <button id="one" aria-pressed="true">单人舞狮</button>
+          <button id="two" aria-pressed="false">双人合作</button>
+        </div>
+        <button id="short" class="launch primary"><strong>短街挑战</strong><small>一街三波</small></button>
+        <button id="long" class="launch"><strong>五街巡游</strong><small>选彩头 · 自动存档</small></button>
+        <button id="load" class="launch" hidden><strong>继续巡游</strong><small id="slot"></small></button>
+        <p id="records"></p>
+        <p id="notice" role="status"></p>
+      </div>
+    </section>
+    <section id="game" hidden>
+      <canvas id="street" width="1120" height="630" aria-label="横向灯市街道，移动到纸影旁按住舞狮，走近收灯"></canvas>
+      <div id="pads"></div>
+    </section>
+    <section id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="heading">
+      <div class="card">
+        <div id="kicker" class="eyebrow"></div>
+        <h2 id="heading"></h2>
+        <p id="message"></p>
+        <div id="lesson" hidden>
+          <p><b>一　收灯过街</b>　上下左右走位，靠近纸影按住舞狮，自动转身连击。每波倒计时内打散全部纸影，走近金灯给全队补一格。收齐进入下一波，体力回满。第三波击败首领。</p>
+          <p><b>二　看色击鼓</b>　危险区由红转金时击鼓，挡住来袭并反震。底部双珠合拍时击鼓，防护更久、反击更强。合拍挥击也有额外伤害。</p>
+          <p><b>三　腾跃顶撞</b>　按方向腾跃，空中避险，俯冲顶撞、落地震开纸影。原地按会向前跳。腾跃、绣球、反震或舞狮第三击都能破盾。</p>
+          <p><b>四　绣球传彩</b>　按抛球自动瞄准。回球时靠近金圈自动接住，趁「连抛」再出手，最多叠三层。漏接稍后归队。双人优先回传队友，接彩后出手更快。</p>
+          <p><b>五　并肩巡游</b>　同机共享得分和灯，同波交替收灯得双倍灯分。队友倒地，靠近击鼓可救起。全队倒地或超时即败。长线每过一街选彩头，全程生效，每波开场本机存档。</p>
+          <div class="bindings"></div>
+          <p>二号也可用小键盘 1、2、3、5 出招。按 Esc 暂停或继续。鼠标按住场地追向指针并舞狮，右键击鼓。触屏拖动圆盘走位，按住动作键可连续出招。手机推荐横屏。</p>
+        </div>
+        <div id="actions"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="bindings"></footer>
+</body>
+</html>

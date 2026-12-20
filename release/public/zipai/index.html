@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#082e32">
+ <title>广西字牌</title>
+ <link rel="stylesheet" href="style.css">
+ <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+ <script defer src="engine.js"></script>
+ <script defer src="game.js"></script>
+</head>
+<body>
+ <header>
+  <a href="/">‹　返回街机厅</a>
+  <nav>
+   <button id="sound" data-act="sound">音效 开</button>
+   <button data-act="guide">玩法教学</button>
+   <button id="pause" data-act="pause" hidden>暂停</button>
+  </nav>
+ </header>
+ <main id="game"></main>
+ <div id="storage" role="status"></div>
+ <dialog id="panel" aria-labelledby="heading"></dialog>
+</body>
+</html>

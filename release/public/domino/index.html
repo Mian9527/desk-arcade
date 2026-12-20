@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>双六接龙</title>
+<link rel="icon" href="sailor.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<div id="shell">
+<header>
+<a href="/">‹ 返回街机厅</a>
+<div class="brand"><i>⚓</i> 双六接龙</div>
+<nav>
+<button id="audio" data-do="sound">音效开</button>
+<button data-do="rules">玩法教学</button>
+<button id="pause" data-do="pause" hidden>暂停</button>
+</nav>
+</header>
+<main id="game"></main>
+<div id="warning" role="status"></div>
+</div>
+<dialog id="panel" aria-labelledby="heading"></dialog>
+</body>
+</html>

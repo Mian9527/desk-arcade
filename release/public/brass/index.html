@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071e29">
+<title>百械斗场</title>
+<link rel="icon" href="cover.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="draw.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　回街机厅</a>
+  <div class="brand"><i class="cog"></i>百械斗场</div>
+  <nav><button data-do="help">玩法</button><button data-do="sound" id="sound">音效 开</button><button data-do="pause" id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+  <section id="menu" class="panel" hidden></section>
+  <section id="play" hidden>
+    <div id="strip" class="panel"></div>
+    <div class="arena">
+      <div id="deck">
+        <div id="ribbon"></div>
+        <canvas id="field" tabindex="0" width="1152" height="528" aria-label="左蓝右红，方向键移动光标，回车选择或换位"></canvas>
+        <div id="callout"></div>
+        <div id="bench"></div>
+        <section id="shop" class="panel"></section>
+      </div>
+      <aside id="side" class="panel"></aside>
+    </div>
+  </section>
+  <section id="page" class="panel" hidden></section>
+</main>
+<div id="shade" hidden><section role="dialog" aria-modal="true" aria-label="斗场菜单" id="modal" class="panel"></section></div>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

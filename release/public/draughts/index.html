@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102f2a">
+  <title>西洋跳棋</title>
+  <link rel="icon" href="red.svg">
+  <link rel="stylesheet" href="table.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="match.js"></script>
+  <script defer src="table.js"></script>
+</head>
+<body>
+  <header class="rail">
+    <a href="/"><span aria-hidden="true">‹</span> 回街机厅</a>
+    <div class="brand"><img src="crown.svg" alt="">西洋跳棋</div>
+    <nav><button id="sound">音效开</button><button id="help">玩法帮助</button></nav>
+  </header>
+  <main>
+    <div class="stage">
+      <div class="frame">
+        <span class="corner"></span><span class="corner"></span><span class="corner"></span><span class="corner"></span>
+        <div class="letters" id="files" aria-hidden="true"></div>
+        <div class="digits" id="ranks" aria-hidden="true"></div>
+        <div id="grid" aria-label="棋盘" role="group"></div>
+      </div>
+    </div>
+    <section class="paper" id="panel" aria-label="棋桌"></section>
+  </main>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="sheet" class="paper" aria-labelledby="dialogTitle"></dialog>
+</body>
+</html>

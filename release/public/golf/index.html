@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#073e40">
+  <title>海湾高尔夫</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="view.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　返回街机厅</a>
+  <nav>
+    <button id="sound">音效 开</button>
+    <button id="help">玩法</button>
+    <button id="pause" hidden>暂停</button>
+  </nav>
+</header>
+<main>
+  <section id="menu">
+    <div class="poster">
+      <div><span>海 岬 系 列　 /　18 洞</span>
+        <h1>海湾<br>高尔夫</h1>
+        <p>读风，越过浪尖，一杆贴旗。</p>
+      </div>
+    </div>
+    <div class="ticket">
+      <div class="kicker">球 会 签 到 <i>01 — 04</i></div>
+      <h2>谁来开球？</h2>
+      <div id="groups" class="row" aria-label="选择人数">
+        <button data-group="solo" aria-pressed="true">单人</button>
+        <button data-group="cpu">对电脑</button>
+        <button data-group="two">2 人</button>
+        <button data-group="three">3 人</button>
+        <button data-group="four">4 人</button>
+      </div>
+      <p id="groupinfo">独自挑战球场目标，刷新个人纪录</p>
+      <div id="routes" class="row">
+        <button data-route="0" aria-pressed="true">朝阳岬 · 经典</button>
+        <button data-route="1">潮生岛 · 分岔</button>
+      </div>
+      <div class="cut"></div>
+      <button class="event orange" id="near"><span>最近旗挑战<small>3 洞 · 每洞一杆 · 累计 ≤ 15 米</small></span>↗</button>
+      <button class="event" id="tour"><span>十八洞比杆<small>71 杆 · 逐杆自动保存</small></span>↗</button>
+      <button id="resume" hidden>继续比杆</button>
+      <p id="records"></p>
+    </div>
+  </section>
+  <section id="match" hidden>
+    <div id="field" tabindex="-1">
+      <canvas aria-label="点按或拖动球场瞄准，可用方向键微调"></canvas>
+      <div id="hud"><b id="hole"></b><b id="wind"></b></div>
+      <div id="call" hidden></div>
+      <button id="zoom" hidden>全景</button>
+    </div>
+    <div class="ticket" id="side">
+      <div class="kicker"><span id="format"></span><button id="card">计分卡</button></div>
+      <h2 id="player"></h2>
+      <p id="standing"></p>
+      <div class="row" id="stats"><span id="lie"></span><b id="distance"></b></div>
+      <div id="controls">
+        <div class="row adjust">
+          <button id="prev" aria-label="上一支球杆">‹</button>
+          <strong id="club"></strong>
+          <button id="next" aria-label="下一支球杆">›</button>
+        </div>
+        <div class="row"><b id="power"></b><b id="meters"></b></div>
+        <div class="bar"><div id="fill"></div></div>
+        <div class="row" id="adjust">
+          <button data-adjust="left">↶ 左</button><button data-adjust="right">右 ↷</button>
+          <button data-adjust="down">力 −</button><button data-adjust="up">力 ＋</button>
+          <button id="reset">推荐</button>
+        </div>
+        <p id="hint"></p>
+      </div>
+      <div id="report" hidden></div>
+      <div id="timing"><div></div><i id="needle"></i></div>
+      <button id="hit" class="orange">开始挥杆</button>
+      <p id="guide" aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="ticket" id="finish" hidden>
+    <div class="kicker">海 湾 球 会　 /　赛 果</div>
+    <h2 id="outcome"></h2>
+    <p id="summary"></p>
+    <div id="totals"></div>
+    <div id="board"></div>
+    <div class="row"><button id="back">返回菜单</button><button class="orange" id="again">再来一局</button></div>
+  </section>
+  <div id="warning" role="status" hidden></div>
+</main>
+<dialog id="modal">
+  <h2 id="title"></h2>
+  <div id="details"></div>
+  <div class="actions" id="actions"></div>
+</dialog>
+</body>
+</html>

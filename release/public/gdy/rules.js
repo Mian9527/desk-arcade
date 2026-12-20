@@ -85,7 +85,8 @@
       const m=fit(p,piles,opts);
       if(m)out.push(m);
     }
-    return out.sort((a,b)=>Number(bomb(b))-Number(bomb(a))||b.low-a.low);
+    return out.sort((a,b)=>Number(bomb(b))-Number(bomb(a))||b.low-a.low||
+      Number(b.kind==='run')-Number(a.kind==='run'));
   }
   // One representative per meaning is enough for hints. No power set search
   // as hands grow in the variant where all seats draw.
@@ -157,8 +158,24 @@
       }
       return score;
     }
-    return moves(hand,top,opts).map(m=>({m,score:value(m)}))
+    const ranked=moves(hand,top,opts).map(m=>({m,score:value(m)}))
       .sort((a,b)=>b.score-a.score).map(a=>a.m);
+    // A reply has only one legal run height. On lead, keep the strategic
+    // ranking of different card sets, but spend the same jokers high first.
+    if(top||!counts[16])return ranked;
+    const runs=new Map();
+    ranked.forEach((m,i)=>{
+      if(m.kind!=='run'||!m.cards.some(isJoker))return;
+      const key=m.cards.slice().sort((a,b)=>a-b).join(',');
+      if(!runs.has(key))runs.set(key,[]);
+      runs.get(key).push(i);
+    });
+    for(const slots of runs.values()){
+      if(slots.length<2)continue;
+      const high=slots.map(i=>ranked[i]).sort((a,b)=>b.low-a.low);
+      slots.forEach((i,n)=>ranked[i]=high[n]);
+    }
+    return ranked;
   }
   return {PACK_SIZE,deckSize,faceId,isJoker,unseen,faces,suits,rank,label,bomb,rules,beats,forms,moves,hasMove,caption,wildText,follow,invalid,suggest};
 });

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>四色牌</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹　返回街机厅</a>
+  <strong>四色牌</strong>
+  <nav><button data-act="sound" id="sound">音效开</button><button data-act="help">玩法教学</button><button data-act="pause" id="pause" hidden>暂停</button></nav>
+</header>
+<main id="table"></main>
+<div id="warning" role="status"></div>
+<section id="shade" role="dialog" aria-modal="true" aria-labelledby="heading" hidden></section>
+</body>
+</html>

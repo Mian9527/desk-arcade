@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#073830">
+  <title>纸牌接龙</title>
+  <link rel="stylesheet" href="table.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="deals.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <svg id="deck" width="0" height="0" aria-hidden="true"></svg>
+  <main>
+    <header>
+      <a href="/" id="hall">‹　街机厅</a>
+      <button id="menu" hidden>‹　主菜单</button>
+      <strong id="caption" hidden>纸牌接龙</strong>
+      <nav>
+        <button id="rules">玩法</button>
+        <button id="journal">战绩</button>
+        <button id="audio">音效 开</button>
+      </nav>
+    </header>
+    <section id="lobby">
+      <div id="hero" aria-hidden="true"></div>
+      <article>
+        <div class="eyebrow">单人牌桌　◆　经典七列</div>
+        <h1>纸牌接龙</h1>
+        <p class="lead">红黑交错排成列，四种花色从 A 收到 K。</p>
+        <div id="switch" aria-label="翻牌方式">
+          <button data-draw="1" aria-pressed="true">翻一张</button>
+          <button data-draw="3" aria-pressed="false">翻三张</button>
+        </div>
+        <div id="choices">
+          <button class="gold" id="short"><b>短局残局</b><small></small></button>
+          <button id="full"><b>完整接龙</b><small></small></button>
+        </div>
+        <button id="daily"><b>每日挑战</b><small></small></button>
+        <div id="more">
+          <button id="book">精选题册</button>
+          <button id="free">随机洗牌</button>
+        </div>
+      </article>
+    </section>
+    <section id="play" hidden>
+      <div class="readout">
+        <b id="round"></b>
+        <span>回收 <strong id="progress"></strong></span>
+        <span>得分 <strong id="score"></strong></span>
+        <span id="steps"></span>
+        <time id="time"></time>
+      </div>
+      <div id="board" aria-label="接龙牌桌"></div>
+      <div id="tip" role="status"></div>
+      <div id="tools">
+        <button id="undo" title="撤销 U">撤销</button>
+        <button id="hint" title="提示 H">提示</button>
+        <button id="auto" class="gold" title="完整预演成功后可收尾 A">自动收尾</button>
+        <button id="restart">重开</button>
+        <button id="pause" title="暂停 Esc">暂停</button>
+      </div>
+    </section>
+    <section id="away" hidden aria-label="已暂停">
+      <h2>已暂停</h2>
+      <button id="backtoplay">继续游戏</button>
+    </section>
+    <div id="warning" role="alert" hidden>无法写入本机，仅在当前页面保留进度</div>
+  </main>
+  <dialog id="sheet" aria-labelledby="heading">
+    <div class="inside">
+      <div class="eyebrow" id="kicker"></div>
+      <h2 id="heading"></h2>
+      <div id="copy"></div>
+      <div id="actions"></div>
+    </div>
+  </dialog>
+  <div id="ghost" hidden></div>
+</body>
+</html>

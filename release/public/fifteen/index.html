@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>十五拼图</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+ <a href="/">‹　回街机厅</a>
+ <div class="tools"><button id="audio">音效开</button><button id="guide">玩法说明</button></div>
+</header>
+<main>
+ <div id="ticket">
+  <section id="home">
+   <div class="rail"><svg width="52" height="30" viewBox="0 0 52 30" fill="currentColor" aria-hidden="true"><path d="M3 5h19v16H3zM1 2h23v3H1zm22 8h19l4 11H23zm10 -8h9l-2 9h-5zM2 22h46l3 4H1Z"/><path d="M7 8h10v8H7z" fill="#fff4d6"/><circle cx="11" cy="26" r="4"/><circle cx="34" cy="24" r="6"/></svg>环 湖 铁 路 · 木 拼 车 票</div>
+   <h1>十五拼图</h1>
+   <p class="lead">沿着空格滑动木块，拼回一窗湖光。</p>
+   <div class="tear"></div>
+   <button id="continue" class="line gold" hidden></button>
+   <button id="classic" class="line teal"><strong>经典 4×4</strong><small>随机全盘 · 不限步</small></button>
+   <button id="quick" class="line red"><strong>三步启程</strong><small>3×3 · 排好第一行</small></button>
+   <button id="tour" class="line"><strong>环湖之旅</strong><small id="stops">12 站 · 逐站闯关</small></button>
+   <div class="row"><button id="race">全盘竞速</button><button id="limit">限步挑战</button></div>
+   <div class="foot"><button id="book" class="link">本机纪录与回放</button><span>随手记　<kbd>B</kbd></span></div>
+  </section>
+  <section id="desk" hidden>
+   <div class="rail" id="tag"></div>
+   <h2 id="title"></h2>
+   <p id="objective"></p>
+   <div class="row stats">
+    <div><small>步数</small><b id="steps">0</b></div>
+    <div><small>用时</small><b id="time">00:00</b></div>
+    <div><small id="countLabel">归位</small><b id="count"></b></div>
+   </div>
+   <div id="progress"><div></div></div>
+   <div id="message" role="status"></div>
+   <div id="actions">
+    <div class="row"><button id="undo">撤销</button><button id="hint">提示</button><button id="pause" class="teal">暂停</button></div>
+    <div class="foot"><button class="link" id="retry">重开本局</button><button class="link" id="leave">保存回菜单</button></div>
+   </div>
+   <div id="playback" hidden>
+    <div class="row"><button id="prev">上一步</button><button id="auto" class="teal">播放</button><button id="next">下一步</button></div>
+    <button id="endReplay">退出回放</button>
+   </div>
+  </section>
+  <section id="sheet" hidden></section>
+ </div>
+ <section id="table" aria-label="滑块棋盘">
+  <div id="frame">
+   <i></i><i></i><i></i><i></i>
+   <div id="board"></div>
+   <div id="screen" hidden>旅程暂停</div>
+  </div>
+  <div id="switches">
+   <button id="digits" aria-pressed="false">数字</button>
+   <button id="art" aria-pressed="true">插画</button>
+   <button id="reference" aria-pressed="false">查看原图</button>
+  </div>
+ </section>
+</main>
+<div id="notice" role="alert" hidden>浏览器无法保存进度，仅本次页面有效。</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08182a">
+<title>双生遗迹</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="art.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<div id="app">
+<nav id="top">
+ <a href="/" id="hall">‹　街机厅</a>
+ <button id="menu" hidden>‹　主菜单</button>
+ <span class="spacer"></span>
+ <button id="people">单人切换</button><button id="help">玩法</button><button id="sound">音效开</button>
+</nav>
+<main id="home">
+ <div id="hero"></div>
+ <section>
+ <div class="eyebrow"><i></i> 双界协作解谜 <i></i></div>
+ <h1>双生遗迹</h1>
+ <p>一岸日光，一岸月影。<br>唤醒沉睡的机关，让两只精灵同时归位。</p>
+ <div class="entries">
+ <button id="quick"><b>一局探险</b><span id="shortInfo"></span></button>
+ <button id="journey"><b>双界旅程</b><span id="longInfo"></span></button>
+ <button id="duet"><b>双人合拍</b><span id="duetInfo"></span></button>
+ </div>
+ <div class="row"><button id="choose">自由选关</button><button id="map">旅程地图</button></div>
+ </section>
+ <div id="relics"></div>
+</main>
+<main id="atlas" hidden>
+ <section>
+ <div class="eyebrow" id="which"></div><h2 id="area"></h2>
+ <div id="tabs" class="row"></div>
+ <div id="list"></div>
+ <button id="trial"></button>
+ <p id="policy"></p>
+ </section>
+</main>
+<main id="play" hidden>
+ <div class="status"><span id="land"></span><h2 id="name"></h2><span id="count"></span><span id="gem"></span></div>
+ <div id="scenes">
+ <section class="scene"><div class="world"><strong>光界</strong><span></span></div>
+ <button id="sunRest" class="hold" aria-label="光灵原地等一拍" hidden>等一拍 <kbd>Q</kbd></button>
+ <canvas aria-label="光界浮岛，点相邻砖移动，点远处标记机关"></canvas></section>
+ <section class="scene"><div class="world"><strong>影界</strong><span></span></div>
+ <button id="moonRest" class="hold" aria-label="影灵原地等一拍" hidden>等一拍 <kbd>/</kbd></button>
+ <canvas aria-label="影界浮岛，点相邻砖移动，点远处标记机关"></canvas></section>
+ </div>
+ <div id="rhythm" hidden><span id="bridgeI">⇈ 同向</span><span id="bridgeV">⇅ 反向</span><span id="boxes"></span><span id="turn"></span></div>
+ <div id="notice" aria-live="polite"></div>
+ <div class="row" id="tools">
+ <button id="change">换灵 <kbd>空格</kbd></button>
+ <button id="swap">换位 <kbd>F</kbd></button>
+ <button id="undo"><span id="undoLabel">撤销</span> <kbd>Z</kbd></button>
+ <button id="reset">重置 <kbd>R</kbd></button>
+ <button id="hint">提示 <kbd>H</kbd></button>
+ <button id="pause">暂停 <kbd>Esc</kbd></button>
+ </div>
+</main>
+<small id="storage" hidden>本机无法存档，本次进度仅在页面内保留</small>
+</div>
+<dialog id="panel">
+<div class="eyebrow" id="kicker"></div><h2 id="heading"></h2>
+<div id="copy"></div><div id="options"></div>
+</dialog>
+</body>
+</html>

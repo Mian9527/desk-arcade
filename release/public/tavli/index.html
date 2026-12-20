@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>双陆棋</title>
+  <link rel="icon" href="cover.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="board.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="/" class="nav">‹ 回街机厅</a>
+    <h1><svg viewBox="0 0 56 42" aria-hidden="true"><path d="M1 3h17L10 38zm19 36h17L28 4zM39 3h16l-8 35z" fill="currentColor"/><circle cx="28" cy="29" r="5" fill="#102b28"/></svg>双陆棋</h1>
+    <nav><button id="sound"></button><button id="help">规则</button><button id="pause" hidden>暂停</button></nav>
+  </header>
+  <section id="desk">
+    <div id="table">
+      <canvas tabindex="0" aria-label="双陆棋棋盘。方向键选择棋尖，回车确认，H 提示，U 撤销。" aria-describedby="message"></canvas>
+      <div id="caption"><span id="route">琥珀从 24 走向 1</span><i></i><span id="opposite">墨玉从 1 走向 24</span></div>
+    </div>
+    <aside>
+      <div id="menu">
+        <div class="eyebrow">胡 桃 木 棋 室</div>
+        <h2>选择对局</h2>
+        <p>掷骰、筑墙、击退孤子。先把十五枚棋子全部移出棋盘的一方获胜。</p>
+        <div id="levels" aria-label="选择对手">
+          <button data-level="1">入门</button><button data-level="2">进阶</button><button data-level="3">高手</button><button data-level="0">双人</button>
+        </div>
+        <small id="partner"></small>
+        <button class="mode" data-mode="sprint"><b>短局冲刺</b><small>残局起步 · 各余六子</small></button>
+        <button class="mode" data-mode="classic"><b>标准完整赛</b><small>经典开局 · 一局定胜负</small></button>
+        <button class="mode" data-mode="match"><b>五分计分赛</b><small>跨局竞逐 · 先到五分</small></button>
+        <button id="toggle" aria-pressed="true">计分赛使用倍数方块<span></span></button>
+        <button id="resume" class="primary" hidden></button>
+        <small id="records"></small>
+      </div>
+      <div id="game" hidden>
+        <div class="eyebrow" id="round"></div>
+        <div id="players">
+          <div><b>琥珀</b><strong></strong><small></small></div>
+          <div><b>墨玉</b><strong></strong><small></small></div>
+        </div>
+        <div id="pace">
+          <span id="cube"></span>
+          <button id="speed" aria-pressed="false" hidden>电脑常速</button>
+        </div>
+        <div class="divider"></div>
+        <div id="status" aria-live="polite">
+          <h2 id="title"></h2>
+          <div id="dice"></div>
+          <p id="message"></p>
+        </div>
+        <div id="actions">
+          <div id="choices" role="group" aria-label="可选走法" hidden></div>
+          <button id="primary" class="primary"></button>
+          <button id="double"></button>
+          <button id="undo">撤销一步</button>
+          <button id="hint">提示走法</button>
+          <button id="home">返回菜单</button>
+        </div>
+        <small id="trail"></small>
+      </div>
+      <div id="chatpause" hidden>
+        <h2>对局暂停</h2>
+        <p>聊天时电脑会等你，回来后可从这一步继续。</p>
+        <button id="back" class="primary">继续对局</button>
+      </div>
+      <small id="warning" role="alert" hidden></small>
+    </aside>
+  </section>
+</main>
+<dialog id="popup">
+  <section id="rules" hidden>
+    <h2>沿着棋尖回家</h2>
+    <p>下排从右到左为 1～12，上排从左到右为 13～24。琥珀按数字递减走，经过 13 转到 12，最后抵达右下方 1～6。墨玉反向走，家在右上方 19～24。</p>
+    <h3>第一手怎么走</h3>
+    <p>点击「掷骰争先」，双方各掷一骰，同点重掷，大者先走这两枚骰。以后轮到谁，谁掷两骰。先点发光的棋尖，再点标了骰点的目标，也可拖放。选子后还能直接点走法按钮。</p>
+    <p>例如标准开局，琥珀掷出 3，墨玉掷出 1。琥珀可走 8 → 5，再走 6 → 5，正好守住 5。随时点「提示走法」看建议。</p>
+    <h3>用骰与击打</h3>
+    <p>一骰一步，可分给两子或同子连走，中途每一步都须合法。双数走四次。必须尽量用完，若两枚只能择一，必须用大点。亮起的走法已经过这些筛选。无路可走时点「跳过回合」。确认前可逐步撤销。</p>
+    <p>两枚同色子能封住棋尖。一枚孤子会被落在此处的对手击到中栏。中栏有子必须先入场，骰点为 1～6 时，琥珀进入 24～19，墨玉进入 1～6。</p>
+    <h3>移出与得分</h3>
+    <p>所有在盘棋子都进了自己家，才可移出。琥珀点右下窄槽，墨玉点右上窄槽。点数刚好够时可直接移出，点数过大时仅能移出离出口最远的棋子。两骰都能移出同一子时，点窄槽用标出的点数，点走法按钮可指定用哪枚骰。余距是全队到出口的总步数。</p>
+    <p>对方已移出至少一子得 1 分。对方一子未出得 2 分，若还留在中栏或赢家家里则得 3 分。短局双方各已移出九子，标准赛只比一局。计分赛逐局累加，先到 5 分获胜。</p>
+    <h3>倍数方块 · 仅计虚拟比赛分</h3>
+    <p>争先后，在自己掷骰之前可提议翻倍。拒绝者按原倍数输本局，接受者取得方块，下次只有持有者能再提。结算分乘当前倍数。翻倍已不影响双方胜负时不再提议。</p>
+    <p>首次有人只差 1 分获胜，紧接的一局禁用方块，之后恢复。落后时可借方块追分，领先时要防对方反提。</p>
+    <h3>键盘与存档</h3>
+    <p>方向键切换可选位置，回车确认。选子后可按对应的数字键 1～6 用骰。H 显示建议，再按回车可执行这一步。U 撤销，空格执行主操作，Esc 取消选择或暂停。</p>
+    <p>点击「电脑常速」切换快走，只改变展示速度。每种赛制各保留一份本机进度，选择相同赛制可继续或重开。</p>
+  </section>
+  <section id="notice"><h2></h2><p></p></section>
+  <div id="responses"></div>
+</dialog>
+</body>
+</html>

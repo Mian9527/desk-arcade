@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082730">
+<title>掼蛋</title>
+<link rel="icon" href="cover.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+ <a href="/">‹ 街机厅</a>
+ <strong>掼蛋</strong>
+ <nav>
+  <button data-do="sound" id="sound">音效开</button>
+  <button data-do="rules">玩法</button>
+  <button data-do="pause" id="pause" hidden>暂停</button>
+ </nav>
+</header>
+<main id="app"></main>
+<div role="status" id="notice" hidden></div>
+<section id="overlay" hidden></section>
+<template id="manual">
+ <article class="copy">
+ <h3>四人结对，先走先赢</h3>
+ <p>两副牌，每人 27 张。南席和北席一队，另两位是对手。随机首发，按南 → 东 → 北 → 西循环。轮到你时点牌选中，再点「出牌」。也可以连点「提示」轮换组合，或点「理牌」换排序。</p>
+ <h3>这一圈怎么接</h3>
+ <p>首家任出，其他人出更大的同型牌或炸弹，也可以「不出」。有人再压时你还能接。其余在场者都放弃，最后出牌的人重新领出。如果他已经走完，由他的搭档接风领出。搭档在领跑时，可以先把大牌留下拦对面。</p>
+ <h3>看懂级牌与逢人配</h3>
+ <p>大王 ＞ 小王 ＞ 本副级牌 ＞ A 到 2。对子、三张和同点炸弹也看这个顺序。红桃级牌单出仍是级牌，两张单独作级对。搭配时能替任意普通牌，不能变王。比如打 2 时选 77、88 和 ♥2，点「换配法」可以改为三张 8 带对 7。</p>
+ <p>单张、同点对子（同色双王也行）、三张、三带一对（比三张）。顺子正好五张，三连对是连续三对，钢板是连续两组三张。连续牌型中级牌回原位，A 可放两端，不能绕圈，王不参与。例：A2345 最小，10JQKA 最大。</p>
+ <p>炸弹压全部普通牌。四王炸 ＞ 十至六张同点炸 ＞ 同花顺 ＞ 五张炸 ＞ 四张炸。同张数比牌点，同花顺按顺子比。点亮的金边 ♥ 是逢人配，出牌后小箭头显示替代点数。</p>
+ <h3>每副如何结算</h3>
+ <p>先走完的是头游，头游方赢一副。搭档是二游（双上，立即收局）、三游、末游，各升 3、2、1 级，最多到 A。下副打本副头游方的新等级。己方打 A 时要拿头游，且搭档不能垫底，才能过 A 赢全场。没过可再冲，另一队拿头游则换他们打。</p>
+ <p>一副速战只看本副头游。淮安经典长局打到过 A，竞技桌长局最多八副，过 A 提前赢，打满比级数，同级和局。可自定每队累计三次冲 A 未过是否退回 2。两桌为家庭玩法，采用不同赛事及民间口径组合。</p>
+ <h3>下一副先换牌</h3>
+ <p>末游贡给头游，双下则两人都贡。交出除红桃级牌外最大的一张，等大可选。双贡大牌给头游，小牌给二游，同大各贡上家。收贡者从原手牌还一张。经典桌任选，竞技桌不得高于 10（级牌按大牌算），没有就还最小。大贡者首发，等大由头游下家先出。</p>
+ <p>进贡方手里的两张大王能抗贡，单贡须一人拿齐，双贡可分持。抗贡免换牌，由头游先出。还牌定齐才公开，点「牌谱」可查。</p>
+ <h3>操作和续玩</h3>
+ <p>手牌可用左右键移动，空格选择，回车出牌，H 提示，P 不出，Esc 暂停，B 随手记。用 Tab 也能逐项操作。点「加速」缩短电脑思考时间。你走完后可快速看完本副。</p>
+ <p>按步自动保留最近一桌。双人同屏由两人轮流接手南北席，交接时遮牌，另一人请移开视线。切出后需手动恢复。所有积分仅用于桌内升级。</p>
+ </article>
+</template>
+</body>
+</html>

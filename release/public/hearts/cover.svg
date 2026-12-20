@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 720">
+<defs>
+ <radialGradient id="sky" cx=".61" cy=".39" r=".74"><stop stop-color="#297e74"/><stop offset=".53" stop-color="#104449"/><stop offset="1" stop-color="#051b29"/></radialGradient>
+ <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff6bf"/><stop offset=".35" stop-color="#e3aa55"/><stop offset=".56" stop-color="#ffeaaa"/><stop offset="1" stop-color="#ad622c"/></linearGradient>
+ <linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fffced"/><stop offset=".8" stop-color="#ffeac1"/><stop offset="1" stop-color="#e9bf81"/></linearGradient>
+ <linearGradient id="red" x2=".75" y2="1"><stop stop-color="#ff8c61"/><stop offset=".37" stop-color="#ed4049"/><stop offset="1" stop-color="#901d42"/></linearGradient>
+ <linearGradient id="jade" x2="0" y2="1"><stop stop-color="#70d2a4"/><stop offset="1" stop-color="#0f4c4d"/></linearGradient>
+ <pattern id="waves" width="88" height="44" patternUnits="userSpaceOnUse"><path d="M-44 44a44 44 0 0 1 88 0a44 44 0 0 1 88 0M0 66a44 44 0 0 1 88 0M0 22a44 44 0 0 1 88 0" fill="none" stroke="#bde3be" opacity=".08"/></pattern>
+ <path id="heart" d="M0 52C-10 32-56 12-56-19C-56-51-15-62 0-33C15-62 56-51 56-19C56 12 10 32 0 52Z" fill="url(#red)"/>
+ <path id="spade" d="M0-58C-12-35-54-15-54 12C-54 39-21 49-6 26Q-7 44-20 53H20Q7 44 6 26C21 49 54 39 54 12C54-15 12-35 0-58Z" fill="#122e39"/>
+ <path id="star" d="M0-27Q2-2 18 0Q2 2 0 27Q-2 2-18 0Q-2-2 0-27" fill="#ffe59a"/>
+ <g id="card">
+ <rect x="-132" y="-193" width="264" height="392" rx="22" fill="#031726" opacity=".5" transform="translate(-10 18)"/>
+ <rect x="-132" y="-193" width="264" height="386" rx="22" fill="url(#paper)" stroke="url(#gold)" stroke-width="6"/>
+ <rect x="-119" y="-180" width="238" height="360" rx="14" fill="none" stroke="#b57940" stroke-width="2"/>
+ <path d="M-71-174H71L113-132V132L71 174H-71L-113 132V-132Z" fill="none" stroke="#cca35f" stroke-width="2"/>
+ </g>
+ <g id="leaf"><path d="M0 0Q-32-128 52-173Q67-49 0 0" fill="url(#jade)" stroke="#cca563" stroke-width="2"/><path d="M0 0Q8-84 52-173M8-60L-4-98M13-80L43-111M23-113L19-137" fill="none" stroke="#ecd78b" stroke-width="2"/></g>
+ <g id="frond"><use xlink:href="#leaf" transform="rotate(-52) scale(.75)"/><use xlink:href="#leaf" transform="rotate(32) scale(.85)"/><use xlink:href="#leaf" transform="rotate(-13)"/></g>
+ <g id="wing">
+ <path d="M-94 24C-42 65-30-7 94 7C77 14 71 23 69 32L96 28C45 118-61 111-94 24" fill="#0b2533" stroke="#e7b05a" stroke-width="3"/>
+ <path d="M-70 46Q-4 62 74 13Q14 72-70 46M-57 58Q0 78 59 39Q3 92-57 58M-36 78Q11 88 62 57Q16 96-36 78" fill="url(#jade)"/>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v720H0z"/>
+<path fill="url(#waves)" d="M0 0h960v720H0z"/>
+<g fill="none" stroke="#f4cc7c" opacity=".61">
+ <circle cx="560" cy="337" r="301" stroke-width="2"/><circle cx="560" cy="337" r="290" stroke-width="6" stroke-dasharray="2 10"/>
+ <circle cx="560" cy="337" r="278"/><path d="M0 170H177Q236 167 213 138C197 118 174 145 197 151H83M960 581H818Q760 580 778 548Q794 525 807 552H925" stroke-width="3"/>
+</g>
+<circle cx="559" cy="337" r="266" fill="#e2b86d" opacity=".18"/>
+<path d="M103 208Q251 210 321 157Q324 175 390 168Q332 218 103 208M697 135Q797 137 834 104Q847 126 960 121V135Z" fill="#c0ebc1" opacity=".44"/>
+<use xlink:href="#frond" transform="translate(843 411) rotate(-9) scale(1.15)"/>
+<use xlink:href="#frond" transform="translate(374 420) rotate(-63) scale(1.3)"/>
+<g transform="translate(706 384) rotate(19)">
+ <use xlink:href="#card"/><use xlink:href="#heart" transform="translate(90 -150) scale(.34)"/>
+ <use xlink:href="#heart" transform="translate(-90 150) scale(.34)"/>
+ <path d="M0-143L99 0 0 143-99 0Z" fill="none" stroke="#c08a45" stroke-width="3"/>
+ <circle r="93" fill="none" stroke="#dda958" stroke-width="7" stroke-dasharray="2 6"/>
+ <use xlink:href="#heart" transform="scale(1.42)"/>
+ <path d="M-65-22Q-64-59-31-55Q-54-48-65-22M22-42Q41-75 62-48Q41-59 22-42" fill="#fff9ca"/>
+ <use xlink:href="#star" y="-107"/><use xlink:href="#star" y="104"/>
+</g>
+<g transform="translate(469 336) rotate(-13)">
+ <use xlink:href="#card"/>
+ <path d="M-104-70Q-104-113 0-162Q104-113 104-70V70Q104 113 0 162Q-104 113-104 70Z" fill="#133f48" stroke="url(#gold)" stroke-width="5"/>
+ <circle cy="-19" r="84" fill="url(#gold)"/><circle cy="-19" r="75" fill="#efb35c" stroke="#fff3bb" stroke-width="2"/>
+ <path d="M-100 11Q-70-6-21 12T104-1V77Q84 112 0 152Q-89 111-100 77Z" fill="#277d79"/>
+ <path d="M-64 80Q-22 106 66 83M-41 104H41M-16 118H26" stroke="#96cdad" stroke-width="3" fill="none"/>
+ <path d="M-87 49Q-118 12-65-25C-5-68-46-98-73-61L-77-68C-44-125 39-70-25-6Q-64 36 2 42Z" fill="#0a2534" stroke="#ffecaa" stroke-width="3"/>
+ <path d="M-69-73L-100-48L-63-62Z" fill="url(#red)"/>
+ <path d="M-61-80L-85-106L-60-99L-60-126L-40-105L-20-123L-30-86Z" fill="url(#gold)" stroke="#102834" stroke-width="3"/>
+ <circle cx="-51" cy="-72" r="4" fill="#ffecaf"/><circle cx="-49" cy="-102" r="6" fill="#bd3046"/>
+ <use xlink:href="#wing"/>
+ <use xlink:href="#spade" transform="translate(-89 -149) scale(.36)"/><use xlink:href="#spade" transform="translate(89 149) rotate(180) scale(.36)"/>
+ <use xlink:href="#star" transform="translate(53 -86) scale(.65)"/>
+</g>
+<use xlink:href="#frond" transform="translate(844 721) rotate(-39) scale(1.16)"/>
+<use xlink:href="#frond" transform="translate(967 689) rotate(-23) scale(1.35)"/>
+<use xlink:href="#frond" transform="translate(-11 40) rotate(113) scale(.9)"/>
+<use xlink:href="#star" x="253" y="253"/><use xlink:href="#star" x="720" y="92"/><use xlink:href="#star" x="880" y="466"/><use xlink:href="#star" x="590" y="578"/>
+<use xlink:href="#heart" transform="translate(284 396) rotate(-26) scale(.64)"/>
+<use xlink:href="#heart" transform="translate(838 159) rotate(23) scale(.48)"/>
+<path d="M0 720V445Q163 544 403 562T833 720" fill="#061c2b" opacity=".35"/>
+</svg>

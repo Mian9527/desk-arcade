@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="plume" x2=".3" y2="1"><stop stop-color="#fffadd"/><stop offset="1" stop-color="#9ccec5"/></linearGradient>
+<linearGradient id="rust" x2=".4" y2="1"><stop stop-color="#ffbc67"/><stop offset="1" stop-color="#be413a"/></linearGradient>
+<linearGradient id="night" x2=".3" y2="1"><stop stop-color="#469a8c"/><stop offset="1" stop-color="#183849"/></linearGradient>
+</defs>
+<symbol id="clubs" viewBox="0 0 100 100">
+ <path fill="currentColor" d="M44 66C29 95 0 80 3 57Q6 36 32 38C12-5 87-5 68 38Q94 36 97 57C100 80 71 95 56 66Q56 85 70 95H30Q44 85 44 66"/>
+</symbol>
+<symbol id="diamonds" viewBox="0 0 100 100"><path fill="currentColor" d="M50 1Q63 26 93 50Q63 74 50 99Q37 74 7 50Q37 26 50 1"/></symbol>
+<symbol id="spades" viewBox="0 0 100 100">
+ <path fill="currentColor" d="M50 1C40 20 3 38 3 60C3 83 31 92 45 71Q44 87 32 97H68Q56 87 55 71C69 92 97 83 97 60C97 38 60 20 50 1"/>
+</symbol>
+<symbol id="hearts" viewBox="0 0 100 100">
+ <path fill="currentColor" d="M50 95C41 78 2 59 2 33C2 6 37-4 50 22C63-4 98 6 98 33C98 59 59 78 50 95Z"/>
+</symbol>
+<symbol id="heron" viewBox="0 0 100 100">
+ <circle cx="50" cy="50" r="49" fill="#235a64"/>
+ <circle cx="56" cy="46" r="35" fill="#efc375"/>
+ <path d="M7 57Q15 46 32 50T94 39V60Q83 94 50 97Q16 94 7 57" fill="#316f77"/>
+ <path d="M41 35Q32 15 13 16Q26 16 46 39L37 31Q30 30 17 36Q30 21 41 35" fill="#e7ffff"/>
+ <path d="M51 91Q17 80 44 54Q65 34 34 39C28 13 78 11 68 45C56 64 38 65 82 74Q73 86 51 91" fill="url(#plume)" stroke="#11323b" stroke-width="2"/>
+ <path d="M32 31Q38 13 56 21L46 28Z" fill="#df5041"/>
+ <path d="M33 32L7 58L42 38Z" fill="#ffb33c" stroke="#132e34" stroke-width="2"/>
+ <path d="M34 32Q50 24 60 33L48 33L35 37Z" fill="#153345"/>
+ <circle cx="45" cy="31" r="2" fill="#fff3b1"/>
+ <path d="M56 67Q64 63 81 75Q70 90 44 88Q60 85 71 77Q65 72 56 67" fill="#163e55"/>
+ <path d="M18 71H35M23 75H31M60 57H87" stroke="#f8d58a" stroke-width="2"/>
+</symbol>
+<symbol id="fox" viewBox="0 0 100 100">
+ <circle cx="50" cy="50" r="49" fill="#53364b"/>
+ <circle cx="50" cy="48" r="35" fill="#fbc376"/>
+ <path d="M23 88L26 68H74L77 88Q50 107 23 88" fill="url(#night)"/>
+ <path d="M20 44L15 11Q30 14 41 31Q52 28 59 31Q71 14 85 11L80 44L92 62L50 84L8 62Z" fill="url(#rust)" stroke="#4c2734" stroke-width="2"/>
+ <path d="M23 39L20 19L34 33M77 39L80 19L66 33" fill="#652842"/>
+ <path d="M14 57Q43 55 50 72Q57 55 86 57L92 62L50 84L8 62" fill="url(#plume)"/>
+ <path d="M25 46L43 54Q30 59 25 46M75 46L57 54Q70 59 75 46M44 70Q50 67 56 70L50 77Z" fill="#291b2c"/>
+ <path d="M50 34L55 43L50 52L45 43Z" fill="#ffe798"/>
+ <path d="M31 81L50 88L69 81L50 94Z" fill="#ffbf55"/>
+</symbol>
+<symbol id="owl" viewBox="0 0 100 100">
+ <circle cx="50" cy="50" r="49" fill="#aa5841"/>
+ <circle cx="50" cy="48" r="34" fill="#fcd578"/>
+ <path d="M18 83Q8 64 22 41L11 17L38 29H62L89 17L78 41Q92 64 82 83Q50 111 18 83" fill="url(#night)" stroke="#082f39" stroke-width="2"/>
+ <path d="M15 23Q40 34 50 46Q60 34 85 23L75 42Q89 64 50 72Q11 64 25 42Z" fill="#f4e1bf"/>
+ <g stroke="#ba7738" stroke-width="3" fill="#142e40">
+ <circle cx="35" cy="51" r="12"/><circle cx="65" cy="51" r="12"/>
+ </g>
+ <path d="M44 62L50 56L56 62L50 72M29 45H35V51H29M59 45H65V51H59" fill="#ffce61"/>
+ <path d="M31 74L38 80L45 75M55 75L62 80L69 74M43 84L50 90L57 84" fill="none" stroke="#7ec7a5" stroke-width="3"/>
+</symbol>
+<symbol id="swan" viewBox="0 0 100 100">
+ <circle cx="50" cy="50" r="49" fill="#204858"/>
+ <circle cx="50" cy="46" r="36" fill="#f1b960"/>
+ <path d="M22 72Q10 56 35 42C54 27 33 22 21 34C28 15 67 22 49 45Q30 62 55 63Q67 48 93 45Q78 86 22 72" fill="#0c2537"/>
+ <path d="M22 28L9 40L25 32Z" fill="#ae2544"/>
+ <path d="M29 23L18 12L30 15L32 3L39 14L50 6L45 24Z" stroke="#102634" stroke-width="2" fill="#ffe78b"/>
+ <circle cx="30" cy="29" r="2" fill="#ffe78b"/>
+ <path d="M32 61Q48 71 83 51Q65 71 32 61M31 68Q53 74 73 64Q54 78 31 68" fill="#69b197"/>
+ <path d="M28 79H72M41 85H62" stroke="#efba69" stroke-width="2"/>
+</symbol>
+<symbol id="back" viewBox="0 0 70 100">
+ <rect x="1" y="1" width="68" height="98" rx="6" fill="#11404c" stroke="#f4c97e" stroke-width="2"/>
+ <path d="M6 7H64V93H6ZM35 9L61 50L35 91L9 50ZM8 20L62 80M62 20L8 80" fill="none" stroke="#79b597"/>
+ <path d="M35 20L55 50L35 80L15 50Z" fill="#266368" stroke="#f4c97e"/>
+ <circle cx="35" cy="50" r="12" fill="#ffcf81"/>
+ <circle cx="39" cy="46" r="10" fill="#266368"/>
+</symbol>
+</svg>
