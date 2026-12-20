@@ -7,7 +7,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 44% 18%,#214e4e 0%,transparent 66%),repeating-linear-gradient(45deg,#fdf4b304 0 1px,transparent 1px 5px),linear-gradient(147deg,#071f28,#113237 68%,#061b24)}
-body:before{content:"";position:fixed;pointer-events:none;inset:0;background:linear-gradient(#0a2533a6,#051d28e6 80%),url(cover.svg) center 41%/cover;opacity:.24}
+body:before{content:"";position:fixed;pointer-events:none;inset:0;background:linear-gradient(#0a2533a6,#051d28e6 80%),url(/art/bazaar-cover.webp) center 41%/cover;opacity:.24}
 .symbols{position:absolute;overflow:hidden}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
@@ -34,7 +34,7 @@ nav button,.row button,.row a,.heading button,.guide>button{background:#0c3137;b
 main{padding-bottom:max(4.4rem,74px)}
 .home{min-height:min(82svh,52rem);isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;border:1px solid #c79859;border-radius:1.26rem;background:linear-gradient(115deg,#09282e 28%,#134341);box-shadow:0 1.8rem 4rem #020f1d88}
 .home:after,.paper:after{content:"";position:absolute;inset:.52rem;border:1px solid #f9c3706b;pointer-events:none;border-radius:.87rem}
-.painting{position:absolute;inset:0 0 0 auto;width:72%;background:url(cover.svg) right center/cover no-repeat;z-index:-1;mask-image:linear-gradient(90deg,transparent,#0006 13%,#000 38%);-webkit-mask-image:linear-gradient(90deg,transparent,#0006 13%,#000 38%)}
+.painting{position:absolute;inset:0 0 0 auto;width:72%;background:url(/art/bazaar-cover.webp) right center/cover no-repeat;z-index:-1;mask-image:linear-gradient(90deg,transparent,#0006 13%,#000 38%);-webkit-mask-image:linear-gradient(90deg,transparent,#0006 13%,#000 38%)}
 .intro{width:50%;padding:3rem 1% 3rem 5.4%}
 .eyebrow{font-weight:bold;color:var(--gold);font-size:1.1rem;letter-spacing:.1em}
 h1{line-height:1.3;color:#ffe6a9;text-shadow:0 .07em #9b3925,0 .09em .4em #030e1d9c}

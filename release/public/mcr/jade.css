@@ -19,9 +19,9 @@ small,.choose p,.rule span,.meta,.compass span{color:var(--light);font-size:.89e
 h3,.hero p,.hero small,.you,.catalog b,.fans b,.status b{color:var(--gold)}
 .intro,.result,#sheet{background:#092f37;border:1px solid #c2a971ad;border-radius:1.14rem;box-shadow:0 1.2rem 3.4rem #00141696}
 .intro{width:min(100%,74rem);margin:5vh auto 4rem;overflow:hidden;display:grid;grid-template-columns:51% 49%}
-.hero{position:relative;display:grid;align-content:end;text-align:center;background:linear-gradient(#0a2933,#28736e)}
+.hero{display:grid;align-content:center;text-align:center;background:linear-gradient(#0a2933,#28736e)}
 .hero img{display:block;width:100%}
-.hero>div{position:absolute;inset:8% 0 auto;text-shadow:0 3px 5px #02202d}
+.hero>div{padding:.75em 0;text-shadow:0 3px 5px #02202d}
 .hero p,h1{margin:.1em 0}
 .hero p{font-size:1.09em;letter-spacing:.31em}
 .choose{padding:2.1rem 2.5rem}
@@ -114,10 +114,11 @@ th,td{padding:.46rem;border-bottom:1px solid var(--edge)}
  header,main{width:97%}
  header{height:2.72rem;padding-right:3.8rem}
  button,a{padding:.32em .78em}
- .intro{margin:0 auto 3rem;grid-template-columns:48% 52%}.choose{padding:.82rem 1.2rem}
+ .intro{margin:0 auto;grid-template-columns:48% 52%}.choose{padding:.82rem 1.2rem}
+ .hero small,.hero p{display:none}.hero>div{padding:.3em}
  .choose h2,.choose p,.choose>small{display:none}
  .rule,.wide{min-height:2.65em;margin-top:.38rem}.line{margin:.46rem auto 0}
- h1{font-size:3.13em}
+ h1{font-size:2.25em}
  .board{height:calc(100dvh - 3.3rem);min-height:28rem}
  .meta{min-height:2.6rem}
  .felt{gap:.2rem;padding:.29rem;border-radius:1rem;border-width:.22rem;grid-template-columns:1fr 9rem 1fr}

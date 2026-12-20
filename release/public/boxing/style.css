@@ -155,3 +155,9 @@ td:first-child{color:var(--gold)}
   #tell{font-size:13px;padding:0 7px 5px;min-width:130px}
   kbd{display:none}
 }
+
+#poster:has([data-do="quick"]){background:#15162d url(/art/boxing-cover.webp) 86% center/cover no-repeat}
+#poster:has([data-do="quick"]) :is(.burst,.seal,#portrait){display:none}
+@media(max-width:740px){
+ #poster:has([data-do="quick"]){background-size:auto 58%;background-position:79% top}
+}

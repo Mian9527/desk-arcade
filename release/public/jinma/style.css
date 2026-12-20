@@ -16,10 +16,12 @@ header,.info,.tools{font-size:.88rem;height:3.9rem}
 header b{color:var(--gold);font:700 1.5em "STSong","SimSun",serif;letter-spacing:.17em}
 .home,.report{margin:4vh auto 4rem;border:1px solid var(--line);border-radius:1rem;overflow:hidden;box-shadow:0 1rem 3rem #03161f99;background:#133237}
 .home{display:grid;grid-template-columns:55% 1fr}
-.scene{display:flex;align-items:end;padding:6%;background:linear-gradient(0deg,#061922 1%,#061922bd 22%,transparent 60%),url(cover.svg) center/cover;text-shadow:0 2px 6px #041f25}
+.scene{display:flex;flex-direction:column;background:#09262b;text-shadow:0 2px 6px #041f25}
+.scene:before{content:"";aspect-ratio:4/3;background:url(cover.webp) center/contain no-repeat}
+.scene>div{margin:auto 0;padding:1em 6%}
 h1,h2,.seal,.tables i{font-family:"STSong","SimSun",serif}
 h1,h2,p{margin:.28em 0}
-h1{font-size:4.4em;line-height:1;letter-spacing:.15em}
+h1{font-size:clamp(2em,3.4vw,3.4em);line-height:1;letter-spacing:.15em}
 h2{font-size:1.82em}
 .lobby{padding:2em 2.4em;align-self:center}
 .lobby>small,.scene small,.gold,.report h2 span,.name strong,.center b{color:var(--gold)}
@@ -87,8 +89,9 @@ article p{line-height:1.72}
 @media(max-width:740px) and (orientation:portrait),(max-width:640px){
  header,nav,.info>div,.moves{gap:.27em}button,a{padding:.52em .66em}
  header b{font-size:1.04em;letter-spacing:0}header{height:3.52rem}
- .home{display:block;margin-top:.2em}
- .scene{height:min(54vw,28vh);padding:1em}
+ .home{display:block;margin:.2em auto}
+ .scene small,.scene p{display:none}
+ .scene>div{padding:.7em 1em}
  h1{font-size:2.48em}.scene p{font-size:.9em}
  .tables button{padding:.42em .74em}.intro{min-height:0;font-size:.95em}.lobby{padding:1em}
  .match{height:calc(100dvh - 7.2rem);min-height:41rem}
@@ -110,7 +113,7 @@ article p{line-height:1.72}
  :root{font-size:12px}
  header{height:2.8rem;padding-right:3.8em}
  header button,header a,.info button,.tools button,.moves button{padding:.36em .7em}
- .home{margin:0 auto 4em}.scene{padding:1em}h1{font-size:3em}
+ .home{margin:0 auto}.scene small,.scene p{display:none}h1{font-size:2em;margin:0}
  .lobby{padding:.7em 1em}.lobby>small{display:none}
  .lobby h2{font-size:1.35em;margin:0 0 .24em}
  .tables{gap:.29em}.tables button{padding:.31em .83em}.tables span{display:flex;align-items:center;gap:.74em;font-size:1.09em}

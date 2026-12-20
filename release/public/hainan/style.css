@@ -18,12 +18,12 @@ header strong{font-size:1.42rem;letter-spacing:.16em;position:absolute;left:50%;
 header a,nav button{font-size:.81rem;padding:.57em 1em}
 main{min-height:calc(100svh - 3.7rem);display:grid;align-items:center;padding-bottom:1rem;grid-template-columns:minmax(0,1fr)}
 .menu,.results,#panel,.play{border-radius:1.3rem;border:var(--rim);background:linear-gradient(135deg,#124452,#082734);box-shadow:0 1.3rem 4rem #00151f99}
-.menu{display:grid;grid-template-columns:1.4fr 1fr;min-height:39rem;overflow:hidden}
-.poster{background:linear-gradient(#021a29dc,transparent 48%),url(cover.svg) center/cover;display:flex;padding:2.5rem;box-shadow:inset 0 0 3rem #06162166}
-.poster div{text-shadow:0 2px 8px #071528}
+.menu{display:grid;grid-template-columns:1.4fr 1fr;overflow:hidden}
+.poster{aspect-ratio:4/3;width:100%;container-type:inline-size;align-self:center;background:linear-gradient(49deg,#021a29e6,transparent 44%),url(cover.webp) center/cover;position:relative}
+.poster div{position:absolute;bottom:6%;left:5%;width:45%;text-shadow:0 2px 8px #071528;font-size:min(3.7cqw,1rem)}
 .poster small,.kicker{font-weight:700;color:var(--foam);letter-spacing:.16em}
-h1{font-size:5.1rem;line-height:1.3;letter-spacing:.07em;color:#fff5d7}
-.poster span{display:inline-block;background:#072736cb;border-radius:2em;padding:.43em 1em;letter-spacing:.11em;font-size:.9rem}
+h1{font-size:10cqw;line-height:1.3;letter-spacing:.07em;color:#fff5d7}
+.poster span{display:inline-block;color:#fff6e4;font-size:min(3.25cqw,.92rem);line-height:1.4}
 .choices,.option,.stack{display:grid;gap:.76rem}
 .choices{padding:2rem 2.2rem;align-content:center}
 h2{font-size:1.9rem}
@@ -108,7 +108,6 @@ th:not(:first-child){text-align:center}
  header,main{width:95vw}
  .menu{grid-template-columns:1fr 1fr}
  .choices{padding:1.2rem}
- h1{font-size:4.2rem}
  .play{padding:.5rem;gap:.26rem}
  .felt{padding:.4rem;gap:.36rem}
  .seat{padding:.35rem}
@@ -121,14 +120,11 @@ th:not(:first-child){text-align:center}
  header strong{display:none}
  nav{gap:.32rem}
  .menu{grid-template-columns:1fr}
- .poster{height:27svh;min-height:12rem;background-position:50% 55%;padding:1.05rem}
- h1{font-size:2.65rem}
- .poster span{font-size:.76rem}
  .choices{padding:1.1rem;gap:.65rem}
  .line,.line strong{font-size:.85rem}
  .line{gap:.28rem}
  .line button{padding:.5rem .48rem;font-size:.82rem}
- .play{padding:.35rem;height:calc(100svh - 4.3rem)}
+ .play{padding:.35rem}
  .seat,.own{font-size:.79rem}
  .others{gap:.22rem}
  .show{flex-wrap:wrap;gap:.1rem}
@@ -151,8 +147,6 @@ th:not(:first-child){text-align:center}
  header{height:2.67rem}
  header strong{font-size:1.12rem}
  main{min-height:calc(100svh - 2.67rem);padding-bottom:.2rem}
- .menu{min-height:0}
- .poster{padding:1.4rem}
  .choices{padding:.8rem;gap:.3rem}
  h2{font-size:1.3rem}
  .option{padding:.5rem;gap:.18rem;font-size:.85rem}

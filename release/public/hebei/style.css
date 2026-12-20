@@ -18,9 +18,10 @@ header strong,.caption small{margin-right:auto;color:var(--gold)}
 main{width:min(90%,74rem);margin:auto;min-height:calc(100svh - 4.1rem);display:grid;grid-template-columns:100%;align-content:center;padding-bottom:2rem}
 .opening,article,.finish,dialog{background:linear-gradient(130deg,#13434a,#082935 70%);border:1px solid #dbbb77a1;border-radius:1.5em;box-shadow:0 1.2em 4em #00111999}
 .opening{display:grid;grid-template-columns:1.37fr 1fr;overflow:hidden}
-.scene{position:relative;min-height:37em;background:linear-gradient(transparent 55%,#052334e6),url(cover.svg) center/cover}
-.scene div{position:absolute;bottom:8%;left:9%;text-shadow:0 .15em .3em #001521}
-.scene h1{font-size:4.3em;line-height:1.3;letter-spacing:.06em;color:#fff3d6}
+.scene{display:flex;flex-direction:column;background:#052334}
+.scene:before{content:"";aspect-ratio:4/3;background:url(cover.webp) center/contain no-repeat}
+.scene div{margin:auto 0;padding:1.2em 7%;text-shadow:0 .15em .3em #001521}
+.scene h1{font-size:3.4em;line-height:1.3;letter-spacing:.06em;color:#fff3d6}
 .scene small{border-block:1px solid;padding:.3em;color:var(--gold)}
 .lobby,.finish{padding:2.1em;display:grid;gap:1.2em;align-content:center}
 .row{justify-content:space-between}
@@ -71,7 +72,6 @@ dialog .actions{margin-top:1em}
 @media(max-width:1100px){
 main{width:96%}
 .lobby{padding:1em;gap:.8em}
-.scene{min-height:30rem}
 .scene h1{font-size:3em}
 }
 @media(max-width:760px){
@@ -79,7 +79,7 @@ header{gap:.3rem;font-size:.78rem;height:3.3rem}
 header button{padding:.5em}
 main{padding-bottom:4.5rem;min-height:calc(100svh - 3.4rem)}
 .opening{display:block}
-.scene{min-height:0;height:clamp(9rem,48vw,15rem);background-position:center 59%}
+.scene div{padding:.5em 1em}
 .scene h1{font-size:2.4rem}
 .scene p,.scene small{display:none}
 article,.finish,dialog{padding:.52rem}
@@ -98,8 +98,13 @@ article,.finish,dialog{padding:.52rem}
 .notice{font-size:.82em}
 }
 @media(max-height:550px) and (min-width:761px){
+:root{font-size:clamp(12px,3.1dvh,15px)}
+.opening{grid-template-columns:48% 1fr}
+.scene p,.scene small{display:none}
+.scene div{padding:.5em 1em}
+.scene h1{font-size:2em}
 header{height:2.8rem}
-main{padding-bottom:3rem}
+main{padding-bottom:3px}
 article{padding:.4rem}
 .board{padding:.25rem;gap:.2rem}
 .seat{padding:.2rem}

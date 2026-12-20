@@ -25,7 +25,7 @@ main{padding:clamp(.85rem,3.8vh,4rem) 2.5vw 4rem}
 .home,.settled,.match{margin:auto}
 .home,.settled{animation:appear .45s ease-out}
 .home{display:grid;grid-template-columns:1.2fr 1fr;overflow:hidden;max-width:78rem;min-height:min(76vh,47rem);border-radius:1.6rem;border:1px solid #e7d79b45;background:linear-gradient(150deg,#194b4a,#102e34);box-shadow:0 2rem 5rem #0004}
-.poster{position:relative;overflow:hidden;background:linear-gradient(0deg,#061c28 0%,transparent 50%),url(cover.svg) 57% 45%/cover}
+.poster{position:relative;overflow:hidden;background:linear-gradient(0deg,#061c28 0%,transparent 50%),url(/art/paohuzi-cover.webp) 95% 45%/cover}
 .hero{position:absolute;bottom:8%;left:9%;text-shadow:0 3px 16px #082330}
 .hero span{font-size:.96rem;letter-spacing:.18em;color:#ffdb93}
 .hero p{letter-spacing:.16em}
@@ -113,7 +113,7 @@ summary{cursor:pointer}
 @keyframes turn{from{opacity:.5;transform:perspective(350px) rotateY(70deg) translateX(-1rem)}}
 @keyframes pulse{to{opacity:.48}}
 @media(max-width:960px){
- .home{grid-template-columns:.83fr 1fr}.poster{background-position:63% 50%}
+ .home{grid-template-columns:.83fr 1fr}.poster{background-position:95% 50%}
  .bar{padding:.65rem 2vw}.lobby{padding:1.35rem}.felt{padding:.9rem}.opponents{gap:.6rem}
  .person{padding:.6rem}.who{gap:.4rem}.round small{margin:0}
 }
@@ -121,7 +121,7 @@ summary{cursor:pointer}
  :root{font-size:14px}
  main{padding:1rem 2.7vw 4rem}
  .home{display:block;max-width:34rem}
- .poster{height:clamp(11rem,32vh,20rem);background-position:center 45%}
+ .poster{height:clamp(11rem,32vh,20rem);background-position:94% 45%}
  .hero{left:6%;bottom:7%}.hero span,.hero p{font-size:.76rem}h1{font-size:3.45rem}
  .lobby{gap:.85rem}.tables button{padding:.65rem 1rem}
  .bar strong{display:none}.bar a{padding-right:.45rem;border:0}.bar button,.tools button,.round button{padding:.48rem .64rem}

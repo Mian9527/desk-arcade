@@ -165,7 +165,7 @@ body.relay:not(.reading) .entry button{font-family:var(--ui)}
 }
 @media(orientation:portrait){
  body.relay #scene{background-image:url(portrait.webp)}
- body.relay:not(.reading) #scene{background-position:center 25%}
+ body.relay:not(.reading) #scene{background-image:url(cover.webp);background-position:81% 25%}
  body.relay:not(.reading) #artwork:after{background:linear-gradient(0deg,#040c19f2 2%,#040e1ca8 33%,transparent 55%,transparent 83%,#07142566)}
  body.relay:not(.reading) #home{left:5vw;bottom:6.5dvh;top:auto;gap:clamp(20px,3.7dvh,45px);justify-content:flex-end;align-items:flex-start}
  body.relay:not(.reading) h1{font-size:clamp(60px,12.5vw,12dvh)}

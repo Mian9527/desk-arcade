@@ -27,7 +27,7 @@ header button:hover,.links button:hover{background:#264458}
 .home{min-height:calc(100dvh - var(--head));display:grid;place-items:center;padding:3vh 0 5vh}
 .poster{isolation:isolate;overflow:hidden;position:relative;width:min(93vw,151dvh,2000px);min-height:min(80dvh,55vw);display:flex;align-items:center;padding:4% 6%;border-radius:1.55rem;background:linear-gradient(140deg,#162c45,#08192d);box-shadow:0 2em 4em #030d1e88,inset 0 0 0 1px #f4c38177}
 .poster:before{content:"";position:absolute;inset:.7rem;border:1px solid #e4b97159;border-radius:1rem;pointer-events:none}
-.horizon{position:absolute;inset:0 0 0 22%;z-index:-1;background:linear-gradient(90deg,#11243b 0%,#11243be0 13%,transparent 46%),url(cover.svg) right center/cover no-repeat}
+.horizon{position:absolute;inset:0 0 0 22%;z-index:-1;background:linear-gradient(90deg,#11243b 0%,#11243be0 13%,transparent 46%),url(/art/whist-cover.webp) right center/cover no-repeat}
 .intro{width:41%;min-width:320px}
 .eyebrow{color:var(--gold);font-weight:bold;font-size:1rem;letter-spacing:.13em}
 h1{font:900 clamp(4.5rem,min(7.6vw,13dvh),11rem)/1.3 "STSong","Songti SC",SimSun,serif;letter-spacing:.055em;color:#fff1cd;text-shadow:0 .04em #a15841,0 .1em .35em #05152d;margin:.09em 0}
@@ -161,7 +161,7 @@ footer button{font-size:.9em}
   :root{font-size:16px}
   .home{padding:2vh 0 4vh}
   .poster{align-items:flex-end;justify-content:center;padding:clamp(205px,38dvh,53vw) 5vw 3rem;max-width:650px}
-  .horizon{inset:0 0 auto;height:58%;background:linear-gradient(transparent 48%,#102238 96%),url(cover.svg) right 39%/cover no-repeat}
+  .horizon{inset:0 0 auto;height:58%;background:linear-gradient(transparent 48%,#102238 96%),url(/art/whist-cover.webp) right 39%/cover no-repeat}
   .intro{width:100%;text-align:center;min-width:0}
   .eyebrow{text-shadow:0 2px 4px #060d1d}
   h1{font-size:4rem}
@@ -241,7 +241,7 @@ footer button{font-size:.9em}
   header button,header a{font-size:12px}
   .home{padding:2dvh 0}
   .poster{max-width:none;width:95vw;min-height:84dvh;display:flex;justify-content:flex-start;align-items:center;padding:1.4rem 5%}
-  .horizon{inset:0 0 0 25%;height:auto;background:linear-gradient(90deg,#12273f,transparent 50%),url(cover.svg) right center/cover no-repeat}
+  .horizon{inset:0 0 0 25%;height:auto;background:linear-gradient(90deg,#12273f,transparent 50%),url(/art/whist-cover.webp) right center/cover no-repeat}
   .intro{width:49%;min-width:264px;text-align:left}
   h1{font-size:3.4rem}
   .pitch{margin:.4rem 0}

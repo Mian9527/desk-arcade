@@ -5,7 +5,7 @@ body,h1,h2,p{margin:0}body{overflow:hidden;user-select:none;background:#173a36}
 #game{width:100dvw;height:100dvh;position:absolute;inset:0;isolation:isolate;overflow:hidden;container:office / size;--safe:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
 #home,.art,#play,#veil,#pad,#pins,#fog{position:absolute;inset:0}
 #home{background:#f8d3a1}
-.art{background:center center/cover no-repeat url(cover.webp)}
+.art{background:88% center/cover no-repeat url(cover.webp)}
 .art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#ffce9630,transparent 47%),linear-gradient(#ed852717,transparent 13%,transparent 85%,#62260a1f)}
 nav,nav>div,.actions,button,a,#hud,.tools,#side,#time,#tally,#bottom,#gauge,.row,#notice,.help,.badge,.roomLine{display:flex;align-items:center;gap:.56em}
 button,a{border:0;font:inherit;cursor:pointer;justify-content:center;text-decoration:none;color:inherit;outline-offset:5px;min-height:2.6em;padding:.57em 1.02em;position:relative;border-radius:1.1em;transition:transform .13s ease,filter .13s;touch-action:manipulation;background:var(--white);box-shadow:0 3px 0 #9e623b6b,0 5px 16px #30231217}

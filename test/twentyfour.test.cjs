@@ -169,7 +169,7 @@ test('保存进度按操作重建，拒写、破损、假分与过期时间',()=
 
 test('静态接入和资源范围',()=>{
   const dir=path.join(__dirname,'../release/public/twentyfour');
-  for(const f of fs.readdirSync(dir)) assert.match(f,/^[a-z]+\.(html|js|css|svg)$/);
+  for(const f of fs.readdirSync(dir)) assert.match(f,/^(?:(?:cover|thumb)\.webp|[a-z]+\.(html|js|css|svg))$/);
   const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
   assert.ok(html.includes('<title>二十四点</title>'));
   assert.ok(html.includes('<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>'));

@@ -230,7 +230,7 @@ footer{border-top:1px solid var(--line);min-height:clamp(76px,10.5vh,110px);gap:
  #home .signature{width:100%}
  .entry{width:92%}
  .entry button{min-height:54px}
- #scene{background-position:69% center}
+ #scene{background-position:83% center}
  #artwork:after{background:linear-gradient(0deg,#03151ff2 0%,#021822aa 21%,transparent 52%),linear-gradient(90deg,#05182165,transparent 74%)}
  body.reading #artwork{inset:0 0 calc(100% - var(--photo)) 0}
  body.reading #scene{background-position:center 48%}

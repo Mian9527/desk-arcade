@@ -99,7 +99,7 @@
     $('pause').hidden = true;
     activity();
     game.innerHTML = `<section class="poster">
-      <div class="picture"><img src="cover.svg" alt=""></div>
+      <div class="picture"><img src="/art/domino-cover.webp" alt=""></div>
       <div class="choices">
        <div class="eyebrow">日落码头　 /　 06 号桌</div>
        <h1>双六接龙</h1>

@@ -17,7 +17,7 @@ nav{gap:7px}
 #pause{background:var(--sun);color:var(--night)}
 main{min-height:calc(92dvh - 72px);display:grid;place-items:center;position:relative}
 #home{width:min(91vw,150dvh,1640px);display:grid;grid-template-columns:1.46fr 1fr;border-radius:32px;overflow:hidden;background:var(--cream);box-shadow:0 14px #001c3e,0 36px 80px #00143180;border:5px solid var(--cream);font-size:clamp(15px,min(1.2vw,2dvh),22px)}
-.poster{position:relative;background:#007e98 url(cover.svg) center/cover;min-height:100%;overflow:hidden;border-radius:25px 0 0 25px}
+.poster{position:relative;background:#007e98 url(/art/volley-cover.webp) 94% center/cover;min-height:100%;overflow:hidden;border-radius:25px 0 0 25px}
 .logo{position:absolute;bottom:7%;left:5%;transform:rotate(-6deg) skew(-9deg);filter:drop-shadow(0 5px 0 #092644)}
 .logo small,.edition b,#tag{background:var(--sun);color:var(--night);padding:.28em .85em;letter-spacing:.12em;font-weight:1000;display:inline-block}
 h1{font-size:clamp(50px,min(6.1vw,9.4dvh),106px);letter-spacing:-.08em;line-height:1.02;margin:.1em 0 0;font-weight:1000;color:white;text-shadow:0 .06em #00315d;paint-order:stroke fill;-webkit-text-stroke:.1em #082d4e}

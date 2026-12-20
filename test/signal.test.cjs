@@ -554,7 +554,7 @@ test('signal · 常用入口和新模式按钮都有页面目标，视口约束�
   assert.ok(html.includes('width=device-width'));
   assert.ok(!/\sstyle=|<style|onclick|onload/i.test(html));
   assert.equal(css.split('{').length,css.split('}').length);
-  for(const [,path] of css.matchAll(/url\(([^)]+)\)/g))assert.equal(path,'cover.svg');
+  for(const [,path] of css.matchAll(/url\(([^)]+)\)/g))assert.equal(path,'/art/signal-cover.webp');
   assert.match(script,/arcade-pause/);
   assert.match(script,/visibilitychange/);
   assert.match(script,/ArcadeSolo/);

@@ -36,25 +36,10 @@
    o.connect(amp).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.13);
   }catch{}
  }
- function pips(n,bamboo){
-  const rows=[[1],[1,1],[1,1,1],[2,2],[2,1,2],[2,2,2],[3,2,2],[2,2,2,2],[3,3,3]][n-1];
-  let svg='';
-  rows.forEach((row,j)=>{
-   for(let k=0;k<row;k++){
-    const x=row===1?(n<=3&&n>1?6+18*j/(n-1):15):row===2?8+14*k:5+10*k;
-    const y=3+32*(j+.5)/rows.length;
-    const color=(j+k)%3===0?'#ad2d23':k%2?'#174776':'#00614d';
-    svg+=bamboo?`<path d="M${x} ${y-3}v6" stroke="${color}" stroke-width="4" stroke-linecap="round"/><path d="M${x-2} ${y}h4" stroke="#f5ce89"/>`:
-     `<circle cx="${x}" cy="${y}" r="${n===1?10:3.3}" stroke="${color}" stroke-width="${n===1?4:2.2}" fill="none"/>`;
-   }
-  });
-  return `<svg aria-hidden="true" viewBox="0 0 30 38">${svg}</svg>`;
- }
  function tile(t,wild=-1){
-  if(t<0)return '<span class="tile back" aria-hidden="true"></span>';
-  const name=E.label(t),n=t%9+1;
-  const face=t<9?`<b>${name[0]}</b>萬`:t<27?pips(n,t>=18):name;
-  return `<span role="img" aria-label="${name}" title="${name}" class="tile c${E.suit(t)} ${t===wild?'wild':''}">${face}</span>`;
+  if(t<0)return '<span class="tile mj-stone back" aria-hidden="true"></span>';
+  const name=E.label(t),face=window.MJTiles.face(name);
+  return `<span role="img" aria-label="${name}" title="${name}" class="tile mj-stone c${E.suit(t)} ${t===wild?'wild':''}">${face}</span>`;
  }
  const tiles=(a,w)=>a.map(t=>tile(t,w)).join('');
  function home(){

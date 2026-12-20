@@ -23,7 +23,7 @@ header a, .chapter,h3,.mine b,.lead>b,.score strong{color:var(--gold)}
 main{width:min(94%,76em);margin:auto;min-height:calc(100dvh - 4em);display:grid;align-items:center;padding:1.3em 0 2.4em}
 .lobby,.sheet,dialog,.board{border:1px solid var(--edge);border-radius:1.4em;background:linear-gradient(140deg,#123d42,#0b2a35);box-shadow:0 2em 5em #00121f70}
 .lobby{display:grid;grid-template-columns:1.35fr 1fr;overflow:hidden;min-height:min(42em,78vh)}
-.poster{background:linear-gradient(0deg,#041c2a 0%,transparent 41%),url(cover.svg) 58% center/cover;display:flex;flex-direction:column;justify-content:space-between;padding:2.5em;box-shadow:inset 0 0 0 .65em #0b212b40}
+.poster{background:linear-gradient(0deg,#041c2a 0%,transparent 41%),url(cover.webp) 94% center/cover;display:flex;flex-direction:column;justify-content:space-between;padding:2.5em;box-shadow:inset 0 0 0 .65em #0b212b40}
 .stamp{border:2px solid #fcd490;padding:.36em;background:#b4422e;color:#ffecb8;width:fit-content;transform:rotate(-5deg);letter-spacing:.1em;font-weight:bold;line-height:1.25;box-shadow:0 0 0 4px #b4422e}
 h1{font-size:clamp(38px,4.8vw,116px);line-height:1.4;text-shadow:0 .08em .15em #082633;letter-spacing:.06em}
 .poster small{color:var(--gold)}

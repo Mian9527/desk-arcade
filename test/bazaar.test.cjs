@@ -259,7 +259,7 @@ test('静态入口、资源、共享脚本顺序和封面约束',()=>{
   assert.match(file('cover.svg'),/viewBox="0 0 1200 900"/);
   assert.doesNotMatch(file('cover.svg'),/<(?:text|image|script|foreignObject)\b/);
   assert.doesNotMatch(file('game.js'),/fetch\(|WebSocket|XMLHttpRequest|https?:\/\//);
-  assert.ok(file('screen.css').includes('url(cover.svg)'));
+  assert.ok(file('screen.css').includes('url(/art/bazaar-cover.webp)'));
   for(const source of [page,file('cover.svg')]) {
     const ids=[...source.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
     assert.equal(new Set(ids).size,ids.length);

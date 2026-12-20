@@ -62,7 +62,7 @@ test('云南 · B 随手记先保持最上层，关闭后才显示暂停并等�
  let showing=false;
  const nodes={game:make(),sheet:{...make(),showModal(){this.open=true},close(){this.open=false}},pause:make(),notice:make(),sound:make(),header:make()};
  const document={getElementById:id=>nodes[id],querySelector:q=>q.includes('header')?nodes.header:showing?notes:null,addEventListener(){}};
- const window={Yunma:E,addEventListener:(k,f)=>handlers[k]=f};
+ const window={MJTiles:require('./helpers/mahjong-faces.cjs'),Yunma:E,addEventListener:(k,f)=>handlers[k]=f};
  const localStorage={getItem:k=>k==='yunma.sound'?'off':null,setItem(){}};
  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/yunma/game.js'),'utf8'),{document,window,localStorage,clearTimeout});
  const click=(p,act)=>p.click({target:{closest:()=>({dataset:{act}})}});

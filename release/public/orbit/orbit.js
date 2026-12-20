@@ -57,6 +57,8 @@
     level:[370,1100,.37,.065],cycle:[480,1690,.62,.075],beam:[265,47,.46,.048,'sawtooth'],
     arc:[1950,220,.11,.03,'triangle'],rail:[235,45,.23,.065,'sawtooth'],
     ice:[1160,760,.17,.04],disarm:[960,1610,.17,.055],plant:[320,490,.14,.043],
+    evolve:[330,1980,.72,.083,'triangle'],mark:[1200,530,.32,.032],
+    rebound:[840,1160,.08,.012],vortex:[320,74,.55,.035,'triangle'],
     repair:[440,880,.23,.053],detonate:[165,46,.17,.055,'triangle'],
     lock:[390,730,.28,.06],won:[390,1560,.8,.075],lost:[240,33,.86,.08,'triangle']
   };
@@ -172,7 +174,22 @@
     return node;
   }
   function weaponTitle(k) { return E.gear[k][0]; }
+  const roles={
+    rocket:'追踪爆破',drone:'僚机齐射',arc:'连锁闪电',blade:'近战拦截',
+    frost:'范围减速',rail:'贯穿狙击',halo:'环形灼烧',bounce:'反弹穿透',
+    comet:'定点轰炸',well:'聚怪控场',wake:'航迹布火',prism:'旋转扫射'
+  };
+  function evolutionRow(k,level=0,paired=false) {
+    const [partner,title,desc]=E.evolutions[k];
+    const ready=level===4 && paired;
+    const row=element('p','',ready?'evolved':'recipe');
+    const weapon=weaponTitle(k)+(level?' '+level+'/4':' Lv.4');
+    row.append(element('b',ready?'已进化 · '+title:weapon+' + '+weaponTitle(partner)+(paired?' ✓':'')+' → '+title),
+      element('span',desc));
+    return row;
+  }
   function recipes() {
+    for(const k of E.bays) $('codex').append(evolutionRow(k));
     for (const [a,b,name,desc] of E.links) {
       const row=element('p','');
       row.append(element('b',name+'　'),element('span',weaponTitle(a)+' + '+weaponTitle(b)+'，'+desc+'。'));
@@ -186,7 +203,7 @@
     show('hangar');
     $('baytitle').textContent=state?'中途换装':'选择起飞武装';
     $('bayintro').textContent=state?'先选要卸下的武器，再选替代品。保留等级，每次停靠可换一件。下方百分比为上一环伤害占比。':
-      '新局携带一件副武器起飞，途中最多装三种。当前存档不受影响。';
+      '任选一件起飞，途中最多装三种。副武器升到四级并集齐对应组件后自动进化。';
     hangar();
   }
   function hangar(focus) {
@@ -204,15 +221,20 @@
     for(const k of E.bays) {
       if(state?.build[k]) continue;
       const b=element('button','');
-      b.append(element('i','','weapon '+k),element('strong',weaponTitle(k)),element('small',E.gear[k][1]));
+      b.append(element('i','','weapon '+k),element('strong',weaponTitle(k)),element('small',roles[k]));
       b.setAttribute('aria-pressed',String(selected===k));
       b.onclick=()=>{selected=k;hangar(k);};
       $('arsenal').append(b);
       if(focus===k) b.focus?.({preventScroll:true});
     }
     $('synergies').replaceChildren();
+    const desc=element('p','');
+    desc.append(element('b',weaponTitle(selected)+'　'),element('span',E.gear[selected][1]));
+    const partner=E.evolutions[selected][0];
+    $('synergies').append(desc,evolutionRow(selected,state?.build[mounted],!!state?.build[partner]));
     if(state) {
       const lost=E.linked(state).filter(([a,b])=>a===mounted||b===mounted).map(pair=>pair[2]);
+      if(E.evolved(state,mounted)) lost.push(E.evolutions[mounted][1]);
       if(lost.length) $('synergies').append(element('p','换下后失去 '+lost.join('、'),'risk'));
     }
     for(const [a,b,name,desc] of E.links) {
@@ -292,7 +314,9 @@
     $('routeinfo').textContent=routeInfo(s);
     $('kit').open=!pick;
     report(s);
-    $('kitname').textContent=(installed.map(weaponTitle).join(' / ')||'基础主炮')+'　·　联动 '+E.linked(s).length;
+    $('kitname').textContent=(installed.map(k=>E.evolved(s,k)?'★'+E.evolutions[k][1]:weaponTitle(k)+' '+s.build[k]+'/4').join(' / ')||'基础主炮')+'　·　联动 '+E.linked(s).length;
+    $('progression').replaceChildren();
+    for(const k of installed) $('progression').append(evolutionRow(k,s.build[k],!!s.build[E.evolutions[k][0]]));
     $('equipment').replaceChildren();
     for(const [k,n] of Object.entries(s.build)) {
       if(!n) continue;
@@ -327,6 +351,20 @@
         for(const [,,label,effect] of E.linked(s,k)) {
           help.append(element('span','解锁'+label+' · '+effect,'benefit'));
         }
+        const upgrades=E.advances(s,k);
+        if(upgrades.length) {
+          b.className+=' ascension';
+          for(const w of upgrades) {
+            const [,title,effect]=E.evolutions[w];
+            help.append(element('span','★ 进化为'+title+' · '+effect,'evolution'));
+          }
+        } else if(E.bays.includes(k)) {
+          const [partner,title]=E.evolutions[k];
+          help.append(element('span','Lv.4 + '+weaponTitle(partner)+(s.build[partner]?' ✓':'')+' → '+title,'path'));
+        } else {
+          const matches=installed.filter(w=>E.evolutions[w][0]===k && !s.build[k]);
+          for(const w of matches) help.append(element('span',weaponTitle(w)+'进化所需组件','path'));
+        }
       }
       b.append(num,name,help); b.onclick=()=>equip(i);
       $('choices').append(b);
@@ -342,11 +380,13 @@
   }
   function equip(i) {
     const route=E.isRoute(state);
+    const upgrades=route?[]:E.advances(state,state.choices[i]);
     const unlocked=route?[]:E.linked(state,state.choices[i]).map(pair=>pair[2]);
     if(!E.choose(state,state.choices[i])) return;
     if(route) notice('第 '+state.cycle+' 环 · '+E.routes[state.route][0],2,3);
+    else if(upgrades.length) notice('进化 · '+upgrades.map(k=>E.evolutions[k][1]).join('、'),2,3);
     else if(unlocked.length) notice('联动 · '+unlocked.join('、'),1.4,1);
-    save();refresh();resume();tone('gem');
+    save();refresh();resume();tone(upgrades.length?'evolve':'gem');
   }
   function text(id,value) {
     if($(id).textContent!==value) $(id).textContent=value;
@@ -383,7 +423,7 @@
     text('boost',p.boost?'超载 '+p.boost.toFixed(1)+'s':'充能 '+Math.floor(p.charge)+'%');
     text('dash',p.cd?'冷却 '+p.cd.toFixed(1):'冲刺');
     $('dash').classList.toggle('cooling',p.cd>0);
-    bar('energy',s.xp/s.need);bar('charge',p.boost?p.boost/5:p.charge/100);
+    bar('energy',s.xp/s.need);bar('charge',p.boost?p.boost/(5+s.build.reserve):p.charge/100);
     const effects=[];
     if(p.focus) effects.push('火控 '+Math.ceil(p.focus)+'s');
     if(p.contract) effects.push('赏金 '+Math.ceil(p.contract)+'s');

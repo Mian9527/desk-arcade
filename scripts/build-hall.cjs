@@ -23,9 +23,14 @@ function render(html,rows=entries){
     ids.add(id);titles.add(title);
     const players=id==='twins'?'1–2 人':'单机';
     const loading=i<4?'eager':'lazy';
+    const hasArt=fs.existsSync(path.join(__dirname,'../release/public',id,'cover.webp'));
+    const poker=family==='cards'&&hasArt;
+    const illustrated=fs.existsSync(path.join(__dirname,'../release/public/art',id+'-thumb.webp'));
+    const cover=illustrated?'art/'+id+'-thumb.webp':id+'/'+(poker?'thumb.webp':family==='tiles'&&hasArt?'cover.webp':'cover.svg');
+    const heading=poker?`<img src="${id}/logo.svg" alt="${title}" loading="lazy">`:title;
     return `<article class="slot" data-category="${category}" data-series="${series}"${attrs}>
-<a class="game ${id}" href="${id}/" aria-label="${title}" data-new><img class="picture" alt="" loading="${loading}" decoding="async" width="480" height="360" src="${id}/cover.svg">
-<div class="tag">${genre}</div><div class="foot"><div><h2>${title}</h2>
+<a class="game ${id}" href="${id}/" aria-label="${title}" data-new${illustrated?' data-illustrated':''}${poker?' data-poker-art':''}><img class="picture" alt="" loading="${loading}" decoding="async" width="${poker||illustrated?640:480}" height="360" src="${cover}">
+<div class="tag">${genre}</div><div class="foot"><div><h2>${heading}</h2>
 <span><svg><use href="#team"/></svg>${players}<i></i><b id="${id}">${summary}</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>
 </article>`;
   });

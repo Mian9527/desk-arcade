@@ -9,7 +9,7 @@ button:active,button.held{filter:brightness(1.4);border-color:white;box-shadow:i
 button:disabled{opacity:.48;cursor:default}
 button.yellow{background:linear-gradient(112deg,#ffe276,#ffb017 77%);color:#16263a;border-color:#ffd568;box-shadow:0 4px 0 #b5640e}
 button.chosen{color:var(--mint);border-color:#58d7bf;background:#115052}
-#rally{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:auto;background:linear-gradient(90deg,#05172afa 1%,#061b2ee0 22%,#061b2e77 40%,transparent 66%),linear-gradient(0deg,#09192d9c,transparent 24%),url("cover.svg") center 52%/cover no-repeat;user-select:none;-webkit-user-select:none}
+#rally{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:auto;background:linear-gradient(90deg,#05172afa 1%,#061b2ee0 22%,#061b2e77 40%,transparent 66%),linear-gradient(0deg,#09192d9c,transparent 24%),url("/art/rally-cover.webp") center 52%/cover no-repeat;user-select:none;-webkit-user-select:none}
 header{position:absolute;top:clamp(14px,3.8vh,54px);left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between;z-index:2;font-size:clamp(14px,1vw,19px);pointer-events:none}
 header a,header button{pointer-events:auto;background:#081d30d9}
 #tools{display:flex;gap:10px;margin-left:auto}
@@ -112,7 +112,7 @@ progress::-webkit-progress-value{background:var(--mint)}
  #controls button{font-size:12px}
 }
 @media(max-aspect-ratio:1/1){
- #rally{background:linear-gradient(0deg,#091f30 47%,#091f3099 57%,transparent 69%),url("cover.svg") center top/auto 56% no-repeat,#091f30}
+ #rally{background:linear-gradient(0deg,#091f30 47%,#091f3099 57%,transparent 69%),url("/art/rally-cover.webp") center top/auto 56% no-repeat,#091f30}
  header{top:13px;left:12px;right:12px;font-size:12px}
  header button,header a{padding:.6em}
  #home{margin:0 auto;width:min(91%,540px);justify-content:flex-start;padding:36vh 0 76px;font-size:clamp(14px,2.7vw,18px)}
@@ -143,7 +143,7 @@ progress::-webkit-progress-value{background:var(--mint)}
 #sheet{max-height:calc(100dvh - 98px)}
 #sheet .badge{background:#0a2132;padding:.8em 1em;border-radius:9px;color:#ffdb8d}
 @media(max-height:460px) and (orientation:landscape){#cruise{left:100%;bottom:0;margin:0 0 0 4px}}
-@media(max-aspect-ratio:1/1){#rally{background-position:center top,70% top}}
+@media(max-aspect-ratio:1/1){#rally{background-position:center top,88% top}}
 .car0{color:#ffca49}.car1{color:#40e9f4}.car2{color:#ff7986}.car3{color:#cdbbff}
 @media(min-width:1101px) and (min-aspect-ratio:3/2){
  #home{width:min(34vw,63vh);margin-left:5.5vw}

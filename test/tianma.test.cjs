@@ -217,7 +217,7 @@ test('无浏览器入口冒烟，拒写、提示出牌、失焦和手动恢复�
   const on=(key,fn)=>{handlers[key]=fn};
   const ctx={
     document:{getElementById:id=>nodes[id]??={},addEventListener:on,querySelector:()=>null},
-    window:{addEventListener:on,scrollTo(){},ArcadeSolo:{active:v=>active.push(v)}},
+    window:{MJTiles:require('./helpers/mahjong-faces.cjs'),addEventListener:on,scrollTo(){},ArcadeSolo:{active:v=>active.push(v)}},
     localStorage:{getItem:k=>slots.get(k)??null,setItem(){throw Error('denied')}},
     setTimeout:()=>1,clearTimeout(){},Math
   };

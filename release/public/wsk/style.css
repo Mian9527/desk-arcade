@@ -18,7 +18,7 @@ small{display:block;color:var(--mist);font-size:.82rem}
 .gold{background:linear-gradient(170deg,#ffe6a1,#efa357);color:#402718;border-color:#ffde94;box-shadow:inset 0 1px #fff5cc,0 4px 0 #97532e,0 .4rem 1.4rem #03171c66}
 .on,.continue{background:#165957;color:#ffdc92;border-color:#efc174}
 .menu{position:relative;isolation:isolate;max-width:95rem;min-height:calc(100dvh - var(--bar));margin:auto;overflow:hidden;display:flex;align-items:center;padding:2rem 6vw 4rem}
-.art{position:absolute;z-index:-1;right:0;top:0;width:78%;height:100%;background:url(cover.svg) center right/contain no-repeat;mask-image:linear-gradient(to right,transparent,#000 39%,#000 91%,transparent),linear-gradient(transparent 1%,#000 13%,#000 85%,transparent);mask-composite:intersect;animation:rise .6s ease-out}
+.art{position:absolute;z-index:-1;right:0;top:0;width:78%;height:100%;background:url(cover.webp) center right/contain no-repeat;mask-image:linear-gradient(to right,transparent,#000 39%,#000 91%,transparent),linear-gradient(transparent 1%,#000 13%,#000 85%,transparent);mask-composite:intersect;animation:rise .6s ease-out}
 .menu article{width:min(29rem,43vw);text-shadow:0 2px 7px #04232d}
 .eyebrow{color:#8bdcc6;letter-spacing:.24em;font-weight:700;font-size:.83rem}
 h1{font-size:clamp(5rem,7.2vw,8rem);line-height:1.26;letter-spacing:.04em;text-shadow:0 5px 0 #883f29,0 8px 30px #01191f}

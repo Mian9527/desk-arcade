@@ -18,7 +18,7 @@ header a:hover{color:var(--gold)}
 nav button,.line button,aside button{font-size:.88em;background:transparent;padding:.4em .85em}
 main{width:min(94%,1560px);margin:clamp(14px,2.6vh,44px) auto 0;padding-bottom:72px}
 .welcome,.board,.receipt,.panel{border:1px solid #b99c63;border-radius:22px;box-shadow:0 16px 55px #00131880,inset 0 0 0 5px #09262c,inset 0 0 0 6px var(--line);overflow:hidden}
-.welcome{display:flex;align-items:center;min-height:clamp(580px,72vh,868px);background:linear-gradient(90deg,#082d31 4%,#082d31fb 24%,#082d31dc 35%,transparent 59%),url(cover.svg) right center/auto 100% no-repeat,#082d31}
+.welcome{display:flex;align-items:center;min-height:clamp(580px,72vh,868px);background:linear-gradient(90deg,#082d31 4%,#082d31fb 24%,#082d31dc 35%,transparent 59%),url(/art/sihuse-cover.webp) right center/auto 100% no-repeat,#082d31}
 .intro{padding:3% 5%;width:max-content;max-width:100%}
 .overline{font-size:.84em;letter-spacing:.15em;color:var(--gold)}
 h1,h2,h3,p{margin:0}
@@ -125,7 +125,7 @@ button.piece.start:not(:first-child){margin-left:clamp(2px,.34vw,6px)}
  nav{gap:4px}
  nav button,.line button{padding:.36em .55em}
  main{width:98%;margin-top:8px}
- .welcome{background:linear-gradient(0deg,#082d31 65%,transparent 90%),url(cover.svg) center 19%/cover no-repeat;align-items:flex-end;padding-top:180px}
+ .welcome{background:linear-gradient(0deg,#082d31 65%,transparent 90%),url(/art/sihuse-cover.webp) center 19%/cover no-repeat;align-items:flex-end;padding-top:180px}
  .intro{width:100%;background:none;padding:12px 6% 26px}
  .lesson{flex-direction:column;align-items:flex-start}
  .center{grid-template-columns:2fr 1fr;min-height:0}
@@ -155,7 +155,7 @@ button.piece.start:not(:first-child){margin-left:clamp(2px,.34vw,6px)}
  .begin button{padding:.5em .65em}
 }
 @media(max-width:520px){
- .welcome{background:linear-gradient(0deg,#082d31 0 calc(100% - 236px),transparent calc(100% - 144px)),url(cover.svg) top right/100% auto no-repeat,#082d31}
+ .welcome{background:linear-gradient(0deg,#082d31 0 calc(100% - 236px),transparent calc(100% - 144px)),url(/art/sihuse-cover.webp) top right/100% auto no-repeat,#082d31}
  .numbers button{padding:.5em .72em}
  .intro p,.desc{font-size:14px}
  .choices,.begin{margin-top:1em}

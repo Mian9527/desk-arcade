@@ -25,7 +25,7 @@ h3{font-size:1em;color:var(--gold);margin:1.25em 0 .6em}
 .jade{background:linear-gradient(145deg,#b5f9df,#68d4c3);box-shadow:inset 0 2px #fff6,0 3px 0 #267575}
 .lobby,.paper,dialog,.game{border:1px solid var(--line);border-radius:30px;box-shadow:0 30px 75px #020d1f66;background:linear-gradient(135deg,#17364b,#0e2137)}
 .lobby{display:grid;grid-template-columns:1.15fr 1fr;width:min(100%,1360px);overflow:hidden;animation:rise .45s}
-.art{position:relative;background:url(cover.svg) 65% 50%/cover;min-height:580px;isolation:isolate}
+.art{position:relative;background:url(cover.webp) 88% 50%/cover;min-height:580px;isolation:isolate}
 .art:after{content:"";position:absolute;inset:0;background:linear-gradient(18deg,#09182b 4%,#09182b70 31%,transparent 48%);z-index:-1}
 .caption{position:absolute;bottom:6%;left:7%;right:3%;text-shadow:0 3px 13px #09182b}
 .caption small,.setup>small,.paper>small{color:var(--gold);letter-spacing:.16em;font-weight:bold}
@@ -112,7 +112,7 @@ footer{justify-content:center;margin-top:1em}
 @keyframes bob{to{transform:translateY(-4px) rotate(5deg)}}
 @media(max-width:1050px){
  .lobby{grid-template-columns:.85fr 1fr}
- .art{background-position:66% 50%}
+ .art{background-position:88% 50%}
  .felt,.rack{padding:1em}
  .seat{width:24%;gap:.4em;padding:.6em .2em}
  .animal{font-size:12px}

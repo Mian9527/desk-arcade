@@ -15,7 +15,7 @@ header a{text-decoration:none;color:inherit}
 header button,#zoom{border:1px solid #fff4;color:inherit;background:#073d3d99;padding:.45em .92em;border-radius:2em}
 main{display:grid;min-height:82dvh;align-items:center;padding:1vh 0 4vh}
 #menu,#match{display:grid;grid-template-columns:minmax(0,1fr) clamp(365px,31%,505px);border:5px solid #fff5d7;border-radius:1.65em;overflow:hidden;background:var(--paper);box-shadow:0 1.6em 3.5em #01232266;min-height:min(75dvh,950px)}
-.poster{position:relative;isolation:isolate;display:flex;align-items:end;background:url(cover.svg) center/cover;padding:6%}
+.poster{position:relative;isolation:isolate;display:flex;align-items:end;background:url(/art/golf-cover.webp) center/cover;padding:6%}
 .poster:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 68% 64% at 0 100%,#002d31 6%,#023933e8 42%,transparent 88%);z-index:-1}
 .poster span{font-size:.9em;font-weight:bold;background:#ffe483;color:var(--ink);padding:.28em .7em;border-radius:2em}
 h1,h2,p{margin:0}

@@ -17,7 +17,7 @@ test('入口、脚本顺序与独立资源',()=>{
   assert.ok(html.includes('<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>'));
   assert.ok(html.indexOf('/solo.js')<html.indexOf('engine.js'));
   assert.doesNotMatch(html,/on\w+\s*=\s*"[^"]*\(|https?:\/\//);
-  for(const file of fs.readdirSync(dir)) assert.match(file,/^[a-z]+\.(html|svg|js|css)$/);
+  for(const file of fs.readdirSync(dir)) assert.match(file,/^(?:(?:cover|thumb)\.webp|[a-z]+\.(html|svg|js|css))$/);
 });
 test('发牌、首手黑桃三、非法操作无副作用',()=>{
   for(const mode of Object.keys(E.tables)){

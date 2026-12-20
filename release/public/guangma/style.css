@@ -21,7 +21,7 @@ main{width:min(96%,90rem);margin:auto;padding-bottom:1rem}
 small{color:var(--mint);font-size:.84em}
 #menu{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:min(87dvh,57rem);border:1px solid var(--line);border-radius:2rem;padding:4% 5%;overflow:hidden;background:#082935;box-shadow:0 24px 85px #020f1988}
 #menu:before,#menu:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-#menu:before{background:linear-gradient(90deg,#072934 10%,#072934d9 30%,transparent 64%),url(cover.svg) right center/auto 100% no-repeat}
+#menu:before{left:39%;background:linear-gradient(90deg,#082935,transparent 25%),url(cover.webp) center/contain no-repeat}
 #menu:after{inset:.55rem;border:1px solid #ffdf913b;border-radius:1.54rem}
 .eyebrow{color:var(--gold);font-size:.9rem;letter-spacing:.12em}
 h1,h2,h3,p{margin:0}
@@ -38,7 +38,39 @@ h1{font-size:clamp(3.4rem,6.95vw,7.4rem);line-height:1.32;letter-spacing:.04em;c
 #intro strong{color:#fff3d8}
 .launch button{flex:1;font-size:1.15rem;min-height:3em}
 .invite>small{text-align:center}
+@media(max-width:950px){
+ #menu{padding:1.2rem}
+ .invite{margin-top:1em;gap:.55rem}
+ #tables button{font-size:1rem;padding:.5em}
+ .poster p{font-size:.9rem}
+}
+@media(max-width:700px){
+ #menu{justify-content:flex-start}
+ #menu:before{position:static;aspect-ratio:4/3;background:url(cover.webp) center/contain no-repeat;border-radius:1em;margin-bottom:.65em}
+ .invite{width:100%}
+ h1{font-size:2.45rem}
+ .eyebrow{display:none}
+}
 #resume{color:var(--gold)}
+@media(min-width:701px) and (max-height:550px){
+ :root{font-size:clamp(12px,3.1dvh,15px)}
+ main{padding-bottom:.2rem}
+ header{min-height:3rem}
+ #menu{padding:.8rem 1.6rem}
+ .poster p,.eyebrow{display:none}
+ h1{font-size:2.6rem}
+ .invite{margin-top:.5rem}
+ .launch button{min-height:2.4em}
+ #round{padding:.1rem .8rem}
+ #game #felt{min-height:49dvh;gap:.12rem;padding:.25rem .65rem;border-width:.24rem}
+ #game .seat,#game .player{gap:.08rem}
+ #game .river{min-height:1.4rem;max-height:3.6rem;overflow:auto}
+ #game .gong{display:none}
+ #game .tray{padding:.25rem 0 0}
+ #game #prompt{min-height:1.7em;padding-bottom:.25rem}
+ #game .tools{margin-top:0;min-height:2.6rem}
+ #game .tools button{min-height:2.3em;padding:.25em 1em}
+}
 #game{--w:min(2.05vw,3.22dvh,2.1rem)}
 #round{justify-content:space-between;padding:.28rem 1.1rem .65rem;color:var(--mint);font-variant-numeric:tabular-nums}
 #round b,.name strong,.lead,#prompt,h2,h3,.entry b{color:var(--gold)}

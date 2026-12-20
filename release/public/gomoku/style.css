@@ -32,7 +32,7 @@ header a:hover,.records button:hover{color:var(--gold)}
 .panorama{
   position:absolute;z-index:-1;inset:0;
   background:linear-gradient(90deg,#080f23 0%,#080f23eb 14%,#080f23aa 31%,transparent 54%),
-    linear-gradient(0deg,#080f23bd,transparent 17%),url(cover.svg) right center/max(84vw,134svh) auto no-repeat
+    linear-gradient(0deg,#080f23bd,transparent 17%),url(/art/gomoku-cover.webp) right center/max(84vw,134svh) auto no-repeat
 }
 .welcome{width:clamp(345px,25vw,550px);text-align:center}
 .kicker{display:flex;gap:.88em;align-items:center;justify-content:center;color:var(--gold);font-size:.88rem;letter-spacing:.32em}
@@ -125,7 +125,7 @@ h2{font-size:1.82rem}
   #turn{font-size:1.5rem}
   #message{min-height:3em;margin:.72rem 0}
   #menu{justify-content:center;align-items:flex-end;padding:clamp(190px,36svh,430px) .8rem 4.5rem}
-  .panorama{background:linear-gradient(0deg,#080f23 2%,transparent 54%),url(cover.svg) 65% 40%/cover no-repeat;bottom:auto;height:clamp(265px,52svh,560px)}
+  .panorama{background:linear-gradient(0deg,#080f23 2%,transparent 54%),url(/art/gomoku-cover.webp) 87% 40%/cover no-repeat;bottom:auto;height:clamp(265px,52svh,560px)}
   .welcome{width:min(100%,25rem)}
   .choices{margin:1.3rem 0 .5rem}
   .choices>button,.twins button{padding-block:.65em}

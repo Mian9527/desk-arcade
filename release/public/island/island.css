@@ -25,7 +25,7 @@ h1,h2,h3,h4,p{margin:0}
 #bar{height:100%;width:2%;background:linear-gradient(90deg,#76dec0,#f8d180);transition:width .3s}
 #status{color:#dceade;letter-spacing:.12em;text-shadow:0 2px 7px #041218;font-size:clamp(14px,1.12vw,19px);width:var(--span);text-align:center;overflow-wrap:anywhere}
 @media(max-aspect-ratio:13/10){
- #loading{--span:clamp(198px,43vw,343px);background:linear-gradient(0deg,#001419 2%,#001419b5 25%,transparent 60%),url('./lantern.jpg') 68% 0/cover,#03161c;justify-content:flex-end;align-items:center;padding:0 0 7vh;gap:11px}
+ #loading{--span:clamp(198px,43vw,343px);background:linear-gradient(0deg,#001419 2%,#001419b5 25%,transparent 60%),url('./lantern.jpg') 82% 0/cover,#03161c;justify-content:flex-end;align-items:center;padding:0 0 7vh;gap:11px}
  .crest img{width:100%}
  .progress{margin-top:3px}
 }
@@ -183,7 +183,7 @@ button.small{padding:11px 18px;border-radius:12px}
  transform-origin:center;transform:translate(-50%,-50%) rotate(-90deg)!important;
 }
 #stage.rotated #veil:has(.boarding){
- background:linear-gradient(0deg,#01171ef5,transparent 70%),url('./lantern.jpg') 69% 0/cover;
+ background:linear-gradient(0deg,#01171ef5,transparent 70%),url('./lantern.jpg') 82% 0/cover;
  padding:0 5vw clamp(12px,6dvh,65px);place-items:end center;
 }
 #stage.rotated #sheet.boarding{max-width:490px;width:100%;min-width:0;transform:none;padding:clamp(20px,6vw,36px)}

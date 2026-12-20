@@ -88,24 +88,11 @@
   function confirmNew() {
     sheet('confirm',replace?'开始新联赛？':'重新开始？','<p>'+(replace||s?.length===8?'当前联赛将被替换，从第一局重新计分。':'本局会重新洗牌发牌。')+'</p>'+button('yes','确定重开','gold')+button('close','取消'));
   }
-  const patterns=['','4','08','048','0268','02468','023568','0123568','01235678','012345678'];
-  function face(t) {
-    const n=t%9+1;
-    if(t<9) return '<b>'+'一二三四五六七八九'[t]+'</b><em>万</em>';
-    if(t>=27) return '<b class="honor h'+t+'">'+'东南西北中发白'[t-27]+'</b>';
-    const bamboo=t>=18;
-    const marks=[...patterns[n]].map((p,j)=>{
-      const x=10+p%3*14,y=12+Math.floor(p/3)*18,color=(n===1||p==='4'||(n===9&&j<3))?'#c94331':bamboo?'#067760':j%2?'#154568':'#087e73';
-      return bamboo?'<rect x="'+(x-3)+'" y="'+(y-7)+'" width="6" height="14" rx="2" fill="'+color+'"/><path stroke="#fff3cf" d="M'+(x-3)+' '+y+'h6"/>':
-        '<circle cx="'+x+'" cy="'+y+'" r="'+(n===1?15:5.8)+'" fill="'+color+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(n===1?10:3)+'" fill="none" stroke="#fff5d4" stroke-width="1.7"/>';
-    }).join('');
-    return '<svg viewBox="0 0 48 60" aria-hidden="true">'+marks+'</svg><i>'+n+'</i>';
-  }
   function tile(t,extra='',index=null) {
     const tag=index===null?'span':'button';
     const wild=t===s?.wild && t>=0;
-    return '<'+tag+' class="tile '+extra+(wild?' wild':'')+'" '+(index===null?'':'data-do="tile'+index+'" ')+
-      'title="'+(t<0?'暗杠':E.name(t))+'" aria-label="'+(t<0?'暗杠':E.name(t)+(wild?' 混':''))+'">'+(t<0?'◆':face(t))+'</'+tag+'>';
+    return '<'+tag+' class="tile mj-stone '+extra+(t<0?' back':'')+(wild?' wild':'')+'" '+(index===null?'':'data-do="tile'+index+'" ')+
+      'title="'+(t<0?'暗杠':E.name(t))+'" aria-label="'+(t<0?'暗杠':E.name(t)+(wild?' 混':''))+'">'+(t<0?'':window.MJTiles.face(E.name(t)))+'</'+tag+'>';
   }
   function arranged() {
     const h=s.players[0].hand.slice();

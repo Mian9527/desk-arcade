@@ -18,9 +18,9 @@ main{display:grid;grid-template-columns:100%;align-content:center;margin:auto;wi
 #notice{color:var(--sun);text-align:center}
 .lobby,.results,.popup{border:1px solid var(--line);background:linear-gradient(145deg,#193850,#0b1b2d);border-radius:1.2rem;box-shadow:0 2rem 3rem #04131fb3}
 .lobby{display:grid;grid-template-columns:1.28fr 1fr;overflow:hidden}
-.poster{position:relative;min-height:36em;background:linear-gradient(transparent 53%,#102336ed),url(cover.svg) center/cover}
-.poster div{position:absolute;left:9%;bottom:8%;text-shadow:0 3px 13px #0f192b}
-.poster h1{font-size:4.4em;line-height:1.3;letter-spacing:.055em}
+.poster{position:relative;container-type:inline-size;width:100%;align-self:center;aspect-ratio:4/3;background:linear-gradient(47deg,#08192adc,transparent 46%),url(cover.webp) center/cover}
+.poster div{position:absolute;left:5%;bottom:6%;text-shadow:0 3px 13px #0f192b;font-size:min(3.6cqw,1rem)}
+.poster h1{font-size:10cqw;line-height:1.3;letter-spacing:.055em}
 .eyebrow,.poster small,.cities small,.best,.score b,.line strong,.identity strong{color:var(--sun)}
 .setup{display:grid;align-content:center;gap:1em;padding:2.4em 2em}
 .cities,.players,.starts,.scores{display:grid;gap:.42rem;grid-template-columns:repeat(4,1fr)}
@@ -78,14 +78,13 @@ h3,.popup p,.finalrow,.results .starts,.scores{margin:.75em 0}
 .finalrow>div{font-size:min(1.12rem,3.2vw)}
 .finalrow .set{display:inline-flex;gap:0;margin-right:.3em}
 @media(max-width:1100px){
-main{width:96%}.setup{padding:1em}.poster h1{font-size:3rem}.poster{min-height:28rem}
+main{width:96%}.setup{padding:1em}
 }
 @media(max-width:760px){
 main{padding-bottom:4rem}
 header{font-size:.86rem;gap:.2rem}nav{gap:.28rem}nav button{padding:.48rem}
 header strong{display:none}
-.lobby{display:block}.poster{min-height:0;height:clamp(9rem,52vw,16rem)}
-.poster h1{font-size:2.54rem}.poster p{display:none}
+.lobby{display:block}
 .setup{padding:.88rem;gap:.8rem}
 .line{font-size:.83rem;gap:.48rem}
 .line strong{font-size:1.02em}
@@ -107,7 +106,9 @@ button.drawn{margin-left:0}
 .popup,.results{padding:.95em}
 }
 @media(max-height:520px) and (min-width:761px){
-main{padding-bottom:3.5rem}.setup{gap:.5rem}
+main{min-height:calc(100svh - 3rem);padding-bottom:.55rem}.setup{gap:.42rem;padding:.85rem}
+.lobby{grid-template-columns:1.08fr 1fr}.intro{padding:.58rem}
+.setup button{padding-block:.35rem}.foot{margin:0}.eyebrow{display:none}
 header{height:3rem}.line{padding:.3rem}
 .felt{padding:.25rem;gap:.2rem}
 .seat{padding:.14rem .4rem}.rack{font-size:.65rem}
@@ -115,4 +116,10 @@ header{height:3rem}.line{padding:.3rem}
 .medal{font-size:.78rem}.event{padding:0}
 .control{margin:.3rem 0 .6rem}
 .hand{min-height:0}button.pick{font-size:1.6rem}
+}
+@media(max-height:470px) and (min-width:761px){
+ .line{padding:.12rem .35rem}.line button,.actions button{padding-block:.32rem}
+ .pos0,.pos2{grid-template-columns:20% auto 1fr;column-gap:.8rem;align-items:center}
+ .pos0 .river,.pos2 .river{grid-column:3}
+ .medal{width:7em}.control{padding:0 3.2rem}
 }

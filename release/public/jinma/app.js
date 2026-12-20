@@ -49,7 +49,7 @@ function modal(id,body){
 }
 function menu(){
   screen='menu';close();active(false);soundLabel();
-  root.innerHTML=`<div class="home"><div class="scene"><div><small>晋阳双塔　/　夜场</small><h1>山西麻将</h1><p>一人入座　·　三位电脑牌友</p></div></div>
+  root.innerHTML=`<div class="home"><div class="scene"><div><small>平遥古城　/　暮色</small><h1>山西麻将</h1><p>一人入座　·　三位电脑牌友</p></div></div>
     <div class="lobby"><small>四人一桌　/　家庭积分</small><h2>选张牌桌</h2>
     <div class="tables">${Object.entries(E.modes).map(([id,x],i)=>btn('mode',`<i>${['推','立','晋'][i]}</i><span>${x.name}<em>${x.tag}</em></span><strong>${id===mode?'◆':'◇'}</strong>`,id===mode?'chosen':'',`data-id="${id}" aria-pressed="${id===mode}"`)).join('')}</div>
     <p class="intro">${E.modes[mode].desc}</p>
@@ -91,17 +91,11 @@ function pause(){
   if(screen!=='play'||overlay)return;
   modal('pause','<small>'+title(game)+' · 第 '+game.round+' 局</small><h2>茶歇片刻</h2><p>牌局已暂停，返回后从当前行动继续。</p><div class="row">'+btn('back','继续游戏','primary')+btn('restart','重新开桌')+'</div>'+btn('menu','回到选桌','wide'));
 }
-const pipRows=[[],[1],[1,1],[1,1,1],[2,2],[2,1,2],[2,2,2],[3,2,2],[2,2,2,2],[3,3,3]];
 function tile(t,cls='',idx=-1,badge=''){
-  let face='',name=t<0?'暗牌':E.label(t);
-  const n=t%9+1,tag=idx<0?'span':'button';
+  const name=t<0?'暗牌':E.label(t),tag=idx<0?'span':'button';
   if(t<0)cls+=' back';
-  else if(t<9)face='<b>'+name[0]+'</b><b>万</b>';
-  else if(t<27){
-    cls+=(t<18?' dots':' sticks')+' n'+n;
-    face=pipRows[n].map((len,r)=>'<i>'+Array.from({length:len},(_,j)=>'<u class="c'+((r+j+(n===1?1:0))%3)+'"></u>').join('')+'</i>').join('')+'<small>'+n+'</small>';
-  }else face='<strong class="z'+t+'">'+(t===32?'发':name[0])+'</strong>';
-  return `<${tag} class="tile ${cls}" title="${name}" aria-label="${name+badge}" ${idx<0?'role="img"':'data-do="tile" data-id="'+idx+'"'}>${face}${badge?'<em>'+badge+'</em>':''}</${tag}>`;
+  const face=t<0?'':window.MJTiles.face(name);
+  return `<${tag} class="tile mj-stone ${cls}" title="${name}" aria-label="${name+badge}" ${idx<0?'role="img"':'data-do="tile" data-id="'+idx+'"'}>${face}${badge?'<em>'+badge+'</em>':''}</${tag}>`;
 }
 function melds(i){
   return game.ps[i].meld.map(x=>'<span class="set">'+Array.from({length:x.k==='pong'?3:4},(_,j)=>tile(x.k==='dark'&&((i!==0&&!game.result)||j===0||j===3)?-1:x.t)).join('')+'</span>').join('');

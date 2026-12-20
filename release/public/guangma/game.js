@@ -111,21 +111,8 @@
     window.ArcadeSolo?.guide?.('#sheettitle');
   }
   $('rules').onclick=rules;
-  function art(t){
-    const n=t%9+1;
-    if(t>=27)return '<b class="honor h'+t+'">'+'东南西北中发白'[t-27]+'</b>';
-    if(t<9)return '<b class="wan">'+'一二三四五六七八九'[n-1]+'<em>万</em></b>';
-    const layouts=[[],[4],[1,7],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,1,2,3,5,6,8],[0,1,2,3,5,6,7,8],[0,1,2,3,4,5,6,7,8]];
-    return '<svg aria-hidden="true" viewBox="0 0 60 78">'+layouts[n].map((p,k)=>{
-      const x=12+p%3*18,y=18+Math.floor(p/3)*23;
-      const color=(p===4||n===2&&k===0||n===7&&k<3)?'#bc3728':t>=18||p>5?'#097058':'#154574';
-      const icon=t<18?'<circle r="7.3" fill="none" stroke="currentColor" stroke-width="3.3"/><circle r="3.2"/>':'<rect x="-4" y="-9" width="8" height="18" rx="3"/><path d="M-6 -3H6M-6 4H6" stroke="currentColor" stroke-width="3"/><path d="M0 -6V6" stroke="#fbd382" stroke-width="1.3"/>';
-      return '<g transform="translate('+x+' '+y+') scale('+(n===1?2.45:n===2?1.35:1)+')" fill="currentColor" color="'+color+'">'+icon+'</g>';
-    }).join('')+'</svg>';
-  }
-  const icons=Array.from({length:34},(_,t)=>art(t));
   function piece(t,cl=''){
-    return t===null?'<span class="tile back"></span>':'<span class="tile '+cl+'" title="'+face(t)+'">'+icons[t]+'</span>';
+    return t===null?'<span class="tile mj-stone back"></span>':'<span class="tile mj-stone '+cl+'" title="'+face(t)+'">'+window.MJTiles.face(face(t))+'</span>';
   }
   const winds='东南西北';
   function seat(i){

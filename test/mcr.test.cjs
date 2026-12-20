@@ -54,7 +54,7 @@ test('国标控制器 · 终局重载复盘、开桌、整理手牌、暂停和�
   const addEventListener=(k,f)=>events[k]=f;
   const getElementById=id=>state[id]??={dataset:{},focus(){},contains:()=>true,setAttribute(){},querySelector:getElementById};
   const env={
-    window:{Mcr:E,McrScore:S,addEventListener},document:{getElementById,querySelector:getElementById,addEventListener},
+    window:{MJTiles:require('./helpers/mahjong-faces.cjs'),Mcr:E,McrScore:S,addEventListener},document:{getElementById,querySelector:getElementById,addEventListener},
     localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)},setTimeout(){},clearTimeout(){}
   };
   const g=E.start(1,'mil',101);

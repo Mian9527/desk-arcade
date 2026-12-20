@@ -18,7 +18,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-hei
 main>section,.bar,.paper{min-width:0}
 .lobby,.paper,.result{box-shadow:0 28px 90px #02111b80,inset 0 1px #e9ffe514;background:linear-gradient(135deg,#133f43,#0c2632 70%);border:1px solid #fce4b14d;border-radius:26px;overflow:hidden}
 .lobby{width:min(100%,74em);display:grid;grid-template-columns:1.28fr 1fr;animation:rise .35s ease}
-.art{position:relative;background:linear-gradient(0deg,#041c28 1%,transparent 48%),url(cover.svg) center/cover;display:flex;align-items:flex-end;padding:2.3em;isolation:isolate}
+.art{position:relative;background:linear-gradient(0deg,#041c28 0%,#041c2899 19%,transparent 48%),linear-gradient(60deg,#041c28cb,transparent 53%),url(cover.webp) 98% 20%/cover;display:flex;align-items:flex-end;padding:2.3em;isolation:isolate}
 .art:after,.felt:before{content:"";pointer-events:none;position:absolute;inset:12px;border:1px solid #ffd48455;border-radius:17px}
 .art h1{font:900 clamp(88px,7.5vw,174px)/1.15 var(--serif);letter-spacing:.06em;color:#ffe7aa;text-shadow:0 5px #883d2d,0 8px 30px #011725;margin:.12em 0}
 .art small,.eyebrow{color:var(--gold);letter-spacing:.12em;font-weight:700}
@@ -114,7 +114,7 @@ li:not(.turn){color:var(--gold)}
 @keyframes drop{from{opacity:.4;transform:translateY(-8px) scale(1.06)}}
 @keyframes burst{from{transform:scale(1.37);opacity:.3}70%{transform:scale(.96)}}
 @media(max-width:1000px){
- .setup{padding:1.4em}.art{padding:1.6em}
+ .setup{padding:1.4em}.art{padding:1.6em;background-position:96% 20%}
  .player{font-size:.92em}.game{width:100%}
  .player b{font-size:1em}
  .bar em{display:none}.actions{padding-right:40px}
@@ -125,8 +125,8 @@ li:not(.turn){color:var(--gold)}
  main{padding:8px 2vw max(12px,env(safe-area-inset-bottom))}
  header{padding:0 2vw}header button,.bar button{padding:.4em .6em}
  .lobby{grid-template-columns:1fr;width:min(100%,480px);margin-bottom:40px}
- .art{min-height:clamp(158px,27dvh,240px);background-position:50% 46%;padding:1.35em;background-size:cover}
- .art:after{inset:6px}.art p{display:none}.art h1{font-size:4.5em}.art small{text-shadow:1px 1px 5px #021722;color:white}
+ .art{min-height:clamp(158px,27dvh,240px);background-position:99% 2%;padding:1.35em;background-size:cover}
+ .art:after{inset:6px}.art p{display:none}.art h1{font-size:min(16vw,4.5em)}.art small{letter-spacing:.04em;text-shadow:1px 1px 5px #021722;color:white}
  .setup{gap:.68em;padding:1.18em}.setup .intro{min-height:0}
  .game{height:calc(100dvh - var(--head) - 28px);min-height:calc(378px + 2 * var(--ch));gap:.32em;grid-template-rows:auto minmax(215px,1fr) auto}
  .bar{flex-wrap:wrap;gap:3px;font-size:13px}

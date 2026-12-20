@@ -13,7 +13,7 @@ button:hover:enabled,a:hover{color:var(--gold)}
 #top button,#top a,#tools button,#trial,#tabs button,#options button{background:#0c2336e0;border:1px solid var(--edge);border-radius:2em;padding:.5em 1.13em;font-size:.92rem}
 #top button:hover,#top a:hover,#tools button:enabled:hover,#options button:hover,#trial:hover,#tabs button:hover{border-color:var(--gold)}
 #home,#atlas{position:relative;display:flex;align-items:center;min-height:100dvh;padding:6rem 8vw;background:linear-gradient(110deg,#06182c,#103448);isolation:isolate}
-#hero{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(86vw,158dvh);background:url(cover.svg) center/cover no-repeat;mask-image:linear-gradient(90deg,transparent,#000 44%);animation:arrive 1.1s ease-out}
+#hero{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(86vw,158dvh);background:url(/art/twins-cover.webp) 94% center/cover no-repeat;mask-image:linear-gradient(90deg,transparent,#000 44%);animation:arrive 1.1s ease-out}
 #home:after,#atlas:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(0deg,#051426ef,transparent 25%),radial-gradient(ellipse at left,#071930ad,transparent 65%)}
 @keyframes arrive{from{opacity:.2;transform:scale(1.04)}}
 #home section{width:min(44vw,40rem)}
@@ -37,7 +37,7 @@ p{color:#c6dbe3;line-height:1.9}
 #home .row button{width:50%;padding:.4em;font-size:.94em}
 #map{border-left:1px solid var(--edge)}
 #relics{position:absolute;bottom:5%;font-size:.85em;color:var(--gold);letter-spacing:.15em}
-#atlas{padding:6rem 2vw;justify-content:center;background:linear-gradient(#06182ceb,#0d3445e0),url(cover.svg) center/cover}
+#atlas{padding:6rem 2vw;justify-content:center;background:linear-gradient(#06182ceb,#0d3445e0),url(/art/twins-cover.webp) 94% center/cover}
 #atlas section{text-align:center;width:min(100%,68rem)}
 #atlas .eyebrow,#kicker{justify-content:center}
 #area{font-size:2.7rem;margin:.3em 0 .7em}
@@ -113,7 +113,7 @@ kbd{font:inherit;font-size:.8em;color:#a1d3d6;padding-left:.3em}
 }
 @media(max-aspect-ratio:1/1){
  #home{padding:0 1.4rem 5rem;align-items:flex-start;justify-content:center;text-align:center}
- #hero{inset:0 0 auto auto;width:100%;height:min(47dvh,79vw);background-position:75% center;mask-image:linear-gradient(0deg,transparent,#000 31%)}
+ #hero{inset:0 0 auto auto;width:100%;height:min(47dvh,79vw);background-position:96% center;mask-image:linear-gradient(0deg,transparent,#000 31%)}
  #home:after{background:linear-gradient(0deg,#051426ef,transparent 50%)}
  #home section{width:100%;margin-top:min(37dvh,63vw)}
  #home .eyebrow{justify-content:center}

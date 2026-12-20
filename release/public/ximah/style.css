@@ -17,9 +17,8 @@ header button,.bar button{background:#08262c77;padding:.45em .85em}
 #brand{color:var(--gold);font:700 1.1em var(--serif);letter-spacing:.25em}
 #notice{text-align:center;color:#ffcd84}
 #home{display:flex;position:relative;align-items:center;isolation:isolate;overflow:hidden;min-height:min(82dvh,65vw);background:#092d33;border-radius:1.65em;border:1px solid #fce2a657;box-shadow:0 2em 5em #0004,inset 0 0 0 .45em #021e241f}
-.art{position:absolute;inset:0 0 0 17%;z-index:-1}
-.art img{width:100%;height:100%;object-fit:cover;object-position:72% 50%}
-.art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#092d33,rgba(9,45,51,.8) 14%,transparent 49%)}
+.art{order:1;min-width:0;flex:1;padding-right:2%}
+.art img{display:block;width:100%;height:auto;border-radius:1.1em}
 .intro{width:47%;padding:2.3em 2em 2.3em 4%}
 .intro>small{color:var(--gold);letter-spacing:.22em}
 h1{font:900 clamp(3.2em,5.9vw,7em)/1.2 var(--serif);letter-spacing:.05em;margin:.13em 0;color:#ffe9b8;text-shadow:0 5px #793f27}
@@ -98,7 +97,7 @@ input{accent-color:#f5b868;width:1.2em;height:1.2em;vertical-align:middle}
 @keyframes pulse{to{opacity:.25}}
 @keyframes rise{from{opacity:.3;transform:translateY(-10px)}}
 @media(max-width:1000px){
-.intro{width:58%}#tables button{gap:.4em}
+.intro{width:52%}#tables button{gap:.4em}
 #felt{grid-template-columns:1fr 23% 1fr}
 }
 @media(max-width:760px){
@@ -107,12 +106,10 @@ header,main{width:96%}
 header{padding:.5em 0}
 header button,.bar button{padding:.55em .7em}
 #home{display:block}
-.art{position:relative;height:min(30dvh,53vw)}
-.art img{object-position:60% 57%}
-.art:after{background:linear-gradient(transparent 65%,#092d33)}
-.intro{width:100%;padding:0 5% 1em;margin-top:-3.6em}
+.art{padding:0}
+.intro{width:100%;padding:.8em 5% 1em}
 h1{font-size:2.75em}
-.intro>small{visibility:hidden}.intro p{margin:.45em 0 .7em;font-size:.87em}
+.intro>small{display:none}.intro p{margin:.45em 0 .7em;font-size:.87em}
 #tables{gap:.35em}#tables button{padding:.65em}
 #felt{padding:.56em;grid-template-columns:1fr 1fr;grid-template-areas:"north west" "center center" "south east";gap:.36em;grid-template-rows:1fr auto 1fr;min-height:43dvh;border-width:.27em;border-radius:1.1em}
 .seat0{grid-area:south}.seat2{grid-area:north}
@@ -141,5 +138,24 @@ footer button{padding:.55em .75em}
 #hand{font-size:min(5.8vw,12vh)}.seat{min-height:4em}
 #felt{min-height:0;gap:.16em;padding:.55em}
 #desk{padding:.4em 0}
+}
+@media(max-height:540px) and (min-width:761px){
+ header,main{width:96%}header{padding:.25em 0}
+ #game{max-width:100%}#home{min-height:0}.intro{padding:.7em 1em}
+ .intro>small,.intro>p:not(#brief){display:none}h1{font-size:2em}
+ #tables{gap:.3em}#tables button{padding:.36em .6em}
+ #custom{margin:.15em 0;padding-block:.32em}
+ .start button,#resume{min-height:2.2em;padding-block:.2em;font-size:1.05em}
+ #brief{margin-top:.45em}
+ #hand{font-size:min(5.7vw,9.4dvh)}
+ .bar{margin-bottom:.18em}.bar button{padding-block:.25em}
+ #felt{min-height:39dvh;grid-template-columns:1fr 34% 1fr;gap:.25em;border-width:.28em}
+ .seat{min-height:2.4em;padding:.2em}.seat0,.seat2{flex-direction:row;width:100%;gap:.35em}
+ .seat0 .river,.seat2 .river{flex:1;margin:0}.sets{width:auto}
+ #center{flex-direction:row;padding:.25em;gap:.55em;font-size:.86em}
+ #center small{white-space:nowrap}.seal{font-size:1.08em}
+ #desk{padding:.25em 0}#desk .bar{padding-inline:2.8em}#hand{margin:.25em 0}
+ #info{min-height:1.5em;font-size:.86em}#actions{min-height:2.4em}
+ #actions button{padding-block:.33em;font-size:1em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

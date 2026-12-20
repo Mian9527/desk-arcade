@@ -92,18 +92,11 @@ function pause(){
   if(screen!=='play')return;
   modal('paused','牌局暂停',`<p>${s.r.name} · 第 ${s.round} 局　牌山余 ${E.left(s)} 张</p><footer>${button('menu','回主菜单')}${button('restart','重开')}${button('back','继续对局',true)}</footer>`);
 }
-function tilesOf(t){
-  const n=t%9+1;
-  if(t>=27)return `<b class="z z${t}">${'东南西北中發白'[t-27]}</b>`;
-  if(t<9)return `<b class="wan">${'一二三四五六七八九'[t]}<em>萬</em></b>`;
-  const pos=[[],[4],[1,7],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,1,2,4,6,7,8],[0,2,3,5,6,8,9,10],[0,1,2,3,4,5,6,7,8]][n];
-  return `<small>${n}</small><span class="pips ${t>=18?'bam':''} n${n}">${pos.map((p,j)=>`<i class="c${(p===4||n===6&&j<2)?1:(j%2?2:0)}" style="grid-area:${Math.floor(p/3)+1}/${p===10?3:p%3+1}"></i>`).join('')}</span>`;
-}
 function tile(t,klass=''){
-  return `<span class="tile ${klass}" title="${lbl(t)}" aria-label="${lbl(t)}">${tilesOf(t)}</span>`;
+  return `<span class="tile mj-stone ${klass}" title="${lbl(t)}" aria-label="${lbl(t)}">${window.MJTiles.face(lbl(t))}</span>`;
 }
 function melds(p,i){
-  return p.m.map(b=>`<span class="meld">${b.tiles.map(t=>b.k==='dark'&&i!==0?'<span class="tile back"></span>':tile(t)).join('')}</span>`).join('');
+  return p.m.map(b=>`<span class="meld">${b.tiles.map(t=>b.k==='dark'&&i!==0?'<span class="tile mj-stone back"></span>':tile(t)).join('')}</span>`).join('');
 }
 function seat(i){
   const p=s.p[i],last=s.phase==='react'&&s.turn===i;

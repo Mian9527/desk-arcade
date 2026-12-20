@@ -258,7 +258,7 @@ test('entry is self-contained with ordered shared scripts and matching art',()=>
  assert.doesNotMatch(html,/\son\w+=|<script>|<style>|https?:\/\//i);
  assert.match(html,/<script defer src="\/chat.js" data-chat="public" data-collapse="all"><\/script>\s*<script defer src="\/solo.js"><\/script>/);
  assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]),['/chat.js','/solo.js','engine.js','art.js','game.js']);
- assert.match(read('style.css'),/url\(cover.svg\)/);
+ assert.match(read('style.css'),/url\(\/art\/twins-cover\.webp\)/);
  const cover=read('cover.svg');
  assert.match(cover,/viewBox="0 0 1200 900"/);
  assert.doesNotMatch(cover,/<text|<image/);

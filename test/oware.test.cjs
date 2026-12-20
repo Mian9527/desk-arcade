@@ -230,7 +230,7 @@ test('静态入口、共享脚本顺序、资源和交互目标完整',()=>{
   assert.doesNotMatch(html,/\son\w+=|<script(?! defer src=)|https?:/i);
   assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]),['/chat.js','/solo.js','engine.js','game.js']);
   for(const match of js.matchAll(/\$\('([a-z]+)'\)/g)) assert.ok((html+js).includes('id="'+match[1]+'"'),match[1]);
-  for(const match of read('style.css').matchAll(/url\(([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(dir,match[1])));
+  for(const match of read('style.css').matchAll(/url\(([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(dir,match[1].startsWith('/')?'..':'.',match[1])));
   const cover=read('cover.svg');
   assert.match(cover,/viewBox="0 0 1200 900"/);
   assert.doesNotMatch(cover,/<text|<script|href="(?!#)/);

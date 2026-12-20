@@ -18,7 +18,7 @@ i,em{font-style:normal}
 main{max-width:1480px;width:min(92%,137vh);margin:auto;padding-bottom:68px}
 .lodge,.result,dialog{border:1px solid var(--line);border-radius:26px;box-shadow:0 26px 75px #00111d66;background:linear-gradient(130deg,#133f49,#0a2732);overflow:hidden}
 .lodge{margin-top:clamp(6px,3vh,48px)}
-.poster{position:relative;isolation:isolate;min-height:clamp(270px,43vh,575px);padding:3.5% 6%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:linear-gradient(90deg,#0b2c39 5%,#0b2c39e0 29%,transparent 62%),url(cover.svg) right 45% / 77% auto no-repeat}
+.poster{position:relative;isolation:isolate;min-height:clamp(270px,43vh,575px);padding:3.5% 6%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:linear-gradient(90deg,#0b2c39 5%,#0b2c39e0 29%,transparent 62%),url(cover.webp) right 45% / 77% auto no-repeat}
 .poster:after{content:"";position:absolute;inset:70% 0 0;background:linear-gradient(transparent,#10343f);z-index:-1}
 .eyebrow{letter-spacing:.24em;color:var(--gold);font-weight:bold;font-size:.93em}
 h1{font:900 clamp(86px,11vw,184px)/1 var(--serif);margin:.13em 0 .04em;letter-spacing:.06em;text-shadow:1px 5px #d68253,0 9px 30px #011b23}

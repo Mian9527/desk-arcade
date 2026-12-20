@@ -90,7 +90,8 @@ window.OrbitFlight = function (canvas, E) {
         continue;
       }
       const color=({explode:orange,hurt:coral,hit:'#f9e6b0',gem:cyan,blast:orange,clear:cyan,dash:cyan,
-        boost:violet,ice:'#89d3ff',disarm:'#42ffb0',detonate:coral,repair:'#8affb9'})[e.type];
+        boost:violet,ice:'#89d3ff',disarm:'#42ffb0',detonate:coral,repair:'#8affb9',
+        flare:'#ffda70',rebound:'#61ffcd'})[e.type];
       if (!color) continue;
       const count=e.type==='hit'?2:e.type==='explode'?19:7;
       for (let i=0;i<count;i++) {
@@ -99,7 +100,7 @@ window.OrbitFlight = function (canvas, E) {
           life:random()*(count===2 ? .14 : .42)+.06,color});
       }
       if (count>2 && e.type!=='gem' && e.type!=='clear')
-        waves.push({x:e.x,y:e.y,r:['blast','ice'].includes(e.type)?e.value:e.value*2+28,life:.34,color});
+        waves.push({x:e.x,y:e.y,r:['blast','ice','flare'].includes(e.type)?e.value:e.value*2+28,life:.34,color});
     }
     if (particles.length>360) particles.splice(0,particles.length-360);
   }
@@ -148,6 +149,7 @@ window.OrbitFlight = function (canvas, E) {
       for(let i=0;i<s.build.blade;i++) {
         const b=E.bladeAt(s,i);
         const ready=!s.intercept[i];
+        if(E.evolved(s,'blade')) line(p.x,p.y,b.x,b.y,'#7bffdbab',4);
         circle(p.x,p.y,p.spin?146:86,ready?'#69ffd586':'#86aade4a',4,b.a-.44,b.a);
         c.save(); c.translate(b.x,b.y);c.rotate(b.a);
         if(ready) glow(0,0,23,'#2affac');
@@ -462,6 +464,59 @@ window.OrbitFlight = function (canvas, E) {
       line(e.x-r,e.y-r-14,e.x-r+2*r*Math.max(0,e.hp/e.max),e.y-r-14,orange,4);
     }
   }
+  // Render friendly effects below the telegraphs and hostile bullets.
+  function armaments(s) {
+    const {p,build:g,time:t}=s;
+    for(const z of s.zones) {
+      const {x,y,r}=z, remaining=z.life/z.duration;
+      if(z.kind==='comet') {
+        const color=z.echo?'#ffb474':'#ffe07d';
+        circle(x,y,r,color+'14');
+        circle(x,y,r,color+'aa',2);
+        for(let i=0;i<4;i++) {
+          const a=t*2+i*tau/4;
+          circle(x,y,r*remaining,color,4,a,a+.85);
+        }
+        const u=x+remaining*145,v=y-remaining*270;
+        line(u,v,u+32,v-61,color+'99',7);
+        glow(u,v,36,orange);
+        circle(u,v,8,'#ffefaf');
+      } else if(z.kind==='well') {
+        const size=Math.min(1,remaining*6);
+        circle(x,y,r,'#8254ea19');
+        circle(x,y,r,'#b292ff66',1.4);
+        for(let i=0;i<6;i++) {
+          const a=t*3+i*tau/3;
+          circle(x,y,(i<3 ? .82 : .51)*r*size,'#c5a3ff78',3,a,a+1.25);
+        }
+        glow(x,y,58*size,violet);
+        circle(x,y,15*size,'#100c29');
+        circle(x,y,16*size,'#e1b1ff',2);
+      } else {
+        c.globalAlpha=.16+.54*remaining;
+        glow(x,y,r,orange);
+        circle(x,y,r,'#ffac491a');
+        const a=x+y+t*4;
+        circle(x,y,r*.94,'#ffcc83a0',2,a,a+1.6);
+        c.globalAlpha=1;
+      }
+    }
+    if(g.halo) {
+      const r=E.haloRadius(s);
+      circle(p.x,p.y,r,'#ffb9480c');
+      circle(p.x,p.y,r,'#ffce6cb0',1.8);
+      if(g.lens) circle(p.x,p.y,r*.825,'#ffc55312',r*.35);
+      for(let i=0;i<8;i++) {
+        const a=t*.85+i*tau/8;
+        circle(p.x,p.y,r,'#ffe7a2',4,a,a+.17);
+      }
+    }
+    if(g.prism) for(const a of E.prismAngles(s)) {
+      const dx=Math.cos(a)*1500,dy=Math.sin(a)*1500;
+      line(p.x-dx,p.y-dy,p.x+dx,p.y+dy,'#b69bff38',E.prismWidth(s)*2);
+      line(p.x-dx,p.y-dy,p.x+dx,p.y+dy,'#d6caffb0',2);
+    }
+  }
   function draw(s,portrait,dt,pointer) {
     const {width:w,height:h}=canvas;
     c.setTransform(1,0,0,1,0,0);
@@ -485,6 +540,7 @@ window.OrbitFlight = function (canvas, E) {
       const x=(a.x+1400-(t*21*(1+a.d))%1400)%1400-dx*115*a.d,y=a.y-88*dy*a.d;
       line(x,y,x+a.d*3,y,'#b6e6ff95',.65+a.d);
     }
+    armaments(s);
     for(const f of s.fields) danger(f);
     for(const e of s.enemies) telegraph(e,t,s);
     for(const g of s.gems) {
@@ -495,7 +551,13 @@ window.OrbitFlight = function (canvas, E) {
     }
     for(const b of s.shots) {
       const dx=Math.cos(b.a),dy=Math.sin(b.a);
-      const color=b.kind==='rocket'?orange:b.kind==='drone'?violet:cyan;
+      const color=b.fragment?'#ffcd77':b.kind==='rocket'?orange:b.kind==='drone'?violet:cyan;
+      if(b.kind==='bounce') {
+        glow(b.x,b.y,24,'#4bffc4');
+        circle(b.x,b.y,8,'#5affce',2);
+        circle(b.x,b.y,4,'#ebfffd');
+        continue;
+      }
       line(b.x,b.y,b.x-dx*30,b.y-dy*30,color+'50',6);
       line(b.x,b.y,b.x-dx*22,b.y-dy*22,color,2);
       glow(b.x,b.y,11,color);

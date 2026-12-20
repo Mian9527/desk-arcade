@@ -89,7 +89,7 @@
       ? button('resume','上场结果与牌谱','link')
       : button('resume',`继续牌局 <small>${summary(g)}</small>`,'gold resume','aria-label="继续牌局"'));
     app.innerHTML=`<section class="menu">
-      <div class="hero"><img src="cover.svg" alt="金月照水，黑天鹅与红心牌相映"></div>
+      <div class="hero"><img src="/art/hearts-cover.webp" alt="垂耳兔惊险避开迎面飞来的红心牌"></div>
       <div class="intro">
         <div class="eyebrow">月 湖 牌 社　 /　 四 人 桌</div>
         <h1>红心避分</h1>

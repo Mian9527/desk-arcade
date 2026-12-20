@@ -1,7 +1,29 @@
 'use strict';
 const $=s=>document.querySelector(s),note=$('#pad textarea'),pad=$('#pad'),search=$('#search');
 const catalog=$('.games'),matches=$('#matches'),empty=$('#empty');
-const covers=[...catalog.querySelectorAll('.game')];
+const hallColumns=$('#hallColumns');
+function setHallColumns(value){
+ hallColumns.value=['4','5','6'].includes(value)?value:'5';
+ catalog.style.setProperty('--hall-columns',hallColumns.value);
+}
+let savedColumns;
+try{savedColumns=localStorage.getItem('arcade.hall.columns')}catch{}
+setHallColumns(savedColumns);
+hallColumns.onchange=()=>{
+ setHallColumns(hallColumns.value);
+ try{localStorage.setItem('arcade.hall.columns',hallColumns.value)}catch{}
+};
+const covers=[...catalog.querySelectorAll('.game:not(.hub)')];
+const hub=$('#mahjongHub'),bar=$('#mahjongBar');
+const regions={
+ '全国':['mcr'],'西南':['mahjong','guima','yunma'],'华南':['guangma','guangxi','hainan'],
+ '港台':['hkmah','twmah'],'华东':['shangma','hangma','nanjing','hefei','ganma','fuma','qilu'],
+ '华中':['wuhan','changma','zhongyuan'],'华北':['beima','tianma','jinma','hebei'],
+ '东北':['dongma'],'西北':['ximah','northwest']
+};
+const tileOrder=['mahjong',...Object.values(regions).flat().filter(id=>id!=='mahjong')];
+const inTiles=()=>view==='regional'&&kind==='tiles';
+let region='';
 const initial=Object.fromEntries(covers.map(el=>{const b=el.querySelector('b');return [b.id,b.textContent]}));
 const ids=new Set(Object.keys(initial));
 const categoryName={story:'剧情 推理 故事 阅读',table:'棋牌 桌游',sport:'体育 运动 竞速',puzzle:'益智 解谜',sim:'模拟 养成 经营',action:'街机 动作',strategy:'战棋 策略'};
@@ -28,7 +50,8 @@ const items=covers.map((el,index)=>{
  const box=el.parentNode,{category,series}=box.dataset;
  const id=el.querySelector('b').id,title=el.getAttribute('aria-label');
  const family=box.dataset.family||({gdy:'cards',mahjong:'tiles',xiangqi:'boards',weiqi:'boards',gomoku:'boards'})[id];
- const terms=norm([title,id,aliases[id],box.dataset.keywords,el.textContent,categoryName[category],
+ const area=family==='tiles'?Object.keys(regions).find(k=>regions[k].includes(id)):'';
+ const terms=norm([title,id,aliases[id],area,family==='tiles'?'麻将馆':'',box.dataset.keywords,el.textContent,categoryName[category],
    series==='online'?'联网 多人 联机':'单机',series==='classic'?'经典':'',family&&'地方棋牌',familyName[family]].join(' '));
  const star=document.createElement('button');star.className='favorite';
  star.innerHTML='<svg aria-hidden="true"><use href="#star"/></svg>';
@@ -36,10 +59,20 @@ const items=covers.map((el,index)=>{
  label();box.append(star);
  star.onclick=()=>{if(starred.has(id))starred.delete(id);else starred.add(id);save('favorites',[...starred]);label();apply()};
  el.addEventListener('click',()=>{recent=[id,...recent.filter(k=>k!==id)].slice(0,16);save('recent',recent)});
- return {id,el,box,category,series,family,terms,index,label};
+ return {id,el,box,category,series,family,terms,index,label,area};
 });
+const tileCount=items.filter(row=>row.family==='tiles').length;
+hub.querySelector('.tag').textContent=tileCount+' 款麻将';
+for(const area of ['',...Object.keys(regions)]){
+ const button=document.createElement('button');
+ button.textContent=area||'全部地区';
+ button.dataset.area=area;
+ button.onclick=()=>{region=area;apply()};
+ bar.querySelector('nav').append(button);
+}
+$('#leaveTiles').onclick=()=>{search.value='';choose('all');hub.querySelector('a').focus()};
 const sections=[...document.querySelectorAll('[data-view]')],filters=[...document.querySelectorAll('[data-filter]')];
-let view='all',kind='all',shown=[],picked;
+let view='all',kind='all',shown=[],candidates=[],picked;
 function within({id,series,family}){
  if(view==='starred')return starred.has(id);
  if(view==='recent')return recent.includes(id);
@@ -51,6 +84,7 @@ function within({id,series,family}){
 }
 const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
 function rank(row){
+ if(inTiles())return tileOrder.indexOf(row.id);
  if(view==='recent')return recent.indexOf(row.id);
  if(view==='all'&&kind==='all'&&!search.value){
    const i=featured.indexOf(row.id);
@@ -69,11 +103,19 @@ function apply(){
    b.setAttribute('aria-pressed',String(b.dataset.filter===kind));
    b.hidden=b.dataset.filter!=='all'&&!kinds.has(b.dataset.filter)&&b.dataset.filter!==kind;
  }
- shown=scope.filter(row=>kind==='all'||filterKey(row)===kind).sort((a,b)=>rank(a)-rank(b));
+ bar.hidden=!inTiles();
+ if(bar.hidden)region='';
+ for(const button of bar.querySelectorAll('[data-area]'))button.setAttribute('aria-pressed',String(button.dataset.area===region));
+ const rows=scope.filter(row=>(kind==='all'||filterKey(row)===kind)&&(!region||row.area===region)).sort((a,b)=>rank(a)-rank(b));
+ candidates=rows;
+ const fold=!words.length&&!inTiles()&&['all','fresh','regional'].includes(view);
+ const first=fold?rows.find(row=>row.family==='tiles'):null;
+ hub.hidden=!first;
+ shown=first?rows.flatMap(row=>row===first?[{el:hub.querySelector('a'),box:hub}]:row.family==='tiles'?[]:[row]):rows;
  const visible=new Set(shown);
  for(const row of items)row.box.hidden=!visible.has(row);
  for(const row of shown)catalog.insertBefore(row.box,empty);
- matches.value=shown.length+' 款';
+ matches.value=rows.length+' 款';
  $('#pick').disabled=!shown.length;
  if(picked&&!visible.has(picked)){picked.box.classList.remove('picked');picked=null}
  empty.hidden=!!shown.length;
@@ -93,16 +135,23 @@ function fromHash(){
  const parts=location.hash.slice(1).split('/');
  view=sections.find(b=>parts.includes(b.dataset.view))?.dataset.view||'all';
  kind=filters.find(b=>parts.includes(b.dataset.filter))?.dataset.filter||'all';
+ if(inTiles())search.value='';
  apply();
+ if(inTiles()){
+   window.scrollTo(0,0);
+   bar.querySelector('h2').focus({preventScroll:true});
+ }
 }
 for(const b of sections)b.onclick=()=>{search.value='';choose(b.dataset.view)};
 for(const b of filters)b.onclick=()=>choose(view,b.dataset.filter);
 search.oninput=apply;
 $('#clear').onclick=()=>{search.value='';choose('all');search.focus()};
 $('#pick').onclick=()=>{
- if(!shown.length)return;
- const pool=shown.length>1?shown.filter(r=>r!==picked):shown;
- picked?.box.classList.remove('picked');picked=pool[Math.floor(Math.random()*pool.length)];
+ if(!candidates.length)return;
+ const pool=candidates.length>1?candidates.filter(r=>r!==picked):candidates;
+ const next=pool[Math.floor(Math.random()*pool.length)];
+ if(next.family==='tiles'&&next.box.hidden)choose('regional','tiles');
+ picked?.box.classList.remove('picked');picked=next;
  picked.box.classList.add('picked');picked.el.focus({preventScroll:true});picked.box.scrollIntoView({block:'center'});
 };
 $('#up').onclick=()=>{window.scrollTo(0,0);search.focus({preventScroll:true})};

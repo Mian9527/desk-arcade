@@ -15,8 +15,7 @@ header button,a,#more button{padding:.43em .82em;border-radius:2em}
 #deck{position:absolute}
 #lobby{width:min(87vw,148vh,1800px);margin:auto;display:flex;align-items:center;justify-content:space-between;padding:3vh 0 7vh}
 article{order:-1;flex:0 0 39%;padding-left:1vw;z-index:1}
-#hero{width:61%;pointer-events:none}
-#hero svg{width:100%;display:block;overflow:visible}
+#hero{width:58%;aspect-ratio:4/3;object-fit:cover;object-position:88% center;border-radius:1.4em;border:2px solid #d5ae6888;box-shadow:0 1.2em 3em #00181177;pointer-events:none}
 .eyebrow{font-size:.86em;font-weight:bold;letter-spacing:.22em;color:var(--gold);display:flex;align-items:center;gap:1em}
 .eyebrow:after{content:"";width:4em;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
 h1,h2{font-family:"Songti SC",STSong,SimSun,serif;margin:.18em 0;letter-spacing:.075em;line-height:1.2;text-shadow:0 .06em .18em #00282066}

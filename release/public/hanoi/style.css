@@ -31,7 +31,7 @@ button:active:enabled {transform:translateY(2px)}
 }
 button svg,a svg {width:1.22em;height:1.22em;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none}
 #land,#land::before,#land::after {position:fixed;inset:0;pointer-events:none}
-#land {z-index:-1;background:url(cover.svg) center 48%/cover;overflow:hidden}
+#land {z-index:-1;background:url(/art/hanoi-cover.webp) center 48%/cover;overflow:hidden}
 #land::before {content:"";background:linear-gradient(90deg,#051b25eb 0%,#082933bd 28%,transparent 57%),linear-gradient(#071721a6,transparent 20%,transparent 75%,#061c28a8)}
 .playing #land {background:url(valley.svg) center center/cover}
 .playing #land::before {background:linear-gradient(#06182199,transparent 37%,#04232b24 58%,#041e28b3 81%,#061b24 100%)}
@@ -193,7 +193,7 @@ h2 {font:700 1.6rem/1.4 var(--serif);letter-spacing:.07em;color:var(--gold)}
   .stats {gap:.8rem}
 }
 @media(max-aspect-ratio:1/1){
-  #land {background-size:auto max(82svh,118vw);background-position:calc(50% - max(19.68svh,28.32vw)) -6svh;background-repeat:no-repeat}
+  #land {background-size:auto max(52svh,85vw);background-position:87% top;background-repeat:no-repeat}
   #land::before {background:linear-gradient(#04172270,transparent 18%,#061e27a8 44%,#061e27 90%)}
   #home {padding:0 1rem 5rem;align-items:flex-end;justify-content:center}
   #menu {min-width:0;width:min(100%,24rem);text-shadow:0 2px 10px #0e1d22}

@@ -57,14 +57,8 @@
   const display=a=>a.replace(/\d+$/,n=>' '+name(+n));
   function tile(t,cls='',index=-1){
     const n=t%9+1,u=Math.floor(t/9),tag=index<0?'span':'button';
-    let face;
-    if(u===0)face='<strong>'+'一二三四五六七八九'[n-1]+'</strong><em>万</em>';
-    else if(u===3)face='<strong>'+name(t)+'</strong>';
-    else{
-      const pos=['','5','28','159','1379','13579','134679','1234679','12346789','123456789'][n];
-      face='<small>'+n+'</small><i>'+[...pos].map(j=>'<b class="p'+j+'"></b>').join('')+'</i>';
-    }
-    return '<'+tag+' class="tile u'+u+' n'+n+' '+cls+'" title="'+name(t)+'" aria-label="'+name(t)+'" '+
+    const face=window.MJTiles.face(name(t));
+    return '<'+tag+' class="tile mj-stone u'+u+' n'+n+' '+cls+'" title="'+name(t)+'" aria-label="'+name(t)+'" '+
       (index<0?'':'data-cmd="tile'+index+'" aria-pressed="'+(index===selected)+'"')+'>'+face+'</'+tag+'>';
   }
   function menu(){

@@ -52,7 +52,7 @@ main{width:min(94%,78rem);margin:auto;padding-bottom:max(3.45rem,env(safe-area-i
   background:#062433;
 }
 .poster:before,.poster:after{content:"";position:absolute;inset:0;z-index:-1}
-.poster:before{background:url(cover.svg) right center / auto 100% no-repeat;inset:.36rem;border-radius:1.1rem}
+.poster:before{background:url(/art/gin-cover.webp) right center / auto 100% no-repeat;inset:.36rem;border-radius:1.1rem}
 .poster:after{
   background:linear-gradient(90deg,#062433 4%,#062433fa 21%,#062433e0 32%,#06243300 63%);
   inset:.36rem;border-radius:1.1rem
@@ -227,7 +227,7 @@ summary{color:var(--gold);cursor:pointer}
   .bar button,.bar a{padding:.55rem .66rem}
   main{width:96%;min-height:calc(100dvh - 3.6rem);padding-bottom:3.8rem}
   .poster{display:block;min-height:0}
-  .poster:before{background-position:center -8vw;background-size:100% auto}
+  .poster:before{background-position:center top;background-size:100% auto}
   .poster:after{background:linear-gradient(transparent 0,transparent 32vw,#062433b0 48vw,#062433 63vw)}
   .intro{width:86%;min-width:0;margin:min(45vw,19rem) auto 1.6rem;text-align:center}
   .intro .eyebrow{display:none}

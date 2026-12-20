@@ -23,7 +23,7 @@ nav button,#back,.shelf button{background:none;padding:.37em .72em;border-color:
 [data-screen=menu] .brand{display:none}
 #menu{margin-top:calc(-1 * var(--head));min-height:100dvh;display:flex;align-items:center;position:relative;isolation:isolate;background:#0a2424;overflow:hidden}
 #menu:before,#menu:after{content:"";position:absolute;inset:0;z-index:-1}
-#menu:before{background:url(cover.svg) right center/max(85vw,134dvh) auto no-repeat}
+#menu:before{background:url(/art/safari-cover.webp) right center/max(85vw,134dvh) auto no-repeat}
 #menu:after{background:linear-gradient(90deg,#071e1efc 0%,#072322ec 20%,#092927ad 36%,transparent 65%),linear-gradient(0deg,#061c21ac,transparent 24%)}
 .intro{margin-left:8vw;padding:calc(var(--head) + 1.6em) 0 4em;width:min(37vw,760px)}
 h1,h2,h3,p{margin:0}

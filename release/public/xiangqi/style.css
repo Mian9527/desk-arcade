@@ -128,3 +128,9 @@ dialog::backdrop{background:#0c242187;backdrop-filter:blur(4px)}
 #modal{padding-block-start:0}
 #modal>.heading{position:sticky;top:0;z-index:5;background:#faebc7;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
 #modal>.heading #close{min-width:38px;min-height:38px}
+
+#home:before{content:"";position:absolute;inset:0;background:url(/art/xiangqi-cover.webp) 86% center/cover;mask-image:linear-gradient(90deg,transparent 30%,#000 64%)}
+#hero{display:none}
+@media(max-aspect-ratio:1/1){
+ #home:before{bottom:auto;height:min(90vw,49dvh);background-position:79% center;mask-image:linear-gradient(#000 58%,transparent)}
+}

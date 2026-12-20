@@ -42,7 +42,7 @@ main{position:relative;width:min(94vw,94rem,151vh);margin:1rem auto}
   margin:5vh auto 0;background:#051721;border:2px solid #b27e40}
 #menu:before{content:"";position:absolute;inset:0;z-index:-1;background:
   linear-gradient(90deg,#061622 0%,#061622f7 23%,#061622ac 37%,transparent 60%),
-  linear-gradient(0deg,#061621b0,transparent 30%),url(cover.svg) right center/auto 100% no-repeat}
+  linear-gradient(0deg,#061621b0,transparent 30%),url(/art/brass-cover.webp) right center/auto 100% no-repeat}
 #menu:after{content:"";position:absolute;inset:.55rem;border:1px solid #ffd89355;border-radius:.42rem;pointer-events:none}
 .invitation{width:49%;padding:4rem 2rem 4rem 5.2%}
 .eyebrow{letter-spacing:.22rem;font-size:.95rem;font-weight:700;color:var(--teal)}
@@ -181,7 +181,7 @@ td:first-child{text-align:left}
   .brand{letter-spacing:.08em;font-size:1rem}
   .brand i{display:none}
   #menu{margin:0 auto;align-items:flex-end;min-height:0;padding-top:50vw}
-  #menu:before{background:linear-gradient(0deg,#051721 0%,#051721 43%,transparent 75%),url(cover.svg) center top/100% auto no-repeat}
+  #menu:before{background:linear-gradient(0deg,#051721 0%,#051721 43%,transparent 75%),url(/art/brass-cover.webp) center top/100% auto no-repeat}
   .invitation{width:100%;padding:1.25rem}
   h1{font-size:clamp(3.5rem,13vw,5rem);margin:.2rem 0}
   .invitation p{font-size:.95rem;margin:0 0 1.2rem}

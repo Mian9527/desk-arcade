@@ -38,7 +38,7 @@ footer{padding:20px 100px 26px;color:#90a4c4;font-size:13px;text-align:center;le
  border-radius:30px;box-shadow:0 24px 60px #040a1f99,inset 0 0 0 6px #90c4ed09;
 }
 #home{width:min(92vw,1240px);min-height:min(54vw,740px);display:flex;align-items:center;overflow:hidden}
-.art{position:absolute;right:0;top:0;width:78%;height:100%;object-fit:cover;object-position:70% center;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 37%)}
+.art{position:absolute;right:0;top:0;width:72%;height:100%;object-fit:contain;object-position:right center;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 22%)}
 .menu{width:43%;padding:4% 0 4% 5%}
 h1,h2,p{margin:0}
 h1{font-size:clamp(44px,6.1vw,84px);letter-spacing:.045em;line-height:1.22;margin:18px 0 12px;text-shadow:0 5px #35517c,0 8px #091126;font-weight:1000}
@@ -153,7 +153,7 @@ dialog h2{margin:12px 0}
  .bottom{padding-top:4px}
  .station{display:none}
  #home{max-width:590px;display:block}
- .art{width:100%;height:54%;object-position:center 45%;mask-image:linear-gradient(#000 64%,transparent)}
+ .art{width:100%;height:min(45%,68vw);object-position:58% 45%;mask-image:linear-gradient(#000 64%,transparent)}
  .menu{position:relative;width:100%;padding:44% 6% 6%}
  h1{font-size:clamp(36px,8.5vw,56px);margin:8px 0 10px}
  .menu p{font-size:14px;margin-bottom:18px}

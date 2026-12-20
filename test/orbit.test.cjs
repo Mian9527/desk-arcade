@@ -245,8 +245,8 @@ function gate(cycle=2,route='') {
 }
 
 test('orbit · every starting weapon has a build path and legal starter draft',()=>{
-  assert.equal(E.bays.length,6);
-  assert.equal(E.links.length,12);
+  assert.equal(E.bays.length,12);
+  assert.equal(E.links.length,24);
   for(const starter of E.bays) {
     const s=arena(starter);
     assert.deepEqual(E.arsenal(s),[starter]);
@@ -264,6 +264,170 @@ test('orbit · every starting weapon has a build path and legal starter draft',(
     assert.equal(E.reroll(resumed),false);
   }
   assert.deepEqual(E.arsenal(arena('not-in-hangar')),['rocket']);
+});
+
+test('orbit · each starter can evolve through legal drafts, in either acquisition order',()=>{
+  for(const w of E.bays) {
+    const [partner]=E.evolutions[w];
+    assert.ok(E.links.some(([a,b])=>a===w && b===partner));
+    for(const path of [[partner,w,w,w],[w,w,w,partner]]) {
+      const s=arena(w);
+      for(const [i,k] of path.entries()) {
+        s.xp=s.need; E.step(s);
+        assert.ok(s.choices.includes(k),w+' '+k);
+        assert.deepEqual(E.advances(s,k),i===3?[w]:[]);
+        assert.ok(E.choose(s,k));
+        assert.equal(E.evolved(s,w),i===3);
+      }
+      assert.ok(E.evolved(E.restore(E.snapshot(s),'endless'),w));
+    }
+  }
+});
+
+test('orbit · schema 2 upgrades preserve a pending draft, damage and flight timers',()=>{
+  const s=arena('rail');
+  s.xp=6; E.step(s);
+  s.schema=2;s.choices=['rail','power','armor'];s.report.damage.rail=57;s.p.rail=.53;
+  delete s.zones;delete s.xpFifths;
+  for(const k of E.bays.slice(6)) {
+    delete s.p[k];delete s.build[k];delete s.report.damage[k];
+    delete s.build[E.evolutions[k][0]];
+  }
+  const saved=E.restore(E.snapshot(s),'endless');
+  assert.equal(saved.schema,3);
+  assert.deepEqual(saved.choices,s.choices);
+  assert.equal(saved.report.damage.rail,57);
+  assert.equal(saved.p.rail,.53);
+  assert.ok(E.choose(saved,'power'));
+  assert.deepEqual(E.arsenal(saved),['rail']);
+  assert.equal(E.restore(E.snapshot({...saved,zones:[null]}),'endless'),null);
+  assert.equal(E.restore(E.snapshot({...saved,xpFifths:5}),'endless'),null);
+});
+
+test('orbit · evolved halo clears one shot, edge bonus and armor retaliation deal real damage',()=>{
+  const s=arena('halo');
+  Object.assign(s.build,{halo:4,lens:1,armor:1});
+  const center=enemy(s,'rock',175),edge=enemy(s,'rock',285),outside=enemy(s,'rock',400);
+  for(let i=0;i<2;i++) s.bullets.push({x:180,y:360,a:0,life:3,speed:0});
+  E.step(s);
+  assert.deepEqual([center.hp,edge.hp,outside.hp],[472,444,500]);
+  assert.equal(s.report.clears,1);
+  assert.equal(s.p.charge,3);
+  s.bullets[0].x=s.p.x;
+  E.step(s);
+  assert.equal(s.p.hp,5);
+  assert.equal(center.hp,416);
+});
+
+test('orbit · ricochet re-arms after a wall, homes and scales with piercing',()=>{
+  const s=arena('bounce');
+  Object.assign(s.build,{bounce:4,drive:1,piercing:1});
+  const e=enemy(s,'rock',320);
+  E.step(s);
+  assert.equal(s.shots.length,4);
+  const b=s.shots[0];
+  assert.ok(b.life>3 && b.speed>900);
+  s.shots=[b]; b.hit.push(e.id);
+  b.x=2;b.y=310;b.a=Math.PI;
+  E.step(s);
+  assert.equal(b.walls,1);
+  assert.ok(b.a>0 && b.a<.3);
+  assert.deepEqual(b.hit,[]);
+  run(s,23);
+  assert.equal(e.hp,500-39*1.25);
+});
+
+test('orbit · comet picks a cluster, drops late, scatters shards and triggers a second shock',()=>{
+  const s=arena('comet');
+  Object.assign(s.build,{comet:4,hunt:1,wing:1});
+  const first=enemy(s,'rock',235);
+  const group=enemy(s,'rock',700);
+  enemy(s,'rock',730);
+  const elite=enemy(s,'elite',1140);
+  E.step(s);
+  assert.deepEqual(s.zones.map(z=>z.x),[group.x,elite.x]);
+  assert.equal(group.hp,500);
+  run(s,26);
+  assert.ok(s.shots.some(b=>b.kind==='comet' && b.fragment));
+  assert.equal(first.hp,500);
+  const hp=group.hp;
+  assert.ok(s.zones[0].echo && hp<500);
+  run(s,38);
+  assert.ok(group.hp<hp && elite.hp<500);
+  assert.equal(s.zones.length,0);
+});
+
+test('orbit · vortex pulls small ships, recovers gems, slows bullets and collapses',()=>{
+  const s=arena('well');
+  Object.assign(s.build,{well:4,study:1,frost:1});
+  s.p.frost=20;
+  enemy(s,'scout',570);
+  const e=enemy(s,'scout',685);
+  s.gems.push({x:610,y:360,xp:5,life:12});
+  s.bullets.push({x:645,y:360,a:0,speed:0,life:5});
+  E.step(s);
+  assert.ok(s.gems[0].pull && s.bullets[0].slow);
+  assert.ok(e.x<684 && e.hp<500);
+  const resumed=E.restore(E.snapshot(s),'endless');
+  for(const game of [s,resumed]) {
+    for(let i=0;i<60 && game.status==='run';i++) E.step(game);
+    assert.equal(game.status,'pick');
+    assert.ok(E.choose(game,game.choices[0]));
+    run(game,82);
+  }
+  assert.deepEqual(s,resumed);
+  assert.equal(s.report.clears,1);
+  assert.equal(s.zones.length,0);
+  assert.equal(s.level,2);
+});
+
+test('orbit · overlapping fire has a single tick and evolved wake ignites the nearest ship',()=>{
+  const s=arena('wake');
+  Object.assign(s.build,{wake:4,reserve:1,dash:1});
+  const e=enemy(s,'rock',640);
+  E.step(s,{x:1,dash:true});
+  assert.equal(e.hp,477);
+  assert.equal(s.zones[0].r,142);
+  assert.ok(s.zones[0].life>2 && s.zones[1].x>630);
+  run(s,10);
+  assert.equal(e.hp,477);
+  assert.ok(s.zones.length>=11);
+  const copy=E.restore(E.snapshot(s),'endless');
+  run(s,45);run(copy,45);assert.deepEqual(s,copy);
+});
+
+test('orbit · evolved prism sweeps both axes and respects the per-target cooldown',()=>{
+  const s=arena('prism');
+  s.build.prism=4;
+  const h=enemy(s,'rock',275),v=enemy(s,'rock',110,170);
+  E.step(s);
+  assert.deepEqual([h.hp,v.hp],[449,500]);
+  s.build.cooler=1;
+  E.step(s);
+  assert.deepEqual([h.hp,v.hp],[449,449]);
+  assert.equal(s.p.charge,1);
+  assert.equal(E.prismAngles(s).length,2);
+});
+
+test('orbit · old weapon evolutions add fragments, return arcs, twin frost, blast, tethers and tracking',()=>{
+  for(const k of E.bays.slice(0,6)) {
+    const s=arena(k);
+    s.build[k]=4;
+    s.build[E.evolutions[k][0]]=1;
+    const e=enemy(s,'rock',k==='blade'?155:260);
+    if(k==='rocket') shot(s,250,360,'rocket');
+    if(k==='drone') {
+      s.p.drone=30;
+      shot(s,125,270,'drone');
+    }
+    E.step(s);
+    if(k==='rocket') assert.equal(s.shots.filter(b=>b.fragment).length,6);
+    if(k==='arc') assert.equal(e.hp,500-59-42);
+    if(k==='rail') assert.equal(e.hp,500-129-90);
+    if(k==='blade') assert.equal(e.hp,448);
+    if(k==='frost') assert.equal(e.hp,354);
+    if(k==='drone') assert.ok(s.shots[0].a>0);
+  }
 });
 
 test('orbit · three occupied bays exclude other weapons, low armor keeps repair after reroll',()=>{
@@ -444,7 +608,7 @@ test('orbit · legacy saves gain new fields without changing old weapons, score 
   for(const k of ['rotor','spin','rail','arc','frost','contract','focus']) delete s.p[k];
   for(const e of s.enemies) for(const k of ['slow','bladeHit','face']) delete e[k];
   const restored=E.restore(E.snapshot(s),'endless');
-  assert.equal(restored.schema,2);
+  assert.equal(restored.schema,3);
   assert.equal(restored.score,s.score);
   assert.equal(restored.incident,4);
   assert.deepEqual(E.arsenal(restored),['drone']);
@@ -682,10 +846,10 @@ test('orbit · controller respects chat, pause events, portrait input, save slot
 test('orbit · hangar, upgrade hotkeys and saving a new loadout do not overwrite an existing flight',()=>{
   const ui=controller();
   const {nodes,saves,key,tick}=ui;
-  assert.equal(nodes.recipes.children.length,12);
+  assert.equal(nodes.recipes.children.length,E.links.length);
   nodes.outfit.onclick();
   assert.equal(nodes.hangar.hidden,false);
-  assert.equal(nodes.arsenal.children.length,6);
+  assert.equal(nodes.arsenal.children.length,E.bays.length);
   nodes.arsenal.children[E.bays.indexOf('frost')].onclick();
   assert.equal(nodes.arsenal.children[E.bays.indexOf('frost')]['aria-pressed'],'true');
   assert.ok(nodes.synergies.children.length>=2);
@@ -717,6 +881,25 @@ test('orbit · hangar, upgrade hotkeys and saving a new loadout do not overwrite
   assert.ok(ui.state.build.frost);
   key('Escape');nodes.retry.onclick();nodes.reset.onclick();
   assert.deepEqual(E.arsenal(ui.state),['rail']);
+});
+
+test('orbit · winning a component shows the evolution preview, notice, kit and saved upgrade',()=>{
+  const s=arena('prism');
+  s.build.prism=4;
+  s.xp=s.need;
+  E.step(s);
+  const ui=controller([['orbit.mode','endless'],['orbit.endless.save',E.snapshot(s)]]);
+  const {nodes,saves}=ui;
+  assert.equal(nodes.codex.children.length,E.bays.length);
+  nodes.launch.onclick();
+  const card=nodes.choices.children[s.choices.indexOf('cooler')];
+  assert.match(card.className,/ascension/);
+  assert.ok(card.children.at(-1).children.some(n=>n.textContent.includes('十字星芒')));
+  card.onclick();
+  assert.match(nodes.notice.textContent,/进化 · 十字星芒/);
+  ui.key('Escape');
+  assert.match(nodes.kitname.textContent,/★十字星芒/);
+  assert.ok(E.evolved(E.restore(saves.get('orbit.endless.save'),'endless'),'prism'));
 });
 
 test('orbit · intermission UI saves refit once, resumes the same routes and starts the selected modifier',()=>{

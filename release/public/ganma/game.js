@@ -4,7 +4,7 @@
   const seats=[0,1,2,3], nums='一二三四五六七八九';
   const seed=()=>Math.floor(Math.random()*4294967296);
   const signed=n=>n>0?'+'+n:String(n);
-  const btn=(act,label,cls='',disabled=false)=>`<button data-act="${act}" class="${cls}" ${disabled?'disabled':''}>${label}</button>`;
+  const btn=(act,label,cls='',disabled=false,accessible='')=>`<button data-act="${act}" class="${cls}" ${accessible?`aria-label="${accessible}" `:''}${disabled?'disabled':''}>${label}</button>`;
   const active=on=>window.ArcadeSolo?.active(on);
   const warn=msg=>{$('warning').hidden=false;$('warning').textContent=msg};
   function load(key){
@@ -55,8 +55,8 @@
     clearTimeout(timer);screen='menu';active(false);hide();
     const rule=G.rules[mode];
     root.innerHTML=`<div class="lobby">
-      <div class="painting"><div class="brand"><small>赣 江 夜 泊　 ·　四 人 桌</small>
-      <h1>江西麻将</h1><p>一江灯影，四座听风</p></div></div>
+      <div class="painting"><div class="brand"><small>赣 江 晨 光　 ·　四 人 桌</small>
+      <h1>江西麻将</h1><p>白鹭临江，四座听风</p></div></div>
       <section class="book">
         <div class="kicker">赣 地 牌 谱 <span>家庭积分</span></div>
         <div class="variants">${Object.entries(G.rules).map(([k,r])=>btn('city'+k,`<b>${r.city}</b>${r.tag}`,mode===k?'chosen':'')).join('')}</div>
@@ -95,20 +95,11 @@
       <div class="line">${btn('cancel','保留进度')}${btn('replace','确认重开','gold')}</div>`);
   }
 
-  const pips=['','5','19','159','1379','13579','134679','1354679','12346789','123456789'];
-  function face(t,large=false){
-    if(t>=27)return t===33?'<i class="blank">白</i>':G.names[t];
-    const n=t%9+1;
-    if(!large)return n+G.names[t][1];
-    if(t<9)return nums[n-1]+'<em>万</em>';
-    const pattern=t>=18&&n===7?'1235789':pips[n];
-    return `<sup>${n}${t<18?'筒':'条'}</sup><span class="pips suit${Math.floor(t/9)} n${n}">${Array.from({length:9},(_,i)=>pattern.includes(i+1)?'<i></i>':'<u></u>').join('')}</span>`;
-  }
   function tile(t,lg=false,extra=''){
     const v=G.value(t,m.round.j);
     const color=t===31?'red':t===32||t>=18&&t<27?'green':'blue';
     const mark=v&&lg?`<small>${v===2?'正':'副'}</small>`:'';
-    return `<span class="tile ${lg?'lg':''} ${color} ${v?'jing':''} ${extra}" title="${G.names[t]}">${face(t,lg)}${mark}</span>`;
+    return `<span class="tile mj-stone ${lg?'lg':''} ${color} ${v?'jing':''} ${extra}" role="img" aria-label="${G.names[t]}" title="${G.names[t]}">${window.MJTiles.face(G.names[t])}${mark}</span>`;
   }
   const melds=p=>p.melds.map(x=>`<span class="group" title="${x.kind}">${x.tiles.map(t=>tile(t)).join('')}</span>`).join('');
   function seat(i,pos){
@@ -156,7 +147,12 @@
       <div class="line">${btn('sort',sorted?'花色理牌':'精牌靠左')}${btn('hint','提示','',!mine)}
       ${opts.filter(a=>!a.startsWith('打')).map(a=>btn('go'+a,label(a),a==='胡'?'gold':a==='过'?'':'jade')).join('')}
       ${playing?btn('discard','出牌','gold',!chosen):''}</div></div>
-      <div class="hand">${arr.map((t,k)=>btn('tile'+k,tile(t,true),`card ${pick===k?'picked':''} ${playing&&r.draw!==null&&k===arr.length-1?'drawn':''}`,!playing)).join('')}</div>
+      <div class="hand">${arr.map((t,k)=>{
+        const drawn=playing&&r.draw!==null&&k===arr.length-1;
+        const jing=G.value(t,r.j);
+        const label=G.names[t]+(jing===2?' 正精':jing?' 副精':'')+(drawn?' 新摸':'')+(pick===k?' 已选':'');
+        return btn('tile'+k,tile(t,true),`card ${pick===k?'picked':''} ${drawn?'drawn':''}`,!playing,label);
+      }).join('')}</div>
     </div>`;
   }
   function render(){

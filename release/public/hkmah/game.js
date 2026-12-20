@@ -41,34 +41,9 @@
    });
  }
  function face(t,extra='') {
-   if (t==null) return '<span class="tile back"></span>';
-   let inner='', c='ink';
-   const n=t%9+1;
-   if (t<9) inner='<b>'+'一二三四五六七八九'[t]+'</b><em>萬</em>';
-   else if (t<27) {
-     const bamboo=t>=18;
-     const coords=[
-       [[25,35]], [[25,18],[25,52]], [[11,14],[25,35],[39,56]],
-       [[13,18],[37,18],[13,52],[37,52]], [[11,13],[39,13],[25,35],[11,57],[39,57]],
-       [[13,13],[37,13],[13,35],[37,35],[13,57],[37,57]],
-       [[10,9],[25,17],[40,25],[14,39],[36,39],[14,58],[36,58]],
-       [10,27,44,61].flatMap(y=>[[14,y],[36,y]]),
-       [13,35,57].flatMap(y=>[[10,y],[25,y],[40,y]])
-     ][n-1];
-     const dots=coords.map(([x,y],i)=>{
-       const color=(n===5&&i===2 || n===7&&i<3 || n===9&&y===35 || n===1)?'#bf302b':
-         bamboo || (n<=4?i%2:y===57)?'#04634b':'#173b64';
-       return '<g transform="translate('+x+' '+y+') scale('+(n===1?2.35:n<=4?1.18:n>=7?.82:1)+')" fill="'+color+'">'+
-         (bamboo?'<path d="M-4 -9H4L3 -2L5 0L3 2L4 9H-4L-3 2L-5 0L-3 -2Z"/><path d="M-4 -6H4M-4 1H4M-4 7H4" stroke="#fff4cf"/>':
-         '<circle r="8"/><circle r="4.7" fill="none" stroke="#fff5d9" stroke-width="1.6"/><circle r="1.6" fill="#fff5d9"/>')+'</g>';
-     }).join('');
-     inner='<svg viewBox="0 0 50 70" aria-hidden="true">'+(bamboo && n===1?
-       '<path fill="#075a46" d="M4 18L18 9Q32 4 30 30Q46 23 46 12Q52 48 30 48L42 64L19 52L11 38L20 18Z"/><path fill="#ce382f" d="M5 17L14 11L11 19M14 10L20 3L27 8M16 34L36 45L21 43Z"/><circle fill="white" cx="21" cy="13" r="2"/>':dots)+'</svg>';
-   } else {
-     c=t===31?'red':t===32?'green':t===33?'white':t>=34?'flower':'ink';
-     inner=t===33?'<i></i>':t>=34?'<b>'+E.names[t]+'</b><em>'+((t-34)%4+1)+'</em>':'東南西北中發'[t-27];
-   }
-   return '<span role="img" aria-label="'+E.names[t]+'" title="'+E.names[t]+'" class="tile '+c+' '+extra+'">'+inner+'</span>';
+   if (t==null) return '<span class="tile mj-stone back"></span>';
+   const inner=window.MJTiles.face(E.names[t]);
+   return '<span role="img" aria-label="'+E.names[t]+'" title="'+E.names[t]+'" class="tile mj-stone '+extra+'">'+inner+'</span>';
  }
  const row=ts=>ts.map(t=>face(t)).join('');
  function melds(p,own) {

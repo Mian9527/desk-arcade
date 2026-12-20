@@ -14,9 +14,9 @@
 [hidden] { display:none!important }
 body { margin:0; min-height:100dvh }
 #sky,#fireflies { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden }
-#sky { background:linear-gradient(90deg,#040d22ad,transparent 65%),url(cover.svg) center 36%/cover }
+#sky { background:linear-gradient(90deg,#040d22ad,transparent 65%),url(/art/prism-cover.webp) center 36%/cover }
 #palette { position:absolute; pointer-events:none }
-body.playing #sky { background:linear-gradient(120deg,#041121ee,#0a1937cc),url(cover.svg) center/cover; filter:blur(5px); transform:scale(1.04) }
+body.playing #sky { background:linear-gradient(120deg,#041121ee,#0a1937cc),url(/art/prism-cover.webp) center/cover; filter:blur(5px); transform:scale(1.04) }
 #fireflies i { position:absolute; width:.17rem; height:.17rem; background:#fff8c6; border-radius:50%; box-shadow:0 0 .6rem .12rem #ffd5788c; animation:rise 8s ease-in-out infinite alternate }
 @keyframes rise { from{opacity:.05;transform:translateY(1rem)} to{opacity:.9;transform:translate(.9rem,-2rem)} }
 header,nav,.small,.score,.actions,.crest,button,#goals { display:flex; align-items:center }
@@ -169,7 +169,7 @@ h2 { font-size:1.85rem; line-height:1.35; margin:.27rem 0 .8rem }
  #menu {margin-left:6vw}
 }
 @media(max-aspect-ratio: 6/5), (max-width:740px) {
- #sky { background:linear-gradient(0deg,#051128 3%,#09132dba 47%,transparent 72%),url(cover.svg) 93% 0/auto 72% no-repeat }
+ #sky { background:linear-gradient(0deg,#051128 3%,#09132dba 47%,transparent 72%),url(/art/prism-cover.webp) 93% 0/auto 72% no-repeat }
  #menu {margin:0 auto; padding-top:22dvh; width:min(92%,28rem)}
  h1 {font-size:clamp(2.65rem,13vw,5rem)}
  #menu p {font-size:.86rem; margin-bottom:1rem; letter-spacing:0}

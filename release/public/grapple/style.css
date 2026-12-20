@@ -9,7 +9,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #50e9ff;outline-offset:3p
 button:hover:not(:disabled),a:hover{filter:brightness(1.12)}
 canvas,#menu,#hud,#over{position:fixed;inset:0;width:100%;height:100%}
 canvas,#hud{touch-action:none}
-#menu{background:#12373e url(cover.svg) right 46% / max(94vw,133.34dvh) auto no-repeat;overflow:auto}
+#menu{background:#12373e url(/art/grapple-cover.webp) right 46% / max(94vw,133.34dvh) auto no-repeat;overflow:auto}
 .mist{position:fixed;inset:0;background:linear-gradient(90deg,#0c2e35 0%,#0c3137ed 16%,#0a3035cf 30%,#0c323856 46%,transparent 60%),linear-gradient(0deg,#0b2d32a8,transparent 25%);pointer-events:none}
 .desk{position:relative;margin-left:9vw;min-height:100%;width:clamp(340px,30vw,620px);display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:5em 0 3em}
 .post{display:flex;gap:.7em;align-items:center;font-size:.85em;font-weight:800;color:var(--gold);letter-spacing:.05em}
@@ -106,7 +106,7 @@ h2{font-size:1.85em;margin:.27em 0 .32em}
   .desk{margin-left:6vw}
 }
 @media (max-aspect-ratio:9/10) and (min-height:541px){
-  #menu{background-size:100% auto;background-position:top center}
+  #menu{background-size:auto 42dvh;background-position:85% top}
   .mist{background:linear-gradient(0deg,#10353a 0 calc(100% - 66vw),transparent calc(100% - 33vw))}
   .desk{margin:auto;justify-content:flex-end;max-width:89%;width:min(430px,90%);padding:42vw 0 max(74px,8vh)}
   h1{font-size:min(14vw,90px)}

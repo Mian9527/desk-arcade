@@ -64,8 +64,8 @@
     clearTimeout(timer);s=null;closeLayer();window.ArcadeSolo?.active(false);
     const t=E.tables[mode];
     $('main').innerHTML=`<section class="home">
-      <div class="scene"><img src="cover.svg" alt=""><div class="brand"><small>胡同夜话　·　四人桌</small>
-      <h1>北京麻将</h1><p>一人对三家电脑　/　家庭娱乐积分</p></div></div>
+      <div class="scene"><img src="cover.webp" alt="雪后胡同里，京巴举起北风"><div class="brand"><small>胡同雪景　·　四人桌</small>
+      <h1>北京麻将</h1><p>一人对三家电脑<span>家庭娱乐积分</span></p></div></div>
       <div class="lobby">
       <div class="rules">${E.tables.map((r,i)=>button('mode'+i,`<small>${r.tag}</small>${r.name}`,mode===i?'chosen':'')).join('')}</div>
       <p class="info">${t.info}　<span>庄家收付翻倍</span></p>
@@ -93,30 +93,9 @@
       <div class="row">${button('return','知道了','main')}</div>`);
     window.ArcadeSolo?.guide?.('#layer .help>h2');
   }
-  // Figures are drawn locally so ranks and suits don't depend on Mahjong fonts.
-  const layouts=[[],[[18,25]],[[18,13],[18,37]],[[9,10],[18,25],[27,40]],
-    [[9,12],[27,12],[9,38],[27,38]]];
-  layouts[5]=[...layouts[4],[18,25]];
-  layouts[6]=[9,25,41].flatMap(y=>[[10,y],[26,y]]);
-  layouts[7]=[[7,7],[18,12],[29,17],[10,29],[26,29],[10,42],[26,42]];
-  layouts[8]=[7,19,31,43].flatMap(y=>[[10,y],[26,y]]);
-  layouts[9]=[10,25,40].flatMap(y=>[[7,y],[18,y],[29,y]]);
-  function face(t) {
-    const n=t%9+1;
-    if(t<9)return `<b>${E.name(t)[0]}</b><b class="red">万</b>`;
-    if(t>=27)return `<b class="honor ${t===31?'red':t===32?'green':t===33?'white':''}">${E.name(t)}</b>`;
-    const pips=layouts[n].map(([x,y],i)=>{
-      const color=n===1||n===5&&i===4||n>=6&&y<18?'#bc3225':(i+y)%3===1?'#143c68':'#0e7357';
-      const r=n===1?14:n<5?7:n<7?6:5;
-      return t<18?`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/><circle cx="${x}" cy="${y}" r="${r*.55}" stroke="#fff5d6" fill="none" stroke-width="1.5"/>`:
-        `<rect x="${x-r*.55}" y="${y-r}" width="${r*1.1}" height="${r*2}" rx="2" fill="${color}"/><path d="M${x-r*.7} ${y}h${r*1.4}" stroke="#0d3743" stroke-width="2"/>`;
-    }).join('');
-    return `<svg viewBox="0 0 36 50" aria-hidden="true">${pips}</svg>`;
-  }
-  const faces=Array.from({length:34},(_,i)=>face(i));
   function tile(t,cls='',wild=false) {
-    if(t<0)return '<span class="tile back"></span>';
-    return `<span class="tile ${cls}" title="${E.name(t)}" aria-label="${E.name(t)}">${faces[t]}${wild?'<i>混</i>':''}</span>`;
+    if(t<0)return '<span class="tile mj-stone back"></span>';
+    return `<span class="tile mj-stone ${cls}" title="${E.name(t)}" aria-label="${E.name(t)}">${window.MJTiles.face(E.name(t))}${wild?'<i>混</i>':''}</span>`;
   }
   function melds(m) {
     return m.map(a=>`<span class="group"><small>${a.type}</small>${(a.tiles.length?a.tiles:[-1,-1,-1,-1]).map(t=>tile(t)).join('')}</span>`).join('');

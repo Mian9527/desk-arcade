@@ -26,7 +26,7 @@ small,.detail{color:var(--fade);font-size:.87em}
 .kicker{color:var(--gold);font-size:.85em;letter-spacing:.17em}
 .welcome,.card,dialog{background:linear-gradient(155deg,#1b4244,#0b252f 72%);border:1px solid #d1b17266;border-radius:24px;box-shadow:0 35px 80px #02141899,0 0 0 6px #082027,0 0 0 7px #dbb5793d;animation:appear .32s ease}
 .welcome{width:min(100%,78em);display:grid;grid-template-columns:1.13fr 1fr;overflow:hidden}
-.poster{position:relative;min-height:100%;background:linear-gradient(15deg,#041822 5%,#081828aa 22%,transparent 50%),url(cover.svg) 65% center/cover}
+.poster{position:relative;min-height:100%;background:linear-gradient(15deg,#041822 5%,#081828aa 22%,transparent 50%),url(/art/tianjiu-cover.webp) 96% center/cover}
 .poster div{position:absolute;bottom:8%;left:7%;text-shadow:0 3px 14px #05161e}
 .poster small{font-weight:700;letter-spacing:.4em;color:#ffdc90}
 .poster h1{font-size:5.3em;letter-spacing:.09em;color:#ffebb1;margin:.11em 0}
@@ -108,7 +108,7 @@ body[data-screen=play] main{padding:0 3vw 1.4em;align-items:start}
 @keyframes cast{from{transform:scale(1.16) translateY(-10px);opacity:.45}}
 @media(max-width:950px){
  .welcome{grid-template-columns:1fr;max-width:37em}
- .poster{min-height:clamp(165px,31dvh,300px);background-position:center 43%}
+ .poster{min-height:clamp(165px,31dvh,300px);background-position:95% 43%}
  .poster h1{font-size:3.7em}
  .setup{padding:1.35em}
  .setup h2{font-size:1.6em}
@@ -171,7 +171,7 @@ body[data-screen=play] main{padding:0 3vw 1.4em;align-items:start}
  header{height:44px;font-size:14px}
  main,body[data-screen=play] main{min-height:calc(100dvh - 44px);padding:5px 1.5vw 8px;font-size:14px}
  .welcome{grid-template-columns:2fr 3fr;max-width:900px}
- .poster{min-height:0;background-position:center}
+ .poster{min-height:0;background-position:95% center}
  .setup{max-height:calc(100dvh - 60px);overflow:auto;padding:10px 36px 10px 12px}
  .setup .kicker{display:none}
  .setup h2{font-size:1.12em;margin:.28em 0}

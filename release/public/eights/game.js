@@ -100,7 +100,7 @@
     const saved=saves.get(goal), resumed=saved&&!saved.result?.final;
     const opt=(act,v,t,choice)=>'<button data-act="'+act+'" data-val="'+v+'" aria-pressed="'+(choice===v)+'">'+t+'</button>';
     app.innerHTML=`<section class="poster">
-      <div class="view"><img src="cover.svg" alt=""></div>
+      <div class="view"><img src="/art/eights-cover.webp" alt=""></div>
       <div class="ticket">
         <div class="route">✦　落日湾　 /　 飞行俱乐部　✦</div>
         <h1>疯狂八点</h1>

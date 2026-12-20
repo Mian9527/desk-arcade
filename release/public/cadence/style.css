@@ -12,7 +12,7 @@ button.primary:hover:enabled{background:#ffa47d}
 button.primary:disabled{box-shadow:none;background:#24324a;border-color:var(--edge);color:#b8c1d2}
 button.alt{background:#102d43;color:var(--sea);border-color:#61ebd3a6}
 #art,#art:after,#rain{position:fixed;inset:0;pointer-events:none}
-#art{z-index:-3;background:url(cover.svg) right center / max(85vw,128vh) auto no-repeat}
+#art{z-index:-3;background:url(/art/cadence-cover.webp) right center / max(85vw,128vh) auto no-repeat}
 #art:after{content:"";background:linear-gradient(90deg,#060e22 1%,#071024f7 22%,#081129dc 35%,transparent 57%),linear-gradient(#02091e96,transparent 22%,transparent 74%,#040c22 102%)}
 #rain{z-index:-2;width:100%;height:100%}
 header,.tools,.row,.actions,.hud,.switch,.rail{display:flex;align-items:center;gap:.65em}

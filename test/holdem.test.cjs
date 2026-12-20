@@ -15,6 +15,116 @@ function runout(g){
   assert.ok(g.result);
   return g.result;
 }
+function seeded(seed){
+  return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+}
+function seated(n,button,id,hand){
+  const holes=cards(hand),deck=Array.from({length:52},(_,i)=>i).filter(c=>!holes.includes(c));
+  const offset=(id-button-1+n)%n;
+  deck.splice(offset,0,holes[0]);
+  deck.splice(offset+n,0,holes[1]);
+  return H.create({n,button,deck});
+}
+function checkedFlop(front){
+  const g=H.create({n:2,button:1,deck:rig(front)});
+  H.play(g,'raise',25);H.play(g,'call');H.advance(g);H.play(g,'call');
+  return g;
+}
+test('同一紧凶座位前位弃弱牌，按钮位扩大开池范围，遭遇重注收紧',()=>{
+  const early=seated(6,4,1,'Ah 8d');
+  const late=seated(6,1,1,'Ah 8d');
+  for(let i=0;i<3;i++) H.play(late,'fold');
+  assert.equal(early.actor,1);
+  assert.equal(late.actor,1);
+  assert.deepEqual(H.decide(early,seeded(2)),['fold']);
+  assert.deepEqual(H.decide(late,seeded(2)),['raise',25]);
+  H.play(late,'raise',25);H.play(late,'raise',180);H.play(late,'fold');
+  assert.deepEqual(H.decide(late,seeded(2)),['fold']);
+});
+test('翻前强牌主动再加注，位置不利加大尺度，短筹码直接全下',()=>{
+  const facing=n=>{
+    const g=seated(n,n===2?0:3,1,'As Ah');
+    H.play(g,'raise',30);
+    assert.equal(g.actor,1);
+    return H.decide(g,seeded(4));
+  };
+  assert.deepEqual(facing(6),['raise',90]);
+  assert.deepEqual(facing(2),['raise',111]);
+  const g=H.create({n:2,stacks:[1000,95],deck:rig('As 2h Ah 3h')});
+  H.play(g,'raise',30);
+  assert.deepEqual(H.decide(g,seeded(4)),['raise',95]);
+});
+test('单挑翻前加注者主动持续下注，干燥面小注，听牌多时加大',()=>{
+  const dry=checkedFlop('4c Kh 3c Ks 5s Kd 7h 2s');
+  const wet=checkedFlop('4c Kh 3c Ks 5s Kd Jh Th');
+  const a=H.decide(dry,seeded(7)),b=H.decide(wet,seeded(7));
+  assert.equal(a[0],'raise');assert.equal(b[0],'raise');
+  assert.ok(a[1]<H.pot(dry)/2&&b[1]>H.pot(wet)/2);
+});
+test('强听牌有半诈唬，前街全过后有主动试探，河牌成顺取价值',()=>{
+  const g=checkedFlop('4c 8s 3c 9s 5s Js Ts 2d 2c 4h 3s 7h');
+  const bets=()=>Array.from({length:24},(_,i)=>H.decide(g,seeded(971*i+5))[0]).filter(m=>m==='raise').length;
+  assert.ok(bets()>=12);
+  H.play(g,'call');H.advance(g);H.play(g,'call');
+  const turn=bets();
+  assert.ok(turn>0&&turn<24);
+  H.play(g,'call');H.advance(g);H.play(g,'call');
+  assert.deepEqual(H.decide(g,seeded(8)),['raise',45]);
+});
+test('公牌锁定平分不空加，短全下未重开不会违规再加注',()=>{
+  const g=checkedFlop('4c Kh 3c Ks 5s Qs Qc Qd 2s Qh 6h 9c');
+  H.play(g,'call');H.advance(g);H.play(g,'call');
+  assert.deepEqual(H.decide(g,seeded(7)),['call']);
+  H.play(g,'call');H.advance(g);H.play(g,'raise',15);
+  assert.deepEqual(H.decide(g,seeded(7)),['call']);
+  const short=H.create({n:3,stacks:[500,42,500],deck:rig('2s 3s As 4h 5c Ah')});
+  H.play(short,'raise',30);H.play(short,'raise',42);H.play(short,'call');
+  assert.equal(H.legal(short).raise,false);
+  assert.deepEqual(H.decide(short,seeded(7)),['call']);
+});
+test('短码只能平分主池，两个深码按各自可赢的边池判断跟注',()=>{
+  const g=H.create({n:3,stacks:[1000,20,1000],deck:rig('3d 4d 5d 6d 7d 8d 9d Ts Js Qs Td Ks Jd As')});
+  H.play(g,'call');H.play(g,'raise',20);H.play(g,'call');H.play(g,'call');
+  for(let i=0;i<2;i++){H.advance(g);H.play(g,'call');H.play(g,'call')}
+  H.advance(g);H.play(g,'raise',300);
+  assert.deepEqual(H.decide(g,seeded(35)),['call']);
+  H.play(g,'call');
+  assert.deepEqual(g.result.pots.map(t=>t.amount),[60,600]);
+  assert.ok(g.result.pots.reduce((s,t)=>s+t.shares.find(x=>x.id===0).chips,0)>300);
+});
+test('决策仅读自己底牌和公开信息，旧牌谱恢复后相同随机种子复现',()=>{
+  const g=checkedFlop('4c Kh 3c Ks 5s Kd 7h 2s');
+  H.play(g,'raise',20);H.play(g,'call');H.advance(g);
+  const data=H.record(g),copy=H.restore(data);
+  assert.deepEqual(Object.keys(data),['config','moves']);
+  const expected=H.decide(g,seeded(175));
+  const hidden={get(){throw Error('读到暗牌')}};
+  Object.defineProperty(copy.config,'deck',hidden);
+  Object.defineProperty(copy,'burn',hidden);
+  Object.defineProperty(copy.players[1],'cards',hidden);
+  assert.deepEqual(H.decide(copy,seeded(175)),expected);
+  assert.deepEqual(g,H.restore(data));
+});
+test('固定六人桌样本逐街检查过牌率，兼顾主动下注与控池',()=>{
+  const seen=[0,0,0,0],checks=[0,0,0,0];
+  for(let i=0;i<120;i++){
+    const g=H.create({n:6,button:i%6},seeded(177+i*73477)),random=seeded(98+i*977);
+    for(let step=0;step<150&&!g.result;step++){
+      if(g.actor<0){H.advance(g);continue}
+      const l=H.legal(g),move=H.decide(g,random);
+      if(g.street&&l.raise&&!l.call){
+        seen[g.street]++;
+        if(move[0]==='call') checks[g.street]++;
+      }
+      H.play(g,...move);
+    }
+    assert.ok(g.result);
+  }
+  for(let i=1;i<=3;i++){
+    const rate=checks[i]/seen[i];
+    assert.ok(seen[i]>=20&&rate>.25&&rate<.78,H.streets[i]+' 过牌 '+checks[i]+'/'+seen[i]);
+  }
+});
 test('七取五、轮子、同花平等、双三条、踢脚与四条例外',()=>{
   assert.deepEqual(H.score(cards('As 2s 3s 5s 4s Qh Ah')),[8,5]);
   assert.deepEqual(H.score(cards('As 2c 3s 5s 4s Qh Ah')),[4,5]);
@@ -157,8 +267,7 @@ test('多池抽取共用一次上限，余筹不足时保留短码全下',()=>{
   assert.equal(g.players.reduce((s,p)=>s+p.stack,0),3550);
 });
 test('2 至 10 人各打四手，电脑合法行动、筹码守恒与结算复现',()=>{
-  let seed=131;
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const rand=seeded(131);
   for(let n=2;n<=10;n++){
     let g=H.create({n},rand);
     for(let round=0;round<4;round++){

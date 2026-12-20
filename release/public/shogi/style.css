@@ -3,7 +3,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--ink);font:clamp(16px,1.05vw,23px)/1.55 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--paper)}
 body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
-body:before{background:linear-gradient(90deg,#081b21 0%,#081b21f0 20%,transparent 54%),url(cover.svg) right center/max(77vw,133.333dvh) auto no-repeat}
+body:before{background:linear-gradient(90deg,#081b21 0%,#081b21f0 20%,transparent 54%),url(/art/shogi-cover.webp) right center/max(77vw,133.333dvh) auto no-repeat}
 body:after{background:linear-gradient(#06161d93,transparent 20%,transparent 85%,#0515178a)}
 body.play:before{background:linear-gradient(#0c202547,#03131a7a),url(garden.svg) center/cover}
 button,a{color:inherit;font:inherit;touch-action:manipulation;cursor:pointer}
@@ -102,7 +102,7 @@ dialog h2{text-align:center;font-size:1.75em}
   #home{padding-left:8vw}
 }
 @media(max-aspect-ratio:6/5),(max-width:950px){
-  body:before{background:linear-gradient(0deg,#081b21 18%,#081b21d9 35%,transparent 70%),url(cover.svg) 68% top/auto 75dvh no-repeat}
+  body:before{background:linear-gradient(0deg,#081b21 18%,#081b21d9 35%,transparent 70%),url(/art/shogi-cover.webp) 87% top/auto 61dvh no-repeat}
   #home{align-items:end;padding:12dvh 0 80px;justify-content:center}
   article{width:min(90vw,430px)}
   .eyebrow{display:none}
@@ -141,7 +141,7 @@ dialog h2{text-align:center;font-size:1.75em}
   header{height:44px}
   body{font-size:13px}
   #home{padding:1em 0 70px 8vw;justify-content:start}
-  body:before{background:linear-gradient(90deg,#071c24 12%,transparent 70%),url(cover.svg) right center/85vw auto no-repeat}
+  body:before{background:linear-gradient(90deg,#071c24 12%,transparent 70%),url(/art/shogi-cover.webp) right center/85vw auto no-repeat}
   article{width:300px}
   h1{font-size:57px}
   article p,.eyebrow{display:none}

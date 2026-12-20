@@ -19,11 +19,12 @@ small,.fine{color:#abcdc6;font-weight:400}
 .lobby{display:grid;grid-template-columns:1.24fr 1fr;width:min(94%,84em);margin:max(2em,calc((100dvh - 42em)/2)) auto 4em;border:1px solid #bf9356;border-radius:1.65em;overflow:hidden;background:#0c2026;box-shadow:0 32px 80px #0007,0 0 0 6px #14272b,0 0 0 7px #b6965a66}
 .art{position:relative;isolation:isolate;min-height:34em}
 .art img,.art:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
-.art:after{content:"";background:linear-gradient(0deg,#031218ef,#06182091 26%,transparent 50%)}
-.brand{position:absolute;left:7%;bottom:8%}
-.brand small{color:var(--gold);letter-spacing:.23em}
-h1{font:900 clamp(48px,5.5vw,132px)/1.35 var(--serif);letter-spacing:.08em;text-shadow:0 3px #a97638,0 7px 25px #04090d}
-.brand p{color:#ccded9;letter-spacing:.08em}
+.art img{object-position:96% 20%}
+.art:after{content:"";background:linear-gradient(90deg,#031821d9,#081f3059 31%,transparent 56%)}
+.brand{position:absolute;left:6%;top:50%;transform:translateY(-50%);text-shadow:0 2px 5px #031218}
+.brand small{color:var(--gold);letter-spacing:.09em}
+h1{width:2.2em;color:#ffe6ac;margin:.2em 0;font:900 clamp(49px,5.15vw,120px)/1.14 var(--serif);letter-spacing:.08em;text-shadow:0 3px #a97638,0 7px 25px #04090d}
+.brand p{color:#fff4d8;letter-spacing:.04em;width:10.5em;line-height:1.65}
 .setup{padding:2.5em 2.2em;background:radial-gradient(ellipse at top right,#27433f,transparent 63%)}
 .setup h2{display:flex;justify-content:space-between;align-items:center;font:700 1.65em var(--serif)}
 .setup small{font:400 .57em system-ui}
@@ -126,13 +127,19 @@ footer{position:sticky;bottom:-1.4em;padding:1em 0;background:#0e242b;justify-co
   .room{grid-template-columns:minmax(0,1fr);height:calc(100dvh - 7em);padding-bottom:1em}
   .setup{padding:1.6em}
 }
+@media(min-width:851px) and (max-width:1140px){
+  .art img{object-position:85% 20%}
+  .art:after{background:linear-gradient(90deg,#031821e6,#0617278c 34%,transparent 57%)}
+  .brand small{font-size:.76em;letter-spacing:0}
+  .brand p{font-size:.9em}
+}
 @media(max-width:850px){
   .lobby{display:block;max-width:38em;margin:1em auto 5em}
-  .art{min-height:0;aspect-ratio:2.15}
+  .art{min-height:0;aspect-ratio:16/9}
   .art img{object-position:50% 34%}
   .brand p,header strong,kbd{display:none}
-  .brand small{font-size:.74em}
-  h1{font-size:clamp(32px,9vw,46px)}
+  .brand small{font-size:clamp(10px,2.6vw,13px);letter-spacing:0}
+  h1{font-size:clamp(32px,9.5vw,54px)}
   .strip span{order:3;width:100%;font-size:.86em}
   .strip{gap:.3em}
   .console{padding:.7em}

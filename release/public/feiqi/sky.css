@@ -19,7 +19,7 @@ main{padding:0 3vw 26px;min-height:calc(100svh - 76px);display:grid;align-conten
 #menu,#game{margin:auto;width:100%;display:grid;justify-content:center;align-items:center;gap:clamp(16px,2vw,38px)}
 #menu{max-width:1460px;grid-template-columns:minmax(0,1fr) clamp(365px,31vw,470px)}
 .poster,.ticket,.chart{border-radius:28px;overflow:hidden;box-shadow:0 18px 54px #02192742,0 5px #082c3f75}
-.poster{background:linear-gradient(15deg,#062d4ae8,transparent 54%),url(cover.svg) center center/cover;position:relative;align-self:stretch;min-height:min(66vh,724px);border:6px solid #faecd0}
+.poster{background:linear-gradient(15deg,#062d4ae8,transparent 54%),url(/art/feiqi-cover.webp) center center/cover;position:relative;align-self:stretch;min-height:min(66vh,724px);border:6px solid #faecd0}
 .headline{position:absolute;bottom:7%;left:6%;color:#fff7d9;text-shadow:0 2px 4px #002e49}
 .headline b{color:#ffcf60;font-weight:900;letter-spacing:3px}
 h1{font-size:clamp(66px,7.2vw,120px);letter-spacing:.05em;line-height:1.24;margin:6px 0;transform:skew(-8deg);text-shadow:0 .07em #103950}

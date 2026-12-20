@@ -52,7 +52,7 @@ main{position:relative;z-index:1;display:grid;place-items:center;min-height:calc
   box-shadow:0 2rem 6rem #00161888;animation:arrive .44s ease-out;
 }
 .poster{
-  background:linear-gradient(0deg,#021e26cc,transparent 35%),url("cover.svg") center/cover;
+  background:linear-gradient(0deg,#021e26cc,transparent 35%),url("cover.webp") 98% center/cover;
   position:relative;border-radius:1rem;overflow:hidden;min-height:33rem;
 }
 .poster div{position:absolute;left:7%;bottom:6%;text-shadow:0 2px 7px #021b23}

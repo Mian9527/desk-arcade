@@ -12,7 +12,7 @@ header,.bar{justify-content:space-between;height:4rem;font-size:.86rem}
 #brand{letter-spacing:.16em;color:var(--gold);font-size:1.22em}
 #warning:not(:empty){background:#963f23;text-align:center}
 #home{display:grid;grid-template-columns:1fr 46%;margin:clamp(12px,4vh,4rem) 0 4rem;border:1px solid var(--edge);overflow:hidden;border-radius:1.45rem;box-shadow:0 1.3rem 3rem #01172180;background:linear-gradient(145deg,#124b4f,#062b37)}
-.art{background:url(cover.svg) center/cover;box-shadow:inset -2rem 0 4rem #09333866}
+.art{aspect-ratio:4/3;width:100%;align-self:center;background:url(cover.webp) center/contain no-repeat}
 .welcome{align-self:center;padding:2.4rem 2.5rem}
 .kicker,.accent,.name span{color:var(--gold)}
 .kicker{font-size:.85em;letter-spacing:.18em}
@@ -91,7 +91,7 @@ td,th{padding:.27em;border-bottom:1px solid var(--edge)}
 @media(max-width:760px) and (orientation:portrait), (max-width:630px){
  main{width:94%}header{height:3.5rem}header a,nav button,.bar button{padding:.43em .52em}
  #brand{letter-spacing:0;font-size:1em}nav{gap:.25em}
- #home{display:block;margin-top:0}.art{height:min(47vw,27vh);background-position:center 40%}
+ #home{display:block;margin-top:0}
  .welcome{padding:1em}.kicker{font-size:.82em}h1{font-size:2.7em}h1+p{margin:.4em 0 .7em}
  .summary{min-height:0;padding:.35em 0 .7em}.cities button{font-size:.88em}.cities small{font-size:.94em;min-height:3.2em}
  .choices,.saves{min-height:3.3em}.choices button,.saves button{padding:.5em}

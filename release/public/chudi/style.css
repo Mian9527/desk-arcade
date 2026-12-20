@@ -44,7 +44,7 @@ main{min-height:calc(100dvh - var(--bar));display:grid;place-items:center;paddin
 .lobby{width:min(94vw,73rem);display:grid;grid-template-columns:1.24fr 1fr}
 .poster{
   position:relative;isolation:isolate;display:flex;align-items:end;
-  background:linear-gradient(0deg,#081829 0%,#081829dd 12%,transparent 53%),url(cover.svg) 64% center/cover;
+  background:linear-gradient(0deg,#081829 0%,#081829dd 12%,transparent 53%),url(cover.webp) 92% center/cover;
   padding:2em;min-height:32rem;
 }
 .poster:before{content:"";position:absolute;inset:.65em;border:1px solid #ffc57566;border-radius:1em;z-index:-1}
@@ -161,7 +161,7 @@ summary{cursor:pointer}
 @keyframes nod{to{transform:rotate(5deg) translateY(-3px)}}
 @media(max-width:1050px){
   .lobby{grid-template-columns:1fr 1.12fr}
-  .poster{padding:1.3em;background-position:68% center}
+  .poster{padding:1.3em;background-position:92% center}
   .poster h1{font-size:8vw}
   .room{--card:7.85vw}
   .s1{right:3%}.s3{left:3%}

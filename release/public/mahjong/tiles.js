@@ -1,6 +1,6 @@
 'use strict';
 window.MJTiles=(()=>{
-  const R=window.Mahjong;
+  const R=window.Mahjong, numbers='一二三四五六七八九';
   // Ink inlay on a 48 × 60 face. Lay out each suit at the proportions of the physical set.
   const jade='#24582e',ink='#1a1720',red='#bd1c25',ivory='#fff6dc';
   const pair=(x,y)=>[[x,y],[48-x,y]];
@@ -74,12 +74,40 @@ window.MJTiles=(()=>{
     if(t===27)return '<path fill="'+red+'" fill-rule="evenodd" d="M23 6L18 11L22 12L22 18L9 20L12 29L14 31L22 30Q22 51 24 54Q26 52 26 30L35 29L37 25L40 24L34 16L26 18L26 12L30 11ZM15 22L22 21V27L16 28ZM26 21L33 20L32 26L26 27Z"/>';
     if(t>=18)return sticks(n);
     if(t>=9)return circles(n);
-    return '<g font-weight="900" text-anchor="middle" font-family="KaiTi,STKaiti,Kaiti SC,serif"><text x="24" y="25" font-size="29" fill="'+ink+'" stroke="'+ink+'" stroke-width=".75">'+R.name(t)[0]+'</text><text x="24" y="54" font-size="30" fill="'+red+'" stroke="'+red+'" stroke-width=".6">萬</text></g>';
+    return '<g font-weight="900" text-anchor="middle" font-family="KaiTi,STKaiti,Kaiti SC,serif"><text x="24" y="25" font-size="29" fill="'+ink+'" stroke="'+ink+'" stroke-width=".75">'+numbers[t]+'</text><text x="24" y="54" font-size="30" fill="'+red+'" stroke="'+red+'" stroke-width=".6">萬</text></g>';
   }
   const images=Array.from({length:28},(_,t)=>'<svg viewBox="0 0 48 60" aria-hidden="true"><g stroke="none" fill="none">'+glyph(t)+'</g></svg>');
+  // Local engines number their suits, winds and flowers differently. Use the
+  // engine's display name as the key. Sichuan's red dragon stays at index 27.
+  const faces=new Map([['中',images[27]],['红中',images[27]]]);
+  for(let i=0;i<27;i++){
+    const suit='万筒条'[Math.floor(i/9)];
+    for(const rank of [numbers[i%9],i%9+1]){
+      faces.set(rank+suit,images[i]);
+      if(suit==='条')faces.set(rank+'索',images[i]);
+    }
+  }
+  const art=body=>'<svg viewBox="0 0 48 60" aria-hidden="true">'+body+'</svg>';
+  const letter=(text,color,size=41,y=44)=>'<text x="24" y="'+y+'" text-anchor="middle" font-family="KaiTi,STKaiti,Kaiti SC,serif" font-weight="900" font-size="'+size+'" fill="'+color+'" stroke="'+color+'" stroke-width=".7">'+text+'</text>';
+  for(const wind of '东南西北风'){
+    const face=art(letter(({东:'東',风:'風'})[wind]||wind,ink));
+    faces.set(wind,face);
+    if(wind!=='风')faces.set(wind+'风',face);
+  }
+  faces.set('发',art(letter('發',jade)));
+  faces.set('白',art('<path fill="none" stroke="#20457b" stroke-width="4" d="M7 7H41V53H7Z"/><path fill="none" stroke="#20457b" stroke-width="1.6" d="M12 12H36V48H12Z"/>'));
+  faces.set('发财',faces.get('发'));
+  faces.set('白板',faces.get('白'));
+  for(const flower of '春夏秋冬梅兰竹菊'){
+    const color='春夏秋冬'.includes(flower)?red:'#20457b';
+    faces.set(flower,art(letter(flower,color,34,34)+
+      '<path fill="'+jade+'" d="M25 54Q8 54 5 40Q17 40 25 54M23 54Q32 39 43 40Q40 53 23 54"/>'+
+      '<g transform="translate(24 44)" fill="'+color+'">'+Array.from({length:5},(_,i)=>'<ellipse transform="rotate('+i*72+')" cy="-5" rx="3.2" ry="5"/>').join('')+'<circle r="2.4" fill="#f7b924"/></g>'));
+  }
   const tile=(t,extra='')=>'<span class="tile '+extra+'" data-face="'+t+'" role="img" aria-label="'+R.name(t)+'" title="'+R.name(t)+'">'+images[t]+'</span>';
   const back='<span class="tile back"></span>';
   const avatar=i=>'<span class="avatar" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%"></span>';
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-  return {tile,back,avatar,esc};
+  const face=name=>faces.get(name)??esc(name);
+  return {tile,back,avatar,esc,face};
 })();

@@ -85,7 +85,7 @@ function menu(){
   close();mode='menu';active();
   const old=load(limit);
   stage.innerHTML=`<div class="hero">
-    <div class="art"><img src="cover.svg" alt=""></div>
+    <div class="art"><img src="cover.webp" alt=""></div>
     <div class="intro">
       <small>黔山暮色　 ◆　 四人桌</small>
       <h1>贵州麻将</h1>
@@ -119,28 +119,8 @@ function act(m){
   tone(s.result?s.result.w?.i===0?'hu':'end':m.startsWith('d:')?'d':m==='pass'?'pick':'meld');
   store();render();active();schedule();
 }
-const pips=[
-  [],[[50,50]],[[50,27],[50,73]],[[28,22],[50,50],[72,78]],
-  [[28,26],[72,26],[28,74],[72,74]],
-  [[28,18],[72,18],[50,50],[28,82],[72,82]],
-  [[28,18],[72,18],[28,50],[72,50],[28,82],[72,82]],
-  [[22,17],[50,26],[78,35],[30,56],[70,56],[30,84],[70,84]],
-  [[30,13],[70,13],[30,38],[70,38],[30,63],[70,63],[30,88],[70,88]],
-  [17,50,83].flatMap(y=>[19,50,81].map(x=>[x,y]))
-];
-function art(t){
-  const n=t%9+1;
-  if(t>=18) return `<b>${tile(t)[0]}<em>万</em></b>`;
-  const body=t===0?`<path fill="#c63822" d="M32 34L22 17L43 23L58 8L59 25L76 17L72 39L85 49L63 54L70 83L38 70L10 84L23 56L10 36Z"/><path fill="#007965" d="M23 56L61 53L74 86L38 70L9 94Z"/><circle fill="#ffedb9" cx="46" cy="37" r="6"/>`:
-    pips[n].map(([x,y],j)=>{
-      const color=j===0 && n%2?'#d23f2d':(j%3===1?'#154d78':'#00775d');
-      return t<9?`<path stroke="${color}" stroke-width="13" stroke-linecap="round" d="M${x} ${y-9}v6m0 6v6"/>`:
-        `<circle cx="${x}" cy="${y}" r="${n===1?32:11}" fill="none" stroke="${color}" stroke-width="6"/><circle cx="${x}" cy="${y}" r="${n===1?17:4}" fill="${color}"/>`;
-    }).join('');
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
-}
 function face(t,mini=false){
-  return `<span class="tile s${G.suit(t)} ${mini?'mini':''}" title="${tile(t)}"><i>${t%9+1}${tile(t)[1]}</i>${mini?'':art(t)}</span>`;
+  return `<span class="tile mj-stone ${mini?'mini':''}" role="img" title="${tile(t)}" aria-label="${tile(t)}">${window.MJTiles.face(tile(t))}</span>`;
 }
 function sets(p,hidden){
   return p.sets.map(m=>`<span class="set">${labels[m.k]}${hidden && m.k==='dark'?' ▧':face(m.t,true)}</span>`).join('');

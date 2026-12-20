@@ -68,7 +68,7 @@ test('上海控制器 · 读明牌簿、暂停、分别续玩两桌和查看账�
   const getElementById=id=>state[id]??={setAttribute(){},addEventListener,
     showModal(){this.open=true},close(){this.open=false},contains(){return true}};
   const env={
-    window:{Shangma:E,addEventListener,scrollTo(){}},document:{getElementById,addEventListener},
+    window:{MJTiles:require('./helpers/mahjong-faces.cjs'),Shangma:E,addEventListener,scrollTo(){}},document:{getElementById,addEventListener},
     crypto:{getRandomValues:a=>a.fill(108)},localStorage:{
       setItem:(k,v)=>saves.set(k,v),getItem:k=>saves.get(k)
     },setTimeout(){},clearTimeout(){}

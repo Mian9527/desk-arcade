@@ -14,7 +14,7 @@ header{position:absolute;z-index:2;inset:max(15px,env(safe-area-inset-top)) 2.4%
 header a,nav{pointer-events:auto}
 nav,.modes,#actions,#buttons>div{display:flex;gap:10px}
 header a,nav button{background:#052b46e8}
-#home{background:linear-gradient(90deg,#062b45 8%,#062b45ed 29%,#062b4500 66%),url(cover.svg) right center/auto max(100%,64vw) no-repeat;display:flex;overflow:auto;padding:90px 7% 80px;scrollbar-width:thin}
+#home{background:linear-gradient(90deg,#062b45 8%,#062b45ed 29%,#062b4500 66%),url(/art/slalom-cover.webp) right center/auto max(100%,64vw) no-repeat;display:flex;overflow:auto;padding:90px 7% 80px;scrollbar-width:thin}
 .menu{width:min(44vw,59vh,720px);min-width:400px;margin:auto 0;font-size:clamp(15px,min(1.2vw,2vh),25px)}
 .brand,#eyebrow{display:flex;align-items:center;gap:12px;letter-spacing:.18em;font-weight:800;color:var(--mint)}
 h1{font-size:5em;line-height:1.24;letter-spacing:-.055em;font-style:italic;text-shadow:0 .063em 0 #0a6083,0 .1em 0 #032d47;margin:.11em 0 .14em -.035em}
@@ -65,7 +65,7 @@ h2{font-size:1.9em;margin:.15em 0 .45em;font-style:italic;color:var(--gold)}
 #actions button{flex:auto;padding:.65em .55em}
 #storage{position:absolute;bottom:5px;left:6px;z-index:4;max-width:70%;background:var(--navy);color:var(--gold);padding:4px 8px;font-size:13px;border-radius:6px;pointer-events:none}
 @media(max-aspect-ratio:6/5){
- #home{background:linear-gradient(0deg,#062b45 30%,#062b45ed 49%,#062b4500 82%),url(cover.svg) center top/100% auto no-repeat;padding:32vh 6% 70px}
+ #home{background:linear-gradient(0deg,#062b45 30%,#062b45ed 49%,#062b4500 82%),url(/art/slalom-cover.webp) center top/100% auto no-repeat;padding:32vh 6% 70px}
  .menu{margin:auto auto 0;width:min(100%,530px);min-width:0;font-size:clamp(14px,3.8vw,20px)}
  .tracks{margin:1em 0}
  .brand{font-size:.85em;text-shadow:0 2px 4px #012739}

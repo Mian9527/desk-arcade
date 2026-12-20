@@ -26,7 +26,7 @@ small{font-size:.8em}
 .gold{background:linear-gradient(#ffdf99,#f2b660);border-color:#ffe7b4;color:#432b17;box-shadow:0 3px 0 #985629,0 5px 14px #150a052b}
 .dark,.ticket .chosen{background:var(--ink);color:var(--cream)}
 .lobby{display:grid;grid-template-columns:1.32fr 1fr;box-shadow:0 1.6rem 4rem #03161680;border-radius:1.6rem;overflow:hidden;border:1px solid #ffdea85e}
-.poster{position:relative;background:linear-gradient(0deg,#041d26db,transparent 45%),url(cover.svg) center/cover;min-height:31rem}
+.poster{position:relative;background:linear-gradient(0deg,#041d26db,transparent 45%),url(cover.webp) 95% center/cover;min-height:31rem}
 .poster>div{position:absolute;bottom:9%;left:7%;text-shadow:0 4px 12px #041b23}
 h1{font-size:6.3rem;letter-spacing:-.06em;line-height:1.2}
 .poster p{letter-spacing:.12em;font-size:.93em}

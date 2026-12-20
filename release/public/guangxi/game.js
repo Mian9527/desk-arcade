@@ -136,15 +136,10 @@
       <p>三地民间玩法各有分支。本作采用上述家庭桌计分，不设封胡、互包或额外天杠奖。所有积分仅供本桌娱乐。</p>`,button('back',mode==='paused'?'回到暂停页':'知道了','gold'));
     window.ArcadeSolo?.guide?.('#heading');
   }
-  const dots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,1,2,4,6,7,8],[0,2,3,5,6,8,1,7],[0,1,2,3,4,5,6,7,8]];
   function face(t) {
-    const n=t%9+1;
-    if(t===null) return '<span class="tile back"></span>';
-    let art;
-    if(t<9) art=`<b>${'一二三四五六七八九'[n-1]}</b><i>萬</i>`;
-    else if(t>=27) art=`<b>${E.name(t)}</b>`;
-    else art=`<span class="pips n${n}">${dots[n].map(i=>`<i class="p${i}"></i>`).join('')}</span><em>${n}${t<18?'筒':'条'}</em>`;
-    return `<span class="tile s${Math.floor(t/9)} t${t}" role="img" title="${E.name(t)}" aria-label="${E.name(t)}">${art}</span>`;
+    if(t===null) return '<span class="tile mj-stone back"></span>';
+    const art=window.MJTiles.face(E.name(t));
+    return `<span class="tile mj-stone s${Math.floor(t/9)} t${t}" role="img" title="${E.name(t)}" aria-label="${E.name(t)}">${art}</span>`;
   }
   function openSets(p,reveal=false) {
     return game.melds[p].map(m=>`<span class="set" title="${words[m.type]} · ${names[m.from]}">${m.tiles.map(t=>face(!reveal&&p!==0&&m.type==='dark'?null:t)).join('')}</span>`).join('');

@@ -3,7 +3,7 @@
 :root{color-scheme:dark;--fire:#ff9638;--cream:#ffead0;--line:#8f6e46;--head:clamp(60px,8.5dvh,104px)}
 body{margin:0;background:#091117;color:var(--cream);font:clamp(15px,1.65vmin,22px)/1.5 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;isolation:isolate;user-select:none}
 .art,.shade,.embers{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
-.art{background:url(cover.svg) center right/cover no-repeat;background-position:100% 21%}
+.art{background:url(/art/ricochet-cover.webp) center right/cover no-repeat;background-position:100% 21%}
 .shade{background:linear-gradient(90deg,#071017 0%,#081018ed 17%,#081017a8 38%,transparent 59%),linear-gradient(#040a1177,transparent 23%,transparent 78%,#060b11aa)}
 .embers i{position:absolute;top:105%;background:#ffb630;box-shadow:0 0 8px #ff4800,0 0 18px #ff4b02;width:3px;height:7px;animation:rise 8s linear infinite}
 @keyframes rise{0%,90%,100%{opacity:0}20%,70%{opacity:.85}100%{transform:translate(10vw,-104vh) rotate(135deg)}}

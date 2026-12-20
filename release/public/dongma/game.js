@@ -33,14 +33,8 @@
   }
   const btn=(k,title,cls='')=>'<button data-do="'+k+'" class="'+cls+'">'+title+'</button>';
   const signed=x=>x>0?'+'+x:x;
-  function face(t){
-    if(t<0)return '<i class="back"></i>';
-    if(t>=27)return '<b class="honor h'+t+'">'+'中发白东南西北'[t-27]+'</b>';
-    const n=t%9+1;
-    if(t<9)return '<b class="wan">'+label(t)[0]+'<em>萬</em></b>';
-    return '<b class="pips n'+n+(t<18?' dots':' sticks')+'">'+'<i></i>'.repeat(n)+'</b><small>'+n+'</small>';
-  }
-  const tile=(t,c='')=>'<span class="tile '+c+'" title="'+(t<0?'暗杠':label(t))+'">'+face(t)+'</span>';
+  const face=t=>t<0?'':window.MJTiles.face(label(t));
+  const tile=(t,c='')=>'<span class="tile mj-stone '+(t<0?'back':c)+'" title="'+(t<0?'暗杠':label(t))+'">'+face(t)+'</span>';
   function melds(p,hide){
     return p.m.map(g=>'<span class="group" title="'+verbs[g.k]+'"><small>'+verbs[g.k]+'</small>'+g.a.map(t=>tile(hide&&g.k==='dark'?-1:t)).join('')+'</span>').join('');
   }
@@ -100,7 +94,7 @@
     }
     const my=order.map((b,j)=>{
       const enabled=a.includes('out:'+b)&&!p.ready, ready=a.includes('ready:'+b);
-      return '<button class="tile handtile'+(j===selected?' up':'')+(ready?' canlisten':'')+
+      return '<button class="tile mj-stone handtile'+(j===selected?' up':'')+(ready?' canlisten':'')+
         (s.turn===0&&s.phase==='play'&&s.draw===b&&order.lastIndexOf(b)===j?' drawn':'')+'" data-do="select-'+j+'" aria-label="'+label(b)+(ready?' 可报听':'')+'" title="'+label(b)+'"'+(enabled?'':' disabled')+'>'+face(b)+'</button>';
     }).join('');
     const plain=our&&!p.ready?'点牌选中，再点打出'+(a.some(z=>z.startsWith('ready:'))?' · 金点可报听':''):

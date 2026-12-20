@@ -19,8 +19,8 @@ main{width:min(96vw,83rem);margin:auto;padding:1.25rem 0 2rem}
 .home,.table,.panel{border-radius:1.35rem;background:#102338;border:1px solid #cda45a85;box-shadow:0 1.5rem 3rem #02091366,inset 0 0 0 5px #09182a,inset 0 0 0 6px var(--rule);overflow:hidden}
 .home{max-width:70rem;margin:auto;animation:appear .4s ease-out}
 .scene{height:clamp(17rem,45dvh,31rem);position:relative;overflow:hidden;background:#0a192b}
-.scene img{height:108%;position:absolute;right:0;top:-4%;width:60%;object-fit:cover;object-position:center 54%}
-.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,#0a192b 40%,transparent 69%),linear-gradient(transparent 83%,#0a192b)}
+.scene img{height:100%;position:absolute;right:0;top:0;max-width:65%;object-fit:contain;object-position:right;mask-image:linear-gradient(to right,transparent,#000 23%)}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 94%,#0a192b)}
 .brand{position:absolute;left:6%;top:50%;transform:translateY(-50%);z-index:1}
 .brand small,.rules small{color:var(--gold);font-size:.84rem;letter-spacing:.23em}
 .brand small:before{content:"";display:inline-block;width:2em;height:1px;vertical-align:middle;margin-right:1em;background:var(--gold)}
@@ -28,6 +28,7 @@ h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:STSong,"Songti SC",SimSun,serif}
 h1{font-size:clamp(3rem,6.65vw,5.8rem);letter-spacing:.035em;text-shadow:0 4px #7f3028,0 7px 12px #000}
 .brand p,footer,.info{color:#c6d6df}
+.brand p span:before{content:"　/　"}
 .lobby{padding:1.5rem 3rem}
 .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
 .rules button{font-size:1.2em;padding:.8em .2em}
@@ -124,12 +125,14 @@ th{background:#ffffff0c}
   header strong,.mine>span{display:none}
   main{padding:.5rem 0 2rem;width:98%}
   .home{width:96vw}
-  .scene{height:68vw}
-  .scene img{width:100%;height:100%;object-position:50% 38%;top:0}
-  .scene:after{background:linear-gradient(0deg,#0a192bef,transparent 45%),linear-gradient(70deg,#0a192b 5%,transparent 54%)}
+  .scene{height:auto;aspect-ratio:4/3}
+  .scene img{width:100%;max-width:none;mask-image:none}
+  .scene:after{background:linear-gradient(70deg,#0a192b 5%,transparent 52%)}
   .brand{left:4%;top:auto;bottom:4%;transform:none;text-shadow:0 1px 3px #000}
   h1{font-size:8.2vw}
   .brand p,.brand small,footer{font-size:.76rem}
+  .brand p span{display:block}
+  .brand p span:before{content:none}
   .rules{gap:.35rem}
   .rules button{font-size:.98em;line-height:1.4;text-wrap:balance}
   .info{text-align:left;font-size:.94em;min-height:4.5em}
@@ -153,12 +156,22 @@ th{background:#ffffff0c}
   #layer{padding:.6em}
 }
 @media(max-height:650px) and (min-width:621px){
-  main{padding-top:.35em}
+  main{padding:.35em 0}
   header{height:2.7rem}
   .table{gap:.2em;min-height:calc(100dvh - 3.5rem);font-size:.85em}
   .middle{min-height:3.5em}
   .event .tile{font-size:1.8em}
   .hand{--size:min(5.9vw,10dvh)}
   .scene{height:38dvh}
+}
+@media(max-height:450px) and (min-width:621px){
+  .lobby{padding:.65em 1em}
+  .lobby .info{margin:.6em 0;min-height:0}
+  .lobby footer{margin-top:.6em}
+  .lobby .row button,.rules button{padding-block:.38em}
+  .table{padding-block:.7em}
+  .table .controls{min-height:2.4rem}
+  .table .strap{padding-bottom:.32em}
+  .hand{margin:.5em 0 .65em}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

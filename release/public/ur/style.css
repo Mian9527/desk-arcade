@@ -17,7 +17,7 @@ button img{pointer-events:none}
 .back span{font:bold 1.6em/.7 var(--font);color:var(--gold)}
 #heading{letter-spacing:.18em;font:700 1.35rem var(--font);color:var(--gold)}
 #home{min-height:calc(100dvh - 6rem);display:flex;align-items:center;padding:2rem 0 6rem 9vw}
-.hero{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#041326 6%,#041326ef 23%,#041326b5 36%,transparent 54%),url(cover.svg) right center /min(84vw,142vh) auto no-repeat,#041326}
+.hero{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#041326 6%,#041326ef 23%,#041326b5 36%,transparent 54%),url(/art/ur-cover.webp) right center /min(84vw,142vh) auto no-repeat,#041326}
 .splash{position:relative;text-align:center;width:min(31rem,35vw)}
 .eyebrow{color:var(--mint);letter-spacing:.24em;font-size:.9rem}
 h1,h2,.entries button,.gold,.sea,.turn,.titleline b{font-family:var(--font);font-weight:700}
@@ -129,7 +129,7 @@ small{display:block;font:400 .84rem/1.6 "Microsoft YaHei","PingFang SC",sans-ser
 #warning{position:fixed;bottom:.7rem;left:.5rem;font-size:.8rem;background:#762b1b;padding:.4rem;z-index:12900;max-width:70%}
 @media(max-aspect-ratio: 6/5),(max-width:930px){
   #home{padding:1.4rem 0 5.5rem 5vw}
-  .hero{background:linear-gradient(90deg,#041326 4%,#041326cf 32%,transparent 80%),url(cover.svg) right center /100% auto no-repeat,#041326}
+  .hero{background:linear-gradient(90deg,#041326 4%,#041326cf 32%,transparent 80%),url(/art/ur-cover.webp) right center /100% auto no-repeat,#041326}
   .splash{width:42vw}
   h1{font-size:9vw}
   .entries button:has(img){font-size:1.14rem}
@@ -162,7 +162,7 @@ small{display:block;font:400 .84rem/1.6 "Microsoft YaHei","PingFang SC",sans-ser
   .bar button,.back{padding:.43rem .74rem}
   #heading{display:none}
   #home{min-height:auto;padding:0 0 5rem;justify-content:center}
-  .hero{position:absolute;height:min(74vw,43vh);background:linear-gradient(transparent 72%,#071628),url(cover.svg) center 60% /cover}
+  .hero{position:absolute;height:min(74vw,43vh);background:linear-gradient(transparent 72%,#071628),url(/art/ur-cover.webp) center 60% /cover}
   .splash{width:min(92%,31rem);margin-top:max(3rem,calc(min(74vw,43vh) - 4.6rem))}
   h1{font-size:min(15vw,5.3rem);line-height:1.2}
   .eyebrow{font-size:.76rem}

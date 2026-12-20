@@ -53,7 +53,7 @@ test('西北 · 玩家换手与同屏重载时清空牌面，主动揭示后才�
  const element=id=>nodes[id]??={innerHTML:'',contains:b=>b.root===id,querySelector:()=>({focus(){}}),firstChild:{}};
  const document={getElementById:element,querySelector:q=>q==='header'?element(q):null,addEventListener:(k,f)=>events[k]=f};
  const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
- const window={Northwest:{...G,start:(m,l,h)=>G.start(m,l,h,22)},addEventListener:(k,f)=>events[k]=f};
+ const window={MJTiles:require('./helpers/mahjong-faces.cjs'),Northwest:{...G,start:(m,l,h)=>G.start(m,l,h,22)},addEventListener:(k,f)=>events[k]=f};
  const boot=()=>vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/northwest/game.js'),'utf8'),
   {document,window,localStorage,clearTimeout,setTimeout:()=>assert.fail('同屏轮到真人')});
  const click=(op,root='app')=>events.click({target:{closest:()=>({root,dataset:{do:op}})}});

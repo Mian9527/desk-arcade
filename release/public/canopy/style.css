@@ -8,7 +8,7 @@ button:active:not(:disabled),[data-on]{transform:translateY(3px)!important;filte
 :focus-visible{outline:3px solid #ff813f;outline-offset:4px}
 button:disabled{opacity:.46;cursor:default}
 #app{overflow:hidden;position:relative;width:100%;height:100dvh;isolation:isolate;user-select:none;-webkit-user-select:none}
-#forest{position:absolute;inset:0;background:linear-gradient(90deg,#072e32 4%,#072e32ed 22%,#072e32a8 35%,transparent 57%),url(cover.svg) right center/max(76vw,133.34dvh) auto no-repeat;z-index:-1}
+#forest{position:absolute;inset:0;background:linear-gradient(90deg,#072e32 4%,#072e32ed 22%,#072e32a8 35%,transparent 57%),url(/art/canopy-cover.webp) right center/max(76vw,133.34dvh) auto no-repeat;z-index:-1}
 #forest:after{content:"";position:absolute;inset:0;background:linear-gradient(#062c3055,transparent 18%,transparent 70%,#062c30aa)}
 nav,nav div,.meters,#controls,.edition,.ticket,#actions,.row{display:flex;align-items:center}
 nav{position:absolute;inset:0 0 auto;justify-content:space-between;height:var(--bar);padding:0 2.6vw;pointer-events:none;z-index:2}
@@ -64,7 +64,7 @@ h2{font-size:1.95em;margin:.12em 0 .4em}
   #home{left:6%}
 }
 @media(max-aspect-ratio:4/5),(max-width:660px) and (orientation:portrait){
-  #forest{background:linear-gradient(transparent 30%,#062c30 55%),url(cover.svg) 75% 0/auto 54% no-repeat}
+  #forest{background:linear-gradient(transparent 30%,#062c30 55%),url(/art/canopy-cover.webp) 91% 0/auto 48% no-repeat}
   #home{top:44%;left:0;transform:none;width:100%;display:flex;flex-direction:column;align-items:center;font-size:clamp(14px,2.05dvh,23px)}
   h1{font-size:min(16vw,8.8dvh);margin:.15em 0 .26em}
   .tickets{margin:1em 0;gap:.75em;width:min(84vw,20em)}

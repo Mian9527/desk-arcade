@@ -18,7 +18,7 @@ main{width:min(94%,100rem);margin:0 auto}
 @media(min-width:1600px){body{padding-bottom:60px}}
 #home{position:relative;isolation:isolate;margin-top:clamp(24px,5vh,70px);min-height:clamp(35rem,76dvh,51rem);border:1px solid #bdac7957;display:flex;align-items:center;box-shadow:0 20px 100px #0005;background:#07101e;overflow:hidden}
 #home:after{position:absolute;content:"";inset:10px;pointer-events:none;border:1px solid #e9c89444}
-.poster{position:absolute;inset:0;background:linear-gradient(90deg,#07101e 17%,#07101efa 23%,#07101e9c 40%,transparent 61%),url(cover.svg) no-repeat right center/auto 100%;z-index:-1}
+.poster{position:absolute;inset:0;background:linear-gradient(90deg,#07101e 17%,#07101efa 23%,#07101e9c 40%,transparent 61%),url(/art/shadow-cover.webp) no-repeat right center/auto 100%;z-index:-1}
 .intro{width:min(48%,38rem);padding:3rem 0 3rem 6%}
 .kicker,#series{font-size:.83rem;letter-spacing:.22em;color:var(--gold);font-weight:600}
 .kicker span{display:inline-block;width:2.8em;height:1px;vertical-align:middle;background:currentColor;margin-right:.8em}
@@ -98,7 +98,7 @@ dialog h2{margin:.4em 0 .7em}
  header button{padding:.4em .55em}
  main,header{width:96%}
  #home{min-height:auto;margin-top:.75rem;display:block;padding-top:min(64vw,30vh)}
- .poster{background:linear-gradient(0deg,#07101e 0%,transparent 46%),url(cover.svg) no-repeat center 36%/cover;bottom:auto;height:min(90vw,45vh)}
+ .poster{background:linear-gradient(0deg,#07101e 0%,transparent 46%),url(/art/shadow-cover.webp) no-repeat center 36%/cover;bottom:auto;height:min(90vw,45vh)}
  .intro{width:100%;padding:0 1.8rem 2rem;margin:auto}
  h1{font-size:clamp(2.7rem,10vw,4rem)}
  .kicker,.slogan{font-size:.92em}

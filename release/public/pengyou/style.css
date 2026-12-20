@@ -27,7 +27,7 @@ main{padding:1.35rem 0 4.6rem}
 .picked{color:var(--gold);background:#61482c70;border-color:#fcc673}
 @media(hover:hover){button:enabled:hover{border-color:var(--gold);filter:brightness(1.14)}a:hover{color:var(--gold)}}
 .landing{width:min(95%,84rem);position:relative;display:flex;align-items:center;min-height:min(45rem,80vh);margin:1.5vh auto;overflow:hidden;background:linear-gradient(110deg,#0d2e3a,#091933);border-radius:2rem;box-shadow:0 1.5rem 6rem #0004;border:1px solid var(--line)}
-.scene{position:absolute;right:0;top:0;width:66%;height:100%;background:url(cover.svg) no-repeat center center/cover;mask-image:linear-gradient(90deg,transparent,#000 51%)}
+.scene{position:absolute;right:0;top:0;width:66%;height:100%;background:url(cover.webp) no-repeat 96% center/cover;mask-image:linear-gradient(90deg,transparent,#000 51%)}
 .scene i{position:absolute;bottom:10%;left:54%;width:.32rem;height:.32rem;border-radius:50%;background:#fff5c3;box-shadow:0 0 .7rem .25rem #ffa441;animation:float 6s infinite linear}
 .scene i:nth-child(2){left:89%;animation-delay:-4s}.scene i:nth-child(3){left:43%;animation-delay:-2s}
 @keyframes float{0%{transform:translateY(0);opacity:0}25%,70%{opacity:1}100%{transform:translate(3rem,-30rem);opacity:0}}
@@ -111,13 +111,13 @@ dialog h2{font-size:1.55rem}
 footer{justify-content:center}
 #notice{position:fixed;z-index:50;left:50%;top:12%;transform:translateX(-50%);background:#66292a;border:1px solid #ffc89a;color:#ffe7c3;border-radius:1rem;padding:.6rem 1.25rem;pointer-events:none}
 @media(max-width:1100px){
- .intro{width:62%;padding:2rem}.scene{background-position:60% center}
+ .intro{width:62%;padding:2rem}.scene{background-position:96% center}
  .person i{display:none}.person{text-align:center}
  .card small{display:none}.card{font-size:1.05rem}
 }
 @media(max-width:850px){
  .landing{display:block;width:min(94%,40rem);margin:0 auto}
- .scene{width:100%;height:18rem;background-position:center 46%;mask-image:linear-gradient(black 53%,transparent)}
+ .scene{width:100%;height:18rem;background-position:92% 46%;mask-image:linear-gradient(black 53%,transparent)}
  .intro{width:100%;padding:10rem 1.5rem 1.6rem}
  h1{font-size:4rem;text-shadow:0 3px #973c28,0 0 1rem #041523}
  .eyebrow{color:#ffebb7;text-shadow:0 1px 5px #001527}

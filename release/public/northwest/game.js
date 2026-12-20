@@ -24,29 +24,8 @@ function sound(...notes){
     });
   }catch{}
 }
-const grid=[[],[[0,0]],[[-1,-2],[1,2]],[[-1,-2],[0,0],[1,2]],[[-1,-2],[1,-2],[-1,2],[1,2]],
-  [[-1,-2],[1,-2],[0,0],[-1,2],[1,2]],[[-1,-2],[1,-2],[-1,0],[1,0],[-1,2],[1,2]],
-  [[-1,-2],[0,-1.5],[1,-1],[-1,.6],[1,.6],[-1,2],[1,2]],
-  [-2.3,-.76,.76,2.3].flatMap(y=>[[-1,y],[1,y]]),[-2,0,2].flatMap(y=>[[-1,y],[0,y],[1,y]])];
-function ink(t){
-  const n=t%9+1;
-  if(t<9)return '<b>'+'一二三四五六七八九'[t]+'</b><em>萬</em>';
-  if(t>=27)return '<strong class="honor h'+t+'">'+'东南西北中發白'[t-27]+'</strong>';
-  const stamp=grid[n].map(([x,y],j)=>{
-    const color=n===1||n===5&&j===2||n===3&&j===1||n===7&&j<3?'#ae3824':t>=18||j>=4?'#056654':'#1e496b';
-    const radius=n===1?17:n<5?7:n===9?5.5:6;
-    const px=24+x*(n>=7?14:12),py=35+y*11;
-    return '<g fill="'+color+'" transform="translate('+px+' '+py+')">'+(t<18?
-      '<circle r="'+radius+'"/><circle r="'+radius*.6+'" fill="none" stroke="#fff4cc" stroke-width="1.7"/>'+
-      (n===1?'<circle r="7" fill="#174464"/><circle r="3" fill="#fff3c9"/>':''):
-      n===1?'<path d="M-17 18Q-2 6-10-4Q-17-17 0-24L16-17 5-14Q21 4 6 15L-5 23 0 12Z"/><circle cx="-2" cy="-17" r="2" fill="white"/>':
-      '<path d="M-5-7H5V-4H3V4H5V7H-5V4H-3V-4H-5Z"/>')+'</g>';
-  }).join('');
-  return '<svg aria-hidden="true" viewBox="0 0 48 70">'+stamp+'</svg>';
-}
-const faces=Array.from({length:34},(_,t)=>ink(t));
 function tile(t,cls=''){
-  return t<0?'<span class="tile back"></span>':'<span role="img" class="tile '+cls+'" title="'+G.tile(t)+'" aria-label="'+G.tile(t)+'">'+faces[t]+'</span>';
+  return t<0?'<span class="tile mj-stone back"></span>':'<span role="img" class="tile mj-stone '+cls+'" title="'+G.tile(t)+'" aria-label="'+G.tile(t)+'">'+window.MJTiles.face(G.tile(t))+'</span>';
 }
 const row=a=>a.map(t=>tile(t)).join('');
 function rules(key){

@@ -51,20 +51,12 @@
     } catch {}
   }
   const num=v=>v>0?'+'+v:String(v);
-  const btn=(act,title,cls='',off=false)=>'<button data-do="'+act+'" class="'+cls+'"'+(off?' disabled':'')+'>'+title+'</button>';
+  const btn=(act,title,cls='',off=false,label='')=>'<button data-do="'+act+'" class="'+cls+'"'+(label?' aria-label="'+label+'"':'')+(off?' disabled':'')+'>'+title+'</button>';
   const handNo=s=>s.history.length+Number(s.phase!=='over');
   const round=s=>'第 '+handNo(s)+' / '+s.limit+' 盘';
-  const tiles=['','5','28','159','1379','13579','134679','1234679','12346789','123456789'];
   function face(t,w=false) {
-    const n=t%9+1,suit=Math.floor(t/9);
-    let inner='';
-    if(suit===0) inner='<strong>'+E.name(t)[0]+'</strong><b>萬</b>';
-    else if(suit===3) inner='<strong>'+E.name(t)+'</strong>';
-    else {
-      const pattern=n===8?'12345678':tiles[n];
-      inner='<small>'+n+'</small><span class="pattern n'+n+'">'+[...pattern].map(x=>'<i class="p'+x+'"></i>').join('')+'</span>';
-    }
-    return '<span class="face suit'+suit+' t'+t+(w?' wild':'')+'" role="img" aria-label="'+E.name(t)+(w?' 混儿':'')+'">'+inner+'</span>';
+    const inner=window.MJTiles.face(E.name(t));
+    return '<span class="face mj-stone ' +(w?' wild':'')+'" role="img" aria-label="'+E.name(t)+(w?' 混儿':'')+'">'+inner+'</span>';
   }
   const line=(cards,w=[])=>cards.map(t=>face(t,w.includes(t))).join('');
   function menu() {
@@ -139,7 +131,7 @@
     return '<div class="seat'+(active?' active':'')+'"><div class="who"><b>'+
       (s.dealer===i?'<em>庄</em>':'')+names[i]+'</b><span>'+num(s.totals[i])+' 分</span>'+
       '<small>'+p.hand.length+' 张</small></div><div class="flow"><div class="melds">'+(p.barred?'<span class="meld">小相公</span>':'')+melds(p)+'</div>'+
-      '<div class="river">'+(p.river.map((t,j)=>'<span class="chip c'+Math.floor(t/9)+(latest?.kind==='drop'&&latest.by===i&&j===p.river.length-1?' hot':'')+'">'+(t<27?t%9+1+E.name(t)[1]:E.name(t))+'</span>').join('')||'<span class="blank">尚未出牌</span>')+'</div></div></div>';
+      '<div class="river">'+(p.river.map((t,j)=>'<span class="chip mj-stone' +(latest?.kind==='drop'&&latest.by===i&&j===p.river.length-1?' hot':'')+'" role="img" aria-label="'+E.name(t)+'">'+window.MJTiles.face(E.name(t))+'</span>').join('')||'<span class="blank">尚未出牌</span>')+'</div></div></div>';
   }
   function prompt(v,hand) {
     const s=state, i=s.turn;
@@ -181,7 +173,8 @@
       '<div class="prompt" aria-live="polite">'+prompt(v,hand)+'</div>'+
       '<div class="hand">'+hand.map((t,j)=>{
         const w=s.wild.includes(t),fresh=sep&&j===hand.length-1;
-        return btn('tile:'+j,face(t,w),'tile'+(fresh?' fresh':'')+(selected===j?' selected':''),!a.includes('drop:'+t));
+        const label=E.name(t)+(w?' 混儿':'')+(fresh?' 新摸':'')+(selected===j?' 已选中':'');
+        return btn('tile:'+j,face(t,w),'tile'+(fresh?' fresh':'')+(selected===j?' selected':''),!a.includes('drop:'+t),label);
       }).join('')+'</div></div></section>';
   }
   function results(){

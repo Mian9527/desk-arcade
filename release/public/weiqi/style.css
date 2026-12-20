@@ -15,7 +15,7 @@
 [hidden]{display:none!important}
 body{margin:0;min-height:100svh;isolation:isolate}
 body:before,body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none}
-body:before{background:url(cover.svg) right center / max(79vw,133.34vh) auto no-repeat}
+body:before{background:url(/art/weiqi-cover.webp) right center / max(79vw,133.34vh) auto no-repeat}
 body:after{z-index:-1;background:linear-gradient(90deg,#061e20 1%,#061e20f7 18%,#061e20c9 32%,transparent 58%),linear-gradient(#03191475,transparent 17%,transparent 77%,#0219196b)}
 body.play:before{background:url(scene.svg) center / cover}
 body.play:after{background:radial-gradient(ellipse at 48% 30%,#18363029,#001a1be0)}
@@ -114,7 +114,7 @@ dialog strong{color:var(--gold)}
   .tools{gap:4px}
   header button,.back{font-size:.84rem;padding:.42rem .54rem}
   #menu{padding:clamp(42px,14vh,160px) 6vw 5rem;align-items:center;justify-content:center}
-  body:not(.play):before{background-size:auto max(76vw,54vh);background-position:78% top}
+  body:not(.play):before{background-size:auto max(76vw,54vh);background-position:89% top}
   body:not(.play):after{background:linear-gradient(#041c1c66,transparent 12%,#052422c4 36%,#0b2829 57%)}
   h1{font-size:4.7rem}
   .motto{margin:.32rem 0 1rem}

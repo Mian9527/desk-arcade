@@ -19,7 +19,7 @@ header button,header a,.links button{background:transparent;color:#f5deac;border
 .gap{flex:1}
 #home{width:min(92vw,100rem);margin:clamp(1rem,5vh,5rem) auto;position:relative;isolation:isolate;min-height:min(75dvh,56rem);display:flex;align-items:center;border:1px solid var(--line);border-radius:1.1rem;overflow:hidden;background:#061a19;box-shadow:0 2rem 5rem #020b0ba8}
 #home:before,.modal:before{position:absolute;inset:.48rem;content:"";border:1px solid #edcc8045;border-radius:.8rem;pointer-events:none}
-.art{position:absolute;inset:0 0 0 30%;z-index:-1;background:linear-gradient(90deg,#061a19,transparent 45%),url(cover.svg) center/cover}
+.art{position:absolute;inset:0 0 0 30%;z-index:-1;background:linear-gradient(90deg,#061a19,transparent 45%),url(/art/pool-cover.webp) 88% center/cover}
 .welcome{padding:3.8rem 0 3.8rem 6%;width:min(45%,40rem)}
 .kicker{display:flex;gap:1em;align-items:center;font-size:.82em;color:var(--gold);letter-spacing:.2em;font-weight:600}
 .kicker:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#c4934c9c,transparent)}
@@ -94,7 +94,7 @@ h2{font-size:2rem;margin:.35em 0}
   .brand{margin:0;font-size:.87em;letter-spacing:0}
   header a,header button{padding:.45em .55em}
   #home{margin:1rem auto 4rem;display:block;padding-top:47vw}
-  .art{inset:0 0 auto;height:64vw;background:linear-gradient(0deg,#061a19 1%,transparent 46%),url(cover.svg) center/cover}
+  .art{inset:0 0 auto;height:64vw;background:linear-gradient(0deg,#061a19 1%,transparent 46%),url(/art/pool-cover.webp) 88% center/cover}
   .welcome{width:100%;padding:0 6% 2rem}
   h1{font-size:15vw}
   .routes{gap:.55rem;font-size:clamp(12px,3.5vw,16px)}

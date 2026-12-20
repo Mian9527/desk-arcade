@@ -17,7 +17,7 @@ header,.setup,.notice{justify-content:space-between}
 header{position:relative;z-index:1;padding:1.4vh 3vw;min-height:4em;font-size:.92em}
 header button,header a,.setup button{background:#05262ccd;border-color:#b9e5d233}
 #home{min-height:90dvh;display:flex;align-items:center}
-.art{position:fixed;z-index:-1;inset:0;background:linear-gradient(90deg,#041e27 1%,#041e27ef 19%,#041e270a 66%),url(cover.svg) right center/auto max(100vh,68vw) no-repeat;pointer-events:none}
+.art{position:fixed;z-index:-1;inset:0;background:linear-gradient(90deg,#041e27 1%,#041e27ef 19%,#041e270a 66%),url(cover.webp) right center/auto max(100vh,68vw) no-repeat;pointer-events:none}
 .welcome{width:min(38vw,34em);margin:1vh 0 7vh 9vw;animation:enter .48s ease-out}
 .label{color:var(--gold);letter-spacing:.25em;border-left:4px solid #ff7452;padding-left:1em}
 h1,h2,h3,p{margin:0}
@@ -116,7 +116,7 @@ td+td,th+th{text-align:right}
  header button,header a{padding:.48em .6em}
  nav{gap:.3em}
  #home{display:block;position:relative;padding:clamp(110px,29vw,300px) 0 6em}
- .art{position:absolute;inset:-5em 0 auto;height:78vw;background:linear-gradient(transparent 28%,#041d26 94%),url(cover.svg) right 17%/100% auto no-repeat}
+ .art{position:absolute;inset:-5em 0 auto;height:78vw;background:linear-gradient(transparent 28%,#041d26 94%),url(cover.webp) right 17%/100% auto no-repeat}
  .welcome{width:92vw;margin:0 auto}
  h1{font-size:14vw}
  .welcome p{margin:.55em 0 1em}

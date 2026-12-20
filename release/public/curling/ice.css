@@ -18,7 +18,7 @@ nav{margin-left:auto;gap:.65rem}
 .brand{font-weight:950;letter-spacing:.06em;gap:.46rem;font-size:1.1rem}
 .brand svg{width:2em;color:var(--aqua)}
 #home{position:relative;min-height:calc(100dvh - 3.8rem);display:flex;align-items:center;padding:3rem 7.5vw 5rem;overflow:hidden;isolation:isolate}
-.splash{position:absolute;inset:0;z-index:-2;background:url(cover.svg) right 40% center/cover no-repeat}
+.splash{position:absolute;inset:0;z-index:-2;background:url(/art/curling-cover.webp) right 40% center/cover no-repeat}
 #home:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(94deg,#040c1bf7 2%,#061329e6 23%,#0719339e 38%,transparent 64%),linear-gradient(0deg,#041329b5,transparent 32%)}
 .intro{width:min(33rem,48vw)}
 .kicker{letter-spacing:.23em;font-size:.86rem;color:var(--aqua);font-weight:800}
@@ -107,7 +107,7 @@ tr.me{color:var(--aqua)}
 @media(max-width:690px),(max-aspect-ratio:4/5){
  header{height:3.2rem;gap:.5em}.brand svg{display:none}nav{gap:0}header a,nav button{padding:.4rem;font-size:.84rem}
  #home{min-height:calc(100dvh - 3.2rem);align-items:flex-end;padding:30vh 5vw 5rem}
- .splash{background-size:auto 54%;background-position:65% top}
+ .splash{background-size:auto 54%;background-position:90% top}
  #home:after{background:linear-gradient(0deg,#061427 48%,#061427cc 60%,transparent 83%)}
  .intro{width:100%}.intro p{margin-bottom:1.1rem}h1{font-size:min(17vw,6rem);margin:.55rem 0}
  .choices button{padding:.8rem 1rem}.choices em{right:.68rem}.choices small{font-size:.73rem}

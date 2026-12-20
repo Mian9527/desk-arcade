@@ -41,7 +41,7 @@ main{min-height:calc(100svh - 3.7rem);display:grid;align-items:center;padding-bo
 .wild .h33+u{bottom:30%;font-size:.49em}
 .wild:not(:has(.h33)) u{left:0}
 .lobby,.desk,#card{border-radius:1.2rem;background:#113642;box-shadow:0 1.4rem 3rem #041b2890;border:var(--rim)}
-.lobby{min-height:40rem;display:flex;align-items:center;background:linear-gradient(90deg,#062936 35%,transparent 74%),url(cover.svg) right center/auto 100% no-repeat,#062936}
+.lobby{min-height:40rem;display:flex;align-items:center;background:linear-gradient(90deg,#062936 35%,transparent 74%),url(cover.webp) right center/auto 100% no-repeat,#062936}
 .intro{padding:2.5rem 0 2.5rem 5%;width:45%;text-shadow:0 1px 4px #012938}
 h1{font-size:5.4rem;line-height:1.18}
 .intro small,.rubric,.line b,.name em{color:var(--foam)}
@@ -106,8 +106,9 @@ footer{font-size:.83rem;color:#cbe0e4;margin-top:1.25rem}
  header strong{display:none}
  nav{gap:.3rem}
  header a,nav button{padding:.6em .65em}
- .lobby{min-height:0;background:linear-gradient(0deg,#062936 56%,transparent 90%),url(cover.svg) top center/100% auto no-repeat,#062936}
- .intro{width:100%;padding:min(48vw,18rem) 1.15rem 1.2rem}
+ .lobby{display:block;min-height:0;background:#062936;overflow:hidden}
+ .lobby::before{content:"";display:block;aspect-ratio:4/3;background:linear-gradient(transparent 91%,#062936),url(cover.webp) center/cover}
+ .intro{width:100%;padding:0 1.15rem 1.2rem}
  h1{font-size:3.5rem}
  .tabs{margin-top:.6rem}
  .line,.name{font-size:.77rem;gap:.2rem}

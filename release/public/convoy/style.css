@@ -36,7 +36,7 @@ nav{height:4.35em;font-size:.86em}
 nav a,nav button{background:#081f30ac;border-color:#d4cfb533}
 .tools{gap:.6em}
 .intro{isolation:isolate;position:relative;min-height:100vh;min-height:100svh;background:#062132;overflow:hidden}
-.poster{position:absolute;inset:0 0 0 15%;background:url(cover.svg) center right/cover no-repeat;z-index:-2}
+.poster{position:absolute;inset:0 0 0 15%;background:url(/art/convoy-cover.webp) center right/cover no-repeat;z-index:-2}
 .intro:before{position:absolute;content:"";z-index:-1;inset:0;background:linear-gradient(90deg,#062132 16%,#062132ee 25%,#06213280 42%,transparent 60%),linear-gradient(0deg,#041b2ce6,transparent 36%,transparent 87%,#08223655)}
 .opening{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:calc(100svh - 6em);padding:2em 0 4em}
 .kicker{color:var(--gold);font-size:1.04em;letter-spacing:.2em;gap:.7em}
@@ -126,7 +126,7 @@ header{gap:1em;padding:.8em 1.25em}
 
 .event,.combat,.centered{margin-top:1.25em}
 .vista{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:18em;isolation:isolate;padding:1em 3em;overflow:hidden;background:#0c3146}
-.vista:before,.finish:before{content:"";position:absolute;inset:0;z-index:-2;background:url(cover.svg) 74% 46%/auto 162% no-repeat}
+.vista:before,.finish:before{content:"";position:absolute;inset:0;z-index:-2;background:url(/art/convoy-cover.webp) 74% 46%/auto 162% no-repeat}
 .vista:before{inset:0 14% 0 28%;background-size:cover;mask-image:linear-gradient(90deg,transparent,#000 20% 82%,transparent)}
 .vista:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b2c41 14%,#0b2c4188 33%,transparent 55%,#10263666 83%,#102636)}
 .hazard0:before{filter:saturate(.7) hue-rotate(15deg) brightness(.75)}

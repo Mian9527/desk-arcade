@@ -50,7 +50,7 @@
     const list=['bird','spring','snow','mix'].map(k=>button('mode-'+k,tables[k].name,mode===k?'on':'')).join('');
     app.innerHTML=`<section class="welcome"><div class="poster"></div>
       <div class="intro">
-        <div class="kicker">滇 池 茶 社　 ✦　 四 人 桌</div>
+        <div class="kicker">洱 海 晴 岚　 ✦　 四 人 桌</div>
         <h1>云南麻将<small>滇</small></h1>
         <p class="sub">你和三位电脑牌友　·　家庭娱乐积分</p>
         <div class="presets">${list}</div>
@@ -61,37 +61,11 @@
         <footer>八局会自动保存　 ·　 短局独立　 ·　 民间规则选编</footer>
       </div></section>`;
   }
-  // Draw the small tile faces locally so they stay crisp on high-density displays.
-  const faces=Array.from({length:34},(_,t)=>{
-    const n=t%9+1;
-    if(t<9)return '<b>'+'一二三四五六七八九'[t]+'</b><em>萬</em>';
-    if(t>=27)return '<b class="honor c'+t+'">'+'东南西北中發白'[t-27]+'</b>';
-    let svg='';
-    if(t===18)svg='<path fill="#cb4026" d="M7 15 3 18 10 18 9 14Q3 7 10 9Q12 1 15 9Q22 7 16 14Z"/><path fill="#006556" d="M10 15Q12 8 18 15L24 22 35 15 29 28Q22 45 9 33Q5 30 10 15"/><path fill="#183b54" d="M12 25Q29 15 35 42Q29 31 19 33Z"/><circle fill="#fff" cx="13" cy="15" r="2"/><path stroke="#b54824" stroke-width="3" d="M14 36V42H9 M22 36V42H17"/>';
-    else{
-      const layouts=[[],[1],[1,1],[1,1,1],[2,2],[2,1,2],[2,2,2],[1,2,2,2],[2,2,2,2],[3,3,3]];
-      const rows=layouts[n];
-      rows.forEach((cols,i)=>{
-        for(let j=0;j<cols;j++){
-          const x=20+(j-(cols-1)/2)*(cols===3?12:17)+(n===3?(i-1)*8:0);
-          const y=26+(i-(rows.length-1)/2)*(rows.length===4?12:rows.length===3?16:22);
-          const color=cols===1&&n!==2?'#c33825':i%2?'#174569':'#00705b';
-          if(t<18){
-            const r=n===1?15:cols===3||rows.length===4?5:n<=4?7:6;
-            svg+='<g transform="translate('+x+' '+y+')" fill="none" stroke="'+color+'" stroke-width="'+r*.31+'"><circle r="'+r+'"/><circle r="'+r*.46+'"/></g>';
-          }else{
-            svg+='<path stroke="'+color+'" stroke-width="5" stroke-linecap="round" d="M'+x+' '+(y-4)+'v8"/><path stroke="#fcdf99" stroke-width="1.4" d="M'+(x-3)+' '+y+'h6"/>';
-          }
-        }
-      });
-    }
-    return '<svg viewBox="0 0 40 52" aria-hidden="true">'+svg+'</svg>';
-  });
   function chip(t,css=''){
-    if(t===-1)return '<span class="chip back"></span>';
+    if(t===-1)return '<span class="chip mj-stone back"></span>';
     const wild=t===tables[s?.mode||mode].wild;
     const label=tile(t)+(wild?' · 百搭':'');
-    return '<span role="img" aria-label="'+label+'" title="'+label+'" class="chip '+css+(wild?' wild':'')+'">'+faces[t]+'</span>';
+    return '<span role="img" aria-label="'+label+'" title="'+label+'" class="chip mj-stone '+css+(wild?' wild':'')+'">'+window.MJTiles.face(tile(t))+'</span>';
   }
   function group(g,p,show=false){
     return '<span class="group" title="'+E.labels[g.kind]+'">'+(g.kind==='dark'&&p&&!show?[-1,-1,-1,-1]:g.tiles).map(t=>chip(t)).join('')+'</span>';

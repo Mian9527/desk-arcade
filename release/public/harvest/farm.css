@@ -40,7 +40,7 @@ footer{text-align:center;color:#d0bbde;font-size:.77rem;line-height:1.5;padding:
 }
 .picture{position:absolute;inset:0;z-index:-1;background:
   linear-gradient(90deg,#282249 0%,#282149 25%,#262048f7 31%,#2620488c 42%,transparent 60%),
-  url(cover.svg) right center /auto 100% no-repeat}
+  url(/art/harvest-cover.webp) right center /auto 100% no-repeat}
 .welcome{height:100%;width:32.4rem;padding:0 0 0 4.1rem;display:flex;flex-direction:column;justify-content:center}
 .kicker{color:#ffd587;letter-spacing:.12em;font-weight:700;font-size:.93rem}
 .kicker i{display:inline-block;width:.88rem;height:.88rem;background:#ffd978;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);margin-right:.4rem}
@@ -169,7 +169,7 @@ button.sun{font-size:1.05rem;min-height:2.82rem;background:linear-gradient(#ffe8
   #farm{width:96%;max-width:52rem}
   .logo{display:none}
   .home{height:42rem}
-  .picture{background:linear-gradient(90deg,#282149 0%,#282149bf 36%,transparent 68%),url(cover.svg) 69% top /auto 85% no-repeat}
+  .picture{background:linear-gradient(90deg,#282149 0%,#282149bf 36%,transparent 68%),url(/art/harvest-cover.webp) 69% top /auto 85% no-repeat}
   .welcome{justify-content:flex-end;padding:0 0 1rem 2rem}
   .welcome p{font-size:.95rem}
   h1{font-size:4.1rem}
@@ -192,7 +192,7 @@ button.sun{font-size:1.05rem;min-height:2.82rem;background:linear-gradient(#ffe8
   header{height:3.85rem}
   header a,nav button{padding:.48rem .78rem}
   .home{height:48.7rem;border-radius:1.5rem}
-  .picture{background:linear-gradient(0deg,#282149 47%,transparent 64%),url(cover.svg) center top/100% auto no-repeat}
+  .picture{background:linear-gradient(0deg,#282149 47%,transparent 64%),url(/art/harvest-cover.webp) center top/100% auto no-repeat}
   .welcome{width:100%;align-items:center;padding:0 0 .5rem}
   .kicker{display:none}
   h1{font-size:4.55rem}

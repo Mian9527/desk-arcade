@@ -60,7 +60,7 @@
     const r=options, hk=r.mode==='hk';
     app.innerHTML=`<section class="lobby enter">
       <div class="poster">
-        <img src="cover.svg" alt="">
+        <img src="cover.webp" alt="">
         <div class="caption"><small>海 上 牌 社　 /　 夜 航</small><h1>十三张</h1><p>三墩定高下，一席会四方。</p></div>
       </div>
       <div class="choose">

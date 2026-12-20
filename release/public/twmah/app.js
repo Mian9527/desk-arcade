@@ -4,7 +4,6 @@
  const root=$('stage'), guide=$('guide'), confirm=$('confirm');
  const modes={1:'单局快打',4:'一圈小聚',16:'四圈长桌'};
  const labels={pass:'过',win:'胡牌',pong:'碰',chi:'吃',hidden:'暗杠',add:'加杠',kong:'明杠',drop:'打出'};
- const faces=[...'东南西北中發白春夏秋冬梅兰竹菊'];
  const num=n=>n>0?'+'+n:n;
  const key=n=>'twmah.v1.'+n;
  const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -40,25 +39,10 @@
    o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.15);
   }catch{}
  }
- function pips(n,bamboo){
-  const rows=[[1],[1,1],[1,1,1],[2,2],[2,1,2],[2,2,2],[3,2,2],[2,2,2,2],[3,3,3]][n-1];
-  let svg='';
-  rows.forEach((row,j)=>{
-   for(let k=0;k<row;k++){
-    const x=row===1?(n<=3&&n>1?6+18*j/(n-1):15):row===2?8+14*k:5+10*k;
-    const y=3+32*(j+.5)/rows.length;
-    const color=(j+k)%3===0?'#ad2d23':k%2?'#174776':'#00614d';
-    svg+=bamboo?`<path d="M${x} ${y-3}v6" stroke="${color}" stroke-width="4" stroke-linecap="round"/><path d="M${x-2} ${y}h4" stroke="#f5ce89"/>`:
-     `<circle cx="${x}" cy="${y}" r="${n===1?10:3.3}" stroke="${color}" stroke-width="${n===1?4:2.2}" fill="none"/>`;
-   }
-  });
-  return `<svg aria-hidden="true" viewBox="0 0 30 38">${svg}</svg>`;
- }
-
  function tile(t){
-  if(t<0)return '<span class="bone back" aria-hidden="true"></span>';
-  const name=E.label(t),face=t<9?`<b>${name[0]}</b><em>萬</em>`:t<27?pips(t%9+1,t>=18):faces[t-27];
-  return `<span class="bone t${Math.floor(t/9)}" role="img" title="${name}" aria-label="${name}">${face}</span>`;
+  if(t<0)return '<span class="bone mj-stone back" aria-hidden="true"></span>';
+  const name=E.label(t),face=window.MJTiles.face(name);
+  return `<span class="bone mj-stone t${Math.floor(t/9)}" role="img" title="${name}" aria-label="${name}">${face}</span>`;
  }
  const group=a=>'<span class="group">'+a.map(tile).join('')+'</span>';
  $('demo').innerHTML=[[0,1,2],[10,11,12],[18,18,18],[27,27,27],[15,16,17],[32,32]].map(group).join('');

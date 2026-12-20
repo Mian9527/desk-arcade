@@ -231,3 +231,9 @@ h2{font-size:1.6em;text-align:center;letter-spacing:.08em}
  #slider{order:-1;width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+body:has(#home:not([hidden])):before{background:linear-gradient(90deg,#251214c7,transparent 65%),url(/art/oware-cover.webp) 86% center/cover}
+#home #display{visibility:hidden}
+@media(orientation:portrait){
+ body:has(#home:not([hidden])):before{background:linear-gradient(transparent 25%,#201010 56%),url(/art/oware-cover.webp) 84% top/auto 56% no-repeat}
+}

@@ -39,7 +39,7 @@ button.link{color:var(--ice);background:transparent;box-shadow:none;border-color
   display:grid;position:relative;isolation:isolate;width:min(94vw,80rem,150dvh);min-height:min(79dvh,51rem);
   overflow:hidden;border:1px solid #e2c28799;border-radius:1.4rem;box-shadow:0 1.6rem 5rem #00141d80;background:#092b36;
 }
-.picture{position:absolute;inset:0 0 0 27%;background:url(cover.svg) center center/cover no-repeat;z-index:-2}
+.picture{position:absolute;inset:0 0 0 27%;background:url(cover.webp) 96% center/cover no-repeat;z-index:-2}
 .poster:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#092b36 28%,#092b36f7 32%,transparent 57%)}
 .poster:after,.felt:before {content:"";position:absolute;inset:.6rem;border:1px solid #f5d7a836;pointer-events:none;border-radius:1rem}
 .intro{width:min(44%,32rem);padding:clamp(2rem,5dvh,4rem) 0 2rem 4vw;align-self:center;text-align:left}
@@ -178,7 +178,7 @@ summary{cursor:pointer}
   .nav strong{font-size:1.12rem;padding-left:.6rem}
   .nav button,.tools button{padding:.45em .7em}
   .poster{width:min(94vw,30rem);min-height:0;padding-top:min(46vw,14rem)}
-  .picture{inset:-1rem 0 auto;height:min(71vw,22.5rem);background-position:center 33%}
+  .picture{inset:-1rem 0 auto;height:min(71vw,22.5rem);background-position:98% 33%}
   .poster:before{background:linear-gradient(transparent min(31vw,10rem),#092b36 min(65vw,19rem))}
   .intro{width:100%;text-align:center;padding:0 1.6rem 1.05rem}
   .intro .eyebrow{display:none}

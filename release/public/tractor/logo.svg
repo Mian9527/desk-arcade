@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 718 186">
+<defs>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#fffde1"/><stop offset=".43" stop-color="#fff8bf"/><stop offset=".5" stop-color="#ffeb89"/><stop offset="1" stop-color="#ffad28"/></linearGradient>
+ <text id="letters" x="55" y="144" font-size="121" font-family="Microsoft YaHei UI,Microsoft YaHei,PingFang SC,sans-serif" font-weight="1000" stroke-linejoin="round" letter-spacing="5" transform="skewX(-7)">升级拖拉机</text>
+ <path id="star" d="M0-21 5-5 20 0 5 5 0 20-5 5-20 0-5-5Z" fill="#ffec93" stroke="#9a4d26" stroke-width="2"/>
+</defs>
+<path d="M38 153Q340 177 661 155" fill="none" stroke="#24151b" stroke-width="20"/>
+<use xlink:href="#letters" y="10" stroke="#1a1723" stroke-width="30"/>
+<use xlink:href="#letters" stroke="#1a1723" stroke-width="30"/>
+<use xlink:href="#letters" y="5" stroke="#d06423" stroke-width="18"/>
+<use xlink:href="#letters" stroke="#6c291b" stroke-width="14"/>
+<use xlink:href="#letters" stroke="url(#ink)" fill="url(#ink)" stroke-width="4"/>
+<path fill="#ef492a" stroke="#341923" stroke-width="4" d="M33 59C-20 31 21 1 35 25 51 5 84 39 33 59Z"/>
+<use xlink:href="#star" x="682" y="36"/><use xlink:href="#star" transform="translate(26 130) scale(.65)"/>
+<path fill="#fff899" d="M80 166Q332 169 635 161Q337 181 80 166Z"/>
+<g transform="translate(358 32) rotate(-6)" stroke="#422220" stroke-width="6" stroke-linejoin="round"><path fill="#dd371a" d="M-42 11V-30H-4L2-10H44V16H-42Z"/><path fill="#afeaff" d="M-31-23H-10L-5-6H-31Z"/><circle cx="-29" cy="16" r="20" fill="#ffce63" stroke-width="12"/><circle cx="32" cy="20" r="14" fill="#ffce63" stroke-width="10"/></g></svg>

@@ -19,7 +19,7 @@ header a,nav button{font-size:.81rem;padding:.57em 1em}
 
 #caption,.kicker,.center strong,.scores strong,#strip strong{color:var(--gold)}
 #home{margin:clamp(1rem,6vh,5rem) 0 0;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;border-radius:1.45rem;border:var(--rim);box-shadow:0 2rem 5rem #05162b99;background:#0e2d3f}
-.art{background:linear-gradient(90deg,#0e2d3f,transparent 28%),url(cover.svg) center/cover;grid-area:1/2}
+.art{background:linear-gradient(90deg,#0e2d3f,transparent 28%),url(cover.webp) center/cover;grid-area:1/2}
 .intro{padding:2.4rem 1rem 2.4rem 3rem}
 .kicker,.on,.focus,.me{color:var(--foam)}
 h1{font-size:4.4rem;letter-spacing:.11em;line-height:1.25;margin:.1em 0}

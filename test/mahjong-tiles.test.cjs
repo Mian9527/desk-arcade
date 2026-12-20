@@ -6,6 +6,21 @@ const window={Mahjong:require('../release/public/mahjong/rules.js')};
 const source=fs.readFileSync(require.resolve('../release/public/mahjong/tiles.js'),'utf8');
 vm.runInNewContext(source,{window});
 const {tile}=window.MJTiles;
+test('麻将馆 · 各桌按牌名共用四川牌面，六筒上二绿下四红，七筒上三斜排',()=>{
+  const {face}=window.MJTiles;
+  for(const [i,suit] of [...'万筒条'].entries())for(let n=1;n<=9;n++){
+    const img=face(n+suit);
+    assert.ok(img.startsWith('<svg')&&tile(i*9+n-1).includes(img));
+    assert.equal(img,face('一二三四五六七八九'[n-1]+suit));
+    if(i===2)assert.equal(img,face(n+'索'));
+  }
+  const pips=n=>[...face(n+'筒').matchAll(/class="pip" transform="translate\((\d+) (\d+)\)[^"]*" fill="([^"]+)"/g)].map(m=>[+m[1],+m[2],m[3]]);
+  const g='#24582e',r='#bd1c25';
+  assert.deepEqual(pips(6),[[17,13,g],[31,13,g],[17,35,r],[31,35,r],[17,49,r],[31,49,r]]);
+  assert.deepEqual(pips(7),[[12,12,g],[24,17,g],[36,22,g],[17,36,r],[31,36,r],[17,50,r],[31,50,r]]);
+  assert.equal(face('红中'),face('中'));
+  assert.equal(new Set([...'东南西北中发白春夏秋冬梅兰竹菊'].map(face)).size,15);
+});
 const rods=n=>[...tile(17+n).matchAll(/class="bamboo" transform="translate\((\d+) (\d+)\)/g)].map(m=>[+m[1],+m[2]]);
 test('四川麻将牌面 · 每张牌有独立名称和图案，条子笔画数与点数一致',()=>{
   const all=Array.from({length:28},(_,i)=>tile(i));

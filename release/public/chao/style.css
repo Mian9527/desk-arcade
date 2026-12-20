@@ -19,7 +19,7 @@ nav{gap:.45rem}
 header button,.score button,.line button{padding:.4em .75em;font-size:.9em}
 .menu,.finish{width:min(90vw,77rem);margin:clamp(1rem,7vh,7rem) auto 3rem}
 .menu{display:grid;grid-template-columns:1.1fr 1fr;box-shadow:0 32px 80px #00111777;border:1px solid #ffe3a461;border-radius:1.55rem;overflow:hidden;animation:arrive .4s both}
-.poster{position:relative;isolation:isolate;min-height:34rem;background:linear-gradient(0deg,#072435 1%,transparent 41%),url(cover.svg) 60% 10% /cover}
+.poster{position:relative;isolation:isolate;min-height:34rem;background:linear-gradient(0deg,#072435 1%,transparent 41%),url(cover.webp) 96% 10% /cover}
 .poster>div{position:absolute;bottom:8%;left:8%;text-shadow:0 2px 15px #06182a}
 .poster span,.eyebrow{font-size:.82rem;letter-spacing:.15em;font-weight:bold;color:var(--honey)}
 .poster h1{font-size:clamp(4rem,6.5vw,7rem);letter-spacing:.07em;line-height:1.4}

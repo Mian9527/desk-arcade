@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 466 186">
+<defs>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#fffde1"/><stop offset=".43" stop-color="#fff8bf"/><stop offset=".5" stop-color="#ffeb89"/><stop offset="1" stop-color="#ffad28"/></linearGradient>
+ <text id="letters" x="55" y="144" font-size="121" font-family="Microsoft YaHei UI,Microsoft YaHei,PingFang SC,sans-serif" font-weight="1000" stroke-linejoin="round" letter-spacing="5" transform="skewX(-7)">炒地皮</text>
+ <path id="star" d="M0-21 5-5 20 0 5 5 0 20-5 5-20 0-5-5Z" fill="#ffec93" stroke="#9a4d26" stroke-width="2"/>
+</defs>
+<path d="M38 153Q214 177 409 155" fill="none" stroke="#24151b" stroke-width="20"/>
+<use xlink:href="#letters" y="10" stroke="#1a1723" stroke-width="30"/>
+<use xlink:href="#letters" stroke="#1a1723" stroke-width="30"/>
+<use xlink:href="#letters" y="5" stroke="#d06423" stroke-width="18"/>
+<use xlink:href="#letters" stroke="#6c291b" stroke-width="14"/>
+<use xlink:href="#letters" stroke="url(#ink)" fill="url(#ink)" stroke-width="4"/>
+<path fill="#ef492a" stroke="#341923" stroke-width="4" d="M33 59C-20 31 21 1 35 25 51 5 84 39 33 59Z"/>
+<use xlink:href="#star" x="430" y="36"/><use xlink:href="#star" transform="translate(26 130) scale(.65)"/>
+<path fill="#fff899" d="M80 166Q206 169 383 161Q211 181 80 166Z"/>
+<g transform="translate(233 32) rotate(-10)" stroke="#221928" stroke-width="5"><circle r="29" fill="#b72b22"/><circle r="23" stroke="#ffefc6" stroke-width="9" stroke-dasharray="9" fill="#f6ce71"/><path fill="#231d26" stroke="none" d="M0-16C-4-9-19-4-13 5Q-9 10-3 6L-7 14H7L3 6Q9 10 13 5C19-4 4-9 0-16Z"/></g></svg>

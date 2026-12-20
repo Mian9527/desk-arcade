@@ -13,7 +13,7 @@ header{height:3.65rem;position:absolute;inset:0 0 auto;display:flex;gap:.5em;ali
 header button,header a,#resume{font-size:.86em;padding:.44em .95em;background:#163d50e8;border-radius:2em;box-shadow:none;border:1px solid #fff7}
 #mast{margin-right:auto;font-weight:900;color:#fff6cf;text-shadow:0 2px 2px #155060;letter-spacing:.12em}
 #home{height:100%;display:flex;align-items:center;padding-left:max(6vw,(100vw - 84rem)/2);overflow:auto}
-.cover{position:absolute;inset:0;z-index:-1;background:url(cover.svg) no-repeat right center / auto 100%;mask-image:linear-gradient(90deg,transparent max(0%,100% - 131dvh),#000 max(49%,100% - 94dvh))}
+.cover{position:absolute;inset:0;z-index:-1;background:url(/art/stack-cover.webp) no-repeat right center / auto 100%;mask-image:linear-gradient(90deg,transparent max(0%,100% - 131dvh),#000 max(49%,100% - 94dvh))}
 #menu{padding:4rem 0 2rem;width:min(40vw,26rem);min-width:19rem}
 .ribbon{display:inline-block;font-weight:900;letter-spacing:.35em;font-size:.91em;padding:.35em 2em .35em 2.35em;background:var(--red);color:#fff3c8;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);transform:rotate(-3deg)}
 h1{font-family:"STKaiti","KaiTi","Microsoft YaHei",sans-serif;white-space:nowrap;font-size:min(8.9vw,6rem);font-weight:1000;letter-spacing:-.04em;line-height:1.18;transform:rotate(-3deg);margin:.08em 0 .13em;color:#173c50;-webkit-text-stroke:.018em #173c50;text-shadow:0 .045em 0 #fff3c2,.032em .079em #e79237,.044em .106em #713e30}

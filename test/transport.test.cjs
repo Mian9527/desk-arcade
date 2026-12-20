@@ -32,7 +32,8 @@ test('hall thumbnail URLs are immutable only for the matching bytes and account 
     bytes+=buf.length;
   }
   const games=[...html.matchAll(/<a class="game ([a-z]+)"/g)].map(m=>m[1]);
-  const cabinets=require('../release/cabinets.cjs').map(game=>game.id);
+  const catalog=require('../release/cabinets.cjs');
+  const cabinets=catalog.map(game=>game.id);
   assert.equal(games.length,15+cabinets.length);
   assert.equal(new Set(games).size,games.length);
   for(const key of cabinets)assert.ok(games.includes(key),key);
@@ -41,9 +42,33 @@ test('hall thumbnail URLs are immutable only for the matching bytes and account 
       assert.ok(css.includes('url(thumbs/'+key+'.webp?v='),key);
       continue;
     }
-    const art=key+'/cover.svg';
-    assert.ok(html.includes('src="'+art+'"'),key);
-    assert.match(fs.readFileSync(path.join(dir,art),'utf8'),/<svg\b/);
+    const {family,title}=catalog.find(row=>row.id===key);
+    const webp=['tiles','cards'].includes(family)&&fs.existsSync(path.join(dir,key,'cover.webp'));
+    const poker=webp&&family==='cards';
+    const illustrated=fs.existsSync(path.join(dir,'art',key+'-thumb.webp'));
+    assert.ok(illustrated||webp,key+' 缺少大厅插画，见游戏封面生成规范.md');
+    if(illustrated){
+      const small='art/'+key+'-thumb.webp';
+      const full='art/'+key+'-cover.webp';
+      assert.ok(html.includes('src="'+small+'"'),key);
+      const thumb=fs.readFileSync(path.join(dir,small));
+      const original=fs.readFileSync(path.join(dir,full));
+      assert.equal(thumb.toString('ascii',8,12),'WEBP',key);
+      assert.equal(original.toString('ascii',8,12),'WEBP',key);
+      assert.ok(thumb.length<64000&&thumb.length<original.length,key);
+    }
+    const art=key+(poker?'/thumb.webp':webp?'/cover.webp':'/cover.svg');
+    if(!illustrated)assert.ok(html.includes('src="'+art+'"'),key);
+    if(webp)assert.equal(fs.readFileSync(path.join(dir,art)).toString('ascii',8,12),'WEBP');
+    else assert.match(fs.readFileSync(path.join(dir,art),'utf8'),/<svg\b/);
+    if(poker){
+      const thumb=fs.statSync(path.join(dir,art));
+      const full=fs.readFileSync(path.join(dir,key,'cover.webp'));
+      assert.ok(thumb.size<full.length&&thumb.size<64000,key);
+      assert.equal(full.toString('ascii',8,12),'WEBP',key);
+      assert.ok(html.includes('src="'+key+'/logo.svg" alt="'+title+'"'),key);
+      assert.match(fs.readFileSync(path.join(dir,key,'logo.svg'),'utf8'),/<svg\b/,key);
+    }
     const entry=fs.readFileSync(path.join(dir,key,'index.html'),'utf8');
     const scripts=Array.from(entry.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/g));
     assert.deepEqual(scripts.slice(0,2).map(m=>m[1]),['/chat.js','/solo.js'],key);

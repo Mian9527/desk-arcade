@@ -94,16 +94,11 @@
   window.ArcadeSolo?.guide?.('#heading');
  }
  function tile(t,j,extra=''){
-  if(t===null)return '<span class="tile back"></span>';
-  const n=t%9+1,kind=Math.floor(t/9),name=G.label(t),tag=t===j?'财':t===33?G.label(j):'';
-  let face;
-  if(t<9)face='<b>'+name[0]+'</b><em>万</em>';
-  else if(t<27){
-   const places=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9],[1,3,4,5,6,7,9],[1,2,3,4,6,7,8,9],[1,2,3,4,5,6,7,8,9]][n-1];
-   face='<small>'+n+'</small><i class="pips n'+n+'">'+places.map(x=>'<i class="p'+x+'"></i>').join('')+'</i>';
-  }else face='<b class="honor h'+t+'">'+(t===33?'':name[0])+'</b>';
+  if(t===null)return '<span class="tile mj-stone back"></span>';
+  const name=G.label(t),tag=t===j?'财':t===33?G.label(j):'';
+  const face=window.MJTiles.face(name);
   const label=name+(tag?' · '+tag:'');
-  return '<span role="img" aria-label="'+label+'" title="'+label+'" class="tile suit'+kind+(t===j?' wild':'')+' '+extra+'">'+face+(tag?'<u>'+tag+'</u>':'')+'</span>';
+  return '<span role="img" aria-label="'+label+'" title="'+label+'" class="tile mj-stone '+(t===j?' wild':'')+' '+extra+'">'+face+(tag?'<u>'+tag+'</u>':'')+'</span>';
  }
  function row(a){return a.map(t=>tile(t,s.j)).join('')}
  function groups(i,show=false){

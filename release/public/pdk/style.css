@@ -46,13 +46,13 @@ nav button,.ribbon button,.me button {font-size:.9rem;padding:.42em .95em;backgr
   position:relative;background:#072b38;overflow:hidden;
 }
 .art {
-  position:absolute;inset:0 0 0 auto;width:min(75vw,142vh);
-  background:url(cover.svg) center / cover no-repeat;
-  mask-image:linear-gradient(90deg,transparent,#000 42%);
+  position:absolute;inset:0 0 0 auto;width:min(85vw,166vh);
+  background:url(cover.webp) 68% 18% / cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 36%);
 }
 #lobby:after {
   content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,#062838 5%,#062838ac 32%,transparent 60%),linear-gradient(transparent 76%,#062634a8);
+  background:linear-gradient(90deg,#062838 5%,#062838ac 32%,transparent 59%),linear-gradient(transparent 88%,#06263440);
 }
 .ticket {
   margin:3vh 0 4vh 7vw;position:relative;z-index:1;width:min(38vw,36rem);
@@ -242,7 +242,7 @@ li {margin:.6rem 0;border-bottom:1px solid var(--line);padding:.25rem}
 }
 @media(max-width:680px), (max-aspect-ratio:4/5) {
   #lobby {align-items:flex-end;justify-content:center;min-height:calc(100dvh - var(--bar))}
-  .art {top:0;left:0;width:100%;height:clamp(250px,48vh,62vw);background-position:65% 50%;mask-image:linear-gradient(#000 61%,transparent)}
+  .art {top:0;left:0;width:100%;height:clamp(250px,43vh,82vw);background-position:75% 18%;mask-image:linear-gradient(#000 83%,transparent)}
   #lobby:after {background:linear-gradient(90deg,#062738a6,transparent 67%)}
   .ticket {width:min(92vw,33rem);margin:clamp(120px,29vh,36vw) 0 max(3vh,42px)}
   h1 {font-size:clamp(3.4rem,13vw,6rem);margin:.04em 0}
@@ -291,6 +291,11 @@ li {margin:.6rem 0;border-bottom:1px solid var(--line);padding:.25rem}
   #change {padding:.48em}
   #brief {font-size:.84rem}
 }
+@media(max-width:680px) and (max-height:780px){
+  #lobby{--banner-height:clamp(155px,calc(100dvh - 530px),76vw)}
+  .art{height:var(--banner-height);background-position:75% 45%}
+  .ticket{margin-top:var(--banner-height)}
+}
 @media(max-width:370px){
   header strong {display:none}
   .seat {padding:.46rem;gap:.26rem}
@@ -318,9 +323,11 @@ li {margin:.6rem 0;border-bottom:1px solid var(--line);padding:.25rem}
   *,*:before,*:after {animation:none!important;transition:none!important}
 }
 @media(min-width:681px) and (max-height:520px){
+ .art{width:66vw;background-position:36% 30%;mask-image:linear-gradient(90deg,transparent,#000 29%)}
+ #lobby:after{background:linear-gradient(90deg,#062838 15%,transparent 57%)}
  :root{--bar:35px;font-size:12.5px}
  header button,.ribbon button,.mode button,.switch button,.launch button,#match button:not(.card){padding-block:.4rem}
- .ticket{margin:.4rem 0 .4rem 5vw;width:min(54vw,38rem)}
+ .ticket{margin:.4rem 0 .4rem 4vw;width:min(45vw,38rem)}
  .ticket h1{font-size:3.9rem;margin:.1em 0}
  .ticket .intro,.ticket .mode,.ticket .switch{margin:.4rem 0}
  .brief{padding:.4rem 0}

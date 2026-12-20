@@ -17,9 +17,9 @@ header button,#card{background:transparent;font-size:.88rem;min-height:36px}
 .hot:enabled:hover{background:#ffea87}
 section{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(330px,1fr);border:1px solid #4b5f82;border-radius:22px;overflow:hidden;background:#151e39;box-shadow:0 18px 55px #0608236e}
 #menu{grid-template-columns:1.85fr minmax(350px,1fr)}
-.cover{position:relative;width:100%;background:linear-gradient(20deg,#10122c 3%,transparent 51%),url(cover.svg) center/cover;aspect-ratio:4/3;align-self:center;container-type:inline-size}
-.logo{position:absolute;bottom:9%;left:6%;transform:skew(-9deg) rotate(-6deg)}
-h1{font-size:15cqw;line-height:1.16;margin:1cqw 0 0;letter-spacing:-.07em;color:#fff9dd;font-weight:1000;-webkit-text-stroke:.4cqw currentColor;text-shadow:.5cqw .6cqw #131838,1cqw 1.1cqw #ef4b44}
+.cover{position:relative;width:100%;background:linear-gradient(20deg,#10122c 3%,transparent 51%),url(/art/baseball-cover.webp) 63% center/cover;aspect-ratio:4/3;align-self:center;container-type:inline-size}
+.logo{position:absolute;top:11%;left:6%;transform:skew(-9deg) rotate(-6deg)}
+h1{font-size:11cqw;line-height:1.16;margin:1cqw 0 0;letter-spacing:-.07em;color:#fff9dd;font-weight:1000;-webkit-text-stroke:.4cqw currentColor;text-shadow:.5cqw .6cqw #131838,1cqw 1.1cqw #ef4b44}
 h1 span{color:var(--gold)}
 .logo small{font-size:2.35cqw;background:var(--ice);color:#0b2137;padding:.35em .85em;letter-spacing:.16em}
 .modes,aside{padding:clamp(20px,2.4vw,46px);display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(145deg,#202f50,#131c36 80%)}
@@ -95,7 +95,7 @@ td:last-child{color:var(--gold);font-weight:bold}
   nav{gap:6px}
   header button{padding:5px 10px;font-size:13px}
   .cover{aspect-ratio:1.7;background-position:center 41%}
-  .logo{bottom:7%}
+  .logo{top:12%}
   .modes,aside{padding:14px;gap:10px}
   .modes>button{font-size:1.15rem;padding:10px 14px}
   .modes h2{display:none}

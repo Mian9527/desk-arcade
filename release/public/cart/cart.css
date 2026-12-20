@@ -131,7 +131,7 @@ input::placeholder{color:#9cbadc}
 #pad>div{padding:9px 20px;background:#f7f8fa;justify-content:space-between;border-bottom:1px solid #ddd}
 #pad button{padding:7px}
 #pad textarea{border:0;outline:0;resize:none;padding:24px;font:inherit;line-height:1.7;width:100%;height:calc(100dvh - 60px);color:#202638;background:white}
-@media(max-aspect-ratio:3/2){.garage{width:47vw;left:4vw}.setup{width:86%}#home{background-position:56% center}}
+@media(max-aspect-ratio:3/2){.garage{width:47vw;left:4vw}.setup{width:86%}#home{background-position:89% center}}
 @media(max-width:990px),(max-height:575px){#mapArt{width:3em;margin-right:.18em}.setup{width:92%}.course b{font-size:1.1em}.track{gap:.15em}.action{font-size:1.38em}#log{top:23vh}.track .square{width:1.72em}footer{gap:1em}#hint{font-size:.9em}#modal{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 

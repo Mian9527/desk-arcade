@@ -42,25 +42,8 @@
   const signed=n=>n>0?'+'+n:String(n);
   const name=t=>G.names[t];
   const text=a=>labels[a]||labels[a.match(/^[a-z]+/)[0]]+' '+name(parseInt(a.match(/\d+/)[0],10));
-  const positions=['','4','17','048','0268','02468','023568','0123458','02356714','012345678'];
-  function picture(t){
-    if(t<9)return '<b>'+'一二三四五六七八九'[t]+'</b><b class="red">萬</b>';
-    if(t>=27)return '<strong>'+('東南西北'[t-27])+'</strong>';
-    const n=t%9+1;
-    let content='';
-    if(n===1&&t===18)content='<path fill="#146952" d="M10 14Q43 3 43 43L54 56L41 52L52 82L27 60Q5 59 14 29L23 21Z"/><circle fill="#cb3933" cx="27" cy="18" r="10"/><circle cx="28" cy="17" r="3"/><path fill="#ffdfa3" d="M22 33Q40 39 33 56Q17 44 22 33"/>';
-    else for(const ch of positions[n]){
-      const k=+ch, x=n===2?32:k%3*20+12;
-      const y=n===2?(k===1?25:65):Math.floor(k/3)*29+16;
-      const color=(t<18?['#bc3131','#0a7665','#143855']:['#0a7665','#143855','#bd3535'])[k===4||n===1?0:k%3===0?1:2];
-      if(t<18)content+=`<g transform="translate(${x} ${y}) scale(${n===1?2.55:n===2?1.66:1})"><circle r="10" fill="${color}"/><circle r="6.5" fill="none" stroke="#fff5cd" stroke-width="1.5"/><circle r="2.3" fill="#ffe8ad"/></g>`;
-      else content+=`<path stroke="${color}" stroke-width="7" stroke-linecap="round" d="M${x} ${y-9}v18"/><path stroke="${color}" stroke-width="4" d="M${x-6} ${y}h12"/>`;
-    }
-    return `<svg aria-hidden="true" viewBox="0 0 64 90">${content}</svg>`;
-  }
-  const faces=Array.from({length:31},(_,t)=>picture(t));
   function tile(t,cls=''){
-    return `<span role="img" class="tile ${cls}" title="${name(t)}" aria-label="${name(t)}">${faces[t]}</span>`;
+    return `<span role="img" class="tile mj-stone ${cls}" title="${name(t)}" aria-label="${name(t)}">${window.MJTiles.face(name(t))}</span>`;
   }
   function description(r){
     return `成牌与门清各 ${r.base} · 混一色 / 对对胡 ${r.big} · 清一色 / 全球独钓 ${r.pure} · 七对 ${r.seven}<br>${r.openKong?'碰、杠均开门':'直杠、暗杠留门清'} · 大杠开${r.double?'总分翻倍':'加 40'} · ${r.pool?'每家 300 分，两家归零收桌':'零分起，可记负分'}`;
@@ -68,7 +51,7 @@
   function menu(){
     play(false);screen='menu';$('pause').hidden=$('home').hidden=true;
     scene.innerHTML=`<section class="welcome">
-      <div class="art"><img src="cover.svg" alt="秦淮灯影下的花牌与筒条"></div>
+      <div class="art"><img src="cover.webp" alt="秦淮河灯船旁，梅花鹿举起四条"></div>
       <div class="intro">
       <div class="kicker">金 陵 夜 泊　◆　四 人 花 麻 将</div>
       <h1>南京麻将</h1>

@@ -24,7 +24,7 @@ summary{cursor:pointer;color:var(--gold);margin:.8rem auto}
 .wide{display:block;width:100%;margin-top:.75rem}
 .home,.game,.result,#sheet{width:min(100%,76rem);border:1px solid #e8c48966;background:#082e36;border-radius:1.6rem;box-shadow:0 1.6rem 4rem #00141955;animation:rise .32s ease-out}
 .home{display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden}
-.poster{background:linear-gradient(15deg,#041f2b 2%,#072633c2 22%,transparent 51%),url(cover.svg) 60% 50%/cover;display:flex;align-items:end;min-height:34rem}
+.poster{background:linear-gradient(15deg,#041f2b 2%,#072633c2 22%,transparent 51%),url(cover.webp) 94% 50%/cover;display:flex;align-items:end;min-height:34rem}
 .poster div{padding:2.2rem 2.6rem;text-shadow:0 2px 14px #051921}
 .poster small,.setup>small,.pool small,.gold,.result small,.meta b,.copy h3{color:var(--gold)}
 h1,h2,.seal{font-family:STSong,SimSun,serif;color:var(--paper)}

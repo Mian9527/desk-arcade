@@ -57,27 +57,7 @@
     </svg>`;
   }
   $('deck').innerHTML='<defs>'+Art.repeat(53,i=>`<g id="card${i}">${Art.face(i)}</g>`)+'</defs>';
-  $('hero').innerHTML=`<svg viewBox="0 0 820 710">
-    <defs>
-      <filter id="lift" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="#001811" flood-opacity=".63"/></filter>
-      <radialGradient id="sun"><stop stop-color="#f2c979" stop-opacity=".28"/><stop offset="1" stop-color="#f2c979" stop-opacity="0"/></radialGradient>
-    </defs>
-    <g transform="translate(410 360)"><circle r="395" fill="url(#sun)"/>
-      <g fill="none" stroke="#e7c074" opacity=".68">
-        <circle r="300"/><circle r="307"/><circle r="264"/>
-        ${Art.repeat(72,j=>`<path transform="rotate(${j*5})" d="M0 -267 L11 -286 0 -297 -11 -286Z M0 -315 V${j%3?-328:-345}"/>`)}
-      </g>
-    </g>
-    ${[[52,-33],[12,-18],[0,29],[36,16],[24,-2]].map(([id,angle])=>`<g transform="translate(410 797) rotate(${angle}) scale(2.56) translate(-60 -259)" filter="url(#lift)"><use href="#card${id}"/></g>`).join('')}
-    <g transform="translate(413 589)">
-      ${Art.repeat(2,j=>`<g transform="scale(${j?1:-1} 1)" fill="#12604b" stroke="#d5ae68" stroke-width="2">
-        <path fill="none" d="M0 0 Q113 45 226 -18"/>
-        ${Art.repeat(5,n=>`<path transform="translate(${n*39+20} ${n<3?13:13-(n-2)*8}) rotate(${-6*n}) scale(${1-n*.1})" d="M0 0Q0-36 48-48Q42-7 0 0 Q31 1 58 34 Q16 39 0 0Z"/>`)}
-      </g>`)}
-      ${Art.rose(0,1,5.6)}${Art.rose(66,7,2.6)}${Art.rose(-66,7,2.6)}
-    </g>
-    ${[[139,121,18],[224,87,10],[645,129,24],[95,508,14],[721,495,10],[411,52,19]].map(p=>Art.star(...p)).join('')}
-  </svg>`;
+
   function tone(kind='tap') {
     if(!sound)return;
     try {

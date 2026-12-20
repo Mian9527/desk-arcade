@@ -3,7 +3,7 @@
 [hidden]{display:none!important}
 body{isolation:isolate;margin:0;background:#06162a;color:#e9f5f6;font:clamp(15px,.93vw,21px)/1.5 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 body.playing{background:radial-gradient(ellipse at 45% 30%,#173a4f,#061426 75%) fixed}
-#scene{position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#051326 1%,#071932ee 19%,#0618338f 40%,transparent 69%),linear-gradient(0deg,#06162a,transparent 28%),url(cover.svg) right center/auto max(100vh,63vw) no-repeat}
+#scene{position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#051326 1%,#071932ee 19%,#0618338f 40%,transparent 69%),linear-gradient(0deg,#06162a,transparent 28%),url(/art/beacon-cover.webp) right center/auto max(100vh,63vw) no-repeat}
 .playing #scene{display:none}
 header,nav,.row,.hud,footer,.brand{display:flex;align-items:center;gap:.65em}
 header,.row,.hud,footer{justify-content:space-between}
@@ -187,7 +187,7 @@ footer{padding:0 .5em;flex-wrap:wrap}
   footer span:last-child{display:none}
   .hud{padding:.58em .75em}
   .hud b{font-size:1.15em}
-  #scene{background:linear-gradient(0deg,#06162a 33%,transparent 80%),url(cover.svg) 67% top/auto 70% no-repeat}
+  #scene{background:linear-gradient(0deg,#06162a 33%,transparent 80%),url(/art/beacon-cover.webp) 67% top/auto 70% no-repeat}
   #home{padding:24vh 5vw 90px;align-items:flex-end}
   #home section{width:min(570px,100%);margin:auto}
   .intro{margin-bottom:1.4em}
@@ -221,7 +221,7 @@ footer{padding:0 .5em;flex-wrap:wrap}
   #deck #bounty:not([hidden])+#repair:not([hidden]){grid-column:3}
   #deck #bounty:has(+#repair[hidden]){grid-column:2/-1}
   #message{font-size:.88em;white-space:normal;width:max-content;text-align:center}
-  #scene{background:linear-gradient(0deg,#06162a 44%,transparent 74%),url(cover.svg) 73% top/auto 59% no-repeat}
+  #scene{background:linear-gradient(0deg,#06162a 44%,transparent 74%),url(/art/beacon-cover.webp) 73% top/auto 59% no-repeat}
   #modalInner{padding:1.2em}
   #modal:is([data-page=lens],[data-page=reward]) #options{grid-template-columns:1fr}
   #modal:is([data-page=lens],[data-page=reward]) #options button:nth-child(-n+3){min-height:0;padding:.7em;font-size:1em}

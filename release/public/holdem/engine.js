@@ -97,7 +97,7 @@ const Holdem = (() => {
     const small=n===2?button:(button+1)%n, big=(small+1)%n;
     const players=stacks.map((stack,id)=>({id,stack,cards:[],total:0,bet:0,fold:false,acted:null,last:''}));
     const g={config:{n,bb,depth,rate,kicker,free,button,hand,invested,stacks,deck},players,small,big,
-      dealer:Math.floor((n-1)/2),board:[],burn:[],cursor:0,street:0,high:bb,increment:bb,log:[],moves:[],actor:-1,result:null};
+      dealer:Math.floor((n-1)/2),board:[],burn:[],cursor:0,street:0,high:bb,increment:bb,log:[],moves:[],line:[],actor:-1,result:null};
     log(g,'第 '+hand+' 手 · 按钮 '+names[button]+' · 翻牌前');
     for(const [i,blind,type] of [[small,bb/2,'小盲'],[big,bb,'大盲']]){
       const p=players[i];
@@ -146,7 +146,7 @@ const Holdem = (() => {
   function play(g,type,to){
     const l=legal(g);
     check(l&&['fold','call','raise'].includes(type));
-    const p=g.players[g.actor];
+    const p=g.players[g.actor],before=pot(g),high=g.high;
     if(type==='fold'){
       p.fold=true;
       p.last='弃牌';
@@ -163,6 +163,12 @@ const Holdem = (() => {
       g.high=to;
     }
     p.acted=g.high;
+    // Public voluntary bets only. Replaying moves rebuilds this without changing saved games.
+    if(type==='raise'||(type==='call'&&l.call)){
+      const raise=type==='raise';
+      g.line.push({id:p.id,street:g.street,raise,to:p.bet,
+        pressure:raise?(to-high)/(before+l.call):l.call/before});
+    }
     log(g,names[p.id]+' '+p.last);
     g.moves.push(type==='raise'?to:type);
     seek(g,p.id);
@@ -243,37 +249,286 @@ const Holdem = (() => {
     }
     return g;
   }
-  // Roll out unseen cards only. The actual deck and opponents' holes are never sampled as information.
-  function decide(g,random=Math.random,trials=70){
-    const p=g.players[g.actor],{call,min,max,raise}=legal(g);
-    const rivals=alive(g).length-1,known=p.cards.concat(g.board),pool=pack().filter(c=>!known.includes(c));
-    let equity=0;
-    for(let t=0;t<trials;t++){
-      shuffle(pool,random);
-      let i=5-g.board.length;
-      const board=g.board.concat(pool.slice(0,i));
-      const hero=score(board.concat(p.cards),g.config.kicker);
-      let split=1;
-      for(let j=0;j<rivals;j++){
-        const diff=compare(hero,score(board.concat(pool[i++],pool[i++]),g.config.kicker));
-        if(diff<0){split=0;break}
-        if(!diff) split++;
+  // Approximate starting ranges, from premiums to heads-up opens. Unlisted hands are tier 9.
+  const tiers=[
+    'AA KK',
+    'QQ JJ AKs AKo',
+    'TT 99 AQs AQo AJs KQs',
+    '88 77 ATs AJo KJs KQo QJs JTs T9s',
+    '66 55 A9s A8s A5s A4s ATo KTs KJo QTs QJo J9s 98s 87s',
+    '44 33 22 A7s A6s A3s A2s A9o K9s K8s KTo Q9s QTo JTo T8s 97s 76s 65s',
+    'A8o A7o A6o A5o A4o A3o A2o K7s K6s K5s K4s K3s K2s K9o Q8s Q7s Q6s Q5s Q9o J8s J7s J9o T7s T9o 98o 86s 75s 64s 54s',
+    'K8o K7o K6o K5o K4o Q4s Q3s Q2s Q8o Q7o J6s J5s J8o T6s T8o 96s 97o 87o 85s 76o 74s 65o 63s 53s 43s',
+    'K3o K2o Q6o Q5o Q4o J4s J3s J2s J7o J6o T5s T4s T3s T2s T7o 95s 94s 96o 84s 86o 73s 75o 64o 54o 52s 42s 32s'
+  ];
+  const tierOf=new Map(tiers.flatMap((row,i)=>row.split(' ').map(hand=>[hand,i])));
+  const rank=c=>c%13+2,suit=c=>Math.floor(c/13);
+  function tier(a,b){
+    const x=rank(a),y=rank(b);
+    const key=faces[Math.max(x,y)-2]+faces[Math.min(x,y)-2]+(x===y?'':suit(a)===suit(b)?'s':'o');
+    return tierOf.get(key)??9;
+  }
+  const combos=[];
+  for(let a=0;a<52;a++) for(let b=0;b<a;b++) combos.push({a,b,t:tier(a,b)});
+  const profiles={
+    紧凶:{width:0,attack:.82,bluff:.26,margin:.02},
+    谨慎:{width:-1,attack:.54,bluff:.09,margin:.055},
+    松跟:{width:1,attack:.37,bluff:.08,margin:-.035},
+    主动:{width:0,attack:.93,bluff:.44,margin:0},
+    多变:{width:1,attack:.68,bluff:.52,margin:.01}
+  };
+  // Distance from the button in postflop action order. The button acts last even heads-up.
+  const position=(g,id)=>(id-g.config.button+g.config.n-1)%g.config.n;
+  function openTier(g,id){
+    if(g.config.n===2) return 8;
+    if(id===g.small) return 6;
+    return Math.max(3,7-g.config.n+position(g,id));
+  }
+
+  // A raiser's range narrows with repeated raises and large commitments. A blind
+  // who checked for free has supplied no information about their starting hand.
+  function rangeFor(g,q,pool,pre){
+    const last=pre.findLastIndex(m=>m.id===q.id);
+    const post=g.line.findLast(m=>m.street&&m.id===q.id);
+    let limit=9;
+    if(last>=0){
+      const action=pre[last],raises=pre.slice(0,last+1).filter(m=>m.raise).length;
+      const size=action.to/g.config.bb;
+      if(raises>=3||size>=25) limit=1;
+      else if(raises===2||size>=8) limit=action.raise?2:3;
+      else if(raises) limit=action.raise?openTier(g,q.id):q.id===g.big?7:5;
+      else limit=8;
+      if(action.to===q.total&&!q.stack&&size<=8) limit=Math.max(limit,5);
+    }
+    const target=limit===9?pool:pool.filter(h=>h.t<=limit);
+    const board=post?g.board.slice(0,post.street+2):null;
+    return {target,post,board};
+  }
+  // Weight the last action on the board as it looked THEN, so later cards
+  // cannot turn a missed draw into an implausible call on an earlier street.
+  function likelihood(range,h,kicker){
+    const {post,board}=range;
+    if(!post) return 1;
+    const cards=[h.a,h.b],value=score(board.concat(cards),kicker);
+    const pair=cards.some(c=>rank(c)===value[1]);
+    if(value[0]>=2&&(pair||value[0]>=4||cards.some(c=>rank(c)===value[2]))) return 1;
+    const aggressive=post.raise&&post.pressure>=.55;
+    if(value[0]===1&&pair) return value[1]>=Math.max(...board.map(rank)) ? 0.85 : aggressive ? 0.22 : .55;
+    if(board.length<5&&drawInfo(cards,board).draw) return aggressive ? 0.48 : .72;
+    return aggressive ? 0.055 : post.raise ? 0.22 : .12;
+  }
+  function sample(range,pool,used,random,kicker){
+    // Keep some off-range hands for bluffs. Bound retries even with a constant test RNG.
+    const options=random()<.94&&range.target.length?range.target:pool;
+    let fallback;
+    for(let i=0;i<18;i++){
+      const h=options[Math.floor(random()*options.length)];
+      if(used[h.a]||used[h.b]) continue;
+      fallback=h;
+      if(!range.post||random()<likelihood(range,h,kicker)) return h;
+    }
+    return fallback||options.find(h=>!used[h.a]&&!used[h.b])||pool.find(h=>!used[h.a]&&!used[h.b]);
+  }
+
+  function estimate(g,p,rivals,call,random,trials){
+    const {kicker,bb,rate}=g.config;
+    const used=Array(52).fill(false);
+    for(const c of p.cards.concat(g.board)) used[c]=true;
+    const pool=combos.filter(h=>!used[h.a]&&!used[h.b]);
+    const pre=g.line.filter(m=>!m.street);
+    const ranges=rivals.map(q=>rangeFor(g,q,pool,pre));
+    // Only count chips we can contest. A short all-in can win the main pot
+    // without beating us in a side pot. Folded money still contributes.
+    const cap=p.total+call,levels=[...new Set([cap,...rivals.filter(q=>!q.stack&&q.total<cap).map(q=>q.total)])].sort((a,b)=>a-b);
+    let prev=0;
+    const pots=levels.map(level=>{
+      const amount=sum(g.players.map(q=>Math.max(0,Math.min(level,q.total+(q===p?call:0))-prev)));
+      prev=level;
+      return {amount,opponents:rivals.flatMap((q,i)=>q.total+q.stack>=level?[i]:[])};
+    });
+    const gross=pot(g)+call,fee=Math.min(5*bb,Math.floor(gross*rate/100));
+    const payable=sum(pots.map(t=>t.amount));
+    const price=call?call/(payable*(1-fee/gross)):0;
+    // On a heads-up river, enumerate all 990 unseen pairs instead of guessing.
+    if(g.street===3&&rivals.length===1){
+      const hero=score(g.board.concat(p.cards),kicker),range=ranges[0];
+      const main=new Set(range.target);
+      let won=0,total=0;
+      for(const h of pool){
+        const weight=likelihood(range,h,kicker)*(.06/pool.length+(main.has(h) ? 0.94/main.size : 0));
+        const diff=compare(hero,score(g.board.concat(h.a,h.b),kicker));
+        total+=weight;
+        won+=weight*(diff>0?1 : diff===0 ? 0.5 : 0);
       }
-      if(split) equity+=1/split;
+      return {equity:won/total,price};
     }
-    const [bias,attack,bluff]=({
-      紧凶:[-.025,.71,.05],谨慎:[-.055,.4,.01],松跟:[.07,.25,.02],主动:[.015,.79,.12],多变:[0,.55,.16]
-    })[styles[p.id]]||[0,.5,.05];
-    const fair=1/(1+rivals),strength=equity/trials+bias+(random()-.5)*.12;
-    const payable=sum(g.players.map(q=>Math.min(q.total,p.total+call)));
-    const price=call/(payable+call||1);
-    const steal=random()<bluff/Math.sqrt(rivals)&&call<=g.config.bb*2;
-    const strong=strength>fair*1.32+(g.street?.1:.015)&&strength>price+.12;
-    if(raise&&(strong&&random()<attack||steal)){
-      const size=g.high+Math.floor((pot(g)+call)*(.34+random()*.6));
-      return ['raise',Math.min(max,Math.max(min,size))];
+    let won=0;
+    for(let t=0;t<trials;t++){
+      const holes=[];
+      for(const range of ranges){
+        const h=sample(range,pool,used,random,kicker);
+        holes.push(h);
+        used[h.a]=used[h.b]=true;
+      }
+      const board=g.board.slice();
+      if(board.length<5){
+        const remaining=pack().filter(c=>!used[c]);
+        while(board.length<5){
+          const i=Math.floor(random()*remaining.length);
+          board.push(remaining[i]);
+          remaining[i]=remaining[remaining.length-1];
+          remaining.pop();
+        }
+      }
+      const hero=score(board.concat(p.cards),kicker);
+      const diffs=holes.map(h=>compare(hero,score(board.concat(h.a,h.b),kicker)));
+      for(const {amount,opponents} of pots){
+        if(opponents.every(i=>diffs[i]>=0)) won+=amount/(1+opponents.filter(i=>!diffs[i]).length);
+      }
+      for(const h of holes) used[h.a]=used[h.b]=false;
     }
-    return [call&&strength<price+(call>g.config.bb*4?.045:0)?'fold':'call'];
+    return {equity:won/(payable*trials),price};
+  }
+
+  function drawInfo(cards,board){
+    const suits=[0,0,0,0],values=new Set(board.map(rank));
+    for(const c of board) suits[suit(c)]++;
+    const suited=Math.max(...suits);
+    const blocker=cards.some(c=>rank(c)===14&&suits[suit(c)]>=3);
+    const flush=cards.some(c=>suits[suit(c)]+cards.filter(x=>suit(x)===suit(c)).length===4);
+    // Count distinct straight-completing ranks, including the wheel, requiring
+    // at least one private rank. A four-straight on the board alone is no draw.
+    const outs=new Set();
+    let connected=false;
+    for(let lo=1;lo<=10;lo++){
+      const run=Array.from({length:5},(_,i)=>lo+i===1?14:lo+i);
+      const missing=run.filter(v=>!values.has(v));
+      if(missing.length<=2) connected=true;
+      const left=missing.filter(v=>!cards.some(c=>rank(c)===v));
+      if(missing.length>1&&left.length===1) outs.add(left[0]);
+    }
+    return {blocker,draw:board.length<5&&(flush||outs.size>=2),
+      wet:connected||suited>=2,monotone:suited===board.length||suited>=4};
+  }
+  function preflop(ctx){
+    const {g,p,l,rivals,profile,random,raiseTo,effective}=ctx;
+    const bb=g.config.bb,t=tier(...p.cards),big=p.id===g.big;
+    const raises=g.line.filter(m=>m.raise),last=raises.at(-1);
+    const limit=Math.min(8,openTier(g,p.id)+profile.width);
+    const depth=effective/bb;
+    if(!last&&l.raise){
+      const limpers=g.line.length,first=!limpers;
+      const open=t<=limit&&(t<=6||g.config.n===2);
+      const isolationLimit=(big?6+profile.width:limit)-Math.min(3,limpers);
+      const isolate=!first&&t<=Math.max(2,isolationLimit)&&(t<=2||random()<profile.attack);
+      if(first&&open||isolate){
+        if(depth<=10&&t<=4) return raiseTo(effective);
+        const base=p.id===g.small&&g.config.n>2?3:depth<55||g.config.n===2?2.25:2.5;
+        return raiseTo((base+limpers)*bb);
+      }
+      if(big||!first&&t<=limit+(p.id===g.small?1:0)) return ['call'];
+      if(profile===profiles.松跟&&t<=limit+1&&t<9) return ['call'];
+      return ['fold'];
+    }
+    const {equity,price}=estimate(g,p,rivals,l.call,random,ctx.trials);
+    const inPosition=last&&position(g,p.id)>position(g,last.id);
+    const late=last&&openTier(g,last.id)>=6;
+    const headsUp=g.config.n===2;
+    const value=t===0||t===1&&(raises.length===1||depth<=40||equity>.55)
+      ||t===2&&raises.length===1&&late&&g.high<=4*bb;
+    // Suited wheel aces block strong Ax hands and can still make a nut flush.
+    const wheel=p.cards.some(c=>rank(c)===14)&&Math.min(...p.cards.map(rank))<=5&&suit(p.cards[0])===suit(p.cards[1]);
+    const bluff=raises.length===1&&g.high<=3*bb&&depth>=40&&wheel&&rivals.every(q=>q.stack)&&random()<profile.bluff;
+    if(l.raise&&(bluff||value&&(t===0||random()<profile.attack))){
+      const callers=g.line.slice(g.line.lastIndexOf(last)+1).length;
+      const multiple=raises.length>1?2.3:(inPosition?3:3.7)+callers;
+      const target=g.high*multiple;
+      return raiseTo(depth<=16||target>=effective*.4?effective:target);
+    }
+    if(t===0||!l.call) return ['call'];
+    const defend=raises.length>1||g.high>=8*bb?3:big?7:Math.min(6,limit+(inPosition?1:0));
+    const margin=profile.margin+(inPosition||big?0 : .035)+(raises.length>1 ? 0.025 : 0);
+    const cheap=price<.15||l.call<=bb&&big;
+    if(!cheap&&t>defend&&!(headsUp&&g.high<=2.5*bb&&t<=8)) return ['fold'];
+    return [equity>=price+margin||t<=1&&g.high<=5*bb?'call':'fold'];
+  }
+
+  // With no bet to face, choose both a reason to bet and a fraction of the pot.
+  // A check around to the last seat is a better opportunity than acting first.
+  function lead(ctx,hand){
+    const {g,p,profile,random,rivals}=ctx;
+    const {equity,draw,wet,monotone,blocker,inPosition,initiative,spr,value}=hand;
+    const {attack,bluff}=profile;
+    const multi=rivals.length>1,river=g.street===3;
+    const checkedTo=inPosition&&rivals.some(q=>q.acted===0);
+    const checkedThrough=g.street>1&&!g.line.some(m=>m.street===g.street-1);
+    const dryCbet=initiative&&g.street===1&&!wet;
+    const made=value[0]>0&&p.cards.some(c=>rank(c)===value[1]||value[0]===2&&rank(c)===value[2]);
+    const size=multi||monotone ? 0.4 : dryCbet ? 0.33 : wet ? 0.72 : .55;
+    if(equity>=.88) return river&&!multi ? 0.9 : size;
+    const advantage=equity-1/(rivals.length+1);
+    const valueEdge=multi ? 0.15 : .12;
+    if(advantage>=valueEdge&&random()<.38+.6*attack){
+      return size;
+    }
+    // Thin value or protection with a vulnerable made hand. Offer a price
+    // worse hands can call instead of using the same big sizing as a polar bet.
+    if(made&&advantage<valueEdge&&advantage>=(river ? 0.045 : -.015)&&random()<.15+.42*attack+(checkedTo ? 0.18 : 0)) return .36;
+    if(spr<.8||rivals.some(q=>!q.stack)) return 0;
+    if(draw&&equity>.18&&random()<(.26+.58*attack)/(multi?1.65:1)) return size;
+    if(rivals.length>2) return 0;
+    const scale=multi ? 0.36 : 1;
+    if(initiative&&!river){
+      const frequency=(dryCbet ? 0.42 : .15)+.5*bluff+(checkedTo ? 0.08 : 0);
+      return random()<scale*frequency?(wet ? 0.5 : .33) : 0;
+    }
+    if(checkedTo||checkedThrough){
+      // After missed bets, stab more with little showdown value. On the river
+      // prefer blockers to missed draws that leave opponents fewer folds.
+      const frequency=river?(blocker ? 0.36 : .07)+bluff*.68 : .17+bluff*.7;
+      if(equity<.46&&random()<scale*frequency) return river ? 0.62 : .42;
+    }
+    return 0;
+  }
+  function postflop(ctx){
+    const {g,p,l,rivals,profile,random,raiseTo,effective,trials}=ctx;
+    const {equity,price}=estimate(g,p,rivals,l.call,random,trials);
+    const {draw,wet,monotone,blocker}=drawInfo(p.cards,g.board);
+    const river=g.street===3,multi=rivals.length>1;
+    const value=score(g.board.concat(p.cards),g.config.kicker);
+    const sharedQuads=!g.config.kicker&&g.board.filter(c=>rank(c)===value[1]).length===4;
+    const playsBoard=sharedQuads||river&&compare(value,score(g.board,g.config.kicker))===0;
+    const inPosition=rivals.every(q=>!q.stack||position(g,q.id)<position(g,p.id));
+    const prior=g.line.findLast(m=>m.raise&&m.street<g.street);
+    const initiative=prior?.id===p.id&&prior.street===g.street-1;
+    const afterCall=pot(g)+l.call,spr=(effective-g.high)/afterCall;
+    const raised=g.line.filter(m=>m.street===g.street&&m.raise).length;
+    const pressure=l.call/afterCall;
+    const margin=profile.margin+(multi ? 0.035 : 0)+(!river&&!inPosition ? 0.035 : 0);
+    // Never pay extra to play a universally shared board. On a faced bet,
+    // compare the possible split to the actual price including the table fee.
+    if(playsBoard) return [l.call&&equity<price?'fold':'call'];
+    if(l.raise){
+      let fraction=0;
+      if(!l.call){
+        fraction=lead(ctx,{equity,draw,wet,monotone,blocker,inPosition,initiative,spr,value});
+      }else{
+        const valueRaise=equity>=.9||equity>=(raised>1 ? 0.85 : .77)&&random()<profile.attack;
+        const semi=!multi&&spr>1&&draw&&equity>.2&&raised===1&&pressure<.34&&random()<profile.bluff*.65;
+        if(valueRaise||semi) fraction=multi ? 0.55 : .75;
+      }
+      if(fraction) return raiseTo(spr<=fraction*1.35?effective:g.high+afterCall*fraction);
+    }
+    const implied=draw&&!river&&spr>2&&pressure<.28 ? 0.045 : 0;
+    return [l.call&&equity+implied<price+margin?'fold':'call'];
+  }
+  function decide(g,random=Math.random,trials=96){
+    const p=g.players[g.actor],l=legal(g),rivals=alive(g).filter(q=>q!==p);
+    const profile=profiles[styles[p.id]]||profiles.紧凶;
+    const effective=Math.min(l.max,Math.max(...rivals.map(q=>q.bet+q.stack)));
+    const raiseTo=to=>['raise',Math.min(l.max,Math.max(l.min,Math.round(Math.min(to,effective))))];
+    const ctx={g,p,l,rivals,profile,random,trials,effective,raiseTo};
+    return g.street?postflop(ctx):preflop(ctx);
   }
   return {create,advance,legal,play,score,best,compare,describe,reason,label,streets,names,styles,pot,decide,next,record,restore};
 })();

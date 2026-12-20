@@ -185,7 +185,7 @@ footer{padding:.65em 2.35em;border-top:2px solid #79644a}
  .fighter strong{font-size:1.36em}
  #replay{gap:.53em;font-size:11px}#nextScore svg{display:none}#replay .navbtn{padding-inline:.59em}
 }
-@media(max-aspect-ratio:4/3){#lounge{width:43vw;margin-left:4vw;font-size:1.48vw}#home{background-position:56% 50%}}
+@media(max-aspect-ratio:4/3){#lounge{width:43vw;margin-left:4vw;font-size:1.48vw}#home{background-position:91% 50%}}
 @media(max-height:655px){
  #lounge{font-size:min(2.35vh,1.22vw)}
  #match{grid-template-rows:4.28em minmax(0,1fr) 4.91em}

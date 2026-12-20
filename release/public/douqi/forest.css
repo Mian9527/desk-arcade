@@ -20,7 +20,7 @@ button:active{transform:scale(.96)}
 main{min-height:calc(100dvh - clamp(54px,6.4dvh,80px));display:grid;place-items:center;padding:2dvh 2vw 3dvh}
 #home,#arena{display:grid;width:min(92vw,1320px);align-items:center;gap:2.2vw}
 #home{grid-template-columns:1.14fr 1fr;gap:0;border-radius:1.6em;overflow:hidden;box-shadow:0 30px 90px #00101488;border:1px solid #f8db8c69}
-.poster{height:100%;min-height:550px;display:flex;align-items:end;background:linear-gradient(0deg,#061f23 2%,#061f23b0 20%,transparent 46%),url(cover.svg) 70% 40%/cover}
+.poster{height:100%;min-height:550px;display:flex;align-items:end;background:linear-gradient(0deg,#061f23 2%,#061f23b0 20%,transparent 46%),url(/art/douqi-cover.webp) 70% 40%/cover}
 .poster div{padding:6%}
 h1,h2,p,ol{margin:0}
 h1,h2{font-family:var(--serif);font-weight:900}
@@ -44,7 +44,7 @@ input{accent-color:var(--mint)}
 .save small{display:block;color:var(--soft)}
 #arena{width:auto;grid-template-columns:clamp(240px,18vw,385px) auto clamp(240px,18vw,385px);gap:clamp(16px,2vw,54px)}
 .inset{padding:clamp(16px,1.4vw,32px)}
-.mini{height:17dvh;background:linear-gradient(transparent 75%,#12403f),url(cover.svg) 50% 41%/cover}
+.mini{height:17dvh;background:linear-gradient(transparent 75%,#12403f),url(/art/douqi-cover.webp) 50% 41%/cover}
 #contest{margin:.2em 0}
 .scoreline{padding:.75em 0;border-bottom:1px solid var(--line)}
 .scoreline b,.redtext{color:#ffab89}

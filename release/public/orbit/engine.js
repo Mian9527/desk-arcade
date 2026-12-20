@@ -3,7 +3,11 @@
 (function (root) {
   const W = 1280, H = 720, DT = 1 / 60, TAU = Math.PI * 2, WAVE = 28, DASH = 0.185;
   const sectors = ['碎冰航道', '赤潮裂隙', '引力墓场', '日蚀核心'];
-  const bays = ['rocket','drone','arc','blade','frost','rail'];
+  const extraBays = ['halo','bounce','comet','well','wake','prism'];
+  const bays = ['rocket','drone','arc','blade','frost','rail',...extraBays];
+  const timedBays=bays.filter(k=>k!=='blade' && k!=='prism');
+  // Allow simultaneous overdrive trails, dash bursts, wells and comet echoes.
+  const MAX_ZONES=112;
   const BAY_COUNT = 3;
   const gear = {
     power: ['钨芯弹', '主炮伤害增加 45%，弹速提高。', 5],
@@ -16,9 +20,21 @@
     blade: ['回旋刃', '增加一把环绕机体的刀刃，切割敌舰并拦截红弹。', 4],
     frost: ['霜星炮', '在目标处引爆冰环，减速敌舰与红弹。升级扩大范围并增伤。', 4],
     rail: ['轨道炮', '优先锁定精英和首领，一击贯穿整列敌舰。升级提高伤害。', 4],
+    halo: ['日冕环', '周期灼烧身边所有目标。升级扩大光环并增伤。', 4],
+    bounce: ['弹星珠', '发射穿透光球，碰壁反弹。升级增加弹数和威力。', 4],
+    comet: ['陨星信标', '在敌群最密处召来陨星。升级扩大落区并增伤。', 4],
+    well: ['引力旋涡', '在敌舰脚下展开旋涡，聚拢并撕裂小型敌舰。升级扩大范围并增伤。', 4],
+    wake: ['焰尾喷口', '沿航迹留下火种，持续灼烧追兵。升级扩大火线并增伤。', 4],
+    prism: ['棱镜阵列', '两束对向激光旋转扫射。升级加宽光束并增伤。', 4],
     magnet: ['磁力井', '吸收半径扩大 85，晶体充能增加 50%。', 3],
     armor: ['纳米装甲', '装甲上限增加 1，立即修复 2 点。', 4],
     dash: ['相位引擎', '冲刺冷却缩短 0.35 秒，撞击伤害增加 24。', 4],
+    lens: ['扩束透镜', '爆炸、光环、旋涡和焰尾半径增加 12%。', 3],
+    drive: ['矢量推进', '常规飞行速度提高 10%。', 3],
+    cooler: ['液冷回路', '副武器攻击和拦截冷却缩短 10%。', 3],
+    study: ['晶体解析', '晶体经验增加 20%，零头累计。', 3],
+    reserve: ['储能舱', '充满能量触发的超载延长 1 秒。', 3],
+    hunt: ['弱点扫描', '对精英和首领的伤害提高 20%。', 3],
     heal: ['紧急焊接', '立即修复 3 点装甲。', Infinity],
     cell: ['聚变电池', '立即超载 8 秒，额外获得 500 分。', Infinity],
     shield: ['量子护盾', '获得 4 秒无敌护盾，时间不叠加。', Infinity],
@@ -68,8 +84,41 @@
     ['rail','wing','三叉戟','轨道炮两侧各增射一道 40% 威力的光束'],
     ['rocket','frost','冷凝弹头','导弹爆炸同时减速敌舰和红弹'],
     ['drone','arc','远程接力','每架僚机使电弧多跳一次'],
-    ['frost','magnet','极寒磁场','冰环清除中心 90 范围内的红弹并充能']
+    ['frost','magnet','极寒磁场','冰环清除中心 90 范围内的红弹并充能'],
+    ['halo','lens','耀斑','光环外缘一带伤害翻倍'],
+    ['halo','armor','热障','受到伤害时立即释放一次双倍灼烧'],
+    ['bounce','drive','光速折射','光球飞行速度提高 35%'],
+    ['bounce','piercing','蓄势','光球每次碰壁增伤 25%，最多四次'],
+    ['comet','hunt','斩首','额外在精英或首领处标记一颗陨星'],
+    ['comet','wing','碎星雨','陨星落下时向八方溅射碎片'],
+    ['well','study','拾荒者','旋涡内的晶体自动飞向机体'],
+    ['well','frost','寒流','旋涡持续减速范围内的红弹'],
+    ['wake','reserve','长燃','火种持续时间从 2 秒延长至 3 秒'],
+    ['wake','dash','烈焰突进','冲刺时沿途密集铺设双倍半径的火种'],
+    ['prism','cooler','聚光','激光每次命中额外充能 1 点'],
+    ['prism','power','熔穿','近身 240 范围内的激光伤害提高 60%']
   ];
+  // Evolution is derived from the loadout, including after an endless refit.
+  const evolutions = {
+    rocket:['magnet','群星裂变','每次爆炸再射出六枚穿透弹'],
+    drone:['piercing','猎隼编队','僚机子弹自动转向，穿透后追击下一个目标'],
+    arc:['speed','回雷风暴','电弧沿原路折返，再电击一次'],
+    blade:['armor','星轮壁垒','刀刃与机体间形成切割光线，拦截冷却减半'],
+    frost:['magnet','极夜双星','机体周围同步引爆第二道冰环'],
+    rail:['power','超新星炮','在主目标处追加一次范围爆炸'],
+    halo:['lens','恒星熔炉','每次灼烧消除环内一枚红弹并充能'],
+    bounce:['drive','万花镜','光球碰壁后自动瞄准最近目标，飞行时间翻倍'],
+    comet:['hunt','双子星坠','陨星落地后再次引爆更大的余震'],
+    well:['study','奇点坍缩','旋涡消失时引爆，清除范围内的红弹'],
+    wake:['reserve','流火天幕','每次铺火时在最近敌人脚下同步点火'],
+    prism:['cooler','十字星芒','增加一对垂直光束，四向扫射']
+  };
+  const evolved = (s,k) => s.build[k]===gear[k][2] && s.build[evolutions[k][0]]>0;
+  function advances(s,pick) {
+    return bays.filter(k=>(k===pick || evolutions[k][0]===pick) &&
+      s.build[k]+Number(pick===k)===gear[k][2] &&
+      (s.build[evolutions[k][0]] || pick===evolutions[k][0]) && !evolved(s,k));
+  }
   function linked(s, preview) {
     return links.filter(([a,b]) => preview ? (a===preview && s.build[b] && !s.build[a]) ||
       (b===preview && s.build[a] && !s.build[b]) : s.build[a] && s.build[b]);
@@ -93,22 +142,22 @@
     const build = Object.fromEntries(Object.keys(gear).map(k => [k, 0]));
     build[bays.includes(starter)?starter:'rocket']=1;
     return {
-      schema: 2, mode, seed: seed >>> 0, status: 'run', time: 0, cycle: 1, sector: 0,
+      schema: 3, mode, seed: seed >>> 0, status: 'run', time: 0, cycle: 1, sector: 0,
       clock: 0, next: 0, group: 0, elite: false, score: 0, kills: 0, chain: 0,
       comboTime: 0, peak: 0, level: 1, xp: 0, need: 6, id: 0, choices: [],
       draft:'', rerolls:2, refit:false, route:'', modifier:'', incident:0, bounty:0, fields:[],
       p: { x: W/2, y: H/2, a: -Math.PI/2, r: 11, hp: 6, max: 6,
         dx: 0, dy: -1, inv: 1, damageFlash: 0, cd: 0, dash: 0, charge: 0, boost: 0,
         gun: 0, drone: 0, rocket: 0, arc:0, rail:0, frost:0, rotor:0, spin:0,
-        focus:0, contract:0 },
-      build, intercept:[0,0,0,0], report:newReport(),
+        focus:0, contract:0, halo:0, bounce:0, comet:0, well:0, wake:0 },
+      build, zones:[], xpFifths:0, intercept:[0,0,0,0], report:newReport(),
       enemies: [], shots: [], bullets: [], gems: [], events: []
     };
   }
   function snapshot(s) {
     return JSON.stringify({ ...s, events: [] });
   }
-  function migrate(s) {
+  function migrateLegacy(s) {
     // Preserve the original two auxiliary slots and any upgrade awaiting a choice.
     if (s?.schema!==1) return s;
     const fresh=create(s.mode,0);
@@ -125,11 +174,28 @@
     s.schema=2;
     return s;
   }
+  function migrate(data) {
+    const s=migrateLegacy(data);
+    if(s?.schema!==2) return s;
+    for(const k of extraBays) {
+      s.build[k]=s.report.damage[k]=0;
+      if(timedBays.includes(k)) s.p[k]=0;
+    }
+    for(const k of ['lens','drive','cooler','study','reserve','hunt']) s.build[k]=0;
+    s.zones=[];
+    s.xpFifths=0;
+    s.schema=3;
+    return s;
+  }
   function restore(data, mode) {
     try {
       const s = migrate(JSON.parse(data));
       const finite = (item,fields) => item && fields.every(k=>Number.isFinite(item[k]));
-      if (!s || s.schema !== 2 || s.mode !== mode || !['run','pick'].includes(s.status) ||
+      if (!s || s.schema !== 3 || s.mode !== mode || !['run','pick'].includes(s.status) ||
+          !Number.isInteger(s.xpFifths) || s.xpFifths<0 || s.xpFifths>4 ||
+          !Array.isArray(s.zones) || s.zones.length>MAX_ZONES ||
+          !s.zones.every(z=>finite(z,['x','y','r','life','duration','tick','damage']) &&
+            ['comet','well','wake'].includes(z.kind) && s.build[z.kind] && z.r>0 && z.life>0 && z.duration>=z.life) ||
           !finite(s.p,Object.keys(create(mode,0).p)) || !finite(s.report,['blocks','clears','mines']) ||
           !finite(s.report.damage,sources) || Object.keys(s.report.damage).length!==sources.length ||
           !(s.p.hp > 0 && s.p.hp <= s.p.max && s.p.max <= 10) ||
@@ -144,7 +210,8 @@
           !s.enemies.every(e => finite(e,['id','x','y','hp','max','r','a','warn','age','cooldown','wind','fire','phase','attack','flash','speed','slow','face','bladeHit']) && Object.hasOwn(stats,e.kind)) ||
           !s.gems.every(g => finite(g,['x','y','xp','life'])) ||
           ![...s.bullets,...s.shots].every(b => finite(b,['x','y','speed','a','life'])) ||
-          !s.shots.every(b => Array.isArray(b.hit) && ['gun','drone','rocket'].includes(b.kind)) ||
+          !s.shots.every(b => Array.isArray(b.hit) && ['gun','drone','rocket','bounce','comet'].includes(b.kind) &&
+            (b.kind!=='bounce' || finite(b,['walls','damage']))) ||
           !s.choices.every(k => isRoute(s) ? lanes.includes(k) : Object.hasOwn(gear,k)) ||
           (s.status==='pick' ? !['route','gear'].includes(s.draft) || new Set(s.choices).size!==3 || s.choices.length!==3
             : s.choices.length || s.draft!=='') ||
@@ -173,8 +240,18 @@
     }
     if (s.p.hp<=2 && pool.includes('heal')) take(['heal']);
     const fresh=()=>pool.filter(k=>!except.includes(k));
-    if (s.level%2===0 || except.length) take(fresh().filter(k=>linked(s,k).length));
-    if (cards.length<3 && (s.level===2 || s.level%3===0)) take(fresh().filter(k=>bays.includes(k)));
+    // Keep an upgrade path in a larger pool without consuming all three slots.
+    const finish=fresh().filter(k=>advances(s,k).length);
+    if(finish.length) take(finish);
+    else if(s.level%2===0 || except.length) {
+      const pairs=fresh().filter(k=>linked(s,k).length);
+      const partners=pairs.filter(k=>arsenal(s).some(w=>evolutions[w][0]===k));
+      take(partners.length?partners:pairs);
+    }
+    if(cards.length<3 && !cards.some(k=>bays.includes(k) && s.build[k])) {
+      take(fresh().filter(k=>bays.includes(k) && s.build[k]));
+    }
+    if(cards.length<3 && (s.level===2 || s.level%3===0)) take(fresh().filter(k=>bays.includes(k)));
     while(cards.length<3) {
       const next=fresh();
       take(next.length?next:pool);
@@ -194,7 +271,7 @@
   function levelUp(s) {
     if (s.xp < s.need) return;
     s.xp -= s.need;
-    s.need = Math.min(100,6+s.level*3);
+    s.need = Math.min(100,6+s.level*2);
     s.level++;
     s.choices=deal(s);
     s.draft='gear';
@@ -251,7 +328,7 @@
     p.charge = Math.min(100,p.charge+n);
     if (p.charge === 100 && !p.boost) {
       p.charge = 0;
-      p.boost = 5;
+      p.boost = 5+s.build.reserve;
       emit(s,'boost');
     }
   }
@@ -474,6 +551,13 @@
       hit(s,target,(19+10*g.arc)*(target.slow&&g.frost?1.8:1),'arc');
       start=target;
     }
+    if(evolved(s,'arc')) {
+      const path=[...struck];
+      for(let i=path.length-1;i>=0;i--) {
+        trace(s,'arc',path[i],path[i-1] || s.p);
+        hit(s,path[i],42,'arc');
+      }
+    }
   }
   function rail(s,nearestTarget) {
     const {p,build:g}=s;
@@ -487,6 +571,7 @@
         hit(s,e,(33+24*g.rail)*(offset ? .4 : 1)*(length>300&&g.power?1.6:1),'rail');
       }
     }
+    if(evolved(s,'rail')) blast(s,target,155*area(s),90,'rail');
   }
   function blades(s) {
     const {p,build:g}=s;
@@ -494,7 +579,12 @@
     for(let i=0;i<g.blade;i++) {
       const pos=bladeAt(s,i);
       for(const e of s.enemies) {
-        if(e.warn || e.hp<=0 || e.bladeHit>0 || dist(pos,e)>e.r+19) continue;
+        if(e.warn || e.hp<=0 || e.bladeHit>0) continue;
+        if(dist(pos,e)>e.r+19) {
+          if(!evolved(s,'blade')) continue;
+          const dx=e.x-p.x,dy=e.y-p.y, length=dx*Math.cos(pos.a)+dy*Math.sin(pos.a);
+          if(length<0 || length>dist(p,pos) || Math.abs(dx*Math.sin(pos.a)-dy*Math.cos(pos.a))>e.r+3) continue;
+        }
         e.bladeHit=.28;
         hit(s,e,36+4*g.blade,'blade',pos);
       }
@@ -503,7 +593,7 @@
       if(!b) continue;
       b.life=0;
       s.report.blocks++;
-      s.intercept[i]=.72;
+      s.intercept[i]=(evolved(s,'blade') ? .36 : .72)*cooling(s);
       emit(s,'clear',b);
       if(g.armor) {
         const target=nearest(s,b);
@@ -514,9 +604,128 @@
       }
     }
   }
+  const area=s=>1+.12*s.build.lens;
+  const cooling=s=>1-.1*s.build.cooler;
+  const haloRadius=s=>(104+s.build.halo*22)*area(s);
+  const prismWidth=s=>5+3*s.build.prism;
+  const prismAngles=s=>evolved(s,'prism')?[s.time*1.35,s.time*1.35+Math.PI/2]:[s.time*1.35];
+  function blast(s,at,r,damage,kind) {
+    for(const e of s.enemies) if(!e.warn && dist(at,e)<=e.r+r) hit(s,e,damage,kind,at);
+    emit(s,'blast',at,r);
+  }
+  function shards(s,at,count,kind,damage) {
+    for(let i=0;i<count;i++) s.shots.push({x:at.x,y:at.y,a:TAU*i/count,damage,speed:620,
+      kind,pass:1,life:.45,hit:[],fragment:true});
+  }
+  function burn(s,scale=1) {
+    const r=haloRadius(s);
+    for(const e of s.enemies) {
+      const d=dist(e,s.p);
+      if(e.warn || d>r+e.r) continue;
+      hit(s,e,(8+5*s.build.halo)*scale*(s.build.lens && d>=r*.65?2:1),'halo');
+    }
+    if(evolved(s,'halo')) {
+      const b=s.bullets.find(b=>b.life>0 && dist(s.p,b)<=r);
+      if(b) { b.life=0; s.report.clears++; charge(s,3); emit(s,'clear',b); }
+    }
+    emit(s,'flare',s.p,r);
+  }
+  function sweep(s) {
+    const angles=prismAngles(s);
+    for(const e of s.enemies) {
+      if(e.warn || e.guard>0 || e.hp<=0 || e.nextSweep>s.time) continue;
+      const dx=e.x-s.p.x,dy=e.y-s.p.y;
+      if(!angles.some(a=>Math.abs(dx*Math.sin(a)-dy*Math.cos(a))<=e.r+prismWidth(s))) continue;
+      e.nextSweep=s.time+.21*cooling(s)/(s.p.boost?1.7:1);
+      hit(s,e,(15+9*s.build.prism)*(s.build.power && dist(e,s.p)<=240?1.6:1),'prism');
+      if(s.build.cooler) charge(s,1);
+    }
+  }
+  function zone(s,kind,at,r,duration,damage) {
+    if(kind==='wake') {
+      const old=s.zones.find(z=>z.kind==='wake' && z.r===r*area(s) && dist(z,at)<12);
+      if(old) {
+        old.life=old.duration=duration;
+        old.damage=damage;
+        return;
+      }
+    }
+    if(s.zones.length>=MAX_ZONES) return;
+    s.zones.push({kind,x:at.x,y:at.y,r:r*area(s),life:duration,duration,damage,tick:0});
+  }
+  function zonesStep(s) {
+    const g=s.build;
+    for(const z of s.zones) {
+      z.life-=DT;
+      if(z.kind==='comet') {
+        if(z.life>0) continue;
+        blast(s,z,z.r,z.damage,'comet');
+        if(!z.echo && g.wing) shards(s,z,8,'comet',14);
+        if(!z.echo && evolved(s,'comet')) {
+          z.echo=true; z.life=z.duration=.38; z.r*=1.35; z.damage*=.7;
+        }
+        continue;
+      }
+      const well=z.kind==='well';
+      if(well) z.tick-=DT;
+      for(const e of s.enemies) {
+        if(e.warn || e.guard>0 || e.hp<=0 || dist(z,e)>z.r+e.r) continue;
+        if(well) {
+          if(!['boss','elite'].includes(e.kind) && !e.fire && !e.wind) move(e,angle(e,z),Math.min(240,dist(z,e)*6));
+          if(z.tick<=0) hit(s,e,z.damage,'well',z);
+        } else if((e.nextBurn||0)<=s.time) {
+          // Overlapping trails never multiply damage while the pilot stands still.
+          hit(s,e,z.damage,'wake',z);
+          e.nextBurn=s.time+.24;
+        }
+      }
+      if(!well) continue;
+      if(z.tick<=0) z.tick=.27;
+      if(g.study) for(const gem of s.gems) if(dist(gem,z)<=z.r) gem.pull=true;
+      const collapse=z.life<=0 && evolved(s,'well');
+      if(collapse) blast(s,z,z.r,85,'well');
+      for(const b of s.bullets) {
+        if(b.life<=0 || dist(b,z)>z.r) continue;
+        if(g.frost) b.slow=.6;
+        if(collapse) { b.life=0; s.report.clears++; emit(s,'clear',b); }
+      }
+    }
+    s.zones=s.zones.filter(z=>z.life>0);
+  }
+  function deploy(s,target,delay) {
+    const {p,build:g}=s;
+    if(g.wake && (!p.wake || (p.dash && g.dash))) {
+      const ready=!p.wake;
+      if(ready) p.wake=.2*delay;
+      const r=35+g.wake*9, life=g.reserve?3:2, damage=7+g.wake*4;
+      zone(s,'wake',p,p.dash && g.dash?r*2:r,life,damage);
+      if(ready && target && evolved(s,'wake')) zone(s,'wake',target,r,life,damage);
+    }
+    if(!target) return;
+    if(g.well && !p.well) {
+      p.well=3.3*delay;
+      zone(s,'well',target,134+21*g.well,2,5+g.well*3);
+      emit(s,'vortex',target);
+    }
+    if(g.comet && !p.comet) {
+      p.comet=2.25*delay;
+      const r=96+20*g.comet, damage=44+26*g.comet;
+      const live=s.enemies.filter(e=>!e.warn && e.hp>0 && !e.guard);
+      let center=target, best=0;
+      for(const e of live) {
+        const n=live.filter(other=>dist(e,other)<=r*area(s)+other.r).length;
+        if(n>best) { best=n; center=e; }
+      }
+      zone(s,'comet',center,r,.44,damage);
+      const heavy=live.find(e=>e.kind==='elite'||e.kind==='boss');
+      if(g.hunt && heavy) zone(s,'comet',heavy,r,.62,damage);
+      emit(s,'mark',center);
+    }
+  }
   function weapons(s) {
     const {p,build:g} = s;
     const mult = p.boost ? 1.7 : 1;
+    const delay=cooling(s)/mult;
     const power = 8*(1+g.power*0.45)*(1+g.piercing*0.12);
     function shot(pos,a,damage,speed,kind,pass=0) {
       s.shots.push({ x:pos.x, y:pos.y, a, damage, speed, kind, pass, life:2, hit:[] });
@@ -525,20 +734,25 @@
       for(let i=0;i<16;i++) shot(p,i*TAU/16,power,830,'gun',g.piercing);
     }
     if (g.blade) blades(s);
+    if(g.halo && !p.halo) { p.halo=.46*delay; burn(s); }
+    if(g.prism) sweep(s);
+    if(g.wake || g.well || g.comet) deploy(s,nearest(s,p),delay);
+    if(s.zones.length) zonesStep(s);
     let target=nearest(s,p);
     if (!target) return;
     if (g.frost && !p.frost) {
-      p.frost=2.15/mult;
-      chill(s,target,120+26*g.frost,25+12*g.frost);
+      p.frost=2.15*delay;
+      chill(s,target,(120+26*g.frost)*area(s),25+12*g.frost);
+      if(evolved(s,'frost')) chill(s,p,224*area(s),73);
       target=nearest(s,p);
     }
     if (target && g.arc && !p.arc) {
-      p.arc=(g.speed?1:1.5)/mult;
+      p.arc=(g.speed?1:1.5)*delay;
       arc(s);
       target=nearest(s,p);
     }
     if (target && g.rail && !p.rail) {
-      p.rail=1.9/mult;
+      p.rail=1.9*delay;
       rail(s,target);
       target=nearest(s,p);
     }
@@ -552,20 +766,28 @@
       emit(s,'shot');
     }
     if (g.drone && !p.drone) {
-      p.drone = 0.34/mult;
+      p.drone = 0.34*delay;
       for (let i=0;i<g.drone;i++) {
         const d = droneAt(s,i);
         shot(d,angle(d,nearest(s,d)),9,710,'drone',g.piercing);
       }
     }
     if (g.rocket && !p.rocket) {
-      p.rocket = 1.2/mult;
+      p.rocket = 1.2*delay;
       for (let i=0;i<g.rocket;i++) shot(p,p.a+(i%2 ? -1 : 1)*(0.65+i*0.3),36,540,'rocket');
+    }
+    if(g.bounce && !p.bounce) {
+      p.bounce=1.45*delay;
+      for(let i=0;i<g.bounce;i++) {
+        shot(p,p.a+i*TAU/g.bounce,15+6*g.bounce,g.drive?918:680,'bounce',24);
+        Object.assign(s.shots.at(-1),{walls:0,life:evolved(s,'bounce')?4:2});
+      }
     }
   }
   function hit(s,e,damage,kind='gun',from=s.p) {
     if (e.hp <= 0 || e.guard > 0) return;
     if (s.p.focus) damage*=1.35;
+    if (e.kind==='elite' || e.kind==='boss') damage*=1+.2*s.build.hunt;
     if (s.route==='tide' && bays.includes(kind)) damage*=1.25;
     if (e.kind==='shield' && Math.cos(angle(e,from)-e.face)>.32 &&
         (kind==='gun'||kind==='drone'||kind==='rocket')) damage*=.32;
@@ -603,13 +825,15 @@
     p.damageFlash = .34;
     p.hp--;
     emit(s,'hurt');
+    if(p.hp && s.build.halo && s.build.armor) burn(s,2);
     if (!p.hp) { s.status = 'lost'; s.loss=source||'bullet'; }
   }
   function projectiles(s) {
     for (const b of s.shots) {
-      const rocket = b.kind === 'rocket';
-      if (rocket) {
-        const target = nearest(s,b);
+      const rocket = b.kind === 'rocket' && !b.fragment;
+      const seeking=b.kind==='drone' && evolved(s,'drone');
+      if (rocket || seeking) {
+        const target = nearest(s,b,seeking?new Set(s.enemies.filter(e=>b.hit.includes(e.id))):null);
         if (target) {
           const diff = angle(b,target)-b.a;
           b.a += clamp(Math.atan2(Math.sin(diff),Math.cos(diff)),-0.24,0.24);
@@ -617,14 +841,27 @@
       }
       move(b,b.a,b.speed);
       b.life -= DT;
+      if(b.kind==='bounce' && (b.x<0 || b.y<0 || b.x>W || b.y>H)) {
+        if(b.x<0 || b.x>W) b.a=Math.PI-b.a;
+        if(b.y<0 || b.y>H) b.a=-b.a;
+        b.x=clamp(b.x,0,W); b.y=clamp(b.y,0,H);
+        b.hit.length=0;
+        b.walls++;
+        const next=evolved(s,'bounce') && nearest(s,b);
+        if(next) b.a=angle(b,next);
+        emit(s,'rebound',b);
+      }
       for (const e of s.enemies) {
         if (e.warn || e.hp <= 0 || b.hit.includes(e.id) || dist(b,e)>e.r+5) continue;
         if (rocket) {
-          const radius=s.build.magnet?128:84;
-          for (const other of s.enemies) if (!other.warn && dist(b,other)<other.r+radius) hit(s,other,b.damage,'rocket',b);
+          const radius=(s.build.magnet?128:84)*area(s);
+          blast(s,b,radius,b.damage,'rocket');
           if (s.build.frost) chill(s,b,radius,0);
-          emit(s,'blast',b,radius);
-        } else hit(s,e,b.damage,b.kind,b);
+          if (evolved(s,'rocket')) shards(s,b,6,'rocket',12);
+        } else {
+          const mult=b.kind==='bounce' && s.build.piercing?1+.25*Math.min(4,b.walls):1;
+          hit(s,e,b.damage*mult,b.kind,b);
+        }
         b.hit.push(e.id);
         if (b.pass-- <= 0) { b.life=0; break; }
       }
@@ -774,7 +1011,9 @@
       if (g.pull) move(g,angle(g,s.p),640);
       if (d<25) {
         g.life=0;
-        s.xp+=g.xp;
+        s.xpFifths+=g.xp*s.build.study;
+        s.xp+=g.xp+Math.floor(s.xpFifths/5);
+        s.xpFifths%=5;
         if(!s.p.boost) charge(s,g.xp*(5+2.5*s.build.magnet));
         emit(s,'gem',g);
       }
@@ -790,7 +1029,8 @@
     s.clock += DT;
     s.comboTime -= DT;
     if (s.comboTime<=0) s.chain=0;
-    for (const k of ['inv','damageFlash','cd','dash','boost','gun','drone','rocket','arc','rail','frost','spin','focus','contract']) p[k] = Math.max(0,p[k]-DT);
+    for (const k of ['inv','damageFlash','cd','dash','boost','gun','spin','focus','contract']) p[k] = Math.max(0,p[k]-DT);
+    for (const k of timedBays) p[k]=Math.max(0,p[k]-DT);
     for(let i=0;i<s.intercept.length;i++) s.intercept[i]=Math.max(0,s.intercept[i]-DT);
     const speed = Math.hypot(input.x||0,input.y||0);
     if (speed && !p.dash) { p.dx=(input.x||0)/speed; p.dy=(input.y||0)/speed; }
@@ -802,7 +1042,7 @@
       s.dashId=(s.dashId||0)+1;
       emit(s,'dash');
     }
-    const v = p.dash ? 1080 : 305*Math.min(1,speed);
+    const v = p.dash ? 1080 : 305*(1+.1*s.build.drive)*Math.min(1,speed);
     p.x = clamp(p.x+p.dx*v*DT,22,W-22);
     p.y = clamp(p.y+p.dy*v*DT,22,H-22);
     if (!p.boost && p.charge===100) charge(s,0);
@@ -821,7 +1061,7 @@
     s.enemies = s.enemies.filter(e=>e.hp>0);
     if (s.sector===3 && !s.enemies.some(e=>e.kind==='boss')) {
       s.score+=p.hp*500;
-      s.bullets=[]; s.shots=[]; s.enemies=[]; s.fields=[];
+      s.bullets=[]; s.shots=[]; s.enemies=[]; s.fields=[]; s.zones=[];
       if (s.mode==='short') { s.status='won'; return; }
       s.cycle++;
       s.sector=s.clock=s.next=s.group=s.incident=s.bounty=0;
@@ -836,7 +1076,7 @@
   }
   const api = { W,H,DT,WAVE,sectors,gear,links,linked,create,snapshot,restore,choose,step,droneAt,dashDelay,
     beamAngles,fanAngles,bladeAt,BAY_COUNT,bays,arsenal,reroll,canReroll,swap,routes,isRoute,bossName,echo,
-    tidePoints,modifiers,modifierAt,impact };
+    tidePoints,modifiers,modifierAt,impact,evolutions,evolved,advances,haloRadius,prismAngles,prismWidth };
   if (typeof module==='object' && module.exports) module.exports=api;
   else root.OrbitEngine=api;
 })(globalThis);

@@ -49,32 +49,9 @@
   const label=i=>[s.humans===1?'你':'玩家甲',s.humans===1?'阿柚':'玩家乙','小满','江舟'][i];
   const news=x=>x.replace(/@(\d)/g,(_,i)=>label(+i));
   const modeTag=()=>R.tables[s.mode].name+' · 第 '+s.round+' / '+s.rounds+' 局';
-  const racks=Array.from({length:27},(_,t)=>{
-    const n=R.rank(t), suit=R.suit(t);
-    if(!suit) return '<b>'+'一二三四五六七八九'[n-1]+'</b><b>萬</b>';
-    const pts=[
-      [],[[0,0]],[[0,-1],[0,1]],[[-1,-1],[0,0],[1,1]],
-      [[-1,-1],[1,-1],[-1,1],[1,1]],
-      [[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],
-      [[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]],
-      [[-1,-1.25],[0,-1],[1,-.75],[-1,.14],[1,.14],[-1,1.1],[1,1.1]],
-      [-1.32,-.44,.44,1.32].flatMap(y=>[[-1,y],[1,y]]),
-      [-1,0,1].flatMap(y=>[[-1,y],[0,y],[1,y]])
-    ][n];
-    const colors=['#b9392a','#117253','#12436a'];
-    const marks=pts.map(([x,y],i)=>{
-      const color=colors[n===1?0:n===5&&i===2?0:suit===1?(n===7&&i<3?0:1):n===2?2:n===4?1:Math.floor(i/(n<=3?1:3))%3];
-      const r=n===1?17:n===2?10:n<7?7:6;
-      const scale=n===8?.78:n===1?1.65:1;
-      return '<g transform="translate('+(25+(n===9||n===7?15:12)*x)+' '+(33+18*y)+')" fill="'+color+'">'+
-        (suit===2?'<circle r="'+r+'"/><circle r="'+(r*.52)+'" stroke="#fff7d6" stroke-width="1.7" fill="none"/>':
-          '<g transform="scale('+scale+')"><rect x="-4" y="-8" width="8" height="16" rx="2"/><rect x="-6" y="-2" width="12" height="4" rx="2"/><path d="M-1-6v3m0 6v3" stroke="#f5e8bc"/></g>')+'</g>';
-    }).join('');
-    return '<svg viewBox="0 0 50 66" aria-hidden="true">'+marks+'</svg>';
-  });
-  const tile=t=>'<span class="tile suit'+R.suit(t)+(R.rank(t)%3===2?' eye':'')+'" role="img" aria-label="'+R.name(t)+'" title="'+R.name(t)+'">'+racks[t]+'</span>';
+  const tile=t=>'<span class="tile mj-stone suit'+R.suit(t)+(R.rank(t)%3===2?' eye':'')+'" role="img" aria-label="'+R.name(t)+'" title="'+R.name(t)+'">'+window.MJTiles.face(R.name(t))+'</span>';
   const tiles=ts=>ts.map(tile).join('');
-  const concealed='<span class="tile back"></span>';
+  const concealed='<span class="tile mj-stone back"></span>';
   function home(){
     const dbl=mode==='double';
     const resumes=[8,1].map(n=>{
@@ -83,7 +60,7 @@
       const ended=saved.phase==='end'&&n===saved.round;
       return button('load'+n,(ended?'查看战报':'继续'+modeName(n))+'　'+R.tables[saved.mode].name+' · '+saved.round+'/'+n+' 局','resume');
     }).join('');
-    return '<div class="hero"><div class="scene"><img alt="" src="cover.svg"></div><article class="intro">'+
+    return '<div class="hero"><div class="scene"><img alt="" src="cover.webp"></div><article class="intro">'+
       '<div class="eyebrow">湘 江 夜 牌　 /　 四 人 桌</div><h1>长沙麻将</h1>'+
       '<p>二五八将 · 起手见喜 · 海底漫游</p><div class="switch">'+
       button('double','长沙双鸟',dbl?'on':'','aria-pressed="'+dbl+'"')+button('single','长沙单鸟',dbl?'':'on','aria-pressed="'+!dbl+'"')+'</div>'+

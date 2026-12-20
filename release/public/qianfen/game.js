@@ -53,7 +53,7 @@
   function menu(){
     const t=E.tables[table], active=game&&game.phase!=='over';
     return `<div class="lobby">
-      <div class="art"><img src="cover.svg" alt=""></div>
+      <div class="art"><img src="cover.webp" alt=""></div>
       <section class="intro">
         <div class="kicker">湘 水 夜 局　 /　 三 人 抓 分</div>
         <h1>千分<small>牌<br>社</small></h1>

@@ -21,7 +21,7 @@ nav{display:flex;gap:.55em;margin-left:auto}
 #chatBtn sup{color:#ffc867}
 header button,header a{background:transparent;font-size:.9em;padding:.45em .95em}
 #menu{min-height:calc(100dvh - var(--bar));display:flex;align-items:center;padding:3vh 0 5vh 9vw}
-.art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061e29 5%,#061e29f5 27%,#061e29b0 40%,transparent 63%),url(cover.svg) right center/auto 100% no-repeat,#061e29}
+.art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061e29 5%,#061e29f5 27%,#061e29b0 40%,transparent 63%),url(cover.webp) right center/auto 100% no-repeat,#061e29}
 .lobby{width:min(34vw,33em);position:relative}
 .eyebrow{letter-spacing:.14em;color:var(--gold);font-size:.9em}
 h1{font:bold clamp(88px,7.3vw,168px)/1.24 var(--song);text-shadow:0 6px #9d472f,0 12px 30px #030c18;letter-spacing:.08em;margin:.05em 0}
@@ -106,7 +106,7 @@ footer{justify-content:center;position:sticky;bottom:-1.75em;background:linear-g
   nav{gap:.33em}
   header a,header button{padding:.48em .75em}
   .lobby{width:min(90vw,31em)}
-  .art{background:linear-gradient(0deg,#061e29 52%,transparent 88%),url(cover.svg) 60% top/auto 53% no-repeat,#061e29}
+  .art{background:linear-gradient(0deg,#061e29 52%,transparent 88%),url(cover.webp) 84% top/auto 45% no-repeat,#061e29}
   #menu{justify-content:center;padding:clamp(135px,24dvh,320px) 0 4em;align-items:flex-start}
   h1{font-size:5.2em}
   .eyebrow{display:none}
@@ -156,7 +156,7 @@ footer{justify-content:center;position:sticky;bottom:-1.75em;background:linear-g
   #menu{padding:2em 5vw;justify-content:flex-start}
   .lobby{width:49vw}
   h1{font-size:4em}
-  .art{background:linear-gradient(90deg,#061e29 25%,transparent 65%),url(cover.svg) right top/auto 100% no-repeat,#061e29}
+  .art{background:linear-gradient(90deg,#061e29 25%,transparent 65%),url(cover.webp) right top/auto 100% no-repeat,#061e29}
   .arena{padding:1vh 2vw;display:block}
   .opponents{position:absolute;inset:1vh 3vw auto}
   .seat{font-size:.92em}

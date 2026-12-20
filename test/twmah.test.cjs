@@ -71,7 +71,7 @@ test('台湾十六张 · 三档独立、聊天不抢快捷键、随手记暂停�
  const el=id=>nodes[id]??={addEventListener(k,f){this[k]=f},querySelectorAll:()=>[],innerHTML:''};
  const document={getElementById:el,querySelector:()=>null};
  const localStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
- const window={addEventListener:(k,f)=>events[k]=f};
+ const window={MJTiles:require('./helpers/mahjong-faces.cjs'),addEventListener:(k,f)=>events[k]=f};
  const TwMah={...E,start:(r,n)=>E.start(r,n,rng(104))};
  const boot=()=>vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/twmah/app.js'),'utf8'),
    {TwMah,document,localStorage,window,clearTimeout,setTimeout:()=>1});

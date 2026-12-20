@@ -41,25 +41,8 @@ function report(){
  $('pause').hidden=mode!=='play';$('audio').textContent='音效 '+(sound?'开':'关');
  $('audio').setAttribute('aria-pressed',String(sound));
 }
-const points=[[],[[25,33]],[[25,18],[25,48]],[[12,14],[25,33],[38,52]],[[13,17],[37,17],[13,49],[37,49]],
- [[12,13],[38,13],[25,33],[12,53],[38,53]],[[14,13],[36,13],[14,33],[36,33],[14,53],[36,53]],
- [[10,10],[25,16],[40,22],[14,36],[36,36],[14,54],[36,54]],[[14,9],[36,9],[14,25],[36,25],[14,41],[36,41],[14,57],[36,57]],
- [10,25,40].flatMap(x=>[13,33,53].map(y=>[x,y]))];
-function face(t){
- const n=S.rank(t);
- if(t<9)return '<b>'+'一二三四五六七八九'[n-1]+'</b><em>萬</em>';
- if(t>=27)return t===33?'<i class="white"></i>':'<b class="hon h'+t+'">'+E.name(t)+'</b>';
- const art=points[n].map(([x,y],j)=>{
-  const c=t<18?(n===1||n===5&&j===2||n===9&&j%3===1?'#b93324':j%2?'#135f58':'#194472'):(n===1||n===5&&j===2?'#ba3326':'#087550');
-  const r=n===1?19:n<5?10:n<7?8.7:7;
-  return t<18?'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.55+'" fill="none" stroke="#fff3c8" stroke-width="2"/>':
-  '<g transform="translate('+x+' '+y+') scale('+r/9+')"><path fill="'+c+'" d="M-5 -8H5L4 -2L7 0L4 2L5 8H-5L-4 2L-7 0L-4 -2Z"/><path stroke="#feebb4" d="M-2 -6V6"/></g>';
- }).join('');
- return '<svg viewBox="0 0 50 66" aria-hidden="true">'+art+'</svg>';
-}
-const faces=Array.from({length:42},(_,t)=>face(t));
 function tile(t,cls=''){
- return t<0?'<span class="tile back" role="img" aria-label="暗杠" title="暗杠"></span>':'<span role="img" class="tile '+cls+'" title="'+E.name(t)+'" aria-label="'+E.name(t)+'">'+faces[t]+'</span>';
+ return t<0?'<span class="tile mj-stone back" role="img" aria-label="暗杠" title="暗杠"></span>':'<span role="img" class="tile mj-stone '+cls+'" title="'+E.name(t)+'" aria-label="'+E.name(t)+'">'+window.MJTiles.face(E.name(t))+'</span>';
 }
 const rack=a=>a.map(t=>tile(t)).join('');
 const fans=s=>Object.entries(s.fan).sort(([a],[b])=>S.price[b]-S.price[a]).map(([n,k])=>'<span>'+n+(k>1?' ×'+k:'')+' <b>'+S.price[n]*k+'</b></span>').join('');
@@ -68,7 +51,7 @@ const round=()=>E.winds[g.round]+'风圈 · 第'+(g.index%4+1)+'盘';
 function menu(){
  clearTimeout(timer);mode='menu';hidePanel();report();
  const live=g&&(!g.end||g.index+1<g.length);
- main.innerHTML='<section class="intro"><div class="hero"><img src="cover.svg" alt=""><div><small>松  风　·　四 人 竞 技</small><h1>国标麻将</h1><p>八番起和　／　花开添彩</p></div></div><div class="choose">'+
+ main.innerHTML='<section class="intro"><div class="hero"><img src="cover.webp" alt=""><div><small>松  风　·　四 人 竞 技</small><h1>国标麻将</h1><p>八番起和　／　花开添彩</p></div></div><div class="choose">'+
  '<small>一人对三家电脑</small><h2>选一张牌桌</h2>'+
  Object.entries(E.rules).map(([id,[n,d]])=>button('rule-'+id,'<b>'+n+'</b><span>'+d+'</span>','rule '+(id===rule?'pick':''),'aria-pressed="'+(id===rule)+'"')).join('')+
  '<div class="line">'+[1,4,16].map(n=>button('length-'+n,tableNames[n]+'<small>'+n+' 盘</small>',length===n?'pick':'','aria-pressed="'+(length===n)+'"')).join('')+'</div>'+

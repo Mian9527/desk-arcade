@@ -15,7 +15,7 @@ h2{font-size:2.1rem}
 h3{color:var(--gold);font-size:1.55rem}
 #valley{min-height:100vh;min-height:100svh;isolation:isolate;display:flex;flex-direction:column;align-items:center;position:relative;padding-bottom:4rem;overflow:clip}
 #valley:before,#valley:after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none}
-#valley:before{background:#092731 url("cover.svg") right center / max(83vw,134vh) auto no-repeat}
+#valley:before{background:#092731 url("/art/fable-cover.webp") right center / max(83vw,134vh) auto no-repeat}
 #valley:after{z-index:-2;background:#03181ddb;backdrop-filter:blur(6px)}
 #valley[data-page=home],#valley[data-page=fight]{padding-bottom:0}
 #valley[data-page=home]:after{background:linear-gradient(0deg,#051b2b80,transparent 24%),linear-gradient(90deg,#082733 16%,#072530de 27%,#0b303685 40%,transparent 59%);backdrop-filter:none}

@@ -39,25 +39,8 @@
       o.connect(v).connect(ctx.destination);o.start();o.stop(t+.17);
     }catch{}
   }
-  const positions=['','4','17','048','0268','02468','023568','0123458','01235678','012345678'];
-  function picture(t){
-    if(t<9)return '<b>'+'一二三四五六七八九'[t]+'</b><b class="red">萬</b>';
-    if(t>=27)return '<strong>'+('東南西北中發白'[t-27])+'</strong>';
-    const n=t%9+1;
-    let content='';
-    if(n===1&&t===18)content='<path fill="#146952" d="M10 14Q43 3 43 43L54 56L41 52L52 82L27 60Q5 59 14 29L23 21Z"/><circle fill="#cb3933" cx="27" cy="18" r="10"/><circle cx="28" cy="17" r="3"/><path fill="#ffdfa3" d="M22 33Q40 39 33 56Q17 44 22 33"/>';
-    else for(const ch of positions[n]){
-      const k=+ch, x=n===2?32:k%3*20+12;
-      const y=n===2?(k===1?25:65):Math.floor(k/3)*29+16;
-      const color=(t<18?['#bc3131','#0a7665','#143855']:['#0a7665','#143855','#bd3535'])[k===4||n===1?0:k%3===0?1:2];
-      if(t<18)content+=`<g transform="translate(${x} ${y}) scale(${n===1?2.55:n===2?1.66:1})"><circle r="10" fill="${color}"/><circle r="6.5" fill="none" stroke="#fff5cd" stroke-width="1.5"/><circle r="2.3" fill="#ffe8ad"/></g>`;
-      else content+=`<path stroke="${color}" stroke-width="7" stroke-linecap="round" d="M${x} ${y-9}v18"/><path stroke="${color}" stroke-width="4" d="M${x-6} ${y}h12"/>`;
-    }
-    return `<svg aria-hidden="true" viewBox="0 0 64 90">${content}</svg>`;
-  }
-  const faces=Array.from({length:34},(_,t)=>picture(t));
   function tile(t,cls=''){
-    return `<span role="img" class="tile ${cls}" title="${name(t)}" aria-label="${name(t)}">${faces[t]}</span>`;
+    return `<span role="img" class="tile mj-stone ${cls}" title="${name(t)}" aria-label="${name(t)}">${window.MJTiles.face(name(t))}</span>`;
   }
 
   function active(enabled){
@@ -66,7 +49,7 @@
   }
   function home(){
     sheet.close();g=null;playing=false;active(false);
-    stage.innerHTML=`<section class="welcome"><div class="art"><img src="cover.svg" alt="浦江夜色与上海牌桌"></div>
+    stage.innerHTML=`<section class="welcome"><div class="art"><img src="cover.webp" alt="浦江夜色与上海牌桌"></div>
       <div class="intro"><div class="kicker">海 上 夜 局　 ◆　 四 人 桌</div>
       <h1>上海麻将</h1><p>一人对三家电脑　·　家庭娱乐积分</p>
       <div class="tabs">${Object.entries(modes).map(([m,text])=>btn(m,text,m===mode?'chosen':'')).join('')}</div>

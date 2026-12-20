@@ -36,7 +36,7 @@ function tone(notes=[490,325]){
     });
   }catch{}
 }
-function btn(act,label,cls='',disabled=false){return '<button data-act="'+act+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>'}
+function btn(act,label,cls='',disabled=false,accessible=''){return '<button data-act="'+act+'" class="'+cls+'" '+(accessible?'aria-label="'+accessible+'" ':'')+(disabled?'disabled':'')+'>'+label+'</button>'}
 const descriptions={
  fu:'144 张 · 风箭全补花，36 张花。金不外打，双金作将成金雀，三金作刻成金龙。',
  old:'128 张 · 去发、白与四季四花。东南西北中共 20 张算花，保留金雀、金龙。',
@@ -66,9 +66,9 @@ function menu(){
     </section></section>`;
 }
 function tile(t,extra=''){
-  const n=t%9+1,c=t<9?'wan':t<18?'dot':t<27?'bamboo':'honor';
-  const body=t<27?'<b>'+n+'</b><i>'+'万筒条'[Math.floor(t/9)]+'</i>':'<b>'+name(t)+'</b>';
-  return '<span class="tile '+c+(t===s.gold?' gold ':' ')+extra+'" title="'+name(t)+(t===s.gold?' · 金':'')+'">'+body+'</span>';
+  const c=t<9?'wan':t<18?'dot':t<27?'bamboo':'honor';
+  const body=window.MJTiles.face(name(t));
+  return '<span class="tile mj-stone '+c+(t===s.gold?' gold ':' ')+extra+'" title="'+name(t)+(t===s.gold?' · 金':'')+'">'+body+'</span>';
 }
 function row(a){return a.map(t=>tile(t)).join('')}
 function sets(p){return p.melds.map(m=>'<span class="set" title="'+m.kind+'">'+row(m.tiles)+'</span>').join('')}
@@ -119,12 +119,12 @@ function board(){
    <div class="felt">${[2,3,1,0].map(river).join('')}
     <div class="center">
      <div><div>本局金</div>${tile(s.gold)}</div>
-     <div><div>${last?names[last.from]+(s.phase==='add'?'补杠':'出牌'):'待出'}</div>${last?tile(last.t):'<span class="tile back"></span>'}</div>
+     <div><div>${last?names[last.from]+(s.phase==='add'?'补杠':'出牌'):'待出'}</div>${last?tile(last.t):'<span class="tile mj-stone back"></span>'}</div>
      <strong>可摸 ${s.wall.length-16} 张</strong>
     </div>
    </div>
    <div class="dash"><strong aria-live="polite">${status}</strong><span>${message||s.log[0]}</span></div>
-   <div class="hand">${h.map((x,k)=>btn('tile-'+k,tile(x),'pick '+(selected===k?'selected ':'')+(drawn&&k===h.length-1?'drawn ':'')+(forced&&dis.some(a=>a.t===x)?'must':''),!dis.some(a=>a.t===x))).join('')}</div>
+   <div class="hand">${h.map((x,k)=>btn('tile-'+k,tile(x),'pick '+(selected===k?'selected ':'')+(drawn&&k===h.length-1?'drawn ':'')+(forced&&dis.some(a=>a.t===x)?'must':''),!dis.some(a=>a.t===x),name(x)+(x===s.gold?' · 金':'')+(selected===k?' · 已选':''))).join('')}</div>
    <div class="controls">${btn('sort','理牌')}${btn('hint','提示', '',!mine)}
    ${m.map((a,k)=>a.kind==='打'?'':btn('move-'+k,label(a),(E.wins.includes(a.kind)?'primary ':'')+(k===mark?'marked':''))).join('')}
    ${dis.length?btn('discard',canPlay?'打出 '+name(t):'出牌','primary',!canPlay):''}</div>

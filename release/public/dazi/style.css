@@ -15,7 +15,7 @@ header{height:3.7rem;padding:0 3.5vw;justify-content:space-between;border-bottom
 header strong{font:700 1.37rem var(--kai);letter-spacing:.2em}
 nav button,.name button,.bar button{font-size:.88rem;padding:.38em .75em;background:transparent;color:var(--cream)}
 main{min-height:calc(100dvh - 3.7rem);display:grid;align-items:center}
-.menu{width:min(91vw,84rem);margin:1.4rem auto;border-radius:1.8rem;border:1px solid #fbd49070;overflow:hidden;box-shadow:0 2rem 5rem #0006,inset 0 0 0 .45rem #10282b50;position:relative;background:linear-gradient(90deg,#091e25 2%,#0b292ef7 32%,#0a2b30ce 43%,transparent 69%),url(cover.svg) right center/auto 100% no-repeat,#102e30}
+.menu{width:min(91vw,84rem);margin:1.4rem auto;border-radius:1.8rem;border:1px solid #fbd49070;overflow:hidden;box-shadow:0 2rem 5rem #0006,inset 0 0 0 .45rem #10282b50;position:relative;background:linear-gradient(90deg,#091e25 2%,#0b292ef7 32%,#0a2b30ce 43%,transparent 69%),url(/art/dazi-cover.webp) right center/auto 100% no-repeat,#102e30}
 .invite{width:53%;padding:clamp(2rem,6vh,5rem) 0 clamp(2rem,6vh,5rem) 6%;max-width:39rem}
 .eyebrow,footer{color:var(--gold);letter-spacing:.18em;font-size:.9rem}
 .eyebrow:before{content:'◆';margin-right:.65em}
@@ -114,7 +114,7 @@ td,th{text-align:center;padding:.23em}
 @media(max-width:820px){
  header{height:3.35rem;font-size:.9rem;padding:0 .8rem}
  header strong{font-size:1.08rem;letter-spacing:normal}
- .menu{background:linear-gradient(transparent 0,#09272cee 31%,#09272c 40%),url(cover.svg) top right/100% auto no-repeat;margin:.65rem auto 4rem}
+ .menu{background:linear-gradient(transparent 0,#09272cee 31%,#09272c 40%),url(/art/dazi-cover.webp) top right/100% auto no-repeat;margin:.65rem auto 4rem}
  .invite{padding:clamp(8rem,37vw,16rem) 5% 1.5rem;width:100%;margin:auto}
  h1{font-size:clamp(3.1rem,12vw,4rem)}
  .modes{margin:1rem 0 .6rem;gap:.45rem}

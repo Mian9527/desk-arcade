@@ -103,13 +103,10 @@
     <p>各地民间版本有别。这里用家庭积分简化结算，不含跑分、扭牌、多响、吃吐限制。可选项仅影响新局。</p>`,button('back','知道了','gold'));
     window.ArcadeSolo?.guide?.('#title');
   }
-  const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,1,2,4,6,7,8],[0,1,2,3,5,6,7,8],[0,1,2,3,4,5,6,7,8]];
   function face(t,cls=''){
-    if(t<0)return '<span class="tile back"></span>';
-    const n=t%9+1;
-    const content=t<9?`<i>${'一二三四五六七八九'[n-1]}</i><em>万</em>`:t>=27?`<strong>${label(t)}</strong>`:
-      `<small>${n}</small><span class="grid">${pips[n].map(i=>`<i class="pip p${i}"></i>`).join('')}</span>`;
-    return `<span role="img" title="${label(t)}" aria-label="${label(t)}" class="tile ${cls} s${Math.floor(t/9)} n${n} ${t===g?.wild?'joker':''}">${content}</span>`;
+    if(t<0)return '<span class="tile mj-stone back"></span>';
+    const content=window.MJTiles.face(label(t));
+    return `<span role="img" title="${label(t)}" aria-label="${label(t)}" class="tile mj-stone ${cls} ${t===g?.wild?'joker':''}">${content}</span>`;
   }
   const faces=tiles=>tiles.map(t=>face(t)).join('');
   function sets(p,hide){

@@ -179,7 +179,7 @@ test('同屏电脑回合读档与暂停均先遮挡手牌，确认后仅展示�
     addEventListener:(type,fn)=>{if(type==='click') click=fn;}
   };
   const sandbox={document,Changma:M,clearTimeout(){},setTimeout(){},
-    window:{addEventListener(){},scrollTo(){}},
+    window:{MJTiles:require('./helpers/mahjong-faces.cjs'),addEventListener(){},scrollTo(){}},
     localStorage:{getItem:key=>key==='changma.v1.1'?M.save(s):null}
   };
   const code=require('node:fs').readFileSync(require.resolve('../release/public/changma/game.js'),'utf8');

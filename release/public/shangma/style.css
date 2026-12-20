@@ -18,8 +18,13 @@ h2{font-size:1.72em}
 h3{font-size:1.1em;color:var(--gold)}
 .kicker,.caption span,.wall strong,.lead,.warning{color:var(--gold)}
 .welcome{display:grid;grid-template-columns:52% 1fr;margin:5vh auto 4rem;border:1px solid #c9be836e;border-radius:1.42em;overflow:hidden;box-shadow:0 1.4em 3em #001c29a3;background:linear-gradient(120deg,#1a4162,#091c35)}
-.art img{display:block;width:100%;height:100%;object-fit:cover}
-.intro{padding:2.2em;align-self:center}
+.art img{display:block;width:100%;height:auto}
+.intro{padding:1.5em 2.2em;align-self:center}
+@media(min-width:1100px){
+ .intro h1{margin:.18em 0}
+ .intro .tabs{margin-top:1.1em}
+ .intro .desc{margin:.8em auto;padding:.65em 1em}
+}
 .intro p,.sub,.commands small,.keys,.news,small{color:var(--mist)}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em;margin-top:1.6em}
 .tabs button{font-weight:bold;padding:.73em .28em}
@@ -88,7 +93,6 @@ dialog .foot{position:sticky;bottom:0;background:#0e2848}
  header>span,header>strong{font-size:1em;letter-spacing:0}
  button,a{padding:.52em .62em}
  .welcome{display:block;margin-top:0}
- .art img{height:min(53vw,26vh)}
  .intro{padding:1.12em}
  h1{font-size:2.88em}
  .tabs{margin-top:.6em}.desc{font-size:.91em;line-height:1.58;padding:.66em}
@@ -136,7 +140,7 @@ dialog .foot{position:sticky;bottom:0;background:#0e2848}
 }
 .wild{box-shadow:0 0 0 2px #ffac43,0 0 .36em #fcc781;background:#ffe2aa}
 .wall{background:#1a355a;border:3px double #eebe79;border-radius:1.3rem .28rem}
-.art{position:relative}
+.art{position:relative;min-width:0;align-self:center}
 .art:after{content:"";position:absolute;inset:.74rem;border:1px solid #e9c08970;pointer-events:none}
 .welcome,.felt,.seat,.desc{border-radius:.38rem}
 @media(min-width:649px){

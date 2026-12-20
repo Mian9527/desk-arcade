@@ -35,7 +35,7 @@ nav,.actions,.tools{gap:.6em}
 .actions,.tools,.cards,.middle,.pick,.slots,.prompt,.missions,.feedback,.ornament{justify-content:center}
 .link,.lesson{border:none;background:none;padding:.25em;color:var(--gold)}
 .home{min-height:calc(100dvh - 4.3rem);position:relative;isolation:isolate;display:grid;align-items:center;padding:2.6rem 0 4rem 10vw;overflow:hidden}
-.art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061e23 7%,#082127ec 24%,transparent 59%),url(cover.svg) no-repeat right center;background-size:100% 100%,max(71vw,103vh) auto}
+.art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061e23 7%,#082127ec 24%,transparent 59%),url(/art/cribbage-cover.webp) no-repeat right center;background-size:100% 100%,max(71vw,103vh) auto}
 .intro{width:min(25rem,33vw)}
 .ornament{gap:1em;color:var(--gold);font-size:.79rem;letter-spacing:.21em}
 .ornament:before,.ornament:after{content:"";width:3.7em;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
@@ -197,7 +197,7 @@ dialog .reveal,.example{--w:4.6rem;flex-wrap:wrap}
   nav{gap:.35rem}
   nav button{padding:.55em .61em}
   .home{display:block;min-height:calc(100dvh - 3.65rem);padding:clamp(10rem,48vw,18rem) 0 5.2rem}
-  .art{background:linear-gradient(0deg,#061e23 2%,transparent 50%),url(cover.svg) center 51% / cover;inset:0 0 auto;height:clamp(13rem,62vw,23rem)}
+  .art{background:linear-gradient(0deg,#061e23 2%,transparent 50%),url(/art/cribbage-cover.webp) center 51% / cover;inset:0 0 auto;height:clamp(13rem,62vw,23rem)}
   .home:before{content:"";position:absolute;inset:0;background:#061e23;z-index:-2}
   .intro{width:min(86vw,25rem);margin:auto}
   h1{font-size:clamp(2.9rem,11vw,4.3rem)}

@@ -16,7 +16,7 @@ button:hover,a:hover,button:focus-visible,a:focus-visible {border-color:var(--bl
 button:active {filter:brightness(.85)}
 button:focus-visible,a:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
 #home {height:100%;position:relative;isolation:isolate;overflow:auto;display:flex;flex-direction:column;background:#060d1f}
-.poster {position:absolute;inset:0;z-index:-2;background:url(cover.svg) right 20% / max(80vw,125vh) auto no-repeat;overflow:hidden}
+.poster {position:absolute;inset:0;z-index:-2;background:url(/art/orbit-cover.webp) right 20% / max(80vw,125vh) auto no-repeat;overflow:hidden}
 .poster:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#060d1f 10%,#060d1ff5 20%,#060d1fab 36%,transparent 62%),linear-gradient(0deg,#060d1f 0%,transparent 32%)}
 nav {display:flex;gap:.6rem;align-items:center;padding:3.8vh 4.5vw 0;font-size:.86rem}
 nav a {margin-right:auto}
@@ -29,12 +29,18 @@ h1 span {color:var(--gold);text-shadow:0 .055em #8c3c29,0 .09em .3em #071024}
 .modes button {border:none;background:none;color:#9fadc8;font-size:1.14rem;padding:.45rem .15rem;border-radius:0;border-bottom:3px solid transparent}
 .modes button[aria-pressed=true],.modes button:hover {color:var(--blue);border-bottom-color:currentColor}
 #mission {margin:1rem 0 .68rem;color:#dce9ff;font-size:.93rem}
-.weapon {width:2.9rem;aspect-ratio:1;display:block;flex:none;background:url(arsenal.svg) left center/600% 100% no-repeat}
-.weapon.drone {background-position:20% center}
-.weapon.arc {background-position:40% center}
-.weapon.blade {background-position:60% center}
-.weapon.frost {background-position:80% center}
-.weapon.rail {background-position:100% center}
+.weapon {width:2.9rem;aspect-ratio:1;display:block;flex:none;background:url(arsenal.svg) left top/600% 200% no-repeat}
+.weapon.drone {background-position:20% 0}
+.weapon.arc {background-position:40% 0}
+.weapon.blade {background-position:60% 0}
+.weapon.frost {background-position:80% 0}
+.weapon.rail {background-position:100% 0}
+.weapon.halo {background-position:0 100%}
+.weapon.bounce {background-position:20% 100%}
+.weapon.comet {background-position:40% 100%}
+.weapon.well {background-position:60% 100%}
+.weapon.wake {background-position:80% 100%}
+.weapon.prism {background-position:100% 100%}
 #outfit {display:flex;width:100%;align-items:center;gap:.65rem;font-size:.9rem;padding:.2rem .85rem .2rem .28rem;margin:.8rem 0}
 #outfit span {font-weight:400;color:#a4b8d9}
 #outfit b {margin-left:auto;color:var(--blue)}
@@ -89,16 +95,24 @@ summary:focus-visible {outline:2px solid var(--blue)}
 details[open] summary {margin-bottom:.5rem}
 #guide .primary {margin-top:.9rem}
 #recipes p,#synergies p {margin:.18rem 0;font-size:.84rem}
-#hangar {width:min(46rem,100%)}
+#hangar {width:min(49rem,100%)}
 #mounted {display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
 #mounted button {font-size:.88rem;padding:.4rem .75rem}
-#arsenal {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.68rem}
-#arsenal button {text-align:left;display:grid;align-items:center;grid-template-columns:auto 1fr;gap:.4rem .5rem;padding:.65rem;align-content:start}
-#arsenal small {grid-column:1/-1;font-weight:400;line-height:1.55;color:#bbcdeb}
+#arsenal {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+#arsenal button {text-align:left;display:grid;align-items:center;grid-template-columns:auto 1fr;column-gap:.48rem;padding:.55rem;font-size:.94rem}
+#arsenal i {grid-row:1/3}
+#arsenal small {font-weight:400;line-height:1.45;color:#bbcdeb}
 #arsenal button[aria-pressed=true],#mounted button[aria-pressed=true] {border-color:var(--blue);background:linear-gradient(120deg,#12576577,#192b54);color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
 #synergies {margin-top:1rem;border-left:3px solid var(--gold);padding:.1rem .8rem;background:#0d173097}
 #synergies p b {color:#ffbf80}
 #synergies p.risk {color:#ffacaa}
+#synergies .recipe b,.recipe b {color:#9cbfff}
+.recipe b,.evolved b,.evolution,.path {display:block}
+#progression p,#codex p {font-size:.83rem;line-height:1.6;margin:.55rem 0}
+#synergies .evolved b,.panel .evolved b,.evolution {color:#80ffcf}
+#choices .ascension {border-color:#64f1b7;background:linear-gradient(105deg,#0e4949,#102341)}
+.evolution {font-weight:700}
+.path {color:#9cbfff;font-size:.95em;margin-top:.12rem}
 #kit {margin-bottom:.55rem}
 #routeinfo {color:var(--gold);font-size:.86rem}
 #cause {color:#ffaba7}
@@ -220,4 +234,28 @@ details[open] summary {margin-bottom:.5rem}
   header {gap:.38rem}
   #arsenal i {width:1.8rem}
   #arsenal strong {font-size:.87rem}
+}
+@media (pointer:coarse) and (min-width:600px) and (min-height:600px) {
+  button,nav a,#mounted button,summary {min-height:46px}
+  nav a,summary {align-content:center}
+  #pause {min-width:50px}
+  #dash {min-height:54px;min-width:9rem}
+  #overlay {padding:1rem 1rem max(1rem,env(safe-area-inset-bottom))}
+  .tools button,#reroll,#refit {font-size:1rem}
+  #arsenal button {min-height:62px}
+  #kitname {line-height:1.65}
+  #choices button small,#synergies p {font-size:.93rem}
+}
+@media (pointer:coarse) and (min-width:600px) and (max-width:759px) and (orientation:portrait) {
+  #arsenal {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #arsenal i {width:2.8rem}
+}
+@media (pointer:coarse) and (min-width:900px) and (min-height:600px) and (max-height:800px) {
+  #hangar,#options {padding:1.1rem 1.5rem}
+  #hangar h2,#options h2 {font-size:1.65rem;margin:.2rem 0}
+  #hangar .tools,#synergies {margin-top:.65rem}
+  #hangar .tag {display:none}
+  #hangar p {line-height:1.5}
+  #choices button {padding:.5rem .9rem}
+  #options {width:min(44rem,100%)}
 }

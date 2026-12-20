@@ -40,7 +40,7 @@ main>section {width:100%;margin:auto;position:relative}
 #home {max-width:78rem;isolation:isolate}
 .menu {width:min(43%,29rem);display:grid;gap:.76rem;padding-left:1.5rem}
 .art {position:absolute;width:89%;top:50%;transform:translateY(-50%);right:-7%;z-index:-1;aspect-ratio:4/3;
-  background:url(cover.svg) center/contain no-repeat;
+  background:url(/art/nim-cover.webp) center/contain no-repeat;
   mask-image:radial-gradient(ellipse 49% 54% at 62% 48%,#000 54%,transparent 100%),linear-gradient(to right,transparent 39%,black 65%);
   mask-composite:intersect}
 .art i {font-style:normal;position:absolute;color:#ffffce;text-shadow:0 0 1rem #fff3bb;font-size:2.3rem;left:68%;top:52%;animation:twinkle 3.4s infinite}
@@ -102,7 +102,7 @@ small {display:block;font:normal .79rem/1.5 system-ui;color:#b4d4ce;letter-spaci
 .stepper button {font-weight:bold;padding:.52rem .85rem}
 #take {width:40%}
 aside {overflow:hidden}
-.banner {min-height:6.2rem;flex:1;background:linear-gradient(transparent 65%,#082735),url(cover.svg) 78% 48%/132% auto}
+.banner {min-height:6.2rem;flex:1;background:linear-gradient(transparent 65%,#082735),url(/art/nim-cover.webp) 78% 48%/132% auto}
 .info {padding:1rem 1.18rem 1.25rem}
 #message {color:var(--paper);margin:.46rem 0 .85rem;min-height:3em;line-height:1.6}
 #log {font-size:.9rem;line-height:1.8;color:var(--muted);font-variant-numeric:tabular-nums;white-space:pre-line;border-top:1px solid var(--edge);padding-top:.6rem;margin-bottom:.9rem}
@@ -118,7 +118,7 @@ aside {overflow:hidden}
 #slider {accent-color:var(--gold);flex:1;min-width:2rem}
 .keys {margin:1.15rem 0 0;text-align:center;font-size:.85rem}
 .sheet,dialog {width:min(100%,29rem);padding:2rem;text-align:center;display:grid;gap:1rem}
-.sheet:before {content:"";margin:-1rem auto 0;width:100%;height:8rem;border-radius:.85rem;background:url(cover.svg) 85% 46%/131% auto}
+.sheet:before {content:"";margin:-1rem auto 0;width:100%;height:8rem;border-radius:.85rem;background:url(/art/nim-cover.webp) 85% 46%/131% auto}
 .sheet p {color:#c4dddb}
 #stars {color:var(--gold);letter-spacing:.15em;font-size:1.65rem}
 #stars:empty {display:none}

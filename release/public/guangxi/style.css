@@ -17,11 +17,12 @@ header a,nav button{font-size:.83rem;padding:.55em .96em}
 #warning{text-align:center;background:#772e17}
 main{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:calc(100svh - 3.8rem);padding-bottom:1rem}
 .poster,.sheet,#modal{box-shadow:inset 0 0 0 4px #ffffff0a,0 1.3rem 3rem #051520aa;border-radius:1.5rem;border:var(--edge);background:#123c41;color:inherit}
-.poster{background:linear-gradient(90deg,#082e39 0 30%,#082e39e6 40%,transparent 64%),url(cover.svg) right center/auto 100% no-repeat,#0a303b;min-height:44rem;display:flex;align-items:center}
-.copy{width:45%;padding:2.4rem 0 2.4rem 5%}
+.poster{background:#0a303b;display:flex;align-items:center;overflow:hidden}
+.poster::after{content:"";flex:1;aspect-ratio:4/3;background:url(cover.webp) center/cover;border-radius:1em}
+.copy{width:45%;padding:2.4rem 3.5%}
 .copy small{font-weight:bold;color:var(--foam);letter-spacing:.23em}
 h1,h2,h3{font-family:var(--song);color:var(--sun);margin:.36em 0}
-h1{font-size:5.6rem;color:#fff1c8;line-height:1.15;margin:.18em 0;text-shadow:0 .05em .25em #001a27}
+h1{font-size:min(6.2vw,5.6rem);color:#fff1c8;line-height:1.15;margin:.18em 0;text-shadow:0 .05em .25em #001a27}
 .subtitle{margin:.6em 0 2rem;letter-spacing:.2em}
 .switch,.starts,.buttons{gap:.7rem}
 .switch button,.starts button{flex:1;font-size:1.05rem}
@@ -92,8 +93,7 @@ td,th{padding:.5rem;border-bottom:1px solid #8ec5ad60}
 .plus{color:var(--foam)}.minus{color:#ffbca8}.you{background:#67421890}
 @media(max-width:1120px){
  header,main{width:95%}
- .poster{background-position:60% center}
- .copy{width:51%;padding-left:4%}
+ .copy{width:51%;padding:1.6rem 2.6%}
  .table{gap:.32rem}
  .felt{padding:.4rem;gap:.32rem}
  .seat{padding:.24rem}
@@ -107,10 +107,11 @@ td,th{padding:.5rem;border-bottom:1px solid #8ec5ad60}
  header b{display:none}
  nav{gap:.3rem}
  header a,nav button{padding:.62em .74em}
- .poster{background:linear-gradient(0deg,#082e39 0 60%,transparent 88%),url(cover.svg) top center/100% auto no-repeat,#082e39;min-height:0;align-items:flex-end}
- .copy{width:100%;padding:min(46vw,18rem) 1.2rem 1.4rem}
+ .poster{flex-direction:column-reverse}
+ .poster::after{flex:none;width:100%}
+ .copy{width:100%;padding:.55rem 1.2rem 1.4rem}
  .copy small,h1{text-shadow:0 2px 5px #001c2c}
- h1{font-size:3.6rem}.subtitle{margin-bottom:1rem}
+ h1{font-size:2.85rem}.subtitle{margin-bottom:1rem}
  .copy h3{margin-top:1rem}
  .copy p{margin:.64rem 0}
  .ribbon{gap:.36rem;font-size:.86rem}
@@ -139,9 +140,9 @@ td,th{padding:.5rem;border-bottom:1px solid #8ec5ad60}
  header{height:2.7rem}
  header b{font-size:1.15rem}
  main{min-height:calc(100svh - 2.7rem);padding-bottom:.2rem}
- .copy{padding:1rem 0 1rem 2.6%;font-size:.91rem}
- .poster{min-height:0}
- h1{font-size:3.2rem;margin:.1em 0}
+ .copy{padding:.7rem 2.6%;font-size:.91rem}
+ .copy small,.subtitle{display:none}
+ h1{font-size:2.5rem;margin:.1em 0}
  .copy h3,.copy p,.opt,footer{margin:.35rem 0}
  .starts button,.switch button,#actions button,.ribbon button{font-size:.89rem;padding:.46em .85em}
  .table{height:calc(100svh - 3rem);min-height:23rem;gap:.2rem}

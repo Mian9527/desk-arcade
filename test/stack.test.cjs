@@ -179,7 +179,10 @@ test('资源范围、共享脚本顺序、无内联事件和远程资源',()=>{
    new vm.Script(source);
    assert.doesNotMatch(source,/\b(fetch|WebSocket|XMLHttpRequest|eval)\s*\(/);
  }
- for(const m of read('style.css').matchAll(/url\(([^)]+)\)/g))assert.ok(files.includes(m[1]));
+ for(const m of read('style.css').matchAll(/url\(([^)]+)\)/g)){
+   if(m[1]==='/art/stack-cover.webp')assert.ok(fs.existsSync(path.join(dir,'..',m[1])));
+   else assert.ok(files.includes(m[1]));
+ }
  assert.doesNotMatch(read('cover.svg'),/<text|<script|<image/);
  assert.match(read('cover.svg'),/viewBox="0 0 1200 900"/);
 });

@@ -26,7 +26,7 @@ nav button{padding:.4rem .78rem}
 main{min-height:calc(100dvh - var(--head));display:grid;place-items:center;padding:.85rem 0}
 .menu,.result,.rest,dialog{border:1px solid #d9b87488;background:#132e37;border-radius:1.45rem;overflow:hidden;box-shadow:0 1.4rem 4rem #06182077}
 .menu{width:min(92vw,67rem);display:grid;grid-template-columns:51% 49%;animation:enter .42s ease-out}
-.poster{min-height:33rem;position:relative;background:linear-gradient(transparent 42%,#0e233000 53%,#102630 88%),url(cover.svg) 66% 14%/112% auto no-repeat,#122632;isolation:isolate}
+.poster{min-height:33rem;position:relative;background:linear-gradient(transparent 42%,#0e233000 53%,#102630 88%),url(cover.webp) 95% 14%/112% auto no-repeat,#122632;isolation:isolate}
 .poster:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(40deg,#102630 12%,transparent 52%)}
 .brand{position:absolute;bottom:8%;left:9%}
 .brand small,.result>small{font-weight:700;color:var(--gold);letter-spacing:.17em}
@@ -117,7 +117,7 @@ td,th{border-bottom:1px solid var(--line);padding:.3em}
 @keyframes drop{from{opacity:.4;transform:translateY(-1rem) rotate(-9deg)}}
 @media(max-width:1050px){
   .menu{grid-template-columns:45% 55%;width:96vw}
-  .poster{background-size:auto,auto 76%;background-position:center,64% top}
+  .poster{background-size:auto,auto 76%;background-position:center,94% top}
   .setup{padding:1.25rem}
   .sales{gap:.2rem}
   .sales span{font-size:.81rem;padding:0 .28rem}

@@ -24,13 +24,13 @@
     <section class="intro">
       <div class="tag"><svg width="45" height="29" viewBox="0 0 45 29" aria-hidden="true"><circle cx="22" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M0 26 45 1 32 15 32 9Z"/></svg> ORBIT BREAKER</div>
       <h1>星环<span>突围</span></h1>
-      <p class="lead">自动索敌开火，冲进弹幕，为主炮充能。</p>
+      <p class="lead">自动开火，冲刺消弹。集齐组件，进化武装。</p>
       <div class="modes" role="group" aria-label="航行模式">
         <button id="short" aria-pressed="true">突围行动</button>
         <button id="endless" aria-pressed="false">无尽远征</button>
       </div>
       <p id="mission"></p>
-      <button id="outfit"><i id="emblem" aria-hidden="true"></i><span>新局副武器</span><strong id="loadout"></strong><b>机库　›</b></button>
+      <button id="outfit"><i id="emblem" aria-hidden="true"></i><span>新局副武器</span><strong id="loadout"></strong><b>机库 · 12 款 ›</b></button>
       <div class="best">本机最高分 <b id="high"></b><span id="record"></span></div>
       <button class="primary" id="launch"></button>
       <button id="fresh" hidden>放弃进度，重新出发</button>
@@ -66,8 +66,13 @@
       <p><b>航线</b>　每段 28 秒，转场修复 1 点装甲。避开陨石、红弹和预警线，第三段之后击破日蚀核心。</p>
       <p><b>连击</b>　3 秒内连续击破可叠加至三倍得分，受伤清零。按 Esc 或 P 暂停，两种模式各自自动存档。</p>
       <details>
+        <summary>武器进化图鉴 · 12 种</summary>
+        <p>副武器升到四级，再拥有对应组件，就会自动进化。先拿组件也可以。进化不额外占槽，换装后按新组合重新计算。</p>
+        <div id="codex"></div>
+      </details>
+      <details>
         <summary>如何搭配武装和刷新选项</summary>
-        <p>开局在机库任选一件副武器，最多装三种，每种四级。装满后仍能强化，主炮和通用组件不占槽。升级时金色文字表示会解锁联动。</p>
+        <p>开局在机库任选一件副武器，最多装三种，每种四级。主炮和组件不占槽。金色提示新联动，绿色提示本次进化。展开武装栏可查看缺少的组件。</p>
         <p>每环可换两批选项，击破精英再补一次，最多存三次。点击「换一批」或按 R。装甲只剩两点时必有紧急焊接。</p>
         <div id="recipes"></div>
       </details>
@@ -91,7 +96,7 @@
       <p id="bayintro"></p>
       <div id="mounted" role="group" aria-label="选择要卸下的武器"></div>
       <div id="arsenal" role="group" aria-label="选择副武器"></div>
-      <div id="synergies"></div>
+      <div id="synergies" aria-live="polite"></div>
       <div class="tools"><button id="closebay">取消</button><button id="fit" class="primary">确认装配</button></div>
     </section>
     <section id="options" class="panel" hidden>
@@ -100,7 +105,7 @@
       <p id="summary"></p>
       <p id="cause" hidden></p>
       <p id="routeinfo" hidden></p>
-      <details id="kit"><summary id="kitname"></summary><div id="report"></div><div id="equipment"></div></details>
+      <details id="kit"><summary id="kitname"></summary><div id="progression"></div><div id="report"></div><div id="equipment"></div></details>
       <div id="choices"></div>
       <button id="reroll" hidden></button>
       <button id="refit" hidden>进机库换装 · 保留等级</button>

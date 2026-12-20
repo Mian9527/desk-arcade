@@ -45,7 +45,7 @@ main{width:min(94%,75rem);margin:auto;padding:1.35rem 0 5rem}
 .lobby,.field,.review{display:grid;gap:1rem}
 .lobby{grid-template-columns:1.14fr 1fr;min-height:34rem;margin:clamp(1rem,8vh,8rem) auto 0;gap:0;border-radius:1.45rem;border:1px solid #ffdd9045;overflow:hidden;box-shadow:0 2rem 6rem #02091475;background:linear-gradient(120deg,#134352,#0b2636 85%)}
 .poster{position:relative;overflow:hidden;isolation:isolate;min-width:0}
-.poster>img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:70% 50%;inset:0;z-index:-2;animation:tide 12s ease-in-out alternate infinite}
+.poster>img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:95% 50%;inset:0;z-index:-2;animation:tide 12s ease-in-out alternate infinite}
 @keyframes tide{to{transform:scale(1.046)}}
 .poster:after{content:"";position:absolute;inset:0;background:linear-gradient(10deg,#061429 2%,transparent 53%);z-index:-1}
 .caption{position:absolute;bottom:8%;left:8%}
@@ -168,7 +168,7 @@ th,td{border-bottom:1px solid var(--edge);padding:.54rem .1rem}
  main{width:96%;padding-top:.68rem}
  .lobby{grid-template-columns:1fr;max-width:36rem;margin:0 auto}
  .poster{height:clamp(10rem,48vw,16rem)}
- .poster>img{object-position:70% 40%}
+ .poster>img{object-position:95% 40%}
  .caption p{display:none}
  .caption{left:5%;bottom:5%}
  h1{font-size:3.55rem}

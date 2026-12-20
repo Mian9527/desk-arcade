@@ -24,11 +24,8 @@ nav{margin-left:auto}
 nav button,#speed{font-size:.9rem;padding:.4rem .85rem;background:#17384c}
 #warning{background:#8b3528;color:white;text-align:center;padding:.3rem}
 #menu{min-height:calc(100dvh - var(--bar));display:grid;align-items:center;position:relative;isolation:isolate;overflow:hidden;padding:2rem 8%}
-.poster{position:absolute;inset:0 0 0 29%;display:grid;align-items:center;z-index:-1;pointer-events:none}
-.poster img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:64% 50%;mask-image:linear-gradient(to right,transparent,#000 35%)}
-.poster i{color:#fff1b6;position:absolute;top:18%;right:10%;font-size:2.2rem;animation:shine 3s alternate infinite}
-.poster i+i{right:44%;top:72%;animation-delay:-2s}
-@keyframes shine{from{transform:scale(.5) rotate(-25deg);opacity:.3}to{transform:scale(1.1) rotate(15deg);opacity:1}}
+.poster{position:absolute;inset:0 0 0 10%;display:grid;align-items:center;z-index:-1;pointer-events:none}
+.poster img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:99% 50%;mask-image:linear-gradient(to right,transparent,#000 37%)}
 .welcome{width:min(36rem,43vw);position:relative}
 .welcome:before{content:"";position:absolute;inset:-5rem -4rem;z-index:-1;background:radial-gradient(ellipse,#081f34 39%,transparent 72%)}
 .kicker{color:var(--jade);font-weight:700;letter-spacing:.14em;font-size:.88rem}
@@ -136,9 +133,9 @@ li small{color:var(--gold);display:inline-block;min-width:2rem}
  :root{--bar:3.5rem}
  header{padding:0 .75rem;font-size:.87rem;gap:.3rem}
  header strong,.keys{display:none}nav{gap:.25rem}nav button{padding:.42rem .55rem;font-size:.84rem}
- #menu{padding:1.4rem 5%}.welcome{width:min(100%,31rem);margin:auto}
- .poster{inset:0 0 auto 0;height:21rem}.poster img{object-position:75% 40%;mask-image:linear-gradient(#000,transparent 99%)}
- .poster:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081f34df,transparent 93%)}
+ #menu{padding:min(49vw,14rem) 5% 1.4rem}.welcome{width:min(100%,31rem);margin:auto}
+ .poster{inset:0 0 auto 0;height:min(60vw,17rem)}.poster img{object-position:100% 40%;mask-image:linear-gradient(#000 65%,transparent)}
+ .poster:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081f34a0,transparent 56%)}
  .welcome:before{display:none}
  h1{font-size:5.3rem}.welcome>p{margin:.6rem 0 1rem}
  .kicker{text-shadow:0 1px 3px #071b30}
@@ -197,6 +194,7 @@ li small{color:var(--gold);display:inline-block;min-width:2rem}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media(orientation:landscape) and (max-height:565px){
  #menu{padding:.45rem 5%}
+ .poster{inset:0 0 0 22%;height:auto}.poster img{mask-image:linear-gradient(to right,transparent,#000 38%)}
  .welcome{width:min(53vw,38rem)}
  .welcome .kicker{display:none}
  .welcome h1{font-size:3.7rem}

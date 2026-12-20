@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#ffce7e;--mint:#99ebc4;--ink:#f7f1d5;--dim:#a0bdb5;--bad:#ff9a82;--rim:#385454;--panel:#173338;--deep:#081c22;font:clamp(15px,.9vw,20px)/1.5 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 36% 35%,#244649,transparent 64%),linear-gradient(133deg,#142935,#071822 80%);min-height:100dvh;isolation:isolate}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,#081b27b3,#0b242e80 38%,#061723ed 66%),url(cover.svg) center 36%/cover;opacity:.26}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,#081b27b3,#0b242e80 38%,#061723ed 66%),url(/art/signal-cover.webp) center 36%/cover;opacity:.26}
 .slot,.port,.chip{min-width:0;min-height:0}
 button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .16s,border-color .16s,box-shadow .16s}
 button{background:#213e43;border:1px solid #476362;padding:.52em .95em;border-radius:.63em;box-shadow:inset 0 1px #ffffff0a,0 3px 0 #07161b}
@@ -23,7 +23,7 @@ main{padding:clamp(1rem,3vh,3rem) 3vw max(5rem,env(safe-area-inset-bottom))}
 section{margin:auto}
 #home{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:min(77vh,51vw);max-width:91rem;border:1px solid #bbdeca33;border-radius:2rem;background:#0b2029;box-shadow:0 24px 80px #030f18a1}
 .sky,.motes{position:absolute;inset:0;pointer-events:none;z-index:-1}
-.sky{background:linear-gradient(90deg,#0b2029 9%,#0b2029e8 25%,#0b202916 56%,transparent 72%),url(cover.svg) right center/auto 107% no-repeat}
+.sky{background:linear-gradient(90deg,#0b2029 9%,#0b2029e8 25%,#0b202916 56%,transparent 72%),url(/art/signal-cover.webp) right center/auto 107% no-repeat}
 .motes i{position:absolute;top:var(--y);left:var(--x);background:#fff89c;border-radius:50%;width:5px;height:5px;box-shadow:0 0 9px 4px #f9b4389e;animation:float 6s infinite alternate ease-in-out var(--d)}
 @keyframes float{0%,100%{opacity:.1;transform:translate(0,0)}55%{opacity:1;transform:translate(-16px,-33px)}}
 .welcome{width:45%;padding:4.5rem 0 4rem 6%}
@@ -130,7 +130,7 @@ dialog b{color:var(--gold)}
 @media(max-width:1050px){main{padding-inline:2vw}.console{gap:.8em}.bench{padding:.8em}.welcome{width:50%;padding-left:4%}#home{min-height:68vh}.sky{background-position:center,65% center}}
 @media(max-width:860px){
  #play{max-width:43rem}.console{display:flex;flex-direction:column;align-items:stretch}.receiver{grid-template-columns:1fr 1fr;align-items:start}.tray{grid-row:1/3;grid-column:1}#scope{grid-column:2}#keys{display:none}
- .welcome{padding:2em 1.5em;width:100%;align-self:flex-end;background:linear-gradient(transparent,#081c24ed 28%)}#home{padding-top:36vw}.sky{background:linear-gradient(transparent 30%,#081c24 76%),url(cover.svg) top right/100% auto no-repeat}.welcome p{margin-bottom:1em}.choices{width:100%}.welcome h1{font-size:3.2rem}
+ .welcome{padding:2em 1.5em;width:100%;align-self:flex-end;background:linear-gradient(transparent,#081c24ed 28%)}#home{padding-top:36vw}.sky{background:linear-gradient(transparent 30%,#081c24 76%),url(/art/signal-cover.webp) top right/100% auto no-repeat}.welcome p{margin-bottom:1em}.choices{width:100%}.welcome h1{font-size:3.2rem}
  .route{grid-template-columns:repeat(3,1fr);gap:.45em}.route strong{grid-column:1/-1}.route button{font-size:.9em;padding:.72em}.route strong small{display:inline;margin-left:.9em}#map,#tuner{padding:1em}
 }
 @media(max-width:630px){
@@ -150,7 +150,7 @@ dialog b{color:var(--gold)}
 @media(max-height:550px) and (orientation:landscape){
  #play{max-width:100%}.console{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(17rem,1fr);gap:.7em}.receiver{display:flex;flex-direction:column;align-items:stretch;gap:.63rem}
  .bench,.tray,#scope{padding:.6em}.tools{gap:.3em}.chip{font-size:.8em}.row button{padding:.38em .48em}
- .welcome{padding:1.8em;width:54%;background:none}#home{padding-top:0}.sky{background:linear-gradient(90deg,#0b2029 21%,transparent 75%),url(cover.svg) right center/auto 110% no-repeat}
+ .welcome{padding:1.8em;width:54%;background:none}#home{padding-top:0}.sky{background:linear-gradient(90deg,#0b2029 21%,transparent 75%),url(/art/signal-cover.webp) right center/auto 110% no-repeat}
 }
 
 

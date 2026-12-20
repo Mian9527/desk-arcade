@@ -62,7 +62,7 @@
     activity(false);hide();
     app.className='menu';
     const resume=s?btn('resume',(s.result?'查看结算':'继续对局')+'　'+rules[s.mode].name+' · '+(s.orders.length+1)+' / '+s.limit,'resume'):'';
-    app.innerHTML='<section class="poster"><img src="cover.svg" alt=""><div><small>青 岛　/　六 人 联 邦</small><h1>够级</h1><p>隔座是同伴，对面是对头。</p></div></section>'+
+    app.innerHTML='<section class="poster"><img src="cover.webp" alt=""><div><small>青 岛　/　六 人 联 邦</small><h1>够级</h1><p>隔座是同伴，对面是对头。</p></div></section>'+
       '<section class="ticket"><div class="line"><h2>选一桌</h2><small>单人 ＋ 5 位电脑</small></div>'+
       Object.entries(rules).map(([id,t],i)=>btn('mode','<em>0'+(i+1)+'</em><span><b>'+t.name+'</b><small>'+detail[id]+'</small></span>','choice',flag(id,mode===id))).join('')+
       '<div class="length">'+[1,3,6].map(i=>btn('length',i===1?'单局':i===3?'三局赛':'六局赛','',flag(i,limit===i))).join('')+'</div>'+

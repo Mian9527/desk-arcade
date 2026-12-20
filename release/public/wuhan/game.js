@@ -43,17 +43,12 @@
       });
     }catch{}
   }
-  const dots=['5','28','159','1379','13579','134679','1234679','12346789','123456789'];
   function tile(t,cls='') {
-    if(t===null) return '<span class="tile back"></span>';
-    const n=t%9+1, suit=Math.floor(t/9);
+    if(t===null) return '<span class="tile mj-stone back"></span>';
     const tag=t===s?.wild?'赖':s?.fixed.includes(t)?'杠':'';
     const mark=tag?'<em>'+tag+'</em>':'';
-    let art;
-    if(suit===0) art='<b>'+face(t)[0]+'</b><b>萬</b>';
-    if(suit===3) art='<b>'+('東南西北中發白'[t-27])+'</b>';
-    if(suit===1||suit===2) art='<b>'+n+'</b><i>'+[...dots[n-1]].map(x=>'<u class="d'+x+'"></u>').join('')+'</i>';
-    return '<span role="img" class="tile suit'+suit+' n'+n+' '+cls+(tag?' marked':'')+'" title="'+face(t)+tag+'" aria-label="'+face(t)+tag+'">'+art+mark+'</span>';
+    const art=window.MJTiles.face(face(t));
+    return '<span role="img" class="tile mj-stone '+cls+(tag?' marked':'')+'" title="'+face(t)+tag+'" aria-label="'+face(t)+tag+'">'+art+mark+'</span>';
   }
   const run=(tiles,cls='')=>'<span class="run '+cls+'">'+tiles.map(t=>tile(t)).join('')+'</span>';
   function exposed(p,i) {

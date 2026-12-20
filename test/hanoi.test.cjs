@@ -151,7 +151,10 @@ test('汉诺塔 · 入口、共享脚本顺序、独立资源及按钮引用',()
   assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]),['/chat.js','/solo.js','engine.js','app.js']);
   assert.doesNotMatch(html,/\son\w+=|https?:\/\//);
   for(const name of fs.readdirSync(folder))assert.match(name,/^[a-z]+\.(html|css|js|svg)$/);
-  for(const [,f] of read('style.css').matchAll(/url\(([^)]+)\)/g))assert.ok(read(f).includes('<svg'));
+  for(const [,f] of read('style.css').matchAll(/url\(([^)]+)\)/g)){
+    if(f==='/art/hanoi-cover.webp')assert.equal(fs.readFileSync(path.join(folder,'..',f)).toString('ascii',8,12),'WEBP');
+    else assert.ok(read(f).includes('<svg'));
+  }
   assert.match(read('cover.svg'),/viewBox="0 0 1600 1200"/);
   const ids=new Set([...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]));
   for(const [,k] of app.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.has(k)||k==='close',k);

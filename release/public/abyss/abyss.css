@@ -17,7 +17,7 @@ button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
 svg{width:1.24em;height:1.24em;flex-shrink:0;vertical-align:-.27em}
 #scene,#scene:after,#motes{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 body{isolation:isolate;min-height:100svh}
-#scene{background:#032338 url("cover.svg") center center/cover no-repeat}
+#scene{background:#032338 url("/art/abyss-cover.webp") center center/cover no-repeat}
 #scene:after{content:"";background:linear-gradient(90deg,#02152df0,#03152b6b 36%,transparent 60%),linear-gradient(#05142c63,transparent 28%,transparent 72%,#021025bd)}
 #motes{z-index:0}
 #motes i{position:absolute;bottom:-16px;border-radius:100%;border:1px solid #86ffffa1;box-shadow:inset 2px 1px #d4ffff8c,0 0 9px #4affff80;animation:drift linear infinite}

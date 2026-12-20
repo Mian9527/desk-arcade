@@ -65,7 +65,7 @@
       return btn('resume'+n,`<span>${finished?'查看结算':'继续对局'} · ${table[s.mode].split(' ')[0]}</span><small>${n===1?'短局':('第 '+(s.index+1)+' / 16 局')}　${score(s.scores[0])} 分 ›</small>`,'resume');
     }).join('');
     app.innerHTML=`<section class="menu">
-      <div class="poster"><div><small>琼 岛 茶 座　 /　四 人 桌</small><h1>海南麻将</h1><span>有番接炮　·　无番自摸　·　三道互包</span></div></div>
+      <div class="poster"><div><small>琼 岛 茶 座　 /　四 人 桌</small><h1>海南麻将</h1><span>有番接炮·无番自摸·三道互包</span></div></div>
       <div class="choices"><div class="kicker">一人对三家电脑</div><h2>选张茶桌</h2>
       ${['hai','wen'].map(m=>btn(m,`<strong>${table[m]}</strong><small>${m==='hai'?'海南通行玩法':'可选自定桌规'}</small><span>${rules[m]}</span>`,'option','aria-pressed="'+(mode===m)+'"')).join('')}
       <div class="start">${btn('new1','打一局','gold')}${btn('new16','十六局长桌')}</div>
@@ -103,17 +103,12 @@
     if(back==='pause' && modal!=='pause') {dialog('pause');return;}
     modal='';$('shade').hidden=true;render();
   }
-  const patterns=['','5','28','159','1379','13579','134679','1234679','12346789','123456789'];
   function tile(t,cls='',pos=-1) {
-    if(t<0) return '<span class="tile back" role="img" aria-label="暗牌"></span>';
-    const n=t%9+1, suit=Math.floor(t/9);
-    let face;
-    if(suit===0) face='<b>'+'一二三四五六七八九'[n-1]+'</b><em>万</em>';
-    else if(suit<3) face=`<small>${n}</small><span class="pips n${n}">${[...'123456789'].map(x=>patterns[n].includes(x)?'<i></i>':'<u></u>').join('')}</span>`;
-    else face=`<b>${E.name(t)}</b>`;
+    if(t<0) return '<span class="tile mj-stone back" role="img" aria-label="暗牌"></span>';
+    const face=window.MJTiles.face(E.name(t));
     const tag=pos===-1?'span':'button';
     const attrs=pos===-1?' role="img"':' data-do="select'+pos+'" aria-pressed="'+(pos===selected)+'"';
-    return `<${tag} class="tile suit${suit} t${t} ${cls}" title="${E.name(t)}" aria-label="${E.name(t)}"${attrs}>${face}</${tag}>`;
+    return `<${tag} class="tile mj-stone ${cls}" title="${E.name(t)}" aria-label="${E.name(t)}"${attrs}>${face}</${tag}>`;
   }
   function melds(p) {
     return p.melds.map(m=>`<span class="meld" title="${m.from<0?'暗杠':names[m.from]+'供牌'}">${m.tiles.map(x=>tile(x)).join('')}<small>${m.from<0?'暗':names[m.from][0]}</small></span>`).join('');

@@ -25,7 +25,7 @@ small,#record,label{font-weight:700;color:#815327}
 main{margin:auto;display:grid;gap:clamp(14px,2vw,36px);align-items:center;justify-content:center;min-height:calc(100dvh - 64px);padding:24px}
 #home{max-width:1330px;grid-template-columns:minmax(0,1.5fr) minmax(370px,1fr)}
 .paper{color:var(--ink);background:linear-gradient(115deg,#fff6df66,transparent 55%),var(--paper);border:1px solid #d1bc8e;border-radius:12px;box-shadow:0 18px 45px #031c215e,inset 0 0 0 5px #f6eaca,inset 0 0 0 6px #c8b68d;padding:clamp(20px,2vw,36px)}
-.poster{aspect-ratio:4/3;background:linear-gradient(30deg,#031d23 1%,transparent 45%),url(cover.svg) center/cover;border:1px solid #ad945d;border-radius:14px;display:flex;align-items:end;padding:6%;box-shadow:0 18px 50px #00151973,inset 0 0 0 6px #0b292b77,inset 0 0 0 7px #fad67f88}
+.poster{aspect-ratio:4/3;background:linear-gradient(30deg,#031d23 1%,transparent 45%),url(/art/junqi-cover.webp) 98% center/cover;border:1px solid #ad945d;border-radius:14px;display:flex;align-items:end;padding:6%;box-shadow:0 18px 50px #00151973,inset 0 0 0 6px #0b292b77,inset 0 0 0 7px #fad67f88}
 .poster small{color:var(--gold);font-size:clamp(10px,1vw,15px)}
 .poster h1{font-size:clamp(66px,8vw,122px);line-height:1.2;text-shadow:0 5px #732f1b;letter-spacing:.08em}
 .poster p{font-size:clamp(13px,1.3vw,20px);letter-spacing:.25em}
@@ -102,7 +102,7 @@ aside p+p{margin-top:12px}
  header{height:50px;font-size:14px;padding:0 12px}
  header strong{font-size:17px}
  #home{max-width:530px;min-height:0;grid-template-columns:100%;padding:14px;gap:12px}
- .poster{aspect-ratio:2.25;background-position:center 66%}
+ .poster{aspect-ratio:2.25;background-position:center 29%}
  .poster h1{font-size:14vw}
  .options{gap:10px;padding:20px}
  .options button{padding:7px}

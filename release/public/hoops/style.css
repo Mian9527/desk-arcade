@@ -15,7 +15,7 @@ small,.strap{font-weight:800;letter-spacing:1.5px;color:var(--mint)}
 main{display:grid;justify-items:center;padding:0 3vw 42px}
 #home,#game{width:min(94vw,1400px,146vh);border:2px solid #345171;border-radius:16px;overflow:hidden;background:var(--ink);box-shadow:0 24px 64px #03081580}
 #home{margin-top:clamp(6px,6vh,95px);display:grid;grid-template-columns:1.85fr 1fr;width:min(94vw,1320px,152vh)}
-.poster{min-height:540px;position:relative;background:linear-gradient(85deg,#071326fa,#0913289c 29%,transparent 57%),linear-gradient(0deg,#081327d9,transparent 27%),url(cover.svg) 58% center/cover}
+.poster{min-height:540px;position:relative;background:linear-gradient(85deg,#071326fa,#0913289c 29%,transparent 57%),linear-gradient(0deg,#081327d9,transparent 27%),url(/art/hoops-cover.webp) 97% center/cover}
 .copy{position:absolute;left:6%;bottom:8%}
 .copy strong,.strap{display:inline-block;transform:skew(-8deg);background:var(--mint);color:var(--ink);padding:5px 13px;font-size:14px}
 h1{font-size:clamp(86px,min(10vw,16vh),156px);font-weight:1000;transform:skew(-10deg) rotate(-6deg);line-height:.96;margin:24px 0 36px;letter-spacing:-.06em;-webkit-text-stroke:.025em;filter:drop-shadow(0 7px #102048) drop-shadow(-4px 4px #00adac)}

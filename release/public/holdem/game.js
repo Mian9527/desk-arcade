@@ -78,7 +78,7 @@
     $('#pause').hidden=true;
     const c=g?.config??{n:6,depth:100,rate:4,bb:10};
     app.innerHTML=`<section class="lobby">
-      <div class="art"><img src="cover.svg" alt=""><div class="brand">
+      <div class="art"><img src="cover.webp" alt=""><div class="brand">
       <small>◆　澳门常规桌　 /　无限注　◆</small>
       <h1>德州扑克</h1>
       <p>两张底牌，五张公牌。读懂每一次加注。</p></div></div>

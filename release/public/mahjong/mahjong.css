@@ -5,7 +5,7 @@ html{background:#042423;font-family:"Microsoft YaHei UI","Microsoft YaHei","Ping
 body,h1,h2,p,ol{margin:0;padding:0}
 body{min-height:100dvh;background:#082826;isolation:isolate}
 body:before,body:after{position:fixed;inset:0;content:'';z-index:-1;pointer-events:none}
-body:before{background:url(cover.webp) center/cover no-repeat}
+body:before{background:linear-gradient(90deg,#082826 0%,transparent 26%) right center/min(100vw,133.333dvh) 100% no-repeat,url(cover.webp) right center/contain no-repeat}
 body:after{background:linear-gradient(90deg,#022520c9,transparent 55%),linear-gradient(0deg,#041f21b8,transparent 16%,transparent 80%,#07141166)}
 main{min-height:100dvh;position:relative}
 button,a,input{font:inherit;color:inherit;touch-action:manipulation}
@@ -284,7 +284,7 @@ button.suit{padding:.48em .95em;flex-direction:column;gap:.13em;background:linea
 }
 @media(max-width:760px) and (min-height:541px),(orientation:portrait) and (max-width:760px),(max-aspect-ratio:4/5){
  :root{--bar:54px}
- body:before{background-size:auto 67dvh;background-position:82% top}
+ body:before{background-image:url(cover.webp);background-size:100% auto;background-position:center var(--bar)}
  body:after{background:linear-gradient(0deg,#032c28 36%,transparent 67%,#00171944)}
  #home{padding:2em 0 4vh;align-items:flex-end;justify-content:center}
  .launch{width:min(87vw,360px)}
@@ -361,7 +361,7 @@ button.suit{padding:.48em .95em;flex-direction:column;gap:.13em;background:linea
 @media(orientation:landscape) and (max-height:540px){
  :root{--bar:40px}.gamebar,.playing .gamebar{font-size:11px;padding-inline:2vw}
  .gamebar :is(button,a),.playing .gamebar :is(button,a){min-height:2.3em;padding:.3em .72em}
- body:before{background-size:cover;background-position:center}
+ body:before{background-position:right center}
  body:after{background:linear-gradient(90deg,#022520cc,transparent 60%)}
  #home{justify-content:flex-start;align-items:center;padding:0 5vw 3vh}
  .launch{width:max(38vw,265px);max-width:370px;font-size:clamp(11px,3.1dvh,14px)}

@@ -41,7 +41,7 @@ header a{padding-left:0}
 .hero{grid-area:1/2;position:relative;isolation:isolate}
 .hero:before,.hero:after{position:absolute;content:"";inset:-1.1%;border:1px solid #bb955b88;border-radius:46% 46% 20% 20%/45% 45% 17% 17%;transform:rotate(3deg);z-index:-1}
 .hero:after{transform:rotate(-3deg)}
-.hero img{display:block;width:100%;aspect-ratio:4/3;border-radius:46% 46% 20% 20%/45% 45% 17% 17%;box-shadow:0 2em 5em #04162299;border:var(--border)}
+.hero img{display:block;object-fit:cover;object-position:86% center;width:100%;aspect-ratio:4/3;border-radius:46% 46% 20% 20%/45% 45% 17% 17%;box-shadow:0 2em 5em #04162299;border:var(--border)}
 .eyebrow{color:#9edac5;font-size:.9em;font-weight:600;letter-spacing:.12em}
 h1{font-size:min(6.8vw,11.8dvh);font-weight:900;color:var(--cream);letter-spacing:.08em;line-height:1.46;text-shadow:0 3px #b3874c,0 .08em .16em #041b28}
 .tag{margin-bottom:2em;font-size:1.05em}
