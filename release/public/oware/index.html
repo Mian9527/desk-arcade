@@ -56,6 +56,15 @@
     </section>
   </main>
   <div id="notice" role="status"></div>
-  <dialog id="dialog" aria-labelledby="heading"><h2 id="heading"></h2><div id="details"></div><div id="choices"></div></dialog>
+  <dialog id="dialog" aria-labelledby="heading">
+    <div class="dialogTitle">
+      <h2 id="heading"></h2>
+      <button type="button" id="guideClose" class="arcade-guide-close" aria-label="关闭" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <div id="details"></div>
+    <div id="choices"></div>
+  </dialog>
 </body>
 </html>

@@ -45,9 +45,10 @@ test('manual close forwards exactly one return action and never guesses between 
   const {w,doc}=fixture();
   let pinned,returns=0,stopped=0;
   const back={click(){returns++}},other={click(){assert.fail('wrong manual action')}};
-  const panel={style:{overflowY:'auto'},scrollTop:100,classList:new Set(),
+  const grain='radial-gradient(white, transparent)',paper='rgb(255, 242, 206)';
+  const panel={style:{overflowY:'auto',backgroundImage:grain,backgroundColor:paper},scrollTop:100,classList:new Set(),
     querySelectorAll:selector=>selector==='#back'?[back]:[other,back]};
-  const heading={parentElement:panel,style:{color:'rgb(42, 50, 68)'},
+  const heading={parentElement:panel,style:{color:'rgb(42, 50, 68)',setProperty(key,value){this[key]=value}},
     querySelector:()=>pinned,append(button){assert.equal(pinned,undefined);pinned=button}};
   doc.querySelector=s=>s==='#title'?heading:null;
   doc.createElement=tag=>({tag,classList:new Set(),remove(){pinned=undefined},
@@ -57,6 +58,8 @@ test('manual close forwards exactly one return action and never guesses between 
   assert.equal(pinned,undefined);
   guide('#title','#back');
   assert.equal(panel.scrollTop,0);
+  assert.ok(panel.classList.has('arcade-guide-scroll'));
+  assert.equal(heading.style['--guide-surface'],`${grain}, linear-gradient(${paper},${paper}), var(--guide-paper)`);
   assert.equal(pinned.tag,'button');
   assert.equal(pinned.type,'button');
   assert.equal(pinned['aria-label'],'关闭');
@@ -64,7 +67,9 @@ test('manual close forwards exactly one return action and never guesses between 
   const click=()=>pinned.onclick({stopPropagation(){stopped++}});
   click();
   assert.equal(returns,1);
+  panel.style={overflowY:'visible',backgroundImage:'none',backgroundColor:'rgba(0, 0, 0, 0)'};
   guide('#title',()=>{returns+=10});
+  assert.equal(heading.style['--guide-surface'],'var(--guide-paper)');
   click();
   assert.equal(returns,11);
   assert.equal(stopped,2);

@@ -56,15 +56,24 @@
     el.textContent=text;el.className=kind;el.onclick=action;return el;
   }
   let dismiss;
-  function popup(title,content,actions,cancel) {
+  function popup(title,content,actions,cancel,reading=false) {
     $('heading').textContent=title;
+    $('guideClose').hidden=!reading;
     $('details').innerHTML=content;
     $('choices').replaceChildren(...actions.map(([label,fn],i)=>button(label,fn,i?'':'primary')));
     dismiss=cancel;
     if(!dialog.open) dialog.showModal();
     dialog.scrollTop=0;
-    $('choices').firstChild?.focus({preventScroll:true});
+    if(reading) {
+      $('details').scrollTop=0;
+      $('details').tabIndex=0;
+      $('details').focus({preventScroll:true});
+    } else {
+      $('details').tabIndex=-1;
+      $('choices').firstChild?.focus({preventScroll:true});
+    }
   }
+  $('guideClose').onclick=()=>dismiss?.();
   dialog.oncancel=e=>{e.preventDefault();dismiss?.()};
   const close=()=>dialog.close();
   function stop() {
@@ -94,8 +103,7 @@
     <p><strong>三　喂子</strong>　对岸空了必须选能播过河的坑。无法喂子、相同盘面与行棋方第三次出现，或连续 100 手无人收子时，各收己岸余子，比总数。</p>
     <p><strong>看路线</strong>　左上是坑号，下方是粒数。绿标显示播入数，橙圈表示能收，金点为落点。点选后再点同坑或按播种按钮。键盘 1–6 从左到右选坑，回车确认，Esc 暂停。切出自动暂停。</p>
     <p>悔棋退回上次由你决定的那一手，同屏每次退一手。结算后只可复盘。三种模式分别自动保存未完对局，存档仅在本机。</p>`,
-      playing?[['返回对局',back]]:[['试试第一题',()=>request('lesson',0,close)],['知道了',close]],back);
-    window.ArcadeSolo?.guide?.('#heading','#choices button:last-child');
+      playing?[['返回对局',back]]:[['试试第一题',()=>request('lesson',0,close)],['知道了',close]],back,true);
   }
   function lessons() {
     popup('残局练习','<p class="center">执南岸，在限定的己方手数内赢棋。可查看提示。</p><div id="list" class="grid"></div>',

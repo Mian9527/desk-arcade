@@ -3,37 +3,59 @@
 .arcade-guide-scroll:has(.arcade-guide-close):not(:has([hidden] .arcade-guide-close)){
   /* A padded scrollport otherwise exposes a line of text ABOVE the sticky bar. */
   padding-block-start:0!important;
+  scroll-padding-block-start:clamp(4.5rem,10vh,7rem);
+  overscroll-behavior:contain;
 }
+dialog:modal:has(.arcade-guide-close:not([hidden])){overscroll-behavior:contain}
+dialog:modal:has(.arcade-guide-close:not([hidden]))::backdrop{overflow:hidden;overscroll-behavior:contain}
 .arcade-guide-scroll:has(.arcade-guide-close):not(:has([hidden] .arcade-guide-close))>:first-child:not(h2,[hidden]){
   margin-block-start:.55rem;
 }
 h2:has(> .arcade-guide-close){
   --guide-paper:#0d2532;
   position:sticky;
-  top:0;
+  inset-block-start:0;
   z-index:6;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
   padding-block:clamp(7px,1vh,12px);
-  background:var(--guide-paper);
-  background:color-mix(in srgb,var(--guide-paper) 95%,currentColor);
-  border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);
-  text-wrap:balance;
+  border-block-end:1px solid color-mix(in srgb,currentColor 24%,transparent);
+  overflow-wrap:anywhere;
+  container:arcade-title / scroll-state;
 }
 h2:has(> .arcade-guide-close.on-paper){--guide-paper:#fff6e3}
+/* The frame and its artwork stay visible above the fold. Paint behind the
+   title only when it covers text. Older engines retain a solid header. */
+h2:has(> .arcade-guide-close)::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:var(--guide-surface,var(--guide-paper));
+}
+@supports (container-type:scroll-state){
+  h2:has(> .arcade-guide-close)::before{visibility:hidden}
+  @container arcade-title scroll-state(stuck:top){
+    h2:has(> .arcade-guide-close)::before{visibility:visible}
+  }
+}
+.arcade-guide-scroll>h2:first-child:has(> .arcade-guide-close){
+  padding-block-start:clamp(14px,2vh,28px);
+}
 h2>button.arcade-guide-close{
   all:unset;
   box-sizing:border-box;
   position:relative;
   flex:none;
-  --close-size:40px;
+  --close-size:44px;
   width:var(--close-size);
   height:var(--close-size);
   min-width:var(--close-size);
   max-width:var(--close-size);
-  border:1px solid color-mix(in srgb,currentColor 32%,transparent);
+  border:1px solid color-mix(in srgb,currentColor 56%,transparent);
   border-radius:12px;
   background:color-mix(in srgb,currentColor 9%,transparent);
   color:inherit;
@@ -55,6 +77,14 @@ h2>button.arcade-guide-close::after{transform:rotate(-45deg)}
 h2>button.arcade-guide-close:is(:hover,:active){background:color-mix(in srgb,currentColor 18%,transparent)}
 h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-height:500px){
-  h2:has(> .arcade-guide-close){padding-block:3px;line-height:1.2}
-  h2>button.arcade-guide-close{--close-size:36px}
+  h2:has(> .arcade-guide-close),.arcade-guide-scroll>h2:first-child:has(> .arcade-guide-close){padding-block:5px;line-height:1.2}
+  h2>button.arcade-guide-close{--close-size:40px}
+}
+@media(pointer:coarse){
+  h2>button.arcade-guide-close{--close-size:44px}
+}
+@media(forced-colors:active){
+  h2:has(> .arcade-guide-close)::before{background:Canvas}
+  h2>button.arcade-guide-close{border-color:ButtonText}
+  h2>button.arcade-guide-close::before,h2>button.arcade-guide-close::after{background:ButtonText}
 }

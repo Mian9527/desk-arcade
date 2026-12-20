@@ -315,6 +315,40 @@ function controls(initial=null,blocked=false) {
   };
 }
 
+test('入门说明每次从顶部阅读，关闭和 Esc 均回到原棋局，其他弹窗保留自己的操作',()=>{
+  const {click,el,document,active,read}=controls();
+  click('guide');
+  assert.equal(el.heading.textContent,'播棋入门');
+  assert.equal(el.guideClose.hidden,false);
+  assert.equal(document.activeElement,el.details);
+  assert.equal(el.details.tabIndex,0);
+  el.details.scrollTop=200;
+  click('guideClose');
+  assert.equal(el.dialog.open,false);
+  click('guide');
+  assert.equal(el.details.scrollTop,0);
+  click('choices',1);
+  click('lessons');
+  assert.equal(el.guideClose.hidden,true);
+  assert.equal(el.details.tabIndex,-1);
+  assert.equal(document.activeElement,el.choices.firstChild);
+  click('choices',0);
+  click('quick');
+  const before=read().quick;
+  for(const exit of [()=>click('guideClose'),()=>el.dialog.oncancel({preventDefault(){}}),()=>click('choices',0)]){
+    click('guide');
+    assert.equal(active.at(-1),false);
+    assert.equal(el.choices.firstChild.textContent,'返回对局');
+    exit();
+    assert.equal(el.dialog.open,false);
+    assert.equal(active.at(-1),true);
+    assert.deepEqual(read().quick,before);
+  }
+  click('pause');
+  assert.equal(el.guideClose.hidden,true);
+  assert.equal(el.heading.textContent,'棋局暂停');
+});
+
 test('重复数字只预览，空坑清掉旧选择，回车尊重焦点，聊天不触发落子',()=>{
   const ui=controls(),{click,key,el,read}=ui;
   click('quick');

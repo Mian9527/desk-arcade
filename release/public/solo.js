@@ -24,17 +24,26 @@
    close.className='arcade-guide-close';
    close.setAttribute('aria-label','关闭');
    close.title='关闭';
-   // Keep each game's heading colour on a contrasting, opaque reading strip.
+   // Fallback for translucent panels, with the game's own surface on top.
    const rgb=getComputedStyle(heading).color.match(/\d+/g);
    if(rgb&&rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<145)close.classList.add('on-paper');
    close.onclick=e=>{e.stopPropagation();exit()};
    heading.append(close);
+   const layers=[];
    for(let el=panel;el&&el!==document.body;el=el.parentElement){
-     if(!/auto|scroll/.test(getComputedStyle(el).overflowY))continue;
+     const {backgroundColor:color,backgroundImage:image,overflowY}=getComputedStyle(el);
+     if(!layers.length){
+       if(image&&image!=='none')layers.push(image);
+       if(color&&color!=='rgba(0, 0, 0, 0)')layers.push(`linear-gradient(${color},${color})`);
+     }
+     if(!/auto|scroll/.test(overflowY))continue;
      el.classList.add('arcade-guide-scroll');
      el.scrollTop=0;
      break;
    }
+   // Always terminate translucent layers with an opaque backing, even when
+   // the page is the scroller or this heading is reused by a different guide.
+   heading.style.setProperty('--guide-surface',[...layers,'var(--guide-paper)'].join(', '));
  }
  const memo=document.createElement('dialog');
  memo.setAttribute('aria-label','随手记');
