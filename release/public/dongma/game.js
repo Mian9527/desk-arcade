@@ -3,6 +3,7 @@
   const E=Dongma,{rules,names,verbs,label,open,exposed,waits,remove}=E;
   const $=id=>document.getElementById(id),page=$('page'),sheet=$('sheet');
   const key='dongma.table.v1';
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
   let saved=null,s=null,id='ice',timer,held=false,selected=-1,tip='',hintMove='',fast=false,sound=true,ctx,mode='',returnMode='';
   let order=[],audioKey='dongma.sound';
   try{

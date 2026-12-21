@@ -110,11 +110,13 @@ class MahjongRooms{
     const dealer=prev?.first??(prev?(prev.dealer+1)%4:r.solo?0:randomInt(4));
     r.game=Game.create(players,r.opts,dealer);
     r.handNo++;
+    this.record?.(r);
     this.update(r);
   }
   move(r,seat,m){
     const step=r.game.step;
     Game.act(r.game,seat,m);
+    this.record?.(r,seat,m,seat>=r.humans||!!r.users[seat]?.auto);
     this.update(r,step!==r.game.step);
   }
   update(r,boundary=true){

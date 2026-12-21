@@ -4,6 +4,7 @@
   const app=$('app'), panel=$('panel'), names=['你','青岚','阿渡','竹舟'];
   const flowers=['黑桃','红桃','梅花','方块'];
   const opts={players:4,mode:'plain',goal:500};
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s=null, slot='', paused=false, timer, ctx, muted=false, order=0, pending=null;
   let give=[], take=null, hint='';
   const warn=why=>{

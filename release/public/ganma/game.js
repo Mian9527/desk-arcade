@@ -37,6 +37,7 @@
   }
   function soundText(){$('sound').textContent=sound?'音效开':'音效关'}
   soundText();
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>m);
   let mode='nc',human=1,m=null,timer,screen='menu',overlay='',viewer=0;
   let pick=-1,tip='',sorted=false,fast=false,confirmLimit=1,guideBack='';
   function name(i){return i<m.humans?(m.humans===1?'你':'玩家'+nums[i]):['','阿棠','小渔','砚舟'][i]}

@@ -16,6 +16,7 @@
   let storage;
   try { storage = window.localStorage; } catch {}
   const {data,warning} = Loom.read(storage,catalog);
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>state);
   let scene, state, index, race, page = 0, modal, running = false, lastTime, audio;
   let cursor = -1, tool = 1, clues, tiles, drag, tip, errorTimer, lastSave;
   function alertSave(text) {

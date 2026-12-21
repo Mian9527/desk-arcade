@@ -25,6 +25,7 @@
   function load(k){try{return localStorage.getItem('club.'+k)}catch{blocked=true;return null}}
   function write(k,v){try{localStorage.setItem('club.'+k,JSON.stringify(v));blocked=false}catch{blocked=true}}
   const old=load('season');
+  globalThis.window?.ArcadeSolo?.track?.('sim',()=>career);
   let career=C.restore(old),corrupt=!!old&&!career;
   const rec={games:0,wins:0,goals:0,streak:0,best:0,tier:0};
   try{const data=JSON.parse(load('record'));for(const k of Object.keys(rec))if(Number.isSafeInteger(data[k])&&data[k]>=0&&data[k]<1e9)rec[k]=data[k]}catch{}

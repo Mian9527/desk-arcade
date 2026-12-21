@@ -46,6 +46,7 @@
   function audioLabel(){$('sound').textContent='音效 '+(sound?'开':'关')}
   $('sound').onclick=()=>{$('sound').blur();sound=!sound;audio();set('sound',sound?'on':'off');audioLabel();chime([520,780])};
   audioLabel();
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>s);
   let s=null,type=0,loc=0,power=false,flight=null,fx=null,live=false,frame=0,clock=0,last=0;
   const ended=()=>s.stage==='done'||s.stage==='next';
   const inning=n=>n.round+' 局'+(n.side?'下':'上');

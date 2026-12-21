@@ -5,6 +5,7 @@
   const key='gomoku.records.v1';
   let data=E.blank();
   try { data=E.load(localStorage.getItem(key)); } catch { $('storage').hidden=false; }
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>game);
   let game=null, phase='menu', timer, audio, dismiss, cursor=null, hint=null, note='';
   let reviewFrom, step=0;
   const colour=c=>c===1?'黑':'白';

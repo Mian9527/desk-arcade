@@ -5,6 +5,7 @@
   let storage;
   try{storage=window.localStorage}catch{}
   const profile=C.read(storage);
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>state);
   let state,dir=1,swapped=false,mode='home',busy=false,token=0,hover=-1;
   let audio,backAction,feedback='';
   function warn(message){

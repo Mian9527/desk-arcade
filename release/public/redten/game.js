@@ -8,6 +8,7 @@
   const label=c=>suit(c)+point(c), signed=n=>n>0?'+'+n:String(n);
   const btn=(id,label,cls='',disabled=false)=>`<button class="${cls}" data-do="${id}" ${disabled?'disabled':''}>${label}</button>`;
   const key='redten.table.v1', prefs='redten.settings.v1';
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s,table='fast',flat=false,sound=true,quick=false,grouped=false,ctx;
   let playing=false,selected=[],timer,hintIndex=0,message='',panel='',inMenu=true;
   const rules={

@@ -15,6 +15,7 @@
     gl:'首圈留意庄家的第一张牌。向同一家要牌三次，双方自摸都可能让对方包付。'
   };
   const key='guangxi.game.v1';
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>game);
   let game=null,saved=null,city='nn',horses=2,mode='menu',timer,selected=-1,note='',sorted=true;
   let speed=1, sound=true, audio, dialogMode='', hand=[],pendingStart=1;
   function warn(t) { $('warning').hidden=!t; $('warning').textContent=t; }

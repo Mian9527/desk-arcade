@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
   const H=Holdem,$=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
   let g=null,home=true,paused=false,timer,fast=false,sound=true,audio,amount=0;
   let recent=[],saved=[],view,index,kind,origin;
   const key='holdem.table.v1';

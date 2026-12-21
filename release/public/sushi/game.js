@@ -12,6 +12,7 @@
   };
   const store = 'sushi.save.v1';
   let player = profile(), sound = true;
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>round);
   let round, state = 'home', panel, frame, last, previousFocus, bookOrigin;
   let trial, receipt, strategy = 0;
   let resultReady = 0, resultPress = null;

@@ -53,6 +53,7 @@
   $('audio').onclick=()=>{
     sound=!sound;store('sound',sound?'on':'off');audioLabel();unlock();tone(600,750,.12,.09);
   };
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>g);
   let g=null,page='home',prior='home',pending=null;
   let config={points:301,vs:'cpu',level:1};
   let center={x:0,y:0},hold=null,flight=null,now=0,stamp=0,cpuAt=0,lastLift=null;

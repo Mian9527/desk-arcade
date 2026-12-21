@@ -3,6 +3,7 @@
   const E=window.OrbitEngine;
   const $=id=>document.getElementById(id);
   const canvas=$('sky'), flight=window.OrbitFlight(canvas,E);
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>state);
   let state, screen='home', mode='short', portrait=false, previous='', lastSave=0;
   let pointer=null, pendingDash=false, frame=0, lastTime=0, remainder=0, noticeUntil=0;
   const keys=new Set(), memory=new Map(), seen=new Set();

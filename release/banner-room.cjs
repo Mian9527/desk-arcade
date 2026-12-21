@@ -113,6 +113,7 @@ class BannerRooms{
     r.ply=0;this.advance(r);
   }
   advance(r,ev=null){
+    this.record?.(r,ev);
     r.rev++;
     if(playing(r)&&r.game.ply!==r.ply){
       r.ply=r.game.ply;

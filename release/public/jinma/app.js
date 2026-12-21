@@ -2,6 +2,7 @@
 (()=>{
 const E=window.Jinma,$=id=>document.getElementById(id),root=$('main'),sheet=$('sheet');
 const key='jinma.session.v1',pref='jinma.sound';
+globalThis.window?.ArcadeSolo?.track?.('tiles',()=>game);
 let game=null,mode='push',wind=false,sound=true,ctx,fast=false,screen='menu',overlay='',timer;
 let selected=-1,reverse=false,tip='',suggested=-1;
 function warn(message){$('warning').textContent=message}

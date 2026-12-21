@@ -29,6 +29,7 @@
   $('sound').onclick=()=>{
     profile.sound=!profile.sound;unlock();tone(530,850,.16);save();soundText();$('sound').blur();
   };
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>s);
   let screen='home',selected=0,portrait=0,s,fx=[],intro=0,feedback='',until=0;
   let last=0,carry=0,queue=null,frame=0;
   let tapDir=0,tapTicks=0,guardTicks=0;

@@ -2,6 +2,7 @@
 (() => {
   const E=Feiqi, M=AirMap, $=id=>document.getElementById(id);
   const saveKey='feiqi-v1', soundKey='feiqi-sound';
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>g);
   let g,mode='menu',timer,locked=false,auto=false,fast=false,sound=true,audio;
   let saved=null,records=[];
   const penalty={lead:'退回最前的在途机',all:'全队重飞（含已归航）',pass:'停掷换人',none:'不罚继续掷'};

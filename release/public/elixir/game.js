@@ -16,6 +16,7 @@
     if(!volatile) try {localStorage.setItem(key+name,v)}
     catch {volatile=true;$('warning').hidden=false}
   }
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>game);
   let sound=read('sound')!=='off', ctx, game=null, popup='', timer, prevFocus, status;
   const best=name=>Math.min(99999,Math.max(0,parseInt(read('best.'+name),10)||0));
   const slot=mode=>mode==='lesson'?'quick':mode;

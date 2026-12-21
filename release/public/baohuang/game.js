@@ -4,6 +4,7 @@
   const $=id=>document.getElementById(id);
   const scene=$('scene'), shade=$('shade'), sheet=$('sheet');
   const key='baohuang.save.v1';
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
   let game,playing=false,mode='home',overlay='',timer,fast=false,sortMode=0;
   let picked=[],hint=0,notice='',ctx,sound=true,config={table:'qd',kill:5,bonus:false};
   const signed=n=>n>0?'+'+n:String(n);

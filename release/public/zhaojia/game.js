@@ -7,6 +7,7 @@ const players=['你','阿岚','望舒','石头'], marks={H:'♥',D:'♦',S:'♠'
 const btn=(act,label,cls='',off=false)=>`<button data-act="${act}" class="${cls}" ${off?'disabled':''}>${label}</button>`;
 const signed=n=>n>0?'+'+n:n;
 const key=n=>'zhaojia.v1.'+n;
+globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
 let g=null,table='cs',layer='',selected=[],note='',timer,showLast=false,byPair=false,ctx,focusBefore;
 let warning='',sound=true,fast=false;
 function warn(msg){warning=msg;$('notice').textContent=msg}

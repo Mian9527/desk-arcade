@@ -8,6 +8,7 @@ const maps=[
  {left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',attack:'Period',swap:'Slash',pass:'Comma'}
 ];
 const hints=['J','K','L','逗号','句号','斜杠'];
+globalThis.window?.ArcadeSolo?.track?.('sport',()=>g);
 let g=null,playing=false,last=0,acc=0,audio,escapeAction=null,data=V.fresh(),storage,runTo;
 const buffered=[null,null];
 const setText=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v};

@@ -154,6 +154,10 @@ async function invite(){
  }
 }
 function send(msg){if(ws?.readyState===1)ws.send(JSON.stringify(msg))}
+function recordProgress(){
+ if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.players.map(p=>({hp:p.hp,score:p.score,kills:p.kills}))}});
+}
+setInterval(recordProgress,2000);
 function disconnect(){
  if(!ws)return;
  const prev=ws;ws=null;
@@ -484,7 +488,7 @@ function nextScore(){
 function finish(){
  if(ended)return;
  ended=true;scores=momentsFor(records);cancelAnimationFrame(raf);cancelInput();
- if(game){send({op:'state',active:false});disconnect()}
+ if(game){recordProgress();send({op:'state',active:false});disconnect()}
  if(state.winner===me)[523,659,784,1047].forEach((h,i)=>tone(h,.32,i*.127));
  else tone(330,.6,0,242);
  results();

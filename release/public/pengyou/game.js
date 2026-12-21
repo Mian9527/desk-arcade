@@ -21,6 +21,7 @@
   }
   let mode=Object.hasOwn(tables,read('last'))?read('last'):'quick', n=5, humans=1, drop=false;
   let sound=read('sound')!=='off',fast=read('speed')==='fast',sort=0, audio;
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
   let g=null, paused=false, viewer=-1, selected=[], calls=[], message='', job, toastTimer;
   let lastStamp='', flash='', cursor=0;
   const names=['你','青岚','照水','阿满','松风','小棠'];

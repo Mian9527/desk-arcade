@@ -3,6 +3,7 @@
   const E=window.Yunma,$=id=>document.getElementById(id),app=$('game'),sheet=$('sheet');
   const {names,tables,tile}=E;
   const key='yunma.series.v1',soundKey='yunma.sound';
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
   let s=null,saved=null,mode='bird',bonus=false,live=false,sound=true,audio=null;
   let timer,fast=false,sort=true,selected=-1,tip='',ordered=[],options=[],previous='',resumeWhenClosed=false;
   const points=n=>n>0?'+'+n:String(n);

@@ -2,6 +2,7 @@
 (() => {
   const B=Beacon, $=id=>document.getElementById(id);
   const modal=$('modal'), ocean=$('ocean');
+  globalThis.window?.ArcadeSolo?.track?.('strategy',()=>state);
   let state=null, map=0, mode='short', daily=false, speed=1, screen='', tick=0, last=0, animation=0, clock=0;
   let view=freshView(), audio, lastShot=0, messageUntil=0, lastSave=0, result='', startBest=0, chargingId=0;
   function freshView(){return {selected:-1,hover:-1,kind:0,pending:false,moving:false,aim:false,cursor:null}}

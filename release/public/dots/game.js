@@ -67,6 +67,7 @@
       });
     } catch {}
   }
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>game);
   let game=null,past=[],phase='menu',timer=null,selected=-1,hint=null,reading=null;
   let goal=0,setup,confirmAction,helpResume=false,drag=null;
   const slot=s=>s.cfg.mode==='cup'?'tour':'table';

@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id),E=window.Twins,key='twins.v1';
 const panel=$('panel'),canvases=[...document.querySelectorAll('#scenes canvas')];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>g);
 let data,scene,mode,g,chapter=0,hard=false,playing=false,boards,ac,frame,last=0,guide=false;
 let plan,mark=null,advice=null;
 const gestures=new Map(),total=E.levels.length,firstPair=E.levels.findIndex(l=>l.paired);

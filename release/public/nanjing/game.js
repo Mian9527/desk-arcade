@@ -4,6 +4,7 @@
   const who=['你','栖霞','白鹭','乌衣'], labels={peng:'碰',direct:'明杠',add:'补杠',dark:'暗杠',pass:'过',hu:'胡牌',next:'下一局'};
   const events={self:'自摸',hit:'接炮',rob:'抢杠',flower:'补花自摸',kong:'杠上开花',bloom:'花杠开',snap:'快照',sweep:'十四花整铲'};
   const key='nanjing.game.v1', audioKey='nanjing.sound';
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>state);
   let state=null, mode='south', bonus=false, active=false, timer, screen='menu', selected=-1, tip='', ordered=true, fast=false, audio, muted=false;
   function read(k){try{return localStorage.getItem(k)}catch{warn();return null}}
   function warn(){ $('notice').textContent='本机存储不可用，请在本页继续。刷新可能丢失进度。' }

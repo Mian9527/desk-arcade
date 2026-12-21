@@ -2,6 +2,7 @@
 (()=>{
 const E=window.Fuma,{name,names,rules}=E;
 const $=id=>document.getElementById(id),app=$('app'),panel=$('panel');
+globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
 let s,previous=[],id='fu',length=1,paused=true,timer,selected=-1,tip='',mark=-1,speed=650,mode='',sound=true,ctx;
 const sign=n=>n>0?'+'+n:n;
 const slot=()=> 'fuma.v1.'+length;

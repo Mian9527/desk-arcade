@@ -7,6 +7,7 @@
   const labels = ['经典 3 · 5 · 7', '随机三堆', '随机四堆', '随机五堆', '随机六堆'];
   const rules = ['取尽者胜', '取尽者负'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>g);
   let view, g, route, timer, row, count, reviewAt, returnTo, hint, audio, storage, book;
   let level = 0, rule = 0, first = 0, shape = 0;
   const modal = $('modal');

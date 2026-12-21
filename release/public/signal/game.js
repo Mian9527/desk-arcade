@@ -6,6 +6,7 @@ const key='signal.radio.v1';
 let storeOK=true,raw='';
 try{raw=localStorage.getItem(key)}catch{storeOK=false}
 const data=E.restore(raw);
+globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>state);
 let page='home',mode='',scene,state,checked,tool='-',cursor=12,suggest=-1,beat=0,timer=null,speed=1;
 let audio=null,paused=false,finished=false,buttons=[],cancel=null;
 const names=[['初灯小径','交汇溪流','钟摆林地','回声峡谷','繁星湿地','黎明山顶'],

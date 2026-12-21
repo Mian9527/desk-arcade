@@ -9,6 +9,7 @@
   const score=n=>n>0?'+'+n:String(n);
   const btn=(key,text,cls='',extra='')=>`<button class="${cls}" data-do="${key}" ${extra}>${text}</button>`;
   const key=limit=>'hainan.round.'+limit;
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>state);
   let mode='hai',state=null,screen='menu',modal='',back='',timer,selected=-1,sorted=true,
       hint='',fast=false,audio,on=true,version=0;
   const slots={};

@@ -7,6 +7,7 @@
     get(k){if(fallback.has(k))return fallback.get(k);try{return localStorage.getItem('brass-'+k)}catch{return null}},
     set(k,v){try{localStorage.setItem('brass-'+k,v);fallback.delete(k);return true}catch{fallback.set(k,v);return false}}
   };
+  globalThis.window?.ArcadeSolo?.track?.('strategy',()=>g);
   let g=null,selected=-1,hover=-1,cursor=11,modal='',sim=null,now=0,speed=1,clock=0,last=0,nextEvent=0,drag=null;
   let sound=store.get('sound')!=='off',audio,timeout,issue=false;
   const stats=mode=>Math.max(0,Math.min(1e6,parseInt(store.get('record-'+mode),10)||0));

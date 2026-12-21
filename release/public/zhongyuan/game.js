@@ -16,6 +16,7 @@
   const button=(a,label,cls='',off=false)=>'<button data-do="'+a+'" class="'+cls+'" '+(off?'disabled':'')+'>'+label+'</button>';
   const pick=(a,label,on)=>'<button data-do="'+a+'" aria-pressed="'+on+'">'+label+'</button>';
   const label=s=>cities[s.city][0]+' · '+cities[s.city][s.option?4:3];
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
   let s,slot=null,city='z',option=false,run=0,mode='menu',selected=-1,sorted=false,quick=false,
     timer,ctx,sound=true,message='',replace=false;
   function notice(text) { $('notice').hidden=false;$('notice').textContent=text }

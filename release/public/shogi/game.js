@@ -29,6 +29,7 @@
     }
     if(Array.isArray(o?.solved))stats.solved=E.lessons.map((_,i)=>i).filter(i=>o.solved.includes(i));
   }catch{}
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>game);
   let game=null,phase='menu',selected=null,suggest=null,step=-1,cursor=58,options=[],cancelAction;
   let thinker=null,timer=0,token=0;
   const active=on=>window.ArcadeSolo?.active(on);

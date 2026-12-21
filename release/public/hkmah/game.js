@@ -6,6 +6,7 @@
  const label={win:'胡牌',pass:'过',add:'加杠',hidden:'暗杠',kong:'明杠',pong:'碰',chi:'吃',out:'打出'};
  const baoNames={both:'大三元与十二章包',four:'十二章包',dragon:'大三元包',off:'不包牌'};
  const flowerNames={full:'打花计入起胡',bonus:'花分只加算',off:'不放花牌'};
+ globalThis.window?.ArcadeSolo?.track?.('tiles',()=>game);
  let config=E.rules('old'), saved=null, game=null, pane='', timer=0, sound=true, fast=false, audio;
  let player=0, moves={}, focus=-1, sorted=false, tip='', revealed=false, pendingStart=0;
  const name=i=>i<game.humans?(game.humans===1?'你':'玩家'+(i+1)):['','阿棠','小满','荣叔'][i];

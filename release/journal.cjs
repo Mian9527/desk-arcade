@@ -1,0 +1,163 @@
+'use strict';
+// Private, bounded event journal. Never serialize sockets, profiles or complete client messages.
+const {DatabaseSync}=require('node:sqlite');
+const {randomUUID}=require('node:crypto');
+const fields=new Set((
+  'phase mode status level stage index round turn actor winner won over score points step result done end '+
+  'ply moves history log check captures passes side player pieces moves steps mistakes hints lives solved matched pairs errors attempts grid cells '+
+  'sets goals runs shots pins strokes speed distance lap wins holes inning balls rolls throws wave day hp energy gold food money cash deck hand enemies towers resources '+
+  'population orders losses combo streak hits misses kills coins rings jumps time hands cards trick tricks pot chips bid bet dealer stock piles trump multiplier '+
+  'wall discards river banker wind fan hu melds tiles players total win move from to a b x y piece tile card suit rank seat action pass captured board path tick progress remaining ms '+
+  'chapter beat tries journal elapsed floor area map loop income s finish').split(' '));
+function clean(input,depth=0){
+  if(typeof input==='boolean'||Number.isFinite(input))return input;
+  if(typeof input==='string'&&/^[a-zA-Z0-9_+-]{1,24}$/.test(input))return input;
+  if(!input||typeof input!=='object'||depth>2)return;
+  if(Array.isArray(input))return input.slice(0,128).map(v=>clean(v,depth+1));
+  const data={};
+  for(const key of Object.keys(input))if(fields.has(key)){
+    const value=clean(input[key],depth+1);
+    if(value!==undefined)data[key]=value;
+  }
+  return data;
+}
+function snapshot(name,r){
+  if(name==='island')return {phase:r.state,duration:r.duration,players:[...r.players.values()].map(p=>({
+    score:p.score,catches:p.catches,place:p.place,grams:p.grams,rare:p.rare,perfect:p.perfect,left:!!p.left
+  }))};
+  const g=r.game, row={phase:g.phase,round:g.round,turn:g.turn,winner:Number.isInteger(g.winner)?g.winner:undefined};
+  for(const k of ['stage','level','score','wave','loop','map','seed','day','bid','pot','step','tick','time','target','price','index'])
+    if(Number.isFinite(g[k]))row[k]=Math.round(g[k]*100)/100;
+  if(name==='office')Object.assign(row,{phase:g.round,caught:g.caught,missed:g.missed,left:Math.ceil(g.left),winner:g.winner});
+  if(name==='puffer'){
+    row.bid=g.bids?.at(-1)?.value;
+    if(g.result)row.reveal={loser:g.result.loser,penalty:g.result.penalty,answer:g.result.answer};
+  }
+  if(name==='auction'&&g.result){
+    const {who,bid,total,sold,bonus}=g.result;
+    row.sale={who,bid,total,sold,bonus};
+  }
+  if(name==='gdy'){
+    const ev=g.log.at(-1);
+    row.trick=g.trick;row.left=g.deck.length;
+    if(ev)row.play={seat:ev.seat,pass:ev.pass,cards:ev.move?.cards};
+  }
+  const players=g.cars||g.players;
+  if(Array.isArray(players))row.players=players.map(p=>{
+    const out={};
+    for(const k of ['score','points','hp','kos','loot','shells','gold','valor','captures','cores','falls','won','lenses','kills','cash','income','lap','s','finish','finishTime','time','rank','place','progress','money','total','delta','bid','wins','alive','bot','stars','coins','damage','x','y'])
+      if(Number.isFinite(p?.[k])||typeof p?.[k]==='boolean')out[k]=typeof p[k]==='boolean'?p[k]:Math.round(p[k]*100)/100;
+    for(const k of ['cards','hand','towers','enemies'])if(Array.isArray(p?.[k]))out[k]=p[k].filter(x=>x!=null).length;
+    return out;
+  });
+  return row;
+}
+function openJournal(file,version){
+  let db,insert,queue=[],lastError=0;
+  const sessions=new Map();
+  function warn(e){
+    if(Date.now()-lastError>60000){lastError=Date.now();console.error('对局记录写入异常',e.code||'journal')}
+  }
+  function protect(fn){return (...args)=>{try{return fn(...args)}catch(e){warn(e)}}}
+  function prune(){
+    db.prepare('DELETE FROM events WHERE at < ? OR seq <= (SELECT max(seq)-200000 FROM events)').run(Date.now()-14*86400000);
+  }
+  function flush(){
+    if(!queue.length)return;
+    try{
+      db.exec('BEGIN');
+      for(const row of queue)insert.run(...row);
+      db.exec('COMMIT');queue=[];
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');warn(e)}
+  }
+  try{
+    db=new DatabaseSync(file);
+    db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;
+      CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER,game TEXT,session TEXT,version TEXT,event TEXT,detail TEXT);
+      CREATE INDEX IF NOT EXISTS by_session ON events(session,seq);
+      CREATE INDEX IF NOT EXISTS by_game ON events(game,seq);
+      CREATE INDEX IF NOT EXISTS by_time ON events(at);`);
+    insert=db.prepare('INSERT INTO events(at,game,session,version,event,detail) VALUES(?,?,?,?,?,?)');
+    prune();
+  }catch(e){warn(e);db?.close();return}
+  function write(s,event,detail){
+    const body=JSON.stringify(detail);
+    if(body.length>8192||queue.length>=2048){warn({code:'limit'});return}
+    queue.push([Date.now(),s.name,s.id,version,event,body]);
+  }
+  function begin(name,r,game,detail){
+    const s={name,id:randomUUID(),game};
+    sessions.set(r,s);write(s,'start',detail);return s;
+  }
+  function end(r,s,event){
+    if(s.pending)write(s,"client",s.pending);
+    if(!s.ended)write(s,event,{});
+    sessions.delete(r);
+  }
+  function scan(name,service){
+    const live=new Set();
+    for(const [key,r] of service.rooms){
+      const local=typeof key==='object',island=name==='island';
+      const game=island?r.starts:r.game;
+      if(!game)continue;
+      live.add(r);
+      let s=sessions.get(r);
+      if(s&&s.game!==game){end(r,s,'replaced');s=null}
+      if(!s)s=begin(name,r,game,{source:local?'client':'server',solo:!!r.solo});
+      if(local||s.ended||name==='mahjong')continue;
+      const row=snapshot(name,r),done=['end','over'].includes(row.phase);
+      const data=JSON.stringify(row);
+      if(data!==s.last&&(done||s.phase!==row.phase||s.round!==row.round||s.turn!==row.turn||row.play||row.bid!==s.bid||Date.now()-s.time>=2000||!s.last)){
+        write(s,done?'result':'state',row);
+        Object.assign(s,{last:data,phase:row.phase,round:row.round,turn:row.turn,bid:row.bid,time:Date.now(),ended:done});
+      }
+    }
+    for(const [r,s] of sessions)if(s.name===name&&!live.has(r))end(r,s,'left');
+  }
+  const timer=setInterval(flush,500);timer.unref();
+  const retention=setInterval(protect(prune),60000);retention.unref();
+  return {
+    scan:protect(scan),
+    heartbeat:protect((ws,service,ms)=>{
+      const room=service.rooms.get(ws)||ws[ws.service]||ws.user?.room||service.seat?.get(ws.player?.id);
+      const s=sessions.get(room);
+      if(!s||s.ended||!Number.isFinite(ms))return;
+      const seat=room.users?.find(u=>u.ws===ws)?.seat??room.clients?.indexOf(ws)??room.members?.indexOf(ws.user);
+      write(s,'heartbeat',{seat,rttMs:Math.round(ms*10)/10,buffered:ws.bufferedAmount});
+    }),
+    banner:protect((r,ev)=>{
+      const s=sessions.get(r);
+      if(!s||!ev)return;
+      const {kind,id,side,to,target,path,type}=ev;
+      write(s,'order',{kind,id,side,to,target,path,type});
+    }),
+    sample:protect((room,msg)=>{
+      const s=sessions.get(room);
+      if(!s||!room.solo)return;
+      const detail=clean(msg),body=JSON.stringify(detail);
+      if(!detail||typeof detail!=='object'||Array.isArray(detail)||body==='{}'||body===s.sample)return;
+      s.sample=body;
+      if(Date.now()-s.sampleAt<100){s.pending=detail;return}
+      s.pending=null;s.sampleAt=Date.now();write(s,'client',detail);
+    }),
+    mahjong:protect((r,seat,m,auto)=>{
+      const g=r.game;
+      if(!m){
+        const old=sessions.get(r);if(old)end(r,old,'replaced');
+        begin('mahjong',r,g,{source:'server',handNo:r.handNo,humans:r.humans,fast:r.fast,mode:g.mode,red:g.red,
+          dealer:g.dealer,direction:g.direction,wall:g.wall,hands:g.players.map(p=>p.hand),totals:g.players.map(p=>p.total)});
+        return;
+      }
+      const s=sessions.get(r);if(!s)return;
+      const cmd={op:m.op};
+      const field={exchange:'ids',lack:'suit',discard:'id',kong:'tile'}[m.op];
+      if(field&&(Number.isInteger(m[field])||field==='ids'))cmd[field]=m[field];
+      write(s,'move',{seat,auto,fast:r.fast,cmd,left:g.wall.length,turn:g.turn,phase:g.phase,drawn:g.players[g.turn]?.drawn,
+        settled:g.log.slice(s.logSize||0)});
+      s.logSize=g.log.length;
+      if(g.phase==='end'){write(s,'result',{reason:g.reason,delta:g.players.map(p=>p.delta)});s.ended=true}
+    }),
+    close:protect(()=>{clearInterval(timer);clearInterval(retention);for(const [r,s] of sessions)end(r,s,'shutdown');flush();db.close()})
+  };
+}
+module.exports={openJournal,clean,snapshot};

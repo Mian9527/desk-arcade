@@ -5,6 +5,7 @@
  const key='stack.port.v1';
  let data=E.progress(),writable=true;
  try{data=E.progress(localStorage.getItem(key))}catch{writable=false}
+ globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>state);
  let state=null,kind=0,rot=0,pos=7,pin=false,ghost=null,preview=null,aim=null;
  let center=8,inspection=null,notice='',noticeUntil=0;
  let island=0,modal='',returnTo=null,anim=null,time=0,last=0,request=0,drag=null;

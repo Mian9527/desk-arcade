@@ -53,6 +53,7 @@
   $('sound').onclick=()=>{sound=!sound;put('sound',sound?'on':'off');soundLabel();unlock();note(660)};
   soundLabel();
 
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>game);
   let game=null,preview=new Match(),cursor=0,paused=false,flipped=false,selected=-1,tip='',last=0;
   let task,worker,token=0,setupMode='classic',prefs={level:2,time:0,side:1},id=0;
   const board=$('board'),cells=[];

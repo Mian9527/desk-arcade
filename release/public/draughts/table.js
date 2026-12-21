@@ -69,6 +69,7 @@
     if(m.taken.length) pluck(420+n*77,.16,.035,.055);
     if(m.crown&&n===m.path.length-1) [600,800,1200].forEach((f,i)=>pluck(f,.32,.06+i*.08,.056));
   }
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>game&&({...game.states.at(-1),moves:game.log}));
   let game=null,view='menu',flipped=false,locked=false,paused=false,epoch=0,aiTimer,reviewAt=0;
   let seat='r',level=1,hint=null,confirmAction=null,menuBoard=E.start;
   let worker=null,pending=null,localOnly=typeof window.Worker!=='function';

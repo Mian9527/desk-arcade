@@ -42,6 +42,7 @@
   muted=storage('mute')==='1';
   const updateSound=()=>$('#audio').textContent=muted?'音效关':'音效开';
   updateSound();
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
   let game=loaded, options={...(game?.rules||E.presets.coast)}, view='menu', popup='', outcome, pair=0;
   let picked=[], undo=[], order=false, possible, hints;
   const active=on=>window.ArcadeSolo?.active(on);

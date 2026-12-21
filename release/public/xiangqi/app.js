@@ -9,6 +9,7 @@
   const {data,warning}=R.read(storage);
   const modeTitle=g=>g.mode==='trail'?X.routes[g.index].title:g.mode==='puzzle'?X.puzzles[g.index].title:titles[g.mode];
   const active=on=>window.ArcadeSolo?.active(on);
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>g);
   let g=null, current='home', selected=-1,cursor=-1, review=-1, danger=false;
   let worker,timer,onDismiss, audio, sound=true;
   function notice(msg){for(const el of document.querySelectorAll('.notice'))el.textContent=msg}

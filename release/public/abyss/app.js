@@ -12,6 +12,7 @@
   try { saved = JSON.parse(localStorage.getItem(key)); } catch { $('warning').hidden = false; }
   const profile = E.validProfile(saved?.profile) ? saved.profile : E.blank();
   profile.medals ||= [];
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>run);
   let run = E.validRun(saved?.run) ? saved.run : null;
   let mode = run?.mode || 'short', sound = saved?.sound !== false;
   let playing = false, modal = '', tool = 'move', tip = null, cursor = null, previousFocus;

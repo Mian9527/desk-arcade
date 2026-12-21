@@ -5,6 +5,7 @@
  let store;
  try{store=window.localStorage}catch{}
  const saved=H.load(store);
+ globalThis.window?.ArcadeSolo?.track?.('sport',()=>g);
  let league=saved.game,team=league?.team||0,g=null,playing=false,event=-1,mode='home',last=0,bank=0,saveAt=0;
  let sound=true,ctx,wins=0,champions=0;
  $('notice').textContent=saved.error||'';

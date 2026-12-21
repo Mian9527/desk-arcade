@@ -17,6 +17,7 @@
     bb:'接炮 1，自摸 2。胡家每明杠或补杠 +1，暗杠 +2。付款双方中有庄再 +1。杠上花、杠后第一打放炮均整份翻倍。',
     wh:'接炮底 4，自摸底 8，压档底再 +2。支分取最多一门张数，压档加所听点数，接炮时支分减半向上取整。明杠或补杠 +2，暗杠 +4，涉及庄家再加一份底。对对胡、通天（同门 123、456、789）、四核（同牌入刻又入顺）、混一色各 20，自摸加倍。杠开另加 20。三嘴以上、双四核、清一色、双八支、天胡统一按一交 100 代替嘴子。'
   };
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
   let id='hf',s=null,timer,modal='',selected=-1,sorted=true,hint='',ctx,fast=false,sound=true;
   let memoryOnly=false, damaged=false;
   const slots={};

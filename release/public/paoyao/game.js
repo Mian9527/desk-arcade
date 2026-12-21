@@ -19,6 +19,7 @@
     else if(raw)$('notice').textContent='存档已损坏';
   }
   let key=read('table')==='forest'?'forest':'river',sound=read('sound')!=='off',fast=read('speed')==='fast';
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let audio,timer,s=null,screen='menu',overlay='',selected=[],sort=0,choice=-1,why='',suggestion=null,practice=false;
   const active=()=>screen==='table'&&!overlay;
   const over=state=>Math.max(...state.tally)>=state.goal;

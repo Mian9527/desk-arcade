@@ -3,6 +3,7 @@
   const E=Shadow,$=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
   const canvas=$('canvas'),art=ShadowArt(canvas,E),panel=$('#panel');
   const number=n=>String(n).padStart(2,'0');
+  globalThis.window?.ArcadeSolo?.track?.('strategy',()=>run?.s);
   let run=null,pick=0,phase='home',aim=false,jump=false,hover=-1,forecast=false,tip=-1,frame,closeAction;
   let issue=0;
   const collection=E.books.map(()=>({score:0,stamps:0,paths:Array(8).fill(0)}));

@@ -4,6 +4,7 @@ const E=window.Sandayi, $=id=>document.getElementById(id);
 const app=$('app'),sheet=$('sheet');
 const seats=[0,1,2,3], wind=['南','东','北','西'], bots=['','小松','白桦','阿岭'];
 const slot=n=>'sandayi.run.'+n;
+globalThis.window?.ArcadeSolo?.track?.('cards',()=>m);
 let m=null,id='anshan',players=1,sort=0,selected=[],info='',timer=null,review=false;
 let shown=-1,modal='',paused=false,sound=true,audio,fast=false,pending=null;
 const saves={};

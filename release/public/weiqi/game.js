@@ -59,6 +59,7 @@
     audioOn();
     chime('move');
   };
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>g);
   let side=1,g=null,lesson=null,won=false,review=null,paused=false,job=null;
   let note='',cursor=-1,hint=-1,selected=-1,block=null,ripple=null;
   const training=()=>lesson!==null, looking=()=>review!==null;

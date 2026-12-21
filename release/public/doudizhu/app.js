@@ -22,6 +22,7 @@
       $('warning').textContent='有一份存档损坏，已跳过';
     }
   }
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s=null,mode='score',humans=1,sound=read('sound')!=='0',audio,timer,
     panel='',pending=0,visible=-1,sort=0,selected=[],variants=[],variant=0,
     tips=[],hintIndex=-1,guide='',fast=false;

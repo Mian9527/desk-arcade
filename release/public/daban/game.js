@@ -2,6 +2,7 @@
 (()=>{
 const E=window.Daban, $=id=>document.getElementById(id), app=$('app');
 const preset=['草原桌','连珠桌'], seats=[0,1,2,3,4], names=['你','青隼','赤狐','白鹿','苍狼'];
+globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
 let session,g,humans=1,extra=false,screen='menu',back='menu',timer,viewer=-1,selected=[],hint=-1,sorted=false;
 let speed=1,sound=true,audio,replace=0,cache={};
 function warn(msg){$('warning').hidden=false;$('warning').textContent=msg}

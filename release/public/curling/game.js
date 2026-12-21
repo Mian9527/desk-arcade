@@ -26,6 +26,7 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 function audioLabel(){$('sound').textContent='音效　'+(sound?'开':'关')}
 audioLabel();
 $('sound').onclick=()=>{sound=!sound;write('sound',sound?'on':'off');audioLabel();unlock();tone(620)};
+globalThis.window?.ArcadeSolo?.track?.('sport',()=>g);
 let g=null,opts={},view='',motion=null,ghost=null,trails=[],phase='',speed=1,sweeping=false,drag=null;
 let hitIndex=0,forecastAt=0;
 let draft=null,choices=[],planning=null,cpuLine=null;

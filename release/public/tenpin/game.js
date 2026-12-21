@@ -3,6 +3,7 @@
 const T=Tenpin,$=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 const panel=$('panel'),names={short:'残局挑战',tour:'十格巡回',duo:'同屏轮流',cpu:'挑战电脑'};
 const labels=['站位','准星','旋转','力度'],steps=[1,.5,1,1],mins=[-4,-4,-4,1],maxs=[4,4,4,3];
+globalThis.window?.ArcadeSolo?.track?.('sport',()=>s);
 let s,mode='menu',shot,delay=0,choice=0,a,selected=1,audio,preview,feedback='',last=0;
 function storage(key,value){
  try{

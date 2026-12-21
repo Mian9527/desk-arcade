@@ -9,6 +9,7 @@
   };
   const ranks='帅将 ＞ 仕士 ＞ 相象 ＞ 车 ＞ 马 ＞ 炮 ＞ 兵卒。兵卒能吃将帅，将帅不能吃兵卒。';
   const key='anqi.match.v1';
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>a?.game?.s);
   let mode='folk',vs='ai',a=null,live=false,sound=true,ctx,timer,selected=-1,hint=null,moves=[],escape;
   function warn(text){$('warning').hidden=false;$('warning').textContent=text;}
   try{

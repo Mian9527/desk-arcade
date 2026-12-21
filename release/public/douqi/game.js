@@ -21,6 +21,7 @@
   };
   const pref={format:'quick',mode:'cpu',level:2,table:'taipei',flags:[]};
   const slots={}, sheet=$('sheet');
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>g);
   let t,g,playing=false,timer,selected=-1,suggest=-1,sound=true,audio,focusCell=48;
   const cpu=()=>t.config.mode==='cpu' && g.side===-1;
   const describe=r=>[

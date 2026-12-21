@@ -20,6 +20,7 @@
     gate:'48 张 · 留 ♠2，去 ♦A'
   };
   const slots={},prefix='pdk.v1.';
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
   let table='short',rule=E.rules(table),series,g,state='menu',timer,sorted=false;
   let selected=[],choices=[],hints=[],index=-1,v,audio;
   const dlg=$('dialog');

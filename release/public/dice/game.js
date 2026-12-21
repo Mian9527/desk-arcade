@@ -25,6 +25,7 @@ const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fi
 const types=['武器','防御','法术','蓄力'],slotIcons=['blade','ward','star','bolt'],keys=['Q','W','E','R'];
 const button=(cmd,inside,cls='',off=false)=>`<button type="button" data-cmd="${cmd}" ${cmd.startsWith('start ')?`aria-label="${modeName(cls)}"`:''} class="${cls}" ${off?'disabled':''}>${inside}</button>`;
 let burst='';
+globalThis.window?.ArcadeSolo?.track?.('strategy',()=>s);
 let s=null,job=0,vow=0,origin=0,idx=0,joining=false,modal='',anim='',message='',badStore=false,confirmMode='',audio;
 function read(k){try{return localStorage.getItem('dice.'+k)}catch{badStore=true;return null}}
 function write(k,val){

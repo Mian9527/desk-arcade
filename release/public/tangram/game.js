@@ -52,6 +52,7 @@
   const clock=ms=>pad(Math.floor(ms/60000))+':'+pad(Math.floor(ms/1000)%60);
   const label={quick:'快速一局',route:'连续图册',single:'自选关卡',studio:'自由创作',custom:'我的作品'};
   const title=(mode,i)=>mode==='studio'?'空白画纸':mode==='custom'?'作品 '+pad(i+1):T.catalog[i][0];
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>game);
   let screen='home',albumMode,game,selected,drag,guide,live=false,dialogType,then=0,continueMode;
   let frame,answer,limitX,limitY,selectedFromTray=false;
   function sync(){

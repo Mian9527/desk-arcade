@@ -3,6 +3,7 @@
 const D=window.Delta,A=window.DeltaArt,$=id=>document.getElementById(id);
 const canvas=$('bay'),modal=$('modal'),cards=[...document.querySelectorAll('[data-slot]')];
 const modes=Object.keys(D.modes);
+globalThis.window?.ArcadeSolo?.track?.('sim',()=>s);
 let s=null,playing=false,slot=0,angle=0,park=false,special=false,focus=null,ghost=null,spots=[],history=[],lastTime=0;
 let width,height,dpr,cam={x:0,y:0,z:1},pointers=new Map(),dragged=false,noticeTimer;
 let follow=true,dropAt=-1;

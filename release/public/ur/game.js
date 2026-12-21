@@ -9,6 +9,7 @@
   const pct=n=>(n*100/16)+'%';
   const descriptions=['偏爱冲刺，优先带领前锋穿过共道。','偏爱吃子，愿意冒险在共道等候对手。','计算风险，权衡下次掷骰的多种可能。'];
   const tileNames=['','star','wave','sun','lotus','wave','star','sun','lotus','star','wave','star','sun','wave','lotus'];
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>g);
   let g=null,layer='',timer=0,busy=false,level=1,sound=true,audio=null,hint=null;
   const memory={};
   function read(key){

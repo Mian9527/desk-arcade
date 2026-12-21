@@ -2,6 +2,7 @@
 (()=>{
 const J=Junqi,M=JunqiMatch,$=id=>document.getElementById(id),C=J.colors;
 const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b};
+globalThis.window?.ArcadeSolo?.track?.('board',()=>s);
 let m=M.load(),s,mode='dark',timer,sel=-1,hint=null,note='',audio,on=true,live=false,drawn=null;
 if(m===false)$('warning').textContent='存档损坏或无法读取，可以开始新局。';
 try{on=localStorage.getItem('junqi.audio')!=='off'}catch{}

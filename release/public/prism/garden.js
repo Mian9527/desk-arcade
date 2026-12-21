@@ -89,6 +89,7 @@
     catch { $('warning').hidden=false; }
   }
 
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>game);
   let game,mode,level,round,seed,day,highlight,selected,review,view,dialogClose,resultPanel,context,phase=0;
   const active=value=>window.ArcadeSolo?.active(value);
   function chime(notes) {

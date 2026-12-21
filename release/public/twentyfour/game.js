@@ -23,6 +23,7 @@
   function save() {
     if (!E.store(storage,db)) warn('本机无法保存，关闭页面会丢失本次进度。');
   }
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>session?.turn);
   let screen,session,chosen,op,ordered=false,message='',last,checkpoint=0,context;
   let pending,review=0,frame=0,animation,helpReturn;
   function sound(notes) {

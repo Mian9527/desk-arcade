@@ -9,6 +9,7 @@
   let store;
   try{store=window.localStorage}catch{}
   const data=E.read(store);
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>state);
   let state, view, shortIndex=0, last=0, residue=0, flash=0, lastSave=0;
   let audio, motor, volume;
   for(let i=0;i<44;i++){

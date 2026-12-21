@@ -2,6 +2,7 @@
 (()=>{
   const E=window.Qianfen, $=id=>document.getElementById(id), app=$('app');
   const key='qianfen.match.v1';
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
   let game,table='quick',people=1,screen='menu',back='menu',returnTo='menu';
   let chosen=[],cycle=0,arrange=0,timer,fast=false,sound=true,audio,notice='';
   const faces=['头游','二游','末游'];

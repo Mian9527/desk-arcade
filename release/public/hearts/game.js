@@ -17,6 +17,7 @@
   const button = (id,text,cls='',extra='')=>`<button data-do="${id}" class="${cls}" ${extra}>${text}</button>`;
   const numbered = g=>g.history.length+Number(!['round','done'].includes(g.phase));
   const summary = g=>`${modes[g.mode]} · 第 ${numbered(g)} 副 · ${levels[g.level]}`;
+  globalThis.window?.ArcadeSolo?.track?.('table',()=>g);
   let g=null, playing=false, selected=[], suggestion=null, timer, modal='', audio, cursor, replayAt=0;
   let sound=true, fast=false, level=1, stats={}, damaged=false;
   const active = on=>window.ArcadeSolo?.active(on);

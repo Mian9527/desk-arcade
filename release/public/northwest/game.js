@@ -9,6 +9,7 @@ const city=key=>modes[key].city+' · '+modes[key].title;
 const readyWord=key=>modes[key].lz?'报章':'报听';
 const storage=G.storage(()=>localStorage,msg=>$('notice').textContent=msg);
 const slots={1:storage.read(1),8:storage.read(8)};
+globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
 let s=null,mode='two',humans=1,viewer=0,selected=null,sorted=true,fast=false,timer,overlay='',note='',pending=0,audio,muted=false;
 try{muted=localStorage.getItem('northwest.mute')==='1'}catch{}
 function sound(...notes){

@@ -25,6 +25,7 @@
     }
     return (after + 1) % ports.length;
   };
+  globalThis.window?.ArcadeSolo?.track?.('table',()=>g);
   let g = null, playing = false, timer, hint, ctx, modal = '', pending, cursor = null;
   function unlock() {
     try {

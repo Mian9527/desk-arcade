@@ -6,6 +6,7 @@ const region=r=>r.zy?'遵义捉鸡':'贵阳捉鸡';
 const button=(cmd,label,cls='')=>`<button class="${cls}" data-cmd="${cmd}">${label}</button>`;
 const flag=(cmd,label,on)=>`<button data-cmd="${cmd}" aria-pressed="${on}">${label}</button>`;
 const title=text=>`<h2 id="heading">${text}</h2>`;
+globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
 let s=null, r=G.rules(), limit=1, mode='menu', overlay='', timer, chosen=-1, tip='', sorted=false;
 let sound=true, quick=false, ctx;
 function storage(key,val){

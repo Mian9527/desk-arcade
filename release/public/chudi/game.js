@@ -19,6 +19,7 @@
     two:'23456 最大，A2345 最小',both:'23456 最大，A2345 次大，34567 最小'};
   const flushes={off:'无普通同花',high:'同花比最大单张',all:'同花逐张比点，再比花色',suit:'同花先比花色再比最大点'};
   const prefix='chudi.', slots={}, custom={...E.presets.gd};
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
   let id='gd', humans=1, game=null, mode='menu', viewer=0, bySuit=false, selection=[], options=[],
       cursor=-1, hintType='',timer, audio, speed=false, sound=true, popup='';
   const name=i=>i<game.humans ? game.humans===1?'我':('玩家'+(i+1)) : names[i];

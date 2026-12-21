@@ -8,6 +8,7 @@
   const hide=(id,b=true)=>{$(id).hidden=b};
   const text=(id,t)=>{$(id).textContent=t};
   const active=b=>window.ArcadeSolo?.active(b);
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>g);
   let g=null, level=1, enabled=true, sounds=true, paused=false, modal='', busy=false;
   let selected=null, focus=null, hint=null, moves=[], message='', last='', timer, frame, context, drag=null;
   let cpuPlan=[], diceRule='', dragFrame=null;

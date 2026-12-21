@@ -40,6 +40,7 @@
   }
   const stats=records(), cleared=s=>Object.hasOwn(stats.clears,recordKey(s));
   let draw=read('draw')==='3'?3:1, sound=read('audio')!=='off';
+  globalThis.window?.ArcadeSolo?.track?.('table',()=>game);
   let game=null, playing=false, selected=null, pointer=null, plan=null, advice=null, dead=false;
   let context, dismiss=null, autoTimer=null, ending=false, suppressClick=false;
   const svg=id=>`<svg viewBox="0 0 120 170" aria-hidden="true"><use href="#card${id}"/></svg>`;

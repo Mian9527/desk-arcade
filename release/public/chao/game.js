@@ -4,6 +4,7 @@
   const names=['南 · 你','东 · 石桥','北 · 阿荷','西 · 清风'], team=['南北','东西'];
   const phase={call:'亮主',fry:'炒底',bury:'打底',play:'出牌'};
   const prefix='chao.v1.', slots=['quick','long'];
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
   let g=null,region='river',swap=false,practice=false,selection=[],rankSort=false,fast=false,sound=true;
   let clock,hold=false,queued=null,note='',audio,modal='',confirmAction,blocked=false;
   const saved={};

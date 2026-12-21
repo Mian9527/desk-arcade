@@ -2,6 +2,7 @@
 (()=>{
  const E=window.Tianjiu, $=q=>document.querySelector(q), app=$('#game'), panel=$('#panel');
  const key='tianjiu.session.v1';
+ globalThis.window?.ArcadeSolo?.track?.('tokens',()=>game);
  let game, screen='menu', timer, selected=[], paired=false, reviewing=false, sound=true, audio;
  let config={rule:'port',humans:1,limit:1}, hint='', groups=[], rotation=0;
  function warning(msg){$('#storage').textContent=msg;}

@@ -7,6 +7,7 @@
     coast:'四副牌 · 每人 36 张起。纯够级开点，开点后能烧，憋 3，连局进贡。串三户 12 分。',
     cup:'四副牌 · 每人 36 张。可直接烧牌，无开点、憋 3 和进贡。串三户 8 分，推荐三局。'
   };
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s=null,mode='quick',limit=1,playing=false,timer,muted=false,audio,fast=false,sort=0;
   let selection=[],hints=[],cursor=0,modal='',stamp='';
   const btn=(a,t,c='',extra='')=>'<button type="button" data-a="'+a+'" class="'+c+'" '+extra+'>'+t+'</button>';

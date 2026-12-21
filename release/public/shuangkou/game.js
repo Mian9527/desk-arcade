@@ -5,6 +5,7 @@
   const slot=n=>'shuangkou.round.'+n;
   const sign=n=>n>0?'+'+n:String(n);
   const label=n=>n===1?'单局':'八局联赛';
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
   let g=null, mode=0, playing=false, timer, fast=false, grouped=false, audio, sound=true;
   let selected=new Set(), hand=[], anchor=null, hints=[], cursor=-1, note='', modal='';
   const saves={};

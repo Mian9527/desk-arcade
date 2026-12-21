@@ -21,6 +21,7 @@
       if(!saves[n])warning('已忽略损坏的'+n+'局存档，可重新开局。');
     }
   }
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>g);
   let g=null,city='ji',opts={ji:{},qing:{},yan:{}},mode='home',overlay='',timer;
   let selected=-1,msg='',suggestion=-1,moves=[],tidy=true,fast=false;
   let sound=read('sound')!=='off',audio;

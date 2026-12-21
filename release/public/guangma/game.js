@@ -4,6 +4,7 @@
   const {tables,names,face,seats,wind}=E;
   const sign=n=>n>0?'+'+n:String(n);
   const key='guangma.game.v1',audioKey='guangma.audio';
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>g);
   let g=null,mode=1,playing=false,sound=true,fast=false,sorted=true,selected=-1,timer,context;
   let tip='',rack=[],page='';
   const sheet=$('sheet');

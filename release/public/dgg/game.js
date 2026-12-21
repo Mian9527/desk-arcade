@@ -9,6 +9,7 @@
   const keys=[1,5];
   const signed=n=>n>0?'+'+n:String(n);
   const seed=()=>Math.floor(Math.random()*4294967296);
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let table='heart', bonus=false, festival=false, role='random', s=null, selected=[], grouped=false;
   let timer, stopped=false, sound=true, fast=false, audio, hint=-1, notice='', page='', pending;
   const slots={};

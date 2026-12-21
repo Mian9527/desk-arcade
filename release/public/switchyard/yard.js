@@ -76,6 +76,7 @@
   $('sound').onclick=()=>{sound=!sound;put('sound',sound);unlock();soundLabel();play('arrive')};
   soundLabel();
 
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>s);
   let s=null,paused=false,speed=1,history=[],carry=0,last=0,hover='',paint,dirty=true;
   let demo=E.create(0),demoClock=0,refresh=0,stamp=0;
   demo.queues=[[],[]];

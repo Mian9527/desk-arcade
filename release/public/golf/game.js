@@ -44,6 +44,7 @@
   $('sound').onclick=()=>{sound=!sound;updateSound();write('sound',sound?'on':'off');tone()};
   updateSound();
 
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>s);
   let group='solo',route=0,s,screen,stage,c,player,aim,ranges,preview,shot,progress,elapsed,full;
   let clock=0,prevTime=0,frame=0,hold,drag,miss=0,bot=false,unit,short;
   function stopInput(){

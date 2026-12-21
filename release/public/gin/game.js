@@ -10,6 +10,7 @@
   const mini=c=>'<span class="mini '+(G.suit(c)%2?'warm':'')+'">'+marks[G.suit(c)]+rank(c)+'</span>';
   const btn=(act,text,cls='',disabled=false)=>'<button data-do="'+act+'" class="'+cls+'"'+(disabled?' disabled':'')+'>'+text+'</button>';
   const slots={quick:null,match:null};
+  globalThis.window?.ArcadeSolo?.track?.('table',()=>s);
   let s=null,selected=null,choice=0,order=0,timer,toastTimer,audio,muted=false,warning=false;
   let popup='',pending=null,step=0,lesson='',visible=[];
   const warn=text=>{ $('warning').textContent=text; };

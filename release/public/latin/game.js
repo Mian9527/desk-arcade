@@ -41,6 +41,7 @@
     try {localStorage.setItem(key,JSON.stringify(db))}
     catch {warn('本机写入失败。进度暂存于本页，请勿刷新。')}
   }
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>g);
   let g, running=false, pencil=false, hint=null, stamp=0, audio;
   const dialog = $('modal');
   let cancel;

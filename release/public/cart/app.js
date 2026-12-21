@@ -129,6 +129,10 @@ async function invite(){
  }
 }
 function send(msg){if(ws?.readyState===1)ws.send(JSON.stringify(msg))}
+function recordProgress(){
+ if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.cars.map(p=>({lap:p.lap,s:Math.floor(p.s),finish:p.finish}))}});
+}
+setInterval(recordProgress,2000);
 function disconnect(){
  if(!ws)return;
  const prev=ws;ws=null;
@@ -235,7 +239,7 @@ function finish(){
   if(c.finish&&(!best||c.finish<best)){
    set('cart-best-'+map,c.finish);record=true;
   }
-  if(game){send({op:'state',active:false});disconnect()}
+  if(game){recordProgress();send({op:'state',active:false});disconnect()}
   for(let i=0;i<4;i++)tone([523,659,784,1046][i],.34,i*.12);
  }
  const list=[...state.cars].sort((a,b)=>a.rank-b.rank);

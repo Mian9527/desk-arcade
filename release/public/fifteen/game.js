@@ -73,6 +73,7 @@
   $('audio').onclick=()=>{sound=!sound;write('audio',sound);audioLabel();ring([523,784]);};
   audioLabel();
 
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>game);
   let game=null, view='', replay=null, timer=null, stamp=0;
   let picture=true, reference=false, tiles=[], gesture=null, advice=[], marked=-1;
   let unlocked=read('stations');

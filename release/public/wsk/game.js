@@ -9,6 +9,7 @@
     fz:['去王 26 张','搭档接风','末分作废','可出三张、三带一对、连对与连三（均两组起）。不打单顺，没有大小王。','只比抓分，末游手分作废。可选双抓扣分，头两名同队，另一队另扣 100 分。']
   };
   const btn=(action,t,cls='',disabled=false)=>`<button data-action="${action}" class="${cls}" ${disabled?'disabled':''}>${t}</button>`;
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s=null,o=E.options(),active=false,modal='',chosen=[],sort=0,hint=-1,reason='',advice=null,auto=false,fast=false,timer,audio;
   const prefix='wsk.v1.', slot=long=>long?'league':'quick';
   function warn(msg){$('#warning').textContent=msg}

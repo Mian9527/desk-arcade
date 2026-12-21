@@ -21,6 +21,7 @@
     try{localStorage.setItem(k,v)}catch{notice('无法写入本地存档，当前进度仅本页有效')}
   }
   const raw=get(key);
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s=E.restore(raw), mode=s?.mode||'classic', revolt=s?.revolt||false;
   if(raw!==null && !s) notice('存档已损坏，已忽略，可重新开桌');
   let sound=get('shangyou.sound')!=='off', fast=false, sort=0, screen='menu', panel='', timer, ac;

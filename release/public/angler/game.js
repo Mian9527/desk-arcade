@@ -4,6 +4,7 @@
   const storage='angler.satchel.v1';
   const paint=Lake.create($('lake'));
   const panel=$('panel'),act=$('act');
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>s);
   let p=E.blank(),s=null,modal='',holding=false,keyHeld=false,pointer=null,ctx,clock=0,last=0,saveTime=0,frame=0;
   let nextClick=0,sampled=0;
   const label=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value};

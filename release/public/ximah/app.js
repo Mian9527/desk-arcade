@@ -3,6 +3,7 @@
 const E=Ximah, $=id=>document.getElementById(id), sheet=$('sheet');
 const KEY='ximah.match', seats=[0,1,2,3], signed=n=>n>0?'+'+n:String(n);
 const who=i=>E.names[i], lbl=E.label;
+globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
 let s=null,table=0,extras={},sound=true,fast=false,tid,screen='home',choice=-1,tip='',ctx;
 let slot=null,sort=0;
 const titles=['原序','花色','成组'];

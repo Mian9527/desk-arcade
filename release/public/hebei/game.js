@@ -19,6 +19,7 @@
  const saved={1:E.restore(read(slot(1))),8:E.restore(read(slot(8)))};
  let stats=[0,0,0];
  try{const a=JSON.parse(read('hebei.scores'));if(Array.isArray(a)&&a.length===3&&a.every(Number.isSafeInteger))stats=a}catch{}
+ globalThis.window?.ArcadeSolo?.track?.('tiles',()=>game);
  let game=null, city='shi', option=false, speed=false, muted=read('hebei.mute')==='1';
  let timer,ctx,selected=-1,hint='',paused=false,hand=[],review=0;
  const sorted=a=>a.slice().sort((a,b)=>a-b);

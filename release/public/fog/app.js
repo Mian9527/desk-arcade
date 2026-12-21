@@ -614,11 +614,18 @@
  }
  $('#audio').onclick=()=>{audio=!audio;updateSound()};
  // The public channel can reconnect without sending the story, choices or files.
+ function recordProgress(){
+   if(lastSeen===true&&run&&ws?.readyState===1){
+     ws.send(JSON.stringify({op:'journal',data:{chapter:run.id,beat:run.beat,tries:run.tries?.length,journal:run.journal?.length,elapsed:Math.floor(run.elapsed)}}));
+   }
+ }
+ setInterval(recordProgress,3000);
  function presence(){
    if(ws?.readyState!==WebSocket.OPEN)return;
    const active=!!inStory();
    if(lastSeen===active)return;
-   lastSeen=active;ws.send(JSON.stringify({op:'state',active}));
+   if(!active)recordProgress();
+   lastSeen=active;ws.send(JSON.stringify({op:'state',active}));recordProgress();
  }
  function connect(){
    if(away||ws||!/^https?:$/.test(location.protocol))return;

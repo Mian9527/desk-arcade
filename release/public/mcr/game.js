@@ -3,6 +3,7 @@
 const E=window.Mcr,S=window.McrScore;
 const $=id=>document.getElementById(id),main=$('game'),veil=$('veil'),sheet=$('sheet');
 const key='mcr.table.v1',soundKey='mcr.sound';
+globalThis.window?.ArcadeSolo?.track?.('tiles',()=>g);
 let sound=true,ac,mode='menu',modal='',rule='mil',length=1,g=null,sel=-1,timer,info='',fast=false;
 let frames=[],tidy=false,priorFocus;
 function hidePanel(){

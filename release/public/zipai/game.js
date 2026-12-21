@@ -3,6 +3,7 @@
  const E=window.Zipai,{tables,names,letters,show,red,points}=E;
  const $=id=>document.getElementById(id),main=$('game'),panel=$('panel');
  const key='zipai.match.v1',pref='zipai.preferences.v1';
+ globalThis.window?.ArcadeSolo?.track?.('tokens',()=>state);
  let state=null,stored=null,table='gui',bonus=false,sound=true,speed=false,order=0;
  let page='menu',timer,selected=-1,hint=-1,ctx,modal='',copy=0;
  const signed=v=>v>0?'+'+v:String(v);

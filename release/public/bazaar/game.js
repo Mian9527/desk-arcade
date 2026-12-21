@@ -2,6 +2,7 @@
 (() => {
   const g=window.Bazaar, $=sel=>document.querySelector(sel);
   const root=$('#root'), sheet=$('#sheet'), flash=$('#flash');
+  globalThis.window?.ArcadeSolo?.track?.('strategy',()=>state);
   let state=null, draft, modal='', bots=[0,1], audio, timer, warning='', cursor=0, pendingPause=false;
   const key=long=>long?'bazaar.seasons':'bazaar.quick';
   function read(k) { try {return localStorage.getItem(k);} catch {warning='浏览器限制了本机存档';return null;} }

@@ -38,6 +38,7 @@
   const soundText=()=>$('sound').textContent=sound?'音效 开':'音效 关';
   $('sound').onclick=()=>{sound=!sound;write('sound',sound?'on':'off');soundText();unlock();tone(480,720)};
   soundText();
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>m);
   let court=0,level=0,m=null,active=false,clock=0,last=0,debt=0,finishAt=0;
   function choose(id,n){
     [...$(id).children].forEach((el,i)=>{

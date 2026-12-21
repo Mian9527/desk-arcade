@@ -12,6 +12,7 @@
   const schoolName=id=>schoolNames[E.school(id)]||'奇遇';
   const btn=(key,label,i=0,cls='',disabled=false,title='')=>
     `<button type="button" data-act="${key}" data-i="${i}" class="${cls}" ${disabled?'disabled':''} ${title?'title="'+title+'"':''}>${label}</button>`;
+  globalThis.window?.ArcadeSolo?.track?.('strategy',()=>state);
   let timer, audio, state, log, tab=0, page=0, modal='', active=null, failed=false;
   function notify(text) {
     const el=document.getElementById('toast');

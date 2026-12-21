@@ -2,6 +2,7 @@
 (() => {
   const E=Oware, $=id=>document.getElementById(id);
   const storeKey='oware.book.v1', levels=['新手','棋手','大师','同屏双人'];
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>g);
   let book,level=0,g,view='home',selection=null,hover=null,timer,animating=false,last='',audio;
   const dialog=$('dialog');
   const fastDefault=matchMedia('(prefers-reduced-motion: reduce)').matches;

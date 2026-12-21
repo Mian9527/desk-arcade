@@ -122,6 +122,7 @@ class PufferRooms{
       r.timer.unref();
     }
     this.broadcast(r);
+    this.record?.();
     const status=[r.clients.length,g?.phase==='end'?'end':g?'active':'lobby'].join('.');
     if(r.status!==status){r.status=status;this.onActivity()}
   }

@@ -122,6 +122,10 @@ async function invite(){
  }
 }
 function send(msg){if(ws?.readyState===1)ws.send(JSON.stringify(msg))}
+function recordProgress(){
+ if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.players.map(p=>({hp:p.hp,cash:p.cash,income:p.income}))}});
+}
+setInterval(recordProgress,2000);
 function disconnect(){
  if(!ws)return;
  const prev=ws;ws=null;
@@ -227,7 +231,7 @@ function finish(){
  const p=state.players[me],win=me===state.winner,tie=state.winner===-1;
  if(!ended){
   ended=true;
-  if(game){send({op:'state',active:false});disconnect()}
+  if(game){recordProgress();send({op:'state',active:false});disconnect()}
   (win?[523,659,784,1046]:[494,392,330]).forEach((hz,i)=>tone(hz,.34,i*.12));
  }
  const list=[...state.players].sort((a,b)=>a.rank-b.rank);

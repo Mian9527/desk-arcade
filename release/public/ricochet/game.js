@@ -136,6 +136,7 @@
     parent.append(row);
   }
   for(const entry of items)item($('legend'),entry);
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>g);
   let g=null, overlay='', active=false, pointer=null, direction=0, speed=1;
   let last=0, debt=0, animation=0, beforeRecord=0, cancelling=false, freeze=0;
   function setActive(value) {

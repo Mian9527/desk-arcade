@@ -61,6 +61,7 @@
   [0,1,2,5,8,12,15,19,22].forEach(i => preview.board[i]=1);
   [3,6,9,11,14,16,18,21].forEach(i => preview.board[i]=2);
   preview.last = {rows:[E.lines[0]],to:1};
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>game&&({...game.states.at(-1),moves:game.actions}));
   let page = 'home', game, selected = -1, hint = null, tip = '', timer, review = 0, back, config = {human:1,level:1};
   let suspended = null;
   const state = () => game.states.at(-1);

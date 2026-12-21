@@ -17,6 +17,7 @@
   const button = (act, title, cls='', val='') =>
     '<button data-act="'+act+'" class="'+cls+'" data-val="'+val+'">'+title+'</button>';
   const badge = '<img class="badge" src="wing.svg" alt="">';
+  globalThis.window?.ArcadeSolo?.track?.('table',()=>s);
   let s, screen, modal='', timer, pending, focusCard, drawCard, advice, audio;
   let n=3, style=0, goal=0, speed=1;
   const saves = window.EightsStore(E,()=>localStorage,warn);

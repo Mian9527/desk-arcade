@@ -7,6 +7,7 @@
   const key=limit=>'sihuse.game.'+limit;
   let prefs={sound:true,fast:false,sort:0}, mode='tw', n=4;
   const slots={};
+  globalThis.window?.ArcadeSolo?.track?.('tokens',()=>state);
   let state=null,timer=0,modal='',selected=-1,tip='',audio,focusBefore;
   function warn(msg){$('warning').textContent=msg}
   function savePrefs(){

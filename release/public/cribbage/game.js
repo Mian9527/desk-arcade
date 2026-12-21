@@ -36,6 +36,7 @@
   const line=t=>'<div class="ornament"><span>'+t+'</span></div>';
   const type=g=>g===31?'快速分段赛':'完整航程';
   const goalName=g=>type(g)+' · '+g+' 分';
+  globalThis.window?.ArcadeSolo?.track?.('table',()=>s);
   let s=null,level=1,selected=[],mission=0,focus=-1,timer,noticeTimer,audio,unavailable=false;
   const cache=new Map();
   function get(k) {

@@ -3,6 +3,7 @@
 const E=window.Mill,P=window.MillPaint,$=id=>document.getElementById(id);
 const map=$('map'),paper=$('paper'),dirs='→↓←↑',tools=document.querySelectorAll('#mill [data-mode]');
 const ui={tool:'b',dir:0,hover:-1,preview:{},plan:false};
+globalThis.window?.ArcadeSolo?.track?.('sim',()=>g);
 let g=null,trial=false,running=false,speed=1,drag=null,frac=1,last=0,raf=0,ac,toastUntil=0;
 const memory={},slots={},records={},stamps={};
 const register=Object.entries(E.projects).flatMap(([level,group])=>

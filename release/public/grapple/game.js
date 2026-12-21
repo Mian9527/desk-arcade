@@ -3,6 +3,7 @@
   const E=window.Grapple, art=window.GrappleArt, $=id=>document.getElementById(id);
   const keys=new Set(), fingers=new Map(), buttons=[...document.querySelectorAll('[data-key]')];
   const input={hook:false,reel:false,glide:false}, session=new Map();
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>g);
   let mode='',g=null,trip=null,selected=0,ghost=null,best=null,frame=0,elapsed=0,last=0;
   let note=0,lastCue='',audio=null,waiting=false,wingLatch=false,releaseQueued=false;
   let focus=null,focusKey='',previous=null;

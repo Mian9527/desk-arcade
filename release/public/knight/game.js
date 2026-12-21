@@ -4,6 +4,7 @@
   const $=id=>document.getElementById(id);
   const board=$('board'), modal=$('panel');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>run);
   let view='home',run,book=atlas,focusAt=0,tip=null,lines=false,screen='',audio;
   let cells=[],finishTimer;
   const logbook=openBook(()=>window.localStorage);

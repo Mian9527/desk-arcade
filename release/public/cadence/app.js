@@ -10,6 +10,7 @@
     try{localStorage.setItem(slot,JSON.stringify(data))}catch{warning()}
   }
   let song=0,level=0,mix=0,shield=false,part=0,speed=1,loop=false;
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>game);
   let view='home',attempt,game,from,lead,cal=null,confirmStart;
   let currentMission=null,drill=null,weakest=null;
   const keys=new Map(),down=new Set();

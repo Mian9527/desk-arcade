@@ -6,6 +6,7 @@
   let today=E.dayKey(),raw;
   const offline=()=>{$('storage').textContent='无法保存，进度仅在本页有效'};
   try{raw=localStorage.getItem(storageKey)}catch{offline()}
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>state);
   let book=E.library(today,raw), state=E.fresh(book.levels.get('classic')),guide;
   let page='home',selected=null,cue=null,cursor=24,notice='',replay=null,timer=null,context,archive=false;
   const cells=new Map();

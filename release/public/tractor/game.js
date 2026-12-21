@@ -5,6 +5,7 @@
   const labels=['','单副打百分','双副升级','三副拖拉机'];
   const key=long=>'tractor-'+(duo?'pair-':'')+(long?'long':'short');
   const memory=new Map();
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
   let table=2,game=null,timer=null,selected=[],paused=false,showLast=false,fast=false,rankOrder=false;
   let audio,focusId=null,proceed,handKey='',message='';
   const seat=i=>duo&&i%2===0?(i===0?'南家':'北家'):T.seats[i],team=i=>i%2?'东西':'我方';

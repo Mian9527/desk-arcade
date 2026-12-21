@@ -63,6 +63,7 @@
   const btn=(label,cmd,cls='',extra='')=>`<button class="${cls}" data-do="${cmd}" ${extra}>${label}</button>`
   const disabled=when=>when?'disabled':''
   const active=on=>window.ArcadeSolo?.active(on)
+  globalThis.window?.ArcadeSolo?.track?.('sim',()=>s);
   let s=null, tool=0, history=[], message='', popup=''
   let portTab='jobs'
   const finished=g=>g?.phase==='win'||g?.phase==='loss'

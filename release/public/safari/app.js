@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id), text=(id,v)=>{if($(id).textContent!==v)
 const on=(id,fn)=>$(id).addEventListener('click',fn)
 const popup=$('popup'), field=$('field'), screens=['menu','camp','play','result','collection']
 const keys=new Set()
+globalThis.window?.ArcadeSolo?.track?.('sim',()=>game);
 let game, screen, drag=null, audio, last=0, savedAt=0, toastUntil=0
 function read(key){
  try{return localStorage.getItem('safari.'+key)}catch{$('notice').hidden=false;return null}

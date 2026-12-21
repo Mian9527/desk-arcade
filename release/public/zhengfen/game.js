@@ -9,6 +9,7 @@
   const row=(act,opts,current)=>`<div class="pick">${opts.map(([v,t])=>btn(act,t,v===current?'on':'',v)).join('')}</div>`;
   const mode=t=>t?t+' 分赛':'单局';
   const title=s=>E.tables[s.table][0]+'　·　'+s.count+' 人　·　'+mode(s.target);
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s=null, humans=1, count=3, target=0, table='classic', local=1;
   let screen='menu',timer,selected=[],hints=[],hint=-1,sort=0,focus=0,privateSeat=-1;
   let audio,sound=true,fast=false;

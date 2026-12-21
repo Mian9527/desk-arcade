@@ -9,6 +9,7 @@
   const isSlot=id=>id==='quick'||id==='free'||(Number.isInteger(id)&&id>=0&&id<levels.length);
   const base=id=>id==='quick'?quick:levels[id];
   const title=id=>id==='free'?'自由沙盘':id==='quick'?'七步小局':levels[id].title;
+  globalThis.window?.ArcadeSolo?.track?.('puzzle',()=>run);
   let id,run,selected=-1,tip=null,ghost=null,timer=0,pace=0,modal='',lastFocus=null,chapter=0,drag=null;
   const times=[1000,500,250];
   function storageError(){

@@ -8,6 +8,7 @@
   const name = seat => seat ? '阿帆' : '你';
   const difficulty = level => level === 'sharp' ? '高手' : '轻松';
   const modeName = s => s.mode === 'league' ? '百点积分赛' : '单盘快打';
+  globalThis.window?.ArcadeSolo?.track?.('table',()=>s);
   let s = null, selected = '', timer, context, failed = false, fresh = false;
 
   function unavailable() {

@@ -3,6 +3,7 @@
 const W=Wakeng,$=s=>document.querySelector(s);
 const menu=$('#menu'),board=$('#board'),shade=$('#shade');
 const key='wakeng.v1.', slots={},seats=[0,1,2];
+globalThis.window?.ArcadeSolo?.track?.('cards',()=>match?.games.at(-1));
 let mode='xian', shared=false, match, layer='', pending, timer, audio, sound=true;
 let selected=[],sort=0,hint=-1,message='',cursor=0,info=null,confirmBack='';
 const game=()=>match.games.at(-1);

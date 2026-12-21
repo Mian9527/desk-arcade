@@ -104,6 +104,7 @@ else (() => {
       }
     }
   }
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>s);
   let s=null,screen='home',count=1,acc=0,last=0,mouse=null;
   const held=new Set(),taps=new Set(),points=new Map();
   function clearInputs(){

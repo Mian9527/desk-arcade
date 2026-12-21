@@ -58,6 +58,7 @@
   };
   soundLabel();
 
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>s);
   let phase='home',s,first,ghost,count,acc,lastFrame,flash=0,animation;
   const keys=new Set(),pointers=new Map(),pads=Array.from(document.querySelectorAll('[data-input]'));
   const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'tuck',KeyW:'tuck',ArrowDown:'brake',KeyS:'brake',Space:'brake'};

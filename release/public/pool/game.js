@@ -56,6 +56,7 @@
   function soundLabel(){$('sound').textContent=sound?'声音开':'声音关'}
   soundLabel();
   $('sound').onclick=()=>{sound=!sound;audio();soundLabel();write('audio',sound);tone('hit')};
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>s);
   let s=null,motion=null,playing=false,replay=false,editing=false,mark=0,guide=2,input,aiWait=0;
   let pointer=null,hold=null,drops=[],stamp=0,debt=0,exitSheet=null,dirty=false,archive=false;
   const sheet=$('sheet'),canvas=$('table');

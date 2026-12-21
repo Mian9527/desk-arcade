@@ -25,6 +25,7 @@
     const a=JSON.parse(get('setup'));
     if(E.validSetup(a))setup={tyre:a.tyre,gear:a.gear,assist:a.assist};
   }catch{}
+  globalThis.window?.ArcadeSolo?.track?.('sport',()=>r&&({stage:season?.stage,time:r.tick/60,lap:r.cars[0].lap,speed:r.cars[0].v,done:r.done}));
   let season=saved?.season||null,run=saved?.run||null;
   const pb=E.tracks.map(t=>E.record(get('best-'+t.id),t.id));
   let state='home',r=null,cruise=false,last=0,accum=0,back=null,armed=false;

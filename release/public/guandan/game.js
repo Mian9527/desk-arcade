@@ -4,6 +4,7 @@ const G=window.Guandan,$=id=>document.getElementById(id),app=$('app'),overlay=$(
 const key='guandan.table.v1',settings='guandan.options.v1';
 const labels={classic:'淮安经典',sport:'竞技桌'},places=['头游','二游','三游','末游'];
 const teams=['我方','对手'],seats=['南','东','北','西'];
+globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
 let s=null,duo=false,page='menu',panel='',prior='',timer,audio,request;
 let table='classic',reset=true,pair=false,sound=true,fast=false,sort=0;
 let selected=[],variant=0,hints=[],cursor=0,ready=false,seat=0;

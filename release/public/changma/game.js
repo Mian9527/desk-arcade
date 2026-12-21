@@ -4,6 +4,7 @@
   const seats=[0,1,2,3], names=['一席','二席','三席','四席'];
   const modeName=n=>n===1?'一局速战':'八局茶会';
   const sign=n=>n>0?'+'+n:String(n);
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
   let mode='double', humans=1, s, screen='home', back='home', timer, sound=true, fast=false;
   let selected=-1, sorted=false, hint='', viewer=0, context, warned=false, replace=0;
   const slots={};

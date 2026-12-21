@@ -33,6 +33,7 @@
   let album=read('album'), paint=read('paint'), selected=0;
   if(!Number.isInteger(album)||album<0||album>255)album=0;
   if(!Number.isInteger(paint)||paint<0||paint>=paints.length||!unlocked(paint))paint=0;
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>s);
   let s=F.create(), view, previous, last=null, lag=0, animation=0, flash=0, swoopUntil=0;
   let sound=read('sound')!==false, ac, output, wind, filter, stereo, warning=false;
   let drag=null, thrust=null;

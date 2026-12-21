@@ -545,7 +545,12 @@ window.addEventListener('pagehide',()=>{hide();socket?.close()});
 window.addEventListener('pageshow',()=>{connect();refreshFrame()});
 window.addEventListener('blur',()=>{resetInput();if(game?.phase==='play')pause()});
 let socket,retry;
+function recordProgress(){
+  if(game&&socket?.readyState===1)socket.send(JSON.stringify({op:'journal',data:{phase:game.phase,floor:game.floor,area:game.area,kills:game.kills,points:game.points,hp:game.p?.hp,time:Math.floor(game.time),combo:game.topCombo}}));
+}
+setInterval(()=>{if(canPlay())recordProgress()},3000);
 function announce(){
+  if(!canPlay())recordProgress();
   if(socket?.readyState===1)socket.send(JSON.stringify({op:'state',active:canPlay()}));
 }
 function connect(){

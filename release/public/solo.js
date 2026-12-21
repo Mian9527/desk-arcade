@@ -1,5 +1,5 @@
 'use strict';
-// One socket for public chat and activity. Play state, scores and notes stay on this device.
+// One socket for public chat and activity. Saves and private notes stay on this device.
 (()=>{
  const slug=location.pathname.split('/')[1];
  let socket,reconnect,away=false,playing=false,last=null;
@@ -57,10 +57,67 @@
  const field=panel.querySelector('textarea'),favicon=document.querySelector('link[rel=icon]');
  let title,icon;
  document.body.append(memo);
+ // Record only gameplay counters and moves. No DOM, save blobs, names or typed text.
+ const groups={
+   board:'ply moves history log check captures passes side player pieces',
+   puzzle:'moves history steps mistakes hints lives solved matched pairs errors attempts grid cells',
+   sport:'sets goals runs shots pins strokes speed distance lap wins holes inning balls rolls throws',
+   strategy:'wave day hp energy gold food money cash deck hand enemies towers resources',
+   sim:'day money cash gold population food energy orders wins losses resources',
+   action:'hp lives combo streak wave distance speed hits misses kills coins rings jumps energy time',
+   cards:'hand hands cards deck trick tricks pot chips bid bet dealer history log stock piles trump multiplier',
+   tiles:'hand hands wall deck discards river banker dealer wind fan hu melds history log',
+   tokens:'hand deck tiles history log trick points'
+ };
+ groups.table=groups.cards;groups.boards=groups.board;
+ let reader,kind,lastRow='',poll;
+ function counters(obj,keys){
+   const row={};
+   for(const key of keys.split(' ')){
+     const value=obj?.[key];
+     if(Number.isFinite(value))row[key]=Math.round(value*100)/100;
+     else if(typeof value==='boolean'||(typeof value==='string'&&/^[a-zA-Z0-9_+-]{1,24}$/.test(value)))row[key]=value;
+     else if(Array.isArray(value))row[key]=value.length;
+   }
+   return row;
+ }
+ function sample(){
+   if(!reader||socket?.readyState!==1)return;
+   try{
+     const g=reader();if(!g)return;
+     const row=counters(g,'mode phase status level stage index round turn actor winner won over score points step result done end moves time remaining path tick progress history ms '+groups[kind]);
+     const players=g.players||g.ps||g.hands||g.scores||g.score;
+     if(Array.isArray(players))row.players=players.slice(0,10).map(p=>Number.isFinite(p)?p:Array.isArray(p)?p.length:
+       counters(p,'score points hp hand cards melds discards river chips bet total wins tricks hu'));
+     if(g.result&&typeof g.result==='object')row.result=counters(g.result,'win won winner score points total fan');
+     const moves=[g.moves,g.log,g.history,g.path].find(Array.isArray);
+     const last=g.last?.move??moves?.at(-1)??g.last;
+     const move=last?.m??last?.move??last;
+     if(Number.isFinite(move))row.move=move;
+     else if(Array.isArray(move))row.move=move.filter(Number.isInteger).slice(0,16);
+     else if(move)row.move=counters(move,'from to a b x y piece tile card suit rank side seat action pass check captured');
+     if(kind==='board'||kind==='boards'){
+       const board=g.board||g.state?.board||g.log?.at?.(-1)?.board;
+       if(Array.isArray(board)&&board.length<=100&&board.every(Number.isInteger))row.board=board;
+       if(Array.isArray(g.moves)&&g.moves.length&&Number.isInteger(g.moves.at(-1)))row.path=g.moves.slice(-16).filter(Number.isInteger);
+     }
+     const body=JSON.stringify(row);
+     if(body!=='{}'&&body!==lastRow&&body.length<3000){
+       socket.send(JSON.stringify({op:'journal',data:row}));lastRow=body;
+     }
+   }catch{/* Diagnostics must not interrupt a game or its saves. */}
+ }
+ function watch(active){
+   if(!reader)return;
+   if(active&&!poll){
+     lastRow='';sample();
+     poll=setInterval(sample,['board','cards','tiles','tokens','table','boards'].includes(kind)?200:1500);
+   }else if(!active&&poll){sample();clearInterval(poll);poll=null}
+ }
  function report(){
    if(socket?.readyState!==WebSocket.OPEN)return;
    const active=playing&&!away&&!document.hidden&&!memo.open;
-   if(last!==active){last=active;socket.send(JSON.stringify({op:'state',active}))}
+   if(last!==active){if(!active)watch(false);last=active;socket.send(JSON.stringify({op:'state',active}));if(active)watch(true)}
  }
  function pause(){window.dispatchEvent(new Event('arcade-pause'));report()}
  function connect(){
@@ -70,7 +127,7 @@
    ws.addEventListener('open',()=>{last=null;report()});
    ws.addEventListener('close',()=>{
      if(socket!==ws)return;
-     socket=null;
+     watch(false);socket=null;
      if(!away)reconnect=setTimeout(connect,3000);
    });
  }
@@ -100,7 +157,7 @@
    if(e.target.closest?.('#arcade-chat,input,select,textarea,[contenteditable=true]'))return;
    e.preventDefault();e.stopImmediatePropagation();toggle(true);
  },true);
- window.ArcadeSolo=Object.freeze({active(on){playing=!!on;report()},notes(){toggle(true)},guide});
+ window.ArcadeSolo=Object.freeze({track(type,get){kind=type;reader=get},active(on){playing=!!on;report()},notes(){toggle(true)},guide});
  document.addEventListener('visibilitychange',()=>document.hidden?pause():report());
  window.addEventListener('pagehide',()=>{
    away=true;pause();clearTimeout(reconnect);

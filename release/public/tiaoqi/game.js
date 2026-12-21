@@ -42,6 +42,7 @@
       <polygon points="${star}" fill="url(#waves)" fill-opacity=".065" stroke="#fff4ce" stroke-width="1.6"/>
       ${arms}<g opacity=".56">${mesh}</g>${dots}`;
   }
+  globalThis.window?.ArcadeSolo?.track?.('board',()=>s);
   let games=[],s,view='menu',selected=[],hint=null,manual=false,focus=E.at(-3,6);
   let busy=false,epoch=0,timer,frame,quickSpeed=false,sound=true,ctx,stats={plays:0,wins:0,best:0};
   let settings={count:2,table:'bay',humans:1,level:1};

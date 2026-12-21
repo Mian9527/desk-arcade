@@ -2,6 +2,7 @@
 (()=>{
 const E=window.Dazi, $=q=>document.querySelector(q),main=$('main'),sheet=$('#sheet');
 const {glyph,names,presets}=E, key='dazi.match.v1';
+globalThis.window?.ArcadeSolo?.track?.('tokens',()=>m?.s);
 let m,mode='lu',screen='menu',timer,selected=-1,tip='',arrange=0,sound=true,audio,fast=false,dialog='',pending,notice='';
 function read(){
   try{

@@ -119,6 +119,7 @@ const content=createHash('sha256');
 content.update(fs.readFileSync(path.join(__dirname,'chat.cjs')));
 for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.update(name).update(file.etag);
 for(const name of ['server.cjs','cabinets.cjs','transport.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
+content.update(fs.readFileSync(path.join(__dirname,'journal.cjs')));
 const version=content.digest('hex').slice(0,12);
 const allowed=remote=>{
   if(!remote)return false;
@@ -163,6 +164,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   res.setHeader('Content-Length',body.length);
   res.writeHead(200);res.end(req.method==='HEAD'?undefined:body);
 });
+let journal;
 const routes=new Map([['/mahjong/play','mahjong'],['/gdy/play','gdy'],['/banner/play','banner'],['/puffer/play','puffer'],['/play','auction'],['/auction/play','auction'],['/island/play','island'],['/arena/play','arena'],['/tanks/play','tanks'],['/dungeon/play','dungeon'],['/office/play','office'],['/cart/play','cart'],['/parcel/play','parcel'],['/echo/play','echo']]);
 routes.set('/relay/play','relay');
 routes.set('/fog/play','fog');
@@ -178,7 +180,10 @@ httpServer.on('upgrade',(req,socket,head)=>{
 live.on('connection',ws=>{
   const league=services[ws.service],island=ws.service==='island';
   ws.ok=true;let messages=0,bytes=0,authAttempts=0,epoch=Date.now();
-  ws.on('pong',()=>{ws.ok=true;});
+  ws.on('pong',()=>{
+    if(!ws.ok&&league)journal?.heartbeat(ws,league,performance.now()-ws.pingAt);
+    ws.ok=true;
+  });
   ws.on('message',(buf,binary)=>{
     if(binary)return;
     if(Date.now()-epoch>=1000){messages=bytes=authAttempts=0;epoch=Date.now();}
@@ -195,6 +200,10 @@ live.on('connection',ws=>{
       }
       if(!league)return;
       if(msg?.op==='bind'&&++authAttempts>5)return;
+      if(msg?.op==='journal'){
+        journal?.sample(league.rooms.get(ws),msg.data);
+        return;
+      }
       league.message(ws,msg);
       if(ws.arcadeChat&&msg?.op!=='input'&&msg?.op!=='control')chat.sync(ws);
     }catch(err){
@@ -204,17 +213,17 @@ live.on('connection',ws=>{
     }
   });
   ws.on('error',()=>ws.terminate());
-  ws.on('close',()=>{league?.logout(ws);reportActivity();});
+  ws.on('close',()=>{league?.logout(ws);if(league)journal?.scan(ws.service,league);reportActivity();});
   reportActivity();
 });
 const pulse=setInterval(()=>{
   for(const ws of live.clients){
-    if(!ws.ok){ws.terminate();continue;}ws.ok=false;ws.ping();
+    if(!ws.ok){ws.terminate();continue;}ws.ok=false;ws.pingAt=performance.now();ws.ping();
   }
 },12000);
 pulse.unref();
 function close(){
-  clearInterval(pulse);
+  clearInterval(pulse);journal?.close();
   for(const svc of Object.values(services))svc.close();
   for(const c of live.clients)c.terminate();
   httpServer.close();httpServer.closeAllConnections();
@@ -243,6 +252,15 @@ function reportActivity(){
   catch(e){console.error('无法写入服务状态',e.message);}
 }
 httpServer.listen({host:ip,port,exclusive:true},()=>{
-  for(const svc of Object.values(services))svc.onActivity=reportActivity;
+  journal=require('./journal.cjs').openJournal(path.join(data,'history.sqlite'),version);
+  services.mahjong.record=journal?.mahjong;
+  services.banner.record=journal?.banner;
+  services.puffer.record=()=>journal?.scan('puffer',services.puffer);
+  for(const [name,svc] of Object.entries(services))svc.onActivity=()=>{
+    journal?.scan(name,svc);reportActivity();
+  };
+  setInterval(()=>{
+    for(const [name,svc] of Object.entries(services))if(svc.rooms.size)journal?.scan(name,svc);
+  },2000).unref();
   reportActivity();console.log('摸鱼街机厅  '+origin+'/');
 });

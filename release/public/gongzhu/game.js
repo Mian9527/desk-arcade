@@ -11,6 +11,7 @@
   const btn=(op,label,cls='',disabled=false)=>'<button data-do="'+op+'" class="'+cls+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
   const who=i=>seats[i]+' · '+(E.human(g,i)?g.humans===1?'你':'玩家'+(g.humans===2?i/2+1:i+1):bots[i]);
   const modes=Object.keys(tables);
+  globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
   let g=null,mode='home',humans=1,chosen=null,offers=[],message='',sort=0,quick=false;
   let shield=false,collect=false,timer,modal='',paused=false,pending=null,context;
   const memory={},prefix='gongzhu.v1.';

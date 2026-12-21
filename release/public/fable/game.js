@@ -26,6 +26,7 @@
   const btn=(key,label,cls='',disabled=false)=>`<button type="button" data-key="${key}" ${key==='trial'||key==='trek'?`aria-label="${label.includes('<strong>')?names[key]:'再来一次'}"`:''} class="${cls}" ${disabled?'disabled':''}>${label}</button>`;
   const tag=t=>`<b class="type t${t}">${T[t]}</b>`;
   const title=u=>['','锐','岩'][u.evo]+D[u.id].name;
+  globalThis.window?.ArcadeSolo?.track?.('strategy',()=>s);
   let bad=false,ctx,view='home',under='home',s,log='',fx=null,selection=[];
   const read=k=>{try{return localStorage.getItem('fable.'+k)}catch{bad=true;return null}};
   const write=(k,v)=>{try{if(v)localStorage.setItem('fable.'+k,JSON.stringify(v));else localStorage.removeItem('fable.'+k)}catch{bad=true}};

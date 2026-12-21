@@ -5,6 +5,7 @@
   const verbs={open:'明杠',closed:'暗杠',pong:'碰',add:'加杠',drop:'打',pass:'过',win:'自摸和'};
   const key='tianma.v1.';
   const sessions={};
+  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>state);
   let state,mode='menu',table='jin',limit=1,back='menu',answer,sorted=false;
   let timer,selected=-1,tip='',sound=true,fast=false,audio,storageFailed=false;
   function warn(msg){$('warning').textContent=msg}

@@ -7,6 +7,7 @@
   const weather={'东流':'行船向东漂移','疾风':'航速 +18%','薄雾':'射程上限 245','晴海':'视野良好','星夜':'胜利获星木龙骨'};
   const hulls=[S.hulls,S.crew,S.gear];
   const names=['旗舰 · 长风','僚舰 · 飞燕'];
+  globalThis.window?.ArcadeSolo?.track?.('strategy',()=>run);
   let run=null,load=[[0,1,0],[1,0,1]],orders,preview,selected=0,inspect=-1,paths=[];
   let screen='home',popup='',anim=null,last=0,clock=0,ctx,recorded=false;
   let memory={},local=true;

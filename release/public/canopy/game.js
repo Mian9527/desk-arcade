@@ -3,6 +3,7 @@
   const R=window.Canopy,$=id=>document.getElementById(id);
   const painter=window.CanopyPaint($('scene'),R);
   const {p,error}=R.read(k=>localStorage.getItem(k));
+  globalThis.window?.ArcadeSolo?.track?.('action',()=>state);
   let state=null,view='',audio,frame=0,last=0,bank=0;
   const keys=new Set(),touch=new Map();
   let fly=false,aim=null;

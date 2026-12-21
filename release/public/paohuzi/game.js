@@ -3,6 +3,7 @@
 const E=window.Pao, {tables,seats,names}=E;
 const $=s=>document.querySelector(s);
 const app=$('#app'),sheet=$('#sheet'),pause=$('#pause'),toast=$('#toast');
+globalThis.window?.ArcadeSolo?.track?.('tokens',()=>game?.s);
 let game=null,rule='chen',screen='menu',modal='',timer,notice,selected=-1,tip=-1,byRank=false,fast=false;
 let sound=true,audio,persistent=true;
 const key='paohuzi.match.v1';

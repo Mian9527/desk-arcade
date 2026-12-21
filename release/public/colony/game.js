@@ -3,6 +3,7 @@
   const E=Colony;
   const $=s=>document.querySelector(s);
   const app=$('#app'),main=$('main'),overlay=$('#overlay'),sky=$('#sky');
+  globalThis.window?.ArcadeSolo?.track?.('sim',()=>current?.state);
   let current=null,tab=0,who=0,modal='',audio=null,timer=0,failed=false;
   let wave=0,path=0;
   const state=()=>current?.state;
