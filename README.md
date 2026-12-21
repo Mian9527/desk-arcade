@@ -1,8 +1,44 @@
 # 摸鱼街机厅
 
+摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 146 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
+
+[玩法索引](#玩法索引) · [快速启动](#本地部署) · [开发规范](AGENTS.md)
+
 [下载发布包](https://github.com/Mian9527/desk-arcade/releases) · [内网部署](#本地部署) · [公网部署](cloud/README.md) · [发布说明](CHANGELOG.md) · [数据备份](#启动和数据) · [源码与测试](#源码与测试)
 
 大厅显示当前游戏总数，可切换「新上架」「经典馆」「地方棋牌」「多人联机」「收藏」和「最近玩过」。按 / 可搜索标题、玩法、地区或拼音首字母。搜索结果只有一款时，按回车直接进入。收藏和最近游玩仅保存在当前浏览器。点封面进入游戏，点「街机厅」返回。大厅复用聊天连接，在线人数和对局数变化时自动更新。连接中断时每 5 秒查询一次。
+
+## 玩法索引
+
+### 大厅精选
+
+[零点回线](docs/games/relay.md) · [雾港来信](docs/games/fog.md) · [四川麻将](docs/games/mahjong.md) · [干瞪眼](docs/games/gdy.md) · [王旗战纪](docs/games/banner.md) · [河豚吹牛局](docs/games/puffer.md) · [时间分身](docs/games/echo.md) · [怪物快递](docs/games/parcel.md) · [疯狂矿车](docs/games/cart.md) · [工位躲猫猫](docs/games/office.md) · [小小地下城](docs/games/dungeon.md) · [坦克大战](docs/games/tanks.md) · [碰碰擂台](docs/games/arena.md) · [开仓大吉](docs/games/auction.md) · [摸鱼小岛](docs/games/island.md)
+
+### 原创游戏
+
+[星环突围](docs/games/orbit.md) · [云海滑翔](docs/games/glide.md) · [弹珠熔炉](docs/games/ricochet.md) · [月兔农场](docs/games/harvest.md) · [蒸汽商队](docs/games/convoy.md) · [灯塔守夜](docs/games/beacon.md) · [棱镜花园](docs/games/prism.md) · [猫掌寿司](docs/games/sushi.md) · [小镇调车](docs/games/switchyard.md) · [深海寻宝](docs/games/abyss.md) · [百械斗场](docs/games/brass.md) · [骰塔远征](docs/games/dice.md) · [月影潜行](docs/games/shadow.md) · [飞索行者](docs/games/grapple.md) · [峡湾拉力](docs/games/rally.md) · [溪钓物语](docs/games/angler.md) · [河湾筑城](docs/games/delta.md) · [齿轮工坊](docs/games/mill.md) · [星砂炼金术](docs/games/elixir.md) · [双生遗迹](docs/games/twins.md) · [冰壶大师](docs/games/curling.md) · [群岛舰队](docs/games/sail.md) · [极夜基地](docs/games/colony.md) · [草根球会](docs/games/club.md) · [雨巷鼓点](docs/games/cadence.md) · [锦市行会](docs/games/bazaar.md) · [萤火电台](docs/games/signal.md) · [林野镜头](docs/games/safari.md) · [灵兽山谷](docs/games/fable.md) · [浮塔工匠](docs/games/stack.md) · [树冠邮差](docs/games/canopy.md) · [灯市巡游](docs/games/lantern.md) · [地心引航](docs/games/cavern.md) · [窑火连彩](docs/games/cascade.md)
+
+### 经典棋牌
+
+[中国象棋](docs/games/xiangqi.md) · [围棋](docs/games/weiqi.md) · [国际象棋](docs/games/chess.md) · [将棋](docs/games/shogi.md) · [西洋跳棋](docs/games/draughts.md) · [五子棋](docs/games/gomoku.md) · [九子棋](docs/games/morris.md) · [非洲播棋](docs/games/oware.md) · [双陆棋](docs/games/tavli.md) · [乌尔王棋](docs/games/ur.md) · [纸牌接龙](docs/games/klondike.md) · [红心避分](docs/games/hearts.md) · [克里比奇](docs/games/cribbage.md) · [双六接龙](docs/games/domino.md) · [金拉米](docs/games/gin.md) · [惠斯特](docs/games/whist.md) · [疯狂八点](docs/games/eights.md)
+
+### 经典益智
+
+[孔明棋](docs/games/pegs.md) · [七巧板](docs/games/tangram.md) · [十五拼图](docs/games/fifteen.md) · [汉诺塔](docs/games/hanoi.md) · [点格棋](docs/games/dots.md) · [方格织画](docs/games/nonogram.md) · [九宫数独](docs/games/latin.md) · [骑士巡游](docs/games/knight.md) · [取石奇局](docs/games/nim.md)
+
+### 体育竞技
+
+[飞镖](docs/games/darts.md) · [八球台球](docs/games/pool.md) · [十瓶保龄球](docs/games/tenpin.md) · [海湾高尔夫](docs/games/golf.md) · [九局棒球](docs/games/baseball.md) · [沙滩排球](docs/games/volley.md) · [草地网球](docs/games/tennis.md) · [街角篮球](docs/games/hoops.md) · [雪山回转](docs/games/slalom.md) · [拳台十二响](docs/games/boxing.md)
+
+### 地方棋牌
+
+[德州扑克](docs/games/holdem.md) · [象棋暗棋](docs/games/anqi.md) · [飞行棋](docs/games/feiqi.md) · [中国跳棋](docs/games/tiaoqi.md) · [斗兽棋](docs/games/douqi.md) · [军棋](docs/games/junqi.md) · [四色牌](docs/games/sihuse.md) · [打天九](docs/games/tianjiu.md) · [四川大贰](docs/games/dazi.md) · [广西字牌](docs/games/zipai.md) · [跑胡子](docs/games/paohuzi.md) · [二十四点](docs/games/twentyfour.md) · [福建五十一](docs/games/fiftyone.md) · [争上游](docs/games/shangyou.md) · [争分](docs/games/zhengfen.md) · [千分](docs/games/qianfen.md) · [三打哈](docs/games/zhaojia.md) · [十三张](docs/games/shisanzhang.md) · [刨幺](docs/games/paoyao.md) · [挖坑](docs/games/wakeng.md) · [三打一](docs/games/sandayi.md) · [五十K](docs/games/wsk.md) · [红十](docs/games/redten.md) · [找朋友](docs/games/pengyou.md) · [炒地皮](docs/games/chao.md) · [拱猪](docs/games/gongzhu.md) · [锄大地](docs/games/chudi.md) · [打大A](docs/games/daban.md) · [逮狗腿](docs/games/dgg.md) · [保皇](docs/games/baohuang.md) · [够级](docs/games/gouji.md) · [双扣](docs/games/shuangkou.md) · [跑得快](docs/games/pdk.md) · [升级拖拉机](docs/games/tractor.md) · [掼蛋](docs/games/guandan.md) · [斗地主](docs/games/doudizhu.md)
+
+### 地方麻将
+
+[河北麻将](docs/games/hebei.md) · [山东麻将](docs/games/qilu.md) · [山西麻将](docs/games/jinma.md) · [中原麻将](docs/games/zhongyuan.md) · [海南麻将](docs/games/hainan.md) · [广西麻将](docs/games/guangxi.md) · [安徽麻将](docs/games/hefei.md) · [西北麻将](docs/games/northwest.md) · [西安麻将](docs/games/ximah.md) · [云南麻将](docs/games/yunma.md) · [贵州麻将](docs/games/guima.md) · [江西麻将](docs/games/ganma.md) · [福建麻将](docs/games/fuma.md) · [东北麻将](docs/games/dongma.md) · [天津麻将](docs/games/tianma.md) · [北京麻将](docs/games/beima.md) · [南京麻将](docs/games/nanjing.md) · [上海麻将](docs/games/shangma.md) · [杭州麻将](docs/games/hangma.md) · [武汉麻将](docs/games/wuhan.md) · [长沙麻将](docs/games/changma.md) · [台湾十六张](docs/games/twmah.md) · [港式麻将](docs/games/hkmah.md) · [广东麻将](docs/games/guangma.md) · [国标麻将](docs/games/mcr.md)
+
+## 选桌指南
 
 ### 地方棋牌
 
