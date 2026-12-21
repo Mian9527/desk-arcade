@@ -88,6 +88,7 @@
       renderLevels();
     } else if (state.over) beep(180, 0.2, 'sawtooth', 0.05);
     render(true);
+    if (res.reshuffled) toast('棋盘已自动重排，未额外扣步');
   }
 
   const board = $('#board');

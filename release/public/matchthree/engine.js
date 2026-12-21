@@ -78,15 +78,39 @@ const MatchThree = (() => {
     return false;
   }
 
+  function playable(cells) {
+    return !findMatches(cells).size && hasMove(cells);
+  }
+
+  function freshBoard(cells, rng) {
+    for (let tries = 0; tries < 80; tries++) {
+      fill(cells, rng);
+      if (playable(cells)) return;
+    }
+    // Even a constant RNG must terminate with a playable board.
+    for (let i = 0; i < cells.length; i++) cells[i] = 1 + (i % SIZE + Math.floor(i / SIZE)) % COLORS;
+    cells.set([1, 2, 1]);
+    cells[SIZE + 1] = 1;
+  }
+
+  function reshuffle(cells, rng) {
+    // Prefer a small rearrangement that retains every gem and most of the board.
+    if (!findMatches(cells).size) {
+      for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+        if (cells[i] === cells[j]) continue;
+        swap(cells, i, j);
+        if (playable(cells)) return;
+        swap(cells, i, j);
+      }
+    }
+    freshBoard(cells, rng);
+  }
+
   function create(level = 1, rng = Math.random) {
     const index = Math.max(0, Math.min(LEVELS.length - 1, level - 1));
     const conf = LEVELS[index];
-    let cells;
-    for (let tries = 0; tries < 80; tries++) {
-      cells = new Int8Array(SIZE * SIZE);
-      fill(cells, rng);
-      if (!findMatches(cells).size && hasMove(cells)) break;
-    }
+    const cells = new Int8Array(SIZE * SIZE);
+    freshBoard(cells, rng);
     return { level: index + 1, cells, score: 0, moves: conf.moves, target: conf.target, over: false, won: false, bestCombo: 1, cleared: 0 };
   }
 
@@ -142,7 +166,9 @@ const MatchThree = (() => {
     state.moves--;
     if (state.score >= state.target) { state.over = true; state.won = true; }
     else if (state.moves <= 0) { state.over = true; state.won = false; }
-    return { ok: true, ...res };
+    const reshuffled = !state.over && !playable(state.cells);
+    if (reshuffled) reshuffle(state.cells, rng);
+    return { ok: true, ...res, reshuffled };
   }
 
   // 找一处可行交换，供提示使用。

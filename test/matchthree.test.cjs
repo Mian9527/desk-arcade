@@ -98,3 +98,24 @@ test('连锁消除、结算胜负与关卡推进', () => {
   assert.ok(r.gained >= 30);
   assert.ok(r.cascades >= 1);
 });
+
+test('九个无解种子在死局时自动重排，保留进度且无额外扣步',()=>{
+  for(const seed of [3381,3936,4081,4614,5141,5292,5864,5912,7403]){
+    const rng=seeded(seed),s=M.create(seed%10+1,rng);
+    let fixed=false;
+    while(!s.over){
+      const h=M.hint(s.cells),before=s.moves,score=s.score;
+      assert.ok(h);
+      const res=M.move(s,...h,rng);
+      assert.ok(res.ok);
+      assert.equal(s.moves,before-1);
+      assert.equal(s.score,score+res.gained);
+      if(res.reshuffled){
+        fixed=true;
+        assert.equal(M.findMatches(s.cells).size,0);
+        assert.ok(M.hasMove(s.cells));
+      }
+    }
+    assert.ok(fixed);
+  }
+});

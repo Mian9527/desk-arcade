@@ -146,8 +146,12 @@
   $('#hint').onclick = () => {
     if (!state || state.won) return;
     const h = Spider.hint(state);
-    if (!h) return toast('暂时没有可走的步了');
-    if (h.stock) { hint = null; render(); return toast('可以点牌堆发新一轮牌了'); }
+    if (!h) {
+      hint = selected = null;
+      render();
+      return toast('暂无新的建议，可自行移牌或撤销');
+    }
+    if (h.stock) { selected = hint = null; render(); return toast('可以点牌堆发新一轮牌了'); }
     hint = h; selected = { from: h.from, idx: h.idx };
     beep(520, 0.04);
     render();

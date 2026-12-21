@@ -94,16 +94,21 @@ const Freecell = (() => {
     return true;
   }
 
-  function moveFreeToCol(s, cell, col) {
+  function canFreeToCol(s, cell, col) {
     if (s.won || cell < 0 || cell > 3 || !s.free[cell] || !s.cols[col]) return false;
     const card = s.free[cell], dest = s.cols[col];
     if (dest.length) {
       const top = dest[dest.length - 1];
       if (top.r !== card.r + 1 || top.color === card.color) return false;
     }
+    return true;
+  }
+
+  function moveFreeToCol(s, cell, col) {
+    if (!canFreeToCol(s, cell, col)) return false;
     push(s);
+    s.cols[col].push(s.free[cell]);
     s.free[cell] = null;
-    dest.push(card);
     s.moves++;
     return true;
   }
@@ -163,38 +168,66 @@ const Freecell = (() => {
     return moved;
   }
 
+  // Column order and free-cell order do not change the moves available.
+  function position(s) {
+    const key = c => String.fromCharCode(65 + c.s * 13 + c.r);
+    return s.cols.map(col => col.map(key).join('')).sort().join('|') + ':' +
+      s.free.filter(Boolean).map(key).sort().join('');
+  }
+
   function hint(s) {
-    for (let c = 0; c < 8; c++) {
-      const col = s.cols[c];
-      if (col.length && canFoundation(s, col[col.length - 1])) return { type: 'foundation', from: { type: 'col', i: c } };
-    }
+    if (s.won) return null;
     for (let i = 0; i < 4; i++) {
       if (s.free[i] && canFoundation(s, s.free[i])) return { type: 'foundation', from: { type: 'free', i } };
     }
-    for (let from = 0; from < 8; from++) {
-      const col = s.cols[from];
-      if (!col.length) continue;
-      let count = 1;
-      while (count < col.length && canRun(col.slice(col.length - count - 1))) count++;
-      for (let k = count; k >= 1; k--) {
-        for (let to = 0; to < 8; to++) {
-          if (to !== from && canColToCol(s, from, k, to)) return { type: 'move', from, count: k, to };
-        }
-      }
+    for (let i = 0; i < 8; i++) {
+      const card = s.cols[i].at(-1);
+      if (card && canFoundation(s, card)) return { type: 'foundation', from: { type: 'col', i } };
     }
-    for (let cell = 0; cell < 4; cell++) {
-      if (s.free[cell]) continue;
-      for (let col = 0; col < 8; col++) {
-        if (s.cols[col].length > 1) return { type: 'toFree', from: col, cell };
-      }
+
+    const recent = new Set(s.history.slice(-24).map(position));
+    let best = null, score = -Infinity;
+    function consider(action, value, apply) {
+      if (value <= score) return;
+      const next = snapshot(s);
+      apply(next);
+      if (recent.has(position(next))) return;
+      best = action;
+      score = value;
     }
     for (let cell = 0; cell < 4; cell++) {
       if (!s.free[cell]) continue;
-      for (let col = 0; col < 8; col++) {
-        if (moveFreeToCol(s, cell, col)) { return { type: 'moveFree', cell, to: col }; }
+      for (let to = 0; to < 8; to++) {
+        if (canFreeToCol(s, cell, to)) {
+          consider({ type: 'moveFree', cell, to }, s.cols[to].length ? 70 : 15, next => {
+            next.cols[to].push(next.free[cell]);
+            next.free[cell] = null;
+          });
+        }
       }
     }
-    return null;
+    const cell = s.free.indexOf(null);
+    for (let from = 0; from < 8; from++) {
+      const col = s.cols[from];
+      for (let count = 1; count <= col.length && canRun(col.slice(-count)); count++) {
+        const exposed = col.at(-count - 1);
+        const unlock = !exposed ? 60 : canFoundation(s, exposed) ? 90 : 0;
+        for (let to = 0; to < 8; to++) {
+          if (!exposed && !s.cols[to].length) continue;
+          if (!canColToCol(s, from, count, to)) continue;
+          const value = unlock + (s.cols[to].length ? 30 : 0) + count;
+          consider({ type: 'move', from, count, to }, value, next => {
+            next.cols[to].push(...next.cols[from].splice(-count));
+          });
+        }
+        if (count === 1 && cell >= 0 && exposed) {
+          consider({ type: 'toFree', from, cell }, unlock + 10, next => {
+            next.free[cell] = next.cols[from].pop();
+          });
+        }
+      }
+    }
+    return best;
   }
 
   return { SUIT_TEXT, create, rngFrom, canRun, capacity, canColToCol, moveColToCol, moveColToFree, moveFreeToCol, moveToFoundation, autoPlay, undo, hint, canFoundation, safeFoundation, rankText, cardText, color };

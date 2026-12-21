@@ -25,7 +25,7 @@
     freeBox.innerHTML = '';
     for (let i = 0; i < 4; i++) {
       const slot = document.createElement('div');
-      slot.className = 'slot' + (selected && selected.type === 'col' && selected.count === 1 ? ' drop' : '') + (hint && hint.type === 'toFree' && hint.cell === i ? ' hint' : '');
+      slot.className = 'slot' + (selected && selected.type === 'col' && selected.count === 1 && !hint && !state.free[i] ? ' drop' : '') + (hint && hint.type === 'toFree' && hint.cell === i ? ' hint' : '');
       slot.dataset.free = i;
       if (state.free[i]) slot.innerHTML = cardHtml(state.free[i], selected && selected.type === 'free' && selected.i === i ? 'sel' : '');
       freeBox.append(slot);
@@ -34,7 +34,7 @@
     foundBox.innerHTML = '';
     for (let s = 0; s < 4; s++) {
       const slot = document.createElement('div');
-      slot.className = 'slot found';
+      slot.className = 'slot found' + (hint?.suit === s ? ' hint' : '');
       slot.dataset.found = s;
       slot.dataset.suit = SUITS[s];
       if (state.found[s] > 0) {
@@ -212,11 +212,17 @@
   $('#hint').onclick = () => {
     if (!state || state.won) return;
     const h = Freecell.hint(state);
-    if (!h) return toast('暂时没有可走的步了');
-    hint = h.type === 'move' ? { to: h.to } : null;
+    if (!h) {
+      hint = selected = null;
+      render();
+      return toast('暂无新的建议，可自行移牌或撤销');
+    }
+    hint = h;
     if (h.type === 'foundation') {
+      const card = h.from.type === 'free' ? state.free[h.from.i] : state.cols[h.from.i].at(-1);
+      hint = { suit: card.s };
       if (h.from.type === 'free') selected = { type: 'free', i: h.from.i };
-      else { selected = { type: 'col', col: h.from.i, count: 1 }; hint = { to: -1 }; }
+      else { selected = { type: 'col', col: h.from.i, count: 1 }; }
     } else if (h.type === 'move') selected = { type: 'col', col: h.from, count: h.count };
     else if (h.type === 'toFree') selected = { type: 'col', col: h.from, count: 1 };
     else if (h.type === 'moveFree') selected = { type: 'free', i: h.cell };

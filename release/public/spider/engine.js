@@ -140,26 +140,43 @@ const Spider = (() => {
     return -1;
   }
 
+  // Only use visible information. Preserve the number of hidden cards per pile.
+  function position(cols) {
+    return cols.map(col => col.map(c => c.up ? String.fromCharCode(65 + c.s * 13 + c.r) : '?')
+      .join('')).sort().join('|');
+  }
+
   function hint(state) {
+    if (state.won) return null;
+    const recent = new Set(state.history.slice(-24)
+      .filter(s => s.stock.length === state.stock.length && s.completed === state.completed)
+      .map(s => position(s.cols)));
+    let best = null, score = -Infinity;
     for (let from = 0; from < 10; from++) {
       const col = state.cols[from];
-      for (let idx = 0; idx < col.length; idx++) {
-        if (!canPick(state, from, idx)) continue;
-        const card = col[idx];
+      for (let idx = col.length - 1; idx >= 0 && canPick(state, from, idx); idx--) {
+        const card = col[idx], exposes = idx > 0 && !col[idx - 1].up;
         for (let to = 0; to < 10; to++) {
-          if (to === from || !canDrop(state, card, to)) continue;
-          if (state.cols[to].length === 0 && idx === 0) continue;
-          // 同列内已有可接的同花色牌才提示；移到空列只在能暴露暗牌时提示。
           const dest = state.cols[to];
-          if (dest.length) {
-            const top = dest[dest.length - 1];
-            if (top.r === card.r + 1) return { from, idx, to };
-          } else if (idx > 0 && !col.slice(0, idx).every(c => c.up)) return { from, idx, to };
+          if (to === from || !canDrop(state, card, to) || (!dest.length && !idx)) continue;
+          const same = dest.at(-1)?.s === card.s;
+          const joins = same && col.at(-1).r === 1 && dest.length + col.length - idx >= 13;
+          const value = (exposes ? 100 : 0) + (same ? 50 : 0) + (idx === 0 ? 25 : 0) +
+            (joins ? 80 : 0) + col.length - idx;
+          if (value <= score) continue;
+          if (!exposes) {
+            const cols = state.cols.slice();
+            cols[from] = col.slice(0, idx);
+            cols[to] = dest.concat(col.slice(idx));
+            if (recent.has(position(cols))) continue;
+          }
+          best = { from, idx, to };
+          score = value;
         }
       }
     }
-    if (state.stock.length && state.cols.every(col => col.length)) return { stock: true };
-    return null;
+    if (score < 25 && state.stock.length && state.cols.every(col => col.length)) return { stock: true };
+    return best;
   }
 
   return { SUITS: [1, 2, 4], SUIT_TEXT, create, canPick, canDrop, move, drawStock, undo, autoMove, hint, checkComplete, rankText, cardText };

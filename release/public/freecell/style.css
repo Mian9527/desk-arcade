@@ -23,3 +23,5 @@
 @keyframes pulse{from{box-shadow:0 0 0 #ffc96300}to{box-shadow:0 0 14px #ffc963cc}}
 .tips{font-size:13px;text-align:center}
 @media (max-width:700px){.boardWrap{padding:8px}.slot{width:70px;height:98px}}
+
+.slot.hint{outline:3px solid var(--gold);outline-offset:2px}

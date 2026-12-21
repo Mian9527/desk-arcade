@@ -96,3 +96,29 @@ test('构造接近完成的局面，回收完最后一张即获胜', () => {
   assert.equal(s.won, true);
   assert.equal(F.moveToFoundation(s, { type: 'col', i: 0 }), false);
 });
+
+test('第24局原缺陷位置反复提示不会移动自由格或消耗撤销',()=>{
+  const s=F.create(24);
+  for(const [from,count,to] of [[3,1,6],[0,0,0],[0,0,1],[6,2,0],[0,0,2],[0,0,3]]){
+    assert.ok(count?F.moveColToCol(s,from,count,to):F.moveColToFree(s,from,to));
+    F.autoPlay(s);
+  }
+  assert.equal(s.moves,8);
+  const before=structuredClone(s);
+  for(let i=0;i<5;i++)F.hint(s);
+  assert.deepEqual(s,before);
+});
+
+test('接龙提示不会马上退回同一牌面',()=>{
+  const s=F.create(1),seen=new Set();
+  for(let i=0;i<24;i++){
+    const key=JSON.stringify([s.cols,s.free,s.found]);
+    assert.ok(!seen.has(key));seen.add(key);
+    const h=F.hint(s);
+    if(!h)break;
+    assert.ok(h.type==='move'?F.moveColToCol(s,h.from,h.count,h.to):
+      h.type==='foundation'?F.moveToFoundation(s,h.from):
+      h.type==='toFree'?F.moveColToFree(s,h.from,h.cell):F.moveFreeToCol(s,h.cell,h.to));
+    F.autoPlay(s);
+  }
+});

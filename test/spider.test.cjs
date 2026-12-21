@@ -103,3 +103,18 @@ test('自动移动与提示只给出合法目标', () => {
     assert.equal(S.canDrop(s, s.cols[h.from][h.idx], h.to), true);
   }
 });
+
+test('蜘蛛提示只读，连续执行不回到最近牌面',()=>{
+  for(const suits of [1,2,4]){
+    const s=S.create(suits,seeded(1)),seen=new Set();
+    for(let n=0;n<24;n++){
+      const key=JSON.stringify([s.cols,s.stock.length,s.completed]);
+      assert.ok(!seen.has(key));seen.add(key);
+      const before=JSON.stringify(s);
+      const h=S.hint(s);
+      assert.equal(JSON.stringify(s),before);
+      if(!h)break;
+      assert.ok(h.stock?S.drawStock(s):S.move(s,h.from,h.idx,h.to));
+    }
+  }
+});
