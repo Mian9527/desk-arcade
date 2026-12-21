@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="merge">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -35,6 +35,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">数字合并</h2>
       <div class="stats">
         <div class="stat"><small>得分</small><b id="score">0</b></div>
         <div class="stat"><small>最高分</small><b id="best">0</b></div>
@@ -61,12 +62,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">数字合并 · 玩法</h2>
   <ul>
-    <li>滑动或按方向键，所有数字向该方向靠拢。</li>
-    <li>两个相同数字相撞会合并成它们的和，一次移动里每颗数字只合并一次。</li>
-    <li>每次有效移动后，空白格会随机出现 2 或 4。棋盘填满且无法合并时结束。</li>
-    <li>合成 2048 即达成目标，可以选择继续挑战更高分。</li>
+    <li><strong>移动数字</strong>滑动或按方向键，所有数字向该方向靠拢。</li>
+    <li><strong>合并规则</strong>两个相同数字相撞会合并成它们的和，一次移动里每颗数字只合并一次。</li>
+    <li><strong>新数字与终局</strong>每次有效移动后，空白格会随机出现 2 或 4。棋盘填满且无法合并时结束。</li>
+    <li><strong>挑战目标</strong>合成 2048 即达成目标，可以选择继续挑战更高分。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

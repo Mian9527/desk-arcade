@@ -6,22 +6,31 @@
   <meta name="theme-color" content="#2b1d4a">
   <title>虹彩接牌</title>
   <link rel="icon" href="wing.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/arcade-new.css">
+  <link rel="stylesheet" href="/room-entry.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
+  <script defer src="/room-entry.js"></script>
   <script defer src="engine.js"></script>
+  <script defer src="cards.js"></script>
   <script defer src="store.js"></script>
   <script defer src="game.js"></script>
 </head>
-<body>
+<body class="boardgame rainbow">
   <header>
-    <a href="/">‹ 回街机厅</a>
-    <strong><img src="wing.svg" alt="">虹彩接牌</strong>
+    <a href="/">‹ 返回街机厅</a>
     <nav>
-      <button id="sound" data-act="sound">音效开</button>
-      <button data-act="help">玩法教学</button>
+      <button data-act="help">玩法</button>
+      <button id="sound" aria-pressed="true" data-act="sound">音效开</button>
       <button id="pause" data-act="pause" hidden>暂停</button>
     </nav>
   </header>
+  <div id="roomActions" class="roomPanel" hidden>
+    <div class="who"><button type="button" class="faceBtn" aria-label="更换头像"></button>
+      <input id="nick" aria-label="昵称" placeholder="输入昵称" maxlength="10" autocomplete="nickname">
+    </div>
+    <div class="roomRow"><button id="multiplayer" hidden>创建房间</button><button id="join">加入房间</button></div>
+  </div>
   <main id="app"></main>
   <aside id="warning" role="status" hidden></aside>
   <dialog id="sheet" aria-labelledby="heading"></dialog>
@@ -31,7 +40,7 @@
       <p>牌堆 104 张：霞红、琥珀、青岚、靛潮四种颜色各 24 张，另有 4 张虹牌和 4 张虹雨。每人发 7 张，翻开一张数字牌做底牌，之后按屏幕上的箭头方向轮流出牌。</p>
       <h3>跟颜色、跟数字或跟图案</h3>
       <p>底牌是 <em>琥珀 6</em> 时，你可以出任意琥珀牌，也可以出其他颜色的 6。亮起的牌都能出，点一下直接打出。</p>
-      <h3>四种行动牌</h3>
+      <h3>行动牌与虹牌</h3>
       <p><em>回旋</em> 改变出牌方向，两人局等于让对方跳过。<em>截停</em> 让下家直接跳过。<em>追二</em> 让下家摸两张并跳过。<em>虹牌</em> 可以任选颜色；<em>虹雨</em> 更狠，下家摸四张并跳过，但只有在你手里没有当前颜色的牌时才能打出。</p>
       <h3>没牌可出才摸一张</h3>
       <p>点牌堆摸一张。摸到能出的牌可以直接打出，也可以留下不出。牌堆摸完会把弃牌堆重洗，只保留最上面那张和当前颜色。</p>
@@ -41,6 +50,8 @@
       <p>快局只比一手。积分赛每轮赢家收取所有对手的剩牌分，先到 100 分获胜。数字牌按点数算，行动牌 20 分，虹牌和虹雨各 50 分。</p>
       <h3>操作与保存</h3>
       <p>左右键选牌，回车或空格打出，D 摸牌，K 喊彩，Esc 暂停。两种赛制各自动保存一桌到本浏览器，同模式重开会覆盖该桌。</p>
+      <h3>联机对局</h3>
+      <p>输入昵称建房，复制邀请链接或分享四位房号。2 至 4 人就座后由房主开局。点选手牌再确认，虹牌选择目标颜色。剩一张时可喊彩或放弃。联机进度与单机存档分开。</p>
     </article>
   </template>
 </body>

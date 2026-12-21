@@ -1,6 +1,6 @@
 'use strict';
 let room=null,user=null,ws,online=false,duplicate=false,nextAttempt=0,offset=0,wantsRoom=false,pending=false;
-const invite=new URLSearchParams(location.search).get('room')||'';
+let invite=new URLSearchParams(location.search).get('room')||'';
 let firstInvite=/^\d{4}$/.test(invite);
 const getGame=()=>room?.game;
 const now=()=>Date.now()+offset;
@@ -25,10 +25,14 @@ function profile(go=false){
  pop('绑定昵称','<div class="identity">'+avatar(user?.face||0)+'</div><input id="name" maxlength="12" autocomplete="off" aria-label="昵称" placeholder="输入昵称"><p>只用昵称，绑定当前浏览器</p>'+button('bind','确认','btn primary wide'));
  $('#name').focus();
 }
+function joinBox(code){
+  ArcadeRoomEntry.join({name:user.name,bound:true,code,submit:(_,value)=>post('join',{code:value})});
+}
 function friends(){
- if(!user?.bound)return profile(true);
- pop('好友对战',button('create',icon('plus')+'创建房间','btn primary wide')+
- '<div class="or">或</div><div class="joinrow"><input id="code" inputmode="numeric" autocomplete="off" placeholder="四位房号" aria-label="房间号" maxlength="4" value="'+(/^\d{4}$/.test(invite)?invite:'')+'">'+button('join','加入','btn pink')+'</div><p>2 到 4 人开战</p>');
+  if(!user?.bound)return profile(true);
+  pop('好友联机',ArcadeLobby.entry({key:'act',name:user.name,bound:true}));
+  if(ArcadeRoomEntry.valid(invite)){joinBox(invite);invite=''}
+
 }
 function rules(){
  const help=[['fire','拉弓','向后拖或按方向键开始拉弓，最多 5 秒，到时自动锁定。提前松手或按空格发射，拉回起点或按 Esc 取消。也可直接点落点。'],['users','同时发射','大家锁定后一起弹出。单人不限时，联机超时自动防守。'],['shield','防守','原地增重，更难被撞飞。红格本轮结束时塌陷，记得先离开。'],['trophy','胜负','每人两条命，掉下去扣一条。最多十轮，按剩余生命、存活轮数、击飞、拾取和距中心远近排名。'],['note','随手记','按 B 收起，Esc 返回。好友对战继续计时。']];
@@ -48,16 +52,9 @@ function inviteLink(){
 }
 function lobby(r){
  main.className='waiting';
- const assigned=[];
+
  main.innerHTML='<header class="nav">'+button('leave',icon('back')+'离开房间','flat')+topTools(false)+'</header>'+
- '<section class="panel"><header><h2>房间 <b>'+r.code+'</b></h2>'+button('invite',icon('copy')+'复制邀请','flat')+'</header>'+
- '<div class="slots">'+Array.from({length:4},(_,i)=>{
-   const p=r.members[i];
-   if(!p)return '<div class="empty">'+icon('users')+'<span>空位</span></div>';
-   const f=assigned.includes(p.face)?[0,1,2,3].find(x=>!assigned.includes(x)):p.face;assigned.push(f);
-   return '<div style="--t:'+colors[f]+'">'+avatar(f)+'<b>'+esc(p.name)+'</b><small>'+(p.online?(p.host?'房主':i===r.you?'你':'已就绪'):'重连中')+'</small></div>';
- }).join('')+'</div><p>两人即可开始，空位由电脑补齐。同款机甲自动换色。</p>'+
- (r.host?button('start',r.members.length>1?icon('play')+'开始对战':'等待好友加入','btn primary',r.members.length<2?'disabled':''):'<h3>等待房主开始</h3>')+'</section>';
+  ArcadeLobby.render({code:r.code,host:r.host,me:r.you,users:r.members,fill:4,key:'act',copy:'invite',summary:['电脑补至 4 人']});
 }
 function result(r){
  const g=r.game,me=g.players[g.you],rank=g.ranked.find(x=>x.i===g.you)?.place||4;
@@ -131,7 +128,7 @@ document.addEventListener('keydown',e=>{
  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!$('#notes').hidden){if(e.key==='Escape')notes(false);return;}
  if(e.key==='Escape'){if(!modal.hidden)closePop();else if(inspected)dismissGear();else cancelAim();return;}
- if(e.target.id==='code'||e.target.id==='name'){if(e.key==='Enter')$('[data-act="'+(e.target.id==='code'?'join':'bind')+'"]').click();return;}
+ if(e.target.id==='name'){if(e.key==='Enter')$('[data-act=bind]').click();return;}
  if(e.code==='KeyB'&&!e.repeat){e.preventDefault();notes(true);return;}
  if(!modal.hidden)return;
  if(e.code==='Space'&&e.target.closest?.('.tool-chip,.dismiss'))return;
@@ -156,7 +153,7 @@ document.addEventListener('click',e=>{
     break;
   case 'friends':friends();break;
   case 'bind':post('bind',{name:$('#name').value,face:user?.face||0});break;
-  case 'join':post('join',{code:$('#code').value.trim()});break;
+  case 'join':joinBox();break;
   case 'help':dismissGear();cancelAim();rules();break;
   case 'close':closePop();break;
   case 'invite':inviteLink();break;

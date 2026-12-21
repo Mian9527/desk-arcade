@@ -88,3 +88,18 @@ h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outlin
   h2>button.arcade-guide-close{border-color:ButtonText}
   h2>button.arcade-guide-close::before,h2>button.arcade-guide-close::after{background:ButtonText}
 }
+body>a.arcade-online{
+  position:fixed;z-index:900;bottom:max(16px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left));
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;
+  width:auto;height:44px;padding:0 16px;border-radius:24px;border:1px solid #fff9d2a1;
+  background:#103644;color:#fff6d9;text-decoration:none;white-space:nowrap;
+  font:700 15px/1.2 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.03em;
+  box-shadow:0 4px 18px #00172950,inset 0 1px #ffffff17;touch-action:manipulation;
+}
+body>a.arcade-online[hidden]{display:none}
+body>a.arcade-online svg{height:20px;width:20px;color:#ffc963}
+body>a.arcade-online:hover{background:#175668}
+body>a.arcade-online:focus-visible{outline:3px solid #ffb74c;outline-offset:2px}
+@media(max-width:650px),(max-height:540px){
+  body>a.arcade-online{bottom:8px;left:8px;height:37px;font-size:13px;padding:0 10px}
+}

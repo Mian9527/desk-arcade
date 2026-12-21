@@ -27,11 +27,12 @@ async function join(t,key){
 test('four separate clients can invite, team, move, fire, reconnect and finish the same game',async t=>{
  const peers=await Promise.all([0,1,2,3,4].map(()=>join(t)));
  const [a,b,c,d,extra]=peers;
- a.send('create',{map:0,mode:'duo',name:'队长'});const {code}=await a.wait('room');
+ a.send('create',{map:0,mode:'duo',name:'队长',face:6});const {code}=await a.wait('room');
+ a.send('start');assert.match((await a.wait('error')).message,/等待/);
  const redirect=await fetch(url+'/?room='+code,{redirect:'manual'});
  assert.equal(redirect.headers.get('location'),'/tanks/?room='+code);
  b.send('join',{code,name:'队长'});assert.match((await b.wait('error')).message,/同名/);
- for(const [i,peer] of [b,c,d].entries()){peer.send('join',{code,name:'测试'+(i+1)});const room=await peer.wait('room');assert.equal(room.you,i+1)}
+ for(const [i,peer] of [b,c,d].entries()){peer.send('join',{code,name:'测试'+(i+1)});const room=await peer.wait('room');assert.equal(room.you,i+1);assert.equal(room.members[0].face,6)}
  extra.send('join',{code,name:'第五人'});assert.match((await extra.wait('error')).message,/已满/);
  b.send('start');await b.wait('error');
  a.send('options',{mode:'duo',map:1,difficulty:2});await d.wait('room',r=>r.opts.map===1);

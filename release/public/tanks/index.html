@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<link rel="stylesheet" href="/room-entry.css">
+<script defer src="/room-entry.js"></script>
+<link rel="stylesheet" href="/room-lobby.css">
+<script defer src="/room-lobby.js"></script>
+
 <script defer src="/chat.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#082a55"><title>坦克大战</title>
@@ -18,8 +23,8 @@
 <section id="menu">
 <h1><img src="art/title.webp" width="1140" height="380" alt="坦克大战"></h1>
 <div class="actions">
-<button data-do="create" class="yellow hero"><i data-icon="team"></i>创建房间<i data-icon="right"></i></button>
-<div class="split"><button class="blue" data-do="join"><i data-icon="door"></i>加入房间</button><button class="blue" data-do="solo"><i data-icon="bot"></i>单人练习</button></div>
+<div id="friends"></div>
+<button class="blue" data-do="solo"><i data-icon="bot"></i>单人练习</button>
 <button class="link" data-do="help"><i data-icon="book"></i>玩法与道具</button>
 </div></section>
 <section id="wait" hidden></section>

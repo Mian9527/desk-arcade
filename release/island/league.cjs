@@ -116,7 +116,7 @@ class League{
     if(this.seat.has(ws.player.id))return error(ws,'你已经加入了一场比赛');
     if(this.rooms.size>=60)return error(ws,'暂时没有空闲房间');
     let id;
-    do{id=String(randomInt(1000,10000));}while(this.rooms.has(id));
+    do{id=String(randomInt(1000,10000));}while(this.codeTaken?.(id)??this.rooms.has(id));
     const r={id,host:ws.player.id,site:[0,1,2].includes(msg.site)?msg.site:0,
       duration:[90,180].includes(msg.duration)?msg.duration:90,state:'waiting',
       rulesVersion:this.scoring.version,players:new Map(),created:this.now(),starts:0,ends:0,lastSent:0};
@@ -239,7 +239,7 @@ class League{
     if(!ws.player)return;
     const {id}=ws.player;
     const r=this.seat.get(id);
-    if((ws.rulesVersion!==this.scoring.version||ws.playVersion!==3)&&['create','join','start','again','lobby'].includes(msg.op))
+    if((ws.rulesVersion!==this.scoring.version||ws.playVersion!==3)&&['create','join','settings','start','again','lobby'].includes(msg.op))
       return error(ws,'比赛已更新，请刷新页面后参赛');
     switch(msg.op){
       case 'save':{
@@ -250,6 +250,11 @@ class League{
       case 'create':this.create(ws,msg);break;
       case 'join':this.join(ws,String(msg.id));break;
       case 'leave':this.leave(id);break;
+      case 'settings':
+        if(!r||r.host!==id||r.state!=='waiting')return error(ws,'请由房主在等待时设置');
+        if(![0,1,2].includes(msg.site)||![90,180].includes(msg.duration))return error(ws,'比赛设置无效');
+        r.site=msg.site;r.duration=msg.duration;
+        this.broadcast(r);this.lobby();break;
       case 'start':this.start(ws,r);break;
       case 'again':this.rematch(ws,r);break;
       case 'records':{

@@ -148,7 +148,7 @@
     const k=input.move,m=Object.hasOwn(moves,k)?moves[k]:null;
     if(m&&f.energy>=m.cost){
       f.act=k;f.age=0;f.energy-=m.cost;f.lock=22;
-      f.wind=m.wind+(m.wind&&i?(r.extra+(s.level>=6?0:4)):0);
+      f.wind=m.wind+(m.wind&&i&&!s.pair?(r.extra+(s.level>=6?0:4)):0);
       f.length=f.wind+m.recover;
       f.bonus=!!(m.wind&&f.counter);
       f.counter=0;
@@ -162,9 +162,9 @@
       if(f.energy===0){broken(s,i);return}
     }else{
       f.act='idle';f.age=0;
-      if(!f.lock)f.energy=Math.min(100,f.energy+(i?.46:.55+s.training[1]*.065));
+      if(!f.lock)f.energy=Math.min(100,f.energy+(i&&!s.pair?.46:.55+s.training[1]*.065));
     }
-    const speed=i?r.speed+(s.level>=6?.35:0):3.55;
+    const speed=i&&!s.pair?r.speed+(s.level>=6?.35:0):3.55;
     f.stride=Math.sign(input.dir||0)*speed*(input.guard?.42:1);
     f.x=cap(f.x+f.stride,132,968);
   }

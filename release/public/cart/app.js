@@ -97,23 +97,21 @@ function help(){
 }
 
 function online(code=''){
- const name=escape(get('cart-name')||get('office-name'));
- modal('同事联机','online',`<div class="stack">
- <input id="nick" maxlength="10" autocomplete="off" aria-label="昵称" placeholder="你的昵称" value="${name}">
- <div class="row"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="房间号" placeholder="四位房间号" value="${code}"><button class="blue action fix" data-act="join">加入房间</button></div>
- <button class="start action" data-act="create">创建房间</button>
- </div>`);
+ const name=get('cart-name')||ArcadeRoomEntry.nickname();
+ modal('好友联机','online',ArcadeLobby.entry({name}));
+ ArcadeLobby.identity();
+ if(code)joinBox(code);else if(!name)$('#nick').focus();
 }
 function dot(i){return `<i class="dot" style="--dot:${C.colors[i]}"></i>`}
 function lobby(r){
  roundOff();map=r.map;setup();host=r.me===0;turn=0;roomCode=r.code;
- const n=r.names.length;
- modal('房间 '+r.code,'lobby',`<div class="stack">
- <div class="row">${C.maps.map((v,i)=>`<button class="map ${map===i?'on':''}" data-act="map" data-index="${i}" ${host?'':'disabled'}>${mapArt[i]}${v.name}</button>`).join('')}</div>
- <div id="people">${C.colors.map((_,i)=>`<div class="${i>=n?'bot':''}">${dot(i)}<b>${i<n?escape(r.names[i]):'机器人'}</b><small>${i===0?'房主':i===r.me?'我':''}</small></div>`).join('')}</div>
- <div class="row"><button class="soft" data-act="copy">${icon('copy')} 复制邀请链接</button>
- ${host?`<button class="start action" data-act="start" ${n<2?'disabled':''}>${n<2?'等待同事':'开始比赛'}</button>`:'<span class="sub">等待房主开赛</span>'}</div>
- </div>`,'home');
+ modal('房间 '+r.code,'lobby',ArcadeLobby.render({code:r.code,host,me:r.me,key:'act',leave:'home',
+   users:r.names.map((name,i)=>({name,face:r.faces?.[i]})),max:8,fill:8,
+   fields:{map:['地图',map,C.maps.map(m=>m.name)]},
+   apply:v=>{
+     if(+v.map!==r.map)send({op:'map',map:+v.map});
+
+   }}),'',true);
 }
 async function invite(){
  const url=location.origin+'/cart/?room='+roomCode;
@@ -166,13 +164,16 @@ function socket(enter){
   stop();notice('联机已断开，请重新进入房间');
  };
 }
-function enter(op){
- const name=$('#nick').value.trim(),code=$('#code').value.trim();
+function joinBox(code){
+ const nick=$('#nick');
+ ArcadeRoomEntry.join({name:nick.value,code,submit(name,value){nick.value=name;enter('join',value)}});
+}
+function enter(op,code){
+ const name=$('#nick').value.trim();
  if(!name){notice('先填一个昵称');$('#nick').focus();return}
- if(op==='join'&&!/^\d{4}$/.test(code)){notice('输入四位房间号');$('#code').focus();return}
  set('cart-name',name);
  modal('正在连接','connecting',`<div class="sub">正在进入房间…</div>`);
- socket({op,name,code,map});
+ socket({op,name,face:ArcadeLobby.face(),code,map});
 }
 function roundOff(){
  cancelAnimationFrame(raf);raf=0;keys.clear();game=state=rendered=null;paused=false;
@@ -386,7 +387,7 @@ function frame(now){
 
 const actions={
  prev:()=>{map=(map+2)%3;setup()},next:()=>{map=(map+1)%3;setup()},level:()=>{level=(level+1)%3;setup()},
- home:stop,solo:single,online:()=>online(),create:()=>enter('create'),join:()=>enter('join'),
+ home:stop,solo:single,online:()=>online(),create:()=>enter('create'),join:()=>joinBox(),
  map:el=>send({op:'map',map:Number(el.dataset.index)}),copy:invite,start:()=>send({op:'start'}),
  again:()=>send({op:'again'}),another:()=>{map=(map+1)%3;single()},
  help,pause,resume,notes:()=>notes(true),return:()=>notes(false),
@@ -410,7 +411,7 @@ document.addEventListener('keydown',e=>{
  }
  if(!pad.hidden)return;
  if(e.target instanceof HTMLInputElement){
-  if(e.key==='Enter'&&!e.repeat&&panel==='online')enter($('#code').value.trim()?'join':'create');
+  if(e.key==='Enter'&&!e.repeat&&panel==='online')enter('create');
   return;
  }
  if(e.code==='KeyB'){if(!e.repeat)notes(true);e.preventDefault();return}

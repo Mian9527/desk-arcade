@@ -301,9 +301,12 @@ export class Harbor {
     if(this.scoring?.version!==rulesVersion||this.playVersion!==playVersion){this.notify('比赛已更新，请刷新页面后参赛');return;}
     if(this.requested){
       const id=this.requested;this.requested='';
-      history.replaceState(null,'',location.pathname);this.showLobby();this.send({op:'join',id});return;
+      history.replaceState(null,'',location.pathname);this.showLobby();this.joinBox(id);return;
     }
     this.send({op:'lobby'});this.showLobby();
+  }
+  joinBox(code){
+    ArcadeRoomEntry.join({name:this.player.name,bound:true,code,submit:(_,id)=>this.send({op:'join',id})});
   }
   durations(){
     return '<div class="seg">'+[90,180].map(n=>btn('duration-'+n,n+' 秒',n===this.duration?'chosen':'')).join('')+'</div>';
@@ -324,8 +327,8 @@ export class Harbor {
     const zones=rules.zones.map((points,i)=>zoneNames[i]+' <b>'+points+'</b> 分').join('　');
     const weights=rules.weights.map(([kg,n])=>kg+' kg <b>+'+n+'</b>').join('　');
     this.present('lobby',head('cup','钓鱼竞赛',side)+
-      '<div class="duo"><div><div class="spread"><h3>创建房间</h3>'+this.durations()+'</div><div class="sites">'+spots+
-      '</div>'+btn('create',icon('plus')+'创建房间','prime full')+'</div><div class="join"><div class="spread"><h3>加入比赛</h3><span class="dim small">2 – 8 人</span></div>'+
+      '<div class="duo"><div>'+ArcadeLobby.entry({key:'do',name:this.player.name,bound:true})+this.durations()+'<div class="sites">'+spots+
+      '</div></div><div class="join"><div class="spread"><h3>可加入的房间</h3></div>'+
       '<div id="rooms">'+(list||this.empty())+'</div></div></div>'+
       '<div class="rule"><div>'+zones+'　 ·　稀有度每级 +'+rules.rarity+'　完美收竿 +'+rules.perfect+'　奇遇另计</div>'+
       '<div>每尾按重量加分　'+weights+'　 ·　同分依次比总重、最重单鱼、尾数</div></div>','wide harbor');
@@ -362,28 +365,31 @@ export class Harbor {
     this.game.match(false,0);this.close();
   }
   waiting(){
-    const r=this.room,host=r.host===this.player.id,over=r.state==='over',count=r.players.length;
+    const r=this.room,host=r.host===this.player.id,over=r.state==='over';
+    if(!over){
+      this.present('waiting',ArcadeLobby.render({code:r.id,host,max:8,me:r.players.findIndex(p=>p.id===this.player.id),
+        users:r.players.map(p=>({name:p.name,host:p.id===r.host,online:!p.offline})),copy:'invite',leave:'leave',
+        fields:{site:['水域',r.site,sites],duration:['比赛时长',r.duration,{90:'90 秒',180:'180 秒'}]},
+        apply:v=>this.send({op:'settings',site:+v.site,duration:+v.duration})}));
+      return;
+    }
     const rows=r.players.map((p,k)=>{
       const me=p.id===this.player.id;
       const rowClass='row player'+(me?' self':'');
-      const flag=!over&&p.id===r.host?'房主':me?'我':'';
+      const flag=me?'我':'';
       const badge=flag?'<small class="badge">'+flag+'</small>':'';
       return '<div class="'+rowClass+'"><i class="num">'+(over?p.place||'–':k+1)+'</i><strong class="grow">'+esc(p.name)+badge+'</strong>'+
-        (over?'<span>'+p.catches+' 尾</span><span>'+kg(p.grams)+'</span><span>'+kg(p.best)+'</span>'+
+        '<span>'+p.catches+' 尾</span><span>'+kg(p.grams)+'</span><span>'+kg(p.best)+'</span>'+
         '<span>'+p.zone+'</span><span class="mint">+'+p.weight+'</span><span title="稀有 '+p.rare+'，完美 '+p.perfect+'">+'+(p.rare+p.perfect)+'</span>'+
-        '<span title="'+p.finds+' 件宝物">'+(p.finds?'+'+p.treasure:'—')+'</span><b class="gold">'+p.score+' 分</b>':
-        '<span class="'+(p.offline?'dim':'mint')+'">'+(p.offline?'重连中':'已入场')+'</span>')+'</div>';
+        '<span title="'+p.finds+' 件宝物">'+(p.finds?'+'+p.treasure:'—')+'</span><b class="gold">'+p.score+' 分</b></div>';
     }).join('');
-    const title=over?'比赛结果':'房间 '+r.id;
-    const hint=over?(r.players[0].score>0?(r.players.filter(p=>p.place===1).map(p=>esc(p.name)).join('、')+' 获胜'):'本场无人得分'):
-      count<2?'等待其他玩家加入':host?'可以开始了':'等待房主开始';
-    const button=over?host?btn('again','再来一局','prime grow'):btn('leave','回到大厅','prime grow'):
-      host?btn('start','开始比赛','prime grow',count<2||r.players.some(p=>p.offline)):btn('invite','复制邀请','teal grow');
-    const line=over?'<div class="row player labels"><i></i><strong class="grow">玩家</strong><span>渔获</span><span>总重</span><span>最重</span>'+
-      '<span>水域分</span><span class="mint" title="每尾鱼按 40 × log₂(1 + 千克数) 四舍五入">重量分</span><span>稀有及完美</span><span>奇遇分</span><b>总分</b></div>':'';
-    this.present(over?'over':'waiting',head('cup',title,(!over&&host)?btn('invite',icon('copy')+'复制邀请','quiet small'):'','')+
+    const hint=r.players[0].score>0?r.players.filter(p=>p.place===1).map(p=>esc(p.name)).join('、')+' 获胜':'本场无人得分';
+    const button=host?btn('again','再来一局','prime grow'):btn('leave','回到大厅','prime grow');
+    const line='<div class="row player labels"><i></i><strong class="grow">玩家</strong><span>渔获</span><span>总重</span><span>最重</span>'+
+      '<span>水域分</span><span class="mint" title="每尾鱼按 40 × log₂(1 + 千克数) 四舍五入">重量分</span><span>稀有及完美</span><span>奇遇分</span><b>总分</b></div>';
+    this.present('over',head('cup','比赛结果','','')+
       '<div class="banner sea'+r.site+'"><div>'+sites[r.site]+'　·　'+r.duration+' 秒</div><strong>'+hint+'</strong></div>'+
-      '<div class="roster">'+line+rows+'</div><div class="foot">'+(over&&!host?'':btn('leave',over?'回到大厅':'离开房间','quiet'))+button+'</div>',over?'results':'');
+      '<div class="roster">'+line+rows+'</div><div class="foot">'+(host?btn('leave','回到大厅','quiet'):'')+button+'</div>','results');
   }
   confirmLeave(){
     this.present('exit',head('cup','确定退出比赛？')+'<p class="lead">退出后，本场成绩不参与排名。</p>'+
@@ -454,7 +460,8 @@ export class Harbor {
       if(this.screen==='records')this.action('records');else this.showLobby();return;
     }
     if(!this.connected){this.ensure();this.notify('连接恢复后请重试');return;}
-    if(which.startsWith('join-'))return this.send({op:'join',id:which.slice(5)});
+    if(which==='join')return this.joinBox();
+    if(which.startsWith('join-'))return this.joinBox(which.slice(5));
     if(['create','start','leave','again','records'].includes(which))this.send({op:which,site:this.site,duration:this.duration});
   }
 }

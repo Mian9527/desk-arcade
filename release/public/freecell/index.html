@@ -15,7 +15,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="freecell">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -40,6 +40,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">空当接龙</h2>
       <div class="stats">
         <div class="stat"><small>已回收</small><b id="progress">0 / 52</b></div>
         <div class="stat"><small>步数</small><b id="moves">0</b></div>
@@ -64,12 +65,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">空当接龙 · 玩法</h2>
   <ul>
-    <li>8 列牌堆共 52 张，左上 4 个自由格可临时各放 1 张牌，右上 4 个回收位按花色从 A 到 K 收牌。</li>
-    <li>牌桌上只能把牌放到点数大 1 且颜色相反的牌上；空列可以放任意牌。整组移动时，可移动的张数受自由格数量和空列数量限制。</li>
-    <li>点一下选中顶牌或红黑交替降序的牌串，再点目标列、自由格或回收位；双击顶牌会自动送到回收位或可去的列。</li>
-    <li>收齐全部 52 张牌即获胜。相同牌局编号会得到相同的发牌顺序，可以和同事比步数。</li>
+    <li><strong>牌桌布局</strong>8 列牌堆共 52 张，左上 4 个自由格可临时各放 1 张牌，右上 4 个回收位按花色从 A 到 K 收牌。</li>
+    <li><strong>移牌条件</strong>牌桌上只能把牌放到点数大 1 且颜色相反的牌上；空列可以放任意牌。整组移动时，可移动的张数受自由格数量和空列数量限制。</li>
+    <li><strong>选择与移动</strong>点一下选中顶牌或红黑交替降序的牌串，再点目标列、自由格或回收位；双击顶牌会自动送到回收位或可去的列。</li>
+    <li><strong>通关与牌局编号</strong>收齐全部 52 张牌即获胜。相同牌局编号会得到相同的发牌顺序，可以和同事比步数。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

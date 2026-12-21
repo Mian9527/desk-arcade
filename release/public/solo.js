@@ -1,12 +1,32 @@
 'use strict';
 // One socket for public chat and activity. Saves and private notes stay on this device.
 (()=>{
+ if(document.currentScript?.hasAttribute('data-shared')){
+   window.ArcadeSolo={guide,active(){},track(type,read){window.sharedState=read}};
+   return;
+ }
  const slug=location.pathname.split('/')[1];
  let socket,reconnect,away=false,playing=false,last=null;
  const guideStyle=document.createElement('link');
  guideStyle.rel='stylesheet';
  guideStyle.href='/guide.css';
  document.head.append(guideStyle);
+ // The server marks only cabinets with a network rules adapter. Keep their
+ // multiplayer entry out of local gameplay and out of the file:// build.
+ let multiplayer;
+ if(document.currentScript?.hasAttribute('data-online')){
+   multiplayer=document.getElementById('multiplayer');
+   if(!multiplayer){
+     multiplayer=document.createElement('a');
+     multiplayer.className='arcade-online';
+     multiplayer.href='?online=1';
+     multiplayer.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-8 14-8 14 0M16 5a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5"/></svg>多人联机';
+     document.body.append(multiplayer);
+   }else{
+     multiplayer.hidden=false;
+     multiplayer.onclick=()=>{location.href='?online=1'};
+   }
+ }
  // Opt in after rendering a guide. Use the game's own return action, never
  // dialog.close(): some games must restore a pause menu or a previous page.
  function guide(selector,exit){
@@ -115,6 +135,7 @@
    }else if(!active&&poll){sample();clearInterval(poll);poll=null}
  }
  function report(){
+   if(multiplayer)multiplayer.hidden=playing||memo.open;
    if(socket?.readyState!==WebSocket.OPEN)return;
    const active=playing&&!away&&!document.hidden&&!memo.open;
    if(last!==active){if(!active)watch(false);last=active;socket.send(JSON.stringify({op:'state',active}));if(active)watch(true)}

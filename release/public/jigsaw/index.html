@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="jigsaw">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -39,6 +39,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">图片拼图</h2>
       <div class="stats">
         <div class="stat"><small>已归位</small><b id="placed">0 / 9</b></div>
         <div class="stat"><small>用时</small><b id="clock">00:00</b></div>
@@ -68,12 +69,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">图片拼图 · 玩法</h2>
   <ul>
-    <li>图片会被切成 3×3、4×4 或 5×5 的拼块并打乱位置。</li>
-    <li>按住任意拼块拖动，拖到靠近它原本所在位置时会自动吸附并锁定。</li>
-    <li>全部拼块归位即完成，用时越短越好；点「显示底图」可以看半透明原图辅助定位。</li>
-    <li>拼块边缘的凸起和凹槽一一对应，可以据此判断相邻关系。</li>
+    <li><strong>选择难度</strong>图片会被切成 3×3、4×4 或 5×5 的拼块并打乱位置。</li>
+    <li><strong>拖动拼块</strong>按住任意拼块拖动，拖到靠近它原本所在位置时会自动吸附并锁定。</li>
+    <li><strong>完成与计时</strong>全部拼块归位即完成，用时越短越好；点「显示底图」可以看半透明原图辅助定位。</li>
+    <li><strong>识别边缘</strong>拼块边缘的凸起和凹槽一一对应，可以据此判断相邻关系。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

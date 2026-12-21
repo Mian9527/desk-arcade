@@ -1,0 +1,10 @@
+'use strict';
+const button=(label,run,attrs)=>({label,run,...attrs});
+const choice=(title,...pairs)=>[title,pairs];
+const fill=choice('参赛人数',[0,'仅真人'],[3,'电脑补至 3 人'],[4,'电脑补至 4 人']);
+const seats=({fill},n)=>Math.max(2,n,fill||0);
+const seat=i=>`${i+1} 号位`;
+const winner=i=>i>=0?seat(i)+' 获胜':'平局';
+const signed=n=>n>0?'+'+n:String(n);
+const roomFace=(face,fallback=0)=>Number.isInteger(face)&&face>=0&&face<9?face:fallback%9;
+module.exports={roomFace,button,choice,fill,seats,seat,winner,signed};

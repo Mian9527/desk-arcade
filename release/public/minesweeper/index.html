@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="minesweeper">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -39,6 +39,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">扫雷</h2>
       <div class="stats">
         <div class="stat"><small>剩余雷数</small><b id="mineCount">10</b></div>
         <div class="stat"><small>用时</small><b id="clock">000</b></div>
@@ -57,12 +58,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">扫雷 · 玩法</h2>
   <ul>
-    <li>数字表示周围 8 格中地雷的数量，翻出所有安全格即获胜。</li>
-    <li>第一次翻开的格子及其周围 8 格保证没有地雷。</li>
-    <li>右键或长按未翻开的格子插旗；旗帜数等于数字时，双击该数字可一次翻开周围其余格子。</li>
-    <li>触屏可先打开「插旗模式」，再点按格子插旗。</li>
+    <li><strong>数字与胜利</strong>数字表示周围 8 格中地雷的数量，翻出所有安全格即获胜。</li>
+    <li><strong>首次翻开</strong>第一次翻开的格子及其周围 8 格保证没有地雷。</li>
+    <li><strong>插旗与展开</strong>右键或长按未翻开的格子插旗；旗帜数等于数字时，双击该数字可一次翻开周围其余格子。</li>
+    <li><strong>触屏操作</strong>触屏可先打开「插旗模式」，再点按格子插旗。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

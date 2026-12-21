@@ -52,11 +52,13 @@ function soloPresence(){return {
   close(){this.rooms.clear()}
 };
 }
-const cabinets=require('./cabinets.cjs').map(game=>game.id);
+const catalog=require('./cabinets.cjs'),cabinets=catalog.map(game=>game.id);
+const {OnlineRooms}=require('./online-room.cjs');
+const onlineGames=require('./online-games.cjs');
 const services={
   relay:soloPresence(),
   fog:soloPresence(),
-  ...Object.fromEntries(cabinets.map(name=>[name,soloPresence()])),
+  ...Object.fromEntries(cabinets.map(name=>[name,onlineGames[name]?new OnlineRooms(name,onlineGames[name]):soloPresence()])),
   mahjong:new MahjongRooms(),
   gdy:new GdyRooms(),
   banner:new BannerRooms(),
@@ -71,7 +73,11 @@ const services={
   auction:new Auction(path.join(data,'auction.sqlite')),
   island:new League(profiles)
 };
-services.mahjong.busy=services.gdy.busy=services.banner.busy=services.puffer.busy=services.echo.busy=services.parcel.busy=services.cart.busy=services.office.busy=services.tanks.busy=code=>Object.values(services).some(s=>s.rooms.has(code));
+const codeTaken=code=>Object.values(services).some(s=>s.rooms.has(code));
+for(const svc of Object.values(services)){
+  if(typeof svc.busy==='function')svc.busy=codeTaken;
+  else svc.codeTaken=codeTaken;
+}
 const live=new WebSocketServer({noServer:true,maxPayload:420000,perMessageDeflate:compression,clientTracking:true});
 const chat=new ChatHub(services,live.clients);
 function activity(){
@@ -86,18 +92,41 @@ function activity(){
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
   '.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png'};
 const assets=new Map();
+function addAsset(pathName,buf,ext){
+  const etag='"'+createHash('sha256').update(buf).digest('hex').slice(0,24)+'"';
+  const zip=/^\.(css|js|svg|html|wasm)$/.test(ext)?encode(buf):null;
+  assets.set(pathName,{buf,zip,etag,ext});
+}
 function loadAssets(dir,prefix){
   for(const f of fs.readdirSync(dir,{withFileTypes:true})){
     if(!/^[\w.-]+$/.test(f.name)||f.name.startsWith('.'))continue;
     if(f.isDirectory()&&['thumbs','art','material',...Object.keys(services)].includes(f.name)){loadAssets(path.join(dir,f.name),prefix+f.name+'/');continue;}
     const ext=path.extname(f.name);if(!mime[ext]||!f.isFile())continue;
-    const pathName=prefix+f.name,buf=fs.readFileSync(path.join(dir,f.name));
-    const etag='"'+createHash('sha256').update(buf).digest('hex').slice(0,24)+'"';
-    const zip=/^\.(css|js|svg|html|wasm)$/.test(ext)?encode(buf):null;
-    assets.set(pathName,{buf,zip,etag,ext});
+    addAsset(prefix+f.name,fs.readFileSync(path.join(dir,f.name)),ext);
   }
 }
 loadAssets(root,'/');
+// Keep local pages and their saves independent. Invitation URLs load only
+// the network client and the public renderer for the selected game.
+const roomPage=assets.get('/online.html').buf.toString();
+assets.delete('/online.html');
+for(const {id,title} of catalog){
+  const spec=onlineGames[id];
+  if(!spec)continue;
+  const url='/'+id+'/',local=assets.get(url+'index.html').buf.toString();
+  addAsset(url+'index.html',Buffer.from(local.replace('src="/solo.js"','src="/solo.js" data-online')),'.html');
+  if(spec.kind==='shared'){
+    const embedded=local.replace(/<script[^>]+src="\/(?:chat|solo)\.js"[^>]*><\/script>/g,'')
+      .replace('<head>','<head><script src="/online-clock.js"></script><script defer src="/solo.js" data-shared></script>');
+    addAsset(url+'shared.html',Buffer.from(embedded),'.html');
+  }
+  const cover=['/art/'+id+'-cover.webp',url+'cover.webp',url+'cover.svg'].find(p=>assets.has(p));
+  const scripts=spec.kind==='flight'?['engine.js','map.js']:spec.kind==='tiles'?['/mahjong/tiles.js','/online-table.js']:spec.scripts||[];
+  const page=roomPage.replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
+    .replace('<!-- canvas -->',spec.canvas?`<canvas id="sheet" width="${spec.canvas[0]}" height="${spec.canvas[1]}" aria-label="${title}"></canvas>`:'')
+    .replace('<!-- renderer -->',scripts.map(s=>`<script defer src="${s}"></script>`).join(''));
+  addAsset(url+'online.html',Buffer.from(page),'.html');
+}
 const relayBook=require('./public/relay/book.js');
 const gameAssets=[
   '/solo.js',
@@ -120,6 +149,8 @@ content.update(fs.readFileSync(path.join(__dirname,'chat.cjs')));
 for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.update(name).update(file.etag);
 for(const name of ['server.cjs','cabinets.cjs','transport.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
 content.update(fs.readFileSync(path.join(__dirname,'journal.cjs')));
+for(const name of fs.readdirSync(__dirname).filter(n=>/^online-[a-z-]+\.cjs$/.test(n)).sort())
+  content.update(fs.readFileSync(path.join(__dirname,name)));
 const version=content.digest('hex').slice(0,12);
 const allowed=remote=>{
   if(!remote)return false;
@@ -145,7 +176,12 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
       return redirect('/'+route+'/?room='+code);
     }
   }
-  const file=assets.get(pathname.endsWith('/')?pathname+'index.html':pathname);
+  let resource=pathname.endsWith('/')?pathname+'index.html':pathname;
+  if(pathname.endsWith('/')&&req.url.includes('?')&&assets.has(pathname+'online.html')){
+    const query=new URLSearchParams(req.url.slice(req.url.indexOf('?')+1));
+    if(query.has('online')||query.has('room'))resource=pathname+'online.html';
+  }
+  const file=assets.get(resource);
   if(!file)return reject(404);
   const encoding=file.zip&&selectEncoding(req.headers['accept-encoding']);
   const body=encoding?file.zip[encoding]:file.buf;
@@ -153,7 +189,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   const etag=encoding?file.etag.slice(0,-1)+'-'+encoding+'"':file.etag;
   res.setHeader('Content-Type',mime[file.ext]);
   res.setHeader('Cache-Control',immutable?'private, max-age=31536000, immutable':'private, no-cache');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+socketOrigin+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+socketOrigin+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(resource.endsWith('/shared.html')?"'self'":"'none'")+"; form-action 'self'");
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');

@@ -61,6 +61,7 @@
   function start(fresh = true) {
     if (fresh) {
       game = Merge.create();
+      save();
       undoStack = [];
     }
     playing = true;

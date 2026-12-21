@@ -6,17 +6,30 @@
   const beep = (freq, dur, type, vol) => ArcadeKit.beep(freq, dur, type, vol, sound);
   const toast = (msg, ms) => ArcadeKit.toast(msg, ms);
   let level = 0, state = null, cleared = store.get('cleared', []), bests = store.get('best', {});
+  const ratings = store.get('stars', {});
+  let challenge = false;
   const DIRS = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
 
   function renderLevels() {
     const grid = $('#levels');
     grid.innerHTML = '';
+    for (const b of $('#packs').children) {
+      const active = (b.dataset.pack === 'challenge') === challenge;
+      b.classList.toggle('sel',active);
+      b.setAttribute('aria-pressed',String(active));
+    }
+    const first = Sokoban.LEVELS.findIndex((lv,i)=>!!lv.par === challenge && !cleared.includes(i));
+    const next = first < 0 ? Sokoban.LEVELS.findIndex(lv=>!!lv.par === challenge) : first;
+    $('#start').dataset.next = next;
+    $('#start').textContent = (challenge ? '挑战第 ' : '开始第 ') + (next + 1) + ' 关';
     Sokoban.LEVELS.forEach((lv, i) => {
+      if (!!lv.par !== challenge) return;
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.level = i;
       b.className = (cleared.includes(i) ? 'done ' : '') + (i === level ? 'sel' : '');
-      b.innerHTML = (i + 1) + '<small>' + lv.name + '</small>';
+      b.innerHTML = (i + 1) + '<small>' + (ratings[i] ? '★'.repeat(ratings[i]) : lv.name) + '</small>';
+      b.title = lv.name + (lv.par ? ' · 三星目标 ' + lv.par + ' 推' : '');
       grid.append(b);
     });
     $('#progress').textContent = cleared.length + ' / ' + Sokoban.LEVELS.length;
@@ -25,6 +38,8 @@
   function render() {
     const board = $('#board');
     board.innerHTML = '';
+    board.style.setProperty('--cols', state.w);
+    board.style.setProperty('--rows', state.h);
     board.style.gridTemplateColumns = 'repeat(' + state.w + ', max-content)';
     for (let i = 0; i < state.w * state.h; i++) {
       const d = document.createElement('div');
@@ -37,15 +52,23 @@
         if (state.player === i) cls += ' player' + (state.goals.has(i) ? ' on' : '');
       }
       d.className = cls;
+      if (state.player === i) d.append($('#worker').content.cloneNode(true));
       board.append(d);
     }
     $('#levelName').textContent = (state.index + 1) + '. ' + Sokoban.LEVELS[state.index].name;
     $('#moves').textContent = state.moves;
-    $('#pushes').textContent = state.pushes;
+    const par = Sokoban.LEVELS[state.index].par;
+    $('#pushes').textContent = state.pushes + (par ? ' / ' + par + ' ★' : '');
     const ov = $('#overlay');
     if (Sokoban.won(state)) {
       ov.hidden = false;
       const best = bests[state.index];
+      const stars = Sokoban.stars(state);
+      if (stars > (ratings[state.index] || 0)) {
+        ratings[state.index] = stars;
+        store.set('stars', ratings);
+      }
+      $('#overlay h2').textContent = stars ? '★'.repeat(stars) + ' 过关！' : '过关！';
       $('#overText').textContent = '步数 ' + state.moves + '，推动 ' + state.pushes + ' 次' + (best ? '（最佳 ' + best + ' 步）' : '');
       $('#next').hidden = state.index >= Sokoban.LEVELS.length - 1;
     } else ov.hidden = true;
@@ -53,6 +76,7 @@
 
   function startLevel(i) {
     level = Math.max(0, Math.min(Sokoban.LEVELS.length - 1, i));
+    challenge = !!Sokoban.LEVELS[level].par;
     state = Sokoban.load(level);
     $('#home').hidden = true; $('#play').hidden = false;
     renderLevels();
@@ -97,6 +121,12 @@
     render();
   }
 
+  $('#packs').onclick = e => {
+    const b=e.target.closest('button');
+    if (!b) return;
+    challenge=b.dataset.pack==='challenge';
+    renderLevels();
+  };
   $('#levels').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -105,8 +135,7 @@
   });
   $('#start').onclick = () => {
     beep(560, 0.05);
-    const next = Sokoban.LEVELS.findIndex((_, i) => !cleared.includes(i));
-    startLevel(next < 0 ? 0 : next);
+    startLevel(Number($('#start').dataset.next));
   };
   $('#undo').onclick = () => undo();
   $('#reset').onclick = () => reset();

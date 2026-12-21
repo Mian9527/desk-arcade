@@ -80,7 +80,7 @@ class Tables{
     check(user.id||solo,'先绑定昵称');
     check(this.rooms.size<160,'房间已满，请稍后再来');
     let code;
-    do{code=String(randomInt(1000,10000));}while(this.rooms.has(code));
+    do{code=String(randomInt(1000,10000));}while(this.codeTaken?.(code)??this.rooms.has(code));
     const room={code,solo,host:user,members:[user],updated:Date.now(),game:null};
     user.room=room;user.left=false;this.rooms.set(code,room);
     if(solo)this.start(user);else this.sync(room);

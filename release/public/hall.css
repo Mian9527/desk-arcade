@@ -9,6 +9,10 @@ h1{font-size:clamp(25px,2.1vw,39px);letter-spacing:.045em;gap:14px;font-weight:9
 h1 img{width:1.55em;filter:drop-shadow(0 0 13px #0da4ff61)}
 .tools{gap:12px;font-size:15px;white-space:nowrap}
 .tools button{min-height:42px}
+.github{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border:1px solid #485778a6;background:#151d35cc;border-radius:12px;color:inherit;text-decoration:none}
+.github:hover{background:#27344c}
+.github:focus-visible{outline:3px solid #74f8e4}
+.github svg{color:#80eee1}
 #chatToggle{position:relative}
 #chatToggle svg{color:#80eee1}
 #chatToggle[aria-expanded=true]{background:#174254;border-color:#448c9e}
@@ -39,6 +43,35 @@ nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .shuffle{margin-left:auto;white-space:nowrap;color:#a9bce0;font-size:14px}
 #pick{background:#34234d99;border-color:#924dae80;color:#f4c9fa}
 #pick:disabled{opacity:.45}
+/* Keep the static, unsorted catalog available without JS, off screen during initialization. */
+@media (scripting:enabled){.games:not([data-ready]){display:none}}
+#quickPages{gap:2px;flex-wrap:nowrap;background:#111d38;border:1px solid #4451717d;border-radius:22px}
+#quickPages button{justify-content:center;width:36px;height:36px;padding:0;border:0;background:transparent}
+#quickPages button:hover:enabled{background:#293856;color:#94f4e3}
+#quickPages button:disabled{opacity:.35;cursor:default}
+#quickPages svg{width:16px}
+#pageCount{min-width:4em;text-align:center;font-weight:700;color:#e2efff;font-variant-numeric:tabular-nums}
+#pages{grid-column:1;order:3;justify-content:center;margin:26px auto 0;gap:8px}
+#pages button{justify-content:center;padding:0;min-width:40px;height:40px;font:600 15px system-ui;color:#c5d2ec}
+#pages [aria-current]{background:#94f4e3;color:#0b1d2d;border-color:transparent}
+@media(max-width:1420px){.github svg{display:none}.github{font:600 13px system-ui;padding:0 8px;justify-content:center}}
+@media(max-width:510px){.github{font-size:12px;padding:0 4px}}
+@media(min-width:1100px) and (max-width:1280px){
+ header{grid-template-columns:1fr minmax(230px,1.25fr) 1fr;gap:14px}
+ .tools{gap:8px}
+}
+@media(max-width:510px){
+ .shuffle{width:100%;gap:4px}
+ #quickPages button{width:29px}
+ #pageCount{min-width:3.5em}
+ #pages{gap:5px}
+ #pages button{min-width:36px;height:36px}
+}
+@media(max-width:365px){
+ .tools .github{font-size:11px;padding:0 3px}
+ #hide{font-size:0;gap:0;width:34px;justify-content:center}
+ #hide svg{width:17px;height:17px}
+}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:clamp(13px,1.15vw,23px);align-content:start}
 .slot{position:relative;min-width:0;--accent:#ffdd98;scroll-margin-top:10vh}
 .slot[data-category=action]{--accent:#86e9ff}
@@ -87,13 +120,13 @@ main:has(#mahjongBar:not([hidden]))>#arcade-chat[data-dock]{grid-row:2/5}
 .fog .picture{background-image:url(thumbs/fog.webp?v=0a2bd5dd5beefe3e);background-position:64% 43%}
 .fog h2 img{width:64cqw;filter:drop-shadow(0 2px 4px #071421)}
 .gdy{--accent:#ffdb70}
-.gdy .picture{background-image:url(thumbs/gdy.webp?v=04a06d27c6ad850a);background-position:76% 42%}
+.gdy .picture{background-image:url(thumbs/gdy.webp?v=3ae1b0b624c42eff);background-position:76% 42%}
 .gdy h2 img{width:56cqw;transform:rotate(-4deg)}
 .banner{--accent:#ffdc8b}
 .banner .picture{background-image:url(thumbs/banner.webp?v=0fc4a9a5e21789c9);background-position:74% 40%}
 .banner h2 img{width:66cqw;transform:rotate(-3deg)}
 .puffer{--accent:#ffce50}
-.puffer .picture{background-image:url(thumbs/puffer.webp?v=cf5ec1abc5637b90);background-position:79% 44%}
+.puffer .picture{background-image:url(thumbs/puffer.webp?v=5aa76a5e372917dd);background-position:79% 44%}
 .puffer h2 img{width:65cqw;margin-left:-1cqw;transform:rotate(-4deg)}
 .echo{--accent:#62eaff}
 .echo .picture{background-image:url(thumbs/echo.webp?v=d38884f5e88213b9);background-position:71% 43%}

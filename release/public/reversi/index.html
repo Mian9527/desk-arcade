@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="reversi">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -43,6 +43,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">黑白棋</h2>
       <div class="stats">
         <div class="stat"><small>黑子</small><b id="blackCount">2</b></div>
         <div class="stat"><small>白子</small><b id="whiteCount">2</b></div>
@@ -72,12 +73,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">黑白棋 · 玩法</h2>
   <ul>
-    <li>黑方先手。把棋子下在能夹住对方棋子的位置，被夹住的对方棋子会翻成你的颜色。</li>
-    <li>每一步至少要在横、竖、斜任一方向夹住一颗对方棋子；棋盘上的小圆点提示当前所有合法落点。</li>
-    <li>轮到你时若没有任何合法落点，会自动跳过；双方都无子可下时终局，子多者胜。</li>
-    <li>可选择执黑先手、执白后手或同屏双人；电脑有轻松、标准、挑战三档。</li>
+    <li><strong>先手与翻面</strong>黑方先手。把棋子下在能夹住对方棋子的位置，被夹住的对方棋子会翻成你的颜色。</li>
+    <li><strong>合法落点</strong>每一步至少要在横、竖、斜任一方向夹住一颗对方棋子；棋盘上的小圆点提示当前所有合法落点。</li>
+    <li><strong>跳过与终局</strong>轮到你时若没有任何合法落点，会自动跳过；双方都无子可下时终局，子多者胜。</li>
+    <li><strong>对弈模式</strong>可选择执黑先手、执白后手或同屏双人；电脑有轻松、标准、挑战三档。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

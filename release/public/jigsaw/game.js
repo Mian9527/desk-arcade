@@ -33,19 +33,21 @@
     const P = (t, off) => [ax + dx * t + nx * off, ay + dy * t + ny * off];
     const p1 = P(0.36, 0), c1 = P(0.40, r * 0.55), c2 = P(0.44, r), apex = P(0.5, r);
     const c3 = P(0.56, r), c4 = P(0.60, r * 0.55), p4 = P(0.64, 0);
+    ctx.lineTo(...p1);
     ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], apex[0], apex[1]);
     ctx.bezierCurveTo(c3[0], c3[1], c4[0], c4[1], p4[0], p4[1]);
     ctx.lineTo(bx, by);
   }
 
-  function buildPath(ctx, S, e) {
-    ctx.beginPath();
+  function buildPath(S, e) {
+    const ctx = new Path2D();
     ctx.moveTo(0, 0);
     trace(ctx, 0, 0, S, 0, e.top, S);
     trace(ctx, S, 0, S, S, e.right, S);
     trace(ctx, S, S, 0, S, e.bottom, S);
     trace(ctx, 0, S, 0, 0, e.left, S);
     ctx.closePath();
+    return ctx;
   }
 
   function drawPiece(canvas, img, r, c, e) {
@@ -56,17 +58,17 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(margin, margin);
-    buildPath(ctx, CELL, e);
-    ctx.clip();
+    const path = buildPath(CELL, e);
+    ctx.clip(path);
     ctx.translate(-c * CELL, -r * CELL);
     ctx.drawImage(img, 0, 0, CELL * n, CELL * n);
     ctx.restore();
     ctx.save();
     ctx.translate(margin, margin);
-    buildPath(ctx, CELL, e);
-    ctx.strokeStyle = '#00000066'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.8; ctx.stroke();
+    ctx.strokeStyle = '#00000066'; ctx.lineWidth = 2; ctx.stroke(path);
+    ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.8; ctx.stroke(path);
     ctx.restore();
+    return (x,y) => ctx.isPointInPath(path, x * canvas.width - margin, y * canvas.height - margin);
   }
 
   function fmt(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
@@ -77,11 +79,15 @@
     $('#sizeName').textContent = n + ' × ' + n;
   }
 
+  let loadVersion = 0;
   function startPuzzle() {
+    cancelDrag();
+    const version = ++loadVersion;
     clearInterval(timer);
     const pic = PICS[picIdx];
     const img = new Image();
     img.onload = () => {
+      if (version !== loadVersion) return;
       const board = $('#board');
       for (const el of [...board.querySelectorAll('.piece')]) el.remove();
       $('#overlay').hidden = true;
@@ -111,7 +117,7 @@
         el.className = 'piece';
         el.dataset.id = id;
         const canvas = document.createElement('canvas');
-        drawPiece(canvas, img, r, c, puzzle.edges[id]);
+        const contains = drawPiece(canvas, img, r, c, puzzle.edges[id]);
         el.append(canvas);
         el.style.width = (wFrac * 100) + '%';
         el.style.height = (wFrac * 100) + '%';
@@ -120,7 +126,7 @@
         el.style.top = (pos.top * 100) + '%';
         el.setAttribute('aria-label', '拼块 ' + (id + 1));
         board.append(el);
-        pieces.push({ id, el, target: targets[id], locked: false, left: pos.left, top: pos.top });
+        pieces.push({ id, el, contains, target: targets[id], locked: false, left: pos.left, top: pos.top });
       });
       $('#home').hidden = true; $('#play').hidden = false;
       syncHud();
@@ -131,7 +137,7 @@
       }, 500);
       window.ArcadeSolo?.active(true);
     };
-    img.onerror = () => toast('图片加载失败，请刷新重试');
+    img.onerror = () => version === loadVersion && toast('图片加载失败，请刷新重试');
     img.src = '/art/' + pic.id + '-cover.webp';
   }
 
@@ -146,41 +152,55 @@
 
   const board = $('#board');
   let drag = null;
+  function pieceAt(x, y) {
+    // Follow paint order, skipping the transparent margin and sockets.
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (el === board) break;
+      const p = pieces.find(piece => piece.el === el);
+      if (!p || p.locked) continue;
+      const r = el.getBoundingClientRect();
+      if (p.contains((x - r.left) / r.width, (y - r.top) / r.height)) return p;
+    }
+  }
   board.addEventListener('pointerdown', e => {
-    if (finished) return;
-    const el = e.target.closest('.piece');
-    if (!el) return;
-    const p = pieces.find(x => x.el === el);
-    if (!p || p.locked) return;
-    const rect = board.getBoundingClientRect();
-    drag = { p, rect, offX: (e.clientX - rect.left) / rect.width - p.left, offY: (e.clientY - rect.top) / rect.height - p.top };
+    if (finished || drag || e.button !== 0) return;
+    const p = pieceAt(e.clientX, e.clientY);
+    if (!p) return;
+    drag = { p, pointerId:e.pointerId, x:e.clientX, y:e.clientY, left:p.left, top:p.top };
     p.el.classList.add('drag');
     board.append(p.el);
     board.setPointerCapture?.(e.pointerId);
   });
-  board.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const { p, rect } = drag;
-    const w = (1 + TAB * 2) / n;
-    let left = (e.clientX - rect.left) / rect.width - drag.offX;
-    let top = (e.clientY - rect.top) / rect.height - drag.offY;
-    left = Math.max(-0.08, Math.min(1 - w + 0.08, left));
-    top = Math.max(-0.08, Math.min(1 - w + 0.08, top));
+  function position(p,left,top) {
     p.left = left; p.top = top;
     p.el.style.left = (left * 100) + '%';
     p.el.style.top = (top * 100) + '%';
-  });
-  function endDrag() {
-    if (!drag) return;
+  }
+  function moveDrag(e) {
+    if (drag?.pointerId !== e.pointerId) return;
+    const { p } = drag;
+    const w = (1 + TAB * 2) / n;
+    const clamp = v => Math.max(-TAB / n, Math.min(1 - w + TAB / n, v));
+    position(p, clamp(drag.left + (e.clientX - drag.x) / board.clientWidth),
+      clamp(drag.top + (e.clientY - drag.y) / board.clientHeight));
+  }
+  function cancelDrag(e) {
+    if (!drag || (e && drag.pointerId !== e.pointerId)) return;
+    position(drag.p,drag.left,drag.top);
+    drag.p.el.classList.remove('drag');
+    drag = null;
+  }
+  board.addEventListener('pointermove', moveDrag);
+  function endDrag(e) {
+    if (drag?.pointerId !== e.pointerId) return;
+    moveDrag(e);
     const { p } = drag;
     drag = null;
     p.el.classList.remove('drag');
     moves++;
     const tol = 0.3 / n;
     if (Jigsaw.near(p.left, p.top, p.target.left, p.target.top, tol)) {
-      p.left = p.target.left; p.top = p.target.top;
-      p.el.style.left = (p.left * 100) + '%';
-      p.el.style.top = (p.top * 100) + '%';
+      position(p,p.target.left,p.target.top);
       p.locked = true;
       p.el.classList.add('locked');
       placed++;
@@ -190,7 +210,8 @@
     syncHud();
   }
   board.addEventListener('pointerup', endDrag);
-  board.addEventListener('pointercancel', endDrag);
+  board.addEventListener('pointercancel', cancelDrag);
+  board.addEventListener('lostpointercapture', cancelDrag);
 
   $('#pics').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -212,9 +233,10 @@
   $('#toHome').onclick = () => backHome();
   $('#backHome').onclick = () => backHome();
   function backHome() {
+    loadVersion++;
     finished = true;
     clearInterval(timer);
-    drag = null;
+    cancelDrag();
     $('#play').hidden = true; $('#home').hidden = false;
     renderHome();
     window.ArcadeSolo?.active(false);

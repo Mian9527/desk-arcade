@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="matchthree">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -34,6 +34,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">三消</h2>
       <div class="stats">
         <div class="stat"><small>关卡</small><b id="level">1</b></div>
         <div class="stat"><small>得分</small><b id="score">0</b></div>
@@ -63,12 +64,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">三消 · 玩法</h2>
   <ul>
-    <li>点击一颗宝石选中，再点击上下左右相邻的宝石交换位置；也可以直接朝相邻格滑动。</li>
-    <li>横向或纵向连成 3 个或更多同色宝石就会消除并得分，上方的宝石会落下补位。</li>
-    <li>如果落下后又凑成新的连线，会触发连锁，每多一层连锁得分翻倍。</li>
-    <li>在限定步数内达到目标分数即过关；步数用完未达标则本关失败。共 10 关，难度逐渐提高。</li>
+    <li><strong>交换宝石</strong>点击一颗宝石选中，再点击上下左右相邻的宝石交换位置；也可以直接朝相邻格滑动。</li>
+    <li><strong>消除规则</strong>横向或纵向连成 3 个或更多同色宝石就会消除并得分，上方的宝石会落下补位。</li>
+    <li><strong>连锁得分</strong>如果落下后又凑成新的连线，会触发连锁，每多一层连锁得分翻倍。</li>
+    <li><strong>通关条件</strong>在限定步数内达到目标分数即过关；步数用完未达标则本关失败。共 10 关，难度逐渐提高。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

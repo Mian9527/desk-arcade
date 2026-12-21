@@ -155,11 +155,13 @@ const Hearts = (() => {
     const rng = random((g.seed+g.log.length*101+id*787)>>>0);
     return choose(view(g,id),g.level,rng,passing);
   }
-  function act(g,action) {
+  function act(g,action,passes) {
     const {phase,turn} = g;
     if(phase==='pass') {
       check(Array.isArray(action) && action.length===3 && new Set(action).size===3 && action.every(c=>g.hands[0].includes(c)));
-      g.passed = seats.map(i=>i ? bot(g,i,true).cards : action.slice());
+      if(passes)check(seats.every(i=>Array.isArray(passes[i])&&passes[i].length===3&&
+        new Set(passes[i]).size===3&&passes[i].every(c=>g.hands[i].includes(c))));
+      g.passed = seats.map(i=>passes?passes[i].slice():i ? bot(g,i,true).cards : action.slice());
       g.hands = g.hands.map((h,i)=>order(h.filter(c=>!g.passed[i].includes(c)).concat(g.passed[(i+4-g.dir)%4])));
       g.phase = 'ready';
     } else if(phase==='ready') {

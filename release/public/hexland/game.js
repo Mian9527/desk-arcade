@@ -34,7 +34,7 @@
   }
   defaults();
   let sound = read('sound') !== '0';
-  function soundLabel() { $('sound').textContent = sound ? '音效开' : '音效关'; }
+  function soundLabel() { $('sound').setAttribute('aria-pressed', String(sound)); $('sound').textContent = sound ? '音效开' : '音效关'; }
   soundLabel();
   function unlock() {
     if (!sound) return;
@@ -70,21 +70,32 @@
   function show(kind, title, body) {
     active(false);
     modal = kind;
+    sheet.classList.toggle('manual', kind === 'help');
     sheet.innerHTML = '<h2 id="heading">' + title + '</h2>' + body;
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
-    sheet.querySelector('button')?.focus({preventScroll: true});
+    if (kind !== 'help') sheet.querySelector('button:not(:disabled)')?.focus({preventScroll: true});
   }
+  let guideFromPause = false;
   function closePanel() {
+    if (modal === 'help') {
+      hide();
+      if (guideFromPause) {
+        pause();
+        sheet.querySelector('[data-act="help"]')?.focus();
+      } else if (screen === 'live') render();
+      return;
+    }
     const last = modal;
     hide();
-    if (screen === 'live' && last !== 'pause' && last !== 'help') pause();
+    if (screen === 'live' && last === 'confirm') pause();
     else if (screen === 'live') render();
   }
+  const progress = state => state.phase === 'setup' ? '开局放置' : '第 ' + state.round + ' 回合';
   function pause() {
     if (screen !== 'live' || modal) return;
-    show('pause', '已暂停', `<p>${n} 人 · 目标 ${target} 分 · 第 ${s.round} 回合</p>
-      <div class="stack">${button('resume', '继续游戏', 'primary')}${button('help', '玩法教学')}${button('restart', '重新开局')}${button('menu', '返回菜单')}</div>`);
+    show('pause', '已暂停', `<p>${n} 人 · 目标 ${target} 分 · ${progress(s)}</p>
+      <div class="stack">${button('resume', '继续游戏', 'primary')}${button('help', '玩法')}${button('restart', '重新开局')}${button('menu', '返回菜单')}</div>`);
   }
 
   function menu() {
@@ -92,31 +103,22 @@
     screen = 'menu';
     active(false);
     const saved = saves.get(target), resumed = saved && !saved.result;
-    const opt = (act, v, t, choice) => '<button data-act="' + act + '" data-val="' + v + '" aria-pressed="' + (choice === v) + '">' + t + '</button>';
-    app.innerHTML = `<section class="poster">
-      <div class="view"><svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g transform="translate(200 165)">
-          ${[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]].map(([q, r], i) => {
-            const x = 46 * Math.sqrt(3) * (q + r / 2), y = 46 * 1.5 * r;
-            const fill = resColor[(i * 2) % 5];
-            return '<g transform="translate(' + x + ' ' + y + ')"><path d="M0-44 38-22 38 22 0 44-38 22-38-22Z" fill="' + fill + '" stroke="#0b2a38" stroke-width="4"/><circle r="13" fill="#fbf4e2" stroke="#0b2a38" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Arial" font-weight="800" font-size="14" fill="#12333f">' + [6, 8, 9, 5, 10, 4, 11][i] + '</text></g>';
-          }).join('')}
-          <path d="M-20 44 20 44" stroke="#e2624a" stroke-width="9" stroke-linecap="round"/>
-          <path d="M-46 22-23 44" stroke="#ffd76a" stroke-width="9" stroke-linecap="round"/>
-          <path d="M-46 22-66 0-46-22" fill="#e2624a" stroke="#0b2a38" stroke-width="3"/>
-        </g>
-      </svg></div>
-      <div class="ticket">
-        <div class="route">✦　六边形群岛　 /　 拓荒时代　✦</div>
+    const opt = (act, v, t, choice) => '<button class="' + (v === choice ? 'sel' : '') + '" data-act="' + act + '" data-val="' + v + '" aria-pressed="' + (choice === v) + '">' + t + '</button>';
+    app.innerHTML = `<section id="home">
+      <img class="cover" src="/art/hexland-cover.webp" alt="星屿拓荒封面">
+      <div class="menu">
+        <p class="eyebrow">原创桌游 · 版图策略</p>
         <h1>星屿拓荒</h1>
-        <p class="slogan">掷骰收资源，修栈道、建营地，<b>先到目标分</b>。</p>
-        <div class="choose modes">${[8, 10, 12].map(x => opt('target', x, x + ' 分<small>' + (x === 8 ? '快局' : x === 10 ? '标准' : '长局') + '</small>', target)).join('')}</div>
-        <div class="line"><b>牌桌</b><div class="choose">${[2, 3, 4].map(x => opt('size', x, x + ' 人', n)).join('')}</div></div>
-        <div class="line"><b>${n === 2 ? '对手' : '首位对手'}</b><div class="choose">${rivals.map(([who], x) => opt('style', x, who, style)).join('')}</div></div>
-        <div class="blurb"><strong>${rivals[style][1]}</strong>　${rivals[style][2]}</div>
-        <p class="roster">你　对阵　${Array.from({length: n - 1}, (_, i) => rivals[(style + i) % 3][0]).join('、')}</p>
-        <div class="launch">${button('new', '开始游戏', 'primary')}${resumed ? button('load', '继续游戏', 'dark') : ''}</div>
-        <div class="record">${saved ? (resumed ? '存档' : '上场') + ' · ' + saved.n + ' 人 · 第 ' + saved.round + ' 回合' : '单人对电脑　 ·　 每步自动保存'}</div>
+        <p class="tagline">掷骰收资源，修栈道、建营地，<b>先到目标分</b>。</p>
+        <div class="seg">${[8, 10, 12].map(x => opt('target', x, x + ' 分<small>' + (x === 8 ? '快局' : x === 10 ? '标准' : '长局') + '</small>', target)).join('')}</div>
+        <div class="line"><b>牌桌</b><div class="seg">${[2, 3, 4].map(x => opt('size', x, x + ' 人', n)).join('')}</div></div>
+        <div class="line"><b>${n === 2 ? '对手' : '首位对手'}</b><div class="seg">${rivals.map(([who], x) => opt('style', x, who, style)).join('')}</div></div>
+        <div class="blurb muted"><strong>${rivals[style][1]}</strong>　${rivals[style][2]}</div>
+        <div class="actions">
+          ${button('new', '开始游戏', 'primary')}
+          ${resumed ? button('load', '继续游戏', 'choice') : ''}
+        </div>
+        ${saved ? '<div class="record">' + ((resumed ? '存档' : '上场') + ' · ' + saved.n + ' 人 · ' + progress(saved)) + '</div>' : ''}
       </div>
     </section>`;
   }
@@ -202,13 +204,13 @@
     const pts = H.vp(s, p);
     // 只公开对手的手牌总数，不泄露具体资源。
     const res = p === 0
-      ? s.hands[0].map((c, r) => '<span title="' + resNames[r] + '"><i class="pip p' + r + '"></i><i>' + c + '</i></span>').join('')
+      ? s.hands[0].map((c, r) => '<span><i class="pip p' + r + '"></i>' + resNames[r] + '<i>' + c + '</i></span>').join('')
       : '<span>手牌 ' + s.hands[p].reduce((a, b) => a + b, 0) + ' 张</span>';
     const cards = p === 0 ? s.dev[0].hand.map((c, k) => c ? '<span class="badge2">' + devNames[k] + (k < 4 ? ' ' + c : '') + '</span>' : '').join('') : '';
     const honor = (s.longest === p ? '<span class="badge2">最长栈道</span>' : '') + (s.largest === p ? '<span class="badge2">最强巡卫</span>' : '');
     return `<div class="seat ${on ? 'on' : ''}">
       <i class="pip" style="background:${seatColor[p]}"></i>
-      <b>${name(p)} <small>${p ? info(p)[1] : '你'} · 营地 ${b.filter(x => x.level === 1).length} · 星港 ${b.filter(x => x.level === 2).length}${p ? '' : ' · 巡卫 ' + s.dev[0].knights}</small></b>
+      <b>${name(p)} <small>${p ? info(p)[1] + ' · ' : ''}营地 ${b.filter(x => x.level === 1).length} · 星港 ${b.filter(x => x.level === 2).length}${p ? '' : ' · 巡卫 ' + s.dev[0].knights}</small></b>
       <span class="pts">${pts} / ${s.target}</span>
       <div class="res">${res}${cards}${honor}</div>
     </div>`;
@@ -222,6 +224,7 @@
         : who + ' 正在放置开局建筑…';
     }
     if (s.phase === 'discard') return '掷出 7 · 你需要弃掉 ' + s.discard + ' 张';
+    if (s.phase === 'robber' && s.turn) return name(s.turn) + ' 正在移动盗匪…';
     if (s.phase === 'robber') return '掷出 7 · 点一块地放置盗匪';
     if (s.phase === 'roll') return s.turn === 0 ? '轮到你 · 先掷骰' : name(s.turn) + ' 正在掷骰…';
     if (s.turn) return name(s.turn) + ' 行动中…';
@@ -234,41 +237,53 @@
     if (s.phase === 'roll' && s.turn === 0) return button('roll', '掷骰', 'primary');
     if (s.phase !== 'main' || s.turn) return '';
     const can = c => s.hands[0].every((x, i) => x >= c[i]);
-    const card = s.dev[0].hand;
-    const picks = [];
-    if (card[DEV.knight]) picks.push(button('dev', '巡卫', (s.played ? '' : 'can') + (mode === 'knight' ? ' on' : ''), DEV.knight));
-    if (card[DEV.road]) picks.push(button('dev', '急行', s.played ? '' : 'can', DEV.road));
-    if (card[DEV.plenty]) picks.push(button('dev', '丰饶', s.played ? '' : 'can', DEV.plenty));
-    if (card[DEV.monopoly]) picks.push(button('dev', '独占', s.played ? '' : 'can', DEV.monopoly));
-    return `<button data-act="mode" data-val="road" class="${mode === 'road' ? 'on' : ''} ${can(H.COST.road) || s.freeRoads > 0 ? 'can' : ''}">栈道${s.freeRoads > 0 ? '（免费 ' + s.freeRoads + '）' : ''}</button>
-      <button data-act="mode" data-val="camp" class="${mode === 'camp' ? 'on' : ''} ${can(H.COST.camp) ? 'can' : ''}">营地</button>
-      <button data-act="mode" data-val="port" class="${mode === 'port' ? 'on' : ''} ${can(H.COST.port) ? 'can' : ''}">星港</button>
-      <button data-act="card" class="${can(H.COST.card) && s.deck.length ? 'can' : ''}">星图</button>
-      <button data-act="bank" class="${s.hands[0].some(x => x >= 4) ? 'can' : ''}">兑换</button>
-      ${picks.join('')}
-      ${button('end', '结束回合', 'primary')}`;
+    const road = s.edges.some((_, i) => H.canRoad(s, 0, i));
+    const actionButton = (act, text, enabled, val = '', selected = false) =>
+      '<button data-act="' + act + '" data-val="' + val + '" class="' +
+      (enabled ? 'can' : '') + (selected ? ' on' : '') + '"' +
+      (act === 'mode' || act === 'dev' && val === DEV.knight ? ' aria-pressed="' + selected + '"' : '') +
+      (enabled ? '' : ' disabled') + '>' + text + '</button>';
+    const buttons = [
+      actionButton('mode', s.freeRoads ? '栈道（免费 ' + s.freeRoads + '）' : '栈道',
+        road && (s.freeRoads || can(H.COST.road)), 'road', mode === 'road'),
+      actionButton('mode', '营地', can(H.COST.camp) && s.verts.some((_, i) => H.canCamp(s, 0, i)), 'camp', mode === 'camp'),
+      actionButton('mode', '星港', can(H.COST.port) && s.verts.some((_, i) => H.canPort(s, 0, i)), 'port', mode === 'port'),
+      actionButton('card', '星图', can(H.COST.card) && s.deck.length),
+      actionButton('bank', '兑换', s.hands[0].some(x => x >= 4))
+    ];
+    for (const kind of [DEV.knight, DEV.road, DEV.plenty, DEV.monopoly]) {
+      if (!s.dev[0].hand[kind]) continue;
+      const available = !s.played && !s.bought[kind] && (kind !== DEV.road || road);
+      buttons.push(actionButton('dev', devNames[kind], available, kind, kind === DEV.knight && mode === 'knight'));
+    }
+    return buttons.join('') + button('end', '结束回合', 'primary');
   }
 
   function table() {
-    const dice = s.dice ? '<span class="dice"><b>' + Math.min(s.dice - 1, 6) + '</b><b>' + Math.max(1, s.dice - Math.min(s.dice - 1, 6)) + '</b></span>' : '';
-    app.innerHTML = `<section class="desk">
+    const dice = s.dice ? '<span class="dice" aria-label="掷出 ' + s.dice + ' 点"><b>' + s.diceFaces.join('</b><b>') + '</b></span>' : '';
+    app.innerHTML = `<section id="play">
+      <div class="hud panel">
+        <h2 class="gameTitle">星屿拓荒</h2>
+        <div class="stats"><div class="stat"><small>${n} 人 · 目标 ${s.target} 分</small><b>${progress(s)}</b></div></div>
+        <div class="row">${button('log', '记录')}${button('speed', speed === 1 ? '常速' : '快速')}${button('restart', '重开')}${button('menu', '返回菜单')}</div>
+      </div>
+      <div class="desk">
       <div class="board">${board()}</div>
       <div class="side">
-        <div class="meta"><b>${n} 人 · 目标 ${s.target} 分 · 第 ${s.round || 1} 回合</b>
-          <div>${button('log', '记录')}${button('speed', speed === 1 ? '常速' : '快速')}</div></div>
-        <div class="turn"><i class="pip" style="background:${seatColor[s.turn]}"></i><span>${phaseText()}</span>${dice}</div>
+          <div class="turn"><i class="pip" style="background:${seatColor[s.turn]}"></i><span>${phaseText()}</span>${dice}</div>
         <div class="seats">${Array.from({length: s.n}, (_, p) => seatRow(p)).join('')}</div>
         <div class="panel"><h3>行动</h3><div class="acts">${controls()}</div></div>
-        <div class="keys">点发亮的地块、顶点或边行动　　再点一次按钮可取消　　Esc 暂停</div>
       </div>
+      </div>
+      <p class="muted tips">点发亮的地块、顶点或边行动　　再点一次按钮可取消　　Esc 暂停</p>
     </section>`;
   }
 
   function results() {
     const win = s.result.winner === 0;
     const rows = s.result.points.map((p, i) => `<tr class="${i === s.result.winner ? 'won' : ''}"><th>${name(i)}</th><td>${p} 分</td></tr>`).join('');
-    app.innerHTML = `<section class="receipt">
-      ${badge}<div class="route">${n} 人　 /　 目标 ${target} 分　 /　 第 ${s.round} 回合</div>
+    app.innerHTML = `<section class="receipt panel">
+      ${badge}<div class="eyebrow">${n} 人　 /　 目标 ${target} 分　 /　 ${progress(s)}</div>
       <h2>${win ? '你赢了！' : name(s.result.winner) + ' 获胜'}</h2>
       <p>${win ? '星屿归你了。' : '下次抢点数更高的地块试试。'}</p>
       <table><thead><tr><th>玩家</th><th>得分</th></tr></thead><tbody>${rows}</tbody></table>
@@ -288,6 +303,7 @@
     }, 700 / speed);
   }
   function afterMove() {
+    if (mode !== 'road' || !s.freeRoads || !s.edges.some((_, i) => H.canRoad(s, 0, i))) mode = null;
     const e = s.log.at(-1);
     if (s.result) tone(s.result.winner === 0 ? [392, 523, 659, 784, 1046] : [392, 330, 262], .3);
     else if (e?.type === 'roll') tone([300, 420], .09);
@@ -298,8 +314,8 @@
   }
 
   // ── 交互 ──────────────────────────────────────────────────
-  function pickRes(title, body, onPick) {
-    const grid = resNames.map((t, i) => '<button data-act="pickres" data-val="' + i + '"><b class="p' + i + '"></b>' + t + '<small>手中 ' + s.hands[0][i] + '</small></button>').join('');
+  function pickRes(title, body, onPick, minimum = 0) {
+    const grid = resNames.map((t, i) => '<button data-act="pickres" data-val="' + i + '"' + (s.hands[0][i] < minimum ? ' disabled' : '') + '><b class="p' + i + '"></b>' + t + '<small>手中 ' + s.hands[0][i] + '</small></button>').join('');
     show('pick', title, body + '<div class="picks">' + grid + '</div>' + button('close', '取消'));
     pending = onPick;
   }
@@ -312,7 +328,7 @@
         if (H.trade(s, give, get)) afterMove();
         else render();
       };
-    });
+    }, 4);
   }
   function discardPanel() {
     const need = s.discard, have = s.hands[0].reduce((a, b) => a + b, 0);
@@ -324,7 +340,7 @@
     const chosen = discardPicks.map(r => '<i class="pip p' + r + '"></i>').join('');
     const ready = discardPicks.length === need;
     show('discard', '掷出 7 · 弃掉 ' + need + ' 张', '<p>你手里有 ' + have + ' 张，超过 7 张要弃掉一半。已选 ' + discardPicks.length + ' / ' + need + '：' + (chosen || '无') + '</p><div class="picks">' + grid + '</div>' +
-      '<button data-act="dropok" class="primary" data-val=""' + (ready ? '' : ' disabled') + '>确认弃牌</button>' + button('close', '稍后'));
+      '<button data-act="dropok" class="primary" data-val=""' + (ready ? '' : ' disabled') + '>确认弃牌</button>' + button('resetDrops', '重新选择'));
   }
   function history() {
     const text = e => {
@@ -357,8 +373,15 @@
       unlock(); tone([660, 880]);
       return;
     }
-    if (action === 'help') { show('help', '玩法教学', button('close', '返回') + $('guide').innerHTML); window.ArcadeSolo?.guide?.('#heading'); return; }
-    if (action === 'close' || action === 'resume') { hide(); if (screen === 'live') render(); return; }
+    if (action === 'help') {
+      guideFromPause = modal === 'pause';
+      show('help', '星屿拓荒 · 玩法', $('guide').innerHTML + button('close', '知道了', 'primary'));
+      window.ArcadeSolo?.guide?.('#heading', '[data-act="close"]');
+      sheet.querySelector('.arcade-guide-close')?.focus({preventScroll: true});
+      sheet.scrollTop = 0;
+      return;
+    }
+    if (action === 'close' || action === 'resume') return closePanel();
     if (action === 'pause') return pause();
     if (action === 'menu') return menu();
     if (action === 'log') return history();
@@ -373,16 +396,20 @@
       if (action === 'style') style = v;
       if (action === 'target') { target = v; defaults(); }
       tone([440], .055);
-      return menu();
+      menu();
+      app.querySelector('[data-act="' + action + '"][data-val="' + v + '"]')?.focus({preventScroll:true});
+      return;
     }
     if (screen !== 'live') return;
     if (action === 'speed') { speed = speed === 1 ? 3 : 1; return render(); }
+    if (action === 'victim' && modal === 'victim' && pending) return pending(v);
     if (action === 'pickres' && modal === 'pick' && pending) return pending(v);
     if (action === 'drop' && modal === 'discard') {
       const used = discardPicks.filter(r => r === v).length;
       if (discardPicks.length < s.discard && used < s.hands[0][v]) discardPicks.push(v);
       return discardPanel();
     }
+    if (action === 'resetDrops' && modal === 'discard') { discardPicks = []; return discardPanel(); }
     if (action === 'dropok' && modal === 'discard') {
       if (H.discard(s, discardPicks)) { discardPicks = []; hide(); return afterMove(); }
       return discardPanel();
@@ -444,7 +471,7 @@
     const val = b.dataset.val;
     act(b.dataset.act, val === undefined || val === '' ? undefined : /^-?\d+$/.test(val) ? Number(val) : val);
   });
-  sheet.addEventListener('cancel', e => { e.preventDefault(); hide(); if (screen === 'live') render(); });
+  sheet.addEventListener('cancel', e => { e.preventDefault(); closePanel(); });
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.repeat ||
         screen !== 'live' || modal || document.querySelector('dialog[open]') ||

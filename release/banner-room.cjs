@@ -1,4 +1,5 @@
 'use strict';
+const {roomFace}=require('./online-utils.cjs');
 const {sendRoom}=require('./transport.cjs');
 const {randomInt,randomBytes}=require('node:crypto');
 const R=require('./public/banner/rules.js'),AI=require('./banner-ai.cjs');
@@ -97,7 +98,7 @@ class BannerRooms{
       r={code:solo?'solo-'+token():this.code(),users:[],opts:settings(m),solo,game:null,rev:0,due:0};
       this.rooms.set(r.code,r);
     }
-    const u={name,ws,seat:null,ticket:token(),sent:[],missed:0,auto:false};
+    const u={name,ws,face:roomFace(m.face,r.users.length),seat:null,ticket:token(),sent:[],missed:0,auto:false};
     ws.banner=r;r.users.push(u);
     if(solo)this.start(r);
     else this.advance(r);
@@ -152,7 +153,7 @@ class BannerRooms{
   }
   sync(r,ev=null){
     const host=online(r)[0];
-    const users=r.users.map((u,i)=>({seat:r.game?u.seat:seat(r,i),name:u.name,online:!!u.ws,host:u===host,auto:u.auto}));
+    const users=r.users.map((u,i)=>({seat:r.game?u.seat:seat(r,i),name:u.name,face:u.face,online:!!u.ws,host:u===host,auto:u.auto}));
     const base={type:'room',rev:r.rev,code:r.solo?'':r.code,solo:r.solo,opts:r.opts,users,
       game:r.game,ev,remaining:r.due?Math.max(1,r.due-Date.now()):0};
     r.users.forEach((u,i)=>sendRoom(u.ws,{...base,me:users[i].seat,ticket:u.ticket,host:u===host}));

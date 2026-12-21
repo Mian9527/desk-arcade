@@ -1,4 +1,5 @@
 'use strict';
+const {roomFace}=require('./online-utils.cjs');
 const {randomInt,randomBytes}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
 const Game=require('./tank-game.cjs'),W=require('./public/tanks/world.js');
@@ -43,7 +44,7 @@ class TankRooms{
   }
   create(u,solo,m){
     check(!u.room,'请先离开当前房间');check(this.rooms.size<128,'房间已满');
-    const opts=options(m);u.name=nickname(m.name);
+    const opts=options(m);u.name=nickname(m.name);u.face=roomFace(m.face);
     let code;
     do{code=String(randomInt(1000,10000))}while(this.rooms.has(code)||this.busy(code));
     const room={code,host:u,members:[u,null,null,null],solo,opts,game:null,match:0,updated:Date.now()};
@@ -58,11 +59,12 @@ class TankRooms{
     const i=r.members.indexOf(null);check(i>=0,'房间已满');
     const name=nickname(m.name);
     check(!r.members.some(v=>v&&v.name.toLowerCase()===name.toLowerCase()),'房间里已有同名车手，请换一个昵称');
-    u.name=name;r.members[i]=u;u.room=r;this.sync(r);
+    u.name=name;u.face=roomFace(m.face,i);r.members[i]=u;u.room=r;this.sync(r);
   }
   start(u){
     const r=u.room;
     check(r&&r.host===u&&!r.game,'只有房主可以开局');
+    check(r.solo||r.members.filter(Boolean).length>=2,'等待另一名玩家加入');
     check(!r.members.some(x=>x&&!x.ws),'有人正在重连，请稍候');
     r.match++;r.game=Game.create(r.opts,r.members);
     for(const member of r.members)if(member)member.move=Game.input();
@@ -70,7 +72,7 @@ class TankRooms{
   }
   sync(r){
     r.updated=Date.now();
-    const members=r.members.map((m,i)=>({name:m?.name||r.game?.players[i].name||W.bots[i],human:!!m,online:!!m?.ws,host:m===r.host}));
+    const members=r.members.map((m,i)=>({name:m?.name||r.game?.players[i].name||W.bots[i],human:!!m,face:m?.face,online:!!m?.ws,host:m===r.host}));
     for(const [i,u] of r.members.entries()){
       if(!u?.ws)continue;
       send(u.ws,{type:'room',you:i,host:r.host===u,solo:r.solo,code:r.solo?'':r.code,opts:r.opts,members,match:r.match,playing:!!r.game});

@@ -6,25 +6,18 @@
   let sound = store.get('sound', true);
   const beep = (freq, dur, type, vol) => ArcadeKit.beep(freq, dur, type, vol, sound);
   const toast = (msg, ms) => ArcadeKit.toast(msg, ms);
-  const SUIT_CLASS = ['', 'red', '', 'red'];
   let state = Z.create(), aiTimer = null, compareOpen = false;
   ArcadeKit.deck($('#deck'));
-
-  function cardHtml(c, small) {
-    const id = c.s * 13 + ((c.r === 14 ? 1 : c.r) - 1);
-    return '<span class="pcard' + (small ? ' small' : '') + '">' + ArcadeKit.cardSvg(id) + '</span>';
-  }
-  function backHtml(small) { return '<span class="pcard' + (small ? ' small' : '') + '">' + ArcadeKit.cardSvg(52) + '</span>'; }
 
   function seatInner(i) {
     const p = state.players[i];
     const isMe = i === 0;
     const showFace = isMe ? (p.seen || state.reveal) : state.reveal;
-    const cards = p.cards.map(c => showFace ? cardHtml(c, !isMe) : backHtml(!isMe)).join('');
+    const cards = ZjhCards.hand(showFace ? p.cards : null);
     let statusText = p.last || '';
     let statusClass = p.folded ? 'fold' : p.seen ? 'seen' : '';
     if (state.phase === 'betting' && state.turn === i && !p.folded) statusText = (p.seen ? '看牌 · ' : '闷牌 · ') + (p.last || '行动中');
-    return '<div class="head"><span class="name">' + p.name + (isMe ? '（你）' : '') + '</span><span class="chips">筹码 ' + p.chips + ' · 已下 ' + p.bet + '</span></div>' +
+    return '<div class="head"><span class="name">' + p.name + '</span><span class="chips">筹码 ' + p.chips + ' · 已下 ' + p.bet + '</span></div>' +
       '<div class="cards">' + cards + '</div>' +
       '<div class="head"><span class="status ' + statusClass + '">' + (statusText || '等待') + '</span>' + (isMe && !p.seen && !p.folded && state.phase === 'betting' ? '<span class="status">未看牌</span>' : '') + '</div>';
   }
@@ -109,12 +102,12 @@
     if (state.phase === 'over') {
       ov.hidden = false;
       const w = state.players[state.winner];
-      const meWin = state.winner === 0;
-      $('#overTitle').textContent = meWin ? '🎉 你赢了底池！' : w.name + ' 赢得本局';
-      const hands = state.players.map(p => p.name + '：' + p.cards.map(c => Z.cardText(c)).join(' ') + '（' + Z.evaluate(p.cards).name + '）' + (p.folded ? ' · 已弃牌' : '')).join('；');
-      $('#overText').textContent = '底池 ' + (state.wonPot || 0) + ' 已被 ' + w.name + ' 收走。' + hands;
-      $('#nextHand').textContent = '下一局';
-    } else ov.hidden = true;
+      $('#overTitle').textContent = w.name + '赢得底池 ' + state.wonPot;
+      ZjhCards.results($('#results'), state.players, state.winner, i => state.players[i].name);
+    } else {
+      ov.hidden = true;
+      $('#results').replaceChildren();
+    }
   }
 
   function scheduleAI() {
@@ -173,6 +166,30 @@
   }
 
   $('#start').onclick = () => { beep(560, 0.05); start(); };
+  if (!$('#multiplayer').hidden) {
+    const entry = window.ArcadeRoomEntry, nick = $('#nick');
+    $('.who').hidden = $('.roomRow').hidden = false;
+    entry.facePicker($('.faceBtn'));
+    entry.decorate();
+    $('#prefs').hidden=false;
+    const key='arcade-options:zhajinhua';
+    $('#prefs').onclick=()=>{
+      let fill=4;
+      try{fill=JSON.parse(localStorage.getItem(key))?.fill??4}catch{}
+      $('#fill').value=[0,3,4].includes(fill)?fill:4;
+      $('#tablePrefs').showModal();
+    };
+    $('#closePrefs').onclick=()=>$('#tablePrefs').close();
+    $('#tablePrefs form').onsubmit=()=>{
+      try{localStorage.setItem(key,JSON.stringify({fill:Number($('#fill').value)}))}catch{toast('无法保存牌桌设置')}
+    };
+    nick.value = entry.nickname();
+    $('#multiplayer').onclick = () => {
+      if (!nick.value.trim()) { toast('请先输入昵称'); nick.focus(); return; }
+      entry.launch(nick.value.trim());
+    };
+    $('#join').onclick = () => entry.join({name: nick.value, submit: entry.launch});
+  }
   $('#nextHand').onclick = () => newHand();
   $('#restart').onclick = () => start();
   $('#backHome').onclick = () => {

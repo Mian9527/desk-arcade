@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<link rel="stylesheet" href="/room-entry.css">
+<script defer src="/room-entry.js"></script>
+<link rel="stylesheet" href="/room-lobby.css">
+<script defer src="/room-lobby.js"></script>
+
 <script defer src="/chat.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
@@ -27,7 +32,7 @@
 <h1><img alt="河豚吹牛局" src="logo.svg"></h1>
 <p>往上报，还是抓他吹牛？</p>
 <div class="setup">
-<div class="row"><label class="input"><span data-icon="user"></span><input id="nick" aria-label="昵称" maxlength="10" placeholder="输入昵称" autocomplete="off"></label>
+<div class="row"><input id="nick" aria-label="昵称" maxlength="10" placeholder="输入昵称" autocomplete="off">
 <select id="size" aria-label="单人局总人数"></select>
 <select id="rounds" aria-label="对局轮数"></select></div>
 <div class="switch"><button data-mode="0">基础局</button><button data-mode="1">进阶局</button></div>

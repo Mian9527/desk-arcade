@@ -1,7 +1,7 @@
 'use strict';
 let user=null,room=null,ws=null,online=false,retry=0,duplicate=false,offset=0;
 let choice=0,afterBind='',draft=null,wasAt='',pending='';
-const invite=new URLSearchParams(location.search).get('room');
+let invite=new URLSearchParams(location.search).get('room');
 let initial=!!invite;
 const inLobby=()=>!room||!room.game;
 function post(op,more={}){
@@ -28,24 +28,19 @@ function binding(then=''){
     button('bind','确定','btn primary wide'));
   $('#name').focus();
 }
+function joinBox(code){
+  ArcadeRoomEntry.join({name:user.name,bound:true,code,submit:(_,value)=>post('join',{code:value})});
+}
 function friends(){
   if(!user?.bound)return binding('friends');
-  const val=/^\d{4}$/.test(invite)?invite:'';
-  pop('好友竞拍',button('create',icon('plus')+'创建房间','btn primary wide')+
-    '<div class="divider"><span>或加入房间</span></div><div class="entry"><input id="code" placeholder="四位房号" maxlength="4" aria-label="房间号" value="'+val+'" inputmode="numeric" autocomplete="off">'+button('join','加入','btn sea')+
-    '</div><p class="hint">2 至 4 人开拍。</p>');
-  if(val)$('#code').focus();
+  pop('好友联机',ArcadeLobby.entry({key:'do',name:user.name,bound:true}));
+  if(ArcadeRoomEntry.valid(invite)){joinBox(invite);invite=''}
+
 }
 function waiting(r){
   main.className='waiting';
   main.innerHTML='<header class="bar">'+button('leave',icon('door')+'离开房间','utility')+tools(true)+'</header>'+
-  '<section class="lobby"><div class="room-title"><h2>房间 <strong>'+r.code+'</strong></h2>'+button('invite',icon('copy')+'复制邀请','utility')+'</div>'+
-  '<div class="seats">'+Array.from({length:4},(_,j)=>{
-    const p=r.members[j];
-    return p?'<div>'+face(p.face)+'<span>'+esc(p.name)+'</span><small>'+(p.online?(p.host?'房主':j===r.you?'我':'已入座'):'重连中')+'</small></div>':
-      '<div class="empty"><b>'+icon('users')+'</b><span>空位</span></div>';
-  }).join('')+'</div><p class="hint">两人就能开局，空位由电脑补齐。</p>'+
-  (r.host?button('start',icon('gavel')+(r.members.length>=2?'开始竞拍':'等待好友加入'),'btn primary',r.members.length>=2?'':'disabled'):'<b>等待房主开拍…</b>')+'</section>';
+  ArcadeLobby.render({code:r.code,host:r.host,me:r.you,users:r.members,fill:4,key:'do',copy:'invite',summary:['电脑补至 4 人']});
 }
 function rules(){
   pop('玩法','<div class="rules">'+[
@@ -157,7 +152,6 @@ document.addEventListener('keydown',e=>{
   if(!$('#notes').hidden){if(e.key==='Escape')notes(false);return;}
   if(e.key==='Escape'&&!modal.hidden){closePop();return;}
   if(e.key==='Enter'&&e.target.id==='name')return $('[data-do="bind"]').click();
-  if(e.key==='Enter'&&e.target.id==='code')return $('[data-do="join"]').click();
   if(e.key.toLowerCase()==='b'&&e.target.tagName!=='INPUT'){e.preventDefault();notes(true);}
 });
 document.addEventListener('click',e=>{
@@ -179,7 +173,7 @@ document.addEventListener('click',e=>{
     case 'face':choice=Number(v);$('.facepick .picked')?.classList.remove('picked');b.classList.add('picked');break;
     case 'bind':post('bind',{name:$('#name').value,face:choice});break;
     case 'friends':friends();break;
-    case 'join':post('join',{code:$('#code').value.trim()});break;
+    case 'join':joinBox();break;
     case 'invite':share();break;
     case 'album':album();break;
     case 'board':case 'bsolo':case 'bfriends':post('board',{solo:a==='board'?room?.game?.solo??true:a==='bsolo'});break;

@@ -113,6 +113,10 @@
     const gem = up && up.closest && up.closest('.gem');
     const j = gem ? Number(gem.dataset.i) : start.i;
     if (j === start.i) {
+      if (selected >= 0 && MatchThree.adjacent(selected, j)) {
+        attempt(selected, j);
+        return;
+      }
       selected = selected === start.i ? -1 : start.i;
       beep(300, 0.025, 'sine', 0.02);
       render();

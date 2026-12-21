@@ -15,7 +15,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="spider">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -40,6 +40,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">蜘蛛纸牌</h2>
       <div class="stats">
         <div class="stat"><small>完成组</small><b id="done">0 / 8</b></div>
         <div class="stat"><small>步数</small><b id="moves">0</b></div>
@@ -61,12 +62,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">蜘蛛纸牌 · 玩法</h2>
   <ul>
-    <li>使用两副牌共 104 张，10 列牌堆。左上角是牌堆，共可发 5 轮，每轮给每列发一张明牌；有空列时不能发牌。</li>
-    <li>只有同花色且点数连续递减的一串牌才能整体拿起；落点可以是任意花色但点数比这串牌首张刚好大 1 的牌，或空列。</li>
-    <li>某一列凑齐同花色 K、Q、J、…、A 共 13 张时会自动收走，收满 8 组即获胜。</li>
-    <li>双击一张明牌可自动移到能接的列；每步扣 1 分，收走一组加 100 分。</li>
+    <li><strong>牌桌与发牌</strong>使用两副牌共 104 张，10 列牌堆。左上角是牌堆，共可发 5 轮，每轮给每列发一张明牌；有空列时不能发牌。</li>
+    <li><strong>移牌条件</strong>只有同花色且点数连续递减的一串牌才能整体拿起；落点可以是任意花色但点数比这串牌首张刚好大 1 的牌，或空列。</li>
+    <li><strong>收牌目标</strong>某一列凑齐同花色 K、Q、J、…、A 共 13 张时会自动收走，收满 8 组即获胜。</li>
+    <li><strong>操作与计分</strong>双击一张明牌可自动移到能接的列；每步扣 1 分，收走一组加 100 分。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

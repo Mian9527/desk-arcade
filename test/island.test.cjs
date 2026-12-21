@@ -289,3 +289,19 @@ test('Eight simultaneous rods, fixed server deadlines, reconnect and rematch',t=
   assert.equal(league.seat.get(peers[1].player.id),next);assert.equal(peers[1].room.id,next.id);
   say(peers[0],'leave');assert.equal(r.host,peers[2].player.id);
 });
+test('钓鱼竞赛仅限等待中的房主修改水域和时长',t=>{
+  const {connect,say}=roomTest(t);
+  const a=connect('春潮'),b=connect('夏夜');
+  say(a,'create',{site:0,duration:90});
+  say(b,'join',{id:a.room.id});
+  say(b,'settings',{site:2,duration:180});
+  assert.match(b.error.message,/房主/);
+  assert.equal(a.room.site,0);
+  say(a,'settings',{site:9,duration:1});
+  assert.match(a.error.message,/无效/);
+  say(a,'settings',{site:1,duration:180});
+  assert.deepEqual([b.room.site,b.room.duration],[1,180]);
+  say(a,'start');
+  say(a,'settings',{site:2,duration:90});
+  assert.deepEqual([a.room.site,b.room.duration],[1,180]);
+});

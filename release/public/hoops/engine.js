@@ -41,6 +41,7 @@ const Hoops=(()=>{
  }
  function check(g,t,text,sound){
   g.turn=t;g.owner=t*2;g.control=0;g.charge=0;g.aim=false;g.ball=null;
+  if(g.duo)g.away=2;
   g.clear=false;g.clock=16;g.live=0;g.freeze=1.05;g.order='';g.orderTime=0;g.catchTime=0;
   // Perimeter teams can pull up early, especially when chasing a lead.
   g.decision=t&&g.opponent>=6&&(g.score[0]>g.score[1]||g.stats[1][1]%2===0)?.17:1.3;
@@ -66,6 +67,7 @@ const Hoops=(()=>{
   g.order=reason==='接球'?'cut':'';g.orderTime=g.order?1.65:0;
   g.catchTime=reason==='接球'?.85:0;g.decision=.56+random(g)*.76;
   g.control=t===0?p.id:nearest(g,0,p).id;
+  if(g.duo)g.away=t===1?p.id:nearest(g,1,p).id;
   if(g.clear&&dist(p)>=ARC)g.clear=false;
   if(reason==='篮板')g.stats[t][2]++;
   if(reason==='抢断')g.stats[t][3]++;
@@ -77,6 +79,7 @@ const Hoops=(()=>{
   g.ball={type:'pass',from:p.id,x:p.x,y:p.y,age:0,duration:clamp(dist(p,q)/1020,.16,.62)};
   g.aim=false;g.charge=0;g.owner=-1;g.order='cut';g.orderTime=1.6;
   if(!g.turn)g.control=q.id;
+  else if(g.duo)g.away=q.id;
   announce(g,'传切','pass',.48);
  }
  function shoot(g,quality){
@@ -87,31 +90,33 @@ const Hoops=(()=>{
   let odds=(close?.86:value===3?.48:.64)+.052*p.shot+.07*(g.catchTime>0)
     -.4*contest-.48*(1-quality)-Math.max(0,d-435)*.0018;
   if(quality>.93&&contest<.17&&d<445)odds=1;
-  if(g.turn)odds-=.12-.025*Math.max(0,g.stage);
+  if(g.turn&&!g.duo)odds-=.12-.025*Math.max(0,g.stage);
   g.stats[g.turn][1]++;
   g.ball={type:'shot',from:p.id,x:p.x,y:p.y,duration:.54+d*.00085,age:0,value,
    good:random(g)<clamp(odds,.04,1),quality};
   jump(p);g.owner=-1;g.charge=0;g.aim=false;g.order='';g.orderTime=0;
   if(!g.turn)g.control=mate(p.id);
+  else if(g.duo)g.away=mate(p.id);
   announce(g,(g.turn?'对手':quality>.93?'完美释放':quality>.65?'稳稳出手':'节奏偏差')+
    ' · '+(contest>.5?'强干扰':close?'上篮':value===3?'三分':'中投'),'shoot',.8);
  }
- function command(g,key){
+ function command(g,key,team=0){
   if(g.winner!==-1||g.freeze>0)return;
-  const p=g.players[g.control], hold=g.owner===p.id;
+  const control=team&&g.duo?'away':'control';
+  const p=g.players[g[control]], hold=g.owner===p.id;
   if(key==='up'){
    if(hold&&g.aim){
     if(g.charge<.17){
      g.aim=false;g.charge=0;
-     const f=nearest(g,1,p);
+     const f=nearest(g,1-team,p);
      if(dist(p,f)<123&&!f.lock&&!f.daze){jump(f);announce(g,'骗起防守！','fake')}
      else announce(g,'假投','fake',.56);
     }else shoot(g,clamp(1-(Math.abs(g.charge-ideal(p))-.04)/(.39+.022*p.shot),0,1));
    }
    return;
   }
-  if(key==='pass'&&!hold&&(g.turn||g.ball&&g.ball.type!=='pass')){
-   g.control=mate(p.id);return;
+  if(key==='pass'&&!hold&&(g.turn!==team||g.ball&&g.ball.type!=='pass')){
+   g[control]=mate(p.id);return;
   }
   if(p.daze||p.lock||p.jump)return;
   if(key==='dash'&&!p.rest&&!g.aim){
@@ -128,7 +133,7 @@ const Hoops=(()=>{
    }
   }else if(key==='shot'){
    jump(p);announce(g,g.ball?.type==='loose'?'争板':'起跳','rush',.36);
-  }else if(key==='pick'&&g.turn&&!p.swipe){
+  }else if(key==='pick'&&g.turn!==team&&!p.swipe){
    p.swipe=1.18;p.reach=.23;
    const q=g.players[g.owner];
    if(q&&dist(p,q)<65+3*p.height&&!q.burst&&!g.aim){
@@ -147,12 +152,12 @@ const Hoops=(()=>{
  }
  function defend(g,p,q){
   const active=q.id===g.owner, d=dist(q)||1;
-  const gap=active?(g.turn||g.live>2.2?46:72):95;
-  const rate=g.turn?.81:.69+Math.max(0,g.stage)*.04;
+  const gap=active?(g.turn&&!g.duo||g.live>2.2?46:72):95;
+  const rate=g.duo?.75:g.turn?.81:.69+Math.max(0,g.stage)*.04;
   seek(p,q.x*(1-gap/d),q.y*(1-gap/d),rate);
   if(!active||p.lock||p.daze||g.clear)return;
-  if(g.aim&&g.charge>.36&&dist(p,q)<86&&random(g)<(g.turn?.06:.028))jump(p);
-  if(!g.aim&&!g.turn&&dist(p,q)<55&&g.live>2.2&&!p.swipe&&!q.burst){
+  if(g.aim&&g.charge>.36&&dist(p,q)<86&&random(g)<(g.duo?.04:g.turn?.06:.028))jump(p);
+  if(!g.aim&&(!g.turn||g.duo)&&dist(p,q)<55&&g.live>2.2&&!p.swipe&&!q.burst){
    p.swipe=1.5;p.reach=.2;
    if(random(g)<.32){q.daze=.25;take(g,p,'抢断')}else p.daze=.32;
   }
@@ -176,13 +181,13 @@ const Hoops=(()=>{
   const dir=sign(p.x||-q.x);
   if(g.clear){seek(p,dir*340,265,1);return}
   if(g.order==='screen'){
-   const f=nearest(g,1,q);
+   const f=nearest(g,1-g.turn,q);
    seek(p,q.x+dir*44,q.y-55,1.32);
    if(dist(p,f)<64||dist(p,q)<76||g.orderTime<1){
     f.daze=dist(p,f)<85?.76:f.daze;
     g.order='roll';g.orderTime=1.85;announce(g,'顺下 · 传球！','catch',.8);
    }
-  }else if(g.orderTime>0||g.turn&&Math.sin(g.time*1.9)>0){
+  }else if(g.orderTime>0||g.turn&&!g.duo&&Math.sin(g.time*1.9)>0){
    seek(p,dir*54,44,1);
   }else{
    const spread=dir*q.x>95?-dir:dir;
@@ -239,7 +244,7 @@ const Hoops=(()=>{
    z:b.type==='pass'?54+18*Math.sin(t*Math.PI):b.type==='shot'?100+t*8+Math.sin(t*Math.PI)*107:
     11+97*(1-t)+42*Math.sin(t*Math.PI)+Math.abs(Math.sin(Math.max(0,b.age-b.duration)*11))*18};
  }
- function step(g,input={}){
+ function step(g,input={},away={}){
   if(g.winner!==-1)return;
   g.time+=DT;g.notice=Math.max(0,g.notice-DT);
   if(g.freeze>0){g.freeze=Math.max(0,g.freeze-DT);return}
@@ -254,6 +259,7 @@ const Hoops=(()=>{
    for(const k of ['jump','lock','burst','rest','swipe','reach','daze'])p[k]=Math.max(0,p[k]-DT);
    const q=g.players[g.owner];
    if(p.id===g.control)move(p,input.x||0,input.y||0,g.aim&&!g.turn?.13:1);
+   else if(g.duo&&p.id===g.away)move(p,away.x||0,away.y||0,g.aim&&g.turn?.13:1);
    else if(!q){
     const b=g.ball;
     if(b.type==='pass'){
@@ -267,7 +273,7 @@ const Hoops=(()=>{
     }
    }else if(side(p.id)===g.turn)offense(g,p,q);
    else{
-    const mark=g.turn?(dist(g.players[g.control],q)>dist(p,q)+75?q:g.players[mate(q.id)]):g.players[p.id-2];
+    const mark=g.duo?g.players[p.id^2]:g.turn?(dist(g.players[g.control],q)>dist(p,q)+75?q:g.players[mate(q.id)]):g.players[p.id-2];
     defend(g,p,mark);
    }
   }
@@ -282,7 +288,7 @@ const Hoops=(()=>{
   }
   for(const p of g.players){p.x=clamp(p.x,-475,475);p.y=clamp(p.y,-60,580)}
   if(g.clear&&g.owner!==-1&&dist(g.players[g.owner])>=ARC){g.clear=false;announce(g,'已出线 · 可进攻','catch')}
-  if(g.aim&&!g.turn&&g.charge>1.18)command(g,'up');
+  if(g.aim&&(!g.turn||g.duo)&&g.charge>1.18)command(g,'up',g.turn);
   if(g.ball)flight(g);
  }
  const KEY='hoops.league.v1';

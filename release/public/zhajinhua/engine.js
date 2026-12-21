@@ -87,8 +87,6 @@ const Zhajinhua = (() => {
       p.chips -= ANTE;
       state.pot += ANTE;
     }
-    // 已看牌的电脑直接按明牌出价。
-    for (let i = 1; i < state.players.length; i++) state.players[i].seen = true;
     state.turn = 0;
     state.phase = 'betting';
     pushLog(state, '新的一局，每人底注 ' + ANTE + '，当前闷注 ' + state.level);
@@ -219,32 +217,46 @@ const Zhajinhua = (() => {
     return { ok: false, error: '未知操作' };
   }
 
-  // 电脑行动：根据牌力、注额和筹码做决定。
+  // 闷牌决策只看公开信息。看牌后再按牌型、对手人数和比牌费用决定。
   function aiAction(state, i, rng = Math.random) {
-    const p = state.players[i], cost = costOf(state, i), s = strength(p.cards);
-    const others = alive(state).filter(k => k !== i);
-    const pressure = cost / Math.max(1, p.chips);
-    const round = state.turnCount / state.players.length;
+    const p = state.players[i], cost = costOf(state, i);
+    if (p.chips < cost) return { type: 'fold' };
+    const first = state.turnCount < state.players.length;
     const r = rng();
-    if (state.turnCount >= state.players.length && others.length && s > 0.72 && state.level >= 2 && r < 0.35) {
-      return { type: 'compare', target: others[Math.floor(rng() * others.length)] };
+    if (!p.seen) {
+      if (p.chips < cost * 2) return { type: 'call' };
+      if (first && state.level <= 2 && r < .65) return { type: 'call' };
+      return { type: 'see' };
     }
-    if (s < 0.34) {
-      if (cost <= 1 && r < 0.55) return { type: 'call' };
-      if (r < 0.08 && state.level < MAX_LEVEL) return { type: 'raise' };
-      return { type: 'fold' };
+
+    const { type, key } = evaluate(p.cards);
+    const others = alive(state).filter(k => k !== i);
+    const blind = others.filter(k => !state.players[k].seen);
+    const headsUp = others.length === 1;
+    const canCompare = !first && others.length && p.chips >= cost * 2;
+    const canRaise = state.level < MAX_LEVEL && p.chips >= cost + 2;
+    const expensive = state.level >= 4 || cost * 5 > p.chips;
+    const compare = () => {
+      const targets = blind.length ? blind : others;
+      return { type: 'compare', target: targets[Math.floor(rng() * targets.length)] };
+    };
+
+    if (type === 1) {
+      const high = key[0] >= 13;
+      // 单挑闷牌时，底池已足够大就用高单张比牌，避免被连续加注逼退。
+      if (canCompare && headsUp && blind.length && state.pot >= cost * 3 &&
+          r < (high ? .85 : key[0] >= 11 ? .45 : .12)) return compare();
+      const stay = (high ? .72 : key[0] >= 11 ? .42 : .17) / state.level;
+      return { type: !expensive && r < stay ? 'call' : 'fold' };
     }
-    if (s > 0.78) {
-      if (state.level < MAX_LEVEL && r < 0.45) return { type: 'raise' };
-      return { type: 'call' };
+
+    const strong = type >= 3 || key[0] >= 10;
+    if (canCompare && (headsUp || expensive || state.turnCount >= 8 || blind.length)) {
+      if (headsUp && (expensive || state.pot >= 6 * cost)) return compare();
+      if (r < (strong ? .6 : .4)) return compare();
     }
-    if (s > 0.5) {
-      if (state.level < MAX_LEVEL && r < 0.18 && pressure < 0.2) return { type: 'raise' };
-      if (cost > 8 && round > 3 && r < 0.5) return { type: 'fold' };
-      return { type: 'call' };
-    }
-    if (cost > 6 && r < 0.6) return { type: 'fold' };
-    if (state.level < MAX_LEVEL && r < 0.12) return { type: 'raise' };
+    if (type === 2 && !strong && expensive && !blind.length && !headsUp && r > .7) return { type: 'fold' };
+    if (canRaise && r < (type >= 3 ? .55 : strong ? .32 : .12)) return { type: 'raise' };
     return { type: 'call' };
   }
 

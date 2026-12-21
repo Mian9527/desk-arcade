@@ -1,6 +1,6 @@
 'use strict';
 (function(){
-  const E=window.Pool,canvas=document.querySelector('#table'),ctx=canvas.getContext('2d');
+  const E=window.Pool,canvas=document.querySelector('canvas#sheet')||document.querySelector('#table'),ctx=canvas.getContext('2d');
   const colors=['#faf5dd','#ffc42f','#3461cf','#ee4126','#924bbc','#ff8324','#0a9d65','#a72e3e','#1b2735'];
   const ink=n=>colors[n>8?n-8:n];
   const surface=(w,h)=>{

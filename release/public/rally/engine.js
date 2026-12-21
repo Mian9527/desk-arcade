@@ -449,7 +449,11 @@
     for(const c of r.cars){
       if(c.time)continue;
       const front=fronts[c.i],curve=bend(t,c);
-      drive(r,c,c.i?botLine(t,c,curve,front):input,front,curve);
+      drive(r,c,r.online?input[c.i]:c.i?botLine(t,c,curve,front):input,front,curve);
+    }
+    if(r.online){
+      r.done=r.cars.some(c=>c.time);
+      return;
     }
     if(r.season)resolveTraffic(r);
     const p=r.cars[0];

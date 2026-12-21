@@ -300,7 +300,7 @@
     }
     check(false);
   }
-  function step(s,action) {
+  function step(s,action,votes) {
     if (s.phase==='done') {
       check(action==='next' && s.round<s.config.rounds);
       deal(s);
@@ -325,7 +325,8 @@
       }
     } else if (s.phase==='vote') {
       check(typeof action==='boolean' && (!action || s.turn===0));
-      s.revolt=seats.filter(i=>role(s,i)==='革命党' && (i===0?action:decide(view(s,i))));
+      if(votes)check(seats.every(i=>role(s,i)!=='革命党'||typeof votes[i]==='boolean'));
+      s.revolt=seats.filter(i=>role(s,i)==='革命党' && (votes?votes[i]:i===0?action:decide(view(s,i))));
       s.open=s.revolt.length>=2;
       s.log.push((s.revolt.map(i=>names[i]).join('、')||'无人')+'响应革命'+(s.open?'，迫使亮保':'，未达两票'));
       start(s);

@@ -132,10 +132,10 @@
   function points(tricks) {
     return tricks.map(n => Math.max(0, n - 6));
   }
-  function act(g, card) {
+  function act(g, card, remote=false) {
     const p = turn(g);
     if (p >= 0) {
-      if (p !== 0) {
+      if (p !== 0 && !remote) {
         if (card !== undefined) return false;
         card = choose(view(g)).card;
       }

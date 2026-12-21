@@ -36,6 +36,8 @@ select{color:var(--ink);width:100%;font-size:16px;padding:8px;min-width:0}
 .primary:hover:enabled{background:#e95634}
 #resume,.toolbar [aria-pressed=true]{color:white;background:var(--mint);border-color:transparent}
 #resume:hover{background:#008c80}
+#multiplayer{color:#fff;background:#096f68;border-color:#096f68;min-height:48px;font-size:16px}
+#multiplayer:hover{background:#075b57}
 #game{grid-template-columns:minmax(0,min(calc(100svh - 122px),1100px)) clamp(350px,26vw,452px)}
 .chart{background:#f8ebc7;border:6px solid #fff7db;outline:2px solid #cd965e;position:relative}
 #board{display:block;width:100%;aspect-ratio:1;user-select:none;touch-action:manipulation}

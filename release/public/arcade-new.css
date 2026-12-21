@@ -24,7 +24,7 @@ header nav button:hover,.btn:hover{background:#ffffff22}
 .btn:disabled,button:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
 .btn.small{padding:6px 11px;font-size:13px;border-radius:10px}
 main{max-width:1280px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 48px}
-section[hidden],.hidden{display:none!important}
+[hidden]:not([hidden=until-found]),.hidden{display:none!important}
 h1,h2,h3{margin:0;line-height:1.2}
 h1{font-size:clamp(30px,4.4vw,50px);letter-spacing:.04em}
 h2{font-size:clamp(20px,2.4vw,28px)}
@@ -89,3 +89,255 @@ dialog .close{margin-top:16px}
   .stat{min-width:66px;padding:6px 10px}
   .stat b{font-size:16px}
 }
+
+body.minesweeper{--accent:#549fa5;--scene:url("/art/minesweeper-cover.webp")}
+body.sokoban{--accent:#b68344;--scene:url("/art/sokoban-cover.webp")}
+body.huarong{--accent:#bb5940;--scene:url("/art/huarong-cover.webp")}
+body.merge{--accent:#229ccc;--scene:url("/art/merge-cover.webp")}
+body.matchthree{--accent:#985fc5;--scene:url("/art/matchthree-cover.webp")}
+body.jigsaw{--accent:#ed997c;--scene:url("/art/jigsaw-cover.webp")}
+body.reversi{--accent:#258865;--scene:url("/art/reversi-cover.webp")}
+body.fourline{--accent:#3775c4;--scene:url("/art/fourline-cover.webp")}
+body.spider{--accent:#82559e;--scene:url("/art/spider-cover.webp")}
+body.freecell{--accent:#328775;--scene:url("/art/freecell-cover.webp")}
+body.zhajinhua{--accent:#167c65;--scene:url("/art/zhajinhua-cover.webp")}
+body.douniu{--accent:#bb7132;--scene:url("/art/douniu-cover.webp")}
+body.pingpong{--accent:#3488bb;--scene:url("/art/pingpong-cover.webp")}
+body.breakout{--accent:#7356b8;--scene:url("/art/breakout-cover.webp")}
+body.snake{--accent:#51a756;--scene:url("/art/snake-cover.webp")}
+/* Scene lighting follows each cabinet, including the in-game surround. */
+body{isolation:isolate;background:#07151c;--muted:#c2d3d6;--gold:#ffda87;--line:#f9deaa40}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background:var(--scene) 65% center/cover;filter:blur(14px);transform:scale(1.06)}
+body:has(#home:not([hidden]))::after{display:none}
+body::after{background:linear-gradient(165deg,#030b13ed,#04141aa8 50%,#01090ee8),radial-gradient(ellipse at top,var(--accent),transparent 75%)}
+header{max-width:1600px;padding:clamp(14px,2.4vh,32px) 4%;position:relative;z-index:2}
+header>a,header nav button,#play .row button:not(.primary){background:#09181ec9;backdrop-filter:blur(12px);border-color:#ffebbe42;box-shadow:inset 0 1px #ffffff12,0 3px 8px #0002}
+header>a:hover,header nav button:hover,#play .row button:not(.primary):hover{background:#27424c}
+main{max-width:1440px}
+button:focus-visible,a:focus-visible{outline:3px solid #ffe29a;outline-offset:4px}
+#home .menu{position:relative;gap:clamp(12px,1.9vh,22px);min-width:0}
+#home .eyebrow{display:flex;align-items:center;gap:12px;letter-spacing:.22em;margin:0}
+#home .eyebrow::before{content:"";width:36px;height:2px;background:linear-gradient(90deg,#ffc05744,#ffe9b3)}
+#home h1,.gameTitle{font-family:"STKaiti","KaiTi","Noto Serif SC","SimSun",serif;font-weight:900;color:#ffedbf}
+#home h1{font-size:clamp(52px,5vw,98px);line-height:1.18;letter-spacing:.05em;background:linear-gradient(#fffef5 14%,#ffedbd 53%,#f8b453);background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6c320b) drop-shadow(0 7px 12px #0009)}
+#home .tagline{color:#f1efde;font-size:clamp(15px,1vw,19px);line-height:1.7;text-shadow:0 2px 6px black}
+#home .seg{gap:6px;flex-wrap:nowrap;border:1px solid var(--line);padding:5px;border-radius:16px;background:#031118b3;backdrop-filter:blur(12px)}
+#home .seg button{padding:11px 3px;flex:1;background:transparent;border:1px solid transparent;white-space:nowrap;font-size:clamp(13px,.9vw,17px);transition:.16s}
+#home .seg button.sel{background:linear-gradient(#ffdf982b,#ffac3221);box-shadow:inset 0 1px #fff2;color:#ffe09b;border-color:#ffc76499}
+#home .seg button:hover:not(.sel){background:#ffffff14}
+#home .actions .primary{position:relative;isolation:isolate;padding:15px 36px;font-size:clamp(18px,1.2vw,23px);letter-spacing:.09em;background:linear-gradient(175deg,#ffedae,#ffcb63 52%,#efa23c);box-shadow:0 4px #9e521c,0 12px 28px #070d16a6,inset 0 2px #fff1ba;color:#45220c}
+#home .actions .primary::after{content:"";position:absolute;right:24px;top:42%;width:9px;height:9px;border-right:3px solid;border-top:3px solid;transform:rotate(45deg)}
+#home .actions .primary:active{transform:translateY(3px)}
+#home .actions .choice:not(.primary){align-items:center;background:#071e27ce;margin-top:5px}
+#home .levelGrid button{background:#061923cb;font-size:16px}
+#home .levelGrid button.sel,#home .levelGrid button:hover{background:#603f20;border-color:#ffcc69}
+#home .bestline:empty{display:none}
+#home .homeRules{border-left:2px solid #f2c47788;padding-left:16px}
+@media(min-width:901px){
+ body:has(#home:not([hidden])) main{max-width:1800px;padding:0 7vw}
+ #home{display:flex;min-height:calc(100svh - 100px);padding:24px 0 90px}
+ #home .menu{width:clamp(365px,32vw,530px)}
+ #home .cover,#home::before{position:fixed;inset:0;width:100%;height:100%;object-position:64% center;border:0;border-radius:0;max-height:none;pointer-events:none;z-index:-1}
+ #home::before{content:"";z-index:0;background:linear-gradient(90deg,#030e18f5 0%,#041321d9 22%,#03131b96 39%,transparent 62%),linear-gradient(#02080e7a,transparent 18%,transparent 82%,#020b1499)}
+ #home .menu{z-index:1}
+}
+@media(max-width:900px){
+ #home{grid-template-columns:1fr;max-width:620px;margin:auto;min-height:0;padding:0 0 60px;gap:18px}
+ #home .cover{border-radius:18px;max-height:none}
+ #home h1{font-size:clamp(38px,7.5vw,56px)}
+ #home .menu{gap:13px}
+ #home .seg button{font-size:clamp(11px,3.2vw,15px)}
+ #home .eyebrow{display:none}
+ #home .tagline{font-size:14px}
+}
+#play .hud{padding:12px 18px;border-radius:18px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 32%,#06141b),#06121ce0 62%);border-color:#ffe4ad55;box-shadow:0 10px 32px #0004,inset 0 1px #fff2}
+.gameTitle{font-size:clamp(22px,2vw,34px);letter-spacing:.08em}
+.hud .stat{background:none;border:0;border-left:1px solid #ffffff29;border-radius:0;min-width:68px;padding:2px 14px}
+.hud .stat b{font-size:21px;color:#ffdc92}
+#play .tips{color:#d9e1dd;text-shadow:0 1px 4px #000}
+#play .overlay{background:radial-gradient(ellipse,#06151ce8,#03111e99);backdrop-filter:blur(5px)}
+#play .overlay h2{font-size:clamp(24px,3vw,42px);text-shadow:0 3px 10px #000}
+#play .canvasWrap{max-width:100%}
+#play #canvas,#play .boardShell #board,.merge #play #board,.matchthree #play #board,.jigsaw #play #board{
+ box-shadow:0 0 0 3px #091920,0 0 0 5px color-mix(in srgb,var(--accent),#ffe8ad 38%),0 20px 42px #0009}
+#play .stage{margin:10px 0}
+@media(min-width:901px){
+ .snake #play .canvasWrap,.reversi #play .boardShell,.merge #play #board,.matchthree #play #board,.jigsaw #play #board{width:min(68vh,760px)}
+ .fourline #play .boardShell{width:min(80vh,880px)}
+ .huarong #play .boardWrap{width:min(55vh,590px)}
+ .breakout #play .canvasWrap,.pingpong #play .canvasWrap{width:min(100vh,1150px)}
+}
+@media(max-width:700px){
+ #play .hud{padding:10px;gap:8px}
+ .gameTitle{display:none}
+ .hud .stat{padding:2px 8px;min-width:0}
+ .hud .stat b{font-size:16px}
+ .hud .stats{gap:4px}
+ .hud .row{gap:6px}
+ .hud .row button{padding:7px 9px}
+ #play .boardShell,.jigsaw #board,.matchthree #board,.merge #board{max-width:100%}
+ .minesweeper #play .boardWrap{justify-content:safe center}
+}
+@media(prefers-reduced-motion:no-preference){
+ #home .menu{animation:menu-arrive .4s ease-out}
+ @keyframes menu-arrive{from{opacity:0;transform:translateY(12px)}}
+}
+
+/* Table surfaces */
+:is(.freecell,.spider,.zhajinhua,.douniu) #play :is(.boardWrap,.tableWrap,.table){
+ background:repeating-linear-gradient(48deg,#ffffff04 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--accent) 54%,#126555),#052a29 94%);
+ border:2px solid #b99053;box-shadow:0 0 0 5px #382719,0 15px 32px #0007,inset 0 0 32px #0006}
+#play .seat{background:#051f22a1;border-color:#ffdea039}
+#play .seat.active,#play .seat.banker{background:linear-gradient(145deg,#93632655,#081b19b3);border-color:#ffdb86;box-shadow:inset 0 0 18px #ffca5114,0 0 14px #ffb43229}
+#play .slot.found{background:#021c2266}
+#play .slot:not(.drop),#play .col:not(.drop){border-color:#f6f2cb42}
+.freecell #play #top,.freecell #play #tableau,.spider #play #table{min-width:0;gap:clamp(2px,.65vw,10px)}
+.freecell #play #tableau{grid-template-columns:repeat(8,1fr)}
+.spider #play #table{grid-template-columns:repeat(10,1fr)}
+.freecell #play .slotGroup{display:grid;grid-template-columns:repeat(4,1fr);flex:1;gap:inherit;justify-items:center}
+.freecell #play .slot{width:min(100%,88px);height:auto;aspect-ratio:5/7}
+:is(.freecell,.spider) #play .col{container-type:inline-size;min-width:0}
+.freecell #play .col .card+.card{margin-top:max(-87px,-98cqw)}
+.spider #play .col .card.up+.card.up{margin-top:max(-84px,-96cqw)}
+.spider #play .col .card.back+.card{margin-top:max(-93px,-110cqw)}
+@media(max-width:700px){
+ :is(.freecell,.spider) #play .col{padding:0}
+ :is(.freecell,.spider) #play .card .svgcard{border-radius:3px}
+ .freecell #play .slot.found::after{font-size:18px}
+}
+/* Puzzle and board materials */
+.minesweeper #play .boardWrap{background:radial-gradient(ellipse,#244750,#0a1b23);border:1px solid #71898b;justify-content:safe center}
+.minesweeper #play .cell:not(.open,.boom,.flag,.wrong){background:linear-gradient(155deg,#539795,#28525e);box-shadow:inset 0 2px #99c8bd88,inset 0 -4px #11283388}
+.minesweeper #play .cell:not(.open):hover{filter:brightness(1.35)}
+@media(min-width:901px){
+ .minesweeper:has(#play:not([hidden])) main{max-width:1680px}
+ .minesweeper #play .boardWrap{container-type:inline-size;align-self:center;width:100%;background:none;box-shadow:none;border:0}
+ .minesweeper #board{--side:max(24px,min(calc(100cqw / var(--cols) - 2px),calc(66svh / var(--rows) - 2px)));box-shadow:0 0 0 9px #102431,0 0 0 11px #6e9697,0 16px 32px #0006;background:#112731;border-radius:6px}
+ .minesweeper #play .cell{width:var(--side);height:var(--side);font-size:calc(var(--side)*.53);border-radius:12%}
+}
+.sokoban #play .boardWrap{background:#261d18;border:3px solid #be8e53}
+.sokoban #play .cell.wall{background:linear-gradient(#85735f,#514437);box-shadow:inset 0 3px #fff2,inset 0 -5px #241e1a66}
+.sokoban #play .cell.floor,.sokoban #play .cell.box{background:#473526}
+.sokoban #play .cell.box:not(.on)::before{inset:6%;background:linear-gradient(45deg,transparent 43%,#ffc76f 44% 55%,transparent 56%),linear-gradient(-45deg,#bb6d2d 43%,#f9b864 44% 55%,#995523 56%)}
+.huarong #play .boardWrap{background:repeating-linear-gradient(2deg,#653821 0 3px,#683d29 4px 6px);border:2px solid #d5a45f}
+.huarong #play #board{background-color:#2a1611}
+.huarong #play .body{font-family:KaiTi,STKaiti,serif;box-shadow:inset 0 0 0 3px #36190133,inset 0 0 0 4px #fff5,0 3px 5px #0006}
+.merge #play #board{background:linear-gradient(135deg,#235470,#112338)}
+.merge #play .tile:not(:empty){box-shadow:inset 0 3px 2px #ffffff4a,inset 0 -6px #0002,0 4px 6px #0004}
+.matchthree #play #board{background:linear-gradient(140deg,#442e68,#140f32)}
+.matchthree #play .gem:not(.sel){box-shadow:inset 0 4px 2px #ffffff4a,inset 0 -6px #15002c45,0 3px 5px #02041275;border-radius:28%}
+.jigsaw #play #board{background:repeating-linear-gradient(30deg,#423525 0 2px,#453728 2px 4px)}
+.reversi #play #board{border:8px solid #6e4123;background:#062620}
+.reversi #play .cell{background:linear-gradient(145deg,#258162,#146049);border-radius:2px}
+.reversi #play .cell:hover{filter:brightness(1.17)}
+.fourline #play #board{background:linear-gradient(155deg,#2372cb,#113d87);border-bottom:9px solid #0a255b}
+.fourline #play .cell{box-shadow:inset 0 6px 9px #000a,0 2px #ffffff4a}
+.fourline #play .disc{box-shadow:inset 0 3px 4px #fff8,inset 0 -6px #0003,0 4px 5px #0007}
+@media(min-width:901px){
+ #play .seats.top .pcard{width:clamp(44px,5vh,70px);height:auto;aspect-ratio:5/7}
+ #play .seat.me .pcard{width:clamp(70px,9vh,110px);height:auto;aspect-ratio:5/7}
+ #play .seat.me .cards{gap:12px}
+ #play .seat.me .cards .pcard:hover{transform:translateY(-4px)}
+}
+@media(max-width:700px){
+ #play .table{padding:8px;gap:8px;min-width:0}
+ #play .table .seat{min-width:0;padding:6px;gap:5px}
+ #play .table .seats.top .head{flex-direction:column;gap:1px;align-items:flex-start}
+ #play .table .seats.top .chips{font-size:10px}
+ #play .table .seats.top .cards{gap:0;min-height:0}
+ #play .seats.top .pcard{width:30%;height:auto;aspect-ratio:5/7}
+ .douniu #play .seats.top .pcard+.pcard{margin-left:-13%}
+ #play .table .middle{min-width:0}
+ #play .table .infoBox{width:100%;min-width:0;padding:8px}
+ #play .table .logBox{max-height:60px}
+ #play .actionsBar button{padding:8px;font-size:14px}
+ #play .table .seat .hand{font-size:12px}
+}
+
+/* Shared game manual. The pinned close control comes from ArcadeSolo.guide. */
+#guide{width:min(92vw,620px);max-width:none;max-height:88vh;max-height:88dvh;overflow:auto;padding:0 clamp(16px,3vw,30px) 22px;background:#0c2430;border:1px solid #dbb5728c;box-shadow:0 18px 80px #000a}
+#guideTitle{font-size:clamp(21px,2vw,27px);color:#ffe0a1;line-height:1.4;margin:0;background:#0c2430}
+#guide ul{padding:0;margin:0;list-style:none}
+#guide li{padding:14px 0;line-height:1.75;color:#dae7eb;overflow-wrap:anywhere;font-size:1rem}
+#guide li+li{border-top:1px solid #ffffff19}
+#guide li strong{display:block;color:#ffda87;margin-bottom:3px}
+#guideClose{width:100%;min-height:44px;margin-top:6px}
+#guide button:focus-visible{outline:2px solid #ffe5a7;outline-offset:3px}
+
+/* 原创桌游沿用大厅的封面、分段选择、对局栏和金色主按钮。 */
+.boardgame #home .line{display:flex;align-items:center;gap:12px}
+.boardgame #home .line>b{width:4.4em;font-size:15px}
+.boardgame #home .line .seg{flex:1}
+.boardgame #home .seg small{display:block;opacity:.8;font-size:.8em}
+.boardgame #home .seg button{min-height:44px;padding:7px 3px}
+.boardgame #home .blurb,.boardgame .record{font-size:14px;text-shadow:0 1px 5px #000}
+.boardgame #home .blurb strong{color:var(--gold)}
+.boardgame .record{color:var(--muted);text-align:center}
+.boardgame .desk{padding:clamp(12px,1.5vw,26px);border:2px solid #b99053;border-radius:24px;
+  box-shadow:0 0 0 4px #382719,0 16px 34px #0007,inset 0 0 30px #0005;
+  background:repeating-linear-gradient(48deg,#ffffff04 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--accent) 58%,#126555),#052a29)}
+.boardgame #play .seat.on{border-color:var(--gold);background:#0a2b30;box-shadow:0 0 14px #ffc46335}
+.boardgame .tips{text-align:center;font-size:.88rem}
+.boardgame :is(.receipt,#sheet,.mine,.acts) button:not(.primary,.arcade-guide-close){
+  background:#ffffff12;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700}
+.boardgame :is(#sheet,.receipt,.mine,.acts) button{min-height:44px}
+.boardgame :is(.receipt,#sheet,.mine,.acts) button:enabled:hover{filter:brightness(1.18)}
+.boardgame .receipt{max-width:620px;margin:clamp(20px,10vh,130px) auto 24px;text-align:center}
+.boardgame .receipt h2{font-size:clamp(26px,3vw,40px);color:#ffe09b}
+.boardgame .receipt p,.boardgame #sheet p{color:#dae7eb;margin:.8em 0}
+.boardgame .receipt .badge{width:64px}
+.boardgame .receipt table{width:100%;border-collapse:collapse;margin:18px auto}
+.boardgame .receipt th,.boardgame .receipt td{padding:12px 5px;border-bottom:1px solid #ffffff24;white-space:nowrap}
+.boardgame .receipt td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+.boardgame .won{color:var(--gold);background:#ffc96317;font-weight:700}
+.boardgame .launch,.boardgame .stack{display:flex;gap:10px;margin:14px 0}
+.boardgame .launch button{flex:1}
+.boardgame .stack{flex-direction:column}
+.boardgame .link+.link{margin-left:8px}
+.boardgame #sheet{width:min(92vw,560px);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+.boardgame #sheet h2,.boardgame #sheet h3,.boardgame #sheet em{color:#ffda87;font-style:normal}
+.boardgame #sheet.manual{padding-top:0;background:#0c2430}
+.boardgame #sheet.manual h2{background:#0c2430;margin:0;font-size:clamp(20px,2vw,27px)}
+.boardgame #sheet.manual h3{margin-top:1em;font-size:1rem}
+.boardgame #sheet.manual p{line-height:1.75;font-size:1rem;padding-bottom:12px;border-bottom:1px solid #ffffff19}
+.boardgame #sheet.manual>.primary{width:100%}
+.boardgame #sheet .arcade-guide-close{min-width:44px}
+.boardgame #sheet ol{padding-left:1.5em}
+.boardgame #warning{position:fixed;bottom:0;left:0;background:#942c1e;color:white;padding:8px;z-index:12}
+@media(max-height:900px) and (min-width:901px){
+ .boardgame #home{padding:8px 0 36px}
+ .boardgame #home .menu{gap:9px}
+ .boardgame #home h1{font-size:clamp(44px,7.5vh,68px)}
+}
+@media(max-width:700px){
+ .boardgame header{padding:10px 12px;gap:4px}
+ .boardgame header nav{gap:4px}
+ .boardgame header nav button,.boardgame header>a{padding:7px 9px;font-size:13px;min-height:40px}
+ .boardgame #play .hud{justify-content:center}
+ .boardgame #play .stats{justify-content:space-around;width:100%}
+ .boardgame #play .stat{display:flex;align-items:center;gap:8px;border:none}
+ .boardgame #play .row{justify-content:center}
+ .boardgame #home .seg button{font-size:14px}
+ .boardgame .tips{display:none}
+ .boardgame .receipt{font-size:13px;padding:14px 8px}
+ .boardgame .receipt th,.boardgame .receipt td{padding:9px 3px}
+}
+@media(prefers-reduced-motion:reduce){.boardgame *{animation:none!important;transition:none!important}}
+@media(max-width:900px){
+ body.boardgame:has(#home)::after{display:block;background:linear-gradient(#071923b0,#071923f2 48%)}
+ body.boardgame:has(#home) main{padding-bottom:0}
+ .boardgame #home{padding-bottom:22px;gap:12px}
+ .boardgame #home .menu{gap:9px}
+ .boardgame #home .seg small{display:none}
+ .boardgame #home .seg{padding:3px}
+ .boardgame #home .seg button{padding-block:4px}
+ .boardgame #home .actions:has(.choice){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .boardgame #home .actions:has(.choice) button{padding:12px 8px;justify-content:center;font-size:16px;margin:0}
+ .boardgame #home .actions:has(.choice) .primary::after{display:none}
+ .boardgame #home .record{display:none}
+ .boardgame #home .blurb{font-size:13px}
+ .boardgame #home .cover{max-height:23svh;object-position:72% 42%}
+}
+@media(min-width:901px){.boardgame #home{min-height:calc(100svh - 112px)}}

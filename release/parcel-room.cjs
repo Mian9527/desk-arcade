@@ -1,4 +1,5 @@
 'use strict';
+const {roomFace}=require('./online-utils.cjs');
 const {sendSharedFrame}=require('./transport.cjs');
 const {randomInt}=require('node:crypto');
 const P=require('./public/parcel/engine.js');
@@ -40,7 +41,7 @@ class ParcelRooms{
     if(r.clients.length>=4)throw Error('房间已经坐满了');
     if(r.clients.some(c=>c.nick===name))throw Error('房间里有同名同事，换个昵称试试');
    }
-   this.rooms.delete(ws);ws.nick=name;ws.parcel=r;r.clients.push(ws);
+   this.rooms.delete(ws);ws.nick=name;ws.face=roomFace(msg.face,r.clients.length);ws.parcel=r;r.clients.push(ws);
    this.lobby(r);this.onActivity();return;
   }
   if(msg.op==='control'){
@@ -70,7 +71,7 @@ class ParcelRooms{
  map(id){return Number.isInteger(id)&&P.maps[id]?id:0}
  lobby(r){
   const names=r.clients.map(c=>c.nick);
-  r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,me,map:r.map,size:r.size}));
+  r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,faces:r.clients.map(c=>c.face),me,map:r.map,size:r.size}));
  }
  frame(r){sendSharedFrame(r,P.view(r.game))}
  step(r){

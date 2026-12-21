@@ -2,24 +2,20 @@
 (() => {
   const R = window.Rainbow, $ = id => document.getElementById(id);
   const app = $('app'), sheet = $('sheet');
-  const colors = ['霞红', '琥珀', '青岚', '靛潮'];
+  const {colors, face, label, describe, back} = window.RainbowCards;
   const glyph = [
     '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e4573f"/></svg>',
     '<svg viewBox="0 0 24 24"><path d="M12 3 22 20H2Z" fill="#e79a2e"/></svg>',
     '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#2a9c8c"/></svg>',
     '<svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z" fill="#3a6fd6"/></svg>'
   ];
-  const marks = ['', '回旋', '截停', '追二'];
   const rivals = [
     ['赤狐', '抢分', '先甩高分行动牌，虹牌留到关键时刻。'],
     ['棕熊', '连牌', '偏爱能接上下一张的颜色，舍不得用虹牌。'],
     ['白鸮', '封锁', '盯着下家的手牌数，专挑他刚摸过牌的颜色。']
   ];
   const mode = g => g ? '百积分赛' : '一手快局';
-  const label = c => R.wild(c) ? (R.kind(c) === 5 ? '虹雨' : '虹牌') :
-    colors[R.suit(c)] + (R.kind(c) ? marks[R.kind(c)] : R.num(c));
-  const short = c => R.wild(c) ? (R.kind(c) === 5 ? '虹雨' : '虹牌') :
-    colors[R.suit(c)].slice(0, 1) + (R.kind(c) ? marks[R.kind(c)] : R.num(c));
+  const short = label;
   const info = i => rivals[(s.style + i - 1) % 3];
   const name = i => i ? info(i)[0] : '你';
   const button = (act, title, cls = '', val = '') =>
@@ -41,7 +37,7 @@
   }
   defaults();
   let sound = read('sound') !== '0';
-  function soundLabel() { $('sound').textContent = sound ? '音效开' : '音效关'; }
+  function soundLabel() { $('sound').setAttribute('aria-pressed', String(sound)); $('sound').textContent = sound ? '音效开' : '音效关'; }
   soundLabel();
   function unlock() {
     if (!sound) return;
@@ -77,15 +73,6 @@
       '<g fill="#2a1f45"><circle cx="26" cy="44" r="4"/><circle cx="52" cy="44" r="4"/><path d="M33 52q6-5 12 0l-6 7Z" fill="' + (k === 2 ? '#ec7738' : '#2a1f45') + '"/><path d="M16 28Q8 8 39 8t23 20z"/><path d="M16 25h46Q39 41 16 25"/></g><path fill="#ffe07a" d="M16 21h46v4H16zm15-8h16l-8 7Z"/></svg>';
   }
 
-  function face(c) {
-    const wild = R.wild(c), k = R.kind(c);
-    const corner = '<b>' + (wild ? (k === 5 ? '+4' : '虹') : (k ? marks[k].slice(0, 1) : R.num(c))) + '</b>';
-    const mark = wild
-      ? '<span class="mark"><svg viewBox="0 0 24 24"><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z" fill="#fff"/></svg></span>'
-      : '<span class="mark">' + glyph[R.suit(c)] + '</span>';
-    return '<span class="face ' + (wild ? 'wild' : 'c' + R.suit(c)) + '">' + corner + mark + corner + '</span>';
-  }
-
   function active(on) {
     clearTimeout(timer);
     window.ArcadeSolo?.active(on);
@@ -98,40 +85,50 @@
   function show(kind, title, body) {
     active(kind === 'wild');
     modal = kind;
+    sheet.classList.toggle('manual', kind === 'help');
     sheet.innerHTML = '<h2 id="heading">' + title + '</h2>' + body;
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
-    sheet.querySelector('button')?.focus({preventScroll: true});
+    if (kind !== 'help') sheet.querySelector('button:not(:disabled)')?.focus({preventScroll: true});
+  }
+  const rooms = $('roomActions');
+  const roomEntry = window.ArcadeRoomEntry;
+  if (roomEntry && !$('multiplayer').hidden) {
+    const nick = $('nick');
+    nick.value = roomEntry.nickname();
+    roomEntry.facePicker(rooms.querySelector('.faceBtn'));
+    roomEntry.decorate();
+    $('multiplayer').onclick = () => {
+      if (!nick.value.trim()) { nick.value = ''; nick.required = true; nick.reportValidity(); return; }
+      roomEntry.launch(nick.value.trim());
+    };
+    $('join').onclick = () => roomEntry.join({name:nick.value, submit:roomEntry.launch});
+    rooms.hidden = false;
   }
   function menu() {
     hide();
     screen = 'menu';
     active(false);
     const saved = saves.get(goal), resumed = saved && !saved.result?.final;
-    const opt = (act, v, t, choice) => '<button data-act="' + act + '" data-val="' + v + '" aria-pressed="' + (choice === v) + '">' + t + '</button>';
-    app.innerHTML = `<section class="poster">
-      <div class="arc"><svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g transform="translate(200 168)">
-          <circle r="150" fill="none" stroke="#ffcf5a" stroke-width="2" opacity=".35"/>
-          <circle r="118" fill="none" stroke="#ffcf5a" stroke-width="2" opacity=".25"/>
-          <g transform="rotate(-16) translate(-64 -18)"><rect width="96" height="134" rx="12" fill="#fdf6e9" stroke="#231a3d" stroke-width="4"/><rect width="96" height="30" rx="12" fill="#e4573f"/><circle cx="48" cy="82" r="22" fill="#e4573f"/></g>
-          <g transform="rotate(4) translate(-46 -30)"><rect width="96" height="134" rx="12" fill="#fdf6e9" stroke="#231a3d" stroke-width="4"/><rect width="96" height="30" rx="12" fill="#e79a2e"/><path d="M48 60 72 104H24Z" fill="#e79a2e"/></g>
-          <g transform="rotate(22) translate(-30 -10)"><rect width="96" height="134" rx="12" fill="#fdf6e9" stroke="#231a3d" stroke-width="4"/><rect width="96" height="30" rx="12" fill="#2a9c8c"/><rect x="26" y="62" width="44" height="44" rx="8" fill="#2a9c8c"/></g>
-        </g>
-      </svg></div>
-      <div class="ticket">
-        <div class="route">✦　四色牌桌　 /　 喊彩时刻　✦</div>
+    const opt = (act, v, t, choice) => '<button class="' + (v === choice ? 'sel' : '') + '" data-act="' + act + '" data-val="' + v + '" aria-pressed="' + (choice === v) + '">' + t + '</button>';
+    app.innerHTML = `<section id="home">
+      <img class="cover" src="/art/rainbow-cover.webp" alt="虹彩接牌封面">
+      <div class="menu">
+        <p class="eyebrow">原创桌游 · 四色接牌</p>
         <h1>虹彩接牌</h1>
-        <p class="slogan">跟颜色、跟数字或跟图案，<b>虹牌</b>能改颜色。</p>
-        <div class="choose modes">${opt('mode', 0, '一手快局<small>出完即胜</small>', goal)}${opt('mode', 100, '百积分赛<small>多轮累计</small>', goal)}</div>
-        <div class="line"><b>牌桌</b><div class="choose">${[2, 3, 4].map(x => opt('size', x, x + ' 人', n)).join('')}</div></div>
-        <div class="line"><b>${n === 2 ? '对手' : '首位对手'}</b><div class="choose">${rivals.map(([who], x) => opt('style', x, who, style)).join('')}</div></div>
-        <div class="blurb"><strong>${rivals[style][1]}</strong>　${rivals[style][2]}</div>
-        <p class="roster">你　对阵　${Array.from({length: n - 1}, (_, i) => rivals[(style + i) % 3][0]).join('、')}</p>
-        <div class="launch">${button('new', '开始游戏', 'primary')}${resumed ? button('load', '继续游戏', 'dark') : ''}</div>
-        <div class="record">${saved ? (resumed ? '存档' : '上场') + ' · ' + saved.n + ' 人 · 第 ' + saved.round + ' 轮 · ' + saved.scores.join(' / ') : '单人对电脑　 ·　 每步自动保存'}</div>
+        <p class="tagline">跟颜色、跟数字或跟图案，<b>虹牌</b>能改颜色。</p>
+        <div class="seg">${opt('mode', 0, '一手快局<small>出完即胜</small>', goal)}${opt('mode', 100, '百积分赛<small>多轮累计</small>', goal)}</div>
+        <div class="line"><b>牌桌</b><div class="seg">${[2, 3, 4].map(x => opt('size', x, x + ' 人', n)).join('')}</div></div>
+        <div class="line"><b>${n === 2 ? '对手' : '首位对手'}</b><div class="seg">${rivals.map(([who], x) => opt('style', x, who, style)).join('')}</div></div>
+        <div class="blurb muted"><strong>${rivals[style][1]}</strong>　${rivals[style][2]}</div>
+        <div class="actions">
+          ${button('new', '单人游戏', 'primary')}
+          ${resumed ? button('load', '继续游戏', 'choice') : ''}
+        </div>
+        ${saved ? '<div class="record">' + ((resumed ? '存档' : '上场') + ' · ' + saved.n + ' 人 · 第 ' + saved.round + ' 轮 · ' + saved.scores.join(' / ')) + '</div>' : ''}
       </div>
     </section>`;
+    if (!rooms.hidden && roomEntry) app.querySelector('.menu').append(rooms);
   }
   function enter(state) {
     hide();
@@ -149,9 +146,18 @@
     if (modal && modal !== 'wild') return;
     pending = null;
     show('pause', '已暂停', `<p>${mode(goal)} · 第 ${s.round} 轮 · ${n} 人</p>
-      <div class="stack">${button('resume', '继续游戏', 'primary')}${button('help', '玩法教学')}${button('restart', '重新开局')}${button('menu', '返回菜单')}</div>`);
+      <div class="stack">${button('resume', '继续游戏', 'primary')}${button('help', '玩法')}${button('restart', '重新开局')}${button('menu', '返回菜单')}</div>`);
   }
+  let guideFromPause = false;
   function closePanel() {
+    if (modal === 'help') {
+      hide();
+      if (guideFromPause) {
+        pause();
+        sheet.querySelector('[data-act="help"]')?.focus();
+      } else if (screen === 'live') render();
+      return;
+    }
     const last = modal;
     hide();
     pending = null;
@@ -164,7 +170,7 @@
     pending = c;
     const choices = colors.map((t, i) => {
       const count = s.hands[0].filter(x => !R.wild(x) && R.suit(x) === i).length;
-      return button('color', '<b></b>' + t + '<small>手中 ' + count + ' 张</small>', 'c' + i, i);
+      return button('color', glyph[i] + t + '<small>手中 ' + count + ' 张</small>', 'c' + i, i);
     }).join('');
     show('wild', '打出 ' + label(c) + ' · 选择颜色', '<p>下家必须跟这个颜色，或再出一张虹牌。</p><div class="colors">' + choices + '</div>' + button('close', '取消出牌'));
   }
@@ -193,7 +199,7 @@
     return `<div class="seat ${on ? 'on' : ''} ${count === 1 ? 'alert' : ''}">
       ${portrait(i)}
       <div><b>${name(i)} <small>${info(i)[1]}</small></b><span>${count} 张 · ${s.scores[i]} 分</span><span class="memory">${memory}</span></div>
-      <div class="fan" aria-hidden="true">${'<i></i>'.repeat(Math.min(count, 8))}</div>
+      <div class="fan" aria-hidden="true">${('<i>' + back + '</i>').repeat(Math.min(count, 8))}</div>
     </div>`;
   }
 
@@ -221,20 +227,24 @@
       latest.type === 'draw' && latest.seat === 0 ? '摸到了 ' + short(latest.card) + '，点亮牌打出' :
       '轮到你 · 点亮牌直接打出');
     const cards = hand.map(c => {
-      const ok = legal.includes(c);
-      return '<button data-act="play" data-val="' + c + '" aria-label="' + label(c) + (ok ? ' 可出' : '') + '" ' +
+      const ok = mine && legal.includes(c);
+      return '<button data-act="play" data-val="' + c + '" aria-label="' + describe(c) + (ok ? ' 可出' : '') + '" ' +
         (ok ? '' : 'disabled') + ' class="tile ' + (ok ? 'lit ' : '') + (c === focusCard ? 'aim ' : '') + (drawCard === c ? 'drawn' : '') + '">' + face(c) + '</button>';
     }).join('');
     const pileAction = s.stock.length ? '摸一张' : s.pile.length > 1 ? '重洗摸牌' : '跳过';
     const dir = s.n > 2 ? (s.dir === 1 ? '顺时针 →' : '← 逆时针') : '轮流';
-    app.innerHTML = `<section class="desk">
-      <div class="meta"><b>${mode(goal)}　·　第 ${s.round} 轮　·　${dir}</b>
-      <div>${button('log', '牌谱')}${button('speed', speed === 1 ? '常速' : '快速')}</div></div>
+    app.innerHTML = `<section id="play">
+      <div class="hud panel">
+        <h2 class="gameTitle">虹彩接牌</h2>
+        <div class="stats"><div class="stat"><small>${mode(goal)}</small><b>第 ${s.round} 轮</b></div><div class="stat"><small>出牌顺序</small><b>${dir}</b></div></div>
+        <div class="row">${button('log', '牌谱')}${button('speed', speed === 1 ? '常速' : '快速')}${button('restart', '重开')}${button('menu', '返回菜单')}</div>
+      </div>
+      <div class="desk">
       <div id="seats">${s.hands.slice(1).map(opponent).join('')}</div>
       <div class="arena">
         <div class="center">
           <button data-act="draw" aria-label="${pileAction}" class="deck ${need ? 'ready' : ''}" ${need ? '' : 'disabled'}>
-            <span class="back">${badge}</span><strong>${need ? pileAction : '牌堆 ' + s.stock.length}</strong>
+            <span class="back">${back}</span><strong>${need ? pileAction : '牌堆 ' + s.stock.length}</strong>
           </button>
           <div class="discard" role="img" aria-label="桌面牌 ${label(current)}">
             <div class="${moved && latest.type === 'play' ? (latest.seat ? 'land' : 'throw') : ''}">${face(current)}</div><strong>桌面牌</strong>
@@ -252,7 +262,8 @@
         <b>${goal ? '积分 ' + s.scores[0] + ' / 100' : ''}</b><button data-act="hint" ${mine ? '' : 'disabled'}>提示</button></div>
       </div>
       <div id="hand" class="${hand.length >= 10 ? 'dense' : ''}">${cards}</div>
-      <div class="keys">← → 选牌　　空格 出牌　　D 摸牌　　K 喊彩　　Esc 暂停</div>
+      </div>
+      <p class="muted tips">← → 选牌　　空格 出牌　　D 摸牌　　K 喊彩　　Esc 暂停</p>
     </section>`;
     drawCard = null;
   }
@@ -263,12 +274,12 @@
     const title = tie ? '本轮平手' : final ? (win ? '你赢了！' : name(winners[0]) + ' 获胜') : name(winners[0]) + ' 拿下本轮';
     const rows = s.hands.map((h, i) => `<tr class="${winners.includes(i) ? 'won' : ''}">
       <th>${name(i)}</th><td>${h.map(short).join(' ') || '出完了'}</td>
-      <td>${left[i]}</td><td>${s.scores[i]}${i === winners[0] && bonus ? '<small>+' + bonus + '</small>' : ''}</td></tr>`).join('');
-    app.innerHTML = `<section class="receipt">
-      ${badge}<div class="route">${mode(goal)}　 /　 第 ${s.round} 轮${final ? ' · 终局' : ''}</div>
+      <td>${left[i]}</td><td>${i === winners[0] && bonus ? '+' + bonus : '0'}</td><td>${s.scores[i]}</td></tr>`).join('');
+    app.innerHTML = `<section class="receipt panel">
+      ${badge}<div class="eyebrow">${mode(goal)}　 /　 第 ${s.round} 轮${final ? ' · 终局' : ''}</div>
       <h2>${title}</h2>
       <p>${blocked ? '全员跳过，按余分差计。' : '最后打出 ' + short(R.top(s)) + '。'}${goal && !final ? '先得 100 分赢得整场。' : ''}</p>
-      <table><thead><tr><th>玩家</th><th>剩下的牌</th><th>余分</th><th>总分</th></tr></thead><tbody>${rows}</tbody></table>
+      <table><thead><tr><th>玩家</th><th>剩下的牌</th><th>余分</th><th>本轮</th><th>总分</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="launch">${final ? button('again', '再来一局', 'primary') : button('next', '下一轮', 'primary')}${button('menu', '返回菜单')}</div>
       <div>${button('log', '本轮牌谱', 'link')}${button('restart', final ? '原牌重打' : '重新开局', 'link')}</div>
     </section>`;
@@ -305,7 +316,14 @@
       unlock(); tone([660, 880]);
       return;
     }
-    if (action === 'help') { show('help', '玩法教学', button('close', '返回') + $('guide').innerHTML); window.ArcadeSolo?.guide?.('#heading'); return; }
+    if (action === 'help') {
+      guideFromPause = modal === 'pause';
+      show('help', '虹彩接牌 · 玩法', $('guide').innerHTML + button('close', '知道了', 'primary'));
+      window.ArcadeSolo?.guide?.('#heading', '[data-act="close"]');
+      sheet.querySelector('.arcade-guide-close')?.focus({preventScroll: true});
+      sheet.scrollTop = 0;
+      return;
+    }
     if (action === 'close' || action === 'resume') return closePanel();
     if (action === 'pause') return pause();
     if (action === 'menu') return menu();
@@ -322,7 +340,9 @@
       if (action === 'style') style = v;
       if (action === 'mode') { goal = v; defaults(); }
       tone([440], .055);
-      return menu();
+      menu();
+      app.querySelector('[data-act="' + action + '"][data-val="' + v + '"]')?.focus({preventScroll:true});
+      return;
     }
     if (action === 'next' && R.next(s)) return enter(s);
     if (screen !== 'live') return;

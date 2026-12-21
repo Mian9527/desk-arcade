@@ -71,39 +71,40 @@
  function settings(o,host=true){
    return '<div class="settings">'+pick('mode','模式',U.modes,o,host)+pick('map','地图',U.maps.map(m=>m.name),o,host)+pick('difficulty','电脑难度',U.levels,o,host)+'</div>';
  }
+ $('#friends').innerHTML=ArcadeLobby.entry({key:'do',name:playerName,limit:12});
+ ArcadeLobby.identity();
  function joining(kind){
-   const solo=kind==='solo',join=kind==='join';
-   dialog(kind,solo?'单人练习':join?'加入房间':'创建房间',
+   if(kind==='join'){
+     ArcadeRoomEntry.join({name:$('#nick').value,code,limit:12,submit(name,value){
+       $('#nick').value=name;sending=send('join',{name,code:value,face:ArcadeLobby.face()});
+     }});
+     return;
+   }
+   playerName=$('#nick').value.trim();
+   if(kind==='create'){
+     if(!playerName)return message('先输入昵称');
+     if(!sending)sending=send('create',{name:playerName,face:ArcadeLobby.face(),...opts});
+     return;
+   }
+   dialog('solo','单人练习',
      label('昵称','<input name="nickname" aria-label="昵称" autocomplete="off" maxlength="12" placeholder="1 到 12 个字" value="'+safe(playerName)+'">')+
-     (join?label('四位房号','<input name="code" aria-label="四位房号" inputmode="numeric" autocomplete="off" placeholder="请输入房号" maxlength="4" value="'+safe(code)+'">'):settings(opts))+
-     btn('confirm',ic(join?'door':solo?'go':'team')+(join?'加入房间':solo?'开始练习':'创建房间'),'yellow confirm'));
+     settings(opts)+btn('confirm',ic('go')+'开始练习','yellow confirm'));
  }
  function confirm(){
    if(sending)return;
    const name=$('[name=nickname]').value.trim();
    if(!name)return message('先输入昵称');
-   if(screen==='join'){
-     code=$('[name=code]').value.trim();if(!/^\d{4}$/.test(code))return message('请输入四位房号');
-   }
    playerName=name;
-   sending=send(screen,{name,code,...opts});
+   sending=send('solo',{name,...opts});
  }
  function lobby(){
    close();show('wait');
    const {opts:o,code:id,members,host,you}=room,duo=o.mode==='duo';
-   const people=members.filter(v=>v.human).length;
-   const seats=members.map((m,i)=>{
-     const name=m.human?m.name:'电脑补位';
-     const html='<div class="pno">P'+(i+1)+(duo?'<em style="color:'+(i%2?'#ffbd7c':'#8deaff')+'">'+teamName(i%2)+'</em>':'')+'</div>'+
-       '<canvas width="224" height="188" data-car="'+i+'"></canvas><b>'+safe(name)+'</b><small>'+
-       (m.human?(!m.online?'重连中':(m.host?'房主':'已就位')+(i===you?' · 我':'')):'点击换座')+'</small>';
-     return m.human?'<div class="seat '+(i===you?'me':'')+'" style="--color:'+color(i)+'">'+html+'</div>':
-       btn('seat-'+i,html,'seat free','aria-label="换到 '+(i+1)+' 号位" style="--color:'+color(i)+'"');
-   }).join('');
-   wait.innerHTML='<div class="lobby"><div class="head"><h2>准备出发　'+people+' / 4</h2><div class="invite">房号 <strong class="roomcode">'+id+'</strong>'+btn('copy',ic('copy')+'复制邀请')+'</div></div>'+
-     '<div class="seats">'+seats+'</div>'+settings(o,host)+
-     '<div class="sectionbar">'+btn('leave',ic('back')+'离开房间')+(host?btn('launch',ic('go')+'开始对战','yellow'): '<b class="gold">等待房主开始</b>')+'</div></div>';
-   A.drawIcons(wait);
+   wait.innerHTML=ArcadeLobby.render({code:id,host,me:you,fill:4,leave:'leave',start:'launch',
+     users:members.map((m,i)=>m.human?{...m,role:duo?teamName(i%2):''}:null),
+     seatAction:(i,u)=>!u?'seat-'+i:null,summary:['点空位换座'],
+     fields:{mode:['模式',o.mode,U.modes],map:['地图',o.map,U.maps.map(m=>m.name)],difficulty:['电脑难度',o.difficulty,U.levels]},
+     apply:v=>{opts={mode:v.mode,map:+v.map,difficulty:+v.difficulty};send('options',opts)}});
  }
  function invite(){
    const url=location.origin+'/tanks/?room='+room.code;
@@ -159,7 +160,7 @@
  }
  function receiveRoom(r){
    sending=false;const wasHost=room?.host;
-   room=r;opts={...r.opts};playerName=r.members[r.you].name;set(key+'name',playerName);
+   room=r;opts={...r.opts};playerName=r.members[r.you].name;$('#nick').value=playerName;set(key+'name',playerName);
    if(location.search)history.replaceState(null,'',location.pathname);
    if(!r.playing){frame=null;match='';endMatch='';lobby();return}
    const stamp=r.code+'-'+r.match;
@@ -254,7 +255,7 @@
      opts[field]=field==='mode'?value:Number(value);
      if(room)return send('options',opts);
      playerName=$('[name=nickname]').value;
-     const y=panel.scrollTop;joining(screen);panel.scrollTop=y;
+     const y=panel.scrollTop;$('#nick').value=playerName;joining(screen);panel.scrollTop=y;
    }
  }
  document.addEventListener('click',ev=>{
@@ -314,7 +315,7 @@
      if(screen&&screen!=='end')resume();else if(controlsEnabled())pause();return;
    }
    if(e.target.tagName==='INPUT'){
-     if(!e.repeat&&e.key==='Enter'&&['create','join','solo'].includes(screen))confirm();return;
+     if(!e.repeat&&e.key==='Enter'&&screen==='solo')confirm();return;
    }
    if(e.code==='KeyB'&&!e.repeat){e.preventDefault();notes(true);return}
    if(!controlsEnabled()||!['Space','KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))return;

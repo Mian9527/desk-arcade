@@ -1,0 +1,350 @@
+'use strict';
+(()=>{
+  const $=id=>document.getElementById(id),slug=location.pathname.split('/')[1];
+  const base='/'+slug+'/',ticketKey='online-seat:'+slug;
+  const intent=new URLSearchParams(location.search).get('room');
+  let socket,info,room,retry,away=false,pending=false,toast,seat,closing=false;
+  const gameTitle=document.title;
+  try{seat=JSON.parse(sessionStorage.getItem(ticketKey))}catch{}
+  if(intent&&intent!==seat?.code)seat=null;
+  const entry=window.ArcadeRoomEntry;
+  entry.decorate();
+  const getFace=entry.facePicker(document.querySelector('.faceBtn'));
+  let prefs={},draft;
+  let launch=entry.take(),invite=entry.valid(intent)?intent:'';
+  if(invite)launch=null;
+  if(seat)invite='';
+  $('nick').value=launch?.name||entry.nickname();
+  if(launch)$('entry').hidden=true;
+  function remember(next){
+    seat=next;
+    try{
+      if(next)sessionStorage.setItem(ticketKey,JSON.stringify(next));
+      else sessionStorage.removeItem(ticketKey);
+    }catch{}
+  }
+  function node(tag,text,cls){
+    const el=document.createElement(tag);
+    if(text!==undefined)el.textContent=text;
+    if(cls)el.className=cls;
+    return el;
+  }
+  function button(text,fn,cls){
+    const b=node('button',text,cls);
+    b.type='button';b.onclick=fn;
+    return b;
+  }
+  function notice(s){
+    const box=$('notice');
+    box.textContent=s;box.hidden=!s;
+    clearTimeout(toast);toast=setTimeout(()=>box.hidden=true,3200);
+  }
+  function modal(title,text,buttons=[]){
+    $('caption').textContent=title;$('message').textContent=text;
+    const d=$('dialog');
+    $('buttons').replaceChildren(...[['返回'],...buttons].map(([label,fn,cls],i)=>
+      button(label,()=>{d.close();fn?.()},i?cls:'primary')));
+    if(!d.open)d.showModal();
+  }
+  function send(op,fields={}){
+    if(socket?.readyState!==1){notice('正在重新连接…');return false}
+    socket.send(JSON.stringify({op,rev:room?.rev,...fields}));return true;
+  }
+  function enter(op,code){
+    if(pending||room||seat)return;
+    const name=$('nick').value.trim();
+    if(!name){notice('请先输入昵称');$('nick').focus();return}
+    try{localStorage.setItem('arcade-online-name',name)}catch{}
+    pending=send(op,{name,code,face:getFace(),opts:op==='create'?prefs:undefined});
+  }
+  function launchFromMenu(){
+    const {code}=launch;
+    launch=null;
+    enter(code?'join':'create',code);
+  }
+  function joinBox(code){
+    if(pending||seat||room)return;
+    entry.join({name:$('nick').value,code,submit(name,value){
+      $('nick').value=name;enter('join',value);
+    }});
+  }
+  $('join').onclick=()=>joinBox();
+  $('entry').onsubmit=e=>{e.preventDefault();enter('create')};
+  $('copy').onclick=async()=>{
+    const input=$('invite');
+    input.value=location.origin+base+'?room='+room.code;
+    let ok=false;
+    try{await navigator.clipboard.writeText(input.value);ok=true}catch{
+      input.hidden=false;input.select();
+      try{ok=document.execCommand('copy')}catch{}
+    }
+    input.hidden=ok;
+    notice(ok?'邀请链接已复制':'请复制选中的邀请链接');
+  };
+  function reset(reason){
+    window.ArcadeRender?.stop?.();
+    room=null;pending=false;closing=false;remember(null);
+    $('dialog').close();$('roomSettings').close();$('connection').hidden=true;
+    $('gate').hidden=$('entry').hidden=false;
+    $('lobby').hidden=$('match').hidden=$('menu').hidden=true;
+    $('roomNumber').textContent='';$('back').textContent='‹ 本地游戏';$('invite').hidden=true;
+    if(!$('sheet'))$('field').replaceChildren();
+    $('rack').replaceChildren();$('moves').replaceChildren();
+    document.title=gameTitle;
+    history.replaceState(null,'',base+'?online=1');
+    if(reason)notice(reason);
+  }
+  function leave(){
+    if(socket?.readyState===1){closing=true;send('leave')}
+    else reset();
+  }
+  function help(){
+    const options=Object.entries(info?.options||{}).filter(([k])=>room&&relevant(k))
+      .map(([k,[label,choices]])=>label+'：'+choices.find(([v])=>v===room.opts[k])?.[1]);
+    modal('联机玩法',[info?.help,options.join(' · '),
+      '两名真人即可开局。原标签页刷新可在 30 秒内回座。'+
+      (info?.realtime||info?.cooperative||info?.kind==='race'?'联机中打开菜单不会暂停游戏。断线超过 30 秒或主动离开，本局结束。':'每步不限时，开启托管后由电脑代走。中途离席或超时未回座由电脑接手。')].filter(Boolean).join('\n\n'));
+  }
+  function menu(){
+    if(!room)return;
+    const playing=room.game?.phase==='play';
+    const choices=[['查看玩法',help]];
+    if(playing&&room.count===2&&!info.cooperative)choices.push(['认输并结束本局',()=>modal('确认认输？','本局将对所有玩家结束。',[['确认认输',()=>send('resign'),'danger']])]);
+    choices.push(['离开房间',leave,'danger']);
+    modal('房间 '+room.code,playing?
+      (room.game.turn===-1?'离开后本局结束。':'离开后由电脑接手，不能再次入座。'):'离开后将释放你的座位。',choices);
+  }
+  $('rules').onclick=help;$('menu').onclick=menu;
+  $('back').onclick=e=>{if(room){e.preventDefault();room.game?menu():leave()}};
+  $('quit').onclick=leave;
+  for(const [id,op] of [['start','start'],['again','again'],['lounge','lobby']])
+    $(id).onclick=()=>send(op);
+  const user=i=>room.users.find(u=>u.seat===i);
+  const name=i=>user(i)?.name||'电脑 '+(i+1);
+  const mine=()=>user(room.me);
+  $('auto').onclick=()=>send('auto',{on:!mine().auto});
+  function person(i,playing){
+    const u=user(i),g=room.game,bot=!u&&i<room.count&&!!(playing||room.opts.fill||room.count===info.max&&info.max>2);
+    const el=node('div',undefined,'person'+(u?.seat===room.me?' mine':'')+(g?.turn===i?' current':'')+
+      (!u&&!bot?' empty':u&&!u.online?' off':''));
+    const badge=node('i',i+1),line=node('div');
+    const color=g?.board?.kind==='flight'?AirMap.colors[g.board.g.teams[i].color]:null;
+    if(color)badge.style.setProperty('--color',color);
+    line.append(node('b',(u?u.name:bot?'电脑补位':'等待加入')+(i===room.me?' · 我':'')));
+    const extra=[u&&!u.online?'重连中':u?.host?'房主':'',u?.auto?'托管':'',g?.details?.[i]].filter(Boolean).join(' · ');
+    if(extra)line.append(node('small',extra));
+    el.append(badge,line);
+    if(g?.scores?.[i]!=null)el.append(node('span',g.scores[i],'score'));
+    else if(u&&!playing&&u.online)el.append(node('em','已就位'));
+    return el;
+  }
+  function relevant(k,opts=room.opts){
+    return slug!=='feiqi'||['fill','size','rounds','preset'].includes(k)||opts.preset==='custom';
+  }
+  function renderSettings(){
+    $('options').replaceChildren();
+    for(const [key,[label,choices]] of Object.entries(info.options||{})){
+      if(!relevant(key,draft))continue;
+      const wrap=node('label',label),select=node('select');
+      select.id='option-'+key;
+      const available=choices.filter(([v])=>key!=='fill'||!room||!v||v>room.users.length);
+      if(!available.some(([v])=>v===draft[key]))draft[key]=available.find(([v])=>v===0)?.[0]??available[0][0];
+      available.forEach(([value,text],index)=>select.add(new Option(text,index,false,draft[key]===value)));
+      select.onchange=()=>{
+        draft[key]=available[select.selectedIndex][0];
+        if(key==='preset'){renderSettings();$('option-preset').focus()}
+      };
+      wrap.append(select);$('options').append(wrap);
+    }
+  }
+  $('prefs').onclick=$('setup').onclick=()=>{
+    draft={...(room?.opts||prefs)};
+    renderSettings();$('roomSettings').showModal();
+  };
+  $('closeSettings').onclick=()=>$('roomSettings').close();
+  $('settings').onsubmit=e=>{
+    e.preventDefault();
+    if(room&&(!room.host||room.game||!send('settings',{opts:draft})))return;
+    prefs=draft;
+    try{localStorage.setItem('arcade-options:'+slug,JSON.stringify(prefs))}catch{}
+    $('roomSettings').close();
+  };
+  function chair(i){
+    const u=user(i),bot=!u&&i<room.count&&(room.opts.fill||room.count===info.max&&info.max>2);
+    const el=node('div',undefined,u?'chair':'chair empty');
+    if(u)el.append(entry.avatar(u.face));
+    else{
+      const icon=node('i');
+      icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(bot?'M4 7h16v13H4zM8 12v2m8-2v2M12 7V3m-2 0h4M1 12v4m22-4v4M10 17h4':'M12 4v16M4 12h16')+'"/></svg>';
+      el.append(icon);
+    }
+    el.append(node('b',u?.name||(bot?'电脑补位':'空位')),node('small',!u?'':!u.online?'重连中':u.host?'房主':i===room.me?'我':'已就位'));
+    return el;
+  }
+  function lobby(){
+    $('roomCode').textContent=room.code;
+    $('chairs').replaceChildren(...Array.from({length:info.max},(_,i)=>chair(i)));
+    $('chairs').style.setProperty('--cols',info.max<=4?info.max:info.max<=6?3:info.max<=8?4:5);
+    const summary=Object.entries(info.options||{}).filter(([k])=>relevant(k))
+      .map(([k,[label,choices]])=>node('span',choices.find(([v])=>v===room.opts[k])?.[1]||label));
+    $('conditions').replaceChildren(...summary);
+    $('hostActions').hidden=!room.host;
+    $('setup').hidden=!summary.length;
+    if(!room.host)$('roomSettings').close();
+    $('start').disabled=!room.ready||!room.host;
+    $('start').textContent=room.ready?'开始游戏':room.users.length<2?'等待牌友':'等待重连';
+    $('ready').hidden=room.host;$('ready').textContent='等待房主开局';
+  }
+  function submit(op,data){
+    if(!room?.game?.acting||mine().auto||pending)return;
+    pending=send(op,data);
+  }
+  function act(index){
+    const values=Object.fromEntries([...$('fields').querySelectorAll('input')].map(input=>[input.name,+input.value]));
+    submit('act',{index,values});
+  }
+  function flight(g,can,changed){
+    const {g:state,motion}=g.board;
+    if(!$('board').querySelector('#pieces')||!state.rolls)AirMap.terrain(state);
+    if(changed&&motion?.steps&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+      AirMap.animate(state,motion,Math.min(720,230+motion.steps.length*65));
+    }else AirMap.draw(state,can&&!!state.die);
+    $('board').onclick=e=>{
+      const el=e.target.closest('[data-id]');
+      if(!el||!can)return;
+      const i=g.actions.findIndex(a=>a.to===+el.dataset.id);
+      if(i>=0)act(i);
+    };
+    $('prompt').textContent=can?(state.die?`掷出 ${state.die} 点，选择亮起的飞机。`:'轮到你掷骰了。'):'等待对方行动…';
+    g.actions.forEach((a,i)=>{
+      const m=Feiqi.moves(state).find(v=>v.id===a.to);
+      if(m&&$('moves').children[i])$('moves').children[i].onpointerenter=()=>AirMap.preview(state,m);
+    });
+  }
+  function draw(prev){
+    const g=room.game,ended=g.phase==='end',can=g.acting&&!mine().auto;
+    const changed=!!prev?.game&&prev.rev!==room.rev;
+    const turn=g.turn,tone=ended?'本局结束':turn===-1?info.cooperative?'协作中':'同场竞赛':mine().auto?'电脑托管中':can?'轮到你了':turn==null?'等待暗选':name(turn)+' 的回合';
+    $('turn').textContent=tone;
+    document.title=(can&&turn!==-1?'轮到你了 · ':'')+gameTitle;
+    $('players').replaceChildren(...Array.from({length:room.count},(_,i)=>person(i,true)));
+    $('auto').hidden=ended||turn===-1;
+    $('auto').textContent=mine().auto?'取消托管':'托管';
+    $('auto').setAttribute('aria-pressed',mine().auto);
+    $('console').hidden=ended;$('result').hidden=!ended;
+    if(ended){
+      $('finish').textContent=g.finish;
+      $('again').hidden=$('lounge').hidden=!room.host;
+      $('again').disabled=!room.ready;
+      $('wait').textContent=!room.host?'等待房主再开一局或返回房间。':!room.ready?'有玩家离开或掉线，请返回房间或等待重连。':'';
+    }
+    $('status').textContent=g.status;
+    $('table').textContent=g.table||'';$('table').hidden=!g.table;
+    $('prompt').textContent=can?'请选择操作。':turn>=0&&user(turn)&&!user(turn).online?'对方掉线，保留座位 30 秒。':'等待对方行动…';
+    $('board').toggleAttribute('hidden',g.board?.kind!=='flight');
+    $('field').hidden=$('rack').hidden=true;
+    $('clear').hidden=true;
+    const moves=$('moves');
+    moves.replaceChildren();
+    if(can&&g.board?.kind!=='grid'&&!g.hand)g.actions.forEach((a,i)=>{
+      const b=button(a.label,()=>act(i),g.actions.length===1||a.kind==='primary'?'primary':'');
+      b.dataset.index=i;moves.append(b);
+    });
+    $('hint').hidden=!can||g.hint==null||g.actions.length<=1;
+    $('hint').onclick=()=>{
+      const b=moves.querySelector(`[data-index="${g.hint}"]`);
+      if(b){b.classList.add('best');b.focus();b.onpointerenter?.()}
+    };
+    $('fields').replaceChildren(...(can?g.fields||[]:[]).map(([key,title,min,max,value,step])=>{
+      const label=node('label'),input=node('input'),display=node('span');
+      Object.assign(input,{name:key,type:'range',min,max,value,step:step||1});
+      input.oninput=()=>display.textContent=title+' · '+input.value;
+      input.oninput();label.append(display,input);return label;
+    }));
+    if(g.board?.kind==='flight')flight(g,can,changed);
+    else window.ArcadeRender?.({$,node,button,g,room,can,changed,prev,act,submit,name,notice,send});
+  }
+  function receive(m){
+    if(m.type==='pulse'||m.type==='replay'){
+      if(room?.game&&room.rev===m.rev)window.ArcadeRender?.receive?.(m);
+      return;
+    }
+    if(m.type==='live'){
+      if(room?.game&&room.rev===m.rev&&room.game.phase==='play'){
+        room.game=m.game;
+        window.ArcadeRender?.tick?.(m.game);
+      }
+      return;
+    }
+    if(m.type==='info'){
+      info=m;$('create').disabled=$('join').disabled=false;
+      let saved;
+      try{saved=JSON.parse(localStorage.getItem('arcade-options:'+slug))}catch{}
+      for(const [key,[,choices]] of Object.entries(m.options||{})){
+        prefs[key]=choices.find(([v])=>v===saved?.[key])?.[0]??choices[0][0];
+      }
+      $('prefs').hidden=!Object.keys(prefs).length;
+      if(!seat)$('connection').hidden=true;
+      if(launch&&!seat)launchFromMenu();
+      else if(invite){joinBox(invite);invite=''}
+      return;
+    }
+    if(m.type==='gone'){
+      if(launch&&seat&&!room){remember(null);$('connection').hidden=true;launchFromMenu()}
+      else reset(m.reason);
+      return;
+    }
+    if(m.type==='error'){pending=false;notice(m.message);if(!room)$('entry').hidden=false;else if(!room.game)lobby();return}
+    if(m.type!=='room'||closing)return;
+    launch=null;
+    const prev=room;
+    if(!prev||m.game?.phase!==prev.game?.phase)$('dialog').close();
+    if(m.ticket)remember({code:m.code,ticket:m.ticket});
+    room=m;pending=false;
+    $('entry').hidden=true;$('connection').hidden=true;$('menu').hidden=!m.game;
+    if(m.game)$('roomSettings').close();
+    $('back').textContent=m.game?'‹ 菜单':'‹ 离开';
+    $('roomNumber').textContent=m.game?'房间 '+m.code:'';
+    $('gate').hidden=$('lobby').hidden=!!m.game;
+    $('match').hidden=!m.game;
+    if(!prev)history.replaceState(null,'',base+'?room='+m.code);
+    if(m.game)draw(prev);
+    else{window.ArcadeRender?.stop?.();document.title=gameTitle;lobby()}
+  }
+  function connect(){
+    if(away||socket&&socket.readyState<2)return;
+    clearTimeout(retry);
+    const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+base+'play','arcade.v2');
+    window.ArcadeChat?.attach(ws);
+    ws.onopen=()=>{
+      if(socket!==ws)return;
+      send('info');
+      if(seat)send('resume',{ticket:seat.ticket});
+    };
+    ws.onmessage=e=>{if(socket===ws)receive(JSON.parse(e.data))};
+    ws.onclose=()=>{
+      if(socket!==ws||away)return;
+      window.ArcadeRender?.stop?.();
+      pending=false;if(closing)reset();
+      if(!room&&!launch)$('entry').hidden=false;
+      $('connection').hidden=false;$('connection').textContent='连接中断，正在重连…';
+      $('create').disabled=$('join').disabled=true;
+      retry=setTimeout(connect,1000);
+    };
+  }
+  window.addEventListener('pagehide',()=>{away=true;clearTimeout(retry);socket?.close()});
+  window.addEventListener('pageshow',e=>{if(e.persisted){away=false;connect()}});
+  window.addEventListener('keydown',e=>{
+    if(e.isComposing||e.repeat||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||
+       e.target.closest?.('input,textarea,select,#arcade-chat,dialog')||document.querySelector('dialog[open]'))return;
+    if(e.key==='Escape'&&room?.game){e.preventDefault();menu();return}
+    if(!room?.game||!room.game.acting||mine().auto)return;
+    if(e.code==='KeyH'&&!$('hint').hidden)$('hint').click();
+    if(slug==='feiqi'){
+      const i=room.game.actions.findIndex(a=>a.to===Number(e.key)-1);
+      if(i>=0)act(i);
+      if(e.code==='Space'&&room.game.actions.length===1&&!e.target.closest('button')){e.preventDefault();act(0)}
+    }
+  });
+  connect();
+})();

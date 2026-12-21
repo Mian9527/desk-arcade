@@ -12,13 +12,29 @@ async function peer(t){
   ws.on('message',data=>queue.push(JSON.parse(data)));
   t.after(()=>ws.terminate());
   await once(ws,'open');
-  return {send:(op,m={})=>ws.send(JSON.stringify({op,...m})),async read(timeout=5000){
+  return {disconnect:()=>ws.close(),send:(op,m={})=>ws.send(JSON.stringify({op,...m})),async read(timeout=5000){
     const start=Date.now();
     while(!queue.length&&Date.now()-start<timeout)await new Promise(r=>setTimeout(r,8));
     assert.ok(queue.length,'expected a server update');
     return queue.shift();
   }};
 }
+test('等待重连时不能开局，回座后保留头像',async t=>{
+  const [a,b,c]=await Promise.all([peer(t),peer(t),peer(t)]);
+  a.send('create',{name:'甲'});
+  const {code}=await a.read();
+  b.send('join',{name:'乙',face:6,code});
+  const {ticket}=await b.read();
+  await a.read();
+  b.disconnect();
+  assert.deepEqual((await a.read()).online,[true,false]);
+  a.send('start');
+  assert.equal((await a.read()).type,'error');
+  c.send('resume',{ticket});
+  const next=await a.read();
+  assert.deepEqual(next.online,[true,true]);
+  assert.equal(next.faces[1],6);
+});
 test('invitation, identical private views, eight advanced rounds and rematch',async t=>{
   const [a,b]=await Promise.all([peer(t),peer(t)]);
   a.send('create',{name:'船长',advanced:true});

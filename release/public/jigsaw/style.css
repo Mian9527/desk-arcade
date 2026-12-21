@@ -9,7 +9,8 @@
 #board.showGhost #ghost{opacity:.22}
 .piece{position:absolute;cursor:grab;filter:drop-shadow(0 3px 5px #00000066);touch-action:none}
 .piece canvas{width:100%;height:100%;display:block;pointer-events:none}
-.piece.locked{cursor:default;filter:none;z-index:1}
+.piece:not(.locked){z-index:2}
+.piece.locked{pointer-events:none;filter:none;z-index:1}
 .piece.drag{cursor:grabbing;z-index:50;filter:drop-shadow(0 10px 16px #00000099)}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#051520d9;border-radius:20px;backdrop-filter:blur(4px);text-align:center;padding:20px}
 .overlay[hidden]{display:none}

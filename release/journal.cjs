@@ -119,7 +119,7 @@ function openJournal(file,version){
   return {
     scan:protect(scan),
     heartbeat:protect((ws,service,ms)=>{
-      const room=service.rooms.get(ws)||ws[ws.service]||ws.user?.room||service.seat?.get(ws.player?.id);
+      const room=service.rooms.get(ws)||ws.cabinet||ws[ws.service]||ws.user?.room||service.seat?.get(ws.player?.id);
       const s=sessions.get(room);
       if(!s||s.ended||!Number.isFinite(ms))return;
       const seat=room.users?.find(u=>u.ws===ws)?.seat??room.clients?.indexOf(ws)??room.members?.indexOf(ws.user);

@@ -21,14 +21,15 @@ async function peer(t){
 test('8 office clients share a room, private roles and actions survive a host disconnect',async t=>{
  const players=await Promise.all(Array.from({length:9},()=>peer(t)));
  const [a,b]=players;
- a.send('create',{name:'熊经理'});const {code}=await a.wait('lobby');
+ a.send('create',{name:'熊经理',face:5});const {code}=await a.wait('lobby');
  assert.match(code,/^\d{4}$/);
  const link=await fetch(origin+'/?room='+code);assert.equal(link.url,origin+'/office/?room='+code);
  a.send('start');await a.wait('error',v=>v.message.includes('还差'));
  b.send('join',{code,name:'熊经理'});await b.wait('error',v=>v.message.includes('同名'));
  for(let i=1;i<8;i++){
-  const p=players[i];p.send('join',{code,name:'同事'+i});
-  await p.wait('lobby',v=>v.me===i&&v.names.length===i+1&&v.code===code);
+  const p=players[i];p.send('join',{code,name:'同事'+i,face:99});
+  const view=await p.wait('lobby',v=>v.me===i&&v.names.length===i+1&&v.code===code);
+  assert.equal(view.faces[0],5);assert.equal(view.faces[i],i);
  }
  const extra=players[8];extra.send('join',{code,name:'旁听'});
  await extra.wait('error',v=>v.message.includes('坐满'));

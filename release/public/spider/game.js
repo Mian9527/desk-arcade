@@ -125,13 +125,9 @@
     if (!colEl) return;
     const ci = Number(colEl.dataset.col);
     const card = e.target.closest('.card');
+    // The first click replaces the card, so use the second click's count.
+    if (card && e.detail === 2) return autoMove(ci, Number(card.dataset.idx));
     clickCol(ci, card ? Number(card.dataset.idx) : -1);
-  });
-  tableWrap.addEventListener('dblclick', e => {
-    const card = e.target.closest('.card');
-    if (!card) return;
-    e.preventDefault();
-    autoMove(Number(card.dataset.col), Number(card.dataset.idx));
   });
 
   $('#suits').addEventListener('click', e => {

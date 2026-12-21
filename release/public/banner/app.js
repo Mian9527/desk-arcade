@@ -108,8 +108,7 @@ function getOptions(){
  return {map:+$('#opt-map').value,mode:$('#opt-mode').value,gold:+$('#opt-gold').value,seconds:+$('#opt-seconds').value};
 }
 function joinBox(code=''){
- show('加入房间','<form id="join"><input id="joinNick" placeholder="昵称" aria-label="加入昵称" maxlength="10" autocomplete="off" value="'+esc(nick.value)+'" required><input id="code" placeholder="四位房号" aria-label="房号" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="'+esc(code)+'" required><button class="gold">进入房间</button></form>');
- $(nick.value?'#code':'#joinNick').focus();
+  ArcadeRoomEntry.join({name:nick.value,code,submit(name,value){nick.value=name;enter('join',value)}});
 }
 function invite(){
  const field=document.createElement('input');
@@ -120,17 +119,8 @@ function invite(){
 }
 function lobbyView(){
  const {opts:o,users,host,code}=state;
- const seats=sides(o).map((s,i)=>{
-   const u=users[i];
-   return '<div class="seat" style="--army:'+A.team[s]+'">'+teamFlag(s)+'<b>'+esc(u?.name||'空位')+'</b><small>'+
-     (u?u.online?(u.host?'房主':u.seat===state.me?'我':'已就位'):'重连中':users.length>=2?'电脑补位':'等待加入')+'</small></div>';
- }).join('');
- const enough=users.filter(u=>u.online).length>=2;
- lobby.innerHTML='<div class="panel tent"><div class="head"><h2>房间 '+code+'</h2>'+button('copy',icon('copy')+'复制邀请')+'</div>'+
-  '<div class="columns"><div><canvas id="arena"></canvas><h3>'+R.maps[o.map]+'</h3><p>'+modes[o.mode]+' · '+o.gold+' 金币 · '+(o.seconds?o.seconds+' 秒':'不限时')+'</p></div>'+
-  '<div class="roster">'+seats+(o.mode==='teams'?'<p>蓝绿同盟　·　红紫同盟</p>':'')+'</div></div>'+
-  (host?'<div class="row">'+button('setup',icon('gear')+'战局设置')+button('start',enough?'开始对战':'等待同伴','gold',enough?'':'disabled')+'</div>':'<p>等待房主开战</p>')+'</div>';
- preview($('#arena'),o);
+ lobby.innerHTML=ArcadeLobby.render({code,host,me:state.me,users,max:counts[o.mode],fill:counts[o.mode],setup:'setup',
+   summary:[R.maps[o.map],modes[o.mode],o.gold+' 金币',o.seconds?o.seconds+' 秒':'不限时',...(o.mode==='teams'?['蓝绿同盟 · 红紫同盟']:[])]});
 }
 function finalView(g){
  const winner=g.winner,win=g.players[state.me].team===winner;
@@ -212,10 +202,11 @@ function send(op,fields={}){
  if(ws?.readyState!==1){toast('正在连接，请稍后再试');connect();return false}
  ws.send(JSON.stringify({op,rev:state?.rev,...fields}));return true;
 }
+ArcadeLobby.identity();
 function enter(op,code){
  const name=nick.value.trim();
  if(op!=='solo'&&!name){toast('请输入昵称');nick.focus();return}
- save('banner-name',name);send(op,{...prefs,name,code});
+ save('banner-name',name);send(op,{...prefs,name,code,face:ArcadeLobby.face()});
 }
 function quit(){
  if(ws?.readyState===1){send('leave');ws.close();ws=null}
@@ -260,7 +251,6 @@ document.addEventListener('submit',e=>{
      prefs=getOptions();save('banner-options',JSON.stringify(prefs));modal.close();homeCard();
      if(state?.host&&!state.game)send('settings',prefs);
      break;
-   case 'join':nick.value=$('#joinNick').value;enter('join',$('#code').value);break;
    case 'compose':{
      const text=$('#message').value.trim();
      if(text&&send('chat',{text}))$('#message').focus();break;

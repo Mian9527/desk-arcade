@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="pingpong">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -43,6 +43,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">乒乓球</h2>
       <div class="stats">
         <div class="stat"><small>你</small><b id="score1">0</b></div>
         <div class="stat"><small>电脑</small><b id="score2">0</b></div>
@@ -68,12 +69,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">乒乓球 · 玩法</h2>
   <ul>
-    <li>你操控左侧球拍，上下移动接住来球；球碰到球拍的位置越靠边，反弹角度越大。</li>
-    <li>每次成功接球球速会略微加快，漏球则对手得 1 分。</li>
-    <li>先达到设定分数（7 分或 11 分）的一方获胜。</li>
-    <li>电脑有三档难度：轻松、标准、挑战，主要体现在移动速度和预判误差。</li>
+    <li><strong>移动与回球</strong>你操控左侧球拍，上下移动接住来球；球碰到球拍的位置越靠边，反弹角度越大。</li>
+    <li><strong>球速与得分</strong>每次成功接球球速会略微加快，漏球则对手得 1 分。</li>
+    <li><strong>获胜条件</strong>先达到设定分数（7 分或 11 分）的一方获胜。</li>
+    <li><strong>对手难度</strong>电脑有三档难度：轻松、标准、挑战，主要体现在移动速度和预判误差。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

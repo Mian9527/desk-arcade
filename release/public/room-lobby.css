@@ -1,0 +1,67 @@
+/* Scope the waiting room independently from each game's board and HUD. */
+:is(body, #app) :is(.gdRoom,.gdEntry,.gdSettings){
+  box-sizing:border-box;display:grid;gap:18px;width:min(690px,100%);height:auto;max-height:92dvh;overflow:auto;
+  margin:auto;padding:clamp(20px,2vw,35px);border:1px solid #ffde93;border-radius:23px;
+  background:linear-gradient(135deg,#123f3e,#082c2d 69%,#062224);color:#fff4d6;
+  font:16px/1.4 system-ui,sans-serif;text-align:center;letter-spacing:normal;text-shadow:none;
+  box-shadow:inset 0 0 0 4px #042c2c,inset 0 0 0 5px #b69a636e,0 18px 56px #00161570;
+}
+:is(body,#app) :is(.gdEntry,.gdSettings){width:min(430px,94vw);padding:24px}
+:is(body,#app) .gdSettings:not([open]){display:none}
+.gdSettings::backdrop{background:#001112b0;backdrop-filter:blur(6px)}
+:is(body,#app) :is(.gdRoom,.gdEntry,.gdSettings) :is(button,select,input){
+  box-sizing:border-box;position:static;display:flex;align-items:center;justify-content:center;gap:8px;
+  width:auto;height:auto;min-width:0;min-height:45px;margin:0;border:1px solid #8cc2b1a1;
+  border-radius:12px;background:linear-gradient(#1d635c,#104840);padding:10px 14px;
+  color:#fff4d6;cursor:pointer;text-shadow:0 1px 2px #071e22;letter-spacing:normal;
+  box-shadow:inset 0 2px #ffffff12,0 3px #022b29,0 5px 11px #00131142;font:700 16px/1.3 system-ui,sans-serif;
+}
+:is(body,#app) :is(.gdRoom,.gdEntry,.gdSettings) button::before,
+:is(body,#app) :is(.gdRoom,.gdEntry,.gdSettings) button::after{content:none}
+:is(body,#app) :is(.gdRoom,.gdEntry,.gdSettings) svg{width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:is(body,#app) :is(.gdRoom,.gdEntry,.gdSettings) button:enabled:hover{filter:brightness(1.18)}
+:is(body,#app) :is(.gdRoom,.gdSettings) button.gdGold{flex:1.5;background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e);border-color:#ffeaab;color:#57320f;box-shadow:0 3px #ad571d;text-shadow:0 1px #ffe9a2}
+:is(body,#app) .gdRoom button:disabled{opacity:.55;cursor:default}
+:is(body,#app) :is(.gdHead,.gdActions,.gdSettings label){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+:is(body,#app) .gdHead h2,:is(body,#app) .gdHead strong{font:800 24px/1.2 system-ui,sans-serif;margin:0;color:#ffda87;letter-spacing:normal;text-shadow:none}
+:is(body,#app) .gdHead strong{font-size:32px;letter-spacing:.06em}
+:is(body,#app) .gdHead button{font-size:14px}
+:is(body,#app) .gdActions button{flex:1;min-height:48px}
+.gdChairs{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:19px 10px;margin-top:8px}
+:is(body,#app) .gdRoom .gdChair{display:flex;align-items:center;flex-direction:column;min-width:0;gap:3px;border:none;box-shadow:none;padding:0;background:none}
+:is(body,#app) .gdChair :is(.gdFace,.gdVacant){display:grid;place-items:center;box-sizing:border-box;width:min(100%,clamp(60px,9vw,82px));aspect-ratio:1;border:2px solid #ffd782;border-radius:50%;background:url(/gdy/avatars.webp) 0 0/300% 300%;margin-bottom:5px}
+:is(body,#app) .gdChair .gdVacant{background:none;border:2px dashed #ffffff43;color:#99bcb0;font-size:26px}
+:is(body,#app) .gdChair b{font:700 16px/1.4 system-ui,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff4d6}
+:is(body,#app) .gdRoom :is(small,p,.gdRules){font:14px/1.4 system-ui,sans-serif;color:#b9d8ce;margin:0}
+:is(body,#app) .gdRoom .gdRules{display:flex;justify-content:center;gap:5px 17px;flex-wrap:wrap;border-top:1px solid #c4dfd139;padding-top:13px}
+:is(body,#app) .gdSettings form{display:grid;gap:18px}
+:is(body,#app) :is(.gdSettings select,.gdEntry input){background:#031c1e;font-weight:400;color-scheme:dark;width:58%}
+:is(body,#app) .gdEntry input{width:100%}
+:is(body,#app) .gdRoom .gdLeave{justify-self:center;min-height:0;padding:0;background:none;border:none;box-shadow:none;font-size:14px}
+:is(#dialog,#sheet,.dialog,[role=dialog],#modal>section):has(>.gdRoom){width:min(690px,96vw)!important;max-width:none!important;background:none!important;box-shadow:none!important;border:none!important;padding:0!important}
+:is(#dialog,#sheet,.dialog,[role=dialog]):has(>.gdRoom)>:is(.sheetHeading,.dialogHead){display:none}
+:is(#dialog,#modal>section,[role=dialog]):has(>.gdEntry){background:#082c2d!important;color:#fff4d6!important;border:1px solid #ffde93!important;border-radius:23px!important}
+:is(#dialog,#modal>section,[role=dialog]):has(>.gdEntry) h2{color:#ffda87;text-shadow:none}
+:is(body,#app) :is(#dialog,#modal>section,[role=dialog])>.gdEntry{padding:0;margin:16px auto 0;width:100%;background:none;box-shadow:none;border:0;border-radius:0}
+@media(max-width:560px){
+  .gdChairs{grid-template-columns:repeat(min(3,var(--columns)),minmax(0,1fr))}
+  .gdChairs:has(>:nth-child(4):last-child),.gdChairs:has(>:nth-child(8):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(body,#app) .gdHead h2,:is(body,#app) .gdHead strong{font-size:20px}
+  :is(body,#app) :is(.gdRoom,.gdEntry) button{font-size:14px;padding-inline:6px}
+}
+:is(body,#app) .gdIdentity.roomPanel{display:flex;align-items:center;gap:12px;min-width:0;background:none;border:none;border-radius:0;padding:0;box-shadow:none}
+:is(body,#app) .gdIdentity.roomPanel .faceBtn{flex:none;position:relative;width:56px;height:56px;min-height:0;overflow:visible;padding:0;border-radius:50%;border:2px solid #ffd782}
+:is(body,#app) .gdIdentity.roomPanel .faceBtn:after{content:'⌄'}
+:is(body,#app) .gdIdentity.roomPanel input{flex:1;min-width:0;width:100%;height:46px;padding:8px 12px;font:16px/1.4 system-ui,sans-serif;color:#fff4d6;background:#031c1e;border-radius:11px;border:1px solid #9ddcc468}
+.gdHead h2::before,.gdHead h2::after{content:none!important}
+:is(body,#app) .gdRoom .gdGold:disabled{filter:none}
+#home .setup:has(>.row .gdIdentity),#home #setup:has(.gdIdentity),#home .gdLaunch{background:linear-gradient(135deg,#123f3ef7,#082c2dfc 69%,#062224);border:1px solid #ffde93;border-radius:23px;color:#fff4d6;box-shadow:inset 0 0 0 4px #042c2c,inset 0 0 0 5px #b69a636e,0 18px 56px #00161570}
+#home :is(.setup,#setup,.launch) :is(.row,.duo) button[data-do]{background:linear-gradient(#1d635c,#104840);border:1px solid #8cc2b1a1;border-radius:12px;color:#fff4d6;box-shadow:0 3px #022b29}
+#home .setup>.row>.gdIdentity{flex:1}
+#friends .gdEntry{width:100%}
+#home .gdLaunch{padding:clamp(14px,1.5vw,25px)}
+#dialog:has(>.gdEntry) .sheetHeading,#modal:has(>.gdEntry) .sheetHeading{background:none;border:none;box-shadow:none}
+#dialog:has(>.gdEntry) .close{background:#104840;color:#fff4d6}
+#dialog:has(>.gdEntry)::after,#dialog:has(>.gdRoom)::after{content:none}
+#dialog:has(>.gdRoom) #problem{color:#ffda87;word-break:break-all}
+#dialog:has(>.gdRoom) #problem:empty{display:none}

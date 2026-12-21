@@ -192,7 +192,8 @@
   function roll(s) {
     if (s.phase !== 'roll' || s.result) return false;
     const seat = s.turn;
-    const dice = 1 + rnd(s, 6) + 1 + rnd(s, 6);
+    s.diceFaces = [1 + rnd(s, 6), 1 + rnd(s, 6)];
+    const dice = s.diceFaces[0] + s.diceFaces[1];
     s.moves.push([2]);
     s.dice = dice;
     s.log.push({type: 'roll', seat, dice});

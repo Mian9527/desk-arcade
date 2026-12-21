@@ -34,3 +34,39 @@
   .pcard{width:31px;height:44px}
   .seat.me .pcard{width:44px;height:62px}
 }
+
+/* Five visible cards per seat, including the opponents after reveal. */
+#aiSeats .seat:nth-child(1){--avatar:0 0}
+#aiSeats .seat:nth-child(2){--avatar:50% 0}
+#aiSeats .seat:nth-child(3){--avatar:100% 0}
+#meSeat{--avatar:0 50%;align-self:center;width:min(100%,720px)}
+#play .name::before{
+  content:"";flex:none;width:clamp(36px,5.6vh,68px);aspect-ratio:1;border-radius:50%;
+  background:url('/gdy/avatars.webp') var(--avatar)/300% 300%;
+  border:2px solid #e8c382;box-shadow:0 2px 6px #0008
+}
+#play #aiSeats .pcard{width:min(calc((100% - 20px)/5),6.4vh,78px);height:auto;aspect-ratio:5/7}
+body.douniu #play .table{background:radial-gradient(ellipse at center,#166a51,#063830 75%)}
+#play .table{gap:clamp(6px,1.6vh,20px)}
+#play .seat .cards{align-items:center;min-height:0}
+#play .infoBox{background:#031c1ba8;border-color:#d3ad6759}
+@media(max-height:850px){
+  #play .table{padding:8px;gap:6px}
+  #play .seat{padding:6px 10px;gap:4px}
+  #play .infoBox{padding:5px 12px}
+  #play .name::before{width:32px}
+}
+@media(max-width:700px){
+  #aiSeats{grid-template-columns:1fr}
+  #aiSeats .seat{display:grid;grid-template-columns:1fr 1.65fr 1fr;align-items:center}
+  #play #aiSeats .pcard{width:20%;margin:0}
+  #play #aiSeats .name{gap:3px;font-size:12px;flex-wrap:wrap}
+  #play #aiSeats .badge{padding:1px 3px}
+  #play #aiSeats .name::before{width:24px}
+  #play #aiSeats .head:nth-child(3){align-items:flex-end}
+  #aiSeats .seat:has(>.chips) :is(.head:first-child,.cards){grid-row:1/3}
+  #aiSeats .seat>.chips{grid-column:3;justify-self:end}
+  #play .tips{padding-inline:36px}
+  #play #meSeat .pcard{width:min(17%,54px);height:auto;aspect-ratio:5/7}
+  #play .table .actionsBar{gap:4px;font-size:12px}
+}

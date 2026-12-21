@@ -1,4 +1,5 @@
 'use strict';
+const {roomFace}=require('./online-utils.cjs');
 const {randomInt}=require('node:crypto');
 const O=require('./public/office/logic.js');
 const send=(ws,msg)=>{if(ws.readyState===1)ws.send(JSON.stringify(msg))};
@@ -34,7 +35,7 @@ class OfficeRooms{
     if(r.clients.length>=8)throw Error('房间已经坐满了');
     if(r.clients.some(c=>c.nick===name))throw Error('房间里有同名同事，换个昵称试试');
    }
-   ws.nick=name;ws.office=r;r.clients.push(ws);
+   ws.nick=name;ws.face=roomFace(msg.face,r.clients.length);ws.office=r;r.clients.push(ws);
    this.lobby(r);this.onActivity();return;
   }
   if(msg.op==='control'){
@@ -67,7 +68,7 @@ class OfficeRooms{
  }
  lobby(r){
   const names=r.clients.map(c=>c.nick),chief=r.clients.indexOf(r.chief);
-  r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,me,chief}));
+  r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,faces:r.clients.map(c=>c.face),me,chief}));
  }
  frame(r){
   const g=r.game;

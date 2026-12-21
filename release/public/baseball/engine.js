@@ -122,7 +122,7 @@ const Baseball = (() => {
         const chance=Math.floor(roll(s)*39)+33+(base===3?10:0);
         s.risk={base,chance};
         s.stage='run';
-        if(!side) result+='+'+run(s,chance>=(base===3?57:74));
+        if(!side&&!s.duo) result+='+'+run(s,chance>=(base===3?57:74));
       }
     } else if(result==='ground' && s.outs<2 && (s.bases&1)){
       result='dp';
@@ -149,7 +149,7 @@ const Baseball = (() => {
     if(s.stage!=='ready')return;
     // Preview without consuming the sequence until a pitch has finished.
     const rng={seed:s.seed};
-    if(s.side){
+    if(s.side&&!s.duo){
       const [f,g]=clubs[s.club].mix;
       const r=roll(rng)*100;
       type=r<f?0:r<f+g?1:2;
@@ -167,7 +167,7 @@ const Baseball = (() => {
     const r=roll(s);
     const hr=power?clamp((quality-.69)*1.23,0,.41):Math.max(0,(quality-.93)*.48);
     if(r<hr)return 'homer';
-    const rate=s.side ? .56+.18*quality**8 : .91;
+    const rate=s.side||s.duo ? .56+.18*quality**8 : .91;
     if(r<quality*rate){
       const d=roll(s);
       return d<.025*quality?'triple':d<quality*(power ? 0.49:.26)?'double':'single';
@@ -200,7 +200,7 @@ const Baseball = (() => {
     const check=pitch(s,p.type,p.loc);
     if(!check||check.seed!==p.seed||check.type!==p.type||check.loc!==p.loc)return;
     s.seed=p.seed;
-    const event=s.side?human(s,p,delta,power):cpu(s,p);
+    const event=s.side||s.duo?human(s,p,delta,power):cpu(s,p);
     s.history=[...s.history.slice(-2),[p.type,p.loc]];
     s.pitches[s.side]++;
     return apply(s,event);

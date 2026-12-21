@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="breakout">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -34,6 +34,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">打砖块</h2>
       <div class="stats">
         <div class="stat"><small>得分</small><b id="score">0</b></div>
         <div class="stat"><small>生命</small><b id="lives">♥♥♥</b></div>
@@ -60,12 +61,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">打砖块 · 玩法</h2>
   <ul>
-    <li>小球碰到挡板的不同位置会改变反弹角度，挡板边缘反弹更斜。</li>
-    <li>砖块颜色代表耐久：黄色 1 下、橙色 2 下、紫色 3 下。连续击碎砖块会有连击加分。</li>
-    <li>小球落到底部会失去一条命，三条命用完游戏结束；清空全部砖块进入下一关，共 4 关。</li>
-    <li>击碎砖块有概率掉落道具：宽挡板、减速球、额外生命，用挡板接住即可生效。</li>
+    <li><strong>反弹角度</strong>小球碰到挡板的不同位置会改变反弹角度，挡板边缘反弹更斜。</li>
+    <li><strong>砖块与连击</strong>砖块颜色代表耐久：黄色 1 下、橙色 2 下、紫色 3 下。连续击碎砖块会有连击加分。</li>
+    <li><strong>生命与过关</strong>小球落到底部会失去一条命，三条命用完游戏结束；清空全部砖块进入下一关，共 4 关。</li>
+    <li><strong>道具</strong>击碎砖块有概率掉落道具：宽挡板、减速球、额外生命，用挡板接住即可生效。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

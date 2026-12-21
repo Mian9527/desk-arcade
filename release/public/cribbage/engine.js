@@ -180,20 +180,21 @@
     record(s,p,'出牌',s.trail,groups,{peg:true});
   }
   // Input history is the entire save format. Replay rebuilds hands, score and log.
-  function step(s,action) {
+  function step(s,action,remote) {
     if (s.phase==='discard') {
       if (!Array.isArray(action) || action.length!==3) return false;
       const [a,b,m]=action;
       if (a===b || ![a,b].every(c=>s.six[0].includes(c)) || !(s.goal===31 ? m===-1 : [0,1,2].includes(m))) return false;
+      if(remote&&(!Array.isArray(remote)||remote.length!==2||remote[0]===remote[1]||!remote.every(c=>s.six[1].includes(c))))return false;
       s.challenge=m;
-      const cpu = s.level===0 ? s.six[1].slice(0,2) : options(s.six[1],s.dealer===1,s.goal-s.score[1],s.goal-s.score[0]);
-      const ai = s.level===0?cpu:s.level===1?cpu.reduce((best,o)=>o.avg>best.avg?o:best).drop:cpu[0].drop;
+      const cpu = remote||s.level===0 ? s.six[1].slice(0,2) : options(s.six[1],s.dealer===1,s.goal-s.score[1],s.goal-s.score[0]);
+      const ai = remote||(s.level===0?cpu:s.level===1?cpu.reduce((best,o)=>o.avg>best.avg?o:best).drop:cpu[0].drop);
       s.crib=[a,b,...ai];
       s.hands=s.six.map(h=>h.filter(c=>!s.crib.includes(c)));
       s.kept=s.hands.map(h=>h.slice());
       s.phase='flip';
       record(s,0,'入底',[a,b],[],{challenge:m});
-    } else if (s.phase==='peg' && s.turn===0) {
+    } else if (s.phase==='peg' && (s.turn===0||remote===true)) {
       const moves=legal(s);
       if (moves.length ? !moves.includes(action) : action!=='go') return false;
       peg(s,action);

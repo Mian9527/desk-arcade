@@ -78,7 +78,10 @@
 
   function afterMove(ok) {
     if (!ok) return false;
+    // One undo restores the position before the player's move and its automatic follow-ups.
+    const historyLength = state.history.length;
     const auto = Freecell.autoPlay(state);
+    state.history.length = historyLength;
     selected = null; hint = null;
     beep(auto ? 560 : 420, 0.045, 'triangle', 0.04);
     render();
@@ -139,6 +142,10 @@
   wrap.addEventListener('click', e => {
     if (!state || state.won) return;
     const card = e.target.closest('.card');
+    // Selection redraws the card before the browser can dispatch dblclick.
+    if (e.detail === 2 && card?.dataset.col !== undefined) {
+      return dbl(Number(card.dataset.col), Number(card.dataset.idx));
+    }
     const freeSlot = e.target.closest('.slot[data-free]');
     const foundSlot = e.target.closest('.slot[data-found]');
     const colEl = e.target.closest('.col');
@@ -180,12 +187,6 @@
       else if (selected && selected.type === 'free' && Freecell.moveFreeToCol(state, selected.i, ci)) afterMove(true);
       else if (selected) { selected = null; render(); }
     }
-  });
-  wrap.addEventListener('dblclick', e => {
-    const card = e.target.closest('.card');
-    if (!card || card.dataset.col === undefined) return;
-    e.preventDefault();
-    dbl(Number(card.dataset.col), Number(card.dataset.idx));
   });
 
   $('#seedInput').oninput = e => { seed = Number(e.target.value) || 1; };

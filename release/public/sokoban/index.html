@@ -14,11 +14,34 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="sokoban">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
 </header>
+<template id="worker">
+  <svg viewBox="0 0 100 100" role="img" aria-label="搬运工">
+    <defs>
+      <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#efa652"/><stop offset="1" stop-color="#a34a20"/></linearGradient>
+      <linearGradient id="hat" x2="0" y2="1"><stop stop-color="#fff795"/><stop offset="1" stop-color="#ffac15"/></linearGradient>
+    </defs>
+    <g stroke="#502710" stroke-width="2.5" fill="url(#fur)">
+      <ellipse cx="34" cy="87" rx="12" ry="8"/><ellipse cx="66" cy="87" rx="12" ry="8"/>
+      <rect x="24" y="49" width="52" height="38" rx="15" fill="#246b85"/>
+      <circle cx="20" cy="67" r="10"/><circle cx="80" cy="67" r="10"/>
+      <circle cx="20" cy="28" r="12"/><circle cx="80" cy="28" r="12"/>
+      <rect x="15" y="19" width="70" height="49" rx="24"/>
+      <path d="M19 29Q24 4 50 5T81 29Z" fill="url(#hat)"/>
+      <rect x="13" y="25" width="74" height="9" rx="4" fill="url(#hat)"/>
+    </g>
+    <rect x="44" y="6" width="12" height="19" rx="4" fill="#ffdb47"/>
+    <ellipse cx="50" cy="55" rx="17" ry="11" fill="#ffdea0"/>
+    <g fill="#311e17"><circle cx="32" cy="44" r="5"/><circle cx="68" cy="44" r="5"/><ellipse cx="50" cy="52" rx="6" ry="4"/></g>
+    <path d="M44 58q6 6 12 0" fill="none" stroke="#51270f" stroke-width="2"/>
+    <g fill="#fff"><circle cx="31" cy="42" r="1.8"/><circle cx="67" cy="42" r="1.8"/></g>
+    <g fill="#ffd853"><circle cx="34" cy="73" r="3"/><circle cx="66" cy="73" r="3"/></g>
+  </svg>
+</template>
 <main>
   <section id="home">
     <img class="cover" src="/art/sokoban-cover.webp" alt="推箱子封面">
@@ -26,6 +49,10 @@
       <p class="eyebrow">经典馆 · 益智解谜</p>
       <h1>推箱子</h1>
       <p class="tagline">把所有箱子推到目标点上，只能推不能拉，小心别把箱子推进死角。</p>
+      <div class="seg" id="packs" aria-label="关卡组">
+        <button data-pack="classic">经典 20 关</button>
+        <button data-pack="challenge">挑战 20 关</button>
+      </div>
       <div class="levelGrid" id="levels" aria-label="选择关卡"></div>
       <div class="actions">
         <button class="primary" id="start">从第 1 关开始</button>
@@ -34,11 +61,12 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">推箱子</h2>
       <div class="stats">
         <div class="stat"><small>关卡</small><b id="levelName">第一箱</b></div>
         <div class="stat"><small>步数</small><b id="moves">0</b></div>
         <div class="stat"><small>推动</small><b id="pushes">0</b></div>
-        <div class="stat"><small>进度</small><b id="progress">0 / 20</b></div>
+        <div class="stat"><small>进度</small><b id="progress">0 / 40</b></div>
       </div>
       <div class="row">
         <button id="undo">撤销</button>
@@ -70,12 +98,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">推箱子 · 玩法</h2>
   <ul>
-    <li>控制工人（黄色小人）在仓库里走动，把所有箱子推到目标点（发光圆点）上即可过关。</li>
-    <li>工人只能推箱子，不能拉箱子；一次只能推一个箱子，箱子后面有墙或另一个箱子时推不动。</li>
-    <li>把箱子推进墙角或两箱并排的死角可能无解，可以用「撤销」或「重置」重来。</li>
-    <li>共 20 关，由易到难，通关记录保存在当前浏览器。</li>
+    <li><strong>过关目标</strong>控制工人（戴安全帽的小熊）在仓库里走动，把所有箱子推到目标点（发光圆点）上即可过关。</li>
+    <li><strong>推箱规则</strong>工人只能推箱子，不能拉箱子；一次只能推一个箱子，箱子后面有墙或另一个箱子时推不动。</li>
+    <li><strong>撤销与重置</strong>把箱子推进墙角或两箱并排的死角可能无解，可以用「撤销」或「重置」重来。</li>
+    <li><strong>关卡记录</strong>经典 20 关和挑战 20 关均可直接选。挑战关在目标推动次数内完成得三星，超出 1 至 3 次得两星，再多得一星。走路不扣星，撤销会退回推动次数，保留最高星级。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

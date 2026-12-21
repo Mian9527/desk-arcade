@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="fourline">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -43,6 +43,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">四子连线</h2>
       <div class="stats">
         <div class="stat"><small>红方</small><b id="score1">0</b></div>
         <div class="stat"><small>黄方</small><b id="score2">0</b></div>
@@ -72,12 +73,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">四子连线 · 玩法</h2>
   <ul>
-    <li>棋盘 7 列 6 行，红方先手，双方轮流选一列放入自己的棋子，棋子落在该列最下面的空位。</li>
-    <li>率先在横、竖或斜线方向连成 4 颗己方棋子的一方获胜；下满 42 格仍未分出胜负则为平局。</li>
-    <li>可选择先手、后手或同屏双人；电脑有轻松、标准、挑战三档，标准与挑战会提前封堵你的三连。</li>
-    <li>每局结束后保留红黄双方胜场计数。</li>
+    <li><strong>轮流落子</strong>棋盘 7 列 6 行，红方先手，双方轮流选一列放入自己的棋子，棋子落在该列最下面的空位。</li>
+    <li><strong>胜负判定</strong>率先在横、竖或斜线方向连成 4 颗己方棋子的一方获胜；下满 42 格仍未分出胜负则为平局。</li>
+    <li><strong>对弈模式</strong>可选择先手、后手或同屏双人；电脑有轻松、标准、挑战三档，标准与挑战会提前封堵你的三连。</li>
+    <li><strong>胜场统计</strong>每局结束后保留红黄双方胜场计数。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

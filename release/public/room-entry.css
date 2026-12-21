@@ -1,0 +1,38 @@
+#joinRoom{position:fixed;inset:0;margin:auto;width:min(90vw,390px);height:fit-content;box-sizing:border-box;max-height:90dvh;padding:24px;border:1px solid #6c9394;border-radius:22px;background:linear-gradient(150deg,#133c43,#081d2a);color:#fff6d7;box-shadow:0 24px 80px #0008;font:16px/1.5 "Microsoft YaHei",system-ui,sans-serif;overflow:auto}
+#joinRoom::backdrop{background:#02111cb8;backdrop-filter:blur(5px)}
+#joinRoom form{display:grid;gap:15px;margin:0}
+#joinRoom h2{margin:0 36px 4px 0;font:800 22px/1.4 "Microsoft YaHei",sans-serif;color:#ffe19b}
+#joinRoom input,#joinRoom button{box-sizing:border-box;min-width:0;width:100%;height:48px;padding:8px 14px;font:inherit;color:#fff;border:1px solid #769597;border-radius:12px;background:#051724;letter-spacing:normal}
+#joinRoom input::placeholder{color:#bad1d4}
+#joinRoom button{cursor:pointer;display:block;font-weight:800}
+#joinRoom button[type=button]{position:absolute;right:12px;top:14px;width:44px;height:44px;background:transparent;border:0;font-size:24px;padding:0}
+#joinRoom button[type=submit]{color:#45220c;background:linear-gradient(#ffe7a6,#f0b14e);border-color:#ffde82}
+#joinRoom button:hover{filter:brightness(1.12)}
+#joinRoom :focus-visible{outline:2px solid #8ce4cf;outline-offset:2px}
+.roomPanel{border-radius:23px;border:1px solid #ffde93;background:linear-gradient(135deg,#123f3ef7,#082c2dfc 69%,#062224);color:#fff4d6;box-shadow:inset 0 0 0 4px #042c2c,inset 0 0 0 5px #b69a636e,0 18px 56px #00161570;padding:clamp(24px,2vw,35px)}
+.roomPanel.login,#entry.roomPanel{display:grid;gap:17px;padding:24px 26px}
+.roomPanel .who,.roomHead,.roomPanel .row,.roomRow{display:flex;align-items:center;gap:13px}
+.roomHead{justify-content:space-between}
+.roomHead h2{color:#ffd782;font-size:25px;margin:0}
+.roomRow>*{flex:1}
+.roomPanel button svg{width:1.18em;height:1.18em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.roomPanel button,.roomPanel a.gold{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #8cc2b1a1;background:linear-gradient(#1d635c,#104840);font-weight:700;min-height:45px;border-radius:12px;padding:10px 14px;color:#fff4d6;cursor:pointer;text-decoration:none;box-shadow:inset 0 2px #ffffff12,0 3px #022b29,0 5px 11px #00131142;text-shadow:0 1px 2px #071e22;white-space:nowrap}
+.roomPanel .gold,.roomPanel a.gold,.roomPanel button[aria-pressed=true]{border-color:#ffeaab;background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e);color:#57320f;box-shadow:inset 0 2px #fff5bc,0 3px #ad571d,0 5px 14px #0e170d4a;text-shadow:0 1px #ffe9a2}
+.roomPanel button:enabled:hover,.roomPanel a:hover{filter:brightness(1.18);background-color:#104840}
+.roomPanel a.gold,.roomPanel.login .gold{font-size:22px;min-height:58px;letter-spacing:.08em}
+.roomPanel input{width:100%;min-width:0;background:#031c1eba;border-radius:11px;padding:12px 14px;border:1px solid #9ddcc468;font:inherit;color:#fff4d6}
+.roomPanel input::placeholder{color:#aec8c4}
+.roomPanel .faceBtn{width:56px;height:56px;border-radius:50%;border:2px solid #ffd782;padding:0;flex:none;position:relative}
+.roomPanel .faceBtn:after{content:'⌄';display:grid;place-content:center;width:19px;height:19px;background:#ffd782;color:#4f2c12;font:bold 16px Arial;border-radius:50%;position:absolute;right:-3px;bottom:-2px;text-shadow:none}
+.roomAvatar{display:block;width:100%;aspect-ratio:1;border-radius:50%;background-image:url(/gdy/avatars.webp);background-size:300% 300%}
+dialog.roomPanel{width:min(440px,94vw);max-height:90dvh;overflow:auto}
+dialog.roomPanel::backdrop{background:#001112b0;backdrop-filter:blur(6px)}
+dialog.roomPanel .roomHead{margin-bottom:19px}
+dialog.roomPanel .roomHead button{padding:0;width:40px;min-height:40px;border-radius:50%;font-size:22px}
+.faceChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.faceChoices button{padding:3px;border-radius:50%;aspect-ratio:1}
+@media(max-width:600px){
+ .roomPanel,#entry.roomPanel,.roomPanel.login{padding:18px}
+ .roomPanel button{padding-inline:7px}
+ .roomHead h2{font-size:19px}
+}

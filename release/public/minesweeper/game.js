@@ -67,6 +67,8 @@
   function renderAll() {
     const board = $('#board');
     board.innerHTML = '';
+    board.style.setProperty('--cols',game.cols);
+    board.style.setProperty('--rows',game.rows);
     board.style.gridTemplateColumns = 'repeat(' + game.cols + ', max-content)';
     for (let i = 0; i < game.rows * game.cols; i++) {
       const el = document.createElement('button');

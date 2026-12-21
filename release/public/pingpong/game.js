@@ -18,10 +18,14 @@
 
   function draw() {
     const g = ctx;
-    g.fillStyle = '#0b2431';
+    const field = g.createLinearGradient(0, 0, W, H);
+    field.addColorStop(0, '#095172');
+    field.addColorStop(.52, '#178bb1');
+    field.addColorStop(1, '#084669');
+    g.fillStyle = field;
     g.fillRect(0, 0, W, H);
     // 球台边线
-    g.strokeStyle = '#ffffff26';
+    g.strokeStyle = '#d2f9ffb0';
     g.lineWidth = 4;
     g.strokeRect(14, 14, W - 28, H - 28);
     g.setLineDash([12, 14]);
@@ -40,8 +44,10 @@
     roundRect(g, state.p2.x, state.p2.y, state.p2.w, state.p2.h, 7); g.fill();
     // 球
     const b = state.ball;
+    g.shadowBlur = 14; g.shadowColor = '#ffce66';
     g.fillStyle = '#fff7e0';
     g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill();
+    g.shadowBlur = 0;
     g.strokeStyle = '#ffc96388'; g.lineWidth = 3;
     g.beginPath(); g.arc(b.x, b.y, b.r + 5, 0, Math.PI * 2); g.stroke();
     // 台面提示
@@ -184,6 +190,9 @@
     for (const x of $('#levels').children) x.classList.toggle('sel', x === b);
   });
   $('#start').onclick = () => { beep(560, 0.05); startGame(); };
+  $('#overlay').onclick = e => {
+    if (!e.target.closest('button')) doServe();
+  };
   $('#again').onclick = () => {
     if (!state || state.phase === 'over' || paused) {
       if (!state || state.phase === 'over') startGame(); else pause(false);

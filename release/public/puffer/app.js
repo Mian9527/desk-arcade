@@ -74,8 +74,7 @@ function help(){
     '<h3>联机</h3><p>每步 35 秒。超时默认选第一张、首报 1、质疑、开牌或坚持。离席由电脑接手。单人思考不限时。</p></article>');
 }
 function joinBox(code=''){
-  modal('加入房间','<form id="join"><input maxlength="10" id="guest" aria-label="加入昵称" placeholder="昵称" value="'+esc(nick.value)+'" required><input inputmode="numeric" maxlength="4" id="code" aria-label="房间号" placeholder="四位房间号" pattern="[0-9]{4}" required value="'+esc(code)+'"><button class="gold">进入房间</button></form>');
-  $(nick.value?'#code':'#guest').focus();
+  ArcadeRoomEntry.join({name:nick.value,code,submit(name,value){nick.value=name;enter('join',value)}});
 }
 // Keep the composer and scroll position outside the frequently replaced board.
 const roomView=$('#roomView'),chat=$('#chat'),chatToggle=$('#chatToggle'),log=$('#chatLog');
@@ -156,25 +155,47 @@ log.onscroll=()=>{if(!chat.hidden&&nearBottom()&&!latest.hidden)readChat()};
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&!chat.hidden&&$('#pad').hidden&&!pop.open&&!latest.hidden&&nearBottom())readChat();
 });
-let away=false;
+let away=false,ticket='';
+const invite=new URLSearchParams(location.search).get('room');
+try{
+  const saved=JSON.parse(sessionStorage.getItem('puffer-seat'));
+  if(saved&&(!invite||invite===saved.code))ticket=saved.ticket;
+}catch{}
+function rememberSeat(key='',code=''){
+  ticket=key;
+  try{
+    if(key)sessionStorage.setItem('puffer-seat',JSON.stringify({ticket,code}));
+    else sessionStorage.removeItem('puffer-seat');
+  }catch{}
+}
+window.addEventListener('online',()=>{if(!connected)connect()});
 window.addEventListener('pagehide',()=>{away=true;connected=false;ws?.close();if(state)reset()});
 window.addEventListener('pageshow',e=>{if(e.persisted){away=false;connect()}});
 function connect(){
   if(away||ws?.readyState===0||ws?.readyState===1)return;
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/puffer/play');
   window.ArcadeChat?.attach(ws);
-  ws.onopen=()=>{connected=true};
+  ws.onopen=()=>{
+    connected=!ticket;
+    if(ticket)ws.send(JSON.stringify({op:'resume',ticket}));
+  };
   ws.onclose=e=>{
     if(e.target!==ws)return;
     connected=false;
-    if(state){reset();toast('连接已断开，已离开牌桌')}
+    if(state&&!away)toast('正在重连，座位保留 90 秒')
     if(!away)setTimeout(connect,1800);
   };
   ws.onmessage=e=>{
+    if(e.target!==ws)return;
     const msg=JSON.parse(e.data);
+    if(msg.type==='expired'){
+      connected=true;rememberSeat();reset();toast('原座位已失效，请重新加入房间');return;
+    }
     if(msg.type==='error')return toast(msg.message);
     if(msg.type==='chat')return receiveChat(msg);
     if(msg.type!=='table')return;
+    connected=true;
+    rememberSeat(msg.ticket,msg.code);
     const prev=state;
     if(pop.open&&(!prev||(prev.game?.phase==='end'&&!msg.game)))pop.close();
     state=msg;deadline=Date.now()+msg.remaining;
@@ -193,12 +214,13 @@ function send(op,data={}){
   ws.send(JSON.stringify({op,rev:state?.rev,...data}));
   return true;
 }
+ArcadeLobby.identity();
 function enter(op,code){
   const name=nick.value.trim();
   if(!name&&op!=='solo'){toast('请先输入昵称');nick.focus();return}
   save('puffer-nick',name);save('puffer-size',size.value);save('puffer-mode',+advanced);
   if(op!=='join')save('puffer-rounds',rounds.value);
-  send(op,{name,code,size:+size.value,advanced,rounds:+rounds.value});
+  send(op,{name,code,face:ArcadeLobby.face(),size:+size.value,advanced,rounds:+rounds.value});
 }
 function reset(){
   state=null;home.hidden=false;roomView.hidden=true;table.innerHTML='';
@@ -214,10 +236,14 @@ function avatar(i){
 }
 function lobby(){
   const {code,host,advanced,names,me,size}=state;
-  return '<div class="lobby box"><div class="bar"><h2>房间 '+code+'</h2>'+btn('copy',icon('copy')+'复制邀请')+'</div>'+
-    '<div class="people">'+names.map((n,i)=>'<div>'+avatar(i)+'<b>'+esc(n)+'</b>'+(i===0?'房主':i===me?'我':'')+'</div>').join('')+'</div>'+
-    (host?'<div class="row room-options"><select id="type" aria-label="玩法"><option value="0">基础局</option><option value="1" '+(advanced?'selected':'')+'>进阶局</option></select><select id="fill" aria-label="电脑人数">'+seats(size,true)+'</select><select id="roomRounds" aria-label="房间轮数">'+roundOptions(state.rounds)+'</select></div><button data-do="start" class="gold" '+(names.length<2?'disabled':'')+'>'+(names.length<2?'等待同伴加入':'开始对局')+'</button>':
-      '<p>'+(advanced?'进阶局':'基础局')+' · '+state.rounds+' 轮 · '+(size>names.length?'补至 '+size+' 人 · ':'')+'等待房主开局</p>')+'</div>';
+  const fill={0:'仅真人'};
+  for(let i=Math.max(2,names.length+1);i<=10;i++)fill[i]='电脑补至 '+i+' 人';
+  return ArcadeLobby.render({code,host,me,max:10,users:names.map((name,i)=>({name,face:state.faces?.[i],online:state.online?.[i]})),fill:size,
+    fields:{advanced:['玩法',+advanced,['基础局','进阶局']],size:['联机桌人数',size>names.length?size:0,fill],
+      rounds:['房间轮数',state.rounds,Object.fromEntries(Array.from(rounds.options,o=>[o.value,o.text]))]},
+    apply:v=>{if(send('settings',{advanced:v.advanced==='1',size:+v.size,rounds:+v.rounds})){
+      rounds.value=v.rounds;save('puffer-rounds',v.rounds);
+    }}});
 }
 function invitation(){
   const path=location.origin+'/puffer/?room='+state.code;
@@ -326,7 +352,7 @@ function leave(){
   if(state.game&&state.game.phase!=='end')modal('离开牌桌？','<p>'+(state.solo?'本局进度不会保留。':'离开后由电脑接手，无法重新入座。')+'</p><div class="row">'+btn('close','继续玩')+btn('quit','离开','coral')+'</div>');
   else quit();
 }
-function quit(){send('leave');reset()}
+function quit(){if(send('leave')){rememberSeat();reset()}}
 $('#exit').onclick=e=>{if(state){e.preventDefault();leave()}};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -344,24 +370,13 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='compose')return submitChat();
-  if(e.target.id==='join'){
-    nick.value=$('#guest').value;
-    enter('join',$('#code').value);return;
-  }
   if(e.target.id==='bid'){
     const input=$('#amount');
     if(!input||!/^\d{1,8}$/.test(input.value.trim()))return toast('请输入 1 至 8 位正整数');
     send('bid',{value:Number(input.value)});
   }
 });
-document.addEventListener('change',e=>{
-  if(e.target.id==='type')send('settings',{advanced:!!+e.target.value});
-  if(e.target.id==='fill')send('settings',{size:+e.target.value});
-  if(e.target.id==='roomRounds'&&send('settings',{rounds:+e.target.value})){
-    rounds.value=e.target.value;
-    save('puffer-rounds',rounds.value);
-  }
-});
+
 document.addEventListener('keydown',e=>{
   if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.key==='Escape'&&!$('#pad').hidden){note(false);return}
@@ -369,5 +384,4 @@ document.addEventListener('keydown',e=>{
   if(e.code==='KeyB'&&$('#pad').hidden&&!e.target.matches('textarea,#nick,#guest,#message')){e.preventDefault();note(true)}
 });
 connect();
-const invite=new URLSearchParams(location.search).get('room');
-if(/^\d{4}$/.test(invite))joinBox(invite);
+if(!ticket&&/^\d{4}$/.test(invite))joinBox(invite);

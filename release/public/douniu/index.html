@@ -15,7 +15,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="douniu">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -39,6 +39,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">斗牛</h2>
       <div class="stats">
         <div class="stat"><small>本局</small><b id="handNo">1</b></div>
         <div class="stat"><small>庄家</small><b id="bankerName">你</b></div>
@@ -61,12 +62,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">斗牛 · 玩法</h2>
   <ul>
-    <li>每人发 5 张牌。从 5 张中任取 3 张，点数之和是 10 的倍数就「有牛」，剩下两张点数之和的个位数就是牛几（0 记为牛牛）。凑不出 3 张则为没牛。</li>
-    <li>牌型大小：炸弹（四张同点）＞五花牛（五张全是 J、Q、K）＞牛牛＞牛九＞…＞牛一＞没牛；同档比最大牌点数。</li>
-    <li>每局轮流坐庄。闲家下注 1 至 3 倍，庄家分别与每位闲家比牌：赢家按自己牌型的倍数收取下注额（牛一至牛六 1 倍，牛七至牛九 2 倍，牛牛 3 倍，五花牛 4 倍，炸弹 5 倍）。</li>
-    <li>筹码只用于本局计分，不涉及任何真实交易。</li>
+    <li><strong>凑牛</strong>每人发 5 张牌。从 5 张中任取 3 张，点数之和是 10 的倍数就「有牛」，剩下两张点数之和的个位数就是牛几（0 记为牛牛）。凑不出 3 张则为没牛。</li>
+    <li><strong>牌型大小</strong>牌型大小：炸弹（四张同点）＞五花牛（五张全是 J、Q、K）＞牛牛＞牛九＞…＞牛一＞没牛；同档比最大牌点数。</li>
+    <li><strong>庄闲与倍数</strong>每局轮流坐庄。闲家下注 1 至 3 倍，庄家分别与每位闲家比牌：赢家按自己牌型的倍数收取下注额（牛一至牛六 1 倍，牛七至牛九 2 倍，牛牛 3 倍，五花牛 4 倍，炸弹 5 倍）。</li>
+    <li><strong>筹码</strong>筹码只用于本局计分，不涉及任何真实交易。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

@@ -1,5 +1,6 @@
 'use strict';
-const {randomInt}=require('node:crypto');
+const {roomFace}=require('./online-utils.cjs');
+const {randomInt,randomUUID}=require('node:crypto');
 const Game=require('./puffer-game.cjs');
 const bots=['红钳','泡泡','老船长','阿虾','海胆','浪花','墨鱼丸','海星','大帆','小鲨'];
 function nickname(name){
@@ -9,6 +10,7 @@ function nickname(name){
 class PufferRooms{
   constructor(){
     this.rooms=new Map();
+    this.tickets=new Map();
     this.busy=code=>this.rooms.has(code);
     this.onActivity=()=>{};
   }
@@ -24,7 +26,26 @@ class PufferRooms{
     if(!m||typeof m.op!=='string')return;
     let r=ws.puffer;
     const op=m.op;
-    if(op==='leave'){this.logout(ws);return}
+    if(op==='leave'){this.remove(ws);return}
+    if(op==='resume'&&!r){
+      const old=this.tickets.get(m.ticket);
+      if(!old)return ws.send(JSON.stringify({type:'expired'}));
+      r=old.puffer;
+      clearTimeout(old.releaseSeat);
+      Object.assign(ws,{puffer:r,nick:old.nick,face:old.face,seat:old.seat,chatTimes:old.chatTimes,ticket:old.ticket});
+      r.clients[r.clients.indexOf(old)]=ws;
+      if(r.solo){this.rooms.delete(r.code);r.code=ws;this.rooms.set(ws,r)}
+      old.puffer=null;
+      if(old.readyState===1){
+        this.tickets.delete(old.ticket);
+        ws.ticket=randomUUID();
+        old.send(JSON.stringify({type:'expired'}));
+      }
+      this.tickets.set(ws.ticket,ws);
+      this.broadcast(r);
+      this.onActivity();
+      return;
+    }
     // Chat must never advance the board revision or restart a turn timer.
     if(op==='chat'){
       if(r&&!r.solo)this.chat(r,ws,m.text);
@@ -48,7 +69,8 @@ class PufferRooms{
           size:solo?size:0,rev:0};
         this.rooms.set(r.code,r);
       }
-      ws.puffer=r;ws.nick=name;r.clients.push(ws);
+      ws.ticket=randomUUID();this.tickets.set(ws.ticket,ws);
+      ws.puffer=r;ws.nick=name;ws.face=roomFace(m.face,r.clients.length);r.clients.push(ws);
       if(r.solo)this.start(r);
       this.update(r);
       return;
@@ -59,6 +81,7 @@ class PufferRooms{
       if(!host)throw Error('由房主设置');
       if(op==='start'){
         if(r.clients.length<2)throw Error('至少需要两名玩家');
+        if(r.clients.some(c=>c.readyState!==1))throw Error('请等待玩家重新连接');
         this.start(r);
       }else if(op==='settings'){
         if(m.rounds!==undefined)r.rounds=Game.roundCount(m.rounds);
@@ -130,15 +153,25 @@ class PufferRooms{
     const g=r.game;
     const seats=r.clients.map((c,i)=>g?c.seat:i);
     const snapshot={type:'table',code:r.solo?'':r.code,rev:r.rev,solo:r.solo,advanced:r.advanced,
-      names:r.clients.map(c=>c.nick),size:r.size,rounds:r.rounds,seats,game:g?Game.view(g):null,
+      names:r.clients.map(c=>c.nick),faces:r.clients.map(c=>c.face),online:r.clients.map(c=>c.readyState===1),
+      size:r.size,rounds:r.rounds,seats,game:g?Game.view(g):null,
       remaining:Math.max(0,r.due-Date.now())};
     r.clients.forEach((c,i)=>{
-      if(c.readyState===1)c.send(JSON.stringify({...snapshot,host:i===0,me:seats[i]}));
+      if(c.readyState===1)c.send(JSON.stringify({...snapshot,ticket:c.ticket,host:i===0,me:seats[i]}));
     });
   }
   logout(ws){
+    if(!ws.puffer)return;
+    if(ws.readyState!==3)return this.remove(ws);
+    ws.releaseSeat=setTimeout(()=>this.remove(ws),90000);
+    ws.releaseSeat.unref();
+    if(!ws.puffer.game)this.broadcast(ws.puffer);
+  }
+  remove(ws){
     const r=ws.puffer;
     if(!r)return;
+    clearTimeout(ws.releaseSeat);
+    this.tickets.delete(ws.ticket);
     ws.puffer=null;
     r.clients.splice(r.clients.indexOf(ws),1);
     if(!r.clients.length){
@@ -150,6 +183,8 @@ class PufferRooms{
   }
   close(){
     for(const r of this.rooms.values())clearTimeout(r.timer);
+    for(const ws of this.tickets.values())clearTimeout(ws.releaseSeat);
+    this.tickets.clear();
     this.rooms.clear();
   }
 }

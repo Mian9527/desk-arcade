@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const deck=require('../release/puffer-deck.cjs'),G=require('../release/puffer-game.cjs');
+const connected=()=>({readyState:1,send(){}});
 const {PufferRooms}=require('../release/puffer-room.cjs');
 
 test('puffer questions are distinct, fit the table and have playable answers',()=>{
@@ -67,11 +68,11 @@ test('every card hides its answer until challenged and settles an exact bid corr
 });
 
 for(const solo of [true,false])test('24 distinct topics per deal and five games without repeats, '+(solo?'solo':'online'),t=>{
-  const lobby=new PufferRooms(),host={};
+  const lobby=new PufferRooms(),host=connected();
   t.after(()=>lobby.close());
   lobby.message(host,{op:solo?'solo':'create',name:'小甲'});
   const r=host.puffer;
-  if(!solo)lobby.message({},{op:'join',code:r.code,name:'小乙'});
+  if(!solo)lobby.message(connected(),{op:'join',code:r.code,name:'小乙'});
   const recent=[];
   for(let match=0;match<8;match++){
     if(!solo)lobby.message(host,{op:'start'});
@@ -106,7 +107,7 @@ for(const solo of [true,false])test('24 distinct topics per deal and five games 
 });
 
 test('variable lengths, tide rounds, one oddity per hand, no repeats through five complete games',t=>{
-  const rooms=new PufferRooms(),a={},b={};
+  const rooms=new PufferRooms(),a=connected(),b=connected();
   t.after(()=>rooms.close());
   rooms.message(a,{op:'create',name:'甲'});
   const r=a.puffer;
@@ -143,7 +144,7 @@ test('variable lengths, tide rounds, one oddity per hand, no repeats through fiv
 });
 
 test('round count is validated, host-controlled, locked at start, and retained in solo',t=>{
-  const rooms=new PufferRooms(),a={},b={},s={};
+  const rooms=new PufferRooms(),a=connected(),b=connected(),s=connected();
   t.after(()=>rooms.close());
   for(const rounds of [-1,0,31,1.5,'5',false,null,NaN,Infinity]){
     assert.throws(()=>rooms.message(a,{op:'create',name:'甲',rounds}),/轮/);

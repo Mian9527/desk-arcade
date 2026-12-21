@@ -34,7 +34,7 @@
     const cards = p.cards.map(c => showFace ? cardHtml(c) : backHtml()).join('');
     const isBanker = state.banker === i;
     const delta = reveal ? '<span class="delta ' + (p.delta >= 0 ? 'plus' : 'minus') + '">' + (p.delta >= 0 ? '+' : '') + p.delta + '</span>' : '';
-    return '<div class="head"><span class="name">' + p.name + (me ? '（你）' : '') + (isBanker ? '<span class="badge">庄</span>' : '') + '</span><span class="chips">筹码 ' + p.chips + '</span></div>' +
+    return '<div class="head"><span class="name">' + p.name + (isBanker ? '<span class="badge">庄</span>' : '') + '</span><span class="chips">筹码 ' + p.chips + '</span></div>' +
       '<div class="cards">' + cards + '</div>' +
       '<div class="head">' +
         (showFace ? '<span class="hand">' + p.hand.name + (p.hand.mult > 1 ? ' ×' + p.hand.mult : '') + '</span>' : '<span class="chips">等待开牌</span>') +

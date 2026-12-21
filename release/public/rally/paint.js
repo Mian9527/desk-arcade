@@ -379,7 +379,7 @@ window.Painter=(()=>{
     constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.reset()}
     reset(){this.rotation=null;this.camSpeed=null;this.dust=[];this.trails=[];this.tick=-1}
     draw(r,ghost){
-      const t=Rally.tracks[r.id],p=r.cars[0],q=t.pose(p.s,p.off,p.cut),sky=weather(r);
+      const me=r.me||0,t=Rally.tracks[r.id],p=r.cars[me],q=t.pose(p.s,p.off,p.cut),sky=weather(r);
       const canvas=this.canvas,c=this.c,w=canvas.clientWidth,h=canvas.clientHeight;
       const d=Math.min(devicePixelRatio||1,1.65);
       if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
@@ -414,18 +414,18 @@ window.Painter=(()=>{
       }
       this.trails=this.trails.filter(a=>r.tick-a.tick<370);
       for(const a of cars){
-        if(a.i&&a.time)continue;
+        if(a.i!==me&&a.time)continue;
         const s=t.pose(a.s,a.off,a.cut);if(!visible(s.x,s.y))continue;
         s.r+=a.yaw;
         if(elapsed&&a.i!==4&&a.v>30){
           if(a.skid||a.edge||a.cut&&t.inside(a.s)||t.id===1||t.id===3){
-            if(!a.i||a.skid)this.trails.push({...s,tick:r.tick});
+            if(a.i===me||a.skid)this.trails.push({...s,tick:r.tick});
             this.dust.push({x:s.x-15*Math.cos(s.r),y:s.y-15*Math.sin(s.r),dx:Math.random()-.5,dy:Math.random()-.5,tick:r.tick});
           }
         }
-        if(a.i)labels.push([a.i,...devicePoint(c,s)]);
+        if(a.i!==me)labels.push([a.i,...devicePoint(c,s)]);
         c.save();c.translate(s.x,s.y);c.rotate(s.r);
-        if(a.i)c.globalAlpha=a.i===4?.4:.84;
+        if(a.i!==me)c.globalAlpha=a.i===4?.4:.84;
         effects(c,a,r);vehicle(c,colors[a.i]||'#f5ffff',a.boost);c.restore();
       }
       this.dust=this.dust.filter(a=>r.tick-a.tick<27);

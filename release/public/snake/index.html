@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="snake">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -43,6 +43,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">贪吃蛇</h2>
       <div class="stats">
         <div class="stat"><small>得分</small><b id="score">0</b></div>
         <div class="stat"><small>长度</small><b id="length">3</b></div>
@@ -74,12 +75,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">贪吃蛇 · 玩法</h2>
   <ul>
-    <li>控制蛇头不断前进，吃到红色果子得 1 分、身体加长一节。</li>
-    <li>经典模式撞到墙壁或自己的身体就结束；穿墙模式可以从另一侧钻出来，但仍会咬到自己。</li>
-    <li>不能直接 180 度掉头，连续快速按键会被缓存为转向。</li>
-    <li>每吃 4 个果子速度会提升一点，最高分保存在当前浏览器。</li>
+    <li><strong>吃果得分</strong>控制蛇头不断前进，吃到红色果子得 1 分、身体加长一节。</li>
+    <li><strong>碰撞规则</strong>经典模式撞到墙壁或自己的身体就结束；穿墙模式可以从另一侧钻出来，但仍会咬到自己。</li>
+    <li><strong>转向</strong>不能直接 180 度掉头，连续快速按键会被缓存为转向。</li>
+    <li><strong>速度与记录</strong>每吃 4 个果子速度会提升一点，最高分保存在当前浏览器。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

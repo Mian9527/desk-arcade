@@ -19,8 +19,13 @@
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // 背景网格
-    ctx.fillStyle = '#0a1f2b';
+    const grass = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grass.addColorStop(0, '#275844');
+    grass.addColorStop(1, '#092729');
+    ctx.fillStyle = grass;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#bddc870b';
+    for(let y=0;y<GRID;y++)for(let x=y%2;x<GRID;x+=2)ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
     ctx.strokeStyle = '#ffffff0d';
     ctx.lineWidth = 1;
     for (let i = 1; i < GRID; i++) {
@@ -31,8 +36,11 @@
     // 果子
     if (state.food) {
       const fx = state.food.x * CELL + CELL / 2, fy = state.food.y * CELL + CELL / 2;
-      ctx.fillStyle = '#ff6b6b';
+      ctx.shadowColor = '#ff5b41';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#ff4439';
       ctx.beginPath(); ctx.arc(fx, fy, CELL * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
       ctx.fillStyle = '#ffd0d0';
       ctx.beginPath(); ctx.arc(fx - CELL * 0.12, fy - CELL * 0.12, CELL * 0.1, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#67d6a3';
@@ -178,7 +186,8 @@
   });
   $('#start').onclick = () => { beep(560, 0.05); startGame(); };
   $('#again').onclick = () => {
-    if (!state || state.over || paused) startGame();
+    if (!state || state.over) startGame();
+    else if (paused) pause(false);
     else begin();
   };
   $('#pause').onclick = () => pause();

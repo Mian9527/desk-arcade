@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const {order,step,hit,point,plan}=Darts,pi=Math.PI;
-  const view=document.querySelector('#board'),ctx=view.getContext('2d');
+  const view=document.querySelector('canvas#sheet')||document.querySelector('#board'),ctx=view.getContext('2d');
   const face=document.createElement('canvas');
   const projection=.966;
   function arc(c,r,start=0,end=2*pi) {

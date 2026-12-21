@@ -63,6 +63,7 @@ test('看牌后跟注翻倍，加注提高闷注并封顶，第一轮不能比�
   assert.equal(Z.act(s, { type: 'call' }).ok, true);
   assert.equal(s.players[0].chips, 197);
   assert.equal(s.turn, 1);
+  assert.equal(Z.act(s, { type: 'see' }).ok, true);
   assert.equal(Z.act(s, { type: 'raise' }).ok, true);
   assert.equal(s.level, 2);
   assert.equal(s.players[1].bet, 1 + 4);
@@ -102,6 +103,40 @@ test('比牌：输家弃牌，平局发起方输；只剩一人直接赢底池',
   assert.equal(g.phase, 'over');
 });
 
+test('电脑闷牌不偷看，面对持续加注会看牌，单挑大对子主动比牌', () => {
+  const s = Z.deal(Z.create(), seeded(1));
+  s.turn = 1;
+  const bot = s.players[1];
+  assert.equal(bot.seen, false);
+  const blind = () => Z.aiAction(s, 1, () => .25);
+  bot.cards = [c(2),c(4,1),c(7,2)];
+  const low = blind();
+  bot.cards = [c(14),c(14,1),c(7,2)];
+  assert.deepEqual(blind(),low);
+  s.players[2].folded = s.players[3].folded = true;
+  s.level = 5; s.turnCount = 12; s.pot = 52;
+  assert.equal(blind().type,'see');
+  bot.seen = true;
+  s.players[0].cards = [c(14),c(14,1),c(14,2)];
+  assert.deepEqual(blind(),{type:'compare',target:0});
+  bot.chips = 10;
+  assert.equal(blind().type,'call');
+});
+
+test('电脑低注能跟 A 高，面对高注会放弃小单张，强牌不因加注封顶而弃牌', () => {
+  const s = Z.deal(Z.create(), seeded(2));
+  const p = s.players[1];
+  p.seen = true;
+  p.cards = [c(14),c(13,1),c(4,2)];
+  assert.equal(Z.aiAction(s,1,()=>.25).type,'call');
+  s.level = 5;
+  p.cards = [c(7),c(5,1),c(2,2)];
+  assert.equal(Z.aiAction(s,1,()=>.25).type,'fold');
+  p.cards = [c(14),c(13,1),c(12,2)];
+  s.turnCount = 16;
+  assert.notEqual(Z.aiAction(s,1,()=>.3).type,'fold');
+});
+
 test('电脑自动对局能正常结束，筹码总额始终为 800', () => {
   for (let seed = 1; seed <= 30; seed++) {
     const rng = seeded(seed);
@@ -111,17 +146,9 @@ test('电脑自动对局能正常结束，筹码总额始终为 800', () => {
       let guard = 0;
       while (s.phase === 'betting' && guard++ < 200) {
         const i = s.turn;
-        let action;
-        if (i === 0) {
-          const s0 = Z.strength(s.players[0].cards);
-          if (!s.players[0].seen && rng() < 0.5) action = { type: 'see' };
-          else action = Z.aiAction(s, 0, rng);
-        } else action = Z.aiAction(s, i, rng);
+        const action = Z.aiAction(s, i, rng);
         const res = Z.act(s, action);
-        if (!res.ok) {
-          // 非法操作时退回跟注或弃牌，保证测试不会卡死。
-          assert.equal(Z.act(s, { type: 'fold' }).ok, true);
-        }
+        assert.equal(res.ok,true,res.error);
         const total = s.players.reduce((a, p) => a + p.chips, 0) + s.pot;
         assert.equal(total, 800, 'seed ' + seed + ' 筹码不守恒');
         assert.ok(s.players.every(p => p.chips >= 0));

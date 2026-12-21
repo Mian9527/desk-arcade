@@ -5,7 +5,10 @@ const {randomInt}=require('node:crypto');
 function seat(ws,services){
   const key=ws.service;
   let name='',room=null,native=false;
-  if(key==='island'){
+  if(ws.cabinet){
+    const r=ws.cabinet,u=r.users.find(user=>user.ws===ws);
+    if(u&&services[key]?.rooms.get(r.code)===r){room=r;name=u.name}
+  }else if(key==='island'){
     const id=ws.player?.id;
     if(id!=null&&services.island.users.get(id)===ws){
       name=ws.player.name;

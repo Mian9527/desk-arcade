@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#0d3a4a">
   <title>星屿拓荒</title>
   <link rel="icon" href="wing.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/arcade-new.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="store.js"></script>
   <script defer src="game.js"></script>
 </head>
-<body>
+<body class="boardgame hexland">
   <header>
-    <a href="/">‹ 回街机厅</a>
-    <strong><img src="wing.svg" alt="">星屿拓荒</strong>
+    <a href="/">‹ 返回街机厅</a>
     <nav>
-      <button id="sound" data-act="sound">音效开</button>
-      <button data-act="help">玩法教学</button>
+      <button data-act="help">玩法</button>
+      <button id="sound" aria-pressed="true" data-act="sound">音效开</button>
       <button id="pause" data-act="pause" hidden>暂停</button>
     </nav>
   </header>
@@ -34,9 +34,9 @@
       <h3>每回合：掷骰、行动、结束</h3>
       <p>掷骰后轮到你的行动阶段。修<em>栈道</em>要云木和熔砂各 1；建<em>营地</em>要云木、熔砂、星麦、浮鱼各 1；把营地升级成<em>星港</em>要 3 晶石和 2 星麦；买<em>星图</em>要晶石、星麦、浮鱼各 1。栈道必须接在自己的营地或栈道旁，营地必须挨着自己的栈道。</p>
       <h3>掷出 7 要弃牌并移动盗匪</h3>
-      <p>手里超过 7 张的人要弃掉一半。盗匪放到哪块地，那块地就停产；放的时候可以从挨着的对手手里随机抢一张资源。</p>
-      <h3>星图里的四张牌</h3>
-      <p><em>巡卫</em>可以移动盗匪并抢一张，集齐 3 张且超过别人可拿「最强巡卫」2 分。<em>急行</em>免费修两条栈道。<em>丰饶</em>从银行任取两份资源。<em>独占</em>收走所有人手里同一种资源的全部。<em>星辉</em>不用打，直接算 1 分。每回合只能打一张行动牌，刚买到的牌要等下回合。</p>
+      <p>手里超过 7 张的人要弃掉一半，奇数向下取整。盗匪放到哪块地，那块地就停产；若有多位相邻对手持有资源，先选一人，再从其手里随机抢一张。</p>
+      <h3>星图里的五种牌</h3>
+      <p><em>巡卫</em>可以移动盗匪并抢一张，打出至少 3 张且超过别人可拿「最强巡卫」2 分。<em>急行</em>免费修两条栈道。<em>丰饶</em>从银行任取两份资源。<em>独占</em>收走所有人手里同一种资源的全部。<em>星辉</em>不用打，直接算 1 分。每回合只能打一张行动牌，刚买到的牌要等下回合。</p>
       <h3>银行兑换与两条荣誉</h3>
       <p>行动阶段可以按 4 换 1 跟银行兑换资源。连续 5 条栈道可拿「最长栈道」2 分，对手必须超过你的长度才能夺走。</p>
       <h3>操作与保存</h3>

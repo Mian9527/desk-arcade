@@ -16,17 +16,26 @@
 
   function draw() {
     const g = ctx;
-    g.fillStyle = '#0a1f2b';
+    const field = g.createLinearGradient(0, 0, W, H);
+    field.addColorStop(0, '#0d2043');
+    field.addColorStop(.52, '#221544');
+    field.addColorStop(1, '#071428');
+    g.fillStyle = field;
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#ffffff10';
+    g.fillStyle = '#c7f4ff55';
+    for(let i=1;i<110;i++)g.fillRect(i*167%W,i*i*19%H,i%3+1,1.5);
+    g.strokeStyle = '#66c7ff60';
     g.lineWidth = 2;
     g.strokeRect(10, 10, W - 20, H - 20);
     // 砖块
     for (const b of state.bricks) {
       if (!b.alive) continue;
+      g.shadowBlur = 8;
+      g.shadowColor = b.color;
       g.fillStyle = b.color;
       roundRect(g, b.x, b.y, b.w, b.h, 6); g.fill();
-      g.fillStyle = '#ffffff33';
+      g.shadowBlur = 0;
+      g.fillStyle = '#ffffff55';
       g.fillRect(b.x + 5, b.y + 4, b.w - 10, 4);
       if (b.hp > 1) {
         g.fillStyle = '#00000055';
@@ -55,8 +64,10 @@
     roundRect(g, p.x, p.y, p.w, p.h, 7); g.fill();
     // 小球
     const b = state.ball;
+    g.shadowBlur = 14; g.shadowColor = '#ffce66';
     g.fillStyle = '#fff7e0';
     g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill();
+    g.shadowBlur = 0;
     g.strokeStyle = '#ffc96388'; g.lineWidth = 2.5;
     g.beginPath(); g.arc(b.x, b.y, b.r + 4, 0, Math.PI * 2); g.stroke();
     // 底部生命提示
@@ -205,6 +216,9 @@
   window.addEventListener('keyup', e => { const k = KEY[e.key]; if (k) keys[k] = false; });
 
   $('#start').onclick = () => { beep(560, 0.05); startGame(); };
+  $('#overlay').onclick = e => {
+    if (!e.target.closest('button')) doLaunch();
+  };
   $('#again').onclick = () => {
     if (!state || state.phase === 'over' || state.phase === 'win') startGame();
     else if (paused) pause(false);

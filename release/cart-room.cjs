@@ -1,4 +1,5 @@
 'use strict';
+const {roomFace}=require('./online-utils.cjs');
 const {sendSharedFrame}=require('./transport.cjs');
 const {randomInt}=require('node:crypto');
 const C=require('./public/cart/engine.js');
@@ -40,7 +41,7 @@ class CartRooms{
     if(r.clients.length>=8)throw Error('房间已经坐满了');
     if(r.clients.some(c=>c.nick===name))throw Error('房间里有同名同事，换个昵称试试');
    }
-   this.rooms.delete(ws);ws.nick=name;ws.cart=r;r.clients.push(ws);
+   this.rooms.delete(ws);ws.nick=name;ws.face=roomFace(msg.face,r.clients.length);ws.cart=r;r.clients.push(ws);
    this.lobby(r);this.onActivity();return;
   }
   if(msg.op==='control'){
@@ -66,7 +67,7 @@ class CartRooms{
  map(id){return Number.isInteger(id)&&C.maps[id]?id:0}
  lobby(r){
   const names=r.clients.map(c=>c.nick);
-  r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,me,map:r.map}));
+  r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,faces:r.clients.map(c=>c.face),me,map:r.map}));
  }
  frame(r){sendSharedFrame(r,C.view(r.game))}
  step(r){

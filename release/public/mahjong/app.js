@@ -77,11 +77,7 @@
     modal('选择头像','<div class="faces">'+Array.from({length:9},(_,i)=>btn('face',avatar(i),i===face?'chosen':'','data-face="'+i+'" aria-label="头像 '+(i+1)+'"')).join('')+'</div>');
   }
   function joinDialog(code=''){
-    modal('加入房间','<form id="joinForm"><input id="joinNick" maxlength="10" aria-label="加入昵称" placeholder="输入昵称" autocomplete="off" value="'+esc(nick.value)+'" required>'+
-      '<input id="code" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="四位房号" aria-label="房号" autocomplete="off" value="'+esc(code)+'" required>'+
-      '<button class="gold" type="submit">加入牌桌</button></form>','join');
-    $('#joinForm').onsubmit=e=>{e.preventDefault();nick.value=$('#joinNick').value;enter('join',$('#code').value)};
-    (nick.value?$('#code'):$('#joinNick')).focus();
+    ArcadeRoomEntry.join({name:nick.value,code,submit(name,value){nick.value=name;enter('join',value)}});
   }
   function invite(){
     const link=location.origin+'/mahjong/?room='+state.code;
@@ -93,17 +89,9 @@
   }
   function lobby(){
     const {opts,users,code,host}=state;
-    const ready=users.length>=2&&users.every(u=>u.online);
-    const slots=Array.from({length:4},(_,i)=>{
-      const u=users[i];
-      return '<div class="slot'+(u?'':' empty')+'">'+(u?avatar(u.face):'<span>+</span>')+
-        '<strong>'+esc(u?.name||'空位')+'</strong><small>'+(!u?'电脑补位':!u.online?'重连中':u.host?'房主':u.seat===state.me?'我':'已就位')+'</small></div>';
-    }).join('');
-    const modes=Object.entries(R.modes).map(([k,v])=>btn('tableMode',v,'','data-mode="'+k+'" aria-pressed="'+(opts.mode===k)+'" '+(host?'':'disabled'))).join('');
-    $('#lobby').innerHTML='<div class="roomBox"><div class="row"><h2>房间 <b>'+code+'</b></h2>'+btn('invite',icon('copy')+'复制邀请')+'</div>'+
-      '<div class="slots">'+slots+'</div><div class="modes">'+modes+'</div><div class="optionRow"><span>换三张 <i></i> 定缺</span>'+
-      '<label class="redOption"><span class="redIcon">中</span>红中癞子<input type="checkbox" id="roomRed" role="switch" aria-label="红中癞子" '+(opts.red?'checked ':'')+(host?'':'disabled')+'></label></div>'+
-      btn('start',host?ready?'开始对局':users.length<2?'等待牌友加入':'等待牌友重连':'等待房主开局','gold',host&&ready?'':'disabled')+'</div>';
+    $('#lobby').innerHTML=ArcadeLobby.render({code,host,me:state.me,users,fill:4,copy:'invite',
+      fields:{mode:['玩法',opts.mode,R.modes],red:['红中癞子',+opts.red,['无癞子','红中癞子']]},
+      summary:['换三张','定缺'],apply:({mode,red})=>send('settings',{mode,red:red==='1'})});
   }
   function breakdown(g){
     const log=g.log.map(ev=>{
@@ -277,7 +265,7 @@
     mode:b=>preferences({mode:b.dataset.mode}),avatar:chooseFace,face:b=>{face=+b.dataset.face;save('face',face);D.close();home()},
     solo:()=>enter('solo'),create:()=>enter('create'),join:()=>joinDialog(),invite,
     start:()=>send('start'),again:()=>send('again'),lobby:()=>send('lobby'),leave,
-    tableMode:b=>send('settings',{mode:b.dataset.mode}),close:()=>D.close(),help:rules,
+    close:()=>D.close(),help:rules,
     speed:()=>{fast=!state.fast;save('fast',fast?'1':'0');send('speed',{fast})},
     auto:()=>send('auto',{on:!auto()}),audio:()=>{sound=!sound;save('sound',sound?'1':'0');soundView();tone('choose')},
     history:()=>modal('计分明细',breakdown(state.game),'wide'),result:results,
@@ -293,7 +281,6 @@
   document.addEventListener('change',e=>{
     if(e.target.id==='motion')window.MJMotion.update(e.target.value);
     if(e.target.id==='red')preferences({red:e.target.checked});
-    if(e.target.id==='roomRed')send('settings',{red:e.target.checked});
   });
   $('#back').onclick=e=>{if(state){e.preventDefault();confirmLeave()}};
   $('#play').oncontextmenu=e=>{

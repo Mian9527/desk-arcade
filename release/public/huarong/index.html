@@ -14,7 +14,7 @@
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
-<body>
+<body class="huarong">
 <header>
   <a href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
@@ -35,6 +35,7 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
+      <h2 class="gameTitle">华容脱困</h2>
       <div class="stats">
         <div class="stat"><small>步数</small><b id="moves">0</b></div>
         <div class="stat"><small>最少步数纪录</small><b id="best">—</b></div>
@@ -65,12 +66,12 @@
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <h2 id="guideTitle">玩法说明</h2>
+  <h2 id="guideTitle">华容脱困 · 玩法</h2>
   <ul>
-    <li>棋盘 4 列 5 行，共有 10 枚棋子，留出 2 个空格。</li>
-    <li>点选一枚棋子后，用方向键、WASD、滑动或点击它旁边的空位，把棋子向上下左右挪一格。</li>
-    <li>目标是把 2×2 的「曹操」移动到棋盘最下方中间，对准出口即获胜。</li>
-    <li>四个布局的难度不同，步数越少越好。</li>
+    <li><strong>初始布局</strong>棋盘 4 列 5 行，共有 10 枚棋子，留出 2 个空格。</li>
+    <li><strong>移动棋子</strong>点选一枚棋子后，用方向键、WASD、滑动或点击它旁边的空位，把棋子向上下左右挪一格。</li>
+    <li><strong>脱困目标</strong>目标是把 2×2 的「曹操」移动到棋盘最下方中间，对准出口即获胜。</li>
+    <li><strong>步数记录</strong>四个布局的难度不同，步数越少越好。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

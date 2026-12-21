@@ -251,13 +251,13 @@ const Ximah = (() => {
     remove(p.h,t);p.d.push(t);s.last={i:s.turn,t};s.phase='react';
     log(s,who+'打出 '+label(t));
   }
-  function resolve(s,human){
+  function resolve(s,answers){
     const from=s.turn,t=s.last.t,winners=[];
     let call=null;
     for(let n=1;n<4;n++){
       const i=(from+n)%4,p=s.p[i],v=view(s,i),o=options(v);
       if(!o.length)continue;
-      const a=i===0?human:choose(v,o);
+      const a=answers[i];
       if(a==='win')winners.push(i);
       else{
         if(o.includes('win'))p.miss.push(t);
@@ -279,19 +279,27 @@ const Ximah = (() => {
     log(s,names[i]+({chi:'吃',pong:'碰',open:'明杠'})[k]+label(t));
     if(k==='open'){kong(s,i,k,t,from);draw(s,i,true)}
   }
+  // Network seats submit independently. Validate the entire batch before any
+  // player is charged, locked out of a claim or given a draw.
+  function tableStep(s,answers){
+    if(s.phase==='end'||!Array.isArray(answers)||answers.length!==4)throw Error('当前不可操作');
+    for(const i of seats){
+      const o=legal(s,i);
+      if(o.length?!o.includes(answers[i]):answers[i]!=null)throw Error('当前不可操作');
+    }
+    if(s.phase==='pao'){
+      for(const i of seats)s.p[i].pao=num(answers[i]);
+      s.phase='play';log(s,'下炮完毕 · '+names[s.dealer]+'先出');
+    }else if(s.phase==='play')play(s,answers[s.turn]);
+    else resolve(s,answers);
+    return s;
+  }
   function step(s,a='auto'){
     const o=legal(s);
     if(o.length?!o.includes(a):a!=='auto'||s.phase==='end')throw Error('当前不可操作');
     s.history.push(a);
-    switch(s.phase){
-      case 'end':s.dealer=s.next;deal(s);break;
-      case 'pao':
-        for(const i of seats)s.p[i].pao=num(i?choose(view(s,i)):a);
-        s.phase='play';log(s,'下炮完毕 · '+names[s.dealer]+'先出');break;
-      case 'play':play(s,s.turn?choose(view(s,s.turn)):a);break;
-      default:resolve(s,a);
-    }
-    return s;
+    if(s.phase==='end'){s.dealer=s.next;deal(s);return s}
+    return tableStep(s,seats.map(i=>i?choose(view(s,i)):o.length?a:null));
   }
   function pack(s){
     const r=s.r;
@@ -307,6 +315,6 @@ const Ximah = (() => {
       return pack(s)===raw?s:null;
     }catch{return null}
   }
-  return {names,profiles,rules,label,count,win,left,start,step,view,options,legal,waits,distance,choose,pack,unpack};
+  return {names,profiles,rules,label,count,win,left,start,step,tableStep,view,options,legal,waits,distance,choose,pack,unpack};
 })();
 if(typeof module!=='undefined')module.exports=Ximah;

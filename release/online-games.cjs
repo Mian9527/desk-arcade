@@ -1,0 +1,21 @@
+'use strict';
+// Shared by the hall generator and the server. Each entry is a playable rules
+// adapter, not a second catalog entry. Keep the engine imports lazy.
+const games={
+  rainbow:require('./online-rainbow.cjs'),
+  ...require('./online-extra.cjs'),
+  ...require('./online-boards.cjs'),
+  ...require('./online-tiles.cjs'),
+  ...require('./online-cards.cjs'),
+  ...require('./online-classic.cjs'),
+  ...require('./online-tokens.cjs'),
+  ...require('./online-partners.cjs'),
+  ...require('./online-tricks.cjs'),
+  ...require('./online-puzzles.cjs'),
+  ...require('./online-sports.cjs'),
+  ...require('./online-live.cjs'),
+  ...require('./online-strategy.cjs'),
+  ...require('./online-coop.cjs'),
+  ...require('./online-shared.cjs')
+};
+module.exports=games;

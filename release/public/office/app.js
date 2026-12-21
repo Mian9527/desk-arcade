@@ -152,11 +152,9 @@
    '<div class="row">'+ask('home',game?'回到首页':'退出房间','cream')+options+'</div>');
  }
  function room(code=''){
-  popup('room','和同事玩',
-   '<label class="roomLine">昵称<input id="nameInput" autocomplete="off" maxlength="10" placeholder="你的昵称" value="'+escape(get('office-name'))+'"></label>'+
-   '<label class="roomLine">房间号<input id="codeInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="四位数字" value="'+escape(code)+'"></label>'+
-   '<div id="problem" role="alert"></div><div class="row">'+ask('create','创建房间','teal')+ask('join','加入房间','gold')+'</div>','home');
-  if(!$('#nameInput').value)$('#nameInput').focus();
+  popup('room','好友联机',ArcadeLobby.entry({id:'nameInput',name:get('office-name')||ArcadeRoomEntry.nickname(),extra:'<div id="problem" role="alert"></div>'}),'home');
+  ArcadeLobby.identity();
+ if(code)joinBox(code);else if(!$('#nameInput').value)$('#nameInput').focus();
  }
  function error(msg){
   if($('#problem'))put($('#problem'),msg);
@@ -165,16 +163,24 @@
  function waiting(){
   const r=lobby;
   host=r.me===0;started=false;game=state=null;play.hidden=true;home.hidden=false;
-  const people=r.names.map((n,i)=>{
-   const chief=i===r.chief,b=host?'button':'div';
-   return '<'+b+' class="badge '+(chief?'chosen':'')+'" '+(host?'data-act="select" data-index="'+i+'"':'')+'><img alt="" src="'+(chief?'chief':'cat')+'.svg"><span>'+escape(n)+(r.me===i?'（我）':'')+'<small>'+(chief?'主管':'员工')+(i===0?' · 房主':'')+'</small></span></'+b+'>';
-  }).join('');
-  const hint=r.names.length<2?'把房间号发给同事，满 2 人就能开局。':(host?'点击头像指定主管':'等待房主开始')+' · 员工各 '+O.taskCount(r.names.length-1)+' 个任务';
-  popup('lobby','房间 '+r.code,'<div id="roster">'+people+'</div><p>'+hint+'</p><div id="problem" role="alert"></div>'+
-   '<div class="row">'+ask('home','退出房间','cream')+(host?'<button class="gold" data-act="start" '+(r.names.length<2?'disabled':'')+'>开始游戏</button>':'')+'</div>');
+  popup('lobby','房间 '+r.code,ArcadeLobby.render({code:r.code,host,me:r.me,max:8,key:'act',leave:'home',
+   users:r.names.map((name,i)=>({name,face:r.faces?.[i],role:i===r.chief?'主管':'员工'})),
+   fields:{chief:['主管',r.chief,r.names,false]},summary:['每人 '+O.taskCount(r.names.length-1)+' 个任务'],
+   apply:v=>send({op:'chief',index:+v.chief})})+'<div id="problem" role="alert"></div>');
  }
- async function connect(op){
-  const name=$('#nameInput').value.trim(),code=$('#codeInput').value.trim();
+ function copyInvite(){
+  const field=document.createElement('textarea');
+  field.value=location.origin+'/office/?room='+lobby.code;
+  field.style.cssText='position:fixed;left:-9999px';document.body.append(field);field.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}field.remove();
+  put($('#problem'),ok?'已复制邀请链接':field.value);
+ }
+ function joinBox(code){
+  const nick=$('#nameInput');
+  ArcadeRoomEntry.join({name:nick.value,code,submit(name,value){nick.value=name;connect('join',value)}});
+ }
+ async function connect(op,code){
+  const name=$('#nameInput').value.trim();
   if(!name)return error('先填一个昵称');
   if(op==='join'&&!/^\d{4}$/.test(code))return error('请输入四位房间号');
   set('office-name',name);
@@ -185,7 +191,7 @@
   if(ws){const old=ws;ws=null;old.close()}
   const conn=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/office/play');
   window.ArcadeChat?.attach(conn);
-  conn.onopen=()=>{if(ws===conn)send({op,name,code})};
+  conn.onopen=()=>{if(ws===conn)send({op,name,face:ArcadeLobby.face(),code})};
   conn.onclose=()=>{
    if(conn!==ws)return;
    ws=null;
@@ -425,7 +431,7 @@
    replay:()=>solo(role),resume:()=>{paused=false;last=performance.now();dismiss()},
    guide,use:()=>action(),track:el=>action(Number(el.dataset.index)),audio:()=>{sound=!sound;set('office-sound',sound?'1':'0');soundUI();note(784)},
    pad:()=>notes(true),back:()=>notes(false),
-   create:()=>connect('create'),join:()=>connect('join'),start:()=>send({op:'start'}),
+   copy:copyInvite,create:()=>connect('create'),join:()=>joinBox(),start:()=>send({op:'start'}),
    again:()=>send({op:'again'}),select:el=>send({op:'chief',index:Number(el.dataset.index)})
  };
  document.addEventListener('click',e=>{
@@ -446,7 +452,7 @@
    }
    if(!pad.hidden)return;
    if(e.target instanceof HTMLInputElement){
-    if(e.key==='Enter'&&mode==='room'&&!e.repeat)$('#dialog [data-act='+($('#codeInput').value?'join':'create')+']').click();
+    if(e.key==='Enter'&&mode==='room'&&!e.repeat)$('#dialog [data-act=create]').click();
     return;
    }
    if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)notes(true);return}
