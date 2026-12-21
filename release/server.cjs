@@ -67,7 +67,7 @@ const services={
   parcel:new ParcelRooms(),
   cart:new CartRooms(),
   office:new OfficeRooms(),
-  dungeon:soloPresence(),
+  dungeon:new OnlineRooms('dungeon',onlineGames.dungeon),
   tanks:new TankRooms(),
   arena:new Tables(path.join(data,'arena.sqlite')),
   auction:new Auction(path.join(data,'auction.sqlite')),
@@ -110,7 +110,7 @@ loadAssets(root,'/');
 // the network client and the public renderer for the selected game.
 const roomPage=assets.get('/online.html').buf.toString();
 assets.delete('/online.html');
-for(const {id,title} of catalog){
+for(const {id,title} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
   const spec=onlineGames[id];
   if(!spec)continue;
   const url='/'+id+'/',local=assets.get(url+'index.html').buf.toString();
@@ -120,7 +120,7 @@ for(const {id,title} of catalog){
       .replace('<head>','<head><script src="/online-clock.js"></script><script defer src="/solo.js" data-shared></script>');
     addAsset(url+'shared.html',Buffer.from(embedded),'.html');
   }
-  const cover=['/art/'+id+'-cover.webp',url+'cover.webp',url+'cover.svg'].find(p=>assets.has(p));
+  const cover=['/art/'+id+'-cover.webp',url+'cover.webp',url+'cover.svg',url+'art/keyart.jpg'].find(p=>assets.has(p));
   const scripts=spec.kind==='flight'?['engine.js','map.js']:spec.kind==='tiles'?['/mahjong/tiles.js','/online-table.js']:spec.scripts||[];
   const page=roomPage.replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
     .replace('<!-- canvas -->',spec.canvas?`<canvas id="sheet" width="${spec.canvas[0]}" height="${spec.canvas[1]}" aria-label="${title}"></canvas>`:'')

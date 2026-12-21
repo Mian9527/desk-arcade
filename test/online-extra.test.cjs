@@ -3,11 +3,11 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const games=require('../release/online-games.cjs'),{OnlineRooms}=require('../release/online-room.cjs');
 const extra=require('../release/online-extra.cjs');
 const ids='minesweeper sokoban huarong merge matchthree jigsaw reversi fourline spider freecell zhajinhua douniu pingpong breakout snake'.split(' ');
-test('本批仅四款联机，十五份玩法页均可从首页进入',()=>{
+test('本批六款联机，十五份玩法页均可从首页进入',()=>{
  const readme=fs.readFileSync('README.md','utf8');
  const hall=fs.readFileSync('release/public/index.html','utf8');
  for(const id of ids){
-  assert.equal(!!games[id],['fourline','reversi','douniu','zhajinhua'].includes(id),id);
+  assert.equal(!!games[id],['fourline','reversi','douniu','zhajinhua','snake','matchthree'].includes(id),id);
   const doc='docs/games/'+id+'.md';
   assert.ok(readme.includes(']('+doc+')'));
   assert.equal(fs.readFileSync(doc,'utf8').includes('?online=1'),!!games[id]);

@@ -2,6 +2,7 @@
 // Shared by the hall generator and the server. Each entry is a playable rules
 // adapter, not a second catalog entry. Keep the engine imports lazy.
 const games={
+  ...require('./online-arena-games.cjs'),
   hexland:require('./online-hexland.cjs'),
   rainbow:require('./online-rainbow.cjs'),
   ...require('./online-extra.cjs'),

@@ -2,6 +2,7 @@
 (()=>{
   const canvas=document.getElementById('sheet');
   const labels={
+    snake:['加速'],dungeon:['职业技能','冲刺'],
     tennis:['平击','短球','挑高'],volley:['传球','进攻','换人'],
     lantern:['舞狮','腾跃','击鼓','抛球'],boxing:['刺拳','摆拳','闪避','防守'],
     hoops:['投篮','传球','挡拆','加速'],rally:['漂移','喷射'],baseball:['直球','滑球','变速','坏球']
@@ -32,6 +33,7 @@
   function paint(g,me){
     const {s,kind,elapsed}=g.board;
     switch(kind){
+      case 'snake':case 'dungeon':ArenaPaint(canvas,s,me,kind);break;
       case 'tennis':{
         painter??=stadium(canvas,Tennis);
         const inputs=[{},{}];
@@ -67,6 +69,12 @@
     if(!session)return;
     const {$,room}=session;
     $('status').textContent=g.status;
+    if(g.board.kind==='dungeon'){
+      const skill=$('moves').querySelector('[data-key="16"]');
+      const p=g.board.s.team[room.me];
+      const title=(g.board.s.ticks<0?'换职业':['震地','连射','雷击','治疗'][p.role])+' J';
+      if(skill&&skill.textContent!==title)skill.textContent=title;
+    }
     [...$('players').children].forEach((el,i)=>{
       const points=el.querySelector('.score'),info=el.querySelector('small');
       if(points)points.textContent=g.scores[i];
@@ -101,6 +109,8 @@
     for(const [i,label] of ['←','→','↑','↓'].entries())pad.append(control(label,1<<i));
     labels[kind].forEach((text,i)=>actions.append(control(text+' '+codes[i].slice(-1),16<<i)));
     $('prompt').textContent=kind==='rally'?'自动给油 · 左右转向 · ↓ 刹车':'WASD 或方向键移动，按键或触摸操作。';
+    if(kind==='snake')$('prompt').textContent='方向键转向 · 按住 J 加速 · 白圈是你';
+    if(kind==='dungeon')$('prompt').textContent='自动攻击 · J 切换职业或释放技能 · K 冲刺 · 靠近倒地队友救援';
     if(kind==='rally'||kind==='boxing')pad.children[2].hidden=true;
     if(kind==='boxing')pad.children[3].hidden=true;
     last=0;tick(g);

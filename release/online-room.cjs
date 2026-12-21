@@ -100,7 +100,11 @@ class OnlineRooms{
       r.game.driver.finish();frame(r.game);return this.advance(r);
     }
     if(op==='control'){
-      if(playable(r)&&r.game.driver.tick&&m.rev===r.rev&&Number.isInteger(m.keys)&&m.keys>=0&&m.keys<4096){
+      if(playable(r)&&r.game.driver.tick&&present(r)&&m.rev===r.rev&&Number.isInteger(m.keys)&&m.keys>=0&&m.keys<4096){
+        if(r.game.driver.control){
+          r.game.driver.control(u.seat,m.keys,m.serial);
+          return;
+        }
         u.pressed|=m.keys&~u.keys;
         u.keys=m.keys;
       }
@@ -141,7 +145,7 @@ class OnlineRooms{
       const game={driver,step:0};
       frame(game);
       r.game=game;r.humans=n;r.count=count;
-      r.users.forEach((v,i)=>{v.seat=i;v.auto=false});
+      r.users.forEach((v,i)=>{v.seat=i;v.auto=false;v.keys=v.pressed=0});
       return this.advance(r);
     }
     throw Error('当前不能进行此操作');
@@ -264,7 +268,7 @@ class OnlineRooms{
       }
       this.rooms.delete(ws);
       clearTimeout(u.expire);
-      u.ws=ws;ws.cabinet=r;u.auto=false;
+      u.ws=ws;ws.cabinet=r;u.auto=false;u.keys=u.pressed=0;
       this.schedule(r);this.sync(r);this.onActivity();return;
     }
     send(ws,{type:'gone',reason:'原座位已过期或房间已关闭'});
