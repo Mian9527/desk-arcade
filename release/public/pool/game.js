@@ -72,8 +72,9 @@
     stamp=performance.now();dirty=true;
   }
   function hide(){if(sheet.open)sheet.close();exitSheet=null}
-  function modal(tag,title,body,choices,back){
+  function modal(tag,title,body,choices,back,rulesOpen=false){
     active(false);exitSheet=back;
+    $('sheet').classList.toggle('arcade-manual',rulesOpen);
     $('tag').textContent=tag;$('heading').textContent=title;$('copy').textContent=body;
     $('close').hidden=!back;$('choices').replaceChildren();
     for(const [label,fn,detail,gold] of choices){
@@ -143,12 +144,12 @@
   function rules(back){
     modal('本厅休闲细则','八球规则',
       '开球　头线后摆白球。进任意目标球可续打，黑八复位，暂不分组。无进球时至少四颗不同目标球碰库。\n\n分组　开球后首次合法进球，以最先落袋的普通球定全色（1–7）或花色（9–15）。开放球台不得先碰黑八。合法打进己方球续杆，对方球落袋不复位。\n\n犯规　白球落袋、空碰、首碰错误或碰球后无球落袋且无球碰库，对手全台自由球。\n\n黑八　必须在出杆前已清完本组，单独打黑八，任意袋有效，无需报袋。早进、同杆清组带进黑八或进黑同时犯规均判负。',[
-        ['操作教学',()=>teach(back)],['知道了',back,null,true]],back);
+        ['操作教学',()=>teach(back)],['知道了',back,null,true]],back,true);
   }
   function teach(back){
     modal('瞄准 · 出杆 · 走位','新手教学',
       '① 点按目标方向或在桌面拖动。白虚线是白球路线，圆圈为碰撞位置，红圈表示首碰犯规。金线看目标球，青线看白球偏转或反弹，仅作方向参考。\n\n② 用 − / ＋ 微调。点选白球杆法盘，上为跟进，下为回拉，左右塞改变碰库反弹。点杆法文字回中杆。调力度后按「击球」。\n\n③ 自由球或开球时点「摆球」，在合法位置点按，再点「摆好」。练习可先点任意球再拖动。\n\n键盘　← → 微调，↑ ↓ 改力度，空格击球，Esc 暂停。首试推荐「残局速打」第一关，直接用初始瞄准和 25% 力度。',[
-        ['八球规则',()=>rules(back)],['知道了',back,null,true]],back);
+        ['八球规则',()=>rules(back)],['知道了',back,null,true]],back,true);
   }
   $('learn').onclick=()=>teach(home);
   $('help').onclick=()=>rules(s?resume:home);

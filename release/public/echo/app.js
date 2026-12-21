@@ -85,7 +85,7 @@ function dismiss(){
 }
 
 function help(){
- modal('分身作战手册','help',`<div class="manual">
+ modal('分身作战手册','help',`<div class="manual" data-manual>
  <div>${icon('clock')}<p><b>10 秒一轮</b>每轮留下一个分身，之后每轮都按原路线移动，向原来的方向射击。试试先守路口，下一轮让分身掩护你抢核心。</p></div>
  <div>${icon('target')}<p><b>移动与开火</b>WASD 或方向键移动。默认自动瞄准射击，按住鼠标左键手动瞄准。数字键 1、2、3 切换双枪、霰弹和光束。</p></div>
  <div>${icon('warp')}<p><b>穿越火线</b>空格或右键冲刺，闪避子弹并撞伤敌人。每轮可按一次 Q，回到 2 秒前的位置，最多恢复 36 点生命。</p></div>

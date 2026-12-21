@@ -115,7 +115,7 @@
       '<p>两人轮流画一条边，只能连接横向或纵向相邻的两点。已经画过的边不能重画。</p>'+
       '<svg class="demo" viewBox="0 0 300 100" aria-hidden="true"><rect x="160" y="12" width="128" height="70" fill="#ffddc3"/><path stroke="#0088a3" fill="none" stroke-width="5" d="M12 12h100v70H12zM160 12h128v70H160z"/><path d="M62 12v70" stroke="#dc4935" stroke-dasharray="6 4" stroke-width="4"/><path stroke="#dc4935" stroke-width="6" d="M224 12v70"/><path d="M122 47h26m-9-9 9 9-9 9" stroke="#173750" stroke-width="3" fill="none"/><g fill="#173750">'+[12,62,112,160,224,288].map(x=>[12,82].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')).join('')+'</g><text x="173" y="56" fill="#ae3322" font-size="24">+1　 +1</text></svg>'+
       '<p>谁画出第四条边，谁就占领这格，得 1 分并必须继续。补上两格共用的最后一边可同时得 2 分。边的颜色不影响归属，灰色实线为预置边。</p>'+
-      '<h3>胜负与策略</h3><p>所有格子填满后，格多者胜，相同则和局。残局另按目标判定。开局尽量别画出第三边。若不得不送分，找短链送出。有时让出最后两格，就能逼对方先打开下一条长链。</p>'+
+      '<h3 data-manual>胜负与策略</h3><p>所有格子填满后，格多者胜，相同则和局。残局另按目标判定。开局尽量别画出第三边。若不得不送分，找短链送出。有时让出最后两格，就能逼对方先打开下一条长链。</p>'+
       '<h3>操作</h3><p>点虚线，或按住滑动预览后松手落笔。方向键选边，回车或空格落笔。按 H 提示、U 撤销、Esc 暂停。边上的白点表示最新一笔。每笔自动保存，普通对局和杯赛分别留一份。</p>'+btn('close','知道了','primary wide'));
   }
   function configure(mode) {

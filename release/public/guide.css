@@ -102,4 +102,87 @@ body>a.arcade-online:hover{background:#175668}
 body>a.arcade-online:focus-visible{outline:3px solid #ffb74c;outline-offset:2px}
 @media(max-width:650px),(max-height:540px){
   body>a.arcade-online{bottom:8px;left:8px;height:37px;font-size:13px;padding:0 10px}
+
+/* Only style live manuals. Shared dialogs lose the marker when their contents
+   are replaced. Keep the game's controls, diagrams and return callbacks. */
+@scope (:is(
+  :has(> h2 > .arcade-guide-close:not([hidden])),
+  .arcade-manual, .rulebook, #modal:has(.guideTabs),
+  dialog:has(#guideClose:not([hidden])),
+  :is(dialog, [role=dialog], article.sheet, article.guide, section.page,
+      section.dialog, #panel:not(#pop > div), #modal:not(:has(> section.dialog)), #dialog, section#sheet > article, #layer > article):has([data-manual])
+)){
+  :scope{
+    --manual-active:1;
+    box-sizing:border-box!important;
+    width:min(740px,94vw)!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:90dvh!important;
+    overflow:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-color:#60878a #102431;
+    padding:0 clamp(16px,3vw,32px) 24px!important;
+    background:#102431!important;
+    border:1px solid #45626d!important;
+    border-radius:20px!important;
+    box-shadow:0 24px 72px #03101ca8!important;
+    color:#e3edf1!important;
+    text-align:left!important;
+    font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif!important;
+    text-shadow:none!important;
+    letter-spacing:normal!important;
+    overflow-wrap:anywhere;
+  }
+  :scope::backdrop{background:#03111dc9!important}
+  :scope > :is(h2,header,form:has(h2),div:has(>h2),.sheetHeading,.modalTitle){
+    position:sticky!important;
+    top:0!important;
+    z-index:10!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:12px;
+    margin:0 0 18px!important;
+    padding:14px 0!important;
+    border:0!important;
+    border-bottom:1px solid #38505c!important;
+    background:#102431!important;
+  }
+  h2, .modalTitle h3{
+    --guide-surface:#102431!important;
+    color:#fff!important;
+    font:700 clamp(21px,2vw,26px)/1.35 system-ui,"Microsoft YaHei",sans-serif!important;
+    letter-spacing:normal!important;
+    text-align:left!important;
+    text-shadow:none!important;
+  }
+  :scope > * > h2{margin:0!important}
+  :is(h3,h4):not(.modalTitle h3){
+    color:#7ae4ce!important;
+    font:700 18px/1.5 system-ui,"Microsoft YaHei",sans-serif!important;
+    margin:20px 0 6px!important;
+    text-align:left!important;
+  }
+  :is(p,li):not(button *){
+    color:#d7e6eb!important;
+    font:400 16px/1.8 system-ui,"Microsoft YaHei",sans-serif!important;
+    text-align:left!important;
+    text-shadow:none!important;
+    letter-spacing:normal!important;
+  }
+  p{margin:8px 0 14px!important}
+  :is(p,li) :is(b,strong){color:#83e7d5!important}
+  button.arcade-guide-close{
+    color:#9cf2e2!important;
+    border:1px solid #40626a!important;
+    border-radius:50%!important;
+    background:#1c3944!important;
+  }
+  button.arcade-guide-close:hover{background:#315561!important}
+  @media(max-height:540px){
+    :scope{max-height:96dvh!important}
+    :scope > :is(h2,header,.sheetHeading,.modalTitle){padding-block:5px!important}
+  }
 }

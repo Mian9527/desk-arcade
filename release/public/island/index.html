@@ -16,6 +16,7 @@
 <link rel="preload" as="image" href="./lantern.jpg">
 <link rel="stylesheet" href="./island.css">
 <script type="module" src="./island.js"></script>
+<link rel="stylesheet" href="/guide.css">
 </head>
 <body>
 <main id="stage">
@@ -36,5 +37,27 @@
   <textarea id="paper" aria-label="随手记" spellcheck="false" placeholder="写点什么…"></textarea>
 </section>
 <noscript>请在浏览器中启用 JavaScript 后进入小岛。</noscript>
+<dialog id="islandManual" class="arcade-manual" aria-labelledby="islandTitle">
+  <h2 id="islandTitle">岛主手册<button class="arcade-guide-close" aria-label="关闭"></button></h2>
+  <h3>瞄准鱼群</h3>
+  <p>在码头点大黄或按空格去钓鱼。按 1、2、3 选水域，A / D 微调，L 切换钓场。按住空格或左键蓄力，指针到金线时松开。投得越准、越远，越容易遇到稀有鱼。</p>
+  <h3>咬钩与遛鱼</h3>
+  <p>浮漂轻动时先等，看到「咬钩了」再按空格或左键。按 P 开启舒缓模式，咬钩会一直等你。</p>
+  <p>按住收线，松开降张力。鱼冲刺时用 A / D 朝反方向压竿。张力偏低或鱼疲劳时，按右键或 S 抢收一段。</p>
+  <h3>完美收竿</h3>
+  <p>命中至少 72%，0.66 秒内提竿，至少 74% 的时间在绿区，张力低于 92%。稀有、传说鱼还需压竿或抢收一次。完美收竿能多卖一半。</p>
+  <h3>经营鱼铺</h3>
+  <p>底价是直接卖价的 1.25 倍，热卖鱼为 2.25 倍。满摊加 10%，两尾以上同种加 15%。等第二、三位买家有风险。</p>
+  <p>每次收摊，鱼塘里的鱼长大一阶段，身价增加基础价的 35%。两尾同种成鱼配对，幼鱼进鱼篓。星砂能保证闪光。</p>
+  <h3>配饵与扩建</h3>
+  <p>在风车组合两份原料调配鱼饵。收摊补给海藻和鲜虾。每三天、每钓四尾、修复灯塔后每天都能得到星砂。</p>
+  <p>钓获 4 尾、12 尾解锁新钓场，扩建 4 次可重启灯塔。拖动画面平移，Shift 加拖动旋转，滚轮缩放，R 复位。</p>
+  <h3>水族馆</h3>
+  <p>点鱼跟拍，A / D 切换，F 退出。点空白处投食。H 隐藏界面，R 复位，N 切换夜景，F8 切换静音观赏模式。</p>
+  <p>每种鱼增加 1 金币，闪光鱼额外加 2，稀有和传说鱼额外加 1。门票每 5 分钟结算，离线最多计 2 小时，灯塔翻倍。</p>
+  <h3>小岛快捷键</h3>
+  <p>I 鱼篓，J 图鉴，D 委托，G 渔具，U 扩建，C 配饵，S 鱼铺，T 水族馆。</p>
+  <p>B 切换便笺，P 暂停，M 开关声音，F11 切换全屏，Esc 返回。渔获和经营自动保存，未完成的钓竿进度不保留。</p>
+</dialog>
 </body>
 </html>

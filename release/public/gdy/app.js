@@ -114,7 +114,7 @@ function saveSettings(){
 }
 function manual(){
   const o=state?.opts||prefs;
-  dialog('干瞪眼玩法','<div class="instructions"><h3>先出完就赢</h3>'+
+  dialog('干瞪眼玩法','<div class="instructions"><h3 data-manual>先出完就赢</h3>'+
     '<p>2 至 4 人用一副牌（54 张），5 至 6 人用两副牌（108 张），电脑也算人数。庄家 6 张，其他人 5 张。庄家先出，从右手边开始逆时针接牌。上一局赢家坐庄。</p>'+
     '<h3>同牌型、同张数，只大一点</h3>'+
     '<div class="samples">'+[[[16],[21]],[[12,13],[18,19]],[[0,5,10],[6,11,14]],[[8,9,14,15],[12,13,16,17]]].map(([a,b])=>
