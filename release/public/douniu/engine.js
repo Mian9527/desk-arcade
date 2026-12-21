@@ -41,14 +41,14 @@ const Douniu = (() => {
     const count = {};
     for (const c of cards) count[c.r] = (count[c.r] || 0) + 1;
     const four = Object.values(count).some(v => v === 4);
-    const fiveFlower = cards.every(c => c.r >= 11);
+    const fiveFlower = cards.every(c => c.r >= 11 && c.r <= 13);
     const high = ranks[0];
     if (four) return { niu: 0, mult: 5, name: '炸弹', high, ranks, suits, kind: 5 };
     if (fiveFlower) return { niu: 0, mult: 4, name: '五花牛', high, ranks, suits, kind: 4 };
     if (!best) return { niu: 0, mult: 1, name: '没牛', high, ranks, suits, kind: 0 };
     const names = { 1: '牛一', 2: '牛二', 3: '牛三', 4: '牛四', 5: '牛五', 6: '牛六', 7: '牛七', 8: '牛八', 9: '牛九', 10: '牛牛' };
     const mult = best.niu === 10 ? 3 : best.niu >= 7 ? 2 : 1;
-    return { niu: best.niu, mult, name: names[best.niu], high, ranks, suits, kind: 1 + (best.niu === 0 ? 10 : best.niu), rest: best.rest, triple: best.triple };
+    return { niu: best.niu, mult, name: names[best.niu], high, ranks, suits, kind: 1, rest: best.rest, triple: best.triple };
   }
 
   function strengthOrder(e) {
@@ -144,6 +144,97 @@ const Douniu = (() => {
     return deal(state, rng);
   }
 
-  return { NAMES, SUITS, START_CHIPS, MAX_STAKE, makeDeck, shuffle, evaluate, compare, create, deal, setStake, settle, next, rankText, cardText, strengthOrder };
+  // 单机积分赛。决策时只传入四张明牌，末张在下注完成后才发。
+  function tournament(rounds = 8, rng = Math.random) {
+    if (![8, 16].includes(rounds)) throw new RangeError('局数无效');
+    const s = create();
+    s.rounds = rounds;
+    s.history = [];
+    s.players.forEach(p => p.chips = 0);
+    return openRound(s, rng);
+  }
+
+  function openRound(s, rng = Math.random) {
+    if (s.phase !== 'ready' && s.phase !== 'reveal') return false;
+    const deck = shuffle(makeDeck(), rng);
+    s.hand++;
+    s.phase = 'bid';
+    s.banker = -1;
+    s.rate = 1;
+    s.results = [];
+    s.players.forEach((p, i) => {
+      Object.assign(p, { cards: deck.slice(i * 4, i * 4 + 4), bid: 0, stake: 0, hand: null, delta: 0 });
+    });
+    s.river = deck.slice(16, 20);
+    return s;
+  }
+
+  // 估计未知牌里有多少张能组成大牛。阿福谨慎，小满偏好高上限，老 K 进取。
+  function choice(cards, i, bidding, rng) {
+    const outs = makeDeck().filter(c => !cards.some(x => x.r === c.r && x.s === c.s));
+    const ranks = outs.map(c => strengthOrder(evaluate([...cards, c])));
+    const good = ranks.filter(n => n >= 7).length;
+    const top = ranks.filter(n => n >= 10).length;
+    const risk = [0, -4, top >= 4 ? 4 : -1, 3][i];
+    const value = good + risk + rng() * 8;
+    return bidding ? Math.max(0, Math.min(4, Math.floor((value - 10) / 3)))
+      : value >= 21 ? 3 : value >= 15 ? 2 : 1;
+  }
+
+  function bid(s, n, rng = Math.random) {
+    if (s.phase !== 'bid' || !Number.isInteger(n) || n < 0 || n > 4) return false;
+    s.players.forEach((p, i) => p.bid = i ? choice(p.cards, i, true, rng) : n);
+    const max = Math.max(...s.players.map(p => p.bid));
+    const tied = s.players.map((p,i) => i).filter(i => s.players[i].bid === max);
+    s.banker = tied[Math.floor(rng() * tied.length)];
+    s.rate = max || 1;
+    s.phase = 'stake';
+    return true;
+  }
+
+  function stake(s, n, rng = Math.random) {
+    if (s.phase !== 'stake' || !Number.isInteger(n) ||
+        (s.banker === 0 ? n !== 0 : n < 1 || n > 3)) return false;
+    s.players.forEach((p, i) => {
+      if (i !== s.banker) p.stake = i ? choice(p.cards, i, false, rng) : n;
+      p.cards.push(s.river[i]);
+    });
+    delete s.river;
+    s.phase = 'peek';
+    return true;
+  }
+
+  function flip(s) {
+    if (s.phase !== 'peek') return false;
+    s.phase = 'group';
+    return true;
+  }
+
+  function score(s, selected) {
+    if (s.phase !== 'group') return false;
+    const cards = s.players[0].cards;
+    const own = evaluate(cards);
+    if (own.triple) {
+      if (selected.length !== 3 || new Set(selected).size !== 3 ||
+          !selected.every(i => Number.isInteger(i) && cards[i]) ||
+          selected.reduce((sum,i) => sum + point(cards[i]), 0) % 10) return false;
+    } else if (selected.length) return false;
+    const bank = s.players[s.banker];
+    s.players.forEach(p => p.hand = evaluate(p.cards));
+    s.players.forEach((p, i) => {
+      if (i === s.banker) return;
+      const win = compare(p.hand, bank.hand) > 0;
+      const mult = (win ? p : bank).hand.mult;
+      p.delta = (win ? 1 : -1) * s.rate * p.stake * mult;
+      bank.delta -= p.delta;
+      s.results.push({ seat: i, mult, delta: p.delta });
+    });
+    s.players.forEach(p => p.chips += p.delta);
+    s.history.push({ banker: bank.name, rate: s.rate, type: own.name, delta: s.players[0].delta });
+    s.phase = s.hand === s.rounds ? 'over' : 'reveal';
+    return true;
+  }
+
+  return { tournament, openRound, bid, stake, flip, score, point, NAMES, SUITS, START_CHIPS, MAX_STAKE, makeDeck, shuffle, evaluate, compare, create, deal, setStake, settle, next, rankText, cardText, strengthOrder };
 })();
 if (typeof module !== 'undefined') module.exports = Douniu;

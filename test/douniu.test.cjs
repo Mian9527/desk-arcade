@@ -97,3 +97,55 @@ test('多局循环不会出现负筹码', () => {
   }
   assert.equal(s.banker, 23 % 4);
 });
+
+test('普通牛三牛四不等同特殊牌，A 不属于花牌', () => {
+  const hand = (...rs) => D.evaluate(rs.map((r,i) => c(r,i%4)));
+  assert.equal(D.strengthOrder(hand(2,3,5,6,7)), 3);
+  assert.equal(D.strengthOrder(hand(2,3,5,6,8)), 4);
+  assert.notEqual(hand(11,12,13,11,14).name, '五花牛');
+});
+
+test('积分赛阶段限制、三张校验、下注后发牌和整场零和', () => {
+  for (const rounds of [8,16]) {
+    const rng = seeded(rounds);
+    const s = D.tournament(rounds,rng);
+    for (let i=0;i<rounds;i++) {
+      assert.equal(s.hand,i+1);
+      assert.ok(s.players.every(p => p.cards.length === 4 && !p.hand));
+      assert.equal(D.stake(s,1),false);
+      assert.equal(D.bid(s,5),false);
+      assert.ok(D.bid(s,i%5,rng));
+      assert.equal(s.rate, Math.max(1,...s.players.map(p => p.bid)));
+      assert.equal(D.bid(s,2),false);
+      assert.equal(D.stake(s,s.banker ? 0 : 1),false);
+      assert.ok(D.stake(s,s.banker ? 3 : 0,rng));
+      assert.equal(new Set(s.players.flatMap(p => p.cards.map(D.cardText))).size,20);
+      assert.equal(D.score(s,[]),false);
+      assert.ok(D.flip(s));
+      assert.equal(D.score(s,[0,0,0]),false);
+      assert.ok(D.score(s,D.evaluate(s.players[0].cards).triple || []));
+      assert.equal(D.score(s,[]),false);
+      for (const r of s.results) {
+        const p = s.players[r.seat], b = s.players[s.banker];
+        assert.equal(r.delta, s.rate * p.stake * (D.compare(p.hand,b.hand)>0 ? p.hand.mult : -b.hand.mult));
+      }
+      assert.equal(s.players.reduce((n,p) => n+p.chips,0),0);
+      assert.equal(s.history.length,i+1);
+      if (i+1 < rounds) assert.ok(D.openRound(s,rng));
+    }
+    assert.equal(s.phase,'over');
+    assert.equal(D.openRound(s,rng),false);
+  }
+});
+
+test('电脑不读取未发的第五张牌', () => {
+  const s = D.tournament(8,seeded(77));
+  const other = structuredClone(s);
+  other.river.reverse();
+  for (const game of [s,other]) {
+    D.bid(game,2,seeded(3));
+    D.stake(game,game.banker ? 1 : 0,seeded(4));
+  }
+  const decisions = t => t.players.map(p => [p.bid,p.stake]);
+  assert.deepEqual(decisions(s),decisions(other));
+});

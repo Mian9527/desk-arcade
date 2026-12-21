@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0a1e29">
 <title>斗牛</title>
 <link rel="icon" href="/mark.svg">
+
 <link rel="stylesheet" href="/arcade-new.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
@@ -16,62 +17,51 @@
 <script defer src="game.js"></script>
 </head>
 <body class="douniu">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bull" viewBox="0 0 128 84" fill="currentColor">
+    <path d="M2 0Q22 26 44 18L56 26 38 39Q7 32 2 0M126 0Q106 26 84 18L72 26 90 39Q121 32 126 0"/>
+    <path fill-rule="evenodd" d="M64 12 86 22 94 42 82 56 80 72 64 82 48 72 46 56 34 42 42 22ZM42 36 57 41 58 47 50 45ZM86 36 71 41 70 47 78 45ZM53 59 50 69 64 76 78 69 75 59ZM55 63 61 65 60 69 55 67ZM73 63 67 65 68 69 73 67Z"/>
+  </symbol>
+</svg>
+<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
 <header>
-  <a href="/">‹ 返回街机厅</a>
-  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+  <a href="/" id="exit">‹ 返回街机厅</a>
+  <strong>斗牛 <em>◆</em> 四张抢庄</strong>
+  <nav><button id="record" hidden>战绩</button><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
 </header>
 <main>
   <section id="home">
     <img class="cover" src="/art/douniu-cover.webp" alt="斗牛封面">
     <div class="menu">
-      <p class="eyebrow">经典馆 · 纸牌博弈</p>
+      <small>◆　经典馆　 /　 四人积分赛</small>
       <h1>斗牛</h1>
-      <p class="tagline">五张牌里任取三张凑成 10 的倍数，就有牛；剩下两张的个位就是牛几。</p>
-      <div class="homeRules">
-        <span>4 人桌 · 轮流坐庄 · 一局几十秒</span>
-        <span>牛一至牛六 1 倍，牛七至牛九 2 倍，牛牛 3 倍，五花牛 4 倍，炸弹 5 倍</span>
-        <span>每人 200 虚拟筹码，只记积分不涉及任何真实交易</span>
-      </div>
-      <div class="actions">
-        <button class="primary" id="start">入座开局</button>
-      </div>
+      <h2>看四张，抢庄家</h2>
+      <p>先看四张定倍数，最后一张自己揭。<br>挑三张凑整十，剩两张比牛几。</p>
+      <div class="choices"><button id="short" aria-pressed="true">8 局快赛</button><button id="long" aria-pressed="false">16 局长赛</button></div>
+      <button class="primary" id="start">入座开局　→</button>
     </div>
   </section>
   <section id="play" hidden>
-    <div class="hud panel">
-      <h2 class="gameTitle">斗牛</h2>
-      <div class="stats">
-        <div class="stat"><small>本局</small><b id="handNo">1</b></div>
-        <div class="stat"><small>庄家</small><b id="bankerName">你</b></div>
-        <div class="stat"><small>你的筹码</small><b id="myChips">200</b></div>
-      </div>
-      <div class="row">
-        <button id="restart">重新开局</button>
-        <button id="backHome">返回菜单</button>
-      </div>
+    <div id="felt">
+      <div id="round" class="hud panel"></div>
+      <div id="rivals"></div>
+      <div id="center"><svg><use href="#bull"/></svg><div id="phase"></div></div>
+      <div id="self"></div>
+      <div id="hand"></div>
     </div>
-    <div class="table panel">
-      <div class="seats top" id="aiSeats"></div>
-      <div class="middle">
-        <div class="infoBox" id="infoBox"></div>
-      </div>
-      <div class="seat me" id="meSeat"></div>
-      <div id="actions" class="actionsBar"></div>
-    </div>
-    <p class="muted tips">你是闲家时先选 1 至 3 倍下注，再点「开牌结算」；轮到你坐庄时闲家会自动下注 · 按赢家的牌型倍数结算</p>
+    <div id="dock"><div id="hint" aria-live="polite"></div><div id="buttons"></div></div>
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle">斗牛 · 玩法</h2>
-  <ul>
-    <li><strong>凑牛</strong>每人发 5 张牌。从 5 张中任取 3 张，点数之和是 10 的倍数就「有牛」，剩下两张点数之和的个位数就是牛几（0 记为牛牛）。凑不出 3 张则为没牛。</li>
-    <li><strong>牌型大小</strong>牌型大小：炸弹（四张同点）＞五花牛（五张全是 J、Q、K）＞牛牛＞牛九＞…＞牛一＞没牛；同档比最大牌点数。</li>
-    <li><strong>庄闲与倍数</strong>每局轮流坐庄。闲家下注 1 至 3 倍，庄家分别与每位闲家比牌：赢家按自己牌型的倍数收取下注额（牛一至牛六 1 倍，牛七至牛九 2 倍，牛牛 3 倍，五花牛 4 倍，炸弹 5 倍）。</li>
-    <li><strong>筹码</strong>筹码只用于本局计分，不涉及任何真实交易。</li>
-  </ul>
-  <button class="primary close" id="guideClose">知道了</button>
+  <h3>抢庄与下注</h3><p>看四张牌后选择不抢或抢 1～4 倍。最高者坐庄，同倍随机选。无人抢则随机选一位，以 1 倍坐庄。闲家各自选 1～3 倍，再发第五张。</p>
+  <h3>咪牌与组牛</h3><p>向右拖开牌背，或直接翻牌。点三张凑 10、20 或 30。A 算 1，J、Q、K 算 10。余下两张之和取个位，0 为牛牛。也可以自动组牛。</p>
+  <h3>牌型与计分</h3><p>炸弹（四张同点）×5 ＞ 五花牛（全是 J、Q、K）×4 ＞ 牛牛 ×3 ＞ 牛九至牛七 ×2 ＞ 牛六至牛一、没牛 ×1。同型按点数从大到小比，A 最大，再比最大花色，完全相同庄赢。</p>
+  <p>每家只跟庄家比。积分变化为抢庄倍数 × 闲家倍数 × 赢家牌型倍数。起始 0 分，可为负，赛末按总分排名。仅限游戏积分。</p>
+  <button class="primary" id="guideClose">知道了</button>
 </dialog>
-<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
-<div id="toast" role="status"></div>
+<dialog id="log"><h2>本场战绩</h2><div id="history"></div><form method="dialog"><button>回到牌桌</button></form></dialog>
+<dialog id="leave"><h2>离开本场积分赛？</h2><p>本场积分和战绩会清空。</p><form method="dialog"><button>继续比赛</button><button id="backHome">离开</button></form></dialog>
+<dialog id="final"><h2>最终排名</h2><div id="ranking"></div><button id="restart" class="primary">再来一场</button><button id="menu">返回菜单</button></dialog>
 </body>
 </html>
