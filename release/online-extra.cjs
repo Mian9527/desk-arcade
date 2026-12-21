@@ -1,6 +1,6 @@
 'use strict';
 const {button,seat,winner,seats}=require('./online-utils.cjs');
-const {randomInt}=require('node:crypto');
+
 
 function board(id,help){
   const flip=id==='reversi',w=flip?8:7,h=flip?8:6;
@@ -22,28 +22,19 @@ function board(id,help){
   }};
 }
 function cards(id,help){
-  const bull=id==='douniu';
-  const scripts=bull?[]:['/klondike/art.js','/arcade-new.js','engine.js','cards.js','online.js'];
-  const table=bull?{}:{seats,options:{fill:['联机桌人数',[[4,'电脑补至 4 人'],[3,'电脑补至 3 人'],[0,'仅真人']]]}};
+  const scripts=['/klondike/art.js','/arcade-new.js','engine.js','cards.js','online.js'];
+  const table={seats,options:{fill:['联机桌人数',[[4,'电脑补至 4 人'],[3,'电脑补至 3 人'],[0,'仅真人']]]}};
   return {kind:'cards',max:4,help,scripts,...table,create(opts,count=4){
     const e=require('./public/'+id+'/engine.js'),s=e.create();
-    if(bull)s.banker=randomInt(4);
-    else s.players.length=count;
+    s.players.length=count;
     e.deal(s);
     const players=s.players;
     players.forEach((p,i)=>{p.name=seat(i)});
     const show=p=>p.cards.map(e.cardText).join(' ');
     return {frame(){
-      if(bull&&s.phase==='bet'&&players.every((p,i)=>i===s.banker||p.stake))e.settle(s);
-      const done=s.phase===(bull?'reveal':'over');
-      const turn=bull?players.findIndex((p,i)=>i!==s.banker&&!p.stake):s.turn;
+      const done=s.phase==='over',turn=s.turn;
       const actions=[],p=players[turn];
-      if(!done&&bull){
-        for(const n of [1,2,3])actions.push(button(n+' 倍',()=>{
-          p.stake=n;
-          if(turn===0)s.stake=n;
-        }));
-      }else if(!done){
+      if(!done){
         const add=(label,type,target)=>actions.push(button(label,()=>{
           const r=e.act(s,{type,target});
           if(!r.ok)throw Error(r.error);
@@ -57,23 +48,21 @@ function cards(id,help){
         add('弃牌','fold');
       }
       return {turn,actions,scores:players.map(p=>p.chips),
-        auto:!bull&&!done?()=>{
+        auto:!done?()=>{
           const result=e.act(s,e.aiAction(s,turn));
           if(!result.ok)throw Error(result.error);
         }:undefined,
-        status:bull?seat(s.banker)+' 坐庄':done?seat(s.winner)+' 赢得底池 '+s.wonPot:'底池 '+s.pot+' · 底注档位 '+s.level,
-        board:!bull&&done&&s.reveal?{kind:'showdown',winner:s.winner,
+        status:done?seat(s.winner)+' 赢得底池 '+s.wonPot:'底池 '+s.pot+' · 底注档位 '+s.level,
+        board:done&&s.reveal?{kind:'showdown',winner:s.winner,
           hands:players.map(({cards,folded,last})=>({cards,folded,last}))}:undefined,
-        details:players.map((p,i)=>bull?(done?p.hand.name+' '+(p.delta>0?'+':'')+p.delta:
-          i===s.banker?'庄家':p.stake?p.stake+' 倍':'待选'):p.last),
+        details:players.map(p=>p.last),
         view(i){
           const mine=players[i];
-          if(!bull&&done)return {};
-          return {privateCards:!bull&&mine?.seen?mine.cards:undefined,
-            table:done&&bull?players.map(p=>p.name+' '+show(p)).join('　'):
-            mine&&(bull||mine.seen)?'手牌　'+show(mine):'闷牌'};
+          if(done)return {};
+          return {privateCards:mine?.seen?mine.cards:undefined,
+            table:mine?.seen?'手牌　'+show(mine):'闷牌'};
         },
-        finish:done?(bull?'本局结算':winner(s.winner)):'',winner:done&&!bull?s.winner:undefined};
+        finish:done?winner(s.winner):'',winner:done?s.winner:undefined};
     }};
   }};
 }
@@ -81,5 +70,5 @@ module.exports={
   reversi:board('reversi','黑先白后，夹住对手棋子即可翻面。无处可下时跳过，双方均无合法落点时子多者胜。'),
   fourline:board('fourline','红先黄后，选列落子，横、竖或斜向先连四子获胜。'),
   zhajinhua:cards('zhajinhua','2 至 4 人，房主可设置电脑补位。看牌后跟注翻倍，首轮后可比牌，平局发起方输。结算时亮出所有人的牌。仅用本局积分。'),
-  douniu:cards('douniu','四人桌，空位由电脑补足。随机选庄，闲家依次选倍数，再各自与庄家比牌。仅用本局积分。')
+  douniu:require('./online-douniu.cjs')
 };

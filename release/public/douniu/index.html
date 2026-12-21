@@ -17,13 +17,6 @@
 <script defer src="game.js"></script>
 </head>
 <body class="douniu">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="bull" viewBox="0 0 128 84" fill="currentColor">
-    <path d="M2 0Q22 26 44 18L56 26 38 39Q7 32 2 0M126 0Q106 26 84 18L72 26 90 39Q121 32 126 0"/>
-    <path fill-rule="evenodd" d="M64 12 86 22 94 42 82 56 80 72 64 82 48 72 46 56 34 42 42 22ZM42 36 57 41 58 47 50 45ZM86 36 71 41 70 47 78 45ZM53 59 50 69 64 76 78 69 75 59ZM55 63 61 65 60 69 55 67ZM73 63 67 65 68 69 73 67Z"/>
-  </symbol>
-</svg>
-<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
 <header>
   <a href="/" id="exit">‹ 返回街机厅</a>
   <strong>斗牛 <em>◆</em> 四张抢庄</strong>
@@ -42,14 +35,6 @@
     </div>
   </section>
   <section id="play" hidden>
-    <div id="felt">
-      <div id="round" class="hud panel"></div>
-      <div id="rivals"></div>
-      <div id="center"><svg><use href="#bull"/></svg><div id="phase"></div></div>
-      <div id="self"></div>
-      <div id="hand"></div>
-    </div>
-    <div id="dock"><div id="hint" aria-live="polite"></div><div id="buttons"></div></div>
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">

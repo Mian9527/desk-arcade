@@ -1,6 +1,29 @@
 'use strict';
 (() => {
-  const $ = id => document.getElementById(id);
+  const online = typeof BullRoom !== 'undefined';
+  const root = online ? BullRoom : document;
+  const $ = id => root.getElementById(id);
+  $('play').innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bull" viewBox="0 0 128 84" fill="currentColor">
+    <path d="M2 0Q22 26 44 18L56 26 38 39Q7 32 2 0M126 0Q106 26 84 18L72 26 90 39Q121 32 126 0"/>
+    <path fill-rule="evenodd" d="M64 12 86 22 94 42 82 56 80 72 64 82 48 72 46 56 34 42 42 22ZM42 36 57 41 58 47 50 45ZM86 36 71 41 70 47 78 45ZM53 59 50 69 64 76 78 69 75 59ZM55 63 61 65 60 69 55 67ZM73 63 67 65 68 69 73 67Z"/>
+  </symbol>
+</svg>
+<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
+    <div id="felt">
+      <div id="round" class="hud panel"></div>
+      <div id="rivals"></div>
+      <div id="center"><svg><use href="#bull"/></svg><div id="phase"></div></div>
+      <div id="self"></div>
+      <div id="hand"></div>
+    </div>
+    <div id="dock"><div id="hint" aria-live="polite"></div><div id="buttons"></div></div>
+`;
+  function safeText(value) {
+    const span = document.createElement('span');
+    span.textContent = value;
+    return span.innerHTML;
+  }
   const D = Douniu, store = ArcadeKit.store('douniu');
   const signed = n => n > 0 ? '+' + n : String(n);
   let sound = store.get('sound', true), audio, master;
@@ -56,11 +79,11 @@
     $('rivals').innerHTML = s.players.slice(1).map((p,j) => {
       const i = j + 1, visible = i <= opened, banker = i === s.banker;
       const status = visible ? p.hand.name + ' ×' + p.hand.mult :
-        s.phase === 'bid' ? ['稳健','冒险','进取'][j] :
+        s.phase === 'bid' ? (online ? '暗抢庄' : ['稳健','冒险','进取'][j]) :
         banker ? '庄家 ×' + s.rate : p.stake ? '下注 ×' + p.stake : p.bid ? '抢 ' + p.bid + ' 倍' : '不抢';
       const score = p.chips - (opened === 3 ? 0 : p.delta);
       return '<div class="seat seat' + i + (banker ? ' banker' : '') + '">' +
-        '<div class="identity"><i>' + ['♣','♥','♠'][j] + '</i><b>' + p.name + '</b>　' + score + ' 分</div>' +
+        '<div class="identity"><i>' + ['♣','♥','♠'][j] + '</i><b>' + safeText(p.name) + '</b>　' + score + ' 分</div>' +
         '<div class="fan' + (visible && i === opened ? ' fresh' : '') + '">' + p.cards.map(c => visible ? face(c) : back).join('') + '</div>' +
         '<div class="tag">' + status + (visible && (!banker || opened === 3) ? '　' + signed(p.delta) : '') + '</div></div>';
     }).join('');
@@ -127,7 +150,11 @@
     if (!D.flip(s)) return;
     note(0,.25,0,.4);
     note(659,.22,.09);
-    render();
+    if (online) {
+      flipped = true;
+      drawHand();
+      selection();
+    } else render();
   }
   function selection() {
     const cards = s.players[0].cards;
@@ -145,11 +172,19 @@
       note(523,.16); note(784,.2,.08);
       selection();
     });
+    if (online && !connection.can) {
+      $('hint').textContent = '可提前组牛，等待轮到你亮牌';
+      return;
+    }
     action(auto || valid ? '亮牌' : '没牛 / 特殊牌', showdown, true);
     $('buttons').lastChild.disabled = !!picked.length && !valid;
   }
   function showdown() {
-    if (!D.score(s,picked)) {
+    if (online && D.validGroup(s.players[0].cards,picked)) {
+      connection.submit('select',{cards:picked});
+      return;
+    }
+    if (online || !D.score(s,picked)) {
       $('hint').textContent = '还有能凑成整十的组合，再找找或点自动组牛。';
       note(180,.2);
       return;
@@ -232,15 +267,102 @@
   function ranking() {
     const list = [...s.players].sort((a,b) => b.chips - a.chips);
     $('ranking').innerHTML = list.map(p => '<p>第 ' + (list.findIndex(q => q.chips === p.chips)+1) +
-      ' 名　' + p.name + '　' + signed(p.chips) + ' 分</p>').join('');
+      ' 名　' + safeText(p.name) + '　' + signed(p.chips) + ' 分</p>').join('');
     $('final').showModal();
     if (list[0].chips === s.players[0].chips) flourish(true);
   }
   $('record').onclick = () => {
     $('history').innerHTML = s.history.slice(0,opened === 3 ? s.hand : s.hand-1).map((h,i) =>
-      '<p>' + (i+1) + '　' + h.banker + '坐庄 ×' + h.rate + '　' + h.type + '　' + signed(h.delta) + ' 分</p>').join('') || '还没有结算的牌局';
+      '<p>' + (i+1) + '　' + safeText(h.banker) + '坐庄 ×' + h.rate + '　' + h.type + '　' + signed(h.delta) + ' 分</p>').join('') || '还没有结算的牌局';
     $('log').showModal();
   };
+  // Keep the local peek and selection when another seat advances the room.
+  let connection, flipped = false;
+  function networkFrame(ctx) {
+    const {g,room,can,name,act,prev} = ctx;
+    const b = g.bull;
+    const before = prev?.game?.bull;
+    const fresh = !before || before.hand !== b.hand || before.phase !== b.phase;
+    const publicHands = ['reveal','over'].includes(b.phase);
+    const rotated = [0,1,2,3].map(i => (room.me+i)%4);
+    const label = i => i === room.me ? '你' : name(i);
+    connection = ctx;
+    if (fresh) {
+      clearTimeout(timer);
+      opened = 0;
+      flipped = false;
+      picked = [];
+      auto = false;
+      $('phase').className = '';
+      if (b.phase === 'stake') { note(145,.35); note(587,.32,.1); }
+      if (b.phase === 'group') note(0,.25,0,.4);
+    }
+    s = {...b,banker:rotated.indexOf(b.banker),
+      players:rotated.map(i => ({...b.players[i],name:label(i)})),
+      history:b.history.map(h=>({...h,banker:label(h.banker)}))};
+    $('progress').textContent = g.status;
+    if (b.phase === 'group' && !flipped && g.turn <= room.me) s.phase='peek';
+    if (publicHands && !fresh && opened<3) return;
+    seats();
+    if (fresh || publicHands || (s.phase==='group' && $('hand').querySelector('.peek'))) drawHand();
+    $('buttons').replaceChildren();
+    const waiting = g.phase==='end' ? g.finish : '等待 ' + name(g.turn) + ' 操作';
+    $('hint').textContent = can ? '请选择倍数' : waiting;
+    if (g.phase==='end' && !publicHands) {
+      $('phase').textContent='比赛结束';
+      return;
+    }
+    if (publicHands) {
+      const finish = () => {
+        const delta=s.players[0].delta;
+        $('phase').textContent=signed(delta)+' 分';
+        $('phase').className=delta>0?'won':'lost';
+        $('hint').textContent=b.phase==='over'?'积分赛结束':connection.can?'本局已结算':'等待一号位开始下一局';
+        if (b.phase==='over') action('最终排名',ranking,true);
+        else if (connection.can) action('下一局',()=>connection.act(0),true);
+      };
+      if (!fresh) return finish();
+      $('phase').textContent=s.players[0].hand.name;
+      $('hint').textContent='逐家亮牌中…';
+      function openSeat() {
+        opened++;
+        seats();
+        note(0,.18,0,.28);
+        note(250+45*opened,.18);
+        if (opened<3) timer=setTimeout(openSeat,570);
+        else { flourish(s.players[0].delta>0); finish(); }
+      }
+      timer=setTimeout(openSeat,350);
+      return;
+    }
+    if (b.phase==='group') {
+      if (g.turn>room.me) {
+        $('phase').textContent='已组好';
+        for (const el of $('hand').children) el.disabled=true;
+      } else if (!flipped) {
+        $('phase').textContent='最后一张';
+        $('hint').textContent='向右拖开第五张，或点击翻牌';
+        action('直接翻牌',reveal,true);
+      } else selection();
+      return;
+    }
+    $('phase').textContent=b.phase==='bid'?'看四张 · 抢庄':label(b.banker).slice(0,5)+'坐庄 ×'+b.rate;
+    if (can) g.actions.forEach((a,i)=>action(a.label,()=>{note(410,.15);act(i)},i===g.actions.length-1));
+  }
+
+  function soundLabel() { $('soundBtn').textContent = sound ? '音效开' : '音效关'; }
+  $('soundBtn').onclick = () => {
+    sound = !sound;
+    store.set('sound',sound);
+    if (master) master.gain.value = sound ? .6 : 0;
+    unlock(); note(660,.18); soundLabel();
+  };
+  soundLabel();
+  if (online) {
+    document.addEventListener('pointerdown',unlock,{once:true});
+    window.ArcadeRender = networkFrame;
+    return;
+  }
   for (const id of ['short','long']) $(id).onclick = () => {
     rounds = id === 'short' ? 8 : 16;
     $('short').setAttribute('aria-pressed', rounds === 8);
@@ -257,14 +379,6 @@
     window.ArcadeSolo?.guide?.('#guideTitle','#guideClose');
   };
   $('guideClose').onclick = () => $('guide').close();
-  function soundLabel() { $('soundBtn').textContent = sound ? '音效开' : '音效关'; }
-  $('soundBtn').onclick = () => {
-    sound = !sound;
-    store.set('sound',sound);
-    if (master) master.gain.value = sound ? .6 : 0;
-    unlock(); note(660,.18); soundLabel();
-  };
-  soundLabel();
   window.ArcadeSolo?.track?.('cards', () => s && ({
     mode: '斗牛抢庄', status: s.phase === 'over' ? 'over' : 'playing', chips: s.players[0].chips,
     hands: s.players.map(p => p.cards.length), bet: s.players[0].stake, multiplier: s.rate || 1

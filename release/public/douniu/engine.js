@@ -184,6 +184,10 @@ const Douniu = (() => {
   function bid(s, n, rng = Math.random) {
     if (s.phase !== 'bid' || !Number.isInteger(n) || n < 0 || n > 4) return false;
     s.players.forEach((p, i) => p.bid = i ? choice(p.cards, i, true, rng) : n);
+    return chooseBanker(s, rng);
+  }
+
+  function chooseBanker(s, rng) {
     const max = Math.max(...s.players.map(p => p.bid));
     const tied = s.players.map((p,i) => i).filter(i => s.players[i].bid === max);
     s.banker = tied[Math.floor(rng() * tied.length)];
@@ -197,6 +201,12 @@ const Douniu = (() => {
         (s.banker === 0 ? n !== 0 : n < 1 || n > 3)) return false;
     s.players.forEach((p, i) => {
       if (i !== s.banker) p.stake = i ? choice(p.cards, i, false, rng) : n;
+    });
+    return dealFifth(s);
+  }
+
+  function dealFifth(s) {
+    s.players.forEach((p,i) => {
       p.cards.push(s.river[i]);
     });
     delete s.river;
@@ -212,13 +222,22 @@ const Douniu = (() => {
 
   function score(s, selected) {
     if (s.phase !== 'group') return false;
-    const cards = s.players[0].cards;
+    if (!validGroup(s.players[0].cards, selected)) return false;
+    return settleRound(s);
+  }
+
+  function validGroup(cards, selected) {
+    if (!Array.isArray(selected)) return false;
     const own = evaluate(cards);
     if (own.triple) {
       if (selected.length !== 3 || new Set(selected).size !== 3 ||
           !selected.every(i => Number.isInteger(i) && cards[i]) ||
           selected.reduce((sum,i) => sum + point(cards[i]), 0) % 10) return false;
     } else if (selected.length) return false;
+    return true;
+  }
+
+  function settleRound(s) {
     const bank = s.players[s.banker];
     s.players.forEach(p => p.hand = evaluate(p.cards));
     s.players.forEach((p, i) => {
@@ -230,11 +249,11 @@ const Douniu = (() => {
       s.results.push({ seat: i, mult, delta: p.delta });
     });
     s.players.forEach(p => p.chips += p.delta);
-    s.history.push({ banker: bank.name, rate: s.rate, type: own.name, delta: s.players[0].delta });
+    s.history.push({ banker: bank.name, rate: s.rate, type: s.players[0].hand.name, delta: s.players[0].delta });
     s.phase = s.hand === s.rounds ? 'over' : 'reveal';
     return true;
   }
 
-  return { tournament, openRound, bid, stake, flip, score, point, NAMES, SUITS, START_CHIPS, MAX_STAKE, makeDeck, shuffle, evaluate, compare, create, deal, setStake, settle, next, rankText, cardText, strengthOrder };
+  return { choice, chooseBanker, dealFifth, validGroup, settleRound, tournament, openRound, bid, stake, flip, score, point, NAMES, SUITS, START_CHIPS, MAX_STAKE, makeDeck, shuffle, evaluate, compare, create, deal, setStake, settle, next, rankText, cardText, strengthOrder };
 })();
 if (typeof module !== 'undefined') module.exports = Douniu;
