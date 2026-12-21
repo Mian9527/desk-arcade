@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>四子连线</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/fourline-cover.webp" alt="四子连线封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 棋类对弈</p>
+      <h1>四子连线</h1>
+      <p class="tagline">轮流往列里丢棋子，横、竖、斜先连成四子者胜。</p>
+      <div class="seg" id="modes" role="group" aria-label="对局方式">
+        <button data-mode="first" class="sel">人机 · 我先手</button>
+        <button data-mode="second">人机 · 电脑先手</button>
+        <button data-mode="two">同屏双人</button>
+      </div>
+      <div class="seg" id="levels" role="group" aria-label="电脑难度">
+        <button data-level="1">轻松</button>
+        <button data-level="2" class="sel">标准</button>
+        <button data-level="3">挑战</button>
+      </div>
+      <div class="actions">
+        <button class="primary" id="start">开始对局</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>红方</small><b id="score1">0</b></div>
+        <div class="stat"><small>黄方</small><b id="score2">0</b></div>
+        <div class="stat"><small>轮到</small><b id="turnText">红方</b></div>
+        <div class="stat"><small>难度</small><b id="levelText">标准</b></div>
+      </div>
+      <div class="row">
+        <button id="undo">悔棋</button>
+        <button id="restart">重开</button>
+        <button id="backHome">返回菜单</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="boardShell">
+        <div id="board" aria-label="四子连线棋盘"></div>
+        <div id="overlay" class="overlay" hidden>
+          <h2 id="overTitle"></h2>
+          <p id="overText"></p>
+          <div class="row">
+            <button class="primary" id="again">再来一局</button>
+            <button id="toHome">返回菜单</button>
+          </div>
+        </div>
+      </div>
+      <p class="muted tips" id="tip">点击任意一列落子 · 棋子会落到该列最底部空位</p>
+    </div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>棋盘 7 列 6 行，红方先手，双方轮流选一列放入自己的棋子，棋子落在该列最下面的空位。</li>
+    <li>率先在横、竖或斜线方向连成 4 颗己方棋子的一方获胜；下满 42 格仍未分出胜负则为平局。</li>
+    <li>可选择先手、后手或同屏双人；电脑有轻松、标准、挑战三档，标准与挑战会提前封堵你的三连。</li>
+    <li>每局结束后保留红黄双方胜场计数。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>蜘蛛纸牌</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/klondike/art.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/spider-cover.webp" alt="蜘蛛纸牌封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 单人纸牌</p>
+      <h1>蜘蛛纸牌</h1>
+      <p class="tagline">同花色降序排牌，凑齐 8 组 K 到 A 即可通关。</p>
+      <div class="seg" id="suits" role="group" aria-label="花色难度">
+        <button data-suits="1" class="sel">单花色 · 入门</button>
+        <button data-suits="2">双花色 · 标准</button>
+        <button data-suits="4">四花色 · 挑战</button>
+      </div>
+      <div class="bestline" id="bestline"></div>
+      <div class="actions">
+        <button class="primary" id="start">开始新局</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>完成组</small><b id="done">0 / 8</b></div>
+        <div class="stat"><small>步数</small><b id="moves">0</b></div>
+        <div class="stat"><small>得分</small><b id="score">500</b></div>
+        <div class="stat"><small>剩余发牌</small><b id="deals">5</b></div>
+      </div>
+      <div class="row">
+        <button id="hint">提示</button>
+        <button id="undo">撤销</button>
+        <button id="restart">重开</button>
+        <button id="backHome">返回菜单</button>
+      </div>
+    </div>
+    <div class="tableWrap panel">
+      <div class="stockRow" id="stockRow"></div>
+      <div id="table" aria-label="蜘蛛纸牌牌桌"></div>
+    </div>
+    <p class="muted tips">点一张牌选中同花色降序的一串，再点目标列放下 · 双击自动归位 · 点左上角牌堆发一轮新牌（每列都非空时才能发）</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>使用两副牌共 104 张，10 列牌堆。左上角是牌堆，共可发 5 轮，每轮给每列发一张明牌；有空列时不能发牌。</li>
+    <li>只有同花色且点数连续递减的一串牌才能整体拿起；落点可以是任意花色但点数比这串牌首张刚好大 1 的牌，或空列。</li>
+    <li>某一列凑齐同花色 K、Q、J、…、A 共 13 张时会自动收走，收满 8 组即获胜。</li>
+    <li>双击一张明牌可自动移到能接的列；每步扣 1 分，收走一组加 100 分。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
+<div id="toast" role="status"></div>
+</body>
+</html>

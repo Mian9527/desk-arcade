@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>推箱子</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/sokoban-cover.webp" alt="推箱子封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 益智解谜</p>
+      <h1>推箱子</h1>
+      <p class="tagline">把所有箱子推到目标点上，只能推不能拉，小心别把箱子推进死角。</p>
+      <div class="levelGrid" id="levels" aria-label="选择关卡"></div>
+      <div class="actions">
+        <button class="primary" id="start">从第 1 关开始</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>关卡</small><b id="levelName">第一箱</b></div>
+        <div class="stat"><small>步数</small><b id="moves">0</b></div>
+        <div class="stat"><small>推动</small><b id="pushes">0</b></div>
+        <div class="stat"><small>进度</small><b id="progress">0 / 20</b></div>
+      </div>
+      <div class="row">
+        <button id="undo">撤销</button>
+        <button id="reset">重置</button>
+        <button id="backHome">返回选关</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="boardWrap panel">
+        <div id="board" aria-label="推箱子棋盘"></div>
+        <div id="overlay" class="overlay" hidden>
+          <h2>🎉 过关！</h2>
+          <p id="overText"></p>
+          <div class="row">
+            <button class="primary" id="next">下一关</button>
+            <button id="again">重玩本关</button>
+            <button id="toLevels">返回选关</button>
+          </div>
+        </div>
+      </div>
+      <div class="dpad" aria-label="方向控制">
+        <button data-dir="up" aria-label="上">▲</button>
+        <button data-dir="left" aria-label="左">◀</button>
+        <button data-dir="down" aria-label="下">▼</button>
+        <button data-dir="right" aria-label="右">▶</button>
+      </div>
+    </div>
+    <p class="muted tips">方向键 / WASD 移动 · 点屏幕方向键也可移动 · U 或 Z 撤销 · R 重置本关</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>控制工人（黄色小人）在仓库里走动，把所有箱子推到目标点（发光圆点）上即可过关。</li>
+    <li>工人只能推箱子，不能拉箱子；一次只能推一个箱子，箱子后面有墙或另一个箱子时推不动。</li>
+    <li>把箱子推进墙角或两箱并排的死角可能无解，可以用「撤销」或「重置」重来。</li>
+    <li>共 20 关，由易到难，通关记录保存在当前浏览器。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>炸金花</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/klondike/art.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/zhajinhua-cover.webp" alt="炸金花封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 纸牌博弈</p>
+      <h1>炸金花</h1>
+      <p class="tagline">三张牌比大小：豹子最大，其次顺金、金花、顺子、对子、单张。</p>
+      <div class="homeRules">
+        <span>4 人桌 · 你和 3 位电脑</span>
+        <span>每人 200 虚拟筹码，只记积分不涉及任何真实交易</span>
+        <span>闷牌半价，看牌后跟注翻倍，第一轮后可比牌</span>
+      </div>
+      <div class="actions">
+        <button class="primary" id="start">入座开局</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>底池</small><b id="pot">0</b></div>
+        <div class="stat"><small>当前闷注</small><b id="level">1</b></div>
+        <div class="stat"><small>你的筹码</small><b id="myChips">200</b></div>
+        <div class="stat"><small>本局</small><b id="handNo">1</b></div>
+      </div>
+      <div class="row">
+        <button id="restart">重新开局</button>
+        <button id="backHome">返回菜单</button>
+      </div>
+    </div>
+    <div class="table panel">
+      <div class="seats top" id="aiSeats"></div>
+      <div class="middle">
+        <div class="potBox"><small>底池</small><b id="potBig">0</b><span id="potHint">每人底注 1</span></div>
+        <div class="logBox" id="log" aria-live="polite"></div>
+      </div>
+      <div class="seat me" id="meSeat"></div>
+      <div id="actions" class="actionsBar"></div>
+      <div id="overlay" class="overlay" hidden>
+        <h2 id="overTitle"></h2>
+        <p id="overText"></p>
+        <button class="primary" id="nextHand">下一局</button>
+      </div>
+    </div>
+    <p class="muted tips">先看牌再决定跟不跟：闷牌每次只付 1 倍注，看牌后要付 2 倍 · 比牌要付双倍当前注，输的一方出局</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>4 人同桌，每人 3 张牌，开局各下 1 筹码底注。牌型从大到小：豹子（三张同点）＞顺金（同花顺）＞金花（同花）＞顺子＞对子＞单张。A-2-3 是最小的顺子。</li>
+    <li>未看牌时是「闷牌」，跟注只需当前注额；看牌后跟注要付 2 倍注额。你可以随时点「看牌」，看完再决定。</li>
+    <li>轮到你时可以选择：跟注、加注（闷注 +1，最高 5 倍注）、弃牌，或比牌。比牌需要付 2 倍当前注，输的一方出局，平局算发起方输；第一轮过后才能比牌。</li>
+    <li>只剩一人时他赢走底池；达到 36 手仍未分出胜负则自动摊牌。筹码只是本局计分，不涉及任何真实交易。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
+<div id="toast" role="status"></div>
+</body>
+</html>

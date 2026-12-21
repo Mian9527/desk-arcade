@@ -1,6 +1,6 @@
 # 摸鱼街机厅
 
-摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 146 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
+摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 163 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
 
 [玩法索引](#玩法索引) · [快速启动](#本地部署) · [开发规范](AGENTS.md)
 
@@ -16,19 +16,23 @@
 
 ### 原创游戏
 
-[星环突围](docs/games/orbit.md) · [云海滑翔](docs/games/glide.md) · [弹珠熔炉](docs/games/ricochet.md) · [月兔农场](docs/games/harvest.md) · [蒸汽商队](docs/games/convoy.md) · [灯塔守夜](docs/games/beacon.md) · [棱镜花园](docs/games/prism.md) · [猫掌寿司](docs/games/sushi.md) · [小镇调车](docs/games/switchyard.md) · [深海寻宝](docs/games/abyss.md) · [百械斗场](docs/games/brass.md) · [骰塔远征](docs/games/dice.md) · [月影潜行](docs/games/shadow.md) · [飞索行者](docs/games/grapple.md) · [峡湾拉力](docs/games/rally.md) · [溪钓物语](docs/games/angler.md) · [河湾筑城](docs/games/delta.md) · [齿轮工坊](docs/games/mill.md) · [星砂炼金术](docs/games/elixir.md) · [双生遗迹](docs/games/twins.md) · [冰壶大师](docs/games/curling.md) · [群岛舰队](docs/games/sail.md) · [极夜基地](docs/games/colony.md) · [草根球会](docs/games/club.md) · [雨巷鼓点](docs/games/cadence.md) · [锦市行会](docs/games/bazaar.md) · [萤火电台](docs/games/signal.md) · [林野镜头](docs/games/safari.md) · [灵兽山谷](docs/games/fable.md) · [浮塔工匠](docs/games/stack.md) · [树冠邮差](docs/games/canopy.md) · [灯市巡游](docs/games/lantern.md) · [地心引航](docs/games/cavern.md) · [窑火连彩](docs/games/cascade.md)
+[星环突围](docs/games/orbit.md) · [云海滑翔](docs/games/glide.md) · [弹珠熔炉](docs/games/ricochet.md) · [月兔农场](docs/games/harvest.md) · [蒸汽商队](docs/games/convoy.md) · [灯塔守夜](docs/games/beacon.md) · [棱镜花园](docs/games/prism.md) · [猫掌寿司](docs/games/sushi.md) · [小镇调车](docs/games/switchyard.md) · [深海寻宝](docs/games/abyss.md) · [百械斗场](docs/games/brass.md) · [骰塔远征](docs/games/dice.md) · [月影潜行](docs/games/shadow.md) · [飞索行者](docs/games/grapple.md) · [峡湾拉力](docs/games/rally.md) · [溪钓物语](docs/games/angler.md) · [河湾筑城](docs/games/delta.md) · [齿轮工坊](docs/games/mill.md) · [星砂炼金术](docs/games/elixir.md) · [双生遗迹](docs/games/twins.md) · [冰壶大师](docs/games/curling.md) · [群岛舰队](docs/games/sail.md) · [极夜基地](docs/games/colony.md) · [草根球会](docs/games/club.md) · [雨巷鼓点](docs/games/cadence.md) · [锦市行会](docs/games/bazaar.md) · [萤火电台](docs/games/signal.md) · [林野镜头](docs/games/safari.md) · [灵兽山谷](docs/games/fable.md) · [浮塔工匠](docs/games/stack.md) · [树冠邮差](docs/games/canopy.md) · [灯市巡游](docs/games/lantern.md) · [地心引航](docs/games/cavern.md) · [窑火连彩](docs/games/cascade.md) · [虹彩接牌](docs/games/rainbow.md) · [星屿拓荒](docs/games/hexland.md)
 
 ### 经典棋牌
 
-[中国象棋](docs/games/xiangqi.md) · [围棋](docs/games/weiqi.md) · [国际象棋](docs/games/chess.md) · [将棋](docs/games/shogi.md) · [西洋跳棋](docs/games/draughts.md) · [五子棋](docs/games/gomoku.md) · [九子棋](docs/games/morris.md) · [非洲播棋](docs/games/oware.md) · [双陆棋](docs/games/tavli.md) · [乌尔王棋](docs/games/ur.md) · [纸牌接龙](docs/games/klondike.md) · [红心避分](docs/games/hearts.md) · [克里比奇](docs/games/cribbage.md) · [双六接龙](docs/games/domino.md) · [金拉米](docs/games/gin.md) · [惠斯特](docs/games/whist.md) · [疯狂八点](docs/games/eights.md)
+[中国象棋](docs/games/xiangqi.md) · [围棋](docs/games/weiqi.md) · [国际象棋](docs/games/chess.md) · [将棋](docs/games/shogi.md) · [西洋跳棋](docs/games/draughts.md) · [五子棋](docs/games/gomoku.md) · [九子棋](docs/games/morris.md) · [非洲播棋](docs/games/oware.md) · [双陆棋](docs/games/tavli.md) · [乌尔王棋](docs/games/ur.md) · [纸牌接龙](docs/games/klondike.md) · [红心避分](docs/games/hearts.md) · [克里比奇](docs/games/cribbage.md) · [双六接龙](docs/games/domino.md) · [金拉米](docs/games/gin.md) · [惠斯特](docs/games/whist.md) · [疯狂八点](docs/games/eights.md) · [黑白棋](docs/games/reversi.md) · [四子连线](docs/games/fourline.md) · [蜘蛛纸牌](docs/games/spider.md) · [空当接龙](docs/games/freecell.md) · [炸金花](docs/games/zhajinhua.md) · [斗牛](docs/games/douniu.md)
 
 ### 经典益智
 
-[孔明棋](docs/games/pegs.md) · [七巧板](docs/games/tangram.md) · [十五拼图](docs/games/fifteen.md) · [汉诺塔](docs/games/hanoi.md) · [点格棋](docs/games/dots.md) · [方格织画](docs/games/nonogram.md) · [九宫数独](docs/games/latin.md) · [骑士巡游](docs/games/knight.md) · [取石奇局](docs/games/nim.md)
+[孔明棋](docs/games/pegs.md) · [七巧板](docs/games/tangram.md) · [十五拼图](docs/games/fifteen.md) · [汉诺塔](docs/games/hanoi.md) · [点格棋](docs/games/dots.md) · [方格织画](docs/games/nonogram.md) · [九宫数独](docs/games/latin.md) · [骑士巡游](docs/games/knight.md) · [取石奇局](docs/games/nim.md) · [扫雷](docs/games/minesweeper.md) · [推箱子](docs/games/sokoban.md) · [华容脱困](docs/games/huarong.md) · [数字合并](docs/games/merge.md) · [三消](docs/games/matchthree.md) · [图片拼图](docs/games/jigsaw.md)
+
+### 街机动作
+
+[打砖块](docs/games/breakout.md) · [贪吃蛇](docs/games/snake.md)
 
 ### 体育竞技
 
-[飞镖](docs/games/darts.md) · [八球台球](docs/games/pool.md) · [十瓶保龄球](docs/games/tenpin.md) · [海湾高尔夫](docs/games/golf.md) · [九局棒球](docs/games/baseball.md) · [沙滩排球](docs/games/volley.md) · [草地网球](docs/games/tennis.md) · [街角篮球](docs/games/hoops.md) · [雪山回转](docs/games/slalom.md) · [拳台十二响](docs/games/boxing.md)
+[飞镖](docs/games/darts.md) · [八球台球](docs/games/pool.md) · [十瓶保龄球](docs/games/tenpin.md) · [海湾高尔夫](docs/games/golf.md) · [九局棒球](docs/games/baseball.md) · [沙滩排球](docs/games/volley.md) · [草地网球](docs/games/tennis.md) · [街角篮球](docs/games/hoops.md) · [雪山回转](docs/games/slalom.md) · [拳台十二响](docs/games/boxing.md) · [乒乓球](docs/games/pingpong.md)
 
 ### 地方棋牌
 
@@ -164,17 +168,48 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 ## 游戏目录
 
-当前源码共有 146 款游戏。「新上架」包含 34 款原创游戏、36 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
+当前源码共有 163 款游戏。「新上架」包含 36 款原创游戏、51 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
 
 | 想从哪里开始 | 大厅地址后缀 | 说明 |
 | --- | --- | --- |
-| 浏览本批 131 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
+| 浏览本批 148 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
 | 传统棋类、纸牌、运动或益智 | `#classics` | [经典馆游戏与规则来源](经典游戏-来源.md) |
 | 地方玩法 | `#regional` | [短局与长局选法](#地方棋牌)，也可直接搜地区、别名或拼音首字母 |
 | 麻将馆 | `#regional/tiles` | [麻将选桌](#麻将选桌)，按地区和规则查找 26 款麻将 |
 | 接着上次玩 | `#recent` | 按最近进入的顺序显示，续局选项由各游戏提供 |
 
 [十款新游戏](#十款新游戏) · [零点回线](#零点回线) · [雾港来信](#雾港来信) · [四川麻将](#四川麻将) · [干瞪眼](#干瞪眼) · [王旗战纪](#王旗战纪) · [河豚吹牛局](#河豚吹牛局) · [时间分身](#时间分身) · [怪物快递](#怪物快递) · [疯狂矿车](#疯狂矿车) · [工位躲猫猫](#工位躲猫猫) · [小小地下城](#小小地下城) · [坦克大战](#坦克大战) · [碰碰擂台](#碰碰擂台) · [开仓大吉](#开仓大吉) · [摸鱼小岛](#摸鱼小岛)
+
+## 新增原创桌游
+
+两款原创美术与名称的桌游 demo，可单人对电脑游玩，进度保存在当前浏览器。
+
+| 游戏和入口 | 一句话玩法 |
+| --- | --- |
+| [虹彩接牌](/rainbow/) | 四色牌堆跟色、跟数字或跟图案，虹牌改颜色，只剩一张要喊彩 |
+| [星屿拓荒](/hexland/) | 六边形群岛掷骰收资源，修栈道、建营地、升星港，先到目标分获胜 |
+
+## 新增经典小游戏
+
+经典馆新增 15 款小游戏，全部可单人游玩，支持鼠标和触控，最高分与进度保存在当前浏览器。
+
+| 游戏和入口 | 一句话玩法 |
+| --- | --- |
+| [扫雷](/minesweeper/) | 首点安全的 9×9、16×16、16×30 三档排雷，支持插旗与数字双击展开 |
+| [推箱子](/sokoban/) | 20 个可解关卡，把所有箱子推到目标点，支持撤销与重置 |
+| [华容脱困](/huarong/) | 横刀立马、指挥若定、齐头并进、将拥曹营四种布局，挪动棋子让曹操从底部出口脱身 |
+| [数字合并](/merge/) | 4×4 棋盘滑动合并同值数字，合成 2048 后可继续冲分 |
+| [三消](/matchthree/) | 10 关限步数消除，三连及以上消除并连锁翻倍计分 |
+| [图片拼图](/jigsaw/) | 用现有游戏封面做拼图，3×3、4×4、5×5 三档难度，可显示底图辅助 |
+| [黑白棋](/reversi/) | 人机三档或同屏双人，夹住对方棋子翻面，终局子多者胜 |
+| [四子连线](/fourline/) | 7×6 重力落子，人机三档或同屏双人，先连四子者胜 |
+| [蜘蛛纸牌](/spider/) | 单花色、双花色、四花色三档，同花色降序移牌，收齐八组 K 到 A |
+| [空当接龙](/freecell/) | 按牌局编号发牌，4 个自由格与 4 个回收位，可自动收牌 |
+| [炸金花](/zhajinhua/) | 4 人桌三张牌比大小，闷牌看牌、跟注加注与比牌，只记虚拟筹码 |
+| [斗牛](/douniu/) | 4 人桌轮流坐庄，五张牌凑十的倍数比牛几，按牌型倍数结算 |
+| [乒乓球](/pingpong/) | 移动球拍对拉，7 分或 11 分制，电脑三档难度 |
+| [打砖块](/breakout/) | 4 关砖块与加宽、减速、加命道具，三条命挑战最高分 |
+| [贪吃蛇](/snake/) | 经典撞墙与穿墙两种模式、三档速度，每吃 4 个果子提速 |
 
 ## 十款新游戏
 

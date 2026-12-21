@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>空当接龙</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/klondike/art.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/freecell-cover.webp" alt="空当接龙封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 单人纸牌</p>
+      <h1>空当接龙</h1>
+      <p class="tagline">借 4 个自由格周转，把 52 张牌按花色从 A 到 K 收齐。</p>
+      <div class="seedRow">
+        <label for="seedInput">牌局编号</label>
+        <input id="seedInput" type="number" min="1" max="999999" inputmode="numeric" value="1">
+        <button id="randomSeed" class="btn small">随机换一局</button>
+      </div>
+      <div class="bestline" id="bestline"></div>
+      <div class="actions">
+        <button class="primary" id="start">开始这一局</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>已回收</small><b id="progress">0 / 52</b></div>
+        <div class="stat"><small>步数</small><b id="moves">0</b></div>
+        <div class="stat"><small>牌局编号</small><b id="seedText">1</b></div>
+      </div>
+      <div class="row">
+        <button id="autoBtn">自动收牌</button>
+        <button id="hint">提示</button>
+        <button id="undo">撤销</button>
+        <button id="restart">重开本局</button>
+        <button id="backHome">返回菜单</button>
+      </div>
+    </div>
+    <div class="boardWrap panel">
+      <div id="top">
+        <div class="slotGroup" id="free"></div>
+        <div class="slotGroup" id="found"></div>
+      </div>
+      <div id="tableau"></div>
+    </div>
+    <p class="muted tips">点牌选中可整组移动的红黑交替降序牌串，再点目标列或自由格 · 双击顶牌自动回收或移动 · 点回收位可直接收牌</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>8 列牌堆共 52 张，左上 4 个自由格可临时各放 1 张牌，右上 4 个回收位按花色从 A 到 K 收牌。</li>
+    <li>牌桌上只能把牌放到点数大 1 且颜色相反的牌上；空列可以放任意牌。整组移动时，可移动的张数受自由格数量和空列数量限制。</li>
+    <li>点一下选中顶牌或红黑交替降序的牌串，再点目标列、自由格或回收位；双击顶牌会自动送到回收位或可去的列。</li>
+    <li>收齐全部 52 张牌即获胜。相同牌局编号会得到相同的发牌顺序，可以和同事比步数。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
+<div id="toast" role="status"></div>
+</body>
+</html>

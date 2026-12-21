@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>华容脱困</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/huarong-cover.webp" alt="华容脱困封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 滑块解谜</p>
+      <h1>华容脱困</h1>
+      <p class="tagline">挪动棋子，把 2×2 的曹操从底部出口移出去。</p>
+      <div class="seg" id="layouts" role="group" aria-label="布局"></div>
+      <div class="bestline" id="bestline"></div>
+      <div class="actions">
+        <button class="primary" id="start">开始解局</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>步数</small><b id="moves">0</b></div>
+        <div class="stat"><small>最少步数纪录</small><b id="best">—</b></div>
+        <div class="stat"><small>布局</small><b id="layoutName">横刀立马</b></div>
+      </div>
+      <div class="row">
+        <button id="undo">撤销</button>
+        <button id="reset">重置</button>
+        <button id="backHome">换布局</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="boardWrap">
+        <div id="board" aria-label="华容道棋盘">
+          <div id="exit" aria-hidden="true">出口</div>
+        </div>
+      </div>
+      <div id="overlay" class="overlay" hidden>
+        <h2>曹操脱困！</h2>
+        <p id="overText"></p>
+        <div class="row">
+          <button class="primary" id="again">再来一次</button>
+          <button id="nextLayout">换个布局</button>
+        </div>
+      </div>
+    </div>
+    <p class="muted tips">点选棋子后用方向键或 WASD 移动 · 也可点相邻空位或滑动棋子 · 让曹操底部对齐出口</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>棋盘 4 列 5 行，共有 10 枚棋子，留出 2 个空格。</li>
+    <li>点选一枚棋子后，用方向键、WASD、滑动或点击它旁边的空位，把棋子向上下左右挪一格。</li>
+    <li>目标是把 2×2 的「曹操」移动到棋盘最下方中间，对准出口即获胜。</li>
+    <li>四个布局的难度不同，步数越少越好。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

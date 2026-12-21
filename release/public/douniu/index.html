@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>斗牛</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/klondike/art.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/douniu-cover.webp" alt="斗牛封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 纸牌博弈</p>
+      <h1>斗牛</h1>
+      <p class="tagline">五张牌里任取三张凑成 10 的倍数，就有牛；剩下两张的个位就是牛几。</p>
+      <div class="homeRules">
+        <span>4 人桌 · 轮流坐庄 · 一局几十秒</span>
+        <span>牛一至牛六 1 倍，牛七至牛九 2 倍，牛牛 3 倍，五花牛 4 倍，炸弹 5 倍</span>
+        <span>每人 200 虚拟筹码，只记积分不涉及任何真实交易</span>
+      </div>
+      <div class="actions">
+        <button class="primary" id="start">入座开局</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>本局</small><b id="handNo">1</b></div>
+        <div class="stat"><small>庄家</small><b id="bankerName">你</b></div>
+        <div class="stat"><small>你的筹码</small><b id="myChips">200</b></div>
+      </div>
+      <div class="row">
+        <button id="restart">重新开局</button>
+        <button id="backHome">返回菜单</button>
+      </div>
+    </div>
+    <div class="table panel">
+      <div class="seats top" id="aiSeats"></div>
+      <div class="middle">
+        <div class="infoBox" id="infoBox"></div>
+      </div>
+      <div class="seat me" id="meSeat"></div>
+      <div id="actions" class="actionsBar"></div>
+    </div>
+    <p class="muted tips">你是闲家时先选 1 至 3 倍下注，再点「开牌结算」；轮到你坐庄时闲家会自动下注 · 按赢家的牌型倍数结算</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>每人发 5 张牌。从 5 张中任取 3 张，点数之和是 10 的倍数就「有牛」，剩下两张点数之和的个位数就是牛几（0 记为牛牛）。凑不出 3 张则为没牛。</li>
+    <li>牌型大小：炸弹（四张同点）＞五花牛（五张全是 J、Q、K）＞牛牛＞牛九＞…＞牛一＞没牛；同档比最大牌点数。</li>
+    <li>每局轮流坐庄。闲家下注 1 至 3 倍，庄家分别与每位闲家比牌：赢家按自己牌型的倍数收取下注额（牛一至牛六 1 倍，牛七至牛九 2 倍，牛牛 3 倍，五花牛 4 倍，炸弹 5 倍）。</li>
+    <li>筹码只用于本局计分，不涉及任何真实交易。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
+<div id="toast" role="status"></div>
+</body>
+</html>
