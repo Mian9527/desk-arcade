@@ -347,3 +347,9 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
 .hand .rainbow-card:enabled{outline:2px solid #ffcf68;transform:translateY(-4px)}
 .hand .rainbow-card[aria-pressed=true],.hand .rainbow-card:focus-visible{outline:4px solid #8effed;transform:translateY(-12px)}
 .spread:has(.rainbow-card){gap:12px;justify-content:center;padding-top:12px}
+.rainbow-effect{display:block;color:#ffe197;text-align:center;font-size:1.12em}
+@media(prefers-reduced-motion:no-preference){
+ .rainbow-effect{animation:rainbow-impact .35s ease-out}
+ .rainbow-shout{animation:rainbow-impact .6s infinite alternate}
+}
+@keyframes rainbow-impact{from{transform:scale(1.09);filter:brightness(1.3)}}

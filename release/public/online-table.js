@@ -52,6 +52,7 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
     }
     if(!field.children.length)field.append(node('div',g.phase==='end'?'本局结束':'等待首轮出牌','empty-pile'));
   }
+  if(g.quickPlay && g.effect)field.append(node('strong',g.effect,'rainbow-effect'));
   field.hidden=false;
   rack.replaceChildren();rack.hidden=!hand.length;
   rack.append(node('div',`我的手牌 · ${hand.length} 张`+(g.caption?'　'+g.caption:''),'rack-label'));
@@ -61,6 +62,10 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
     buttons.push(el);
     el.disabled=!can||!g.select&&!plays.some(a=>a.cards.includes(i)||tiles&&hand[a.cards[0]]===label);
     el.onclick=()=>{
+      if(g.quickPlay){
+        const choices=plays.filter(a=>a.cards.includes(i));
+        if(choices.length===1)return act(choices[0].i);
+      }
       const at=selected.indexOf(i);
       if(at>=0){
         const list=matches();
@@ -98,8 +103,12 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
       const b=option(a);b.classList.add('primary');moves.append(b);
     }
     for(const a of special)moves.append(option(a));
-    if(!moves.children.length){
+    if(!moves.children.length&&!g.quickPlay){
       const pick=button(tiles?'打出':'出牌');pick.disabled=true;moves.append(pick);
+    }
+    if(g.quickPlay && plays.length){
+      prompt.textContent=match.length>1?'选择下一种颜色':match.length?'点击亮牌直接打出':'点亮牌直接出，虹牌需选色。';
+      return;
     }
     prompt.textContent=g.prompt||(selected.length?
       match.length?match[0].label:g.select?'已选 '+selected.length+' 张':'请调整所选手牌。':
@@ -119,4 +128,17 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
     for(const b of moves.children)if(b.textContent===tip.label)b.classList.add('best');
   };
   refresh();
+  if(can && g.quickPlay && g.shoutMs!==undefined){
+    const call=moves.firstElementChild, end=performance.now()+g.shoutMs;
+    if(call){
+      call.classList.add('rainbow-shout');
+      const tick=()=>{
+        if(!call.isConnected)return;
+        const ms=Math.max(0,end-performance.now());
+        call.textContent='喊彩 · '+Math.ceil(ms/1000)+' 秒';
+        if(ms>0)setTimeout(tick,100);
+      };
+      tick();
+    }
+  }
 };

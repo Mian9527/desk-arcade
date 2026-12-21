@@ -3,15 +3,22 @@ const {cardGame,handTable,result,seed}=require('./online-card-utils.cjs');
 const {button,seat}=require('./online-utils.cjs');
 const {label,colors}=require('./public/rainbow/cards.js');
 module.exports=cardGame('rainbow',4,
-  '2–4 人。跟颜色、数字或行动图案出牌，虹牌任选颜色。无牌能出时摸牌。剩一张时选择喊彩；放弃后，其他玩家下次出牌或摸牌时罚摸两张。先出完获胜，百积分赛先到 100 分获胜。',
+  '2–4 人。跟颜色、数字或行动图案出牌，虹牌任选颜色。无牌能出时摸牌。普通牌点击即出，虹牌选色后出。最后一张追二或虹雨也先罚摸再计分。剩一张时有 4 秒喊彩；超时或放弃后，其他玩家下次出牌或摸牌时罚摸两张。先出完获胜，百积分赛先到 100 分获胜。',
   {0:'一手快局',100:'百积分赛'},(R,{mode},n)=>{
     const s=R.start({n,goal:Number(mode),seed:seed()});
-    let offered=false;
+    let offered=false, deadline=0;
     return {frame(){
       const turn=offered?s.alert:s.turn, hand=s.hands[turn];
+      const last=s.log.at(-1);
+      const event=last?.type==='shuffle'?s.log.at(-2):last;
+      const missed = R.lastPenalty(s);
+      const penalty=missed?.type==='penalty'?seat(missed.seat)+' 未喊彩，罚摸 '+missed.taken+' 张':'';
+      const effect=event?.type==='play' ? event.taken ? seat(event.target)+' 摸 '+event.taken+' 张' :
+        R.kind(event.card)===1?'方向反转':R.kind(event.card)===2?'截停下家':'' : '';
       const f=handTable(s.hands,turn,label,
         '第 '+s.round+' 轮 · '+(s.dir===1?'顺时针':'逆时针')+' · 牌堆 '+s.stock.length+' 张',
         {round:s.round,scores:s.scores,view:me=>({
+          quickPlay:true, effect:[penalty,effect].filter(Boolean).join(' · '), shoutMs:offered?Math.max(0,deadline-Date.now()):undefined,
           hand:s.hands[me].map(label),caption:'余 '+R.total(s.hands[me])+' 分',
           center:[{label:'当前颜色 · '+colors[s.color],cards:[label(R.top(s))]}]
         })});
@@ -27,6 +34,8 @@ module.exports=cardGame('rainbow',4,
       if(offered){
         f.status=seat(turn)+' 只剩一张牌';
         f.prompt='只剩一张，记得喊彩！';
+        f.expiresAt=deadline;
+        f.onTimeout=()=>{offered=false};
         f.actions.push(button('喊彩',()=>{R.shout(s);offered=false},{kind:'primary'}),
           button('不喊',()=>{offered=false}));
         return f;
@@ -38,6 +47,7 @@ module.exports=cardGame('rainbow',4,
           f.actions.push(button(R.wild(c)?'改为'+colors[color]:'出 '+label(c),()=>{
             if(!R.play(s,c,color))throw Error('这张牌不能出');
             offered=s.alert===turn;
+            if(offered)deadline=Date.now()+R.SHOUT_MS;
           },{cards:[hand.indexOf(c)]}));
         }
       }

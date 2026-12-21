@@ -196,20 +196,23 @@ class OnlineRooms{
       if(present(r))this.run(r);
       return;
     }
-    if(g.turn<0||u&&(!u.auto||!u.ws))return;
+    // An optional server deadline survives reconnects and presence updates.
+    const timed=g.frame.onTimeout && u && !u.auto;
+    if(g.turn<0||!timed&&u&&(!u.auto||!u.ws))return;
     const rev=r.rev;
     r.timer=setTimeout(()=>{
       if(!playable(r)||r.rev!==rev||!owner(r))return;
       try{
         const f=g.frame;
-        if(f.auto){f.auto();g.step++;frame(g)}
+        if(timed){f.onTimeout();g.step++;frame(g)}
+        else if(f.auto){f.auto();g.step++;frame(g)}
         else act(g,g.turn,{op:'act',index:f.hint??0});
       }catch(e){
         console.error(this.id,'电脑操作未完成',e.message);
         g.phase='end';g.frame.finish='电脑操作未完成，请回房间重新开始';
       }
       this.advance(r);
-    },Math.max(1,r.autoAt-Date.now())).unref();
+    },Math.max(1,(timed?g.frame.expiresAt:r.autoAt)-Date.now())).unref();
   }
   run(r){
     const g=r.game;

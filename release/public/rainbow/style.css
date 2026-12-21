@@ -68,3 +68,32 @@ body.rainbow{--accent:#44448e;--scene:url("/art/rainbow-cover.webp");--card:clam
  #roomActions .roomRow button{padding:8px;font-size:14px}
  .rainbow #home .menu:has(#roomActions){gap:8px}
 }
+.rainbow .mine .shout span{color:inherit;font-variant-numeric:tabular-nums}
+.rainbow .message:has(+ .mine .shout),.rainbow .ticker.attack{color:#ffda83;font-weight:800}
+.rainbow .ticker.reverse{color:#88ffea;font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+ .rainbow .mine .shout{animation:beacon .55s infinite alternate}
+ .rainbow .ticker.attack{animation:rainbow-hit .36s ease-out}
+ .rainbow .ticker.reverse{animation:rainbow-turn .4s ease-out}
+}
+@keyframes rainbow-hit{from{transform:scale(1.24);text-shadow:0 0 14px #ff7634}}
+@keyframes rainbow-turn{from{transform:rotateY(150deg)}}
+@media(min-width:701px) and (max-height:950px){
+ body.rainbow:has(#play){--card:clamp(60px,10.8dvh,101px)}
+ .rainbow:has(#play) main{padding-bottom:8px}
+ .rainbow #play{gap:9px}
+ .rainbow #play .desk{min-height:0;padding:12px 18px;gap:7px}
+ .rainbow #play .hud{padding:7px 14px}
+ .rainbow .seat{padding:5px 10px}
+ .rainbow .arena{padding:3px 0}
+ .rainbow .mine{padding:5px 0 0 60px}
+ .rainbow #hand{padding:12px 0 3px}
+ .rainbow #hand.dense{--card:min(6vw,10dvh)}
+ .rainbow #play .tips{margin:0}
+ .rainbow .deck strong,.rainbow .discard strong,.rainbow .call strong{margin-top:7px}
+}
+@media(min-width:701px) and (max-height:740px){
+ .rainbow #play .tips,.rainbow .fan{display:none}
+ .rainbow .desk .pilot{width:36px}
+ .rainbow #play .desk{gap:4px}
+}

@@ -73,7 +73,12 @@
       '<g fill="#2a1f45"><circle cx="26" cy="44" r="4"/><circle cx="52" cy="44" r="4"/><path d="M33 52q6-5 12 0l-6 7Z" fill="' + (k === 2 ? '#ec7738' : '#2a1f45') + '"/><path d="M16 28Q8 8 39 8t23 20z"/><path d="M16 25h46Q39 41 16 25"/></g><path fill="#ffe07a" d="M16 21h46v4H16zm15-8h16l-8 7Z"/></svg>';
   }
 
+  let shoutStart = 0, shoutRemaining = 0, shoutMove = -1;
   function active(on) {
+    if (shoutStart) {
+      shoutRemaining = Math.max(0, shoutRemaining - (performance.now() - shoutStart));
+      shoutStart = 0;
+    }
     clearTimeout(timer);
     window.ArcadeSolo?.active(on);
     $('pause').hidden = screen !== 'live';
@@ -132,6 +137,7 @@
   }
   function enter(state) {
     hide();
+    if (s !== state) shoutMove = -1;
     s = state;
     goal = s.goal; n = s.n; style = s.style;
     screen = s.result ? 'result' : 'live';
@@ -181,7 +187,7 @@
     if (e.type === 'pass') return who + ' 跳过';
     if (e.type === 'keep') return who + ' 留下摸到的牌';
     if (e.type === 'shout') return who + ' 喊彩！';
-    if (e.type === 'penalty') return who + ' 没喊彩，罚摸两张';
+    if (e.type === 'penalty') return who + ' 没喊彩，罚摸 ' + e.taken + ' 张';
     if (e.type === 'draw') return who + (e.seat ? ' 摸一张' : ' 摸到 ' + short(e.card)) + (e.can ? ' · 可出' : ' · 跳过');
     return who + ' 出 ' + short(e.card) + (R.wild(e.card) ? ' → ' + colors[e.color] : '') + (e.left === 1 ? ' · 剩一张！' : '');
   }
@@ -219,9 +225,13 @@
   function table(moved = false) {
     const mine = s.turn === 0, legal = R.legal(s), need = mine && !legal.length && s.drawn === null;
     const current = R.top(s), hand = s.hands[0], latest = s.log.at(-1);
+    const played = latest.type === 'shuffle' ? s.log.at(-2) : latest;
+    const missed = R.lastPenalty(s);
+    const penalty = missed?.type === 'penalty' ? entry(missed) + ' · ' : '';
+    const attack = played?.type === 'play' && played.taken;
+    const reverse = played?.type === 'play' && R.kind(played.card) === 1;
     const lastDraw = s.log.at(-2)?.type === 'shuffle' && latest.type === 'draw';
-    const message = advice || (!mine ? name(s.turn) + ' 正在选牌…' :
-      s.alert === 0 ? '只剩一张了，快点「喊彩」' :
+    const message = s.alert === 0 && shoutRemaining > 0 ? '只剩一张！点喊彩或按 K' : advice || (!mine ? name(s.turn) + ' 正在选牌…' :
       need ? '没有合适的牌，点牌堆摸牌' :
       s.drawn !== null ? '摸到了 ' + short(s.drawn) + '，可以打出也可以留下' :
       latest.type === 'draw' && latest.seat === 0 ? '摸到了 ' + short(latest.card) + '，点亮牌打出' :
@@ -254,11 +264,11 @@
           <small>${R.wild(current) ? '已指定' : '跟色 / 跟牌'}</small></div>
         </div>
       </div>
-      <div class="ticker">${lastDraw ? '重洗 · ' : ''}${entry(latest)}</div>
+      <div class="ticker ${attack ? 'attack' : reverse ? 'reverse' : ''}">${lastDraw ? '重洗 · ' : ''}${penalty}${entry(played)}${attack ? ' · ' + name(played.target) + ' 摸 ' + played.taken + ' 张并跳过' : reverse ? ' · 方向反转' : ''}</div>
       <div class="message" role="status">${message}</div>
       <div class="mine">
         <div><b>你　${hand.length} 张</b><span>余 ${R.total(hand)} 分</span></div>
-        <div>${s.drawn !== null ? button('keep', '留下不出') : ''}${s.alert === 0 ? button('shout', '喊彩', 'shout') : ''}
+        <div>${s.drawn !== null ? button('keep', '留下不出') : ''}${s.alert === 0 && shoutRemaining > 0 ? button('shout', '喊彩 <span id="countdown"></span>', 'shout') + button('decline', '不喊') : ''}
         <b>${goal ? '积分 ' + s.scores[0] + ' / 100' : ''}</b><button data-act="hint" ${mine ? '' : 'disabled'}>提示</button></div>
       </div>
       <div id="hand" class="${hand.length >= 10 ? 'dense' : ''}">${cards}</div>
@@ -270,6 +280,8 @@
 
   function results() {
     const {winners, left, bonus, final, blocked} = s.result;
+    const last = s.log.findLast(e => e.type === 'play');
+    const attack = !blocked && last?.taken ? name(last.target) + ' 已摸 ' + last.taken + ' 张，计入余分。' : '';
     const win = winners.includes(0), tie = winners.length > 1;
     const title = tie ? '本轮平手' : final ? (win ? '你赢了！' : name(winners[0]) + ' 获胜') : name(winners[0]) + ' 拿下本轮';
     const rows = s.hands.map((h, i) => `<tr class="${winners.includes(i) ? 'won' : ''}">
@@ -278,7 +290,7 @@
     app.innerHTML = `<section class="receipt panel">
       ${badge}<div class="eyebrow">${mode(goal)}　 /　 第 ${s.round} 轮${final ? ' · 终局' : ''}</div>
       <h2>${title}</h2>
-      <p>${blocked ? '全员跳过，按余分差计。' : '最后打出 ' + short(R.top(s)) + '。'}${goal && !final ? '先得 100 分赢得整场。' : ''}</p>
+      <p>${blocked ? '全员跳过，按余分差计。' : '最后打出 ' + short(R.top(s)) + '。'}${attack}${goal && !final ? '先得 100 分赢得整场。' : ''}</p>
       <table><thead><tr><th>玩家</th><th>剩下的牌</th><th>余分</th><th>本轮</th><th>总分</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="launch">${final ? button('again', '再来一局', 'primary') : button('next', '下一轮', 'primary')}${button('menu', '返回菜单')}</div>
       <div>${button('log', '本轮牌谱', 'link')}${button('restart', final ? '原牌重打' : '重新开局', 'link')}</div>
@@ -289,7 +301,28 @@
     screen = s.result ? 'result' : 'live';
     active(!s.result);
     if (s.result) { results(); return; }
+    if (s.alert !== 0) shoutMove = -1;
+    if (s.alert === 0 && shoutMove !== s.moves.length) {
+      shoutMove = s.moves.length;
+      shoutRemaining = R.SHOUT_MS;
+    }
     table(moved);
+    if (s.alert === 0 && shoutRemaining > 0) {
+      shoutStart = performance.now();
+      const tick = () => {
+        const left = shoutRemaining - (performance.now() - shoutStart);
+        if (left <= 0) {
+          shoutStart = shoutRemaining = 0;
+          if (s.turn && !document.hidden && R.step(s)) afterMove();
+          else render();
+          return;
+        }
+        if ($('countdown')) $('countdown').textContent = Math.ceil(left / 1000) + ' 秒';
+        timer = setTimeout(tick, Math.min(left, 100));
+      };
+      tick();
+      return;
+    }
     if (s.turn) timer = setTimeout(() => {
       if (screen === 'live' && !modal && !document.hidden && R.step(s)) afterMove();
     }, (s.log.at(-1).type === 'draw' ? 1050 : 850) / speed);
@@ -301,6 +334,8 @@
     if (s.result) tone(s.result.winners.includes(0) ? [392, 523, 659, 784, 1046] : [392, 330, 262], .3);
     else if (e.type === 'draw') tone([240, 340], .09);
     else if (e.type === 'shout' || e.type === 'penalty') tone([660, 880], .09);
+    else if (e.taken) tone([330,247,165], .16);
+    else if (e.type === 'play' && R.kind(e.card) === 1) tone([392,587,392]);
     else if (e.type === 'play' && R.wild(e.card)) tone([523, 784, 880]);
     else tone([e.left === 1 ? 880 : 440], .09);
     saves.save(s);
@@ -347,7 +382,11 @@
     if (action === 'next' && R.next(s)) return enter(s);
     if (screen !== 'live') return;
     if (action === 'speed') { speed = speed === 1 ? 3 : 1; return render(); }
-    if (action === 'shout' && R.shout(s)) return afterMove();
+    if (action === 'decline' && s.alert === 0) {
+      shoutRemaining = 0;
+      return render();
+    }
+    if (action === 'shout' && s.alert === 0 && shoutRemaining > 0 && R.shout(s)) return afterMove();
     if (s.turn) return;
     if (action === 'hint') return coach();
     if (action === 'keep' && R.keep(s)) return afterMove();

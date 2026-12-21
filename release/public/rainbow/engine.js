@@ -11,6 +11,7 @@
   for (let i = 0; i < 4; i++) table.push({color: 4, kind: 5, n: 0});
   const N = table.length;
   const DEAL = 7;
+  const SHOUT_MS = 4000;
   const suit = c => table[c].color;
   const kind = c => table[c].kind;
   const num = c => table[c].n;
@@ -106,11 +107,12 @@
     if (s.alert === null || s.alert === seat) return;
     const victim = s.alert;
     s.alert = null;
+    const before = s.hands[victim].length;
     give(s, victim, 2);
-    s.log.push({type: 'penalty', seat: victim});
+    s.log.push({type: 'penalty', seat: victim, taken: s.hands[victim].length - before});
   }
 
-  function play(s, card, color) {
+  function play(s, card, color, legacy = false) {
     if (s.result) return false;
     const seat = s.turn;
     const hand = s.hands[seat];
@@ -123,33 +125,42 @@
     s.moves.push(wild(card) ? card + N * (color + 1) : card);
     s.drawn = null;
     s.passes = 0;
-    s.log.push({type: 'play', seat, card, color: s.color, left: hand.length});
+    const event = {type: 'play', seat, card, color: s.color, left: hand.length};
+    s.log.push(event);
+    // A closing attack also contributes to the opponent's remaining points.
+    const k = kind(card);
+    if ((k === 3 || k === 5) && (hand.length || !legacy)) {
+      const target = seatOf(s, seat, 1);
+      const before = s.hands[target].length;
+      give(s, target, k === 3 ? 2 : 4);
+      event.target = target;
+      event.taken = s.hands[target].length - before;
+    }
     if (!hand.length) {
       s.alert = null;
       settle(s, false);
       return true;
     }
     s.alert = hand.length === 1 ? seat : null;
-    const k = kind(card);
     let steps = 1;
     if (k === 1) {
       s.dir = -s.dir;
       if (s.n === 2) steps = 2;
     } else if (k === 2) steps = 2;
     else if (k === 3 || k === 5) {
-      give(s, seatOf(s, seat, 1), k === 3 ? 2 : 4);
       steps = 2;
     }
     s.turn = seatOf(s, seat, steps);
     return true;
   }
 
-  function draw(s) {
+  function draw(s, legacy = false) {
     if (s.result || s.drawn !== null || legal(s).length) return false;
     const seat = s.turn;
     s.moves.push(-1);
     penalty(s, seat);
     const card = take(s);
+    if (!legacy && card !== undefined && s.alert === seat) s.alert = null;
     if (card === undefined) {
       s.log.push({type: 'pass', seat});
       if (++s.passes >= s.n) settle(s, true);
@@ -240,28 +251,34 @@
 
   // 存档只记录行动序列，读取时重放，绝不信任快照里的手牌与分数。
   function encode(s) {
-    return JSON.stringify([1, s.n, s.style, s.goal, s.seed, s.moves]);
+    return JSON.stringify([2, s.n, s.style, s.goal, s.seed, s.moves, s.legacyMoves || 0]);
   }
 
   function restore(raw) {
     try {
       if (typeof raw !== 'string' || raw.length > 400000) return null;
       const record = JSON.parse(raw);
-      if (!Array.isArray(record) || record.length !== 6 || record[0] !== 1) return null;
+      if (!Array.isArray(record) || !(record[0] === 1 && record.length === 6 ||
+          record[0] === 2 && record.length === 7)) return null;
       const [, n, style, goal, seed, moves] = record;
       const s = start({n, style, goal, seed});
       if (!Array.isArray(moves)) return null;
+      // Preserve the old shuffle sequence only for actions already recorded.
+      const boundary = record[0] === 1 ? moves.length : record[6];
+      if (!integer(boundary, moves.length)) return null;
+      if (boundary) s.legacyMoves = boundary;
       for (const m of moves) {
+        const legacy = s.moves.length < boundary;
         let ok;
         if (m === -2) ok = next(s);
-        else if (m === -1) ok = draw(s);
+        else if (m === -1) ok = draw(s, legacy);
         else if (m === -3) ok = shout(s);
         else if (m === -4) ok = keep(s);
         else if (!integer(m, N * 5 - 1)) ok = false;
-        else if (m < N) ok = play(s, m);
+        else if (m < N) ok = play(s, m, undefined, legacy);
         else {
           const card = (m - N) % N;
-          ok = wild(card) && play(s, card, Math.floor((m - N) / N));
+          ok = wild(card) && play(s, card, Math.floor((m - N) / N), legacy);
         }
         if (!ok) return null;
       }
@@ -269,7 +286,24 @@
     } catch { return null; }
   }
 
-  const api = {N, DEAL, suit, kind, num, wild, value, total, top, matches, legal, start, play, draw, keep, shout, next, choose, step, encode, restore};
+  function lastPenalty(s) {
+    // A reshuffle or automatic shout can follow the move that triggered the penalty.
+    let seen=false;
+    for(let i=s.log.length-1;i>=0;i--){
+      const e=s.log[i];
+      if(e.type==='penalty')return e;
+      if(['play','draw','keep','pass'].includes(e.type)){
+        if(seen)break;
+        seen=true;
+      }
+    }
+    return null;
+  }
+
+  // Exclude the replay-only legacy switch from the public move API.
+  const currentPlay = (s,card,color) => play(s,card,color);
+  const currentDraw = s => draw(s);
+  const api = {N, DEAL, SHOUT_MS, lastPenalty, suit, kind, num, wild, value, total, top, matches, legal, start, play:currentPlay, draw:currentDraw, keep, shout, next, choose, step, encode, restore};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rainbow = Object.freeze(api);
 })(globalThis);

@@ -328,3 +328,43 @@ test('两种存档彼此隔离，损坏、错槽、拒读及拒写均可恢复�
   d.save(series);
   assert.equal(d.get(100),series);
 });
+
+test('末张追二和虹雨按当前方向先罚摸再计分，可直接达到百积分',()=>{
+  for(const [card,n] of [[act(0,3),2],[RAIN,4]]){
+    const extra=[num(2,3),num(2,4),num(2,5),num(2,6)].slice(0,n);
+    const s=fixture([[card],[num(1,1)],[num(3,2)]],num(0,7),extra.slice());
+    s.dir=-1;s.goal=100;s.scores[0]=90;
+    assert.ok(R.play(s,card,2));
+    assert.deepEqual(s.hands.map(h=>h.length),[0,1,n+1]);
+    assert.equal(s.result.bonus,3+R.total(extra));
+    assert.equal(s.scores[0],90+s.result.bonus);
+    assert.equal(s.result.final,true);
+    assert.equal(s.log.at(-1).taken,n);
+  }
+});
+
+test('末张行动牌触发弃牌重洗，保留桌面牌并只算真实摸牌',()=>{
+  const s=fixture([[RAIN],[num(2,1)]],num(0,6));
+  assert.ok(R.play(s,RAIN,1));
+  assert.equal(R.top(s),RAIN);
+  assert.equal(s.result.bonus,7);
+  assert.equal(s.log.findLast(e=>e.type==='play').taken,1);
+});
+
+test('旧档跨轮回放保留原来计分，再存后仍能复现',()=>{
+  // Captured from the prior engine after its first round ended on a rainbow attack.
+  const old=R.restore('[1,3,0,100,36,[16,19,513,78,93,82,86,81,83,73,84,76,-1,85,307,205,-1,1,6,-3,17,-1,40,207,-2]]');
+  assert.deepEqual(old.scores,[0,0,63]);
+  assert.deepEqual(old.hands[0],[32,34,67,78,79,92,103]);
+  assert.ok(move(old));
+  assert.deepEqual(R.restore(R.encode(old)),old);
+});
+
+test('两人连续行动后自己摸牌，手牌回到两张时撤销喊彩提醒',()=>{
+  const s=fixture([[act(0,2),num(1,1)],[num(3,8)]],num(0,5),[num(2,2)]);
+  assert.ok(R.play(s,act(0,2)));
+  assert.equal(s.alert,0);
+  assert.ok(R.draw(s));
+  assert.equal(s.alert,null);
+  assert.equal(R.shout(s),false);
+});
