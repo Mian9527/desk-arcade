@@ -85,7 +85,7 @@ function soundUI(){
     const title=muted?'开启音效':'关闭音效';el.innerHTML=ic(muted?'mute':'sound');el.title=title;el.setAttribute('aria-label',title);
   }
 }
-$('#top a').insertAdjacentHTML('afterbegin',ic('back'));
+
 for(const b of document.querySelectorAll('[data-act="note"]'))b.innerHTML=ic('note')+(b.closest('nav')?'随手记 <kbd>B</kbd>':'');
 for(const [k,n] of [['armory','sword'],['guide','book'],['pause','pause']])$('[data-act="'+k+'"]').insertAdjacentHTML('afterbegin',ic(n));
 $('#dash').insertAdjacentHTML('afterbegin',ic('dash'));

@@ -165,7 +165,8 @@ function screen(target){
   for(const el of [home,lobby,play,final])el.hidden=el!==target;
   document.body.classList.toggle('inside',target!==home);
   document.body.classList.toggle('playing',target===play);
-  $('#exit span').textContent=target===home?'街机厅':target===play?'菜单':'离开';
+  $('#exit').classList.toggle('hallReturn',target===home);
+ $('#exit span').textContent=target===home?'‹ 返回街机厅':target===play?'菜单':'离开';
   // Keep the shared public chat launcher away from the last playable card.
   $('#chatBtn').hidden=!state?.code&&!(state?.solo&&$('#chat h3 button'));
   $('#logBtn').hidden=target!==play;

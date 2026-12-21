@@ -87,7 +87,7 @@
     $('dialog').close();$('roomSettings').close();$('connection').hidden=true;
     $('gate').hidden=$('entry').hidden=false;
     $('lobby').hidden=$('match').hidden=$('menu').hidden=true;
-    $('roomNumber').textContent='';$('back').textContent='‹ 本地游戏';$('invite').hidden=true;
+    $('roomNumber').textContent='';$('back').classList.add('hallReturn');$('back').textContent='‹ 返回街机厅';$('invite').hidden=true;
     if(!$('sheet'))$('field').replaceChildren();
     $('rack').replaceChildren();$('moves').replaceChildren();
     document.title=gameTitle;
@@ -303,7 +303,7 @@
     room=m;pending=false;
     $('entry').hidden=true;$('connection').hidden=true;$('menu').hidden=!m.game;
     if(m.game)$('roomSettings').close();
-    $('back').textContent=m.game?'‹ 菜单':'‹ 离开';
+    $('back').classList.remove('hallReturn');$('back').textContent=m.game?'‹ 菜单':'‹ 离开';
     $('roomNumber').textContent=m.game?'房间 '+m.code:'';
     $('gate').hidden=$('lobby').hidden=!!m.game;
     $('match').hidden=!m.game;

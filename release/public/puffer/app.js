@@ -226,7 +226,7 @@ function reset(){
   state=null;home.hidden=false;roomView.hidden=true;table.innerHTML='';
   initChat();
   document.body.classList.remove('playing');
-  $('#exit').innerHTML=icon('back')+'街机厅';
+  $('#exit').classList.add('hallReturn');$('#exit').textContent='‹ 返回街机厅';
   if(pop.open)pop.close();
   history.replaceState(null,'','/puffer/');
 }
@@ -308,7 +308,7 @@ function recap(){
 function render(){
   home.hidden=true;roomView.hidden=false;
   document.body.classList.add('playing');
-  $('#exit').innerHTML=icon('back')+'离开';
+  $('#exit').classList.remove('hallReturn');$('#exit').innerHTML=icon('back')+'离开';
   const g=state.game;
   roomView.classList.toggle('inGame',!!g&&g.phase!=='end');
   $('#myTurn').hidden=!g||!!g.result||g.turn!==state.me;

@@ -119,8 +119,13 @@ function status(s,p){
  bar.hidden=!out.length;html(bar,out.join(''));
 }
 
-function online(code=''){
- const name=get('echo-name')||ArcadeRoomEntry.nickname();
+ArcadeLaunchPanel({
+  name:get('echo-name')||ArcadeRoomEntry.nickname(),
+  open:online,
+  enterRoom:enter
+});
+function online(code='',preferred){
+ const name=preferred||get('echo-name')||ArcadeRoomEntry.nickname();
  modal('好友联机','online',ArcadeLobby.entry({name}));
  ArcadeLobby.identity();
  if(code)joinBox(code);else if(!name)$('#nick').focus();

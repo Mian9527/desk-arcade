@@ -11,10 +11,11 @@ function post(op,more={}){
 function home(){
   const label=user?.bound?esc(user.name):'绑定昵称';
   main.className='home';
-  main.innerHTML='<header class="bar"><div class="back-group"><a href="/" class="arcade-back" aria-label="返回街机厅" title="返回街机厅"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"><path d="M3 11L12 3l9 8v10h-6v-7H9v7H3z"/></svg>街机厅</a>'+button('profile',face(user?.face||0)+'<strong>'+label+'</strong>'+icon('chevron'),'profile')+
+  main.innerHTML='<header class="bar"><div class="back-group"><a href="/" class="hallReturn arcade-back">‹ 返回街机厅</a>'+button('profile',face(user?.face||0)+'<strong>'+label+'</strong>'+icon('chevron'),'profile')+
     '</div>'+tools()+'</header><section class="menu"><h1><img src="art/title.webp" alt="开仓大吉"></h1>'+
-    '<div class="actions">'+button('solo',icon('gavel')+'<span>单人开仓</span>'+icon('chevron'),'btn primary big')+
-    button('friends',icon('users')+'<span>好友竞拍</span>'+icon('chevron'),'btn sea big')+'</div>'+
+    '<div class="gdLaunch roomPanel login">'+button('profile',face(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
+    button('solo','单人开局','gold')+'<div class="roomRow">'+button('hostNow','＋ 创建房间','btn')+
+    button('joinNow','加入房间','btn')+'</div></div>'+
     '<nav>'+[['help','help','玩法'],['album','book','藏品册'],['board','trophy','排行榜']].map(([a,k,t])=>button(a,icon(k)+t,'link')).join('')+'</nav></section>';
 }
 function binding(then=''){
@@ -129,7 +130,7 @@ function connect(){
       store.set('link',m.key,true);
       if(m.bound)store.set('ticket',m.key);
       if(!room)home();
-      if(wasOnline){closePop();if(afterBind==='friends')friends();else toast('昵称已绑定');afterBind='';}
+      if(wasOnline){closePop();if(afterBind==='joinNow')joinBox();else if(afterBind==='hostNow')post('create');else if(afterBind==='friends')friends();else toast('昵称已绑定');afterBind='';}
     }else if(m.type==='home'){
       pending='';room=null;wasAt='';closePop();home();
       if(initial){initial=false;friends();}
@@ -172,7 +173,11 @@ document.addEventListener('click',e=>{
     case 'profile':binding();break;
     case 'face':choice=Number(v);$('.facepick .picked')?.classList.remove('picked');b.classList.add('picked');break;
     case 'bind':post('bind',{name:$('#name').value,face:choice});break;
-    case 'friends':friends();break;
+    case 'hostNow':case 'joinNow':
+    if(!user?.bound){binding(a);break}
+    if(a==='hostNow')post('create');else joinBox();
+    break;
+  case 'friends':friends();break;
     case 'join':joinBox();break;
     case 'invite':share();break;
     case 'album':album();break;

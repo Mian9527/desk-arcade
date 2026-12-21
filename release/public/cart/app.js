@@ -96,8 +96,13 @@ function help(){
  <button class="start action" data-act="home">知道了</button></div>`, 'home',true);
 }
 
-function online(code=''){
- const name=get('cart-name')||ArcadeRoomEntry.nickname();
+ArcadeLaunchPanel({
+  name:get('cart-name')||ArcadeRoomEntry.nickname(),
+  open:online,
+  enterRoom:enter
+});
+function online(code='',preferred){
+ const name=preferred||get('cart-name')||ArcadeRoomEntry.nickname();
  modal('好友联机','online',ArcadeLobby.entry({name}));
  ArcadeLobby.identity();
  if(code)joinBox(code);else if(!name)$('#nick').focus();

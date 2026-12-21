@@ -73,6 +73,9 @@
  }
  $('#friends').innerHTML=ArcadeLobby.entry({key:'do',name:playerName,limit:12});
  ArcadeLobby.identity();
+ const singlePlayer=document.querySelector('[data-do="solo"]');
+ singlePlayer.classList.add('gdGold');
+ $('#friends .gdActions').before(singlePlayer);
  function joining(kind){
    if(kind==='join'){
      ArcadeRoomEntry.join({name:$('#nick').value,code,limit:12,submit(name,value){

@@ -177,9 +177,11 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
     }
   }
   let resource=pathname.endsWith('/')?pathname+'index.html':pathname;
-  if(pathname.endsWith('/')&&req.url.includes('?')&&assets.has(pathname+'online.html')){
-    const query=new URLSearchParams(req.url.slice(req.url.indexOf('?')+1));
-    if(query.has('online')||query.has('room'))resource=pathname+'online.html';
+  // Unified launch screen. Local games and shared frames retain their own clients.
+  if(resource.endsWith('/index.html')){
+    const entry=resource.slice(0,-'index.html'.length)+'online.html';
+    const query=new URLSearchParams(req.url.split('?')[1]);
+    if(assets.has(entry)&&(!query.has('solo')||query.has('room')||query.has('online')))resource=entry;
   }
   const file=assets.get(resource);
   if(!file)return reject(404);

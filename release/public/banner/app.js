@@ -133,7 +133,8 @@ function view(target){
  for(const el of [home,lobby,war,final])el.hidden=el!==target;
  document.body.classList.toggle('inside',target!==home);
  document.body.classList.toggle('fighting',target===war);
- $('#exit span').textContent=target===home?'街机厅':target===war?'菜单':'离开';
+ $('#exit').classList.toggle('hallReturn',target===home);
+ $('#exit span').textContent=target===home?'‹ 返回街机厅':target===war?'菜单':'离开';
  $('#topInfo').textContent=target===war?R.maps[state.game.map]+' · 第 '+state.game.round+' 轮':'';
  $('#chatBtn').hidden=!state?.code;
 }

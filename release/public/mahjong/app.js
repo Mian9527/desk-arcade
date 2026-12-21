@@ -121,7 +121,8 @@
     document.body.classList.toggle('playing',!!g);
     document.body.classList.toggle('inRoom',!!state&&!g);
     $('#home').hidden=!!state;$('#lobby').hidden=!state||!!g;$('#play').hidden=!g;
-    $('#back span').textContent=g?'离开':state?'退出房间':'麻将馆';
+    $('#back').classList.toggle('hallReturn',!state);
+    $('#back span').textContent=g?'离开':state?'退出房间':'‹ 返回街机厅';
     $('#summary').hidden=!g;
     $('#auto').hidden=!playing;$('#speed').hidden=!(state?.solo&&playing);$('#history').hidden=!g;
     if(g){

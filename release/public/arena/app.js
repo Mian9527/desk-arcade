@@ -13,10 +13,12 @@ function heroFace(){
 }
 function home(){
  main.className='home';
- main.innerHTML='<header class="nav"><div class="left"><a class="return" href="/">'+icon('back')+'街机厅</a>'+
+ main.innerHTML='<header class="nav"><div class="left"><a href="/" class="hallReturn return">‹ 返回街机厅</a>'+
  button('profile',avatar(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','profile')+'</div>'+topTools()+'</header>'+
  '<section class="launch"><h1><img src="../art/logo.webp" alt="碰碰擂台"></h1>'+heroFace()+
- '<div class="entry">'+button('solo',icon('play')+'单人开战','btn primary')+button('friends',icon('users')+'好友对战','btn pink')+'</div>'+
+ '<div class="gdLaunch roomPanel login">'+button('profile',avatar(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
+    button('solo','单人开局','gold')+'<div class="roomRow">'+button('hostNow','＋ 创建房间','btn')+
+    button('joinNow','加入房间','btn')+'</div></div>'+
  '</section>';
 }
 function profile(go=false){
@@ -99,7 +101,7 @@ function connect(){
     const binding=online&&!user?.bound&&m.bound;user=m;online=true;nextAttempt=0;$('#connection').hidden=true;
     store.set('link',m.key,true);if(m.bound)store.set('ticket',m.key);
     if(!room)home();
-    if(binding){closePop();if(wantsRoom)friends();else toast('昵称已绑定');wantsRoom=false;}
+    if(binding){closePop();if(wantsRoom==='joinNow')joinBox();else if(wantsRoom==='hostNow')post('create');else if(wantsRoom)friends();else toast('昵称已绑定');wantsRoom=false;}
   }
   if(m.type==='home'){
     cancelAim();dismissGear();closePop();room=null;pending=false;home();
@@ -150,6 +152,10 @@ document.addEventListener('click',e=>{
     impactFX.select(b.dataset.level);
     for(const btn of modal.querySelectorAll('[data-level]'))btn.setAttribute('aria-pressed',String(btn===b));
     $('#fx-state').textContent=impactFX.still()?'柔和 · 保留火花，关闭镜头震动':'完整 · 开启撞击震动与电弧';
+    break;
+  case 'hostNow':case 'joinNow':
+    if(!user?.bound){profile(a);break}
+    if(a==='hostNow')post('create');else joinBox();
     break;
   case 'friends':friends();break;
   case 'bind':post('bind',{name:$('#name').value,face:user?.face||0});break;

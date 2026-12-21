@@ -44,14 +44,25 @@ async function connect(t,game,name=''){
 }
 
 test('chat script, style and public channel work on the hall and all games',async t=>{
-  const publicOnly=['fog','relay',...require('../release/cabinets.cjs').map(game=>game.id)];
-  const games=['hall','dungeon',...publicOnly,...multiplayer];
+  const online=require('../release/online-games.cjs');
+  const cabinets=require('../release/cabinets.cjs').map(game=>game.id);
+  const publicOnly=['fog','relay',...cabinets.filter(id=>!online[id])];
+  const games=['hall','dungeon','fog','relay',...cabinets,...multiplayer];
   for(const key of games){
     const res=await fetch(origin+'/'+(key==='hall'?'':key+'/'));
     assert.equal(res.status,200);
     const html=await res.text();
     assert.equal(html.includes('data-chat="public"'),publicOnly.includes(key),key);
     assert.equal(html.split('/chat.js').length,2,key);
+    if(online[key]){
+      assert.ok(html.includes('id="create"')&&html.includes('id="join"')&&html.includes('?solo=1'),key);
+      const solo=await fetch(origin+'/'+key+'/?solo=1');
+      assert.equal(solo.status,200);
+      const local=await solo.text();
+      assert.equal(local.split('/chat.js').length,2,key);
+      assert.equal(local.includes('data-chat="public"'),key!=='dungeon',key);
+      assert.ok(!local.includes('src="/online.js"'),key);
+    }
   }
   for(const asset of ['/chat.css','/chat.js'])assert.equal((await fetch(origin+asset)).status,200);
   const host=await connect(t,'hall');

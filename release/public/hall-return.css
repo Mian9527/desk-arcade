@@ -1,0 +1,21 @@
+/* Same placement and type as the rainbow cabinet header. */
+body a.hallReturn:not([hidden]){
+  position:fixed!important;top:max(env(safe-area-inset-top),clamp(14px,2.4vh,32px))!important;
+  left:max(4vw,calc(54vw - 800px))!important;right:auto!important;bottom:auto!important;
+  z-index:6;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;
+  width:auto!important;height:auto!important;min-height:0!important;margin:0!important;
+  padding:8px 12px!important;border-radius:12px!important;border:1px solid #ffebbe42!important;
+  background:#09181ec9!important;backdrop-filter:blur(12px);box-shadow:inset 0 1px #ffffff12,0 3px 8px #0002!important;
+  font:700 15px/1.55 "Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif!important;
+  text-shadow:none!important;letter-spacing:normal!important;white-space:nowrap;text-decoration:none;color:#f5efdf!important
+}
+body a.hallReturn:not([hidden]):hover{background:#27424c!important}
+body a.hallReturn:focus-visible{outline:3px solid #ffd786;outline-offset:3px}
+body :is(header,nav,.left,.back-group):has(>a.hallReturn:not([hidden]))::before{
+  content:"";display:block;width:111px;flex:none
+}
+body :is(.left,.back-group):has(>a.hallReturn){padding-left:max(0px,calc(51vw - 800px))}
+@media(max-width:700px){
+  body a.hallReturn:not([hidden]){top:max(10px,env(safe-area-inset-top))!important;left:12px!important;font-size:13px!important;padding:7px 9px!important;min-height:40px!important}
+  body :is(header,nav,.left,.back-group):has(>a.hallReturn:not([hidden]))::before{width:94px}
+}

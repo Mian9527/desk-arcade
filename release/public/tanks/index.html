@@ -13,19 +13,21 @@
 <link rel="preload" as="image" href="art/title.webp"><link rel="stylesheet" href="style.css">
 <script src="/reset.js"></script><script defer src="world.js"></script><script defer src="draw.js"></script><script defer src="app.js"></script>
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="/launch-panel.css">
 </head>
 <body>
 <main id="app">
 <div id="bg"></div>
 <nav id="nav">
-<a href="../" class="glass"><i data-icon="back"></i>街机厅</a>
+<a href="/" class="hallReturn glass">‹ 返回街机厅</a>
 <div class="bar"><button class="glass small" data-do="sound" aria-label="开启音效"></button>
 <button class="glass" data-do="notes"><i data-icon="note"></i>随手记 <kbd>B</kbd></button></div></nav>
 <section id="menu">
 <h1><img src="art/title.webp" width="1140" height="380" alt="坦克大战"></h1>
 <div class="actions">
 <div id="friends"></div>
-<button class="blue" data-do="solo"><i data-icon="bot"></i>单人练习</button>
+<button class="blue" data-do="solo"><i data-icon="bot"></i>单人开局</button>
 <button class="link" data-do="help"><i data-icon="book"></i>玩法与道具</button>
 </div></section>
 <section id="wait" hidden></section>

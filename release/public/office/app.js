@@ -151,8 +151,13 @@
    '<div class="result">'+statsLine+'</div>'+(!game&&!host?'<p>等待房主开启下一局</p>':'')+
    '<div class="row">'+ask('home',game?'回到首页':'退出房间','cream')+options+'</div>');
  }
- function room(code=''){
-  popup('room','好友联机',ArcadeLobby.entry({id:'nameInput',name:get('office-name')||ArcadeRoomEntry.nickname(),extra:'<div id="problem" role="alert"></div>'}),'home');
+ ArcadeLaunchPanel({
+  name:get('office-name')||ArcadeRoomEntry.nickname(),
+  open:room,
+  enterRoom:connect
+});
+function room(code='',preferred){
+  popup('room','好友联机',ArcadeLobby.entry({id:'nameInput',name:preferred||get('office-name')||ArcadeRoomEntry.nickname(),extra:'<div id="problem" role="alert"></div>'}),'home');
   ArcadeLobby.identity();
  if(code)joinBox(code);else if(!$('#nameInput').value)$('#nameInput').focus();
  }

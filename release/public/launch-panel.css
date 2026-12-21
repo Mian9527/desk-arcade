@@ -1,0 +1,16 @@
+body #home .gdLaunch.roomPanel{grid-column:1/-1;width:100%;display:grid;gap:12px;padding:16px;box-sizing:border-box;min-width:0}
+body #home .gdLaunch .who{display:flex;gap:10px;align-items:center}
+body #home .gdLaunch .who input{flex:1;min-width:0;padding:9px 12px}
+body #home .gdLaunch .faceBtn{width:44px;height:44px;min-height:0;border-radius:50%;padding:0}
+body #home .gdLaunch .roomRow{display:flex;gap:10px}
+body #home .gdLaunch .roomRow button{flex:1;min-width:0;min-height:46px;height:auto;font-size:16px;padding:7px;justify-content:center;gap:6px}
+body #home .gdLaunch .roomRow button svg{width:1em;height:1em}
+body #home .gdLaunch button.gold{display:flex;width:100%;align-items:center;justify-content:center;min-height:48px;height:auto;font-size:19px;padding:10px;gap:10px}
+body #home :is(.start,.actions):has(>.gdLaunch){display:block;height:auto}
+@media(max-height:740px){body #home .gdLaunch.roomPanel{gap:7px;padding:10px}}
+
+body :is(.launch,.menu) .gdLaunch.roomPanel.login{width:min(420px,94vw);max-width:100%;padding:18px;gap:14px;margin:0 auto}
+body .gdLaunch.roomPanel .gdProfile{display:flex;justify-content:start;min-height:44px;width:100%;color:#fff2d0;font-size:16px;gap:12px}
+body .gdLaunch .gdProfile :is(img,svg,.avatar,.face){width:38px;height:38px;flex:none}
+body .gdLaunch .roomRow button{font:700 16px/1.4 system-ui;min-width:0;min-height:48px;padding:8px 6px}
+#friends .gdEntry>[data-do=solo]{width:100%;background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e);color:#57320f;box-shadow:0 3px #ad571d;min-height:52px}

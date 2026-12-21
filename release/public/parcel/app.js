@@ -87,8 +87,13 @@ function help(){
  <div>${icon('snow')}<p><b>全场急冻</b>空格冻住自己路上的怪物并扣除其最大生命的 14%，冷却 24 秒。Esc 打开菜单，B 切到随手记。联机时对战会继续。</p></div>
  </div><button data-act="home" class="go">明白了</button>`,'home',true);
 }
-function online(code=''){
- const name=get('parcel-name')||ArcadeRoomEntry.nickname();
+ArcadeLaunchPanel({
+  name:get('parcel-name')||ArcadeRoomEntry.nickname(),
+  open:online,
+  enterRoom:enter
+});
+function online(code='',preferred){
+ const name=preferred||get('parcel-name')||ArcadeRoomEntry.nickname();
  modal('好友联机','online',ArcadeLobby.entry({name}));
  ArcadeLobby.identity();
  if(code)joinBox(code);else if(!name)$('#nick').focus();
