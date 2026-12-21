@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>打砖块</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/breakout-cover.webp" alt="打砖块封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 街机动作</p>
+      <h1>打砖块</h1>
+      <p class="tagline">控制挡板反弹小球，敲碎全部砖块进入下一关。</p>
+      <div class="bestline" id="bestline"></div>
+      <div class="actions">
+        <button class="primary" id="start">开始游戏</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>得分</small><b id="score">0</b></div>
+        <div class="stat"><small>生命</small><b id="lives">♥♥♥</b></div>
+        <div class="stat"><small>关卡</small><b id="level">1 / 4</b></div>
+        <div class="stat"><small>最高分</small><b id="best">0</b></div>
+      </div>
+      <div class="row">
+        <button id="pause">暂停</button>
+        <button id="restart">重开</button>
+        <button id="backHome">返回菜单</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="canvasWrap">
+        <canvas id="canvas" width="900" height="620" aria-label="打砖块球台"></canvas>
+        <div id="overlay" class="overlay">
+          <h2 id="overTitle">准备发射</h2>
+          <p id="overText">移动鼠标或拖动挡板，点击球台或按空格发射</p>
+          <button class="primary" id="again">发射</button>
+        </div>
+      </div>
+    </div>
+    <p class="muted tips">鼠标 / 手指移动挡板 · ← → 或 A D 也可控制 · 空格发射或暂停 · 接住掉落道具获得加宽、减速或加命</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>小球碰到挡板的不同位置会改变反弹角度，挡板边缘反弹更斜。</li>
+    <li>砖块颜色代表耐久：黄色 1 下、橙色 2 下、紫色 3 下。连续击碎砖块会有连击加分。</li>
+    <li>小球落到底部会失去一条命，三条命用完游戏结束；清空全部砖块进入下一关，共 4 关。</li>
+    <li>击碎砖块有概率掉落道具：宽挡板、减速球、额外生命，用挡板接住即可生效。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

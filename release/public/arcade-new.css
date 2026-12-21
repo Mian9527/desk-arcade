@@ -1,0 +1,91 @@
+/* 新批次游戏共用外观：深色街机厅底色 + 暖金强调。 */
+:root{
+  --bg0:#071923;--bg1:#0f2d3b;--panel:#0f2a37eb;--panel2:#0b1e29;--ink:#f5efdf;--muted:#a9c0c9;
+  --gold:#ffc963;--gold2:#e09b3d;--line:#ffffff22;--good:#67d6a3;--bad:#ff7b7b;--blue:#7fd3ff;--radius:18px;
+  --shadow:0 18px 50px #00000059;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;font:16px/1.55 "Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(1100px 650px at 82% -10%,#1d4b5e 0%,transparent 60%),radial-gradient(900px 600px at 0% 105%,#123245 0%,transparent 55%),linear-gradient(160deg,var(--bg0),#0a1f2b 60%,#081722);
+  background-attachment:fixed;overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--gold)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1280px;margin:0 auto;padding:14px clamp(14px,3vw,34px)}
+header>a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d}
+header>a:hover{background:#ffffff1a}
+header nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+header nav button,.btn{background:#ffffff12;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px;transition:.15s}
+header nav button:hover,.btn:hover{background:#ffffff22}
+.btn.primary,button.primary{background:linear-gradient(180deg,var(--gold),var(--gold2));border:0;color:#2b1c05;border-radius:14px;padding:12px 22px;font-weight:800;font-size:16px;box-shadow:0 8px 22px #ffc96338;transition:.15s}
+.btn.primary:hover,button.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:disabled,button:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:10px}
+main{max-width:1280px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 48px}
+section[hidden],.hidden{display:none!important}
+h1,h2,h3{margin:0;line-height:1.2}
+h1{font-size:clamp(30px,4.4vw,50px);letter-spacing:.04em}
+h2{font-size:clamp(20px,2.4vw,28px)}
+p{margin:0}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.14em;font-size:13px;margin-bottom:8px}
+.tagline{color:var(--muted);font-size:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(14px,2.4vw,24px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row button{background:#ffffff12;border:1px solid var(--line);border-radius:12px;padding:9px 15px;font-weight:700;font-size:14px;color:var(--ink);transition:.15s}
+.row button:hover{background:#ffffff22}
+.row button.primary{background:linear-gradient(180deg,var(--gold),var(--gold2));border:0;color:#2b1c05;border-radius:14px;padding:11px 20px;font-weight:800;box-shadow:0 8px 22px #ffc96338}
+.row button.primary:hover{filter:brightness(1.07)}
+.row button.sel,.row button[aria-pressed="true"]{background:var(--gold);color:#2b1c05;border-color:transparent}
+
+.col{display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--muted)}
+.gold{color:var(--gold)}
+.good{color:var(--good)}
+.bad{color:var(--bad)}
+/* 首页：封面 + 菜单 */
+#home{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.85fr);gap:clamp(16px,3vw,34px);align-items:center;min-height:calc(100vh - 120px);padding:8px 0 30px}
+#home .cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow);display:block}
+#home .menu{display:flex;flex-direction:column;gap:14px}
+#home .menu .actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.choice{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:#ffffff10;border:1px solid var(--line);border-radius:14px;padding:12px 16px;transition:.15s}
+.choice strong{font-size:17px}
+.choice span{color:var(--muted);font-size:13px}
+.choice:hover{background:#ffffff1e;border-color:#ffffff3d}
+.choice.sel{border-color:var(--gold);background:#ffc9631c}
+.choice.primary{background:linear-gradient(180deg,var(--gold),var(--gold2));border:0;color:#2b1c05}
+.choice.primary span{color:#5c420f}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{background:#ffffff10;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px}
+.seg button.sel{background:var(--gold);color:#2b1c05;border-color:transparent}
+.seg button:hover:not(.sel){background:#ffffff1f}
+/* 游戏区通用 */
+#play{display:flex;flex-direction:column;gap:16px;padding-top:4px}
+.hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.hud .stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:7px 12px;min-width:78px}
+.stat small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em}
+.stat b{font-size:18px;font-variant-numeric:tabular-nums}
+dialog{background:#0e2734;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px 24px;max-width:min(92vw,560px);box-shadow:var(--shadow)}
+dialog::backdrop{background:#031019cc;backdrop-filter:blur(3px)}
+dialog h2{margin-bottom:10px}
+dialog p,dialog li{color:#d8e4e8;font-size:15px}
+dialog ul{padding-left:20px;margin:8px 0}
+dialog .close{margin-top:16px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0b222fee;border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.card-face{display:inline-flex;align-items:center;justify-content:center;background:#fff9ec;color:#18242c;border-radius:8px;font-weight:800;box-shadow:0 2px 0 #00000030;border:1px solid #d8c9a6}
+.card-face.red{color:#c22b38}
+.card-face.back{background:linear-gradient(135deg,#1d4d6b,#123449);color:#ffd27a;border-color:#2e6488}
+@media (max-width:860px){
+  #home{grid-template-columns:1fr;min-height:0;padding-top:0}
+  #home .cover{max-height:46vh}
+}
+@media (max-width:560px){
+  body{font-size:15px}
+  header{padding:10px 12px}
+  main{padding:0 12px 36px}
+  .stat{min-width:66px;padding:6px 10px}
+  .stat b{font-size:16px}
+}

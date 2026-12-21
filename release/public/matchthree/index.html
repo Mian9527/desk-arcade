@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>三消</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/matchthree-cover.webp" alt="三消封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 单人益智</p>
+      <h1>三消</h1>
+      <p class="tagline">交换相邻宝石，三个或以上同色连成一线即可消除，在限定步数内达标。</p>
+      <div class="levelGrid" id="levels" aria-label="选择关卡"></div>
+      <div class="actions">
+        <button class="primary" id="start">从第 1 关开始</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>关卡</small><b id="level">1</b></div>
+        <div class="stat"><small>得分</small><b id="score">0</b></div>
+        <div class="stat"><small>目标</small><b id="target">500</b></div>
+        <div class="stat"><small>剩余步数</small><b id="moves">20</b></div>
+      </div>
+      <div class="row">
+        <button id="hint">提示</button>
+        <button id="restart">重开本关</button>
+        <button id="backHome">返回选关</button>
+      </div>
+    </div>
+    <div class="progress panel"><div id="bar"></div><span id="progressText">0 / 500</span></div>
+    <div class="stage">
+      <div id="board" aria-label="三消棋盘"></div>
+      <div id="overlay" class="overlay" hidden>
+        <h2 id="overTitle"></h2>
+        <p id="overText"></p>
+        <div class="row">
+          <button class="primary" id="next">下一关</button>
+          <button id="again">重玩本关</button>
+          <button id="toLevels">返回选关</button>
+        </div>
+      </div>
+    </div>
+    <p class="muted tips">点选一颗宝石，再点相邻的宝石交换（或直接滑动）· 只有能凑成三连的交换才有效 · 连锁消除得分翻倍</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>点击一颗宝石选中，再点击上下左右相邻的宝石交换位置；也可以直接朝相邻格滑动。</li>
+    <li>横向或纵向连成 3 个或更多同色宝石就会消除并得分，上方的宝石会落下补位。</li>
+    <li>如果落下后又凑成新的连线，会触发连锁，每多一层连锁得分翻倍。</li>
+    <li>在限定步数内达到目标分数即过关；步数用完未达标则本关失败。共 10 关，难度逐渐提高。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

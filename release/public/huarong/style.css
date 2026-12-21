@@ -1,0 +1,24 @@
+.bestline{color:var(--muted);font-size:14px}
+.bestline b{color:var(--gold)}
+.stage{position:relative;display:flex;justify-content:center}
+.boardWrap{width:min(92vw,430px);padding:14px;background:#0a1f2b;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+#board{position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;background:
+  repeating-linear-gradient(90deg,#ffffff09 0 1px,transparent 1px 25%),
+  repeating-linear-gradient(0deg,#ffffff09 0 1px,transparent 1px 20%),#12303f;touch-action:none;user-select:none;overflow:hidden}
+#exit{position:absolute;left:25%;width:50%;bottom:0;height:5%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.3em;color:#ffc963;background:linear-gradient(0deg,#ffc96333,transparent);pointer-events:none}
+.piece{position:absolute;padding:3px;transition:left .12s ease,top .12s ease;cursor:pointer}
+.piece .body{width:100%;height:100%;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 4px 0 #00000045,inset 0 1px #ffffff40;border:1px solid #ffffff30;color:#fff;text-shadow:0 1px 2px #00000066;writing-mode:vertical-rl;letter-spacing:.12em}
+.piece.boss .body{background:linear-gradient(160deg,#ffd978,#e39a2f);color:#3a2200;font-size:clamp(22px,5.6vw,34px);text-shadow:none;border-color:#fff3c9}
+.piece.gen .body{font-size:clamp(16px,3.8vw,24px)}
+.piece.pawn .body{font-size:clamp(15px,3.4vw,22px);background:linear-gradient(160deg,#4d7e93,#2e5a70)}
+.piece[data-n="关羽"] .body{background:linear-gradient(160deg,#4aa3b8,#2b7488)}
+.piece[data-n="张飞"] .body{background:linear-gradient(160deg,#7a6bc2,#4c3f8f)}
+.piece[data-n="赵云"] .body{background:linear-gradient(160deg,#4f9f7a,#2f7357)}
+.piece[data-n="马超"] .body{background:linear-gradient(160deg,#c9776a,#96483f)}
+.piece[data-n="黄忠"] .body{background:linear-gradient(160deg,#b59a4a,#806a2b)}
+.piece.sel{padding:0;z-index:2}
+.piece.sel .body{outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 0 22px #ffc96388,inset 0 1px #ffffff40}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#051520d9;border-radius:24px;backdrop-filter:blur(4px);text-align:center;padding:20px}
+.overlay h2{font-size:32px;color:var(--gold)}
+.overlay p{color:#d8e4e8}
+.tips{font-size:13px;text-align:center}

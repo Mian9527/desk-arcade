@@ -1,0 +1,16 @@
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+.boardShell{position:relative;width:min(94vw,600px)}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(4px,1vw,8px);aspect-ratio:7/6;padding:clamp(6px,1.4vw,12px);background:#0e3550;border:1px solid #ffffff2e;border-radius:20px;box-shadow:var(--shadow);user-select:none;touch-action:manipulation}
+.cell{position:relative;border-radius:50%;background:#081f2f;box-shadow:inset 0 3px 6px #00000088;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cell:hover{background:#0c2a3e}
+.cell .disc{width:86%;height:86%;border-radius:50%;box-shadow:0 3px 5px #00000066,inset 0 2px 3px #ffffff55;animation:drop .2s ease-out}
+.disc.p1{background:radial-gradient(circle at 35% 30%,#ff9a8a,#d63c3c 70%)}
+.disc.p2{background:radial-gradient(circle at 35% 30%,#ffe58a,#e0a52e 70%)}
+.cell.win{outline:3px solid #fff;outline-offset:-2px;box-shadow:0 0 16px #ffffffaa}
+@keyframes drop{from{transform:translateY(-260%);opacity:.3}to{transform:translateY(0);opacity:1}}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#051520d9;border-radius:20px;backdrop-filter:blur(4px);text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+.overlay h2{font-size:clamp(26px,4vw,36px);color:var(--gold)}
+.overlay p{color:#d8e4e8}
+.tips{font-size:13px;text-align:center}
+@media (max-width:560px){.stat{padding:5px 8px}}

@@ -1,0 +1,10 @@
+.bestline{color:var(--muted);font-size:14px}
+.bestline b{color:var(--gold)}
+.stage{position:relative;display:flex;justify-content:center}
+.canvasWrap{position:relative;width:min(96vw,980px)}
+#canvas{width:100%;aspect-ratio:900/560;display:block;border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);background:#0a1f2b;touch-action:none;cursor:ns-resize}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#051520c9;border-radius:20px;backdrop-filter:blur(3px);text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+.overlay h2{font-size:clamp(24px,3.4vw,36px);color:var(--gold)}
+.overlay p{color:#d8e4e8;font-size:14px}
+.tips{font-size:13px;text-align:center}

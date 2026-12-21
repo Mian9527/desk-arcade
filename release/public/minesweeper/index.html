@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>扫雷</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/minesweeper-cover.webp" alt="扫雷封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 单人益智</p>
+      <h1>扫雷</h1>
+      <p class="tagline">翻开安全格，用数字推断地雷位置。首点永不踩雷。</p>
+      <div class="seg" id="levels" role="group" aria-label="难度">
+        <button data-level="beginner" class="sel">初级 9×9</button>
+        <button data-level="intermediate">中级 16×16</button>
+        <button data-level="expert">高级 16×30</button>
+      </div>
+      <div class="bestline" id="bestline"></div>
+      <div class="actions">
+        <button class="primary" id="start">开始排雷</button>
+      </div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="stats">
+        <div class="stat"><small>剩余雷数</small><b id="mineCount">10</b></div>
+        <div class="stat"><small>用时</small><b id="clock">000</b></div>
+        <div class="stat"><small>难度</small><b id="levelName">初级</b></div>
+      </div>
+      <div class="row">
+        <button id="flagMode" aria-pressed="false">🚩 插旗模式</button>
+        <button id="restart">重开本局</button>
+        <button id="backHome">换难度</button>
+      </div>
+    </div>
+    <div class="boardWrap panel">
+      <div id="board" role="grid" aria-label="扫雷棋盘"></div>
+    </div>
+    <p class="muted tips">左键翻开 · 右键插旗 · 双击已翻开的数字可快速展开 · 长按或开启插旗模式后点按也能插旗</p>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">玩法说明</h2>
+  <ul>
+    <li>数字表示周围 8 格中地雷的数量，翻出所有安全格即获胜。</li>
+    <li>第一次翻开的格子及其周围 8 格保证没有地雷。</li>
+    <li>右键或长按未翻开的格子插旗；旗帜数等于数字时，双击该数字可一次翻开周围其余格子。</li>
+    <li>触屏可先打开「插旗模式」，再点按格子插旗。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

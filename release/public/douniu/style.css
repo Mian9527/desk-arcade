@@ -1,0 +1,36 @@
+.homeRules{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px}
+.table{display:flex;flex-direction:column;gap:14px;padding:18px}
+.seats.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seat{background:#ffffff0b;border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;position:relative;transition:border-color .2s,box-shadow .2s}
+.seat.banker{border-color:var(--gold);box-shadow:0 0 16px #ffc9632e}
+.seat.win{background:#67d6a314;border-color:#67d6a366}
+.seat.lose{background:#ff7b7b0d}
+.seat .head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seat .name{font-weight:800;display:flex;align-items:center;gap:6px}
+.seat .chips{font-size:13px;color:var(--muted)}
+.seat .badge{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1c05}
+.seat .hand{font-size:13px;font-weight:800;color:var(--gold)}
+.seat .delta{font-size:13px;font-weight:800}
+.seat .delta.plus{color:var(--good)}
+.seat .delta.minus{color:var(--bad)}
+.cards{display:flex;gap:5px;justify-content:center;min-height:72px}
+.pcard{width:42px;height:60px;display:block;flex:none}
+.pcard .svgcard{width:100%;height:100%;display:block;border-radius:6px;filter:drop-shadow(0 2px 3px #00000055)}
+.seat.me .pcard{width:52px;height:74px}
+.middle{display:flex;justify-content:center}
+.infoBox{background:#0a1f2b;border:1px solid var(--line);border-radius:16px;padding:10px 18px;text-align:center;font-size:14px;color:#cfe3ea;min-width:min(100%,360px)}
+.infoBox b{color:var(--gold);font-size:16px}
+.infoBox .results{display:flex;flex-direction:column;gap:4px;margin-top:6px;text-align:left}
+.actionsBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;min-height:48px}
+.actionsBar button{background:#ffffff12;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:700}
+.actionsBar button:hover{background:#ffffff22}
+.actionsBar button.primary{background:linear-gradient(180deg,var(--gold),var(--gold2));border:0;color:#2b1c05}
+.actionsBar button.sel{background:var(--gold);color:#2b1c05;border-color:transparent}
+.actionsBar .wait{color:var(--muted);font-size:14px}
+.tips{font-size:13px;text-align:center}
+@media (max-width:700px){
+  .seats.top{gap:6px}
+  .seat{padding:8px}
+  .pcard{width:31px;height:44px}
+  .seat.me .pcard{width:44px;height:62px}
+}

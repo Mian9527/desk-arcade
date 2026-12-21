@@ -1,0 +1,19 @@
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pics button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:#0a1f2b;position:relative;aspect-ratio:16/9}
+.pics button img{width:100%;height:100%;object-fit:cover;display:block}
+.pics button span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:11px;font-weight:700;background:#04141ec9;color:#f5efdf;text-align:left}
+.pics button.sel{border-color:var(--gold);box-shadow:0 0 14px #ffc96355}
+.stage{position:relative;display:flex;justify-content:center}
+#board{position:relative;width:min(92vw,600px);aspect-ratio:1;background:#0a1f2b;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;touch-action:none;user-select:none}
+#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;pointer-events:none}
+#board.showGhost #ghost{opacity:.22}
+.piece{position:absolute;cursor:grab;filter:drop-shadow(0 3px 5px #00000066);touch-action:none}
+.piece canvas{width:100%;height:100%;display:block;pointer-events:none}
+.piece.locked{cursor:default;filter:none;z-index:1}
+.piece.drag{cursor:grabbing;z-index:50;filter:drop-shadow(0 10px 16px #00000099)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#051520d9;border-radius:20px;backdrop-filter:blur(4px);text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+.overlay h2{font-size:clamp(26px,4vw,36px);color:var(--gold)}
+.overlay p{color:#d8e4e8}
+.tips{font-size:13px;text-align:center}
+@media (max-width:560px){.pics{grid-template-columns:repeat(3,1fr)}.pics button span{font-size:10px}}

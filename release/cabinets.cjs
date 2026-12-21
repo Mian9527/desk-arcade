@@ -133,6 +133,21 @@ const entries=[
   ['hkmah','港式麻将','香江牌桌','三番起胡','table','regional','tiles','xgmj 港式麻将 香港 旧章 花桌 清章 净桌 十番爆棚 八番爆棚 包牌 正花 东南八局 同屏'],
   ['guangma','广东麻将','岭南牌桌','鸡平抓马','table','regional','tiles','gdmj 广东 广州推倒胡 广州鸡平胡 五番爆胡 四马抓马 抢补杠 八局巡回'],
   ['mcr','国标麻将','国标牌桌','八番起和','table','regional','tiles','gbmj 国标麻将 竞赛麻将 81番种 赛事补充 无花自定 组合龙 七对 十三幺 不靠 东风一圈 四圈全赛 复盘'],
+  ['minesweeper','扫雷','排雷推理','插旗开格','puzzle','classic'],
+  ['sokoban','推箱子','仓库推箱','推箱入点','puzzle','classic'],
+  ['huarong','华容脱困','滑块解谜','挪子脱困','puzzle','classic'],
+  ['merge','数字合并','数字益智','碰撞翻倍','puzzle','classic'],
+  ['matchthree','三消','消除益智','三连消除','puzzle','classic'],
+  ['jigsaw','图片拼图','拼图益智','拖块还原','puzzle','classic'],
+  ['reversi','黑白棋','棋类对弈','夹子翻面','table','classic'],
+  ['fourline','四子连线','棋类对弈','四连取胜','table','classic'],
+  ['spider','蜘蛛纸牌','单人纸牌','十列收牌','table','classic'],
+  ['freecell','空当接龙','单人纸牌','自由格周转','table','classic'],
+  ['zhajinhua','炸金花','纸牌博弈','闷跟比牌','table','classic'],
+  ['douniu','斗牛','纸牌博弈','五张凑牛','table','classic'],
+  ['pingpong','乒乓球','桌面球类','对拉得分','sport','classic'],
+  ['breakout','打砖块','街机动作','挡板弹球','action','classic'],
+  ['snake','贪吃蛇','街机动作','吃果变长','action','classic'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));
