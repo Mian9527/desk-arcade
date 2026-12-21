@@ -206,7 +206,10 @@
       const total = handTotal(s, p);
       const need = total > 7 ? Math.floor(total / 2) : 0;
       if (!need) continue;
-      if (p === 0) s.discard = need;
+      if (s.humans && p < s.humans) {
+        (s.queue ??= []).push({seat:p, need});
+        s.discard = s.queue[0].need;
+      } else if (!s.humans && p === 0) s.discard = need;
       else autoDiscard(s, p, need);
     }
     s.phase = s.discard ? 'discard' : 'robber';
@@ -220,12 +223,14 @@
       if (!integer(r, RES - 1)) return false;
       count[r]++;
     }
-    if (count.some((c, i) => c > s.hands[0][i])) return false;
-    for (let i = 0; i < RES; i++) s.hands[0][i] -= count[i];
+    const seat = s.queue?.[0]?.seat ?? 0;
+    if (count.some((c, i) => c > s.hands[seat][i])) return false;
+    for (let i = 0; i < RES; i++) s.hands[seat][i] -= count[i];
     s.moves.push([3, ...picks]);
-    s.log.push({type: 'discard', seat: 0, picks: picks.slice()});
-    s.discard = 0;
-    s.phase = 'robber';
+    s.log.push({type: 'discard', seat, picks: picks.slice()});
+    s.queue?.shift();
+    s.discard = s.queue?.[0]?.need || 0;
+    s.phase = s.discard ? 'discard' : 'robber';
     return true;
   }
 
@@ -262,14 +267,16 @@
     return true;
   }
 
-  function roadLen(s, seat) {
+  function roadLen(s, seat, stopAt = Infinity) {
     let best = 0;
     const used = new Set();
     const walk = (v, len) => {
       if (len > best) best = len;
+      if (best >= stopAt) return;
       const b = s.builds[v];
       if (b.owner !== -1 && b.owner !== seat) return;
       for (const {v: nv, e} of s.verts[v].adj) {
+        if (best >= stopAt) return;
         if (s.roads[e] !== seat || used.has(e)) continue;
         used.add(e);
         walk(nv, len + 1);
@@ -277,7 +284,7 @@
       }
     };
     s.roads.forEach((owner, e) => {
-      if (owner !== seat) return;
+      if (owner !== seat || best >= stopAt) return;
       used.add(e);
       walk(s.edges[e].a, 1);
       walk(s.edges[e].b, 1);
@@ -286,7 +293,14 @@
     return best;
   }
   function updateLongest(s) {
-    const len = Array.from({length: s.n}, (_, p) => roadLen(s, p));
+    // Once a route exceeds every rival's entire road supply, its exact length
+    // cannot change the award. Only the largest network can be cut short.
+    const counts = Array(s.n).fill(0);
+    for (const owner of s.roads) if (owner >= 0) counts[owner]++;
+    const len = counts.map((count, p) => {
+      const bound = Math.max(4, ...counts.filter((_, i) => i !== p));
+      return count < 5 && s.longest < 0 ? 0 : roadLen(s, p, bound + 1);
+    });
     let best = s.longest >= 0 ? len[s.longest] : 4, holder = s.longest;
     for (let p = 0; p < s.n; p++) if (len[p] > best) { best = len[p]; holder = p; }
     s.longest = holder;
@@ -362,7 +376,7 @@
     if (s.result || (s.phase !== 'main' && s.phase !== 'roll')) return false;
     const seat = s.turn;
     const dev = s.dev[seat];
-    if (!integer(kind, 3) || dev.hand[kind] < 1 || s.bought[kind] > 0 || s.played) return false;
+    if (!integer(kind, 3) || dev.hand[kind] <= s.bought[kind] || s.played) return false;
     if (kind === DEV.knight) {
       if (!Number.isInteger(a) || a < 0 || a >= s.hexes.length || a === s.robber) return false;
       const targets = victimsAt(s, a, seat);
@@ -508,20 +522,20 @@
       if (e >= 0 && build(s, BUILD.road, e)) return true;
     }
     if (!s.played) {
-      if (dev.hand[DEV.knight] > 0 && s.bought[DEV.knight] === 0 &&
+      if (dev.hand[DEV.knight] > s.bought[DEV.knight] &&
           s.hexes.some((h, hi) => hi === s.robber && s.verts.some((v, vi) =>
             v.hexes.includes(hi) && s.builds[vi].owner === seat))) {
         const [hex, victim] = aiRob(s, seat);
         if (play(s, DEV.knight, hex, victim)) return true;
       }
-      if (dev.hand[DEV.road] > 0 && s.bought[DEV.road] === 0 && aiRoad(s, seat, style) >= 0 &&
+      if (dev.hand[DEV.road] > s.bought[DEV.road] && aiRoad(s, seat, style) >= 0 &&
           play(s, DEV.road)) return true;
-      if (dev.hand[DEV.plenty] > 0 && s.bought[DEV.plenty] === 0) {
+      if (dev.hand[DEV.plenty] > s.bought[DEV.plenty]) {
         const lack = missingFor(s, seat, COST.camp);
         const picks = lack.flatMap((x, r) => Array.from({length: x}, () => r));
         if (picks.length && play(s, DEV.plenty, picks[0], picks[1] ?? picks[0])) return true;
       }
-      if (dev.hand[DEV.monopoly] > 0 && s.bought[DEV.monopoly] === 0) {
+      if (dev.hand[DEV.monopoly] > s.bought[DEV.monopoly]) {
         let res = -1, most = 2;
         for (let r = 0; r < RES; r++) {
           let sum = 0;
@@ -546,7 +560,7 @@
     if (canAfford(s, seat, COST.card) && s.deck.length && build(s, BUILD.card)) return true;
     const deal = aiTrade(s, seat);
     if (deal && trade(s, deal[0], deal[1])) return true;
-    if (!s.played && dev.hand[DEV.knight] > 0 && s.bought[DEV.knight] === 0 &&
+    if (!s.played && dev.hand[DEV.knight] > s.bought[DEV.knight] &&
         s.dev.some((d, p) => p !== seat && d.knights >= 2)) {
       const [hex, victim] = aiRob(s, seat);
       if (play(s, DEV.knight, hex, victim)) return true;
@@ -555,7 +569,12 @@
   }
 
   function step(s) {
-    if (s.result || s.turn === 0 || s.phase === 'discard') return false;
+    if (s.humans && s.phase === 'discard') {
+      const hand = s.hands[s.queue[0].seat];
+      const picks = hand.flatMap((count, r) => Array(count).fill(r));
+      return discard(s, picks.slice(0, s.discard));
+    }
+    if (s.result || (!s.humans && s.turn === 0) || s.phase === 'discard') return false;
     const seat = s.turn;
     const style = (s.style + seat - 1 + 3) % 3;
     if (s.phase === 'setup') {

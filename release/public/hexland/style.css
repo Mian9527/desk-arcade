@@ -81,3 +81,95 @@ body.hexland{--scene:url("/art/hexland-cover.webp");--accent:#157583;
  .acts{gap:6px}
  .boardgame .acts button:not(.primary){padding:6px 9px}
 }
+/* 海图和操作区共用一个视口，位置选择时只响应可选的标记。 */
+.hexland:has(#play) main{max-width:1900px;padding:0 2.8vw 14px}
+.hexland:has(#play) header{max-width:1900px;padding-block:9px}
+.hexland #play{gap:12px;padding:0}
+.hexland #play .hud{padding:9px 20px;border-color:#7bb6bc52;background:linear-gradient(100deg,#133e4b,#071f2aef)}
+.hexland .gameTitle{letter-spacing:.12em}
+.hexland #play .desk{grid-template-columns:minmax(0,1fr) clamp(360px,34vw,548px);align-items:center;
+ padding:0;border:0;background:none;box-shadow:none;gap:clamp(12px,1.35vw,26px)}
+.hexland .board{position:relative;isolation:isolate;overflow:hidden;
+ border-radius:24px;border:1px solid #77c3bc7d;box-shadow:inset 0 0 50px #04172b80,0 8px 26px #06182088;
+ background:radial-gradient(ellipse at center,#257b80 0,#115563 48%,#092d42 85%)}
+.board:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.36;
+ background:repeating-radial-gradient(ellipse at center,transparent 0 26px,#9ae7de33 27px,transparent 28px 40px),
+ radial-gradient(circle,#caffef66 1px,transparent 1.5px) 0 0 / 34px 34px}
+.hexland .board>svg{width:100%;height:min(79dvh,53vw);max-height:none;overflow:visible}
+.compass{color:#ffd694;stroke:currentColor;stroke-width:.8;fill:none;opacity:.65}
+.compass text{fill:currentColor;stroke:none;font:bold 8px Georgia}
+.hex .land{stroke:#0a3444;stroke-width:2.2}
+.hex .inset{fill:none;stroke:#fff8da66;stroke-width:.9;pointer-events:none}
+.hex .num{font-size:13px;font-weight:900}
+.hex.rich .num,.hex.rich .dot{fill:#b42f27}
+.hex.producing .land{stroke:#fff1a5;stroke-width:4;filter:brightness(1.17)}
+.hex .icon{filter:drop-shadow(0 1px 1px #071f3490)}
+.hex .relief,.spot:not(.can),.edge:not(.can){pointer-events:none}
+.hexland .spot.can{r:7px;stroke:#fff0bd;stroke-width:1.8;fill:#123c4c;animation:none}
+.hexland .spot.can:is(:hover,:focus-visible){r:10px;fill:#ffd055;stroke:#fff}
+.hexland .edge.can{stroke:#ffe19a;stroke-width:10;animation:none;stroke-dasharray:5 4}
+.hexland .edge.can:is(:hover,:focus-visible){stroke:#fff;stroke-dasharray:none}
+.road,.port,.camp{filter:drop-shadow(0 1.5px 1px #041b26)}
+.hexland .side{gap:clamp(8px,1.1vh,16px);font-size:clamp(14px,1.09vw,20px)}
+.hexland .turn{background:#123b45;border:1px solid #9bd6c36b;border-left:4px solid #f4cb83;
+ min-height:3.6em;color:#fff2ce;line-height:1.4;border-radius:14px}
+.turn .dice{margin-left:auto;white-space:nowrap}
+.dice b{width:1.7em;height:1.7em}
+.stores{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.supply{position:relative;display:grid;justify-items:center;align-items:center;gap:3px;
+ background:#0a2534ed;border:1px solid #78adc144;border-radius:13px;padding:.58em 0;color:#c7dede}
+.supply svg{width:2em;height:2em;border-radius:9px;padding:3px}
+.supply span{font-size:.88em}
+.supply b{font:800 1.45em/1.1 Georgia;color:#fff2d4}
+.supply.gain{border-color:#91ebc4;background:#14493f}
+.supply em{position:absolute;right:4px;bottom:4px;color:#93ffd1;font-style:normal;font-size:.78em}
+.hexland #play .seat{grid-template-columns:auto 1fr auto auto;border:1px solid #669eb954;padding:.7em .9em;
+ background:#0a2232eb;font-size:.96em;column-gap:.65em;border-radius:12px}
+.hexland #play .seat.on{border-color:var(--player);background:#133947;box-shadow:none}
+.seat .track{grid-column:2/-1;height:4px;border-radius:4px;overflow:hidden;background:#ffffff18}
+.track i{display:block;height:100%;background:var(--player)}
+.seat .res:empty{display:none}
+.seat small{font-size:.81em;color:#cee1de;opacity:1}
+.hexland .fieldGuide{display:grid;gap:5px;padding:1em 1.2em;border:1px solid #e3c28250;border-radius:16px;
+ background:linear-gradient(105deg,#213637,#102734);font-size:.92em;line-height:1.6;color:#d3e2de}
+.fieldGuide b{color:#ffdc99;font-size:1.08em}
+.hexland .side .panel{border:none;background:none;box-shadow:none;padding:0}
+.hexland .acts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.hexland .acts button{display:flex;align-items:center;justify-content:space-between;
+ gap:5px;min-height:2.9em;padding:.56em .75em;border-radius:11px;font-weight:700}
+.hexland .acts button:disabled{opacity:.78;background:#102532;color:#9fb9c1}
+.hexland .acts button.primary{justify-content:center}
+.hexland .acts button:only-child{grid-column:1/-1}
+.cost,.cost span{display:inline-flex;align-items:center;gap:3px}
+.cost span{color:#adf7d6;font-variant-numeric:tabular-nums}
+.cost span.short{color:#ffb7a5}
+.cost i{height:.8em;width:.8em;border:1px solid #fff4}
+.on .cost span{color:#172f32}
+@media(max-height:840px) and (min-width:901px){
+ .hexland .board>svg{height:min(77dvh,51vw)}
+ .hexland #play .seat{padding:.45em .7em}
+ .hexland .side,.hexland .seats{gap:6px}
+ .hexland .supply{padding:.35em 0}
+ .hexland .turn{min-height:3em}
+ .hexland .fieldGuide{padding:.65em .9em}
+}
+@media(max-width:900px){
+ .hexland #play .desk{grid-template-columns:1fr;gap:8px}
+ .hexland .board>svg{height:min(50dvh,89vw)}
+ .hexland .board{grid-row:2}
+ .hexland .stores{grid-row:3}
+ .hexland .side .panel{grid-row:4}
+ .hexland .seats{grid-row:5;display:grid;grid-template-columns:repeat(2,1fr)}
+ .hexland .acts{grid-template-columns:repeat(3,1fr)}
+ .hexland .supply{display:flex;justify-content:center;gap:5px}
+ .hexland .turn{min-height:2.8em}
+}
+@media(max-width:660px){
+ .hexland .seats{grid-template-columns:1fr}
+ .hexland .acts{grid-template-columns:repeat(2,1fr)}
+ .hexland .supply{display:grid;gap:1px}
+ .hexland .cost{font-size:10px}
+ .hexland .acts button{font-size:13px}
+ .hexland .turn{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.hex.can .land{animation:none}}

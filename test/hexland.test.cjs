@@ -509,3 +509,22 @@ test('存档按目标分隔离，损坏、错槽、拒读及拒写均可恢复�
   d.save(eight);
   assert.equal(d.get(8),eight);
 });
+
+test('买同类星图不锁定旧牌',()=>{
+  const s=H.start({n:3,seed:31});
+  s.phase='main';
+  s.hands[0]=[1,0,1,1,0];
+  s.deck=[DEV.plenty];
+  s.dev[0].hand[DEV.plenty]=1;
+  assert.ok(H.build(s,BUILD.card));
+  assert.ok(H.play(s,DEV.plenty,0,1));
+  assert.equal(s.dev[0].hand[DEV.plenty],1);
+  assert.equal(H.play(s,DEV.plenty,0,1),false);
+});
+
+test('栈道长度支持达到指定阈值提前返回',()=>{
+  const s=H.start({n:3,seed:37});
+  for(const e of chain(s,0,6))s.roads[e]=0;
+  assert.equal(H.roadLen(s,0),6);
+  assert.equal(H.roadLen(s,0,5),5);
+});

@@ -10,7 +10,7 @@ function page(id, state) {
   const nodes = {}, listeners = {};
   const document = {
     getElementById(key) {
-      return nodes[key] ??= {innerHTML:'', classList:{toggle(){}}, setAttribute(){}, addEventListener(){}, querySelector(){return null},
+      return nodes[key] ??= {innerHTML:'', classList:{toggle(){}}, setAttribute(){}, addEventListener(){}, querySelector(){return null}, querySelectorAll(){return []},
         contains(){return true}, showModal(){this.open=true}, close(){this.open=false}};
     },
     addEventListener(key, fn) { listeners[key]=fn; }
