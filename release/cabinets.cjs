@@ -148,6 +148,8 @@ const entries=[
   ['pingpong','乒乓球','桌面球类','对拉得分','sport','classic'],
   ['breakout','打砖块','街机动作','挡板弹球','action','classic'],
   ['snake','贪吃蛇','街机动作','吃果变长','action','classic'],
+  ['rainbow','虹彩接牌','纸牌接龙','四色出牌','table','original'],
+  ['hexland','星屿拓荒','版图拓荒','掷骰建城','strategy','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));
