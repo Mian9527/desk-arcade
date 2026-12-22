@@ -261,7 +261,7 @@
     s = null;
     $('play').hidden = $('record').hidden = true;
     $('home').hidden = false;
-    $('exit').textContent = '‹ 返回街机厅';
+    $('exit').textContent = $('exit').getAttribute('href') === './' ? '‹ 返回上一级' : '‹ 返回街机厅';
     window.ArcadeSolo?.active(false);
   }
   function ranking() {

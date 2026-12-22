@@ -9,10 +9,8 @@ function post(op,more={}){
   ws.send(JSON.stringify({op,...more}));return true;
 }
 function home(){
-  const label=user?.bound?esc(user.name):'绑定昵称';
   main.className='home';
-  main.innerHTML='<header class="bar"><div class="back-group"><a href="/" class="hallReturn arcade-back">‹ 返回街机厅</a>'+button('profile',face(user?.face||0)+'<strong>'+label+'</strong>'+icon('chevron'),'profile')+
-    '</div>'+tools()+'</header><section class="menu"><h1><img src="art/title.webp" alt="开仓大吉"></h1>'+
+  main.innerHTML='<header class="bar"><div class="back-group"><a href="/" class="hallReturn arcade-back">‹ 返回街机厅</a></div>'+tools()+'</header><section class="menu"><h1><img src="art/title.webp" alt="开仓大吉"></h1>'+
     '<div class="gdLaunch roomPanel login">'+button('profile',face(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
     button('solo','单人开局','gold')+'<div class="roomRow">'+button('hostNow','＋ 创建房间','btn')+
     button('joinNow','加入房间','btn')+'</div></div>'+

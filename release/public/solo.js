@@ -11,20 +11,25 @@
  guideStyle.rel='stylesheet';
  guideStyle.href='/guide.css';
  document.head.append(guideStyle);
- // The server marks only cabinets with a network rules adapter. Keep their
- // multiplayer entry out of local gameplay and out of the file:// build.
- let multiplayer;
+ // Only the local branch of a two-level game carries data-online.
  if(document.currentScript?.hasAttribute('data-online')){
-   multiplayer=document.getElementById('multiplayer');
-   if(!multiplayer){
-     multiplayer=document.createElement('a');
-     multiplayer.className='arcade-online';
-     multiplayer.href='?online=1';
-     multiplayer.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-8 14-8 14 0M16 5a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5"/></svg>多人联机';
-     document.body.append(multiplayer);
-   }else{
-     multiplayer.hidden=false;
-     multiplayer.onclick=()=>{location.href='?online=1'};
+   const selector='a[href="/"],a[href="/#regional/tiles"]';
+   function parentLink(link){
+     link.setAttribute('href','./');
+     link.textContent='‹ 返回上一级';
+     link.removeAttribute('aria-label');
+   }
+   const link=document.querySelector(selector);
+   if(link)parentLink(link);
+   else {
+     // Some games redraw the entire header whenever their menu changes.
+     new MutationObserver(records=>{
+       for(const record of records)for(const node of record.addedNodes){
+         if(node.nodeType!==1)continue;
+         const back=node.matches(selector)?node:node.querySelector(selector);
+         if(back)parentLink(back);
+       }
+     }).observe(document.body,{childList:true,subtree:true});
    }
  }
  // Opt in after rendering a guide. Use the game's own return action, never
@@ -135,7 +140,6 @@
    }else if(!active&&poll){sample();clearInterval(poll);poll=null}
  }
  function report(){
-   if(multiplayer)multiplayer.hidden=playing||memo.open;
    if(socket?.readyState!==WebSocket.OPEN)return;
    const active=playing&&!away&&!document.hidden&&!memo.open;
    if(last!==active){if(!active)watch(false);last=active;socket.send(JSON.stringify({op:'state',active}));if(active)watch(true)}

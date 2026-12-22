@@ -13,8 +13,7 @@ function heroFace(){
 }
 function home(){
  main.className='home';
- main.innerHTML='<header class="nav"><div class="left"><a href="/" class="hallReturn return">‹ 返回街机厅</a>'+
- button('profile',avatar(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','profile')+'</div>'+topTools()+'</header>'+
+ main.innerHTML='<header class="nav"><div class="left"><a href="/" class="hallReturn return">‹ 返回街机厅</a></div>'+topTools()+'</header>'+
  '<section class="launch"><h1><img src="../art/logo.webp" alt="碰碰擂台"></h1>'+heroFace()+
  '<div class="gdLaunch roomPanel login">'+button('profile',avatar(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
     button('solo','单人开局','gold')+'<div class="roomRow">'+button('hostNow','＋ 创建房间','btn')+
