@@ -116,9 +116,17 @@ class OnlineRooms{
     }
     if(op==='act'||op==='select'||op==='answer'){
       if(!playable(r))throw Error('当前没有进行中的对局');
-      if(m.rev!==r.rev)throw Error('局面已变化，请重新选择');
+      if(m.rev!==(r.game.seatRevs?.[u.seat]??r.rev))throw Error('局面已变化，请重新选择');
       if(u.auto)throw Error('请先取消托管');
+      const privateMove=r.game.frame.independent;
       act(r.game,u.seat,m);
+      // A private edit must not invalidate another seat's in-flight action.
+      // Stage changes and the winning submission still advance the whole room.
+      if(privateMove&&playable(r)&&r.game.frame.independent){
+        const revisions=r.game.seatRevs??=Array(r.count).fill(r.rev);
+        revisions[u.seat]=++r.rev;
+        return this.sync(r,u.seat);
+      }
       return this.advance(r);
     }
     if(op==='resign'&&playable(r)&&r.count===2&&!spec.cooperative){
@@ -179,6 +187,7 @@ class OnlineRooms{
     this.advance(r);
   }
   advance(r){
+    if(r.game?.seatRevs)delete r.game.seatRevs;
     r.rev++;
     r.autoAt=Date.now()+(r.game?.frame.delay??850);
     this.schedule(r);this.sync(r);this.onActivity();
@@ -246,10 +255,11 @@ class OnlineRooms{
       }
     },1000/30).unref();
   }
-  sync(r){
+  sync(r,changedSeat){
     const host=owner(r),users=r.users.map(u=>({name:u.name,face:u.face,seat:u.seat,online:!!u.ws,auto:u.auto,host:u===host}));
     for(const u of r.users)if(u.ws){
-      sendRoom(u.ws,{type:'room',code:r.code,rev:r.rev,me:u.seat,ticket:u.ticket,host:u===host,
+      if(changedSeat!==undefined&&u.seat!==changedSeat&&u.seat!==r.game.frame.observer)continue;
+      sendRoom(u.ws,{type:'room',code:r.code,rev:r.game?.seatRevs?.[u.seat]??r.rev,me:u.seat,ticket:u.ticket,host:u===host,
         users,opts:r.opts,ready:available(r),count:r.game?r.count:this.spec.seats?.(r.opts,users.length)??this.spec.max,
         game:r.game?view(r.game,u.seat):null});
       if(playable(r)&&r.game.driver.replay&&u.ws.sharedGame!==r.game.frame.board.seed){

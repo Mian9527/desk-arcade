@@ -151,6 +151,7 @@ const entries=[
   ['rainbow','虹彩接牌','纸牌接龙','四色出牌','table','original'],
   ['hexland','星屿拓荒','版图拓荒','掷骰建城','strategy','original'],
   ['planes','炸飞机','纸笔推理','暗布机群','puzzle','classic'],
+  ['probe','星际探针','光学推理','光谱寻星','puzzle','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));
