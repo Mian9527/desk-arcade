@@ -77,7 +77,7 @@ class OnlineRooms{
     const {op}=m,spec=this.spec,r=ws.cabinet;
     if(op==='info'){
       const {max,help,options,kind,realtime,cooperative}=spec;
-      return send(ws,{type:'info',max,help,options,kind,realtime:!!realtime,cooperative:!!cooperative});
+      return send(ws,{type:'info',max,min:spec.min,help,options,kind,realtime:!!realtime,cooperative:!!cooperative});
     }
     if(!r){
       if(op==='state'&&typeof m.active==='boolean'&&this.rooms.has(ws)!==m.active){
@@ -250,7 +250,7 @@ class OnlineRooms{
     const host=owner(r),users=r.users.map(u=>({name:u.name,face:u.face,seat:u.seat,online:!!u.ws,auto:u.auto,host:u===host}));
     for(const u of r.users)if(u.ws){
       sendRoom(u.ws,{type:'room',code:r.code,rev:r.rev,me:u.seat,ticket:u.ticket,host:u===host,
-        users,opts:r.opts,ready:available(r),count:r.game?r.count:this.spec.seats?.(r.opts,users.length)??this.spec.max,
+        users,opts:r.opts,ready:available(r)&&r.users.length>=(this.spec.min??2),count:r.game?r.count:this.spec.seats?.(r.opts,users.length)??this.spec.max,
         game:r.game?view(r.game,u.seat):null});
       if(playable(r)&&r.game.driver.replay&&u.ws.sharedGame!==r.game.frame.board.seed){
         u.ws.sharedGame=r.game.frame.board.seed;
