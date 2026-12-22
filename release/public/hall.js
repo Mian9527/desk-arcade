@@ -89,7 +89,7 @@ function within({id,series,family,online}){
  if(view==='regional')return !!family;
  return true;
 }
-const newest=["probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
+const newest=["colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
 const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
 function rank(row){
  if(inTiles())return tileOrder.indexOf(row.id);

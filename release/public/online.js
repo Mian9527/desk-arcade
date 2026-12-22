@@ -109,16 +109,16 @@
       .map(([k,[label,choices]])=>label+'：'+choices.find(([v])=>v===room.opts[k])?.[1]);
     modal('联机玩法',[info?.help,options.join(' · '),
       (info?.min?'':'两名真人即可开局。')+'原标签页刷新可在 30 秒内回座。'+
-      (info?.realtime||info?.cooperative||info?.kind==='race'?'联机中打开菜单不会暂停游戏。断线超过 30 秒或主动离开，本局结束。':(info?.kind==='planes'?'':'每步不限时，')+'开启托管后由电脑代走。中途离席或超时未回座由电脑接手。')].filter(Boolean).join('\n\n'));
+      (info?.realtime||info?.cooperative||info?.kind==='race'||info?.kind==='turnGuess'?'联机中打开菜单不会暂停游戏。断线超过 30 秒或主动离开，本局结束。':(info?.kind==='planes'?'':'每步不限时，')+'开启托管后由电脑代走。中途离席或超时未回座由电脑接手。')].filter(Boolean).join('\n\n'));
   }
   function menu(){
     if(!room)return;
     const playing=room.game?.phase==='play';
     const choices=[['查看玩法',help]];
-    if(playing&&room.count===2&&!info.cooperative)choices.push(['认输并结束本局',()=>modal('确认认输？','本局将对所有玩家结束。',[['确认认输',()=>send('resign'),'danger']])]);
+    if(playing&&info.kind!=='turnGuess'&&room.count===2&&!info.cooperative)choices.push(['认输并结束本局',()=>modal('确认认输？','本局将对所有玩家结束。',[['确认认输',()=>send('resign'),'danger']])]);
     choices.push(['离开房间',leave,'danger']);
     modal('房间 '+room.code,playing?
-      (room.game.turn===-1?'离开后本局结束。':'离开后由电脑接手，不能再次入座。'):'离开后将释放你的座位。',choices);
+      (room.game.turn===-1||info.kind==='turnGuess'?'离开后本局结束。':'离开后由电脑接手，不能再次入座。'):'离开后将释放你的座位。',choices);
   }
   $('rules').onclick=help;$('menu').onclick=menu;
   $('back').onclick=e=>{if(room){e.preventDefault();room.game?menu():leave()}};
@@ -198,8 +198,9 @@
     $('setup').hidden=!summary.length;
     if(!room.host)$('roomSettings').close();
     $('start').disabled=!room.ready||!room.host;
-    $('start').textContent=room.ready?'开始游戏':room.users.length<(info.min??2)?'等待牌友':'等待重连';
-    $('ready').hidden=room.host;$('ready').textContent='等待房主开局';
+    const labels=window.ArcadeRender?.lobbyLabels||{};
+    $('start').textContent=room.ready?(labels.start||'开始游戏'):room.users.length<(info.min??2)?(labels.wait||'等待牌友'):'等待重连';
+    $('ready').hidden=room.host;$('ready').textContent=labels.guest||'等待房主开局';
   }
   function submit(op,data){
     if(!room?.game?.acting||mine().auto||pending)return;
@@ -234,7 +235,7 @@
     $('turn').textContent=tone;
     document.title=(can&&turn!==-1?'轮到你了 · ':'')+gameTitle;
     $('players').replaceChildren(...Array.from({length:room.count},(_,i)=>person(i,true)));
-    $('auto').hidden=ended||turn===-1;
+    $('auto').hidden=ended||turn===-1||info.kind==='turnGuess';
     $('auto').textContent=mine().auto?'取消托管':'托管';
     $('auto').setAttribute('aria-pressed',mine().auto);
     $('console').hidden=ended;$('result').hidden=!ended;

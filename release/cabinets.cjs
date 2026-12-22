@@ -153,6 +153,7 @@ const entries=[
   ['planes','炸飞机','纸笔推理','暗布机群','puzzle','classic'],
   ['accord','默契行动','合作扑克','暗号排序','table','original'],
   ['probe','星际探针','光学推理','光谱寻星','puzzle','original'],
+  ['colorcode','猜颜色','逻辑推理','彩球解码','puzzle','classic'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));

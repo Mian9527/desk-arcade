@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>猜颜色</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="board.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="colorcode">
+<header><a href="/" class="hallReturn">‹ 返回街机厅</a><nav><button id="rules">玩法</button><button id="sound">音效开</button></nav></header>
+<main>
+<section id="home">
+<img class="cover" src="/art/colorcode-cover.webp" alt="小熊猫用放大镜观察四颗彩球">
+<div class="menu">
+<h1>猜颜色</h1>
+<fieldset><legend>游玩人数</legend><div><label><input type="radio" name="count" value="1" checked><span>单人</span></label><label><input type="radio" name="count" value="2" ><span>双人</span></label><label><input type="radio" name="count" value="3" ><span>三人</span></label><label><input type="radio" name="count" value="4" ><span>四人</span></label></div></fieldset>
+<fieldset><legend>猜测次数</legend><div><label><input type="radio" name="limit" value="6" ><span>6 次</span></label><label><input type="radio" name="limit" value="8" checked><span>8 次</span></label><label><input type="radio" name="limit" value="10" ><span>10 次</span></label><label><input type="radio" name="limit" value="12" ><span>12 次</span></label></div></fieldset>
+<fieldset><legend>颜色规则</legend><div><label><input type="radio" name="repeat" value="yes" checked><span>允许重复</span></label><label><input type="radio" name="repeat" value="no" ><span>不可重复</span></label></div></fieldset>
+<button class="primary" id="start">开始游戏 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</div></section>
+<section id="play" hidden>
+<div class="hud panel"><strong id="turn"></strong><span id="points"></span><button class="btn" id="menu">菜单</button></div>
+<div id="desk"></div>
+<button class="primary" id="next" hidden>再来一局</button>
+</section>
+<p id="error" role="alert"></p>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">猜颜色 · 玩法</h2>
+<ul>
+<li><strong>找出四颗暗球</strong>六种颜色，顺序也要相同。开局可选次数和颜色能否重复。</li>
+<li><strong>摆球</strong>点彩球依次填入。点一个球位再选色可替换，点两个球位可交换，再点同一位取消选择。点历史行复制。</li>
+<li><strong>读线索</strong>同位表示颜色和位置都对，异位表示颜色对但位置错。先算同位，每颗球只计一次。数字不对应具体球位。</li>
+<li><strong>胜负</strong>猜中得一分，用完次数无人得分。同屏共用记录和次数，每次换人，下一局轮换先手。回菜单清零。好友联机也按座位轮流抢答，所有人共享猜测记录、次数和比分。</li>
+</ul><button class="primary close" id="guideClose">知道了</button>
+</dialog>
+</body></html>

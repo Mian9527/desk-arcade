@@ -80,6 +80,13 @@ class OnlineRooms{
       return send(ws,{type:'info',max,min:spec.min,help,options,kind,realtime:!!realtime,cooperative:!!cooperative});
     }
     if(!r){
+      if(op==='local'&&spec.localGame){
+        if(m.action==='start')ws.localMatch=spec.localGame(settings(spec,m.opts),m.count);
+        else if(!ws.localMatch)throw Error('请重新开始');
+        else if(m.action==='again')ws.localMatch.again();
+        else ws.localMatch.guess(m.balls,m.revision);
+        return send(ws,{type:'local',game:ws.localMatch.state()});
+      }
       if(op==='state'&&typeof m.active==='boolean'&&this.rooms.has(ws)!==m.active){
         if(m.active)this.rooms.set(ws,{solo:true,game:{phase:'play'}});
         else this.rooms.delete(ws);
@@ -110,12 +117,13 @@ class OnlineRooms{
       }
       return;
     }
-    if(op==='auto'&&playable(r)&&r.game.frame.turn!==-1){
+    if(op==='auto'&&spec.kind!=='turnGuess'&&playable(r)&&r.game.frame.turn!==-1){
       u.auto=m.on===true;
       this.schedule(r);this.sync(r);return;
     }
     if(op==='act'||op==='select'||op==='answer'){
       if(!playable(r))throw Error('当前没有进行中的对局');
+      if(spec.kind==='turnGuess'&&!present(r))throw Error('等待重连');
       if(m.rev!==(r.game.seatRevs?.[u.seat]??r.rev))throw Error('局面已变化，请重新选择');
       if(u.auto)throw Error('请先取消托管');
       const privateMove=r.game.frame.independent;
@@ -129,7 +137,7 @@ class OnlineRooms{
       }
       return this.advance(r);
     }
-    if(op==='resign'&&playable(r)&&r.count===2&&!spec.cooperative){
+    if(op==='resign'&&spec.kind!=='turnGuess'&&playable(r)&&r.count===2&&!spec.cooperative){
       this.end(r,u.seat,'认输');return;
     }
     if(u!==owner(r))throw Error('请由房主操作');
@@ -149,7 +157,7 @@ class OnlineRooms{
       if(m.rev!==undefined&&m.rev!==r.rev)throw Error('房间已变化，请确认后再开局');
       const n=r.users.length,count=spec.seats?spec.seats(r.opts,n):spec.max;
       if(!Number.isInteger(count)||count<n||count>spec.max)throw Error('请检查参赛人数');
-      const driver=spec.create(r.opts,count,n);
+      const driver=op==='again'&&r.game.driver.nextRound?r.game.driver.nextRound():spec.create(r.opts,count,n);
       const game={driver,step:0};
       frame(game);
       r.game=game;r.humans=n;r.count=count;
@@ -183,7 +191,7 @@ class OnlineRooms{
     const f=r.game.frame;
     f.finish=`${seat+1} 号位${why}，本局结束`;
     r.game.phase='end';
-    if(r.count===2&&!this.spec.cooperative)r.game.winner=f.winner=1-seat;
+    if(r.count===2&&!this.spec.cooperative&&this.spec.kind!=='turnGuess')r.game.winner=f.winner=1-seat;
     this.advance(r);
   }
   advance(r){
@@ -302,7 +310,7 @@ class OnlineRooms{
     }else if(!r.game){
       r.users.forEach((v,i)=>v.seat=i);
       this.advance(r);
-    }else if(playable(r)&&r.game.turn===-1)this.end(r,u.seat,'已离开');
+    }else if(playable(r)&&(r.game.turn===-1||this.spec.kind==='turnGuess'))this.end(r,u.seat,'已离开');
     else{this.schedule(r);this.sync(r);this.onActivity()}
   }
   close(){

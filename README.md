@@ -2,7 +2,7 @@
 
 > **维护范围**　后续批量修改默认排除《摸鱼小岛》（`island`），包括入口、界面、玩法及共享组件对它的影响。只有用户单独明确要求修改《摸鱼小岛》时才调整该游戏。
 
-摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 166 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
+摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 167 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
 
 [玩法索引](#玩法索引) · [快速启动](#本地部署) · [新增游戏交付清单](#新增游戏交付清单) · [开发规范](AGENTS.md)
 
@@ -30,7 +30,7 @@
 
 ### 经典益智
 
-[孔明棋](docs/games/pegs.md) · [七巧板](docs/games/tangram.md) · [十五拼图](docs/games/fifteen.md) · [汉诺塔](docs/games/hanoi.md) · [点格棋](docs/games/dots.md) · [方格织画](docs/games/nonogram.md) · [九宫数独](docs/games/latin.md) · [骑士巡游](docs/games/knight.md) · [取石奇局](docs/games/nim.md) · [炸飞机](docs/games/planes.md) · [扫雷](docs/games/minesweeper.md) · [推箱子](docs/games/sokoban.md) · [华容脱困](docs/games/huarong.md) · [数字合并](docs/games/merge.md) · [三消](docs/games/matchthree.md) · [图片拼图](docs/games/jigsaw.md)
+[孔明棋](docs/games/pegs.md) · [七巧板](docs/games/tangram.md) · [十五拼图](docs/games/fifteen.md) · [汉诺塔](docs/games/hanoi.md) · [点格棋](docs/games/dots.md) · [方格织画](docs/games/nonogram.md) · [九宫数独](docs/games/latin.md) · [骑士巡游](docs/games/knight.md) · [取石奇局](docs/games/nim.md) · [猜颜色](docs/games/colorcode.md) · [炸飞机](docs/games/planes.md) · [扫雷](docs/games/minesweeper.md) · [推箱子](docs/games/sokoban.md) · [华容脱困](docs/games/huarong.md) · [数字合并](docs/games/merge.md) · [三消](docs/games/matchthree.md) · [图片拼图](docs/games/jigsaw.md)
 
 ### 街机动作
 
@@ -202,7 +202,7 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 大厅顶部可翻页，底部可直接选页。桌面每页显示三行，列数可选 4、5 或 6 列，窄屏每页 12 个入口。搜索和筛选覆盖全部页面，随机推荐会跳到所选游戏所在页。顶部的 GitHub 链接可打开[项目仓库](https://github.com/Mian9527/desk-arcade)。
 
-当前源码共有 166 款游戏。「新上架」包含 38 款原创游戏、52 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
+当前源码共有 167 款游戏。「新上架」包含 38 款原创游戏、53 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
 
 | 想从哪里开始 | 大厅地址后缀 | 说明 |
 | --- | --- | --- |
@@ -229,6 +229,7 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 | 游戏和入口 | 一句话玩法 |
 | --- | --- |
+| [猜颜色](docs/games/colorcode.md) | 六色四位，单人挑战、2～4 人同屏或联机轮流抢答，共享记录和次数，跨局计分并轮换先手 |
 | [炸飞机](docs/games/planes.md) | 单人人机或双人联机，10×10 暗布三架飞机，可用蓝、橙、紫三色标记疑似机身，按顺序编号，换色保留编号，不消耗回合，终局保留编号并统计对错。每步 60 秒，超时自动随机攻击未炸格，先击毁三个机头获胜 |
 | [扫雷](docs/games/minesweeper.md) | 首点安全的 9×9、16×16、16×30 三档排雷，支持插旗与数字双击展开 |
 | [推箱子](docs/games/sokoban.md) | 20 个经典关和 20 个挑战关，自由选关。挑战关按推动次数评星，支持撤销与重置 |

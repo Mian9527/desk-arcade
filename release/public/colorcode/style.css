@@ -1,0 +1,181 @@
+/* Night observatory */
+.colorcode,body:has(#field.cipher):has(#match:not([hidden])){
+  background:radial-gradient(ellipse at 18% 0%,#163952,transparent 60%),
+             radial-gradient(ellipse at 95% 80%,#292449,transparent 55%),#080f20;
+  color:#f2f6ff;font-family:"Segoe UI","Microsoft YaHei",sans-serif
+}
+.colorcode::before,.colorcode::after{display:none}
+.colorcode header{max-width:1440px}
+.colorcode header :is(button,a),.colorcode #menu{
+  border:1px solid #ffffff20;background:#131f36b8;color:#edf4ff;
+  border-radius:14px;box-shadow:none;min-height:44px
+}
+.colorcode #home .menu,#entry.roomPanel.login{
+  background:linear-gradient(140deg,#1c3046cf,#0a1528ed);backdrop-filter:blur(22px);
+  box-shadow:0 24px 80px #01061254,inset 0 1px #ffffff12;border:1px solid #ffffff24;
+  border-radius:28px;padding:clamp(24px,2.3vw,42px);width:min(100%,490px);gap:20px
+}
+.colorcode #home h1,#entry.roomPanel.login h1{
+  font:900 clamp(42px,3.4vw,66px)/1.2 "Microsoft YaHei",sans-serif;
+  letter-spacing:.04em;color:#ffe0a0;background:none;text-shadow:none;filter:none;margin:0
+}
+.colorcode fieldset{border:0;margin:0;padding:0;min-width:0}
+.colorcode legend{color:#c3d3e6;font-size:14px;padding:0;margin-bottom:8px}
+.colorcode fieldset div{display:flex;gap:4px;padding:4px;background:#030c1b88;border-radius:16px}
+.colorcode label{position:relative;flex:1;cursor:pointer}
+.colorcode label input{position:absolute;opacity:0;width:1px;height:1px}
+.colorcode label span{display:grid;place-items:center;min-height:44px;border-radius:12px;font-size:15px;color:#adbed5}
+.colorcode label:hover span{background:#ffffff0e}
+.colorcode input:checked+span{background:#334969;color:#fff;font-weight:bold;box-shadow:inset 0 1px #ffffff24,0 2px 6px #04081844}
+.colorcode input:focus-visible+span,.cipher button:focus-visible{outline:3px solid #88daff;outline-offset:2px}
+.colorcode :is(#start,#next),.cipher .commit [data-submit],#entry.roomPanel.login a.gold{
+  display:flex;align-items:center;justify-content:center;gap:14px;min-height:54px;
+  font-size:17px;letter-spacing:.04em;font-weight:750;border-radius:16px;
+  background:linear-gradient(105deg,#ffe29e,#ffbd65);color:#38230a;
+  border:none;box-shadow:0 6px 24px #ffb44f24;text-shadow:none
+}
+.colorcode #error:empty{display:none}
+.colorcode #play{max-width:1100px;margin:auto;gap:18px;padding-top:clamp(8px,7vh,110px)}
+.colorcode #play .hud{background:none;color:#c1d2ea;padding:0;border:none;box-shadow:none;gap:14px}
+.colorcode #turn{font-size:clamp(18px,1.6vw,26px);color:white;margin-right:auto}
+.colorcode #points{white-space:pre-wrap;font-size:15px}
+.colorcode #next{align-self:center;width:min(100%,400px)}
+#desk,#field.cipher{width:100%;container-type:inline-size}
+.cipher{
+  --rim:1px solid #b6d5ff24;--soft:#a8bbd4;
+  box-sizing:border-box;display:grid;align-items:center;grid-template-columns:100%;
+  gap:16px;margin:auto;padding:18px;text-align:center;min-width:0;
+  background:linear-gradient(125deg,#1b2c44,#111c32 60%,#1b203d);
+  border:var(--rim);border-radius:26px;color:#f6f9ff;box-shadow:0 24px 75px #03081a55;
+  font-variant-numeric:tabular-nums
+}
+.cipher :is(.vault,.palette,.slots,.commit,span){display:flex;align-items:center;justify-content:center;gap:10px}
+.cipher button{
+  font:inherit;background:none;color:inherit;min-height:44px;padding:0;border:0;border-radius:12px;
+  box-shadow:none;min-width:0;cursor:pointer;touch-action:manipulation
+}
+.cipher button:disabled{cursor:default}
+.cipher i{
+  display:grid;place-items:center;width:2em;aspect-ratio:1;border-radius:50%;
+  font:bold 20px/1 Arial;color:white;background:#091223;box-shadow:inset 0 3px 6px #0005,0 1px 1px #fff2
+}
+.cipher i[class]:not(.secret){
+  background:radial-gradient(ellipse 28% 18% at 34% 15%,#fffc,transparent 100%),
+    radial-gradient(circle at 47% 86%,#ffffff32,transparent 34%),
+    radial-gradient(circle at 45% 30%,var(--c) 24%,#08082b66 87%),var(--c);
+  box-shadow:inset 0 -2px 5px #050a2555,inset 0 2px 3px #ffffff88,0 5px 10px #02061777;
+  text-shadow:0 1px 3px #05102199
+}
+.cipher .c0{--c:#ff4167}.cipher .c1{--c:#ffdc38}.cipher .c2{--c:#0ccf90}
+.cipher .c3{--c:#3996ff}.cipher .c4{--c:#ac71ff}.cipher .c5{--c:#ff811e}
+.cipher .recordHead{display:flex;align-items:center;gap:12px;text-align:left;font-size:18px;font-weight:700}
+.cipher .recordHead em{font:600 14px/1.9 "Segoe UI",sans-serif;background:#95baff1a;color:#cbdfff;border-radius:10px;padding:0 10px}
+.cipher .recordHead small{margin-left:auto;font-weight:400;font-size:13px;color:var(--soft)}
+.cipher .legend,.cipher .ledger button{width:100%;display:grid;grid-template-columns:12% 56% 16% 16%;align-items:center;font-size:14px;color:var(--soft)}
+.cipher .legend small{font-size:14px}
+.cipher b:first-of-type,.cipher strong{color:#ffda84}
+.cipher b:last-of-type{color:#86deff}
+.cipher .ledger{height:clamp(144px,28svh,300px);overflow:auto;background:#0712268c;border-radius:16px;scrollbar-width:thin}
+.cipher .empty{height:100%;display:grid;align-content:center;gap:20px;font-size:14px;color:var(--soft)}
+.cipher .empty span{gap:0}
+.cipher .empty i{margin:0 -3px;transform:rotate(-14deg)}
+.cipher .empty i:nth-child(even){transform:translateY(-7px) rotate(15deg)}
+.cipher .ledger button{height:50px;cursor:pointer;border-radius:10px}
+.cipher .ledger button:nth-child(odd){background:#ffffff08}
+.cipher .ledger button:enabled:hover{background:#ffffff18}
+.cipher .ledger b{display:grid;place-items:center;justify-self:center;border-radius:10px;background:#ffcb6515;width:32px;height:32px;font-size:16px}
+.cipher .ledger b:last-child{background:#58d3ff14}
+.cipher .ledger i{font-size:16px}
+.cipher .vault{gap:16px}
+.cipher .secret{color:#b3c8e9;border:1px dashed #849eca88;background:#ffffff06;box-shadow:none}
+.cipher .palette{justify-content:space-evenly;gap:0}
+.cipher :is(.slots,.palette) button{display:grid;place-items:center;width:52px;min-height:50px;border-radius:50%}
+.cipher .slots button{background:#070f2088;border:1px solid #a4c4ef29}
+.cipher .slots button[aria-pressed=true]{outline:2px solid #ffda77;outline-offset:2px}
+.cipher .slots i:empty{box-shadow:none;background:none}
+.cipher .slots i:empty:after{content:"+";color:#8198ba;font-weight:400}
+.cipher .palette button:disabled{opacity:.35}
+.cipher .commit button{background:#ffffff0c;border:var(--rim);flex:1;font-weight:600;border-radius:16px;min-height:52px}
+.cipher .commit [data-submit]{flex:2}
+.cipher .commit [data-submit]:disabled{background:#39465d;color:#abbad1;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+  .cipher button,.colorcode label span{transition:background-color .18s,transform .18s}
+  .cipher :is(.palette,.commit) button:enabled:hover{transform:translateY(-3px)}
+  .cipher button:enabled:active{transform:scale(.96)}
+}
+@media(min-width:960px){
+  .colorcode #desk{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;
+    gap:16px 7%;padding:38px;position:relative
+  }
+  .colorcode #desk:after{content:"";position:absolute;left:50%;inset-block:7%;border-left:var(--rim)}
+  #desk .recordHead{grid-area:1/1}
+  #desk .legend{grid-area:2/1}
+  #desk .ledger{grid-area:3/1/5/2;height:clamp(305px,40svh,400px)}
+  #desk .vault{grid-area:1/2/3/3;padding:10px 0 22px;border-bottom:var(--rim)}
+  #desk .slots{grid-area:3/2;align-self:start;margin-top:clamp(28px,6vh,72px);gap:18px}
+  #desk .palette{grid-area:3/2;align-self:end;margin-bottom:clamp(28px,6vh,72px)}
+  #desk .commit{grid-area:4/2}
+  #desk strong{grid-area:3/2;font-size:24px}
+  #desk :is(.vault,.palette,.slots) i{font-size:26px}
+  #desk .slots button{width:70px;height:70px}
+}
+@media(max-width:959px){
+  .colorcode #play{max-width:560px;padding-top:0}
+  .colorcode #play .hud{gap:8px}
+  .colorcode #points{font-size:13px}
+  .colorcode #points:has(+button){order:2}
+  .colorcode #menu{order:3}
+  .colorcode #home{display:flex;align-items:end;justify-content:center;min-height:calc(100svh - 96px);padding:0 0 12px}
+  .colorcode #home .cover{position:fixed;inset:0;width:100%;height:56svh;object-position:77% center;border:0;border-radius:0;z-index:-1;mask-image:linear-gradient(black 72%,transparent)}
+  .colorcode #home .menu{gap:12px;padding:20px}
+  .colorcode #home h1{font-size:34px}
+  .colorcode legend{margin-bottom:4px}
+  .colorcode main{padding-bottom:0}
+}
+@container(max-width:420px){
+  .cipher .ledger i{font-size:13px}
+  .cipher .ledger span{gap:6px}
+  .cipher .palette i{font-size:clamp(16px,6cqw,21px)}
+  .cipher .slots button{width:48px;min-height:48px}
+}
+@media(max-width:540px){
+  .colorcode header{padding:12px}
+  .colorcode #desk,#field.cipher{gap:11px;padding:14px}
+  .colorcode #play{gap:10px}
+  .colorcode #turn{font-size:16px}
+  .colorcode #play .hud{display:grid;grid-template-columns:1fr auto}
+  .colorcode #menu{grid-column:2;grid-row:1/3}
+  .colorcode #points{grid-row:2;grid-column:1;text-align:left}
+  .colorcode #home label span{font-size:14px}
+}
+
+/* Keep the illustrated sky behind the board and out of both menus. */
+body.colorcode:has(#play:not([hidden])),
+body:has(#field.cipher):has(#match:not([hidden])){isolation:isolate;background:#09152a}
+body.colorcode:has(#play:not([hidden]))::before,
+body:has(#field.cipher):has(#match:not([hidden]))::before{
+  content:"";display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;
+  filter:none;transform:none;
+  background:linear-gradient(#050b1e33,#050b1e20 65%,#050b1e44),url("night.svg") center/cover no-repeat
+}
+@media(max-aspect-ratio:1/1){
+  body.colorcode:has(#play:not([hidden]))::before,
+  body:has(#field.cipher):has(#match:not([hidden]))::before{
+    background-position:12% center;
+    background-size:cover,auto 100%
+  }
+}
+
+/* Shared guesses include the seat and the public nickname. */
+#field.cipher :is(.legend,.ledger button){grid-template-columns:30% 44% 13% 13%}
+#field.cipher .ledger small{display:flex;align-items:center;gap:6px;min-width:0;padding-left:6px}
+#field.cipher .ledger .roomAvatar{width:26px;flex:none}
+#field.cipher .ledger small span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container(max-width:420px){
+  #field.cipher .ledger button>span{gap:3px}
+  #field.cipher .ledger small{gap:3px;padding-left:2px}
+  #field.cipher .ledger .roomAvatar{width:20px}
+  #field.cipher .legend small{font-size:12px}
+  #field.cipher .ledger i{font-size:clamp(10px,4cqw,13px)}
+}
