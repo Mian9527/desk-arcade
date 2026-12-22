@@ -64,7 +64,7 @@
   return `<section class="seat ${current?'active':''}">
    <div class="row"><b>${names[i]} ${s.dealer===i?'· 庄':''}</b><strong>${points(game.scores[i])}</strong></div>
    <div class="mini">${p.ms.map(m=>tiles(!shown&&m.kind==='暗杠'?[-1,-1,-1,-1]:m.tiles)).join('')}${i===0?'':tiles(shown?sorted(p.h):p.h.map(()=>-1),s.wild)}</div>
-   <div class="river">${tiles(p.river,s.wild)}</div>
+   <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${tiles(p.river,s.wild)}</div>
   </section>`;
  }
  function board(s,all=false){
@@ -95,6 +95,7 @@
  }
 
  function finish(s){
+   globalThis.ArcadeShowdown?.solo(s,E,names,{tiles:true});
   const r=s.result,last=game.records.length===game.limit;
   main.innerHTML=`<section class="finish"><small>${title(game)} · 第 ${game.records.length} 局</small>
    <h1>${r.win<0?'流局':names[r.win]+(r.win===r.from?'自摸':'胡牌')}</h1>

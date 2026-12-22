@@ -88,7 +88,7 @@
       (i===viewer?'':'<div class="backs">'+concealed.repeat(count)+'<small>'+count+'</small></div>')+
       '<div class="groups">'+groupLine(i)+'</div>'+
       (s.bonuses[i].length?'<small class="bonus">'+s.bonuses[i].join(' · ')+'</small>':'')+
-      '<div class="river">'+(pond.length?pond.map((t,j)=>s.pending?.from===i&&s.pending.reason!=='rob'&&j>=pond.length-s.pending.tiles.length?'<span class="hot">'+tile(t)+'</span>':tile(t)).join(''):'<small>牌河</small>')+'</div></section>';
+      '<div class="river">'+(s.lastOut[i]?.length?'<span class="seat-discard" data-front="'+facing+'" aria-label="最近出牌">'+ s.lastOut[i].map(t=>tile(t)).join('')+'</span>':'')+''+(pond.length?pond.map((t,j)=>s.pending?.from===i&&s.pending.reason!=='rob'&&j>=pond.length-s.pending.tiles.length?'<span class="hot">'+tile(t)+'</span>':tile(t)).join(''):'<small>牌河</small>')+'</div></section>';
   }
   function center(){
     const p=s.pending;
@@ -133,6 +133,7 @@
       button('journal','牌记')+button('speed',fast?'快打':'常速')+'</div><div class="felt">'+seats.map(seat).join('')+center()+'</div><div class="bottom">'+controls()+'</div></div>';
   }
   function result(){
+    globalThis.ArcadeShowdown?.solo(s,R,names,{tiles:true,me:Math.max(0,viewer)});
     const r=s.result,done=s.round===s.rounds;
     const rank=seats.slice().sort((a,b)=>s.scores[b]-s.scores[a]);
     const best=rank.filter(i=>s.scores[i]===s.scores[rank[0]]);

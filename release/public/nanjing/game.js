@@ -141,7 +141,7 @@
       <span>${signed(state.points[i])} 分</span></div>
       <div class="sub">✿ ${p.flowers.length}　${G.closed(p,r)?'门清':p.flowers.length>=4?'花足':'需大胡'} · ${p.hand.length} 张</div>
       ${notice?'<strong class="warning">'+notice+'</strong>':''}
-      <div class="melds">${melds(p)}</div><div class="river">${p.river.slice(-12).map((t,j,row)=>tile(t,last&&j===row.length-1?'hot':'')).join('')||'<small>未留牌</small>'}</div></section>`;
+      <div class="melds">${melds(p)}</div><div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.slice(-12).map((t,j,row)=>tile(t,last&&j===row.length-1?'hot':'')).join('')||'<small>未留牌</small>'}</div></section>`;
   }
   function details(){
     open('明牌簿',G.seats.map(i=>{
@@ -186,6 +186,7 @@
     return state.ledger.map(x=>`<div class="entry"><span>${who[x.from]} → ${who[x.to]}　${x.why}</span><b>${x.amount}${x.amount<x.want?' / 应付 '+x.want:''}</b></div>`).join('')||'<small>暂无分数往来</small>';
   }
   function results(){
+    globalThis.ArcadeShowdown?.solo(state,G,who,{tiles:true,label:t=>G.names[t]});
     screen='end';play(false);$('pause').hidden=true;$('home').hidden=false;
     const s=state,e=s.end,top=Math.max(...s.points),winners=who.filter((_,i)=>s.points[i]===top);
     const headline=!e.wins.length?'荒庄':e.wins.map(w=>who[w.seat]+' · '+events[w.event]).join('　');

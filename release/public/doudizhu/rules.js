@@ -117,6 +117,7 @@ const Landlord = (() => {
     return s.seed/4294967296;
   }
   function deal(s,again=false) {
+    s.front=[];
     const n=s.n, deck=range(n===4?108:54);
     for(let i=deck.length-1;i>0;i--){
       const k=Math.floor(random(s)*(i+1));
@@ -207,12 +208,14 @@ const Landlord = (() => {
   function play(s,a) {
     const i=s.turn, h=s.hands[i];
     if(a==='过'){
-      check(s.top);mark(s,'不出');
+      check(s.top);(s.front??=[])[i]=[];
+      mark(s,'不出');
       if(++s.passes===s.n-1){s.top=null;s.marks.fill('');s.passes=0}
     }else{
       check(a && Array.isArray(a.ids)&&a.ids.length<=h.length&&new Set(a.ids).size===a.ids.length&&a.ids.every(id=>h.includes(id)));
       const m=moves(a.ids,s,true).find(x=>key(x)===a.key);
       check(m);
+      (s.front??=[])[i]=a.ids.slice();
       s.top=m;s.leader=i;s.passes=0;s.counts[i]++;
       s.hands[i]=h.filter(id=>!m.ids.includes(id));
       const faces=m.as.map((r,k)=>rank(m.ids[k])===r?labels[r]:'赖→'+labels[r]);

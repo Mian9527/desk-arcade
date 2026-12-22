@@ -141,6 +141,7 @@
         s.result={winner:-1,kind:'draw',who:null,score:0,sides:hands.map(a=>({...best(a),off:[]}))};
       }
       s.hands=hands;
+      (s.front??=[])[who]=[c];
       s.pile.push(c);
       s.drawn=s.blocked=null;
       s.turns++;

@@ -78,7 +78,7 @@
     <div class="person"><b>${E.winds[E.seat(s,i)]}</b>${E.names[i]}${s.dealer===i?'<i>庄</i>':''}<strong>${num(s.scores[i])}</strong></div>
     <div class="exposed">${i?group(p.hand.map(()=>-1)):''}${expose(i,false)}</div>
     <div class="flowers">${flowers}</div>
-    <div class="river ${last?'lit':''}">${p.river.map(tile).join('')}</div></section>`;
+    <div class="river ${last?'lit':''}">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.map(tile).join('')}</div></section>`;
  }
  function action(a){
   if(a.k==='pass')return '过';
@@ -122,6 +122,7 @@
   for(const river of root.querySelectorAll('.river'))river.scrollTop=river.scrollHeight;
  }
  function results(){
+   globalThis.ArcadeShowdown?.solo(s,E,E.names,{tiles:true});
   const r=s.result, win=r.winner, self=win===r.from;
   const label=win<0?'流局':E.names[win]+' · '+(r.special||(self?'自摸':r.rob?'抢杠胡':'胡牌'));
   const total=Math.max(...s.scores);

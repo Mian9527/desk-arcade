@@ -137,7 +137,7 @@
     const n=s.hands[i].length, order=s.order.indexOf(i);
     const state=!n ? (s.stock.length?'待补':order===0?'头家':'第 '+(order+1)+' 位') :
       s.turn===i?'出牌中':s.passed.includes(i)?'已过':s.owner===i?'压桌':n+' 张';
-    return `<div class="seat ${s.turn===i?'turn':''}"><span class="seal">${i+1}</span>
+    return `<div class="seat ${s.turn===i?'turn':''}">${i===(s.turn<humans?s.turn:0)?'':window.SeatPlays?.(s,i,E,false)||''}<span class="seal">${i+1}</span>
       <div><b>${name(i)}</b><small>${state}${n && state!==n+' 张'?' · '+n+'张':''}</small></div>
       <strong>${E.sum(s.taken[i])}<small>${s.target?'总 '+s.totals[i]:'分'}</small></strong></div>`;
   }
@@ -178,7 +178,7 @@
         <div class="ribbon" role="status">${last&&!last.draw?describe(last)+'　→　':''}${user?'请出牌':name(s.turn)+' 思考中'}${!s.stock.length && s.order.length===s.count-1?' · 最后反压':''}</div>
       </div>
       <div class="dock">
-        <div class="line"><b>${humans===2&&!user?'同屏隐牌':name(seat)+'的手牌 · '+h.length}${newly?'　新摸 '+short(s.hands[seat].at(-1)):''}</b>
+        <div class="line">${window.SeatPlays?.(s,seat,E,true)||''}<b>${humans===2&&!user?'同屏隐牌':name(seat)+'的手牌 · '+h.length}${newly?'　新摸 '+short(s.hands[seat].at(-1)):''}</b>
         <span class="tip">5 ＋5　10 / K ＋10</span>
         ${btn('sort','理牌 · '+['点数','花色','组数'][sort],'mini','',!h.length)}</div>
         <div class="hand ${h.length>12?'many':''} ${h.length>18?'huge':''}">
@@ -238,6 +238,7 @@
     if(!user) timer=setTimeout(()=>take(E.decide(E.view(s))),fast?225:humans===1 && !s.hands[0].length && !s.stock.length?320:790);
   }
   function result(){
+    globalThis.ArcadeShowdown?.solo(s,E,name);
     setScreen('result');
     const {raw,score,winners,transfer,left}=s.result;
     const first=s.order[0], last=s.order.at(-1), done=s.phase==='over';

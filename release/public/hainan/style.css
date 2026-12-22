@@ -172,3 +172,11 @@ th:not(:first-child){text-align:center}
  .rack{--size:min(5.46vw,11vh);gap:.16rem;padding-bottom:.4rem}
  .actions{margin:.26rem 0}
 }
+
+.felt{grid-template-rows:auto minmax(0,1fr) auto}
+.felt .compass{grid-area:2/2;padding:.4rem}
+.felt .r2{grid-area:1/1/2/-1;align-items:center}
+.felt .r0{grid-area:3/1/4/-1;align-items:center}
+.felt .r3{grid-area:2/1}
+.felt .river>div{width:100%;max-height:16vh}
+.felt .river{min-width:0}

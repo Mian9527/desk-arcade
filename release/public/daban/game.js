@@ -140,7 +140,7 @@ function badge(i,v){
 }
 function seat(i,v){
  const pos=g.finish.indexOf(i),last=g.log.findLast(x=>x.i===i);
- return `<div class="seat ${i===g.turn?'turn':''} ${pos>=0?'out':''}">
+ return `<div class="seat ${i===g.turn?'turn':''} ${pos>=0?'out':''}">${window.SeatPlays?.(g,i,E,false)||''}
  <span class="crest">${['✦','翎','焰','鹿','月'][i]}</span>
  <div><strong>${name(i)}</strong>　<b>${pos>=0?'第'+(pos+1):g.hands[i].length+'张'}</b>
  <small>${badge(i,v)} ${last?last.msg:'入座'}</small></div></div>`;
@@ -196,7 +196,7 @@ function draw(){
  <div class="rivals">${others.map(i=>seat(i,v)).join('')}</div>
  <div class="center">${prompt(v)}</div></section>
  <section class="rack">
- <div class="self"><b>${name(real)}　${personal}　${v.counts[real]}张</b><span id="tip" role="status">${explain(v)}</span>${btn('sort',sorted?'按点数':'按组理牌','',!privateHand)}</div>
+ <div class="self">${window.SeatPlays?.(g,real,E,true)||''}<b>${name(real)}　${personal}　${v.counts[real]}张</b><span id="tip" role="status">${explain(v)}</span>${btn('sort',sorted?'按点数':'按组理牌','',!privateHand)}</div>
  <div class="hand">${privateHand?handMarkup(v)||'<p>你已出完 · 第 '+(g.finish.indexOf(real)+1)+' 名</p>':'<p>换手保护 · 手牌已隐藏</p>'}</div>
  <div id="bar" class="actions">${actionBar(v)}</div></section>`;
 }
@@ -240,6 +240,7 @@ function advance(){
  }
 }
 function result(){
+  globalThis.ArcadeShowdown?.solo(g,E,name);
  const {points,unit,fold,split}=g.result,final=session.limit===session.games.length;
  const totals=seats.map(i=>session.games.reduce((n,item)=>n+item.result.points[i],0));
  const solo=g.team.length===1, order=g.finish.map(name).join(' › ');

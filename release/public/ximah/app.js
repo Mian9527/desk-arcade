@@ -105,7 +105,7 @@ function seat(i){
   <div class="player"><b>${who(i)}${i===s.dealer?'<em>庄</em>':''}</b><span>${signed(s.total[i]+(s.phase==='end'?0:s.delta[i]))} 分</span>
   ${s.r.pao?`<span>炮 ${s.phase==='pao'?'–':p.pao}</span>`:''}<small>${p.h.length} 张</small></div>
   <div class="sets">${melds(p,i)}</div>
-  <div class="river">${p.d.map((t,j)=>tile(t,last&&j===p.d.length-1?'fresh':'')).join('')}</div></section>`;
+  <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.d.map((t,j)=>tile(t,last&&j===p.d.length-1?'fresh':'')).join('')}</div></section>`;
 }
 function center(){
   const taking=['rob','react'].includes(s.phase);
@@ -160,6 +160,7 @@ function ledger(){
   return '<h3>积分明细</h3>'+ (s.ledger.map(l=>`<div class="line"><b>${who(l.from)} → ${who(l.to)}</b><span>${l.why}</span><b>${l.value} 分</b></div>`).join('')||'<p>本局暂无积分转移。</p>');
 }
 function result(){
+  globalThis.ArcadeShowdown?.solo(s,E,who,{tiles:true});
   const {mode,details,tile:t,from}=s.result;
   const over=s.round===s.rounds;
   const rank=seats.slice().sort((i,j)=>s.total[j]-s.total[i]);

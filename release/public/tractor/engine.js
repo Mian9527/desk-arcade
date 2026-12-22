@@ -266,6 +266,7 @@ const Tractor = (() => {
         s.bottom=cards;s.phase='play';s.events.push(seats[seat]+' 已埋底');
       }else{
         const failed=action.length!==cards.length;
+        (s.front??=[])[seat]=cards.slice();
         s.trick.push({seat,cards,failed});
         s.turn=(seat+1)%4;
         if(s.trick.length===4){

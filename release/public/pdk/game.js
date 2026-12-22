@@ -263,10 +263,11 @@
       const i=(viewer+relative)%3;
       const seat=$(relative===1?'right':'left'),n=g.hands[i].length;
       seat.classList.toggle('now',g.turn===i&&!g.result);
-      seat.innerHTML='<i class="crest"></i><div><b>'+people[i]+'</b>　'+signs(scores[i])+' 分<div class="backs">'+
+      seat.innerHTML=(window.SeatPlays?.(g,i,E,false)||'')+'<i class="crest"></i><div><b>'+people[i]+'</b>　'+signs(scores[i])+' 分<div class="backs">'+
         '<i></i>'.repeat(n)+'</div></div><strong class="'+(n<=2?'low':'')+'">'+(n===1?'报单':n+' 张')+'</strong>';
     }
     $('self').textContent=people[viewer]+'　'+signs(scores[viewer])+' 分　·　'+(g.hands[viewer].length===1?'已报单':g.hands[viewer].length+' 张')+'　下家 '+people[(viewer+g.step)%3];
+    if(window.SeatPlays)$('self').insertAdjacentHTML('beforeend',window.SeatPlays?.(g,viewer,E,true)||'');
     const last=g.target||history.findLast(p=>p.cards.length);
     $('lead').textContent=last?people[last.seat]+' · '+last.name+'　'+E.ranks[last.high]+(g.target?'':'　已收牌'):'先出完手牌即胜';
     $('pile').classList.toggle('collected',!g.target);
@@ -316,6 +317,7 @@
   }
   $('log').onclick=log;
   function result() {
+    globalThis.ArcadeShowdown?.solo(g,E,people,{me:viewer});
     changeState('result');
     const r=g.result,scores=E.totals(series),done=series.rounds.length===series.limit;
     const winners=people.filter((_,i)=>scores[i]===Math.max(...scores));

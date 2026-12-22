@@ -251,7 +251,7 @@ const TwMah = (() => {
       if(s.queue.shift().moves[0].k==='win')p.passed.push(s.last.t);
       advance(s);
     }else if(k==='drop'){
-      remove(p.hand,t);p.river.push(t);s.discards++;s.last={i,t};
+      remove(p.hand,t);p.river.push(t);p.lastOut=[t];s.discards++;s.last={i,t};
       log(s,names[i]+' 打出 '+label(t));responses(s);
     }else if(k==='add'){
       s.last={i,t};log(s,names[i]+' 加杠 '+label(t));responses(s,true);

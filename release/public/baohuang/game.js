@@ -130,7 +130,7 @@
   }
   function seat(i) {
     const last=game.last[i];
-    return `<div class="seat s${i} ${game.turn===i?'current':''}">
+    return `<div class="seat s${i} ${game.turn===i?'current':''}">${window.SeatPlays?.(game,i,E,false)||''}
       <div class="coin">${['','✿','♣','◈','♠'][i]}</div>
       <div class="identity"><b>${names[i]}</b> ${badge(E.publicRole(game,i,0))}<div>${status(i)} <small>${signed(game.total[i])} 分</small></div></div>
       <div class="last ${last==='过'?'muted':''}">${last||'—'}</div>
@@ -216,7 +216,7 @@
         <div class="ticker">${last}</div>
       </div>
       <div class="dock">
-        <div class="player"><div><b>你</b> ${badge(v.roles[0])}　${status(0)}　${signed(game.total[0])} 分</div>
+        <div class="player">${window.SeatPlays?.(game,0,E,true)||''}<div><b>你</b> ${badge(v.roles[0])}　${status(0)}　${signed(game.total[0])} 分</div>
           ${button('sort','理牌 · '+['升序','降序','张数'][sortMode])}</div>
         <div class="hand">${hand(v,can,moves)}</div>
         <div class="controls"><span role="status">${tip(v,moves)}</span><div>${actions(v,moves)}</div></div>
@@ -239,6 +239,7 @@
     hint=0;notice='';tone('tap');draw();
   }
   function result() {
+    globalThis.ArcadeShowdown?.solo(game,E,E.names,{hands:game.hands.map((_,i)=>E.view(game,i).hand)});
     mode='result';activity(false);
     const s=game,over=s.round===s.config.rounds, champ=seats.filter(i=>s.total[i]===Math.max(...s.total));
     const side=s.unit>0?'保皇成功':s.unit<0?'革命党胜':'两派握和';

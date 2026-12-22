@@ -104,6 +104,7 @@
     popup('history','出牌记录',payments()+'<h3>最近在上</h3>'+s.log.map(m=>'<p>'+m+'</p>').join(''),btn('back','返回牌桌','gold'));
   }
   function end(){
+    globalThis.ArcadeShowdown?.solo(s,E,E.names);
     activity(false);hide();app.className='result';
     const r=s.result,t=E.total(s),last=s.orders.length+1===s.limit;
     const winner=arr=>arr[0]===arr[1]?'平局':arr[0]>arr[1]?'海青胜':'霞红胜';
@@ -119,7 +120,7 @@
     const place=s.out.indexOf(p),bottom=s.bottom.indexOf(p);
     const status=place>=0?E.places[place]:bottom>=0?'闷 · '+E.places[5-bottom]:
       s.burning?.seat===p?'烧牌中':s.passed.includes(p)&&s.turn!==p?'已过':s.open[p]?'开点':s.lost[p]?'弃点':'';
-    return '<div class="seat p'+p+(p%2?' enemy':'')+(s.turn===p?' current':'')+(!E.live(s,p)?' done':'')+'">'+
+    return '<div class="seat p'+p+(p%2?' enemy':'')+(s.turn===p?' current':'')+(!E.live(s,p)?' done':'')+'">' + (window.SeatPlays?.(s,p,E,p===0)||'') + ''+
       '<span class="token">'+['⚓','◆','✦','♠','✿','☀'][p]+'</span><div><b>'+n[p]+'</b> <small>'+['海青','对方','同伴','对头','同伴','对方'][p]+'</small><br><span>'+(E.live(s,p)?s.hands[p].length+' 张 ':'')+status+'</span></div></div>';
   }
   function center(){

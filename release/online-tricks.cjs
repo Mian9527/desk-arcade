@@ -40,6 +40,7 @@ function driver(id,e,s,n){
     const f=handTable(s.hands,turn,face,status,{table:last,center:trick.map(p=>({
       label:seat(p.seat??p.p),cards:(p.cards||[p.card]).map(face)
     }))});
+    f.front=s.front?.map(play=>play?.map(face));
     if(find&&s.calls.length)f.center.unshift({label:'找 '+s.calls.map(c=>`第 ${c.k} 张 ${face(c.f)}`+(c.p>=0?' · '+seat(c.p):'')).join('　')});
     if(find)f.scores=s.bank;
     else if(phase==='play'){
@@ -121,6 +122,7 @@ games.gongzhu=cardGame('gongzhu',4,'先决定是否卖牌，再按领出的花�
         ]};
       }
     });
+    f.front=s.front?.map(play=>play?.map(face));
     if(phase==='end')return {...f,...result(s.total),status:'本副结算'};
     const v=e.view(s,turn),best=e.hint(v);
     if(play){

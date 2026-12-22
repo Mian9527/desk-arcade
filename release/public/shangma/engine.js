@@ -271,7 +271,7 @@ function act(g,move){
     g.queue.shift();
     if(!g.queue.length)advance(g);
   }else if(k==='out'||k==='knock'){
-    p.ready||=k==='knock';drop(p.h,t);p.river.push(t);p.out++;g.turns++;
+    p.ready||=k==='knock';drop(p.h,t);p.river.push(t);p.lastOut=[t];p.out++;g.turns++;
     p.skip.push(t);
     record(g,i,k==='knock'?'敲听':'打出',t);claims(g,t);
   }else if(k==='hidden'){

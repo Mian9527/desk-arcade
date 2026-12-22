@@ -122,6 +122,7 @@
     persist();
     const last=s.log.at(-1);
     if (s.phase==='done') {
+      globalThis.ArcadeShowdown?.solo(s,E,names);
       if (!s.practice) {
         const [wins,total,best]=stats(s.goal,s.level);
         put('stats.'+s.goal+'.'+s.level,[wins+(s.winner===0?1:0),total+1,Math.max(best,s.medals)].join(','));
@@ -191,7 +192,7 @@
       else if (mine) control='<small>还可加 '+(31-E.sum(s.trail))+' 点</small>';
     }
     const zone=count?'<div class="countzone"><div>'+names[last.p]+'的'+last.label+'　·　右侧为明牌</div>'+highlighted(last,focus)+'</div>':
-      '<div class="opponent"><span>电脑 · '+levels[s.level]+'　'+(s.dealer?'庄家':'闲家')+'</span>'+backs(s.hands[1].length)+'<span>底牌归'+names[s.dealer]+'　'+s.crib.length+' 张</span></div>'+
+      '<div class="opponent">' + (window.SeatPlays?.(s,1,E,false)||'') + '<span>电脑 · '+levels[s.level]+'　'+(s.dealer?'庄家':'闲家')+'</span>'+backs(s.hands[1].length)+'<span>底牌归'+names[s.dealer]+'　'+s.crib.length+' 张</span></div>'+
       '<div class="middle">'+(discard?
         '<div class="pick"><div class="slots">'+[0,1].map(i=>selected[i]===undefined?'<span class="hole">底</span>':btn('card',card(selected[i]),s.hands[0].indexOf(selected[i]),'picked')).join('')+'</div><div><strong>六张留四</strong><p>从下方选两张放入底牌<br>再次点选可收回</p></div></div>':
         '<div class="cut">'+(flip?back:card(s.cut))+'<small>明牌</small></div><div class="trail">'+
@@ -202,7 +203,7 @@
     return '<section class="felt">'+zone+
       '<div class="prompt" aria-live="polite"><strong>'+msg+'</strong>'+control+'</div>'+
       (count?'<div class="countnote">每种凑成 15 的组合都得 2 分，同一张牌可重复参与不同组合。</div>':
-        '<div class="hand cards">'+s.hands[0].map((c,i)=>card(c,selected.includes(c)?'selected':'',i,!discard && (!mine || !legal.includes(c)))).join('')+
+        '<div class="hand cards">' + (window.SeatPlays?.(s,0,E,true)||'') + ''+s.hands[0].map((c,i)=>card(c,selected.includes(c)?'selected':'',i,!discard && (!mine || !legal.includes(c)))).join('')+
         (!s.hands[0].length?'<p>你的牌已出完</p>':'')+'</div>'+sub)+'</section>';
   }
   function render() {

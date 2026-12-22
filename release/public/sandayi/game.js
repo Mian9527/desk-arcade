@@ -89,6 +89,7 @@ function scoreboard(){
   return '<div class="scores">'+seats.map(i=>`<div class="${m.totals[i]===Math.max(...m.totals)?'ahead':''}">${who(i)}${m.bank===i?' · 庄':''}<strong>${fmt(m.totals[i])}</strong>${m.result?'<small>本副 '+fmt(m.result.delta[i])+'</small>':''}</div>`).join('')+'</div>';
 }
 function end(){
+  globalThis.ArcadeShowdown?.solo(m,E,who);
   const r=m.result,done=m.limit===m.log.length,best=Math.max(...m.totals);
   const winners=seats.filter(i=>m.totals[i]===best).map(who).join('、');
   const champ=done&&m.limit>1;
@@ -127,7 +128,7 @@ function center(){
   return `<div class="tricks"><p>${review?who(h.winner)+'收下 '+h.points+' 分':'第 '+(m.history.length+1)+' 墩 · '+(pile.length?'桌面 '+E.sum(pile.map(x=>x.card))+' 分':who(lead)+'领牌')}${!review&&m.history.length===11?'　末墩':''}</p>
     <div class="row">${seats.map(k=>{
       const i=(lead+k)%4, x=pile[k];
-      return '<div class="'+(winner===i?'taking':'')+'">'+(x?tile(x.card,m.trump,k===pile.length-1?'fly':''):'<span class="card blank">'+wind[i]+'</span>')+'<small>'+who(i)+(winner===i?' ◆':'')+'</small></div>';
+      return '<div data-place="'+((i-Math.max(0,mine())+4)%4)+'" class="'+(winner===i?'taking':'')+'">'+(x?tile(x.card,m.trump,k===pile.length-1?'fly':''):!review&&m.front?.[i]?tile(m.front[i][0],m.trump,'previous-play'):'<span class="card blank">'+wind[i]+'</span>')+'<small>'+who(i)+(winner===i?' ◆':'')+'</small></div>';
     }).join('')}</div></div>`;
 }
 

@@ -7,10 +7,13 @@
 <title>{{title}} · 街机厅</title>
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/online.css">
+<link rel="stylesheet" href="/seat-plays.css">
+<script defer src="/seat-rivers.js"></script>
 <link rel="stylesheet" href="/room-entry.css">
 <link rel="stylesheet" href="/hall-return.css">
 <script defer src="/room-entry.js"></script>
 <script defer src="/chat.js" data-collapse="all"></script>
+<script defer src="/solo.js" data-guide-only></script>
 <!-- renderer -->
 <script defer src="/online.js"></script>
 </head>
@@ -73,6 +76,11 @@
 <dialog id="roomSettings" class="roomPanel" aria-labelledby="settingsTitle">
   <div class="roomHead"><h2 id="settingsTitle">房间设置</h2><button id="closeSettings" aria-label="关闭">×</button></div>
   <form id="settings"><div id="options"></div><button class="gold">确定</button></form>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">{{title}} · 玩法</h2>
+  <ul id="onlineRules"></ul>
+  <button id="guideClose" class="primary close">知道了</button>
 </dialog>
 <dialog id="dialog"><h2 id="caption"></h2><p id="message"></p><div id="buttons"></div></dialog>
 <div id="connection" role="status">正在连接…</div>

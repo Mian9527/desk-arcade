@@ -54,7 +54,10 @@
       f.answer(data,0)
       draw()
     }})
-    if(f.finish)document.querySelector('.outcome').append(replay)
+    if(f.finish){
+      document.querySelector('.outcome').append(replay)
+      globalThis.ArcadeShowdown?.solo(board,{},null,{hands:board.shown.slice().sort((a,b)=>a.seat-b.seat).map(p=>p.cards),label:ArcadeShowdown.agent,common:board.common.map(ArcadeShowdown.agent),title:f.finish})
+    }
     if(focus)document.querySelector(focus==='confirm'?'.controls .primary':'[data-rank="'+focus+'"].chip')?.focus({preventScroll:true})
     if(f.round<=4){
       const delay=board.chips.slice(1).includes(0)?520:180

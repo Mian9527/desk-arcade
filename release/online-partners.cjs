@@ -9,6 +9,7 @@ games.fiftyone=cardGame('fiftyone',4,'凑同花得分。选一张手牌与桌牌
   return {frame(){
     const face=e.label,f=handTable(s.hands,s.turn,face,`牌库余 ${s.stock.length} 张`,{
       center:[{label:'桌牌',cards:s.table.map(face)}]});
+    f.front=s.front?.map(play=>play?.map(face));
     if(s.result)return {...f,...result(s.result.earned,s.result.top)};
     const v=e.view(s),best=e.suggest(v);
     f.actions=e.actions(v).map((m,i)=>{
@@ -67,6 +68,7 @@ function driver(id,e,s){
     const hands=s.hands.map((h,i)=>id==='baohuang'?e.view(s,i).hand:h.slice().sort((a,b)=>e.rank?e.rank(a)-e.rank(b)||a-b:a-b));
     const hand=hands[turn],top=s.top||s.pile;
     const f=handTable(hands,turn,face,phases[phase]||(top?'跟牌':'自由领出'),{center:[],table:last,privateTurn:secret});
+    f.front=s.front?.map(play=>play?.map(face));
     if(top){
       const lead=top.by??top.seat??s.owner;
       f.center.push({label:[seat(lead),top.name||top.kind||top.combo?.type].filter(Boolean).join(' · '),cards:top.cards.map(face)});

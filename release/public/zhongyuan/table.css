@@ -182,3 +182,7 @@ th{color:var(--muted);font-size:.9em}
  #rivers{gap:.35em;padding:.35em}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#rivers{grid-template-rows:auto minmax(0,1fr) auto}
+#rivers>.seat:first-child,#rivers>.seat:last-child{grid-column:1/-1}
+#rivers>.seat .river{max-height:14dvh}

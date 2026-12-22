@@ -115,6 +115,7 @@
       s.top=a;s.owner=p;s.passed=[];s.pot+=points(cards);
       if(!s.hands[p].length)s.order.push(p);
     }
+    (s.front??=[])[p]=cards.slice();
     s.moves.push(cards.slice());
     const event={p,a,round:s.round};
     s.log.push(event);

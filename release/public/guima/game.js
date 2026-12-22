@@ -133,7 +133,7 @@ function player(i){
     <small>${score(G.totals(s)[i])}</small></div>
       ${i?`<div class="backs" role="img" aria-label="手牌 ${p.hand.length} 张">${'<u></u>'.repeat(p.hand.length)}</div>`:''}
     <div class="sets">${sets(p,i!==0)}</div>
-    <div class="river">${p.river.map((t,j)=>`<span class="${j===p.river.length-1 && last?.startsWith(names[i]+' ') && / 打 | 报听 /.test(last)?'fresh':''}">${face(t,true)}</span>`).join('')}</div>
+    <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>face(t,true)).join('')+'</span>':'')}${p.river.map((t,j)=>`<span class="${j===p.river.length-1 && last?.startsWith(names[i]+' ') && / 打 | 报听 /.test(last)?'fresh':''}">${face(t,true)}</span>`).join('')}</div>
     </section>`;
 }
 function hand(){
@@ -190,6 +190,7 @@ function render(){
     </section></div>`;
 }
 function results(){
+  globalThis.ArcadeShowdown?.solo(s,G,names,{tiles:true});
   const a=s.result, w=a.w, total=G.totals(s), done=s.history.length+1===limit;
   const rank=1+total.filter(n=>n>total[0]).length;
   const order=G.seats.slice().sort((i,j)=>total[j]-total[i]);

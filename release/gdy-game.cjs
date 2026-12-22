@@ -36,7 +36,7 @@ function settle(g,winner){
   let payout=0;
   g.players.forEach((p,i)=>{
     p.shut=winner>=0&&i!==winner&&!p.played;
-    p.delta=winner<0||i===winner?0:-p.hand.length*(2**g.bombs)*(p.shut?2:1);
+    p.delta=winner<0||i===winner?0:-p.hand.length*R.bombMultiplier(g.bombs)*(p.shut?2:1);
     payout-=p.delta;
   });
   if(winner>=0){

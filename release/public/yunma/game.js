@@ -77,7 +77,7 @@
       <div class="person"><i>${['我','竹','云','满'][p]}</i>${names[p]}${s.dealer===p?'<u>庄</u>':''}<strong>${points(s.scores[p])}</strong>
       <small>${p?'暗牌 '+s.hands[p].length:'已打 '+river.length}</small></div>
       <div class="shown">${s.melds[p].map(g=>group(g,p)).join('')}</div>
-      <div class="river">${river.map((t,i)=>chip(t,latest&&i===river.length-1?'latest':'')).join('')}</div>
+      <div class="river">${(s.lastOut[p]?.length?'<span class="seat-discard" data-front="'+p+'" aria-label="最近出牌">'+ s.lastOut[p].map(t=>chip(t)).join('')+'</span>':'')}${river.map((t,i)=>chip(t,latest&&i===river.length-1?'latest':'')).join('')}</div>
     </section>`;
   }
   function central(){
@@ -174,6 +174,7 @@
       '<tr><th>总计</th>'+s.scores.map(n=>'<th>'+points(n)+'</th>').join('')+'</tr></tbody></table>';
   }
   function finish(){
+    globalThis.ArcadeShowdown?.solo(s,E,names,{tiles:true});
     previous='done';
     const r=s.result,end=s.limit===s.round;
     const winners=r.wins.map(x=>names[x.p]).join('、');

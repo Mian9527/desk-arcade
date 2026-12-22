@@ -170,7 +170,7 @@
     const memory=!last?'尚未出牌':last.type==='play'?
       '出 '+short(last.card)+(E.wild(last.card)?' → '+symbols[last.color]:''):
       last.type==='draw'?colors[last.color]+'时摸牌':'跳过';
-    return `<div class="seat ${on?'on':''} ${count===1?'alert':''}">
+    return `<div class="seat ${on?'on':''} ${count===1?'alert':''}">${window.SeatPlays?.(s,i,E,false)||''}
       ${portrait(i)}
       <div><b>${name(i)} <small>${info(i)[1]}</small></b><span>${count} 张 · ${s.scores[i]} 分</span><span class="memory">${memory}</span></div>
       <div class="fan" aria-hidden="true">${'<i></i>'.repeat(Math.min(count,8))}</div>
@@ -223,7 +223,7 @@
       </div>
       <div class="ticker">${lastDraw?'重洗 · ':''}${entry(latest)}</div>
       <div class="message" role="status">${message}</div>
-      <div class="mine">
+      <div class="mine">${window.SeatPlays?.(s,0,E,true)||''}
         <div><b>你　${hand.length} 张</b><span>余 ${E.total(hand)} 分</span></div>
         <div><b>${goal?'积分 '+s.scores[0]+' / 100':''}</b><button data-act="hint" ${mine?'':'disabled'}>提示</button></div>
       </div>
@@ -234,6 +234,7 @@
   }
 
   function results() {
+    globalThis.ArcadeShowdown?.solo(s,E,name);
     const {winners,left,bonus,final,blocked}=s.result;
     const win=winners.includes(0), tie=winners.length>1;
     const title=tie?'本轮平手':final?(win?'你赢了！':name(winners[0])+' 获胜'):name(winners[0])+' 拿下本轮';

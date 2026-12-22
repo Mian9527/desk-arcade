@@ -203,7 +203,7 @@ const Zhongyuan = (() => {
     if(action[0]==='d') {
       const t=Number(action.slice(1));
       p.hand=without(p.hand,t);
-      p.river.push(t);
+      p.river.push(t);p.lastOut=[t];
       event(s,i,'打出 '+name(t));
       reactions(s,i,t);
       return;

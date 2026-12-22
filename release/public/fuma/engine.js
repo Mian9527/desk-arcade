@@ -267,7 +267,7 @@ function step(s,index){
   s.last={from:i,t};
   if(!add){
     if(kind!=='打')p.swim++;
-    remove(p.hand,t);p.river.push(t);
+    remove(p.hand,t);p.river.push(t);p.lastOut=[t];
     if(t>=27&&!s.seen.includes(t))s.seen.push(t);
     log(s,names[i]+' '+kind+' '+name(t));
     if(p.swim===3&&rules[s.id].instant){s.phase='play';finish(s,i,'三游');return}

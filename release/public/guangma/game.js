@@ -123,7 +123,7 @@
     const backs=i?'<div class="backs">'+p.hand.map(()=>piece(null)).join('')+'</div>':'';
     const sets=p.sets.map(b=>'<span class="set" title="'+({c:'吃',p:'碰',a:'暗杠',b:'补杠',k:'明杠'})[b.kind]+'">'+b.tiles.map((t,n)=>piece(b.kind==='a'&&(i||n===0||n===3)?null:t)).join('')+'</span>').join('');
     const river=p.river.map((t,n)=>piece(t,g.phase==='claim'&&g.offer.from===i&&n===p.river.length-1?'lit':'')).join('');
-    s.innerHTML='<div class="player">'+title+backs+'<div class="sets">'+sets+'</div></div><div class="river">'+river+'</div>';
+    s.innerHTML='<div class="player">'+title+backs+'<div class="sets">'+sets+'</div></div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>piece(t)).join('')+'</span>':'')+''+river+'</div>';
   }
   function render(){
     clearTimeout(timer);
@@ -201,6 +201,7 @@
     tone(830);drawRack();
   };
   function result(){
+    globalThis.ArcadeShowdown?.solo(g,E,names,{tiles:true});
     const {hands,delta,entries}=g.result;
     const over=g.records.length===g.length;
     const rank=seats.slice().sort((a,b)=>g.scores[b]-g.scores[a]);

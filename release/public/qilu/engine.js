@@ -235,7 +235,7 @@ const Qilu = (() => {
       if(k===g.r.lock)p.locked=true;
       p.turns++;
       p.hand=without(p.hand,t);
-      p.river.push(t);
+      p.river.push(t);p.lastOut=[t];
       p.passed=false;
     }
     Object.assign(g,{phase:'claim',last:{from:a,t,rob:k==='补杠'},cursor:-1,drawn:-1});

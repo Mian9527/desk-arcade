@@ -14,6 +14,7 @@ games.hearts=cardGame('hearts',4,'每人向下家传三张。梅花 2 先出，�
     const passing=s.phase==='pass',turn=passing?passes.length:s.turn??0;
     const f=handTable(s.hands,turn,face,passing?'选三张传给下家':`已收 ${s.tricks.length} / 13 墩 · 罚分越低越好`,
       {scores:s.raw,center:[{label:'本墩',cards:s.table.map(a=>face(a.card))}]});
+    f.front=s.front?.map(play=>play?.map(face));
     if(s.phase==='done')return {...f,...result(s.total,e.winners(s))};
     const hand=s.hands[turn];
     if(passing){
@@ -38,6 +39,7 @@ games.whist=cardGame('whist',4,'对家搭档，跟首张花色，无同花可出
     const f=handTable(s.hands,turn,face,`王牌 ${suits[s.trump]} · 已收 ${s.history.length} / 13 墩`,
       {scores:teamScores(4,s.tricks),details:s.hands.map((_,i)=>i%2?'蓝队':'红队'),
         center:[{label:seat(s.leader)+' 领出',cards:s.table.map(face)}]});
+    f.front=s.front?.map(play=>play?.map(face));
     if(s.phase!=='play')return {...f,...result(f.scores,teams(4,Number(s.tricks[0]<s.tricks[1])))};
     const legal=e.legal(hand,s.table);
     f.hint=legal.indexOf(e.choose(e.view(s)).card);
@@ -55,6 +57,7 @@ games.cribbage=cardGame('cribbage',2,'各选两张扣入庄家底牌。交替出
     const f=handTable(hands,turn,face,`第 ${s.round} 轮 · 目标 ${s.goal} 分 · ${seat(s.dealer)}坐庄`,
       {scores:s.score,center:discard?[{label:'各自选两张入底'}]:[
         {label:'翻牌',cards:[face(s.cut)]},{label:'当前点数 '+e.sum(s.trail),cards:s.trail.map(face)}]});
+    f.front=s.front?.map(play=>play?.map(face));
     if(s.phase==='done')return {...f,...result(s.score,s.winner)};
     if(discard){
       selection(f,hand,cards=>{
@@ -95,6 +98,7 @@ games.eights=cardGame('eights',4,'跟出同花或同点的牌，8 可指定新�
   return {frame(){
     const f=handTable(s.hands,s.turn,face,`跟 ${suits[s.color]} 或同点 · 余 ${s.stock.length} 张`,
       {center:[{label:'上一张',cards:[face(e.top(s))]}]});
+    f.front=s.front?.map(play=>play?.map(face));
     if(s.result)return {...f,...result(s.scores,s.result.winners)};
     const pick=e.choose(s);
     for(const c of e.legal(s))for(const color of e.wild(c)?[0,1,2,3]:[e.suit(c)]){
@@ -111,6 +115,7 @@ games.gin=cardGame('gin',2,'拿弃牌或摸暗牌，再丢一张。三张以上�
     const turn=s.turn,hand=s.hands[turn];
     const f=handTable(s.hands,turn,face,'暗牌余 '+s.stock.length+' 张',
       {center:[{label:'弃牌堆',cards:s.pile.slice(-1).map(face)}]});
+    f.front=s.front?.map(play=>play?.map(face));
     if(s.result)return {...f,...result(s.scores,s.result.winner)};
     const [what,pick]=e.decide(e.view(s));
     if(s.phase!=='discard'){

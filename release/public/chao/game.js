@@ -115,7 +115,7 @@
     const play=table.find(t=>t.p===p), turn=!hold&&g.turn===p;
     return '<div class="seat s'+p+(turn?' now':'')+(best===p?' best':'')+'"><div class="name"><b>'+names[p]+'</b> '+role(p)+'　'+g.hands[p].length+' 张'+
       (best===p?' <strong>'+(hold?'收墩':'领先')+'</strong>':'')+'</div>'+
-      (play?spread(play.cards):'<div class="empty">'+(turn?(p?'思考中…':'轮到你'):'')+'</div>')+'</div>';
+      (play?spread(play.cards):!hold&&g.front?.[p]?spread(g.front[p]):'<div class="empty">'+(turn?(p?'思考中…':'轮到你'):'')+'</div>')+'</div>';
   }
   function field(){
     const last=g.history.at(-1),table=hold?last.table:g.table;
@@ -163,6 +163,7 @@
       '<div>'+btn('log','牌谱')+btn('fast',fast?'快放中':'加速')+'</div></div>';
   }
   function result(){
+    globalThis.ArcadeShowdown?.solo(g,E,names);
     const r=g.result,t=g.history.at(-1),special=r.levels[r.team]>14;
     app.className='finish';
     app.innerHTML='<section class="paper"><div class="eyebrow">'+E.regions[g.region].name+'　 /　第 '+g.round+' 副　'+(g.long&&r.over?'全场结束':'')+'</div>'+
@@ -235,7 +236,7 @@
   function operate(op){
     if(op==='sound'){sound=!sound;write('sound',sound?'on':'off');toolbar();chime(523,659);return}
     if(op==='help'){
-      popup('help','水巷牌谱 · 怎么玩',$('guide').innerHTML,btn('close',active()?'继续游戏':'知道了','primary'));window.ArcadeSolo?.guide?.('#heading');return;
+      popup('help','炒地皮 · 玩法',$('guide').innerHTML,btn('close',active()?'继续游戏':'知道了','primary'));window.ArcadeSolo?.guide?.('#heading');return;
     }
     if(op==='close'){close();return}
     if(op==='yes'){close();confirmAction();return}

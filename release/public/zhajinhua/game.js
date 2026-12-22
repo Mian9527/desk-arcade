@@ -103,6 +103,7 @@
       ov.hidden = false;
       const w = state.players[state.winner];
       $('#overTitle').textContent = w.name + '赢得底池 ' + state.wonPot;
+      globalThis.ArcadeShowdown?.solo(state,Z,null,{hands:state.players.map(p=>p.cards),label:ArcadeShowdown.face,title:state.players[state.winner]?.name+' 获胜'});
       ZjhCards.results($('#results'), state.players, state.winner, i => state.players[i].name);
     } else {
       ov.hidden = true;

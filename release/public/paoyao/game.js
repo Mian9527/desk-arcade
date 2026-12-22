@@ -129,7 +129,7 @@
   function seat(p){
     const i=s.order.indexOf(p),last=s.log.findLast(e=>e.p===p&&e.round===s.round);
     const info=i>=0?['头游','二游','三游'][i]:s.turn===p?'出牌中':last?moveName(last.a):p===2?'搭档':'对手';
-    return `<div class="seat seat${p} ${s.turn===p?'turn':''}">
+    return `<div class="seat seat${p} ${s.turn===p?'turn':''}">${window.SeatPlays?.(s,p,E,false)||''}
       <span class="portrait">${['','山','桦','冬'][p]}</span>
       <div><b>${names[p]}${p===2?' · 友':''}</b><small>${info}</small></div>
       <strong>${s.hands[p].length}<small>张</small></strong></div>`;
@@ -152,7 +152,7 @@
           <div class="recent" aria-live="polite">${recent()}</div>
         </div>
       </section>
-      <div class="tools"><b>${s.locked?'追雪 · '+teams[s.locked.winner]+'已胜':s.hands[0].length?'手牌 '+s.hands[0].length+' 张':s.order[0]===0?'你是头游':'你已出完'}</b>
+      <div class="tools">${window.SeatPlays?.(s,0,E,true)||''}<b>${s.locked?'追雪 · '+teams[s.locked.winner]+'已胜':s.hands[0].length?'手牌 '+s.hands[0].length+' 张':s.order[0]===0?'你是头游':'你已出完'}</b>
         ${button('log','牌谱')}${button('speed',fast?'快速':'常速')}${button('sort',['理牌 · 小到大','理牌 · 大到小','理牌 · 成组'][sort])}</div>
       <div id="hand" class="${deal?'dealing':''}"></div>
       <div id="feedback" role="status"></div>
@@ -200,6 +200,7 @@
       <div class="record"><small>轮 ${e.round}</small><b>${names[e.p]}</b><span>${moveName(e.a)}　${labelCards(e.a)}</span></div>`).join('')||'刚刚发牌'}`,'close',s.result?'回到结算':'继续对局');
   }
   function result(){
+    globalThis.ArcadeShowdown?.solo(s,E,names);
     const r=s.result,finished=over(s),winner=teams[r.winner];
     const banks=s.log.filter(e=>e.take?.points);
     app.innerHTML=`<section class="end page">

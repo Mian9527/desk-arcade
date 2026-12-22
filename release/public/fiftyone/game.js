@@ -175,7 +175,7 @@
     const rivals=s.hands.slice(1).map((h,j)=>{
       const i=j+1;
       const status=i===s.caller?'已敲牌':s.challengers.includes(i)?'已顶':s.turn===i?'行动中':h.length+' 张';
-      return '<div class="rival '+(i===s.turn?'turn':'')+'"><b>'+names[i]+'</b><small>'+s.initial[i]+' 分 · '+status+'</small><div class="backs">'+
+      return '<div class="rival '+(i===s.turn?'turn':'')+'">' + (window.SeatPlays?.(s,i,G,false)||'') + '<b>'+names[i]+'</b><small>'+s.initial[i]+' 分 · '+status+'</small><div class="backs">'+
         h.map(()=>'<i></i>').join('')+'</div></div>';
     }).reverse().join('');
     const table=s.table.map(c=>card(c,'desk',take===c||(give.length===s.table.length&&swap&&take===null),!(swap&&s.table.length===5),changed&&e?.give?.includes(c))).join('');
@@ -188,12 +188,13 @@
       '<div class="market"><div class="stack"><i>'+s.stock.length+'</i><small>牌堆</small></div><div class="cards">'+table+
       '<i class="empty"></i>'.repeat(5-s.table.length)+'</div></div>'+
       '<div class="instruction" role="status">'+(hint||prompt(v))+'</div></div>'+
-      '<div class="mine"><b>你　'+s.initial[0]+' 分</b><span>'+describe(s.hands[0])+'</span>'+
+      '<div class="mine">' + (window.SeatPlays?.(s,0,G,true)||'') + '<b>你　'+s.initial[0]+' 分</b><span>'+describe(s.hands[0])+'</span>'+
       btn('sort',['按花色','按点数','原顺序'][order])+'</div>'+
       '<div class="hand cards">'+hand+'</div><div class="preview">'+(preview||(!lock&&give.length?'已选 '+give.length+' 张':'　'))+'</div>'+
       '<div class="actions">'+controls(v)+btn('hint','提示','',!!s.turn)+'</div></section>';
   }
   function summary(){
+    globalThis.ArcadeShowdown?.solo(s,G,names);
     const r=s.result, mine=r.top.includes(0), drawn=r.top.length>1;
     const title=r.over?(drawn?'平局':mine?'你赢了':names[r.top[0]]+'获胜'):(drawn?'并列领先':mine?'你暂时领先':names[r.top[0]]+'领先');
     const why=r.reason==='empty'?'牌堆耗尽 · 各记手分':names[s.caller]+(r.reason==='clear'?

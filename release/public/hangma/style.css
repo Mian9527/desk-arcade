@@ -147,3 +147,5 @@ footer{font-size:.83rem;color:#cbe0e4;margin-top:1.25rem}
  .hand{--size:min(5.5vw,10.5vh)}
  .actions{margin-top:.62rem}
 }
+
+.river:has(>.seat-discard){min-height:var(--front-height,4em)}

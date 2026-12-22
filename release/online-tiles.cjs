@@ -1,4 +1,5 @@
 'use strict';
+const meldFaces=require('./public/meld-faces.js');
 // The regional engines use different tile numbers, action formats and claim
 // orders. Convert only the presentation; all scoring stays in the local rules.
 const {randomInt}=require('node:crypto');
@@ -176,10 +177,12 @@ function create(id,{mode}){
         const shown=id==='dongma'?e.shown(s,me).map(face):[];
         const caption=shown.length?'宝牌 '+shown.join('、'):id==='jinma'&&ps[me].lock.length?'末尾 '+ps[me].lock.length+' 张为立牌':'';
         return {hand:hands[me].map(face),wilds:wilds.concat(shown),caption,
+          discards:ps.map((p,i)=>(s.lastOut?.[i]||p.lastOut||[]).map(t=>t===-1?'背':face(t))),
           rivers:ps.map((p,i)=>(p.river||p.d||[]).map((t,k)=>i!==me&&k===p.cover?'背':face(t))),
-          sets:ps.map((p,i)=>publicSets(p,face,i===me))};
+          openMelds:ended?ps.map(p=>meldFaces(p.melds||p.sets||p.ms||p.meld||p.m||[],face)):undefined,
+          sets:ps.map((p,i)=>publicSets(p,face,ended||i===me))};
       },table:last};
-    if(ended)return {...f,...result(s)};
+    if(ended)return {...f,...result(s),reveal:()=>hands.map(hand=>hand.map(face))};
     if(!list?.length||!seats.includes(turn))throw Error('当前牌桌无可用操作');
     f.actions=list.map((m,k)=>{
       const {name,t,label}=parse(id,m,face);

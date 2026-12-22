@@ -236,6 +236,7 @@
   function result() {
     const s=session, c=s.config, t=s.log[review], done=E.finished(s), r=c.rule;
     const initial=E.board(s.hands[review],r);
+    globalThis.ArcadeShowdown?.solo(t,E,names,{hands:[],common:ArcadeShowdown.problem(initial),title:done?E.verdict(s):t.winner<0?'无人得分':names[t.winner]+' 得分'});
     const path=t.why==='solve'?t.moves:E.solve(initial,r);
     const why={solve:'算对了',pass:'放弃本题',time:path?'电脑抢先':'无解题超时',none:t.right?'无解判断正确':'误报无解'}[t.why];
     const detail=t.winner<0?'无人得分':names[t.winner]+' +'+t.points+' 分';

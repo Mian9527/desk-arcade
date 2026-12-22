@@ -90,6 +90,7 @@ const RedTen = (() => {
     return s;
   }
   function deal(s){
+    s.front=[];
     const {t,history}=s, prev=history.at(-1)?.order[0];
     const a=shuffle(deck(t),(s.seed+Math.imul(history.length,0x9e3779b9))>>>0);
     const hands=seats.map(i=>a.filter((_,k)=>(k+history.length)%4===i).sort((x,y)=>x-y));
@@ -236,6 +237,7 @@ const RedTen = (() => {
       ensure(s.top);
       if(v.phase==='勾'){resetTrick(s);return;}
       if(v.phase==='叉'){s.phase='play';s.turn=next(s,s.top.by);return;}
+      (s.front??=[])[i]=[];
       s.log.push({by:i,kind:'过',cards:[]});s.last[i]='过';
       s.passes++;
       if(s.passes>=s.hands.filter((h,p)=>h.length && p!==s.top.by).length) resetTrick(s);
@@ -245,6 +247,7 @@ const RedTen = (() => {
     const m=check(v,a);
     ensure(m);
     s.phase='play';s.passes=0;s.played++;s.wind=null;
+    (s.front??=[])[i]=a.slice();
     s.top={...m,by:i,cards:a.slice()};s.log.push(s.top);s.last[i]=m.kind;
     for(const c of a) if(red(c)) s.seen[c-40]=i;
     s.hands[i]=v.hand.filter(c=>!a.includes(c));

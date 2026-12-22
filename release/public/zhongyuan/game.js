@@ -112,7 +112,7 @@
         (s.dealer===i?'<em>庄</em>':'')+'<strong>'+sig(s.base[i])+'</strong>'+
         (s.city==='z'?'<small>'+s.runs[i]+'跑</small>':'')+'<small>'+p.hand.length+' 张</small></div>'+
         (i?'<div class="backs" aria-hidden="true">'+'<i></i>'.repeat(p.hand.length)+'</div>':'')+
-        '<div class="sets">'+melds(i)+'</div><div class="river">'+p.river.map((t,j)=>tile(t,s.pending?.from===i&&j===p.river.length-1?'hot':'')).join('')+'</div></article>';
+        '<div class="sets">'+melds(i)+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')+''+p.river.map((t,j)=>tile(t,s.pending?.from===i&&j===p.river.length-1?'hot':'')).join('')+'</div></article>';
     }).join('');
     document.querySelectorAll('.river').forEach(el=>{el.scrollTop=el.scrollHeight});
     const c=cities[s.city];
@@ -143,6 +143,7 @@
       (playing?button('drop',selected<0?'出牌':'出牌 · '+E.name(h[selected]),'gold',selected<0):!mine?'<span>'+s.log.slice(-1).map(([i,msg])=>names[i]+'　'+msg).join('')+'</span>':'');
   }
   function result() {
+    globalThis.ArcadeShowdown?.solo(s,E,names,{tiles:true});
     const r=s.end,i=r.winner,final=s.round===s.length;
     const title=i===null?'荒庄 · 本局不计分':names[i]+(i===0?'胡了':'获胜')+' · '+r.via+' '+r.kind;
     const ranks=[0,1,2,3].sort((a,b)=>r.total[b]-r.total[a]);

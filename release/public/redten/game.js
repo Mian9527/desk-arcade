@@ -144,7 +144,7 @@
   }
   function seat(i){
     const rank=s.order.indexOf(i)+1;
-    return `<div class="seat seat${i} ${s.turn===i?'lit':''}">
+    return `<div class="seat seat${i} ${s.turn===i?'lit':''}">${window.SeatPlays?.(s,i,E,false)||''}
       <svg aria-hidden="true"><use href="friends.svg#${icons[i]}"/></svg>
       <div><strong>${names[i]}</strong>　${rank?'第 '+rank+' 名':s.hands[i].length+' 张'}
       <small>${identity(i)} · ${signed(s.total[i])}</small></div>
@@ -202,7 +202,7 @@
         </div>
       </div>
       <div class="tray">
-        <div class="mine"><b>你 · ${reds===2?'双红十独打':reds?'红十方':'无红十方'}　${signed(s.total[0])} 分</b>
+        <div class="mine">${window.SeatPlays?.(s,0,E,true)||''}<b>你 · ${reds===2?'双红十独打':reds?'红十方':'无红十方'}　${signed(s.total[0])} 分</b>
         <span>${h.length?h.length+' 张':'第 '+(s.order.indexOf(0)+1)+' 名'}　${btn('sort',grouped?'按大小':'理牌','link')}</span></div>
         <div id="hand" class="spread count${h.length}">${h.map(c=>card(c,true)).join('')||'<strong>已出完 · 观战中</strong>'}</div>
         <div id="tip" role="status"></div><div id="actions"></div>
@@ -239,6 +239,7 @@
       btn(s.phase==='end'?'result':'resume',s.phase==='end'?'返回结算':'继续对局','gold'));
   }
   function end(){
+    globalThis.ArcadeShowdown?.solo(s,E,names);
     active(false);inMenu=false;
     const r=s.history.at(-1),more=s.history.length<s.limit,solo=s.owners[0]===s.owners[1];
     const winners=names.filter((_,i)=>s.total[i]===Math.max(...s.total));

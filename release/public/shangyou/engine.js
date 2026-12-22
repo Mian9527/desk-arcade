@@ -239,6 +239,7 @@
   }
   function limit(s){return s.long?tables[s.mode].rounds:1}
   function deal(s){
+    s.front=[];
     const prev=s.results.at(-1), n=s.totals.length;
     let x=(s.seed+Math.imul(2654435769,s.results.length+1))>>>0;
     function random(max){
@@ -293,6 +294,7 @@
   function act(s,cards){
     if(check(s,cards)) return false;
     const i=s.turn, hand=s.hands[i];
+    if(s.stage==='play')(s.front??=[])[i]=cards.slice();
     s.actions.push(cards.slice());
     if(s.stage==='give'){
       const item=s.trade.find(t=>t.back===undefined);

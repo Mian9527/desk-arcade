@@ -69,6 +69,7 @@
   }
 
   function deal(s) {
+    s.front=[];
     s.round++;
     s.turn = (s.round - 1) % s.n;
     s.dir = 1;
@@ -120,6 +121,7 @@
     if (wild(card) && !integer(color, 3)) return false;
     penalty(s, seat);
     hand.splice(hand.indexOf(card), 1);
+    (s.front??=[])[seat]=[card];
     s.pile.push(card);
     s.color = wild(card) ? color : suit(card);
     s.moves.push(wild(card) ? card + N * (color + 1) : card);
@@ -162,6 +164,7 @@
     const card = take(s);
     if (!legacy && card !== undefined && s.alert === seat) s.alert = null;
     if (card === undefined) {
+      (s.front??=[])[seat]=[];
       s.log.push({type: 'pass', seat});
       if (++s.passes >= s.n) settle(s, true);
       else s.turn = seatOf(s, seat, 1);
@@ -182,6 +185,7 @@
     if (s.result || s.drawn === null) return false;
     const seat = s.turn;
     s.moves.push(-4);
+    (s.front??=[])[seat]=[];
     s.log.push({type: 'keep', seat, color: s.color});
     s.drawn = null;
     s.turn = seatOf(s, seat, 1);

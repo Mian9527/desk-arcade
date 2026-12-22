@@ -194,6 +194,7 @@ function play(g,cards){
    }
   }
   g.log.push({i,msg:(take?'取回'+g.top.name+' · ':'')+a.name,cards:a.cards});
+  (g.front??=[])[i]=a.cards.slice();
   g.top=a;g.owner=i;g.passes=0;
   if(!g.hands[i].length){
    g.finish.push(i);
@@ -202,6 +203,7 @@ function play(g,cards){
   }
  }else{
   if(!g.top)return false;
+  (g.front??=[])[i]=[];
   g.log.push({i,msg:'过'});g.passes++;
   if(g.passes===g.hands.filter((hand,j)=>j!==g.owner&&hand.length).length){
    g.turn=g.hands[g.owner].length?g.owner:nextSeat(g,true);

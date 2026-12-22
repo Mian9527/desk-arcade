@@ -183,6 +183,7 @@
     clearTimeout(timer);
     home=false;paused=false;
     const c=g.config,r=g.result,xy=positions(c.n);
+    if(r)globalThis.ArcadeShowdown?.solo(g,H,H.names,{hands:g.players.map(p=>p.cards),label:H.label,common:g.board.map(H.label),title:r.delta>0?'你赢了':'本手结算'});
     $('#pause').hidden=!!r;
     window.ArcadeSolo?.active(!r);
     if(g.actor===0) amount=Math.min(H.legal(g).max,H.legal(g).min);

@@ -113,7 +113,7 @@ const Guangxi = (() => {
     const hands=seats.map(()=>deck.splice(0,13));
     hands[dealer].push(deck.shift());
     Object.assign(g,{hands,wall:deck,dealer,actor:dealer,draw: hands[dealer].at(-1),
-      round:g.records.length,melds:seats.map(()=>[]),rivers:seats.map(()=>[]),phase:'play',
+      round:g.records.length,melds:seats.map(()=>[]),lastOut:[], rivers:seats.map(()=>[]),phase:'play',
       last:null,afterKong:false,opening:[],feed:[],ledger:[],result:null,pending:null,lastDraw:dealer});
     return g;
   }
@@ -262,7 +262,7 @@ const Guangxi = (() => {
     } else if(type==='add') {
       log(g,p,type,tile); offer(g,p,tile,true);
     } else {
-      remove(g.hands[p],tile); g.rivers[p].push(tile); log(g,p,type,tile);
+      remove(g.hands[p],tile); g.rivers[p].push(tile);g.lastOut[p]=[tile]; log(g,p,type,tile);
       if(g.opening) {
         g.opening.push(tile);
         if(g.opening.length===4) {

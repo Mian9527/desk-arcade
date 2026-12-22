@@ -94,6 +94,7 @@ const ZhaoJia = (() => {
     return {factor,buried,total,win,level,tier,title,delta};
   }
   function deal(g,d){
+    g.front=[];
     const r=tables[g.key], size=(d.length-r.bottom)/4;
     const first=g.result?(g.dealer+Number(!g.result.win))%4:0;
     g.round++;
@@ -162,6 +163,7 @@ const ZhaoJia = (() => {
         g.bottom=a;
         g.phase='play';
       }else{
+        (g.front??=[])[seat]=a.slice();
         g.trick.push({seat,cards:a});
         g.turn=(seat+1)%4;
         if(g.trick.length===4){

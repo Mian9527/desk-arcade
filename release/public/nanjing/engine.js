@@ -277,7 +277,7 @@ const Nanjing = (() => {
       const m={t,type:'dark',from:-1};p.melds.push(m);
       kong(s,i,m);return;
     }
-    remove(p.hand,t);p.hand=sorted(p.hand);p.river.push(t);p.played.push(t);
+    remove(p.hand,t);p.hand=sorted(p.hand);p.river.push(t);p.lastOut=[t];p.played.push(t);
     s.last={from:i,t};announce(s,i,'打出 · '+names[t]);
     s.chain.push({from:i,t});if(s.chain.length>4)s.chain.shift();
     const fine=count(p.played,t)===4?i:s.chain.length===4&&s.chain.every(x=>x.t===t)?s.chain[0].from:-1;

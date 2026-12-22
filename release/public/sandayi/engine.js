@@ -52,6 +52,7 @@
     return m;
   }
   function deal(m,d=shuffle(),first=(m.first+1)%4){
+    m.front=[];
     check((!m.log.length||m.phase==='over')&&m.log.length<m.limit&&seats.includes(first));
     check(Array.isArray(d)&&d.length===54&&deck.every(c=>d.includes(c)));
     m.log.push({deck:d.slice(),first,moves:[]});
@@ -132,6 +133,7 @@
       case 'play':
         check(legal(hand,m.pile,m.trump).includes(a));
         hand.splice(hand.indexOf(a),1);
+        (m.front??=[])[seat]=[a];
         m.pile.push({seat,card:a});
         m.turn=(seat+1)%4;
         if(m.pile.length===4){

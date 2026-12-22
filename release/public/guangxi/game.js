@@ -154,7 +154,7 @@
   }
   function river(p) {
     const arr=game.rivers[p];
-    return `<div class="river r${p}" role="group" aria-label="${names[p]}的弃牌">${arr.map((t,i)=>`<span class="${game.last?.from===p&&!game.last.rob&&i===arr.length-1?'last':''}">${face(t)}</span>`).join('')}</div>`;
+    return `<div class="river r${p}" role="group" aria-label="${names[p]}的弃牌">${(game.lastOut[p]?.length?'<span class="seat-discard" data-front="'+p+'" aria-label="最近出牌">'+ game.lastOut[p].map(t=>face(t)).join('')+'</span>':'')}${arr.map((t,i)=>`<span class="${game.last?.from===p&&!game.last.rob&&i===arr.length-1?'last':''}">${face(t)}</span>`).join('')}</div>`;
   }
   function actionName(a) {
     if(a.type==='win') return game.phase==='play'?'自摸胡':game.last.rob?'抢杠胡':'胡牌';
@@ -236,6 +236,7 @@
     rack();
   }
   function result() {
+    globalThis.ArcadeShowdown?.solo(game,E,names,{tiles:true});
     setMode('done');
     const g=game,r=g.result,w=r.winner,draw=w===null,self=w===r.from,final=g.round===g.limit;
     const order=E.seats.slice().sort((a,b)=>g.totals[b]-g.totals[a]);

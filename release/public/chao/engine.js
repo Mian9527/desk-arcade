@@ -186,6 +186,7 @@ const Chao = (() => {
         if(g.lit)startPlay(g);
         else {g.phase='fry';g.turn=next(p);g.passes=0}
       }else{
+        (g.front??=[])[p]=move.slice();
         g.table.push({p,cards:move.slice()});g.turn=next(p);
         if(g.table.length===4){
           const win=winner(g,g.table), score=points(g.table.flatMap(t=>t.cards));

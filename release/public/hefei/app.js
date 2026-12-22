@@ -99,7 +99,7 @@
      <div class="who"><b>${E.names[p]}</b>${p===s.dealer?'<em>庄</em>':''}<strong>${num(s.scores[p])}</strong>
      <small>${p?s.hands[p].length+' 张':'牌河'}</small></div>
      ${p?'<div class="backs" aria-hidden="true">'+'<i></i>'.repeat(s.hands[p].length)+'</div>':''}
-     <div class="river">${river.map((t,i)=>tile(t,hot && i===river.length-1?'hot':'')).join('')}</div>
+     <div class="river">${(s.lastOut[p]?.length?'<span class="seat-discard" data-front="'+p+'" aria-label="最近出牌">'+ s.lastOut[p].map(t=>tile(t)).join('')+'</span>':'')}${river.map((t,i)=>tile(t,hot && i===river.length-1?'hot':'')).join('')}</div>
      <div class="melds">${s.melds[p].map(x=>'<span>'+x.kind+' '+name(x.t)+'</span>').join('')}</div>
      </section>`;
   }
@@ -157,6 +157,7 @@
       '<tr><th>总分</th>'+s.scores.map(y=>'<th>'+num(y)+'</th>').join('')+'</tr></tbody></table>';
   }
   function result(){
+    globalThis.ArcadeShowdown?.solo(s,E,E.names,{tiles:true,label:name});
     const {w,delta,from,bill,reason,tiles,t}=s.result;
     const final=current()===s.length,won=w>=0;
     const top=Math.max(...s.scores);

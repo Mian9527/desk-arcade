@@ -73,7 +73,7 @@
     const p=s.ps[i],turn=i===s.turn,who=['本家','下家','对家','上家'][i];
     return '<section class="seat seat'+i+(turn?' turn':'')+'"><div class="caption"><strong>'+names[i]+'</strong><span>'+who+' '+signed(s.score[i])+'</span>'+
       (s.dealer===i?'<b>庄</b>':'')+(p.ready?'<b>听</b>':'')+
-      (i?'<small>手牌 '+p.h.length+'</small>':'')+'</div><div class="meld">'+melds(p,!!i)+'</div><div class="river">'+
+      (i?'<small>手牌 '+p.h.length+'</small>':'')+'</div><div class="meld">'+melds(p,!!i)+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')+''+
       p.river.map((t,j)=>tile(t,turn&&s.phase==='claim'&&j===p.river.length-1?'fresh':'')).join('')+'</div></section>';
   }
   function compass(){
@@ -174,6 +174,7 @@
     window.ArcadeSolo?.guide?.('#headline');
   }
   function summary(){
+    globalThis.ArcadeShowdown?.solo(s,E,names,{tiles:true});
     const {winner:w,from,detail:d,fan,bills,delta,total}=s.result,done=s.round===s.limit;
     const win=w>=0,p=s.ps[w],top=Math.max(...total);
     const title=win?(w===0?'你胡了':names[w]+'胡牌'):'流局';

@@ -228,7 +228,7 @@ const Tianma = (() => {
       if(kind==='drop') {
         remove(1);
         if(s.wild.includes(t)) p.barred=true;
-        p.river.push(t);
+        p.river.push(t);p.lastOut=[t];
         s.last={by:i,tile:t};
         advance(s);
         if(s.phase!=='over'&&!s.wild.includes(t)) {

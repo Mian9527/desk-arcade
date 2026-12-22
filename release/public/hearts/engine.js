@@ -25,6 +25,7 @@ const Hearts = (() => {
     return g;
   }
   function deal(g) {
+    g.front=[];
     const draw = random(g.seed ^ Math.imul(g.history.length,0x9E3779B9));
     const cards = deck.slice();
     for(let i=51;i>0;i--){
@@ -176,6 +177,7 @@ const Hearts = (() => {
         if(suit(action)!==s && !g.voids[turn].includes(s)) g.voids[turn].push(s);
       }
       h.splice(h.indexOf(action),1);
+      (g.front??=[])[turn]=[action];
       g.table.push({id:turn,card:action});
       if(suit(action)===3) g.broken = true;
       g.turn = (turn+1)%4;

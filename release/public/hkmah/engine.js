@@ -257,7 +257,7 @@ const HKMah = (() => {
           for (let j=0;j<3;j++) remove(p.hand,t);
           p.melds.push({kind,t}); log(s,from,'暗杠'); draw(s,from,true);
         } else {
-          p.river.push(t); log(s,from,'打',t);
+          p.river.push(t);p.lastOut=[t]; log(s,from,'打',t);
           s.tile=t; s.phase='claim';
         }
       }

@@ -85,7 +85,7 @@ function station(i,pos){
     (s.dealer===i?'<small>庄</small>':'')+(p.out?'<small>已胡</small>':p.ready?'<small>听</small>':'')+
     '<strong>'+signed(G.totals(s)[i])+'</strong></div>'+
     '<div class="rack">'+(i!==viewer&&!p.out?'<span class="backs" role="img" aria-label="暗牌 '+p.h.length+' 张">'+row(p.h.map(()=>-1))+'</span>':'')+
-    exposed(p,i)+(p.out?row(p.h):'')+'</div><div class="river">'+p.river.map((t,j)=>tile(t,s.last?.i===i&&j===p.river.length-1&&!s.last.rob?'lit':'')).join('')+'</div></section>';
+    exposed(p,i)+(p.out?row(p.h):'')+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+pos+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')+''+p.river.map((t,j)=>tile(t,s.last?.i===i&&j===p.river.length-1&&!s.last.rob?'lit':'')).join('')+'</div></section>';
 }
 function hand(){
   const h=s.players[viewer].h.map((t,j)=>({t,j}));
@@ -143,6 +143,7 @@ function ledger(){
   return s.ledger.map(l=>'<p>'+seat(l.i)+'　'+l.reason+'<br><b>'+l.payers.map(seat).join('、')+' 各付 '+l.n+' 分</b></p>').join('')||'<p>暂时没有积分变动</p>';
 }
 function settle(){
+  globalThis.ArcadeShowdown?.solo(s,G,seat,{tiles:true,me:Math.max(0,viewer)});
   const end=s.history.length+1===s.limit,tot=G.totals(s),high=Math.max(...tot);
   const result=s.wins.map(w=>seat(w.i)+' '+w.how+' '+G.tile(w.t)).join('　')||'荒庄';
   const title=end?(tot.every(t=>t===high)?'平局':tot.map((n,i)=>n===high?seat(i):'').filter(Boolean).join('、')+' 获胜'):'第 '+(s.history.length+1)+' 局结束';

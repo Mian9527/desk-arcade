@@ -25,7 +25,7 @@
   }
   const bomb=m=>m.kind==='bomb'||m.kind==='rocket';
   const rules=(raw={})=>({
-    all:raw.all===true,
+    all:raw.all!==false,
     forced:raw.forced===true,
     short:raw.short===true,
     wildTwo:raw.wildTwo!==false
@@ -177,5 +177,6 @@
     }
     return ranked;
   }
-  return {PACK_SIZE,deckSize,faceId,isJoker,unseen,faces,suits,rank,label,bomb,rules,beats,forms,moves,hasMove,caption,wildText,follow,invalid,suggest};
+  const bombMultiplier=count=>2**Math.min(3,count);
+  return {bombMultiplier,PACK_SIZE,deckSize,faceId,isJoker,unseen,faces,suits,rank,label,bomb,rules,beats,forms,moves,hasMove,caption,wildText,follow,invalid,suggest};
 });

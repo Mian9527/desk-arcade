@@ -181,9 +181,11 @@
     const top = W.winningIndex(g.table,g.trump);
     const history = g.history, last = history.at(-1);
     const v = W.view(g,0);
-    const cards = g.table.map((c,i) => {
+    const cards = [0,1,2,3].map(i => {
+      const c = g.table[i] ?? g.front?.[(g.leader+i)%4]?.[0];
+      if(c==null)return '';
       const p = (g.leader+i)%4;
-      return `<div class="card laid p${p} ${ink(c)} ${i===top?'high':''} ${effect==='play'&&i===g.table.length-1?'fresh':''}" role="img" aria-label="${names[p]}出${title(c)}">${face(c)}<em>${i===top?(g.phase==='trick'?'赢墩':'领先'):i===0?'领出':''}</em></div>`;
+      return `<div class="card laid p${p} ${ink(c)} ${i>=g.table.length?'previous-play':i===top?'high':''} ${effect==='play'&&i===g.table.length-1?'fresh':''}" role="img" aria-label="${names[p]}出${title(c)}">${face(c)}<em>${i===top?(g.phase==='trick'?'赢墩':'领先'):i===0&&g.table.length?'领出':''}</em></div>`;
     }).join('');
     const hand = g.hands[0].map(c => {
       const can = moves.includes(c);
@@ -222,6 +224,7 @@
       (rows.reverse().join('')||'<p>还没有收完的墩。</p>'),btn('back',ongoing(g)&&g.phase!=='deal'?'继续打牌':'返回结算','primary'));
   }
   function result() {
+    globalThis.ArcadeShowdown?.solo(g,W,names);
     const short = g.mode==='short', end = g.phase==='end';
     const win = end ? g.total[0]>g.total[1] : g.tricks[0]>6;
     const next = nextPort(index());

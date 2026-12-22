@@ -102,7 +102,7 @@ function melds(p,reveal){
 function seatPanel(i,where){
  const p=g.players[i],now=g.phase==='turn'?g.actor:g.from;
  return '<section class="seat '+where+(now===i?' current':'')+'"><div class="tag"><b>'+E.winds[E.seat(g,i)]+'</b>'+player(i)+' <strong>'+signed(E.totals(g)[p.id])+'</strong><small title="'+p.flowers.map(E.name).join(' ')+'">✿ '+p.flowers.length+'　手 '+p.hand.length+'</small></div>'+
- '<div class="sets">'+melds(p,!p.id)+'</div><div class="river">'+p.river.map((t,j)=>tile(t,g.phase==='claim'&&g.from===i&&j===p.river.length-1?'fresh':'')).join('')+'</div></section>';
+ '<div class="sets">'+melds(p,!p.id)+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+["south","east","north","west"].indexOf(where)+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')+''+p.river.map((t,j)=>tile(t,g.phase==='claim'&&g.from===i&&j===p.river.length-1?'fresh':'')).join('')+'</div></section>';
 }
 function status(moves,me){
  const v=E.view(g,me),self=g.phase==='turn';
@@ -141,6 +141,7 @@ function render(){
  '<div class="hand">'+ordered(p.hand).map(j=>button('tile-'+j,tile(p.hand[j]),'piece '+(sel===j?'selected ':'')+(!tidy&&turn&&g.tile!==null&&j===p.hand.length-1?'drawn':''),'aria-label="'+E.name(p.hand[j])+'" aria-pressed="'+(sel===j)+'" '+(turn?'':'disabled'))).join('')+'</div></div>';
 }
 function end(){
+  globalThis.ArcadeShowdown?.solo(g,E,player,{tiles:true});
  mode='end';report();
  const {i,s,self,from,delta,t}=g.end,p=g.players[i],final=g.index+1===g.length,sum=E.totals(g);
  const order=[0,1,2,3].sort((a,b)=>sum[b]-sum[a]),rank=sum.filter(x=>x>sum[0]).length+1;

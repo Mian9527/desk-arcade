@@ -156,6 +156,7 @@
     if(g.result) return false;
     const v=view(g),list=moves(v),m=match(v,cards,list);
     if(!m && !(Array.isArray(cards)&&!cards.length&&mayPass(v,list))) return false;
+    (g.front??=[])[g.turn]=cards.slice();
     if(m) {
       g.target={...m,seat:g.turn};
       g.history.push(g.target);

@@ -205,6 +205,7 @@
         $('phase').className = delta > 0 ? 'won' : 'lost';
         $('hint').textContent = s.results.map(r => s.players[r.seat].name + ' 对庄 ' + signed(r.delta)).join('　');
         flourish(delta > 0);
+        globalThis.ArcadeShowdown?.solo(s,D,null,{hands:s.players.map(p=>p.cards),label:ArcadeShowdown.face,title:'第 '+s.hand+' 局 · '+s.players[0].hand.name});
         action(s.phase === 'over' ? '查看排名' : '下一局', () => {
           if (s.phase === 'over') return ranking();
           D.openRound(s);

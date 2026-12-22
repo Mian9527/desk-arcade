@@ -138,6 +138,7 @@ const Shuangkou = (() => {
     return {type,first,peak,base,basic,factor,extra,delta};
   }
   function deal(g,starter) {
+    g.front=[];
     let x=(g.seed+Math.imul(0x9e3779b9,g.round))>>>0;
     function draw(n) {
       x=(Math.imul(1664525,x)+1013904223)>>>0;
@@ -171,6 +172,7 @@ const Shuangkou = (() => {
     const p=g.turn, hand=g.hands[p];
     const m=cards.length?classify(cards,g.mode,g.mixed):null;
     check(cards.length?beats(m,g.table)&&cards.every(id=>hand.includes(id)):!!g.table);
+    (g.front??=[])[p]=cards.slice();
     g.actions[g.round-1].push(cards.slice());
     const event={seat:p,move:m,trick:g.trick};
     g.events.push(event);

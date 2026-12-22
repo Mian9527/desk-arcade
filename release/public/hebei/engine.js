@@ -233,7 +233,7 @@ const Hebei = (() => {
     p.h=without(p.h,need);
     s.log.unshift(names[i]+(kind==='暗杠'&&i!==0?' 暗杠':' '+kind+' '+label(t)));
     if(kind==='打'){
-      p.river.push(t);p.played.push(t);
+      p.river.push(t);p.lastOut=[t];p.played.push(t);
       s.last={by:i,t};
       if(s.id!=='shi' && (!s.follow||s.id==='bao') && s.players.every(q=>!q.ms.length&&q.played.length===s.follow+1&&q.played.at(-1)===t))s.follow++;
       s.phase='claim';

@@ -156,7 +156,7 @@
     const cards=visible.map(c=>face(c,marked(c,x)+(c===selected?' selected':'')+(discard&&c===s.drawn?' fresh':'')+
       (discard&&c===s.blocked?' lock':''),true)).join('');
     const last=s.moves.at(-1);
-    const entry='<div class="score"><img src="crest.svg" alt=""><div>电脑 · 白鹭<b>'+s.scores[1]+' 分</b></div></div>';
+    const entry='<div class="score"><img src="crest.svg" alt="">' + (window.SeatPlays?.(s,1,G,false)||'') + '<div>电脑 · 白鹭<b>'+s.scores[1]+' 分</b></div></div>';
     const note=lesson || (last?.action==='drop'&&s.moves.at(-2)?.action==='take'?describe(s.moves.at(-2))+'，':'')+describe(last);
     const deck=(action,body,label)=>'<button data-do="'+action+'" class="stack" '+(can(action)?'':'disabled')+'>'+body+'<strong>'+label+'</strong></button>';
     return '<section class="table"><div class="rail">'+entry+'<div class="hiddenhand">'+
@@ -166,7 +166,7 @@
       '<div class="medal"><strong>♠</strong><small>第 '+(s.turns+1)+' 轮</small></div>'+
       deck('take',top===undefined?'<span class="card empty"></span>':face(top),'拿明牌')+'</div>'+
       '<div class="readout" aria-live="polite"><b>'+prompt()+'</b><div>'+note+'</div></div>'+
-      '<div class="rack"><div class="metrics"><strong>你　'+s.scores[0]+' 分</strong><span class="key"><i>顺子</i><i>同点组</i></span>'+
+      '<div class="rack"><div class="metrics">' + (window.SeatPlays?.(s,0,G,true)||'') + '<strong>你　'+s.scores[0]+' 分</strong><span class="key"><i>顺子</i><i>同点组</i></span>'+
       '<span class="cost">'+(picked?'弃后':'当前')+'死牌 <b class="'+(x.cost<=10?'low':'')+'">'+x.cost+'</b></span>'+
       btn('sort',['自动分组','按花色','按点数'][order]+' ⇄')+'</div>'+
       '<div class="hand">'+cards+'</div></div>'+
@@ -190,6 +190,7 @@
       s.history.map((r,i)=>'<p>第 '+(i+1)+' 手　'+kinds[r.kind]+'　'+(r.winner===-1?'—':players[r.winner]+' +'+r.score)+'</p>').join('')+'</details>';
   }
   function result() {
+    globalThis.ArcadeShowdown?.solo(s,G,players);
     const r=s.result, done=G.over(s), draw=r.winner===-1;
     const title=draw?'本手流局':(r.winner===0?'你':'白鹭')+(done&&s.mode==='match'?'赢得百分赛':'赢下本手');
     const knock=r.who, other=1-knock;

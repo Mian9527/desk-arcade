@@ -211,7 +211,7 @@ const Dongma = (() => {
     if(k==='add'){
       s.phase='rob';s.last=t;note(s,names[i]+' 补杠 '+label(t));return;
     }
-    p.h=sorted(remove(p.h,t)); p.first=false;p.river.push(t);
+    p.h=sorted(remove(p.h,t)); p.first=false;p.river.push(t);p.lastOut=[t];
     if(k==='ready')p.ready=1+s.ps.filter(q=>q.ready).length;
     note(s,names[i]+(k==='ready'?' 报听 · ':' 打出 ')+label(t));
     s.last=t;s.phase='claim';s.draw=null;swap(s);

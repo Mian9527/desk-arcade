@@ -122,7 +122,7 @@ function play(g,action){
  g.steps.push(idx);
  if(k==='win'){log(g,who+(g.phase==='turn'?'自摸':'和牌')+name(t)+' · '+s.total+' 番');settle(g,i,s);return}
  if(k==='out'){
-  remove(p.hand,t);p.hand.sort(by);p.river.push(t);g.tile=t;
+  remove(p.hand,t);p.hand.sort(by);p.river.push(t);p.lastOut=[t];g.tile=t;
   log(g,who+'打出'+name(t));respond(g,'claim');return;
  }
  if(k==='an'){

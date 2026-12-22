@@ -130,6 +130,7 @@ function scorebar(){
   <div>${btn('history','牌谱')}${page==='game'?btn('fast',fast?'极速中':'加速',fast?'on':''):''}</div></div>`;
 }
 function end(){
+  globalThis.ArcadeShowdown?.solo(s,G,who);
  page='end';sync();
  const r=s.result,w=r.winner;
  const detail=r.order.map((p,i)=>`<div class="rank t${p%2}">${places[i]}<b>${who(p)}</b>${teams[p%2]}</div>`).join('');
@@ -156,7 +157,7 @@ function player(p){
  const pos=s.order.indexOf(p),n=s.hands[p].length;
  const last=s.log.findLast(e=>e.p===p&&e.type==='turn'&&s.target);
  let status=pos>=0?places[pos]:s.turn===p?'行动中':s.owner===p?'领跑':last?G.title(last.m):'等待';
- return `<div class="player p${p} t${p%2}${p===s.turn?' turn':''}">
+ return `<div class="player p${p} t${p%2}${p===s.turn?' turn':''}">${window.SeatPlays?.(s,p,G,false)||''}
  <b>${seats[p]}</b><div><strong>${who(p)} ${n?'<em class="'+(n<=5?'low':'')+'">'+n+' 张</em>':''}</strong><small>${status}</small></div></div>`;
 }
 function center(){
@@ -188,7 +189,7 @@ function paintRack(){
  }
  const hand=ordered(),cut=hand.length>14?Math.ceil(hand.length/2):hand.length;
  const row=a=>'<div class="row">'+a.map(c=>card(c)).join('')+'</div>';
- rack.innerHTML=`<div class="racktop">${who(seat)} · ${hand.length} 张　<span>♥${G.pip(s.level)} 逢人配</span>${btn('sort','理牌 · '+['点数','张数','花色'][sort])}</div>
+ rack.innerHTML=`<div class="racktop">${window.SeatPlays?.(s,0,G,true)||''}${who(seat)} · ${hand.length} 张　<span>♥${G.pip(s.level)} 逢人配</span>${btn('sort','理牌 · '+['点数','张数','花色'][sort])}</div>
  <div class="hand">${hand.length?row(hand.slice(0,cut))+(cut<hand.length?row(hand.slice(cut)):''):'已走完 · '+places[s.order.indexOf(seat)]}</div><div id="controls"></div>`;
  controls();
 }

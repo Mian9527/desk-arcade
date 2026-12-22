@@ -119,7 +119,7 @@ const Hainan = (() => {
   // No wall order, opponents' hands, hidden kongs, seed or past decisions in a seat view.
   function view(s,i) {
     const players=s.players.map((p,j)=>({
-      hand:i===j?p.hand.slice():[],size:p.hand.length,river:p.river.slice(),flowers:p.flowers.slice(),
+      hand:i===j?p.hand.slice():[],size:p.hand.length,river:p.river.slice(),lastOut:p.lastOut,flowers:p.flowers.slice(),
       melds:p.melds.map(m=>m.kind==='a' && i!==j?{kind:'a',from:-1,tiles:[-1,-1,-1,-1]}:{...m,tiles:m.tiles.slice()})
     }));
     return {i,players,me:players[i],wind:seat(s,i),round:s.round,mode:s.mode,left:s.wall.length,
@@ -252,7 +252,7 @@ const Hainan = (() => {
     } else if(cmd[0]==='b') {
       s.events.push([i,'试补杠',t]); offer(s,t,true);
     } else {
-      remove(p.hand,t); p.river.push(t); s.drawn=null;
+      remove(p.hand,t); p.river.push(t);p.lastOut=[t]; s.drawn=null;
       s.events.push([i,'打',t]); s.last={i,t};
       if (s.first.length<4) {
         s.first.push(t);

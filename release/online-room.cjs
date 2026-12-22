@@ -20,18 +20,21 @@ function settings(spec,input={},base={}){
   }
   return opts;
 }
-// Never serialize the engine, its seed, action closures or another seat's hand.
+// Only the completed deal may expose the other hands. Never serialize the engine, seed or action closures.
 function view(g,me){
   const f=g.frame,acting=g.phase==='play'&&(f.turn===me||f.turn===-1);
   const actions=acting?(f.actions||[]).map(({label,from,to,path,cards,kind})=>
     ({label,from,to,path,cards,kind})):[];
   return {phase:g.phase,turn:f.privateTurn&&!acting?null:f.turn,step:g.step,round:f.round,status:f.status,
-    scores:f.scores,details:f.details,table:f.table,board:f.board,finish:f.finish,
+    showdown:g.phase==='end'?f.showdown:undefined,scores:f.scores,details:f.details,front:f.front,table:f.table,board:f.board,finish:f.finish,
     ...f.view?.(me),acting,actions,hint:acting?f.hint:undefined,
     select:acting?f.select:undefined,fields:acting?f.fields:undefined,prompt:acting?f.prompt:undefined};
 }
 function frame(g){
   const f=g.driver.frame();
+  // Only a naturally completed deal may publish every hand. Disconnects
+  // and concessions end the room without producing a new engine frame.
+  if(f.finish&&f.reveal)f.showdown=f.reveal();
   g.frame=f;g.phase=f.finish?'end':'play';g.turn=f.turn;g.round=f.round;
   g.winner=f.winner;
 }

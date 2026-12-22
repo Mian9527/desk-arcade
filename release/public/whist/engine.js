@@ -21,6 +21,7 @@
     return cards;
   }
   function deal(g) {
+    g.front=[];
     const dealer = (3 + g.scores.length) % 4;
     const cards = shuffle(g.seed, g.scores.length);
     const hands = [[], [], [], []];
@@ -142,6 +143,7 @@
       if (!legal(g.hands[p], g.table).includes(card)) return false;
       if (!p) g.moves.push(card);
       g.hands[p].splice(g.hands[p].indexOf(card), 1);
+      (g.front??=[])[p]=[card];
       g.table.push(card);
       if (g.table.length === 4) g.phase = 'trick';
     } else if (card !== undefined) return false;

@@ -135,7 +135,7 @@
   }
   function seat(p){
     const n=s.hands[p].length;
-    return `<div class="seat ${p%2?'rival':''} ${s.turn===p?'turn':''}"><i>${tags[p]}</i><div><b>${names[p]} · ${p===2?'搭档':team(p)}</b><small>${n?n+' 张':place[s.order.indexOf(p)]}　抓 ${s.bank[p]}</small></div></div>`;
+    return `<div class="seat ${p%2?'rival':''} ${s.turn===p?'turn':''}">${window.SeatPlays?.(s,p,E,false)||''}<i>${tags[p]}</i><div><b>${names[p]} · ${p===2?'搭档':team(p)}</b><small>${n?n+' 张':place[s.order.indexOf(p)]}　抓 ${s.bank[p]}</small></div></div>`;
   }
   function note(t){
     return `${names[t.w]} 收 ${t.points} 分${t.wind===null?'':' · '+names[t.wind]+'接风'}`;
@@ -150,7 +150,7 @@
     const text=!h.length?place[s.order.indexOf(0)]+' · 等待结算':!mine?auto?'电脑托管中':'可提前选牌':
       chosen.length?(!m?'不成牌型':can?m.name+' · '+E.value(chosen)+' 分':'压不住，请换牌'):
         !s.target?'自由领出':!advice.moves.length?'没有能压过的牌，请过牌':advice.why||'跟 '+s.target.name+' 或出炸弹';
-    $('#controls').innerHTML=`<div class="handtop">${btn('sort','理牌 · '+['点数','成组','分牌'][sort])}<b aria-live="polite">${reason||text}</b><span>你 · ${h.length} 张 · 抓 ${s.bank[0]}</span></div>
+    $('#controls').innerHTML=`<div class="handtop">${window.SeatPlays?.(s,0,E,true)||''}${btn('sort','理牌 · '+['点数','成组','分牌'][sort])}<b aria-live="polite">${reason||text}</b><span>你 · ${h.length} 张 · 抓 ${s.bank[0]}</span></div>
       <div class="hand">${h.map(c=>card(c,true)).join('')||'<strong>已走完 · '+place[s.order.indexOf(0)]+'</strong>'}</div>
       <div class="actions">${btn('clear','清空','',!chosen.length)}${btn('hint',hint<0?'提示':'换一组','',!mine||!advice?.moves.length)}
       ${btn('pass','过牌','',!mine||!s.target)}${btn('play','出牌','gold',!mine||!can)}</div>`;
@@ -175,6 +175,7 @@
     hand();
   }
   function finish(){
+    globalThis.ArcadeShowdown?.solo(s,E,names);
     const r=s.result;
     const pair=(label,v,cls='')=>`<div class="pair ${cls}"><span>${label}</span><b>${v[0]}</b><b>${v[1]}</b></div>`;
     const win=r.done?r.champ:r.win;

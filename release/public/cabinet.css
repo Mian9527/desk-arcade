@@ -1,0 +1,106 @@
+/* Keep each game's controls, reusing the layout of the network entry card. */
+html[data-cabinet]{
+  --launch-left:max(5vw,calc((100vw - 1520px)/2));
+  --launch-width:clamp(376px,29vw,467px);
+}
+[data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+  content:""!important;position:fixed!important;inset:0!important;display:block!important;
+  width:100vw!important;height:100dvh!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(90deg,#011719b8,transparent 75%),var(--cabinet-art) 63% center/cover no-repeat!important;
+  transform:none!important;filter:none!important;opacity:1!important;pointer-events:none!important;z-index:0!important;
+}
+html[data-cabinet] :is(header,nav,.tools):not([data-launch-title] *):has(button,a){z-index:4}
+html[data-cabinet] [data-launch-title]:not([hidden]){
+  position:fixed!important;inset:76px auto 42px var(--launch-left)!important;
+  z-index:3!important;box-sizing:border-box!important;
+  width:var(--launch-width)!important;min-width:0!important;max-width:calc(100vw - 32px)!important;
+  height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 118px)!important;
+  padding:24px 26px!important;margin:auto 0!important;overflow:auto!important;
+  flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;
+  justify-content:start!important;align-content:start!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:none!important;grid-template-areas:none!important;gap:14px!important;
+  background:linear-gradient(135deg,#123f3ef7,#082c2dfc 69%,#062224)!important;
+  color:#fff4d6!important;border:1px solid #ffde93!important;border-radius:23px!important;
+  box-shadow:inset 0 0 0 4px #042c2c,inset 0 0 0 5px #b69a636e,0 18px 56px #00161570!important;
+  animation:none!important;transform:none!important;text-shadow:none!important;
+  font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif!important;text-align:left!important;
+  scrollbar-width:thin;scrollbar-color:#65988c transparent;overscroll-behavior:contain;
+}
+html[data-cabinet] [data-launch-title]::before{
+  content:attr(data-launch-title)!important;display:block!important;position:static!important;
+  font:900 clamp(32px,3vw,48px)/1.2 KaiTi,STKaiti,serif!important;color:#ffe29c!important;
+  text-align:center!important;letter-spacing:normal!important;text-shadow:none!important;
+  width:100%!important;height:auto!important;padding:0!important;margin:0 0 12px!important;
+  background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;
+  transform:none!important;flex:none!important;grid-area:auto!important;
+}
+html[data-cabinet] [data-launch-title]::after{content:none!important}
+html[data-cabinet] [data-launch-title] :is(.eyebrow,.kicker,.overline):not(button *){display:none!important}
+html[data-cabinet] [data-launch-title] > :not([hidden]){
+  flex-shrink:0!important;min-width:0!important;max-width:100%!important;
+  grid-column:1!important;grid-row:auto!important;box-sizing:border-box!important;
+}
+html[data-cabinet] [data-launch-title] :is(button,input,select,fieldset,label){
+  min-width:0;max-width:100%;box-sizing:border-box;
+}
+html[data-cabinet] [data-launch-title] button:not([hidden]){
+  cursor:pointer;white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;
+}
+html[data-cabinet] [data-launch-title] button:is(.primary,.gold,.hot,#start,#launch,#quick):not([disabled]){
+  color:#57320f!important;background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e)!important;
+  border:1px solid #ffeaab!important;box-shadow:inset 0 2px #fff5bc,0 3px #ad571d,0 5px 14px #0e170d4a!important;
+  border-radius:12px!important;text-shadow:0 1px #ffe9a2!important;
+}
+html[data-cabinet] [data-launch-title] :is(.roomPanel.login,.gdLaunch,.login.panel){
+  padding:0!important;border:none!important;box-shadow:none!important;background:none!important;max-width:100%!important;width:100%!important;
+}
+html[data-cabinet] [data-launch-title] :is(.cover,.signature,.ribbon,.tag):not(button *,button):not(:has(button,input,select)){display:none!important}
+html[data-cabinet] [data-launch-title] :focus-visible{outline:3px solid #ffe19b;outline-offset:2px}
+html:is([data-cabinet=relay],[data-cabinet=fog]) [data-launch-title] .entry{
+  position:static!important;display:grid!important;gap:12px;width:100%!important;grid-template-columns:1fr 1fr!important;
+}
+html:is([data-cabinet=relay],[data-cabinet=fog]) [data-launch-title] #start{grid-column:1/-1}
+html[data-cabinet=tennis] #home .poster>img{display:none}
+html[data-cabinet=tennis] #home :is(.poster,.intro,.setup){position:static!important;height:auto!important;width:100%!important;padding:0!important;background:none!important}
+html[data-cabinet] [data-launch-title] .levelGrid{max-height:clamp(155px,32vh,380px);overflow:auto}
+@media(max-width:760px){
+  html[data-cabinet]{--launch-left:max(16px,(100vw - 460px)/2);--launch-width:min(460px,100vw - 32px)}
+  html[data-cabinet] [data-launch-title]:not([hidden]){padding:17px!important;inset-block:72px 18px!important;max-height:calc(100dvh - 90px)!important}
+}
+@media(max-height:560px){
+  html[data-cabinet] [data-launch-title]:not([hidden]){padding:14px 18px!important;inset-block:60px 10px!important;max-height:calc(100dvh - 70px)!important;gap:9px!important}
+}
+/* Existing animated cards and landscape stages must not move a fixed menu. */
+html[data-cabinet] [data-launch-title]:not([hidden]){translate:none!important;rotate:none!important;scale:none!important}
+html[data-cabinet=dots] #menu .hero{display:block}
+html[data-cabinet=dots] #menu figure{display:none}
+html[data-cabinet=dots] #menu .tickets{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:1rem 0 0}
+html[data-cabinet=dots] #menu .tickets button{font-size:15px;padding:12px 9px;gap:7px}
+@media(orientation:portrait) and (max-width:700px){
+  html[data-cabinet=tanks] #app:has(#menu:not([hidden])){inset:0;width:100dvw;height:100dvh;transform:none;--turned:0}
+}
+/* Leave the playing surface in the right column while choosing a mode. */
+@media(min-width:900px){
+  html[data-preview=chess] main,html[data-preview=darts] main,
+  html[data-preview=tiaoqi] main,html[data-preview=tavli] #desk{
+    flex-direction:row-reverse!important;
+  }
+  html[data-preview=morris] main{padding-left:calc(var(--launch-left) + var(--launch-width) + 2vw)}
+  html[data-preview=draughts] main{grid-template-columns:minmax(0,min(32vw,25rem)) var(--board)}
+  html[data-preview=draughts] .stage{grid-column:2}
+  html[data-preview=switchyard] .board{grid-template-columns:var(--launch-width) minmax(0,1fr)}
+  html[data-preview=switchyard] .board .scene{grid-column:2;grid-row:1}
+  html[data-preview=switchyard] .board aside{grid-column:1;grid-row:1}
+}
+html[data-preview] :is(aside,#ticket,.frame):has(>[data-launch-title]){
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+}
+html[data-cabinet=redten] .lodge[data-launch-title] .poster{background:none;height:auto;padding:0;min-height:0}
+html[data-cabinet=redten] .lodge .tickets{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0}
+html[data-cabinet=redten] .lodge .tickets button{padding:10px 12px}
+html[data-cabinet=redten] .lodge .launch{flex-wrap:wrap;padding:10px 0}
+
+html[data-cabinet] [data-launch-title] h1{
+  position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;
+  width:1px!important;height:1px!important;padding:0!important;margin:0!important;
+}

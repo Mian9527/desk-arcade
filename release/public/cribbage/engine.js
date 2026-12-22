@@ -107,6 +107,7 @@
     return s.rng/4294967296;
   }
   function deal(s) {
+    s.front=[];
     const pack = deck();
     for (let i=51; i>0; i--) {
       const j = Math.floor(random(s)*(i+1));
@@ -162,6 +163,7 @@
   function peg(s,c) {
     const p = s.turn, q=1-p;
     if (c==='go') {
+      (s.front??=[])[p]=[];
       s.passed[p]=true;
       record(s,p,'停叫',s.trail,[],{peg:true});
       if (s.passed[q]) {
@@ -171,6 +173,7 @@
       return;
     }
     s.last=p; s.hands[p].splice(s.hands[p].indexOf(c),1);
+    (s.front??=[])[p]=[c];
     s.trail.push(c); s.owners.push(p); s.played.push(c);
     const groups = pegging(s.trail);
     if (sum(s.trail)===31 || s.played.length===8) {

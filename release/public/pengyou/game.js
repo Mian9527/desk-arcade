@@ -117,7 +117,7 @@
   function people() {
     return '<div class="people">'+range(g.n).map(p=>{
       const r=role(p);
-      return '<div class="person '+(g.turn===p?'turn ':'')+(g.team.includes(p)?'ally':'')+'"><i>'+('一二三四五六'[p])+'</i>'+
+      return '<div class="person '+(g.turn===p?'turn ':'')+(g.team.includes(p)?'ally':'')+'">' + (p===Math.max(0,viewer)?'':window.SeatPlays?.(g,p,E,false)||'') + '<i>'+('一二三四五六'[p])+'</i>'+
         '<div><strong>'+seat(p)+'</strong> <small>'+r+'</small><span>'+g.hands[p].length+'张 · '+g.bank[p]+'分</span></div></div>';
     }).join('')+'</div>';
   }
@@ -213,6 +213,7 @@
       g.history.map((h,i)=>'<h3>第 '+(i+1)+' 墩　'+seat(h.winner)+' 收 '+h.score+' 分</h3><p>'+h.trick.map(t=>seat(t.p)+'　'+compact(t.cards)).join('<br>')+'</p>').reverse().join('');
   }
   function finish() {
+    globalThis.ArcadeShowdown?.solo(g,E,names);
     const r=g.result, final=g.rule.short || r.champs.length;
     const headline=r.champs.length?r.champs.map(seat).join('、')+' 夺冠':r.draw?'双方打平':humans===2?(r.defending?'闲方胜':'庄方胜'):r.winners.includes(0)?'你赢了':'惜败';
     const last=g.history.at(-1), ran=g.team.includes(last.winner);
@@ -235,7 +236,7 @@
       btn('resume','继续游戏','gold')+btn('restart','重新开桌')+btn('menu','主菜单')+'</div></section>';
     if(human() && viewer!==g.turn)return '<section class="screen"><h2>请交给'+seat(g.turn)+'</h2><p>确认旁边的人看不到你的牌后，再翻开手牌。</p>'+btn('reveal','查看手牌','gold')+'</section>';
     return '<section class="board">'+status()+people()+cloth()+
-      '<div class="tools">'+(viewer>=0?'<b>'+seat(viewer)+' · '+role(viewer)+'　'+level(g.base.levels[viewer])+'</b>':'')+
+      '<div class="tools">'+(window.SeatPlays?.(g,Math.max(0,viewer),E,true)||'')+(viewer>=0?'<b>'+seat(viewer)+' · '+role(viewer)+'　'+level(g.base.levels[viewer])+'</b>':'')+
       btn('journal','牌谱')+btn('speed',fast?'快速':'常速')+(viewer>=0?btn('sort','理牌 · '+['按门','点数','分牌'][sort]):'')+'</div>'+
       hand()+controls()+'</section>';
   }

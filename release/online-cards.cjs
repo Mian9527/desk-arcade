@@ -50,6 +50,7 @@ function driver(id,e,s){
     const top=id==='shuangkou'?s.table:s.top||s.target;
     const pot=Number.isFinite(s.pot)?s.pot:id==='zhengfen'?e.sum(s.pot):null;
     const f=handTable(hands,turn,face,(top?'跟牌':'自由领出')+(pot!=null?' · 桌面 '+pot+' 分':''),{center:[],table:last});
+    f.front=s.front?.map(play=>play?.map(face));
     if(paired)f.details=f.details.map((d,i)=>(i%2?'蓝队':'红队')+' · '+d);
     if(id==='doudizhu'){
       if(s.land>=0){

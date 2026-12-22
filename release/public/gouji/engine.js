@@ -210,6 +210,7 @@
     const i=s.turn;
     if(action==='pass'||action==='wait'){
       if(!s.top||action==='wait'&&!canWait(s))throw Error('现在不能过或让');
+      (s.front??=[])[i]=[];
       s.actions.push(action);
       if(action==='wait'){
         s.waited=true;s.queue.push(i);s.passed.push(i);note(s,names[i]+'让牌');
@@ -223,6 +224,7 @@
     const issue=problem(s,action);
     if(issue)throw Error(issue);
     const cards=sorted(action),a=shape(cards),coast=s.mode==='coast';
+    (s.front??=[])[i]=cards.slice();
     s.actions.push(cards);
     const p=s.top?.seat,fire=fireTurn(s);
     if(s.burning&&s.burning.seat!==i){

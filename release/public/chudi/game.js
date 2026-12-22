@@ -194,7 +194,7 @@
   }
   function seat(i,pos){
     const n=game.hands[i].length, last=game.history.findLast(h=>h.seat===i);
-    return `<div class="seat s${pos}${game.turn===i?' turn':''}">${portrait(i)}
+    return `<div class="seat s${pos}${game.turn===i?' turn':''}">${window.SeatPlays?.(game,i,E,false)||''}${portrait(i)}
       <div><b>${i+1} · ${name(i)}</b><div class="${n<=2?'urgent':''}">${n===1?'报单':n+' 张'} · 罚 ${E.totals(game)[i]}</div></div>
       <small>${game.turn===i?'思考中…':last?.name||'等候'}</small></div>`;
   }
@@ -215,7 +215,7 @@
         <div class="pile">${top?top.cards.map(c=>face(c)).join(''):'<div class="seal">♠<small>夜 港 茶 楼</small></div>'}</div>
         <span class="ticker">${last?name(last.seat)+' · '+last.name+'　'+last.cards.map(E.label).join(' '):'发牌完毕　·　'+name(g.turn)+'先出'}</span></div>
       </div>
-      <div class="rack">
+      <div class="rack">${window.SeatPlays?.(game,viewer,E,true)||''}
         <div class="info"><b>${viewer+1} · ${name(viewer)}　${g.hands[viewer].length} 张　罚 ${E.totals(g)[viewer]}</b>
         ${visible?btn('sort',bySuit?'按点数理牌':'按花色理牌'):''}</div>
         <div class="hand">${visible?E.sort(g.hands[viewer],g.r,bySuit).map(c=>face(c,true)).join(''):'<b>同屏保护 · 手牌已遮挡</b>'}</div>
@@ -259,6 +259,7 @@
     refresh();tone([440,554],.045);
   }
   function settle(){
+    globalThis.ArcadeShowdown?.solo(game,E,name);
     mode='result';active(false);$('pause').hidden=true;
     const g=game,total=E.totals(g), done=g.past.length+1===g.limit;
     const leaders=total.flatMap((x,i)=>x===Math.min(...total)?[name(i)]:[]);

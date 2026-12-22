@@ -101,7 +101,7 @@ const Changma = (() => {
       [wall[i],wall[j]]=[wall[j],wall[i]];
     }
     Object.assign(s,{wall,round:s.round+1,phase:'turn',actor:s.dealer,draw:'first',last:null,
-      pond:seats.map(()=>[]),melds:seats.map(()=>[]),locked:seats.map(()=>false),news:[],
+      lastOut:[], pond:seats.map(()=>[]),melds:seats.map(()=>[]),locked:seats.map(()=>false),news:[],
       hands:seats.map(i=>sort(wall.splice(0,13))),pending:null,steps:0,result:null,sea:null});
     s.last=wall.shift();
     s.hands[s.dealer].push(s.last);
@@ -174,6 +174,7 @@ const Changma = (() => {
   }
   function reactions(s,from,tiles,reason,kong=null){
     s.phase='react';
+    if(reason!=='rob')s.lastOut[from]=tiles.slice();
     s.pending={from,tiles,reason,kong,answers:[],offset:0};
     advance(s);
   }

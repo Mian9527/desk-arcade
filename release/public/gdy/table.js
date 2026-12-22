@@ -27,12 +27,16 @@ function showBubble(i){
   const el=document.createElement('span');
   el.className='speech';el.id='bubble-'+i;el.textContent=data.text;seat.append(el);
 }
+function seatMove(g,i){
+  const last=g.log.findLast(e=>e.seat===i);
+  return last?.move?'<div class="last-move spread" data-play-seat="'+i+'">'+
+    last.move.cards.map((id,k)=>C.front(id,false,last.move.values[k])).join('')+'</div>':last?.pass?'<em>不出</em>':'';
+}
 function renderSeat(i,where){
   const g=state.game,p=g.players[i],user=state.users.find(u=>u.seat===i);
   const me=i===state.me,turn=i===g.turn;
   const status=!user?'电脑':!user.online?'离线':user.auto?'托管':'';
-  const last=g.log.findLast(e=>e.seat===i&&e.trick===g.trick);
-  const action=turn?(me?'':'<em>'+(user&&!user.online?'等候重连':'出牌中')+'</em>'):last?.pass?'<em>不出</em>':'';
+  const action=me?'':seatMove(g,i)||(turn?'<em>'+(user&&!user.online?'等候重连':'出牌中')+'</em>':'');
   const backs=Array.from({length:Math.min(p.count,5)},()=>'<i class="back"></i>').join('');
   const count='<span class="count '+(p.count===1?'one':'')+'">'+p.count+' 张</span>';
   return '<div class="seat '+where+(turn?' current':'')+'" data-seat="'+i+'">'+
@@ -42,24 +46,24 @@ function renderSeat(i,where){
     (me?'':'<div class="backs">'+backs+count+'</div>')+
     (status?'<small class="tag">'+status+'</small>':'')+'</div>'+action+'</div>';
 }
+const layout=[[],[],['north'],['upperL','upperR'],['left','north','right'],
+    ['left','upperL','upperR','right'],['left','farL','north','farR','right']];
 function seats(){
   const g=state.game;
   // Draw seats clockwise from the viewer. The next turn is the rightmost seat.
-  const layout=[[],[],['north'],['upperL','upperR'],['left','north','right'],
-    ['left','upperL','upperR','right'],['left','farL','north','farR','right']];
-  $('#seats').innerHTML=layout[g.players.length].map((pos,j)=>renderSeat((state.me+j+1)%g.players.length,pos)).join('');
+  $('#seats').innerHTML=layout[g.players.length].map((pos,j)=>renderSeat((state.me+j+1)%g.players.length,pos)).join('')+
+    '<div id="myPlay">'+seatMove(g,state.me)+'</div>';
   $('#me').innerHTML=renderSeat(state.me,'self');
+  fitSpread();
   for(const seat of bubbles.keys())showBubble(seat);
 }
 function pile(changed){
   const g=state.game,m=g.top,event=g.log.at(-1);
   const pack=g.deckSize>R.PACK_SIZE?'<span class="twoPacks">两副牌 · </span>':'';
-  $('#stock').innerHTML='<span class="stockBack back"></span><b>'+pack+'余 '+g.left+' 张</b><span class="multiple">× '+2**g.bombs+'</span>';
+  $('#stock').innerHTML='<span class="stockBack back"></span><b>'+pack+'余 '+g.left+' 张</b><span class="multiple">× '+R.bombMultiplier(g.bombs)+'</span>';
   if(!changed)return;
   if(m){
-    desk.innerHTML='<div class="lead"><b>'+person(m.seat)+'</b><span>'+R.caption(m)+'</span></div>'+
-      '<div class="spread '+(event?.move?'thrown':'')+'">'+m.cards.map((id,i)=>C.front(id,false,m.values[i])).join('')+'</div>';
-    fitSpread();
+    desk.innerHTML='<div class="lead"><b>'+person(m.seat)+'</b><span>'+R.caption(m)+'</span></div>';
   }else{
     const won=event?.draw;
     const note=!won?'':!won.length?'牌堆已空':won.length===1?person(won[0])+'补了 1 张':won.length===g.players.length?'每人补了 1 张':'最后 '+won.length+' 张已补完';
@@ -73,13 +77,20 @@ function pile(changed){
   }
 }
 function fitSpread(){
-  const row=desk.querySelector('.spread');
-  if(!row||!desk.clientWidth)return;
-  const n=row.childElementCount,space=desk.clientWidth;
-  const size=Math.min(114,Math.max(44,$('#board').clientHeight*.35),space/(1+(n-1)*.39));
-  const step=Math.min(size+5,(space-size-4)/Math.max(n-1,1));
-  row.classList.toggle('overlap',step<size);
-  row.style.setProperty('--cw',size+'px');row.style.setProperty('--step',step+'px');
+  const board=$('#board');
+  for(const row of play.querySelectorAll('.last-move')){
+    const n=row.childElementCount,seat=row.parentElement;
+    const own=seat.id==='myPlay',side=seat.matches('.left,.right');
+    const width=board.clientWidth,height=board.clientHeight;
+    const narrow=matchMedia("(max-width:720px),(max-aspect-ratio:4/5)").matches;
+    const space=own?Math.min(390,width*.68):side?
+      Math.min(280,width*(narrow ? .265 : .17)):Math.min(310,width*.285);
+    const size=Math.min(own?60:81.6,Math.max(31.2,height*(narrow ? .1104 : .126)),space/(1+(n-1)*.42));
+    const step=Math.min(size+3,(space-size)/Math.max(1,n-1));
+    row.classList.toggle('overlap',step<size);
+    row.style.setProperty('--cw',size+'px');
+    row.style.setProperty('--step',step+'px');
+  }
 }
 function layoutHand(){
   if(play.hidden||!hand.clientWidth)return;
@@ -177,8 +188,8 @@ function paintTable(prev,changed){
   seats();pile(changed);renderHand();controls();
   if(changed&&modal.open&&modal.classList.contains('history'))historyView();
 }
-const sizing=new ResizeObserver(()=>{layoutHand();fitSpread()});
-sizing.observe(hand);sizing.observe(desk);
+const sizing=new ResizeObserver(()=>requestAnimationFrame(()=>{layoutHand();fitSpread()}));
+sizing.observe(hand);sizing.observe($('#board'));
 function clearCards(){
   if(!selected.size)return false;
   selected.clear();hintIndex=0;meaning='';controls();return true;
@@ -254,16 +265,24 @@ function resultView(){
   const g=state.game,win=g.winner===state.me;
   const name=g.winner<0?'平局':win?'你赢了！':person(g.winner)+' 获胜';
   const people=g.players.map((p,i)=>({...p,i})).sort((a,b)=>b.delta-a.delta);
-  const finalCards=g.top;
+  // The end frame is the first public frame with all hands available.
+  const positions=layout[people.length];
+  const hands=['self',...positions].map((pos,j)=>{
+    const i=(state.me+j)%people.length,p=g.players[i],won=g.winner===i;
+    const cards=won?g.top.cards:p.hand;
+    const faces=cards.map((id,k)=>C.front(id,false,won?g.top.values[k]:undefined)).join('');
+    return '<div class="showdown '+pos+(won?' winner':'')+'" data-seat="'+i+'">'+
+      '<b>'+C.avatar(p.face)+esc(p.name)+(won?' · '+R.caption(g.top):'')+'</b>'+
+      '<div class="spread overlap" style="--n:'+cards.length+'">'+faces+'</div></div>';
+  }).join('');
   const results=people.map(p=>'<div class="resultRow '+(g.winner===p.i?'winner':'')+'"><div class="resultName">'+C.avatar(p.face)+
     '<b>'+esc(p.name)+'</b>'+(p.i===state.me&&p.name!=='我'?'<small>我</small>':'')+'</div><div class="reveal">'+
-    (p.hand.length?(p.shut?'<i>未出 ×2</i>':'')+p.hand.map(id=>C.small(id)).join(''):'出完')+'</div>'+
+    (p.hand.length?(p.shut?'未出 ×2':p.hand.length+' 张'):'出完')+'</div>'+
     '<b class="delta">'+signed(p.delta)+'</b><b>'+signed(p.total)+'</b></div>').join('');
   const again=state.host&&state.canAgain?btn('again','再来一局','gold'):'';
   const next=state.solo?btn('quit','回到首页'):state.host?btn('lobby','返回房间'):btn('quit','离开房间');
-  final.innerHTML='<div class="panel report"><div class="outcome">'+icon('trophy')+'<h2>'+name+'</h2></div>'+
-   '<p>第 '+state.handNo+' 局 · '+g.bombs+' 炸 · 全桌 ×'+2**g.bombs+'</p>'+
-   (finalCards?'<div class="lastPlay">'+C.mini(finalCards)+'<span>'+R.caption(finalCards)+'</span></div>':'')+
+  final.innerHTML='<div class="felt"></div>'+hands+'<div class="panel report"><div class="outcome">'+icon('trophy')+'<h2>'+name+'</h2></div>'+
+   '<p>第 '+state.handNo+' 局 · '+g.bombs+' 炸 · 全桌 ×'+R.bombMultiplier(g.bombs)+'</p>'+
    '<div class="resultRow headerRow"><span>玩家</span><span>剩牌</span><span>本局</span><span>累计</span></div>'+
    results+'<div class="row">'+btn('history','牌记')+next+again+'</div>'+(!state.host?'<p>等待房主继续</p>':'')+'</div>';
 }

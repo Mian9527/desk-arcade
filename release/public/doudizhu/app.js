@@ -97,7 +97,7 @@
   }
   function portrait(i){
     const recent=s.marks[i]||'';
-    return '<div class="seat s'+i+(i===s.turn?' current':'')+'"><div class="crest">'+['竹','鹭','桂','狐'][i]+'</div><div>'+
+    return '<div class="seat s'+i+(i===s.turn?' current':'')+'">' + (window.SeatPlays?.(s,i,L,false)||'') + '<div class="crest">'+['竹','鹭','桂','狐'][i]+'</div><div>'+
       '<b>'+seat(i)+' <small>'+role(i)+'</small></b><span class="'+(s.hands[i].length<=2?'alarm':'')+'">'+s.hands[i].length+
       ' 张　'+signed(s.scores[i])+' 分</span></div><div class="mark">'+(i===s.turn?'思考中…':recent.split(' ')[0])+'</div></div>';
   }
@@ -121,11 +121,12 @@
         '<div class="last">'+last+'</div></div>'+
       '<div class="dock"><div id="cue" aria-live="polite">'+cue+'</div><div class="controls" id="controls">'+
       (!turn?btn('fast',fast?'恢复常速':'加快节奏'):s.phase!=='play'?L.choices(v).map((a,i)=>btn('bid-'+i,a,i?'gold':'')).join(''):'')+
-      '</div><div class="myline">'+(me>=0?'<b>'+seat(me)+' · '+role(me)+'　'+s.hands[me].length+' 张　'+signed(s.scores[me])+' 分</b>'+
+      '</div><div class="myline">' + (window.SeatPlays?.(s,me,L,true)||'') + ''+(me>=0?'<b>'+seat(me)+' · '+role(me)+'　'+s.hands[me].length+' 张　'+signed(s.scores[me])+' 分</b>'+
       btn('sort','理牌 · '+['降序','升序','分组'][sort]):'<b>电脑回合 · 手牌保密</b>')+'</div>'+
       (me>=0?hand(me):'')+'</div></section>';
   }
   function score(){
+    globalThis.ArcadeShowdown?.solo(s,L,seat);
     const r=s.result,final=s.round===s.rounds, winners=s.scores.map((x,i)=>x===Math.max(...s.scores)?seat(i):'').filter(Boolean);
     const won=s.humans===1&&((s.land===0)===r.landlordWins);
     return '<div class="eyebrow">'+tableName(s.mode)+'　'+s.round+' / '+s.rounds+' 局</div><h2>'+

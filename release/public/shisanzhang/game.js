@@ -221,6 +221,7 @@
     sound(outcome.delta[0]>0?'win':outcome.delta[0]<0?'lose':'deal');
   }
   function showResult() {
+    globalThis.ArcadeShowdown?.solo(game,E,seats,{hands:game.cards,label:c=>E.suits[E.suit(c)]+E.face(c),scores:outcome.delta});
     view='result'; active(false); pauseButton.hidden=true;
     const {pairs,delta,dealer,seats:all}=outcome, p=pairs[pair], totals=total();
     const end=game.history.length===game.limit, values=end?totals:delta;

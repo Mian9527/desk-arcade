@@ -116,6 +116,7 @@
     const i=s.turn, type=m.type;
     const event={i,type};
     s.moves.push({type,...(type==='one'?{give:m.give,take:m.take}:type==='all'?{give:m.give.slice()}:type==='discard'?{give:m.give}:{})});
+    if(['all','one','discard'].includes(type))(s.front??=[])[i]=[].concat(m.give);
     s.events.push(event);
     if(type==='draw') {
       s.hands[i].push(s.stock.pop());

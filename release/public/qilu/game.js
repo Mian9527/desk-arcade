@@ -123,7 +123,7 @@
       ${p.locked?'<em>'+g.r.lock+'</em>':''}${p.flowers.length?'<small title="'+p.flowers.map(label).join(' ')+'">花'+p.flowers.length+'</small>':''}
       <span>${signed(g.scores[i])}</span></div>
       ${i?`<div class="backs ${open?'reveal':''}">${faces(open?E.sorted(p.hand):backs)}${sets(p,true)}</div>`:''}
-      <div class="river">${recent.map((t,j)=>face(t,mark&&j===recent.length-1?'fresh':'')).join('')}</div>
+      <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>face(t)).join('')+'</span>':'')}${recent.map((t,j)=>face(t,mark&&j===recent.length-1?'fresh':'')).join('')}</div>
     </section>`;
   }
   function handTiles(){
@@ -194,6 +194,7 @@
       '<h3>最近行动</h3><p>'+g.log.join('　 /　 ')+'</p>',button('back','回到牌桌','gold'));
   }
   function end(){
+    globalThis.ArcadeShowdown?.solo(g,E,names,{tiles:true});
     mode='end';
     const b=g.result,a=b.winner,done=g.history.length===g.total;
     const first=seats.filter(i=>g.scores[i]===Math.max(...g.scores));

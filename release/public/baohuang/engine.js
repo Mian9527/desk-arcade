@@ -72,6 +72,7 @@
     }
   }
   function deal(s) {
+    s.front=[];
     s.round++;
     const random = rng(s.seed+Math.imul(s.round,0x9e3779b9));
     s.wf = s.config.table==='wf';
@@ -257,6 +258,7 @@
   function play(s,cards) {
     const i=s.turn,h=s.hands[i];
     check(!error(view(s,i),cards));
+    (s.front??=[])[i]=cards.slice();
     if (cards.length) {
       const ids=[];
       for (const n of cards) {

@@ -27,6 +27,7 @@
   }
   function check(ok){if(!ok)throw new Error('牌局数据有误')}
   function deal(g,d){
+    g.front=[];
     check(Array.isArray(d)&&d.length===52&&new Set(d).size===52&&d.every(c=>deck.includes(c)));
     g.decks.push(d.slice());
     g.hands=seats.map(i=>d.filter((_,j)=>j%4===i));
@@ -127,6 +128,7 @@
     }else{
       check(g.phase==='play'&&options.includes(a));
       g.hands[i].splice(g.hands[i].indexOf(a),1);
+      (g.front??=[])[i]=[a];
       g.trick.push({c:a,i});g.actions.push(a);
       g.turn=(i+1)%4;
       if(g.trick.length===4){

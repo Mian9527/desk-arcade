@@ -37,10 +37,36 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
       const heading=node('div',undefined,'river-heading');
       heading.append(node('b',(i+1)+' · '+name(i)+(i===room.me?'（我）':'')),node('small',g.sets[i].join('　')));
       const stream=node('div',undefined,'stream');
+      if(g.discards?.[i]?.length){
+        const recent=node('span',undefined,'seat-discard');
+        recent.dataset.front=(i-room.me+4)%4;
+        recent.setAttribute('aria-label','最近出牌');
+        recent.append(...g.discards[i].map(t=>face(t)));
+        stream.append(recent);
+      }
       stream.append(...g.rivers[i].map(t=>face(t)));
       group.append(heading,stream);field.append(group);
     }
   }else{
+    if(g.front?.some(Boolean)){
+      const seats=node('div',undefined,'seat-plays');
+      const areas=[[],[],['north','south'],['west','east','south'],
+        ['west','north','east','south'],['west','nw','ne','east','south'],
+        ['west','nw','north','ne','east','south']][room.count];
+      seats.dataset.count=room.count;
+      for(let offset=1;offset<=room.count;offset++){
+        const i=(room.me+offset)%room.count,play=g.front[i];
+        const group=node('section',undefined,'pile'+(g.turn===i?' current':''));
+        group.dataset.playSeat=i;
+        group.style.gridArea=areas?.[offset-1]||'auto';
+        group.append(node('b',(i+1)+' · '+name(i)+(i===room.me?'（我）':'')));
+        const cards=node('div',undefined,'spread');
+        if(play?.length)cards.append(...play.map(c=>face(c)));
+        else if(play)cards.append(node('strong','不出'));
+        group.append(cards);seats.append(group);
+      }
+      field.append(seats);
+    }
     for(const row of g.center||[]){
       const group=node('div',undefined,'pile');
       if(row.label)group.append(node('b',row.label));

@@ -112,7 +112,7 @@
     return `<div class="label ${s.turn===i?'lit':''}"><b>${winds[i]}</b>${names[i]}${i===s.dealer?'<em>庄</em>':''}<strong>${signed(s.scores[i])}</strong></div>`;
   }
   function river(v,i) {
-    return `<div class="river">${v.players[i].river.map((t,j)=>tile(t,i===s.turn && s.pending && !s.pending.rob && j===v.players[i].river.length-1?'fresh':'')).join('')}</div>`;
+    return `<div class="river">${(v.players[i].lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ v.players[i].lastOut.map(t=>tile(t)).join('')+'</span>':'')}${v.players[i].river.map((t,j)=>tile(t,i===s.turn && s.pending && !s.pending.rob && j===v.players[i].river.length-1?'fresh':'')).join('')}</div>`;
   }
   function rival(v,i) {
     const p=v.players[i];
@@ -172,6 +172,7 @@
     render();
   }
   function end() {
+    globalThis.ArcadeShowdown?.solo(s,E,names,{tiles:true});
     const r=s.result, win=r.winner, done=s.round===s.total, draw=win===null;
     const lead=seats.filter(i=>s.scores[i]===Math.max(...s.scores));
     let title=draw?'荒庄':names[win]+(r.from===null?'自摸':'胡牌');

@@ -156,7 +156,7 @@
    const backs=!me?'<div class="backs">'+p.hand.map(()=>'<i></i>').join('')+'</div>':'';
    const title='<div class="who"><b>'+wind(i)+'</b> '+name(i)+' <small>'+(i===game.dealer?'庄　':'')+(i<game.humans?'':'电脑')+'</small><strong>'+signed(game.scores[i])+'</strong></div>';
    return '<section class="seat '+(live?'live':'')+'">'+title+backs+
-    '<div class="shown">'+melds(p,me&&revealed)+'</div><div class="river">'+p.river.map((t,k)=>face(t,live&&game.phase==='claim'&&k===p.river.length-1?'recent':'')).join('')+'</div></section>';
+    '<div class="shown">'+melds(p,me&&revealed)+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+(i-player+4)%4+'" aria-label="最近出牌">'+ p.lastOut.map(t=>face(t)).join('')+'</span>':'')+''+p.river.map((t,k)=>face(t,live&&game.phase==='claim'&&k===p.river.length-1?'recent':'')).join('')+'</div></section>';
  }
  function handOrder() {
    const hand=game.players[player].hand;
@@ -214,6 +214,7 @@
  }
 
  function result() {
+   globalThis.ArcadeShowdown?.solo(game,E,name,{tiles:true,label:t=>E.names[t],me:player});
    const g=game, {winner:w,source,value:v,delta,bao,rob,tile}=g.result;
    const last=g.index+1===g.length, draw=w==null, self=w===source;
    const title=draw?'流局 · 牌墙已空':name(w)+(rob?'抢杠胡':self?'自摸':'胡牌')+'　'+v.fan+' 番';

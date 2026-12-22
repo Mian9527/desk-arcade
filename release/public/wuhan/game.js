@@ -77,11 +77,15 @@
       (s.dealer===i?'<b class="bank">庄</b>':'')+'<span>'+sign(s.scores[i])+'</span><small>'+
       W.mouths(p)+'口 · '+W.fan(p,s.key).n+'番</small></div>';
   }
+  function recent(i) {
+    const out=s.players[i].lastOut;
+    return out?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+tile(out[0])+'</span>':'';
+  }
   function rival(i) {
     const p=s.players[i];
     return '<button class="rival r'+i+'" data-do="record" aria-label="查看'+names[i]+'的牌河">'+seat(i)+
       '<div class="backs">'+run(p.hand.map(()=>null))+'</div><div class="shown">'+exposed(p,i)+'</div>'+
-      '<div class="river">'+p.river.map(t=>tile(t)).join('')+'</div></button>';
+      '<div class="river">'+recent(i)+p.river.map(t=>tile(t)).join('')+'</div></button>';
   }
   function center() {
     const last=s.last, label=s.phase==='claim'?'等'+names[s.turn]+'应牌':s.turn===0?'轮到你了':names[s.turn]+'思考中';
@@ -93,8 +97,8 @@
     $('strip').innerHTML='<span>余 <strong>'+s.wall.length+'</strong> 张</span><span>翻 '+tile(s.flip)+'</span><span>赖 '+tile(s.wild)+'</span><span>单杠 '+run(s.fixed)+'</span>'+
       btn('record','牌谱')+btn('speed',speed+'×');
     $('felt').innerHTML=rival(3)+rival(2)+rival(1)+center()+
-      '<button class="myriver river" data-do="record" aria-label="我的牌河">'+s.players[0].river.map(t=>tile(t)).join('')+'</button>';
-    for(const river of $('felt').querySelectorAll('.river')) river.scrollTop=river.scrollHeight;
+      '<button class="myriver river" data-do="record" aria-label="我的牌河">'+recent(0)+s.players[0].river.map(t=>tile(t)).join('')+'</button>';
+    for(const river of $('felt').querySelectorAll('.river')) river.scrollTop=river.querySelector('.seat-discard')?0:river.scrollHeight;
     rack();
   }
   const label=a=>a.kind==='过'?'过':a.kind==='吃'?'吃 '+a.take.map(face).join(' '):a.kind==='胡'?(s.phase==='claim'?'胡牌':'自摸胡'):a.kind+' '+face(a.t);
@@ -134,6 +138,7 @@
     return '<div class="scores">'+order.map(i=>'<div class="'+(i===0?'me':'')+'">'+names[i]+'<strong>'+sign(s.scores[i])+'</strong><small>'+(s.result?'本局 '+sign(s.result.delta[i]):seats[i])+'</small></div>').join('')+'</div>';
   }
   function results() {
+    globalThis.ArcadeShowdown?.solo(s,W,names,{tiles:true});
     const b=s.result,final=s.round===s.rounds;
     const title=b.id<0?'牌尽流局':names[b.id]+(b.id===b.from?'自摸胡':'胡牌 · '+names[b.from]+'放冲');
     let detail='<p>牌墙已空，本局各家积分不变。</p>';

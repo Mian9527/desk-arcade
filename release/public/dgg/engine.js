@@ -205,6 +205,7 @@
       } else if (action==='pass') {
         if (!s.top) return false;
         s.turn=(i+1)%5;
+        (s.front??=[])[i]=[];
         if (++s.passes===4) {
           s.top=null;
           s.owner=null;
@@ -215,6 +216,7 @@
         const combo=legal(s,action);
         if (!combo) return false;
         record={i,action:action.slice(),combo};
+        (s.front??=[])[i]=action.slice();
         s.top={cards:action.slice(),combo};
         s.owner=i;
         s.passes=0;

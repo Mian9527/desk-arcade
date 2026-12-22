@@ -161,3 +161,6 @@ td+td,th+th{text-align:right}
  .crest{width:15vh;height:15vh}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+#mine{grid-area:1/2}
+#focus{grid-area:1/1}

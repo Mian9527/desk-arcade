@@ -22,6 +22,7 @@ module.exports=cardGame('rainbow',4,
           hand:s.hands[me].map(label),caption:'余 '+R.total(s.hands[me])+' 分',
           center:[{label:'当前颜色 · '+colors[s.color],cards:[label(R.top(s))]}]
         })});
+    f.front=s.front?.map(play=>play?.map(label));
       if(s.result){
         const {winners,bonus,final,left}=s.result;
         f.details=left.map((x,i)=>'余 '+x+' 分 · 本轮 +'+(winners.includes(i)?bonus:0));

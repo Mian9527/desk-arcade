@@ -166,8 +166,10 @@
         : `<span class="tile">${card(list[i])}</span>`).join('')}</div>`;
     }
     const top=g.table.length ? H.high(g.table) : null;
-    return `<div class="trick">${g.table.map((p,i)=>`<span class="tile place${p.id} ${i===g.table.length-1 && !suggestion ? 'fly':''} ${p===top?'high':''}">
-      ${card(p.card)}<em>${i===0?'领 · ':''}${names[p.id]}</em></span>`).join('')}</div>`;
+    const previous=seats.filter(id=>g.front?.[id]&&!g.table.some(p=>p.id===id))
+      .map(id=>({id,card:g.front[id][0]}));
+    return `<div class="trick">${g.table.concat(previous).map((p,i)=>`<span class="tile place${p.id} ${i===g.table.length-1 && !suggestion ? 'fly':''} ${p===top?'high':i>=g.table.length?'previous-play':''}">
+      ${card(p.card)}<em>${i===0&&g.table.length?'领 · ':''}${names[p.id]}</em></span>`).join('')}</div>`;
   }
   function desk() {
     const allowed=moves(), phase=g.phase, [prompt,sub]=message();
@@ -202,6 +204,7 @@
     </section>`;
   }
   function result() {
+    globalThis.ArcadeShowdown?.solo(g,H,names);
     const done=g.phase==='done', win=H.winners(g), h=g.history.at(-1), moon=h.raw.indexOf(26);
     const title=done ? win.includes(0) ? (win.length>1?'并列胜出':'你赢了') : win.map(i=>names[i]).join('、')+'胜出' : '第 '+numbered(g)+' 副结束';
     app.innerHTML=`<section class="results">

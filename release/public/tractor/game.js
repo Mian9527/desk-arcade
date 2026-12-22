@@ -114,7 +114,7 @@
       const info=play?(play.failed?'甩败 · ':'')+(play!==trick[0]&&T.lane(s,trick[0].cards[0])!==4&&play.cards.every(c=>T.lane(s,c)===4)&&leading===i?'毙 · ':'')+T.describe(s,play.cards):'';
       return `<div class="seat pos${i}${current?' current':''}${leading===i?' winner':''}">
       <div class="nickname"><span class="seal">${['南','东','北','西'][i]}</span><b>${duo&&human(i)?'玩家':i?seat(i).slice(4):'你'}</b><small>${i===s.dealer&&(s.phase!=='bid'||s.round>1)?'庄 · ':''}${s.hands[i].length} 张</small><strong>${flag}</strong></div>
-      ${play?minis(play.cards,s)+'<small>'+info+'</small>':'<div class="empty">'+(s.bid?.seat===i&&s.phase==='bid'?T.call(s.bid):i%2?'东西联手':'南北同队')+'</div>'}</div>`;
+      ${play?minis(play.cards,s)+'<small>'+info+'</small>':!row&&s.front?.[i]?minis(s.front[i],s):'<div class="empty">'+(s.bid?.seat===i&&s.phase==='bid'?T.call(s.bid):i%2?'东西联手':'南北同队')+'</div>'}</div>`;
     }
     const tip=s.phase==='bid'?'亮主':s.phase==='bury'?'埋底':'第 '+(s.history.length+(row?0:1))+' 墩';
     const log=row?seat(row.who)+' 收 '+row.value+' 分':trick.length?seat(trick[0].seat)+' 领牌 · '+T.points(trick.flatMap(p=>p.cards))+' 分':last(s)?'上墩 '+seat(last(s).who)+' 收 '+last(s).value+' 分':eventText(s.events.at(-1)||'南北搭档');
@@ -240,6 +240,7 @@
     tone(330);tone(495,.16,.08);save();render();
   }
   function results(){
+    globalThis.ArcadeShowdown?.solo(game,T,seat);
     act(false);$('#pause').hidden=true;
     const s=game,r=s.result;
     const lines=[

@@ -101,6 +101,7 @@ function fresh(table='classic',short=true,reset=table==='classic',random=Math.ra
  return deal(s,deck(random),Math.floor(random()*4));
 }
 function deal(s,pack,first){
+    s.front=[];
  check(pack.length===108&&new Set(pack).size===108&&pack.every(c=>Number.isInteger(c)&&c>=0&&c<108)&&seats.includes(first));
  const prev=s.history.at(-1)?.order;
  Object.assign(s,{pack,first,hands:seats.map(i=>pack.slice(i*27,i*27+27)),level:s.levels[s.bank],
@@ -194,6 +195,7 @@ function play(s,m){
   check(s.target);
   s.passes++;
  }
+ (s.front??=[])[p]=m ? m.cards.slice() : [];
  s.log.push({type:'turn',p,m});
  if(s.order.length===3||s.order.length===2&&mate(s.order[0])===s.order[1]){
   if(s.order.length===3)s.order.push(seats.find(i=>s.hands[i].length));

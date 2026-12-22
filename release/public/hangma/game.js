@@ -112,7 +112,7 @@
   const feeds=G.seats.filter(k=>G.feeds(p,k)>=2).map(k=>names[k]+G.feeds(p,k)+'摊').join(' ');
   return '<section class="seat '+(s.turn===i?'current ':'')+(me?'me':'')+'"><div class="name"><strong>'+names[i]+'</strong>'+
    (s.dealer===i?'<b>庄</b>':'')+'<span>'+position[i]+'</span><em>'+fmt(s.scores[i])+'</em><small>'+feeds+(p.fly?' 飘'+p.fly:'')+'</small></div>'+
-   '<div class="melds">'+(me?'':backs)+groups(i)+'</div><div class="river">'+p.river.map((t,k)=>tile(t,s.j,s.last?.i===i&&k===p.river.length-1?'fresh':'')).join('')+'</div></section>';
+   '<div class="melds">'+(me?'':backs)+groups(i)+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t,s.j)).join('')+'</span>':'')+''+p.river.map((t,k)=>tile(t,s.j,s.last?.i===i&&k===p.river.length-1?'fresh':'')).join('')+'</div></section>';
  }
  function myHand(){
   const h=s.players[0].h.slice(),draw=s.turn===0&&s.phase==='play'&&s.draw!==null?h.pop():null;
@@ -165,6 +165,7 @@
   }
  }
  function results(){
+   globalThis.ArcadeShowdown?.solo(s,G,names,{tiles:true});
   const r=s.result,w=r.winner,done=s.round===s.limit,rank=1+s.scores.filter(n=>n>s.scores[0]).length;
   const title=w===null?'荒庄':w===0?'你胡了':names[w]+'胡了';
   const cards=w===null?'':'<div class="reveal">'+groups(w,true)+row(G.sorted(s.players[w].h,s.j))+(r.from!==null?tile(s.last.t,s.j):'')+'</div>';

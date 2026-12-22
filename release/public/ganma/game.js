@@ -110,7 +110,7 @@
       <div class="id"><b>${name(i)}</b>${r.dealer===i?'<em>庄</em>':''}<span>${signed(m.totals[i])}</span></div>
      ${pos!==0?`<div class="backs" role="img" aria-label="手牌${p.hand.length}张">${'<i></i>'.repeat(p.hand.length)}</div>`:''}
       <div class="melds">${melds(p)}</div>
-      <div class="river">${p.river.map((t,k)=>tile(t,false,last?.[0]===i && last[1]==='打' && k===p.river.length-1?'new':'')).join('')}</div>
+      <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+pos+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.map((t,k)=>tile(t,false,last?.[0]===i && last[1]==='打' && k===p.river.length-1?'new':'')).join('')}</div>
     </div>`;
   }
   function compass(){
@@ -198,6 +198,7 @@
     return `<table>${row('座次',seats.map(name))}${m.records.map((x,i)=>row('第 '+(i+1)+' 局',x.delta)).join('')}${m.round.result?row('本局',m.round.result.delta):''}${row('累计',m.totals,true)}</table>`;
   }
   function result(){
+    globalThis.ArcadeShowdown?.solo(m.round,G,name,{tiles:true,label:t=>G.names[t],me:Math.max(0,viewer)});
     screen='end';hide();active(false);
     const r=m.round,x=r.result,p=r.players[x.winner],last=m.records.length+1===m.limit;
     const top=seats.filter(i=>m.totals[i]===Math.max(...m.totals));

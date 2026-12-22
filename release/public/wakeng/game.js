@@ -144,7 +144,7 @@ function actionText(e,detail=false){
 }
 function seat(i){
   const s=game(),e=s.events.findLast(x=>x.seat===i),turn=s.turn===i;
-  return '<div class="seat seat'+i+(turn?' lit':'')+'"><span class="seal">'+['鹿','梨','石'][i]+'</span><div><b>'+
+  return '<div class="seat seat'+i+(turn?' lit':'')+'">' + (window.SeatPlays?.(s,i,W,false)||'') + '<span class="seal">'+['鹿','梨','石'][i]+'</span><div><b>'+
     names()[i]+'　'+role(i)+'</b><small>'+(s.phase==='blind'?'未发牌':s.hands[i].length+' 张')+' · '+points(W.totals(match)[i])+' 分</small></div><em>'+
     (turn?'思考中…':actionText(e))+'</em></div>';
 }
@@ -168,7 +168,7 @@ function draw(){
     '<div class="pit">'+pit+'<small>'+head+'</small></div>'+seat((v+1)%3)+'</div>'+
     '<div class="center"><small class="notice">'+notice+'</small><h2>'+phase+'</h2>'+
     (p?fan(p.cards):'<div class="pattern">◆</div>')+'<p>'+note+'</p></div></div>'+
-    '<div class="desk"><div class="strip"><b>'+names()[v]+' · '+role(v)+(blind?'':'　'+s.hands[v].length+' 张')+'　'+points(W.totals(match)[v])+' 分</b>'+
+    '<div class="desk"><div class="strip">' + (window.SeatPlays?.(s,v,W,true)||'') + '<b>'+names()[v]+' · '+role(v)+(blind?'':'　'+s.hands[v].length+' 张')+'　'+points(W.totals(match)[v])+' 分</b>'+
     '<small>4 最小　K ‹ A ‹ 2 ‹ 3</small>'+(!blind?button('sort','理牌 · '+['升序','降序','同点'][sort]):'')+
     '</div><div id="hand"></div><div id="feedback" aria-live="polite"></div><div id="moves"></div></div>';
   controls();
@@ -219,6 +219,7 @@ function log(){
   open('log','本局牌谱','<p>'+rule().desc+'</p>'+contract+(moves||'<p>尚未行动</p>'),button('back','继续游戏','primary'));
 }
 function settlement(){
+  globalThis.ArcadeShowdown?.solo(game(),W,names());
   const s=game(),total=W.totals(match),done=complete(match),soloWin=s.winner===s.owner;
   const title=match.shared?(soloWin?'坑主独胜':'联手获胜'):s.delta[0]>0?'你赢了！':'惜败一局';
   const leaders=names().filter((_,i)=>total[i]===Math.max(...total)).join('、');

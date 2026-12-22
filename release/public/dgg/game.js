@@ -132,7 +132,7 @@
   }
   function seat(i) {
     const m=s.history.findLast(a=>a.i===i);
-    return `<div class="seat seat${i} ${s.turn===i?'turn':''}">
+    return `<div class="seat seat${i} ${s.turn===i?'turn':''}">${window.SeatPlays?.(s,i,E,false)||''}
       <div class="animal"><i></i></div>
       <div><b>${names[i]} <em>${identity(i)}</em></b>
       <span class="count ${s.hands[i].length<=5?'low':''}">${s.hands[i].length} 张${s.open.includes(i)?' · 明':''}</span>
@@ -197,7 +197,7 @@
     active();
     if (s.result) return end();
     app.innerHTML=`<div class="game">${tableView()}
-      <section class="rack">
+      <section class="rack">${window.SeatPlays?.(s,0,E,true)||''}
       <div class="row"><b>你 · ${identity(0)} <em>${s.hands[0].length} 张${s.open.includes(0)?' · 明':''}</em></b>
       <div>${button('speed',fast?'快放中':'加速')}${button('history','牌谱'+(s.open.some(i=>i>=0)?' · 明牌':''))}${button('sort',grouped?'按点数':'按张数')}</div></div>
       <div class="actions"><div role="status" id="msg"></div><div id="moves"></div></div>
@@ -225,6 +225,7 @@
   }
   function playerWon() {return s.result.won===(s.leg===0 || s.lord===0);}
   function end() {
+    globalThis.ArcadeShowdown?.solo(s,E,names);
     const r=s.result, win=playerWon(), long=s.config.limit===5, last=long && s.config.round===5;
     const order=E.seats.slice().sort((a,b)=>r.totals[b]-r.totals[a]);
     const place=r.totals.filter(v=>v>r.totals[0]).length+1;

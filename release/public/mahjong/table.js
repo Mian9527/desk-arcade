@@ -33,7 +33,7 @@ window.MJTable=(()=>{
         '<div class="name"><strong title="'+esc(p.name)+'">'+esc(p.name)+'</strong>'+
         '<b class="points '+(p.total<0?'negative':'')+'">'+score(p.total)+' 分</b></div>'+
         (badge?'<small class="'+(p.hu?'won':'')+'">'+badge+'</small>':'')+
-        '</div></div>'+(rel===0?'':'<div class="tiles '+positions[rel]+'">'+bench(p)+'</div>');
+        '</div></div>'+(p.lastOut==null?'':'<div class="last-discard '+positions[rel]+'" aria-label="最近出牌">'+tile(face(p.lastOut))+'</div>')+(rel===0?'':'<div class="tiles '+positions[rel]+'">'+bench(p)+'</div>');
     }).join('');
   }
   function rivers({me,game:g}){

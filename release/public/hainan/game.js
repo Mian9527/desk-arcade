@@ -159,7 +159,7 @@
     const s=state,v=E.view(s,0),i=E.actor(s),my=i===0;
     const river=j=>{
       const p=v.players[j];
-      return `<div class="river r${j}"><small>${names[j]} · ${p.river.length}</small><div>${p.river.map((t,k)=>tile(t,s.last?.i===j && k===p.river.length-1?'fresh':'')).join('')}</div></div>`;
+      return `<div class="river r${j}"><small>${names[j]} · ${p.river.length}</small><div>${(p.lastOut?.length?'<span class="seat-discard" data-front="'+j+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.map((t,k)=>tile(t,s.last?.i===j && k===p.river.length-1?'fresh':'')).join('')}</div></div>`;
     };
     const focus=v.pick || s.last;
     const event=s.events.at(-1);
@@ -189,6 +189,7 @@
       `<tr><td>${r.reason}</td>${r.row.map(n=>'<td class="'+(n>0?'plus':'')+'">'+score(n)+'</td>').join('')}</tr>`).join('')}</tbody></table>`;
   }
   function result() {
+    globalThis.ArcadeShowdown?.solo(state,E,names,{tiles:true});
     const s=state,{winner:w,from,t,info,delta,ledger}=s.result,p=s.players[w],more=s.index+1<s.limit;
     const top=Math.max(...s.scores),leaders=seats.filter(j=>s.scores[j]===top);
     const title=w<0?'流局':names[w]+({self:'自摸',tail:'补尾开花',rob:'抢杠胡',ron:'胡牌'})[info.way];

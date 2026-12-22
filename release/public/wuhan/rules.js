@@ -266,7 +266,7 @@ const Wuhan = (() => {
     } else {
       p.hand=without(p.hand,[t]);
       if(kind==='打') {
-        p.river.push(t);
+        p.river.push(t);p.lastOut=[t];
         return offer(s,id,t,false);
       }
       p.bonus.push({kind,t});

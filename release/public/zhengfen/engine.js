@@ -100,6 +100,7 @@
     return s;
   }
   function deal(s,leader) {
+    s.front=[];
     let x=(s.seed + Math.imul(s.round+1,0x9e3779b9))>>>0;
     function random(n) {
       x=(Math.imul(x,1664525)+1013904223)>>>0;
@@ -173,6 +174,7 @@
       s.passed.push(who);
     }
     s.log.push({who,cards:cards.slice(),move:cards.length?s.top:null,trick:s.trick});
+    (s.front??=[])[who]=cards.slice();
     s.history.push(cards.slice());
     for(let j=1;j<s.count;j++) {
       const i=(who+j)%s.count;

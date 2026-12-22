@@ -98,7 +98,7 @@
       <div class="caption"><b>${names[i]}${i===g.dealer?'<em>庄</em>':''}${p.ready?'<em>听</em>':''}</b><span>${signed(g.total[i])} 分</span></div>
       <div class="sub">✿ ${p.f.length}　手牌 ${p.h.length} 张 ${partner?'· 互包':''}</div>
       <div class="melds">${setText(p,i)}</div>
-      <div class="river">${p.river.slice(-12).map(t=>tile(t)).join('')||'<small>尚未出牌</small>'}</div></section>`;
+      <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.slice(-12).map(t=>tile(t)).join('')||'<small>尚未出牌</small>'}</div></section>`;
   }
   function details(){
     open('明牌簿',seats.map(i=>{
@@ -137,6 +137,7 @@
     else if(p.ready&&list.length===1&&list[0].k==='out')timer=setTimeout(()=>move(list[0]),fast?220:690);
   }
   function finish(){
+    globalThis.ArcadeShowdown?.solo(g,E,names,{tiles:true,label:t=>E.tiles[t]});
     playing=false;active(false);
     const {winner:i,kind,t,delta,sc,from}=g.result,over=g.round===g.length,top=Math.max(...g.total);
     const who=names.filter((_,j)=>g.total[j]===top).join('、');

@@ -34,6 +34,7 @@
  <script defer src="tide.js"></script>
  <script defer src="app.js"></script>
 <link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="/guide.css">
 </head>
 <body>
  <main id="game">
@@ -42,6 +43,7 @@
    <a href="/" class="back hallReturn" id="hall">‹ 返回街机厅</a>
    <button class="back" id="menu" hidden><i data-icon="back"></i>主菜单</button>
    <div class="utilities">
+    <button id="readingRules" commandfor="guide" command="show-modal">玩法</button>
     <button id="audio" title="声音" aria-label="声音" aria-pressed="false"><i data-icon="mute"></i></button>
     <button id="prefs" title="阅读设置" aria-label="阅读设置"><i data-icon="gear"></i></button>
     <button id="memo" title="随手记 B" aria-label="随手记"><i data-icon="note"></i></button>
@@ -91,5 +93,11 @@
  <div id="toast" role="status" hidden></div>
  <input type="file" id="upload" accept=".json,application/json" hidden>
  <section id="pad" hidden><div><strong>随手记</strong><button id="return">返回　Esc</button></div><textarea spellcheck="false" aria-label="随手记内容"></textarea></section>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">雾港来信 · 玩法</h2><ul>
+<li><strong>追查来信</strong>追查七封信和一段录音，寻找失踪的妹妹。</li>
+<li><strong>调查</strong>按 Q、W、E 在现场笔记、留声片段和台里连线间切换。按 J 查看手记，按 H 获取提示。</li>
+<li><strong>委托与结局</strong>磁带委托要对齐起音和尾音，核对总秒数，也可以继续主线。不同决定通往五个结局。重玩章节前可手动存档。</li>
+</ul><form method="dialog"><button class="close">知道了</button></form></dialog>
 </body>
 </html>

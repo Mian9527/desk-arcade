@@ -147,6 +147,7 @@
     const v=view(g), combo=classify(cards,g.r), error=check(v,cards,combo);
     if(error) throw Error(error);
     const seat=g.turn;
+    (g.front??=[])[seat]=cards.slice();
     g.history.push({seat,cards:combo?.cards || [],name:combo?.name || '过牌'});
     if(combo){
       g.top=combo; g.owner=seat; g.passes=0; g.must=null;

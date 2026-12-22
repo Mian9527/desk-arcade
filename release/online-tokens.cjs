@@ -8,6 +8,7 @@ games.tianjiu=cardGame('tianjiu',4,'首家可打一至四张组合，跟牌须�
   const s=e.start({rule:mode}),face=id=>e.tiles[id].name+' '+e.tiles[id].dots;
   return {frame(){
     const hand=s.hands[s.turn],f=handTable(s.hands,s.turn,face,`${seat(s.dealer)}坐庄 · 已收 ${s.history.length} 墩`,{
+      reveal:undefined,
       scores:s.columns,center:s.table.map(m=>({label:seat(m.seat)+(m.down?' 暗垫 '+m.count+' 张':' '+m.face.name),cards:m.ids.map(face)}))
     });
     if(s.winner!=null)return {...f,...result(s.delta,s.winner)};
@@ -42,6 +43,7 @@ function play(id,e,s,face){
     if(offered!=null)center.push({label:'待接牌',cards:[face(offered)]});
     if(row.length)center.push({label:'最近入河',cards:row.slice(-10).map(face)});
     const f=handTable(hands,turn,face,`${seat(s.dealer)}坐庄 · 余 ${(s.deck||s.stock).length} 张`,{
+      reveal:undefined,
       view(me){
         const piles=players.flatMap((p,i)=>{
           const sets=p.melds||p.ms||p.gs||p.groups;

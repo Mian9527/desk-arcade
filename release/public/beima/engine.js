@@ -130,7 +130,7 @@ const Beima = (() => {
   function view(s,seat) {
     const {mode,dealer,up,wild,indicator,phase,turn,kong,pending}=s;
     const players=s.players.map((p,i)=>({
-      river:p.river.slice(),length:p.hand.length,
+      river:p.river.slice(),lastOut:p.lastOut,length:p.hand.length,
       melds:p.melds.map(a=>({type:a.type,tiles:a.type==='暗杠' && i!==seat?[]:a.tiles.slice()}))
     }));
     return {mode,dealer,up,wild,indicator,phase,turn,kong,pending:pending && {...pending},players,
@@ -213,7 +213,7 @@ const Beima = (() => {
       }
       const rob=input[0]==='u';
       p.hand=without(p.hand,[t]);
-      if(!rob)p.river.push(t);
+      if(!rob){p.river.push(t);p.lastOut=[t];}
       s.event={seat:i,text:rob?'补杠':'出牌',tile:t};
       s.phase='claim';s.pending={from:i,tile:t,rob};s.drawn=null;
       return s;

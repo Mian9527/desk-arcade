@@ -222,7 +222,7 @@ const Ganma = (() => {
       p.melds.push({kind,tiles,from:i});return draw(s,i,true);
     }
     remove(p.hand,t);
-    if(kind==='打'){p.river.push(t);s.discards++}
+    if(kind==='打'){p.river.push(t);p.lastOut=[t];s.discards++}
     s.pending={t,rob:kind==='补杠',pos:-1};advance(s);
   }
 

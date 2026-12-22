@@ -60,6 +60,7 @@ const Wakeng = (() => {
   }
   function check(ok){if(!ok)throw Error('牌局数据不合法')}
   function deal(s,deck){
+    s.front=[];
     check(valid(deck,52));
     s.deck=deck.slice();
     s.hands=ids(3).map(i=>deck.slice(0,48).filter((_,j)=>j%3===i));
@@ -102,10 +103,12 @@ const Wakeng = (() => {
       check(phase==='play'&&Array.isArray(a));
       if(!a.length){
         check(s.pile);
+        (s.front??=[])[i]=[];
         if(++s.passes===2){s.pile=null;s.passes=0}
       }else{
         const p=shape(a,rule);
         check(beats(p,s.pile)&&a.every(c=>s.hands[i].includes(c)));
+        (s.front??=[])[i]=a.slice();
         s.hands[i]=s.hands[i].filter(c=>!a.includes(c));
         s.pile={...p,seat:i,cards:a.slice()};
         s.passes=0;

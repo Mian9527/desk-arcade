@@ -208,6 +208,7 @@
         if(!g.team.includes(p)) g.team.push(p);
       }
     }
+    (g.front??=[])[p]=cards.slice();
     g.trick.push({p,cards});
     g.turn=(p+1)%g.n;
     if(g.trick.length===g.n) {

@@ -214,7 +214,7 @@ const Guima = (() => {
       }else if(k==='add'){
         offerTile(s,t,true);
       }else{
-        remove(p.hand,t);p.river.push(t);p.turns++;s.discards++;
+        remove(p.hand,t);p.river.push(t);p.lastOut=[t];p.turns++;s.discards++;
         if(k==='ready') p.ready=true;
         const rush=chicken(s.r,t) && !s.first[t];
         if(rush) s.first[t]={from:i,at:s.discards};

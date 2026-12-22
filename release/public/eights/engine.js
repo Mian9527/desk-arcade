@@ -25,6 +25,7 @@
   }
 
   function deal(s) {
+    s.front=[];
     s.round++;
     s.turn = (s.round - 1) % s.n;
     s.stock = shuffle(s, Array.from({length:52}, (_, i) => i));
@@ -60,6 +61,7 @@
     const seat = s.turn;
     const hand = s.hands[seat];
     hand.splice(hand.indexOf(card), 1);
+    (s.front??=[])[seat]=[card];
     s.pile.push(card);
     s.color = wild(card) ? color : suit(card);
     s.moves.push(wild(card) ? 52 + suit(card) * 4 + color : card);
@@ -80,6 +82,7 @@
       s.log.push({type:'shuffle'});
     }
     if (!s.stock.length) {
+      (s.front??=[])[seat]=[];
       s.log.push({type:'pass', seat});
       if (++s.passes >= s.n) settle(s, true);
     } else {

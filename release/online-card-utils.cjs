@@ -42,7 +42,7 @@ function tips(f,hand,face,choices){
 }
 function handTable(hands,turn,face,status,extra={}){
   return {turn,status,actions:[],details:hands.map(h=>'余 '+h.length+' 张'),
-    view:me=>({hand:hands[me].map(face)}),...extra};
+    reveal:()=>hands.map(hand=>hand.map(face)),view:me=>({hand:hands[me].map(face)}),...extra};
 }
 function topScores(scores){
   const high=Math.max(...scores);

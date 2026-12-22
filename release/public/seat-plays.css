@@ -1,0 +1,77 @@
+/* Each public play travels with its seat, including a rotated local viewer. */
+:where(:has(> .seat-play)){position:relative}
+.seat-play[data-play-seat]{
+  display:flex;position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);
+  flex-flow:row wrap;align-items:center;justify-content:center;gap:2px;
+  width:max-content;max-width:min(94vw,max(100%,64px));z-index:3;pointer-events:none;
+  font:700 clamp(14.4px,1.26vw,19.2px)/1.15 system-ui,sans-serif;
+  color:#ffdf8b;text-shadow:0 1px 2px #071e29;letter-spacing:0;white-space:nowrap;
+}
+.seat-play.own-play{top:auto;bottom:calc(100% + 3px)}
+.seat-play[data-play-seat]>.front-card{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;
+  width:auto;min-width:1.65em;height:2.4em;padding:0 .16em;
+  font:inherit;font-variant-numeric:tabular-nums;color:#172738;background:#fffbed;border-radius:.24em;
+  text-shadow:none;box-shadow:0 1px 3px #001a2b80;white-space:nowrap;
+}
+.seat-play[data-play-seat]>.red-suit{color:#b52a32}
+@media(max-width:600px){.seat-play[data-play-seat]{font-size:13.2px;gap:1px}}
+
+.previous-play{opacity:.78}
+
+.seat-play[data-play-seat]>.front-card>span{position:static;font:inherit;color:inherit;line-height:1}
+
+/* Outlying seats face inward. Seats across the upper rail play down. */
+:is(.player.p3,:is([data-card-table=chudi],[data-card-table=shuangkou]) .seat.s3,:is([data-card-table=paoyao],[data-card-table=redten]) .seat.seat3,[data-card-table=gouji] .seat.p4,[data-card-table=gouji] .seat.p5,#left,
+ [data-card-table=baohuang] .seat.s4,[data-card-table=daban] .rivals .seat:nth-child(3))>.seat-play:not(.own-play){
+ top:50%;left:calc(100% + 8px);transform:translateY(-50%)
+}
+:is(.player.p1,:is([data-card-table=chudi],[data-card-table=shuangkou],[data-card-table=baohuang]) .seat.s1,:is([data-card-table=paoyao],[data-card-table=redten]) .seat.seat1,[data-card-table=gouji] .seat.p1,[data-card-table=gouji] .seat.p2,#right,
+ [data-card-table=daban] .rivals .seat:nth-child(4))>.seat-play:not(.own-play){
+ top:50%;left:auto;right:calc(100% + 8px);transform:translateY(-50%)
+}
+.seat-play[data-play-seat]>.front-card{position:relative;inset:auto;margin:0}
+[data-card-table=pdk] .me:has(.own-play){position:relative}
+[data-card-table=pdk] #self:has(.own-play){position:static}
+[data-card-table=tractor] .seat .minis,[data-card-table=chao] .seat .spread,
+[data-card-table=zhaojia] .seat .spread{zoom:1.2}
+:is(.pos0,.s0).seat :is(.minis,.spread){order:-1}
+:is(.pos3,.s3).seat :is(.minis,.spread){justify-content:flex-end}
+:is(.pos1,.s1).seat :is(.minis,.spread){justify-content:flex-start}
+[data-card-table=zhaojia] .seat:first-child .spread{justify-content:flex-end}
+[data-card-table=zhaojia] .seat:nth-child(3) .spread{justify-content:flex-start}
+[data-card-table=zhaojia] .seat:last-child{display:flex;flex-direction:column}
+[data-card-table=zhaojia] .seat:last-child .spread{order:-1}
+[data-card-table=hearts] .trick .tile,[data-card-table=gongzhu] .center .card,
+[data-card-table=whist] .cross .laid{scale:1.2}
+[data-card-table=hearts] .place1,[data-card-table=whist] .laid.p1,[data-card-table=gongzhu] .center .p3{translate:-3vw 0}
+[data-card-table=hearts] .place3,[data-card-table=whist] .laid.p3,[data-card-table=gongzhu] .center .p1{translate:3vw 0}
+
+/* Leave the full river in flow. Reserve space on its inward edge for the public discard. */
+:where(*:has(>.seat-discard[data-front])){position:relative}
+*:has(>.seat-discard[data-front="0"]){padding-top:var(--front-height,3.6em)}
+*:has(>.seat-discard[data-front="2"]){padding-bottom:var(--front-height,3.6em)}
+*:has(>.seat-discard[data-front="1"]){padding-left:var(--front-width,3em)}
+*:has(>.seat-discard[data-front="3"]){padding-right:var(--front-width,3em)}
+.seat-discard[data-front]{display:inline-flex;position:absolute;z-index:1;align-items:center;justify-content:center;gap:2px;background:#ffda87;border-radius:5px;padding:2px;box-shadow:0 1px 5px #001d2a70;margin:0;pointer-events:none;zoom:1.2}
+.seat-discard[data-front="0"]{top:0;left:50%;transform:translateX(-50%)}
+.seat-discard[data-front="2"]{bottom:0;left:50%;transform:translateX(-50%)}
+.seat-discard[data-front="1"]{left:0;top:50%;transform:translateY(-50%)}
+.seat-discard[data-front="3"]{right:0;top:50%;transform:translateY(-50%)}
+[data-card-table=sandayi] .tricks .row{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:4px 4vw}
+.tricks [data-place="0"]{grid-area:2/2}
+.tricks [data-place="2"]{grid-area:1/2}
+.tricks [data-place="1"]{grid-area:1/3/3}
+.tricks [data-place="3"]{grid-area:1/1/3}
+.tricks [data-place] .card{zoom:1.2}
+
+.seat-play[data-play-seat]:has(>.front-card:nth-child(5)){
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-right:1em;
+}
+.seat-play[data-play-seat]>.front-card{justify-self:start}
+.seat-play[data-play-seat].own-play{max-width:min(88vw,max(100%,170px))}
+
+[data-card-table=whist] .cross .laid.p0{top:.93em}
+[data-card-table=whist] .cross .laid.p2{top:-.93em}
+[data-card-table=hearts] .trick .place0{translate:0 .045em}
+[data-card-table=hearts] .trick .place2{translate:0 -.045em}

@@ -232,7 +232,7 @@ function act(g,index){
   if(k==='drop'||k==='ready'){
     const area=k==='ready'&&g.mode==='four'?'lock':'hand';
     p[area]=minus(p[area],t);
-    g.last={from:i,t,hidden:k==='ready'};p.river.push(t);g.drawn=null;
+    g.last={from:i,t,hidden:k==='ready'};p.river.push(t);p.lastOut=[k==='ready'?-1:t];g.drawn=null;
     if(k==='ready'){p.ready=true;p.cover=p.river.length-1;draw(g,(i+1)%4,false)}
     else offers(g,true);
     return;

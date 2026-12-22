@@ -230,7 +230,7 @@ const Hangma = (() => {
    s.called=true;s.kong++;s.dark=m.kind==='暗杠';
    say(s,i,m.kind+(s.dark?'':label(t)));draw(s,i,true);return;
   }
-  p.h=minus(p.h,t);p.river.push(t);
+  p.h=minus(p.h,t);p.river.push(t);p.lastOut=[t];
   p.winds=(p.winds>=0&&(t>=27||t===s.j)&&!p.sets.length)?p.winds+1:-1;
   p.fly=m.kind==='飘'?p.fly+1:0;
   p.carry=p.fly?s.kong:0;

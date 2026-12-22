@@ -106,7 +106,7 @@
   function seat(i) {
     const g=game,place=g.order.indexOf(i),last=g.log.findLast(e=>e.id===i&&e.trick===g.trick);
     const state=place>=0?faces[place]:i===g.turn?'出牌中':last?.pass?'已过':g.owner===i?'占先':who(i);
-    return `<section class="seat ${i===g.turn?'current':''}"><div><b>${name(i)}</b> <small>${state}</small></div>
+    return `<section class="seat ${i===g.turn?'current':''}">${i===(human()?g.turn:0)?'':window.SeatPlays?.(g,i,E,false)||''}<div><b>${name(i)}</b> <small>${state}</small></div>
       <strong>${g.hands[i].length} <small>张</small></strong>
       <div>抓 ${g.captures[i]}　炸 ${signed(g.bombs[i])}</div>
       ${g.target?`<div>累计 ${g.scores[i]}</div>`:''}</section>`;
@@ -164,11 +164,12 @@
         <div class="played ${m.power===2?'explode':''}">${[...new Set(m.cards)].map(r=>`<span class="${E.points([r])?'red':''}">${E.label(r)}<small>×${m.cards.filter(x=>x===r).length}</small></span>`).join('')}</div>`:`<strong>${name(g.turn)}领出</strong><p>${g.last?'上墩　'+moveText(g.last.top):'5 算 5 分　·　10 和 K 各算 10 分'}</p>`}</div>
         <div class="latest">${prev?entry(prev):'头游 +'+t.bonus+'　·　'+t.minimum+' 张起计炸分　·　'+(t.onWin?'收墩才记':'出炸就记')}</div>
       </section>
-      <div class="rack">${handArea()}</div>
+      <div class="rack">${window.SeatPlays?.(g,human()?g.turn:0,E,true)||''}${handArea()}</div>
       ${control()}
     </section>`;
   }
   function results(){
+    globalThis.ArcadeShowdown?.solo(game,E,name);
     const g=game,over=g.phase==='over',last=g.history.at(-1),winner=last.standings[0];
     const title=over?(g.people===1?(winner===0?'你赢了！':name(winner)+' 获胜'):(name(winner)+' 获胜')):'本局结算';
     return panel(title,`<p>${summary()}　·　${over?'最终':'累计'}排名　${last.standings.map(name).join(' › ')}</p>

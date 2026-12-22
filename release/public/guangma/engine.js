@@ -210,7 +210,7 @@ const Guangma = (() => {
       g.offer.answers.push(a);poll(g);
     }else if(a==='h')settle(g,[i]);
     else if(a[0]==='d'){
-      remove(p.hand,t);p.river.push(t);
+      remove(p.hand,t);p.river.push(t);p.lastOut=[t];
       note(g,names[i]+' 打出 '+face(t));
       offer(g,i,t,'claim');
     }else if(a[0]==='b'){

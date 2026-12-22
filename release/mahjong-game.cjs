@@ -175,7 +175,7 @@ function discard(g,i,id){
   if(!R.legal(p.hand,p.lack,p.hu>0,p.drawn).includes(id))
     throw Error(p.hu?'胡牌后只能打刚摸的牌':'请先打完缺门牌（'+R.suits[p.lack]+'）');
   p.hand.splice(p.hand.indexOf(id),1);
-  p.river.push(id);
+  p.river.push(id);p.lastOut=id;
   p.drawn=null;
   g.last={seat:i,id,kind:'discard'};
   offerTile(g,i,id);
@@ -296,7 +296,7 @@ function view(g,me){
   const players=g.players.map((p,i)=>{
     const self=i===me;
     const publicInfo={name:p.name,face:p.face,total:p.total,delta:p.delta,hu:p.hu,count:p.hand.length,
-      river:p.river.slice(),won:p.won.slice(),
+      river:p.river.slice(),lastOut:p.lastOut,won:p.won.slice(),
       melds:p.melds.map(({kind,t,from})=>kind==='hidden'&&!self&&!ended?{kind}:{kind,t,from}),
       lack:choosing&&!self?null:p.lack};
     if(choosing)publicInfo.ready=g.phase==='exchange'?!!p.give:p.lack!==null;

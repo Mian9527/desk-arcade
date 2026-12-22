@@ -82,7 +82,7 @@ function seat(i){
 function river(i){
   const p=s.players[i];
   return `<section class="river pos${i}">${seat(i)}<div class="melds">${sets(p)}</div>
-    <div class="discards">${p.river.map((t,k)=>tile(t,s.last?.from===i&&k===p.river.length-1&&!['add'].includes(s.phase)?'recent':'')).join('')}</div></section>`;
+    <div class="discards">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.map((t,k)=>tile(t,s.last?.from===i&&k===p.river.length-1&&!['add'].includes(s.phase)?'recent':'')).join('')}</div></section>`;
 }
 function label(a){
   if(a.tiles)return a.kind+' '+a.tiles.map(name).join(' ');
@@ -189,6 +189,7 @@ function help(){
 }
 
 function end(){
+  globalThis.ArcadeShowdown?.solo(s,E,names,{tiles:true});
   const a=s.result,p=s.players[a.winner],over=s.round===s.length;
   const leaders=E.seats.filter(i=>s.scores[i]===Math.max(...s.scores));
   show(a.winner<0?'流局':names[a.winner]+' · '+a.kind+'　'+(a.winner===0?'胜':'负'),

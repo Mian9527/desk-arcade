@@ -88,7 +88,7 @@ function seat(i,trick,winner){
  return `<div class="seat ${turn?'turn':''} ${winner===i?'winner':''}">
  <div class="who"><u>${['南','东','北','西'][i]}</u><strong>${players[i]}</strong>
  <b class="${i===g.dealer?'lord':''}">${role}</b><small>${g.hands[i].length} 张</small></div>
- ${play?spread(play.cards):`<div class="backs">${turn?phases[g.phase]+'中':i===0?'我的位置':'<i></i><i></i><i></i>'}</div>`}
+ ${play?spread(play.cards):!showLast&&g.front?.[i]?spread(g.front[i]):`<div class="backs">${turn?phases[g.phase]+'中':i===0?'我的位置':'<i></i><i></i><i></i>'}</div>`}
  </div>`;
 }
 function scoreboard(){
@@ -167,6 +167,7 @@ function standings(){
  return `<table><thead><tr><th>名次</th><th>牌友</th><th>本局</th><th>累计</th></tr></thead><tbody>${[0,1,2,3].sort((a,b)=>g.scores[b]-g.scores[a]).map(i=>`<tr class="${i===0?'mine':''}"><td>${1+g.scores.filter(s=>s>g.scores[i]).length}</td><td>${players[i]} ${g.dealer===i?'· 庄':''}</td><td>${g.result?signed(g.result.delta[i]):'—'}</td><td>${signed(g.scores[i])}</td></tr>`).join('')}</tbody></table>`;
 }
 function result(){
+  globalThis.ArcadeShowdown?.solo(g,E,players);
  const a=g.result,last=g.history.at(-1),done=g.length===g.round;
  return `<section class="result">
  <div class="eyebrow">${rules().name}　 /　 第 ${g.round} 局　 /　 ${players[g.dealer]}坐庄 · ${trump()}</div>

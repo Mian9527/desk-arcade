@@ -107,9 +107,9 @@ test('干瞪眼 · 开局按庄家轮发，牌堆、手牌和汇总信息正确'
   }
   assert.deepEqual(Game.shuffle().sort((a,b)=>a-b),packFor(4));
 });
-test('干瞪眼 · 2 至 6 人从任意庄位逆时针发牌、出牌、过牌与全桌补牌',()=>{
+test('干瞪眼 · 2 至 6 人从任意庄位逆时针发牌、出牌、过牌与默认全桌补牌',()=>{
   for(let n=2;n<=6;n++)for(let d=0;d<n;d++){
-    const g=game(n,{all:true},d),last=packFor(n).length-1;
+    const g=game(n,{},d),last=packFor(n).length-1;
     const order=Array.from({length:n},(_,i)=>(d-i+n)%n);
     for(const [i,seat] of order.entries())assert.ok(g.players[seat].hand.includes(last-i));
     const card=g.players[d].hand.find(id=>id%54<52);
@@ -203,8 +203,15 @@ test('干瞪眼 · 三炸四炸同长度可跳，王炸最大，打出的炸弹�
   assert.deepEqual(g.players.map(p=>p.delta),[-8,24,-16]);
   assert.equal(g.players[1].wins,1);
 });
+test('干瞪眼 · 第四炸仍可压牌，炸弹封顶八倍，关牌单独结算',()=>{
+  const g=sample([[0,1,2,20],[21],[52,53],[8,9,10,22],[4,5,6,23]]);
+  play(g,0,1,2);play(g,4,5,6);play(g,8,9,10);play(g,52,53);
+  assert.equal(g.bombs,4);
+  assert.deepEqual(g.players.map(p=>p.delta),[-8,-16,40,-8,-8]);
+  assert.deepEqual([0,1,2,3,4,12].map(R.bombMultiplier),[1,2,4,8,8,8]);
+});
 test('干瞪眼 · 连续过牌才收圈，接牌后此前放弃者可再次接牌',()=>{
-  const g=sample([[0,28],[4,36],[8,16]],[53,52]);
+  const g=sample([[0,28],[4,36],[8,16]],[53,52],{all:false});
   play(g,0);pass(g);play(g,4);pass(g);
   assert.equal(g.turn,2);play(g,8);pass(g);const event=pass(g);
   assert.equal(g.turn,2);assert.equal(g.trick,2);assert.equal(g.top,null);

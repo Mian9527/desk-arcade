@@ -240,3 +240,10 @@ summary{cursor:pointer;color:var(--green)}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{transition:none!important;animation:none!important}
 }
+
+.rivers{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto)}
+.rivers .seat:nth-child(2){grid-area:1/1/2/-1}
+.rivers .seat:first-child{grid-area:2/2}
+.rivers .seat:last-child{grid-area:3/1/4/-1}
+.rivers .seat{min-width:0;grid-template-columns:auto minmax(0,1fr)}
+@media(max-width:640px){.rivers .seat{display:block}}

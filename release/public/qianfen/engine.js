@@ -63,6 +63,7 @@
     return ()=>{ x=(Math.imul(1664525,x)+1013904223)>>>0; return x/4294967296; };
   }
   function deal(g) {
+    g.front=[];
     const t=tables[g.table], deck=[];
     for(let i=0;i<t.packs*4;i++) deck.push(...t.ranks);
     const rand=random(g.seed+Math.imul(g.history.length,2654435761));
@@ -146,6 +147,7 @@
       if(g.order.length===2) {collect(g);settle(g);}
       else g.turn=nextSeat(g,id);
     }
+    (g.front??=[])[id]=cards.slice();
     g.actions.push(cards.slice());
     return g;
   }

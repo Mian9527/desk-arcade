@@ -53,7 +53,7 @@
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)D.close();
   });
   function rules(){
-    modal('四川麻将玩法','<label class="motionRow" data-manual>牌面动效<select aria-label="牌面动效" id="motion">'+window.MJMotion.options()+'</select></label><div class="rules">'+
+    modal('四川麻将 · 玩法','<label class="motionRow" data-manual>牌面动效<select aria-label="牌面动效" id="motion">'+window.MJMotion.options()+'</select></label><div class="rules">'+
       '<p><b>血战到底</b>　胡牌后退场，其余人继续，直到三家胡牌或摸完牌墙。</p>'+
       '<p><b>血流成河</b>　胡后锁定手牌，能多次接炮和自摸。继续摸打时只能打刚摸的牌，可杠但不能改变听口。</p>'+
       '<p><b>换三张</b>　庄家 14 张，其他人 13 张。各选三张同花色牌，四家确认后统一随机顺时针、逆时针或对家交换，再选一门定缺。</p>'+
@@ -61,7 +61,7 @@
       '<p><b>出牌</b>　庄家先出，向右逆时针摸打。先打完缺门牌，不能碰、杠或胡缺门。点牌再点「出牌」，也可双击或选好后右键出牌。可碰、杠，不能吃。</p>'+
       '<p><b>胡牌</b>　四组顺子或刻子加一对将，或七对。胡优先于碰杠，支持一炮多响。过胡后，下一次摸牌前只能胡更高分的牌。</p>'+
       '<p><b>计分</b>　平胡 1 分，每番翻倍，四番封顶 16 分。对对胡、每根、自摸、抢杠胡、杠上花、杠上炮、海底各加一番。清一色、七对、金钩钓各加两番，龙七对三番含首根。癞子不算根。</p>'+
-      '<p><b>结算</b>　点炮者付分，自摸由其他在场玩家各付一份。直杠由出牌者付 2 分，暗杠每家 2 分，补杠每家 1 分，可抢补杠。牌墙摸完，未听或花猪退杠分，花猪赔每个非花猪 16 分，其余未胡未听者按听牌者最大牌型赔分。首胡者下局坐庄，无人胡则轮庄。</p></div>','wide');
+      '<p><b>结算</b>　点炮者付分，自摸由其他在场玩家各付一份。直杠由出牌者付 2 分，暗杠每家 2 分，补杠每家 1 分，可抢补杠。牌墙摸完，未听或花猪退杠分，花猪赔每个非花猪 16 分，其余未胡未听者按听牌者最大牌型赔分。首胡者下局坐庄，无人胡则轮庄。</p></div><button class="manualDone" data-do="close">知道了</button>','wide');
   }
   function home(){
     $('#face').innerHTML=avatar(face);
@@ -104,6 +104,11 @@
   }
   function results(){
     const {game:g,host,solo,canAgain,me:my}=state;
+    globalThis.ArcadeShowdown?.solo(g,R,g.players.map(p=>p.name),{
+      tiles:true,me:my,title:g.reason+' · 第 '+state.handNo+' 局',scores:g.players.map(p=>p.delta),
+      hands:g.players.map((p,i)=>p.hand.map(R.face).concat(g.log.filter(e=>e.hu&&e.seat===i).map(e=>e.t))),
+      label:R.name
+    });
     const rows=g.players.map((p,i)=>{
       const wins=g.log.filter(e=>e.hu&&e.seat===i);
       return '<li class="'+(i===my?'mine':'')+'"><div class="line">'+avatar(p.face)+'<strong>'+esc(p.name)+'</strong><span>'+
@@ -118,6 +123,7 @@
 
   function render(prev){
     const g=state?.game,playing=g&&g.phase!=='end';
+    if(!g||playing)globalThis.ArcadeShowdown?.close();
     document.body.classList.toggle('playing',!!g);
     document.body.classList.toggle('inRoom',!!state&&!g);
     $('#home').hidden=!!state;$('#lobby').hidden=!state||!!g;$('#play').hidden=!g;

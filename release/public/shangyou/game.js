@@ -135,7 +135,7 @@
     const n=s.hands.length,p=s.places.indexOf(i);
     const info=s.log.findLast(ev=>ev.seat===i);
     const last=p>=0?title(p,n):s.turn===i?'行动中':info?(info.play?.type||'不要'):'待出牌';
-    return `<div class="seat ${s.turn===i?'current':''} ${p>=0?'gone':''}">
+    return `<div class="seat ${s.turn===i?'current':''} ${p>=0?'gone':''}">${window.SeatPlays?.(s,i,E,false)||''}
       <div><b>${i+1} ${names[i]}</b> <small>${n===6?team(i):s.totals[i]+'分'}</small></div>
       <div><strong>${s.hands[i].length}</strong> 张 <span>${last}</span></div></div>`;
   }
@@ -168,7 +168,7 @@
         ${top?row(top.cards,true):`<div class="seal">${trade?'贡':s.first?'♠':'潮'}</div>`}
         <div class="trail">${trade?tradeText(trade):last?eventText(last):s.trade.length?s.trade.map(tradeText).join('　'):'按座号轮流行动，先出完争上游'}</div>
       </section>
-      <div class="status"><span>① 你　${hai?'舟队':s.totals[0]+'分'} · ${h.length}张</span>
+      <div class="status">${window.SeatPlays?.(s,0,E,true)||''}<span>① 你　${hai?'舟队':s.totals[0]+'分'} · ${h.length}张</span>
         <b id="tip" role="status"></b>${btn('sort',['理牌 · 点数','理牌 · 张数','理牌 · 花色'][sort])}</div>
       <div id="hand"></div>
       <div id="actions" class="row">
@@ -197,6 +197,7 @@
     }
   }
   function results(){
+    globalThis.ArcadeShowdown?.solo(s,E,names);
     const n=s.hands.length,hai=n===6,r=s.results.at(-1),done=s.round===E.limit(s);
     const best=Math.max(...s.totals);
     const leaders=E.range(hai?2:n).filter(i=>s.totals[i]===best);

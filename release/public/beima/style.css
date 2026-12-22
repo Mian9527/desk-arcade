@@ -175,3 +175,7 @@ th{background:#ffffff0c}
   .hand{margin:.5em 0 .65em}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.middle{display:grid;grid-template-columns:1fr 2fr 1fr}
+.middle .own{grid-area:1/2}
+@media(max-width:750px){.middle{grid-template-columns:1fr}.middle .own{grid-area:2/1}}

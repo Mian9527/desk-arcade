@@ -158,6 +158,7 @@
   }
   $('journal').onclick=journal;
   function results() {
+    globalThis.ArcadeShowdown?.solo(g,E,names);
     const r=g.result, done=g.round===g.total, diff=g.scores[0]+g.scores[2]-g.scores[1]-g.scores[3];
     const verdict=r.type==='平扣'?'平扣':(r.first?'对手':'我方')+r.type;
     const head=done&&g.total>1?'联赛'+(diff===0?'平局':diff>0?'获胜':'落败'):verdict;
@@ -241,7 +242,7 @@
       const pos=g.order.indexOf(i), count=g.hands[i].length;
       const recent=g.events.findLast(e=>e.seat===i&&e.trick===g.trick);
       const status=pos>=0?['头游','二游','三游','末游'][pos]:recent?(recent.move?recent.move.kind:'不要'):i===2?'搭档':i===0?'我方':'对手';
-      return '<div class="seat s'+i+(!g.result&&g.turn===i?' current':'')+'"><i>'+seals[i]+'</i><div><b>'+n+' <small>'+sign(g.scores[i])+'</small></b><span>'+status+' · '+count+' 张</span></div></div>';
+      return '<div class="seat s'+i+(!g.result&&g.turn===i?' current':'')+'">' + (window.SeatPlays?.(g,i,E,i===0)||'') + '<i>'+seals[i]+'</i><div><b>'+n+' <small>'+sign(g.scores[i])+'</small></b><span>'+status+' · '+count+' 张</span></div></div>';
     }).join('');
     $('turn').textContent=(g.wind!=null?names[g.wind]+'接风 · ':'')+(g.table?names[g.owner]+'占先　':'')+
       (g.result?'已收局':g.turn===0?'轮到你'+(g.table?'跟牌':'出牌'):names[g.turn]+'思考中…');

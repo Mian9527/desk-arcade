@@ -432,3 +432,11 @@ html[data-motion=slide] .piece .tile{transition:filter .21s ease,outline-color .
 
 dialog#modal{padding-block-start:0}
 dialog>header{position:sticky;top:0;z-index:5;background:#0d473f;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+
+.last-discard{position:absolute;--tw:calc(var(--river)*1.2);pointer-events:none;filter:drop-shadow(0 0 3px #ffda87);z-index:2}
+.last-discard.north,.last-discard.south{left:50%;transform:translateX(-50%)}
+.last-discard.north{top:calc(5% + var(--rack)*1.55)}
+.last-discard.south{bottom:calc(var(--bottom) + 3.1dvh)}
+#felt:has(#actions button:not([hidden])) .last-discard.south{bottom:calc(var(--bottom) + 10dvh)}
+.last-discard.west,.last-discard.east{top:var(--center);transform:translateY(-50%)}
+.last-discard.west{left:21%}.last-discard.east{right:21%}

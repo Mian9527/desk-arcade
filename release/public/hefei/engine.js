@@ -134,7 +134,7 @@ const Anhui = (() => {
       [wall[i],wall[j]]=[wall[j],wall[i]];
     }
     Object.assign(s,{wall,hands:seats.map(()=>wall.splice(0,13)),melds:seats.map(()=>[]),
-      rivers:seats.map(()=>[]),passed:seats.map(()=>[]),events:[],result:null,
+      lastOut:[], rivers:seats.map(()=>[]),passed:seats.map(()=>[]),events:[],result:null,
       pending:null,last:null,throws:0,raised:false,queue:[],first:[],sea:[],drawn:null});
     draw(s,s.dealer,false);
   }
@@ -244,7 +244,7 @@ const Anhui = (() => {
         s.hands[p]=without(h,t,4);s.melds[p].push({kind:'暗杠',t});
         draw(s,p,true);
       }else{
-        s.hands[p]=without(h,t);s.rivers[p].push(t);s.last={p,t};s.throws++;
+        s.hands[p]=without(h,t);s.rivers[p].push(t);s.lastOut[p]=[t];s.last={p,t};s.throws++;
         if(s.id==='bb' && s.throws<=4){
           s.first.push(t);
           if(s.throws===4 && s.first.every(x=>x===t) && s.melds.every(ms=>!ms.length)){

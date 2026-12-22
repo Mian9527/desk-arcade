@@ -78,10 +78,6 @@ h2>button.arcade-guide-close:is(:hover,:active){background:color-mix(in srgb,cur
 h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-height:500px){
   h2:has(> .arcade-guide-close),.arcade-guide-scroll>h2:first-child:has(> .arcade-guide-close){padding-block:5px;line-height:1.2}
-  h2>button.arcade-guide-close{--close-size:40px}
-}
-@media(pointer:coarse){
-  h2>button.arcade-guide-close{--close-size:44px}
 }
 @media(forced-colors:active){
   h2:has(> .arcade-guide-close)::before{background:Canvas}
@@ -91,10 +87,11 @@ h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outlin
 /* Only style live manuals. Shared dialogs lose the marker when their contents
    are replaced. Keep the game's controls, diagrams and return callbacks. */
 @scope (:is(
+  [data-manual-panel],
   :has(> h2 > .arcade-guide-close:not([hidden])),
   .arcade-manual, .rulebook, #modal:has(.guideTabs),
   dialog:has(#guideClose:not([hidden])),
-  :is(dialog, [role=dialog], article.sheet, article.guide, section.page,
+  :is(dialog:not(.arcade-manual-frame), [role=dialog], article.sheet, article.guide, section.page,
       section.dialog, #panel:not(#pop > div), #modal:not(:has(> section.dialog)), #dialog, section#sheet > article, #layer > article):has([data-manual])
 )){
   :scope{
@@ -103,7 +100,7 @@ h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outlin
     width:min(740px,94vw)!important;
     min-width:0!important;
     max-width:100%!important;
-    height:auto!important;
+    height:fit-content!important;
     max-height:90dvh!important;
     overflow:auto!important;
     overscroll-behavior:contain;
@@ -145,7 +142,7 @@ h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outlin
   }
   :scope > * > h2{margin:0!important}
   :is(h3,h4):not(.modalTitle h3){
-    color:#7ae4ce!important;
+    color:#ffda87!important;
     font:700 18px/1.5 system-ui,"Microsoft YaHei",sans-serif!important;
     margin:20px 0 6px!important;
     text-align:left!important;
@@ -158,7 +155,14 @@ h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outlin
     letter-spacing:normal!important;
   }
   p{margin:8px 0 14px!important}
-  :is(p,li) :is(b,strong){color:#83e7d5!important}
+  :is(p,li) :is(b,strong){color:#ffda87!important}
+  :scope > ul:has(> li > strong:first-child){list-style:none;margin:0;padding:0}
+  :scope > ul > li:has(> strong:first-child){padding:12px 0}
+  :scope > ul > li + li:has(> strong:first-child){border-top:1px solid #ffffff19}
+  :scope > ul > li > strong:first-child{display:block;margin-bottom:3px}
+  :scope > #guideClose{width:100%;min-height:44px;margin-top:6px}
+  button[aria-label="关闭"]{min-width:44px!important;min-height:44px!important;flex-shrink:0}
+  .manualDone{display:block;width:100%;min-height:44px;margin-top:12px;border:0;border-radius:12px;background:#ffda87;color:#162732;font:700 16px system-ui;cursor:pointer}
   button.arcade-guide-close{
     color:#9cf2e2!important;
     border:1px solid #40626a!important;
@@ -171,3 +175,52 @@ h2>button.arcade-guide-close:focus-visible{outline:2px solid currentColor;outlin
     :scope > :is(h2,header,.sheetHeading,.modalTitle){padding-block:5px!important}
   }
 }
+/* Legacy panels retain their own event delegation inside this top layer. */
+dialog.arcade-manual-frame:modal {
+  all:revert!important;
+  position:fixed!important;
+  inset:0!important;
+  display:block!important;
+  margin:auto!important;
+  padding:0!important;
+  width:min(740px,94vw)!important;
+  max-width:94vw!important;
+  height:fit-content!important;
+  max-height:96dvh!important;
+  border:0!important;
+  background:transparent!important;
+  overflow:visible!important;
+}
+dialog.arcade-manual-frame::backdrop{background:#03111dc9!important}
+dialog.arcade-manual-frame > [data-manual-panel]{
+  position:relative!important;inset:auto!important;margin:0!important;transform:none!important;
+  min-height:0!important;display:block!important;
+}
+[data-manual-panel] [data-manual-action]{display:none!important}
+[data-manual-panel] h2:has(>.arcade-guide-close){
+  flex:1 1 auto!important;min-width:0!important;width:100%!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+}
+[data-manual-panel] .arcade-guide-close{margin:0 0 0 auto!important;flex:none!important}
+[data-manual-panel] > button.arcade-manual-done{
+  all:unset!important;
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-height:52px!important;margin-top:6px!important;
+  padding:12px 22px!important;border-radius:14px!important;
+  text-align:center!important;cursor:pointer!important;touch-action:manipulation!important;
+  color:#2b1c05!important;background:linear-gradient(180deg,#ffda87,#e09b3d)!important;
+  font:800 16px/28px system-ui,"Microsoft YaHei",sans-serif!important;
+  letter-spacing:normal!important;text-shadow:none!important;
+  box-shadow:0 8px 22px #ffc96338!important;
+}
+[data-manual-panel] > button.arcade-manual-done:hover{filter:brightness(1.07)!important}
+[data-manual-panel] > button.arcade-manual-done:focus-visible{outline:2px solid #ffe5a7!important;outline-offset:3px!important}
+dialog[data-manual-panel][open]{display:block!important;inset:0!important;margin:auto!important;min-height:0!important}
+dialog[data-manual-panel] > .body{max-height:none;overflow:visible}
+dialog[data-manual-panel] > .dialogTitle{display:flex!important;position:sticky!important;top:0!important;z-index:10!important}
+[data-manual-panel] > :is(.tag,.eyebrow):first-child{display:none}
+[data-manual-panel] > :is(.actions,footer):has([data-manual-action]):not(:has(button:not([data-manual-action]))){padding:0!important;margin:0!important;border:0!important;min-height:0!important}
+[data-manual-panel] h2:has(>.arcade-guide-close)>small{display:none}
+[data-manual-panel]{animation:none!important;box-sizing:border-box!important} dialog:has(> [data-manual-panel]){box-sizing:border-box;width:min(740px,94vw);padding:0;border:0;background:transparent;height:fit-content;overflow:visible}
+
+.seat-discard{display:inline-flex;align-items:center;align-self:flex-start;gap:2px;padding:2px;border-radius:5px;background:#ffda87;box-shadow:0 1px 5px #001d2a70;margin-inline-end:6px;flex:none;vertical-align:middle}

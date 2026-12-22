@@ -134,7 +134,7 @@
     const dealer=prev?prev.result.next:0;
     const s={mode,limit,bonus,round:prev?prev.round+1:1,dealer,actor:dealer,turn:dealer,phase:'play',
       scores:prev?prev.scores.slice():zeros(),books:prev?prev.books.slice():[],log:[],wall:deck.slice(),tail:[],
-      hands:seats.map(()=>[]),melds:seats.map(()=>[]),rivers:seats.map(()=>[]),owned:zeros(),
+      hands:seats.map(()=>[]),melds:seats.map(()=>[]),lastOut:[], rivers:seats.map(()=>[]),owned:zeros(),
       passed:seats.map(()=>({fan:-1,skip:[]})),last:null,after:false,draw:null,steps:0,
       records:[...(prev?prev.records:[]),{deck:deck.slice(),moves:[]}]};
     if(tables[mode].wild>=0)s.tail=s.wall.splice(-2);
@@ -298,7 +298,7 @@
       drawTile(s,p,a.i);s.after=true;note(s,names[p]+' '+describe(a));
     }else if(a.type==='drop'){
       if(!km&&legal[0].type==='win')pass.fan=99;
-      remove(s.hands[p],a.t);s.rivers[p].push(a.t);
+      remove(s.hands[p],a.t);s.rivers[p].push(a.t);s.lastOut[p]=[a.t];
       note(s,names[p]+' 打出'+tile(a.t));
       reactions(s,{from:p,t:a.t,rob:false});
     }else if(a.type==='add'){

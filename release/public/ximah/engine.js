@@ -248,7 +248,7 @@ const Ximah = (() => {
     if(a.startsWith('add')){
       s.phase='rob';s.last={i:s.turn,t};log(s,who+'要补杠 '+label(t));return;
     }
-    remove(p.h,t);p.d.push(t);s.last={i:s.turn,t};s.phase='react';
+    remove(p.h,t);p.d.push(t);p.lastOut=[t];s.last={i:s.turn,t};s.phase='react';
     log(s,who+'打出 '+label(t));
   }
   function resolve(s,answers){

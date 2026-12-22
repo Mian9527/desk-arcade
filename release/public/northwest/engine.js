@@ -271,7 +271,7 @@ function step(s,move){
   }
   if(k==='win')win(s);
   else if(k==='drop'||k==='ready'){
-    p.h=without(p.h,t);p.river.push(t);
+    p.h=without(p.h,t);p.river.push(t);p.lastOut=[t];
     if(k==='ready')p.ready=true;
     offer(s,t,false);
   }else if(k==='add')offer(s,t,true);

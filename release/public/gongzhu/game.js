@@ -195,6 +195,8 @@
     const scores=E.score(g.mode,v.sales,g.piles);
     const pass=shield&&!collect&&E.human(g,g.turn);
     const stage=sell?'<div class="call"><b>'+(early?'头张亮':'卖牌')+'</b><small>'+(early?'先定头张，再看余牌':'先看手牌，再定分值')+'</small></div>':
+      E.seats.filter(i=>g.front?.[i]&&!cards.some(p=>p.i===i))
+        .map(i=>card(g.front[i][0],v,false,'p'+i+' previous-play')).join('')+
       cards.map((p,k)=>card(p.c,v,false,'p'+p.i+(k===cards.length-1?' fresh':'')+(E.winner(cards).i===p.i?' high':''))).join('')+
       '<div class="seal">'+(cards.length?signs[suit(cards[0].c)]:'引')+'</div>';
     const hand=sorted(v);
@@ -224,6 +226,7 @@
       (g.history.length?ledger():''),btn('back','返回','gold'));
   }
   function result(){
+    globalThis.ArcadeShowdown?.solo(g,E,who);
     const best=Math.max(...g.total),winners=E.seats.filter(i=>g.total[i]===best);
     const scores=E.score(g.mode,g.sales,g.piles),over=g.phase==='end';
     const winText=winners.length===4?'四席平局':g.mode==='team'?(winners.includes(0)?'南北队':'东西队')+'胜出':

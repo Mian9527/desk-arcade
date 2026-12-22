@@ -361,3 +361,29 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
 @media(max-height:650px),(max-width:700px){#entry.roomPanel.login{padding:15px;gap:10px}}
 
 #entry a.gold svg{width:1.18em;height:1.18em;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+
+.seat-plays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
+.seat-plays .pile{background:#042d3299;border-radius:12px;min-width:0;padding:8px}
+.seat-plays .current{box-shadow:inset 0 0 0 2px #ffda87}
+.seat-plays .spread{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:3px;min-height:32px}
+.seat-plays .spread .playing-card{margin:0;width:34px;font-size:14px}
+.seat-plays .spread strong{color:#ffda87}
+@media(max-width:550px){.seat-plays{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.stream .seat-discard{display:inline-flex;gap:2px;background:#ffda87;padding:2px;margin-inline-end:6px;border-radius:5px}
+
+.felt:has(>.river){grid-template-columns:repeat(2,minmax(0,1fr))}
+.felt>.river:is(:first-child,:last-child){grid-column:1/-1}
+.seat-plays[data-count]{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"nw nw north north ne ne" "west west west east east east" "south south south south south south"}
+.seat-plays:is([data-count="2"],[data-count="4"]){grid-template-areas:"north north north north north north" "west west west east east east" "south south south south south south"}
+.seat-plays[data-count="5"]{grid-template-areas:"nw nw nw ne ne ne" "west west west east east east" "south south south south south south"}
+.seat-plays .pile{display:flex;flex-direction:column;align-items:center;text-align:center}
+.seat-plays .pile:last-child{flex-direction:column-reverse}
+.seat-plays .pile .spread{justify-content:center;margin:3px 0}
+.seat-plays .pile .playing-card{width:40.8px;font-size:16.8px}
+@media(min-width:680px){
+ .seat-plays:not([data-count="2"]) .pile:has(+.pile:last-child){flex-direction:row-reverse;justify-content:space-between}
+ .seat-plays:not([data-count="2"]) .pile:first-child{flex-direction:row;justify-content:space-between}
+}
+
+.seat-plays .spread .rainbow-card{width:clamp(67.2px,8.4vw,134.4px)}

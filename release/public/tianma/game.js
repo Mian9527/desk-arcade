@@ -132,7 +132,7 @@
     return '<div class="seat'+(active?' active':'')+'"><div class="who"><b>'+
       (s.dealer===i?'<em>庄</em>':'')+names[i]+'</b><span>'+num(s.totals[i])+' 分</span>'+
       '<small>'+p.hand.length+' 张</small></div><div class="flow"><div class="melds">'+(p.barred?'<span class="meld">小相公</span>':'')+melds(p)+'</div>'+
-      '<div class="river">'+(p.river.map((t,j)=>'<span class="chip mj-stone' +(latest?.kind==='drop'&&latest.by===i&&j===p.river.length-1?' hot':'')+'" role="img" aria-label="'+E.name(t)+'">'+window.MJTiles.face(E.name(t))+'</span>').join('')||'<span class="blank">尚未出牌</span>')+'</div></div></div>';
+      '<div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>face(t)).join('')+'</span>':'')+''+(p.river.map((t,j)=>'<span class="chip mj-stone' +(latest?.kind==='drop'&&latest.by===i&&j===p.river.length-1?' hot':'')+'" role="img" aria-label="'+E.name(t)+'">'+window.MJTiles.face(E.name(t))+'</span>').join('')||'<span class="blank">尚未出牌</span>')+'</div></div></div>';
   }
   function prompt(v,hand) {
     const s=state, i=s.turn;
@@ -179,6 +179,7 @@
       }).join('')+'</div></div></section>';
   }
   function results(){
+    globalThis.ArcadeShowdown?.solo(state,E,names,{tiles:true});
     const s=state,r=s.result,win=r.winner,p=s.seats[win],done=s.history.length===s.limit;
     const high=Math.max(...s.totals),leaders=names.filter((_,i)=>s.totals[i]===high);
     let recap='';

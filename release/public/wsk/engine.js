@@ -158,6 +158,7 @@
       s.hands[p]=hand.filter(c=>!cards.includes(c));
       if(!s.hands[p].length)s.order.push(p);
     }
+    (s.front??=[])[p]=cards.slice();
     s.logs.at(-1).moves.push([...cards]);
     s.last={p,move:pass?null:s.target};
     const over=s.order.length===3;

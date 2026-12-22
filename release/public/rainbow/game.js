@@ -202,7 +202,7 @@
     const memory = !last ? '尚未出牌' : last.type === 'play' ?
       '出 ' + short(last.card) + (R.wild(last.card) ? ' → ' + colors[last.color].slice(0, 1) : '') :
       last.type === 'draw' ? colors[last.color] + '时摸牌' : last.type === 'shout' ? '已喊彩' : '跳过';
-    return `<div class="seat ${on ? 'on' : ''} ${count === 1 ? 'alert' : ''}">
+    return `<div class="seat ${on ? 'on' : ''} ${count === 1 ? 'alert' : ''}">${window.SeatPlays?.(s,i,window.RainbowCards,false)||''}
       ${portrait(i)}
       <div><b>${name(i)} <small>${info(i)[1]}</small></b><span>${count} 张 · ${s.scores[i]} 分</span><span class="memory">${memory}</span></div>
       <div class="fan" aria-hidden="true">${('<i>' + back + '</i>').repeat(Math.min(count, 8))}</div>
@@ -266,7 +266,7 @@
       </div>
       <div class="ticker ${attack ? 'attack' : reverse ? 'reverse' : ''}">${lastDraw ? '重洗 · ' : ''}${penalty}${entry(played)}${attack ? ' · ' + name(played.target) + ' 摸 ' + played.taken + ' 张并跳过' : reverse ? ' · 方向反转' : ''}</div>
       <div class="message" role="status">${message}</div>
-      <div class="mine">
+      <div class="mine">${window.SeatPlays?.(s,0,window.RainbowCards,true)||''}
         <div><b>你　${hand.length} 张</b><span>余 ${R.total(hand)} 分</span></div>
         <div>${s.drawn !== null ? button('keep', '留下不出') : ''}${s.alert === 0 && shoutRemaining > 0 ? button('shout', '喊彩 <span id="countdown"></span>', 'shout') + button('decline', '不喊') : ''}
         <b>${goal ? '积分 ' + s.scores[0] + ' / 100' : ''}</b><button data-act="hint" ${mine ? '' : 'disabled'}>提示</button></div>
@@ -279,6 +279,7 @@
   }
 
   function results() {
+    globalThis.ArcadeShowdown?.solo(s,window.RainbowCards,name);
     const {winners, left, bonus, final, blocked} = s.result;
     const last = s.log.findLast(e => e.type === 'play');
     const attack = !blocked && last?.taken ? name(last.target) + ' 已摸 ' + last.taken + ' 张，计入余分。' : '';
