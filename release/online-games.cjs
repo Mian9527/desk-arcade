@@ -2,6 +2,7 @@
 // Shared by the hall generator and the server. Each entry is a playable rules
 // adapter, not a second catalog entry. Keep the engine imports lazy.
 const games={
+  yacht:require('./online-yacht.cjs'),
   colorcode:require('./online-colorcode.cjs'),
   accord:require('./online-accord.cjs'),
   probe:require('./online-probe.cjs'),

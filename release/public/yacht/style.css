@@ -1,0 +1,115 @@
+#entry .row a.gold{flex:1;font-size:clamp(15px,2vw,20px);padding:8px}
+#deck{width:100%;max-width:1140px;min-width:0;margin:auto}
+.yachtDesk{background:radial-gradient(ellipse at 50% 20%,#22746c,#103e42 60%,#082831);color:#fff4d8;border:2px solid #c99958;border-radius:24px;padding:clamp(10px,2vw,26px);box-shadow:inset 0 0 0 5px #081f2680,0 15px 35px #0003;font-variant-numeric:tabular-nums}
+.yachtDesk button{font:inherit;font-weight:700;margin:0;min-width:0;min-height:44px;cursor:pointer}
+.yachtDesk button:disabled{cursor:default}
+.yachtDesk button:focus-visible{outline:3px solid white;outline-offset:3px}
+.wake,.cup,.wheel{display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.2vw,18px)}
+.wake{font-weight:800;flex-wrap:wrap;text-align:center;color:#ffe6a2}
+.wake span{overflow-wrap:anywhere}
+.wake small{display:block;color:#e3fff5;font-weight:500}
+.cup{--die-limit:clamp(68px,11vh,92px);height:clamp(280px,44vh,600px);gap:clamp(8px,1.8vw,32px);margin:12px 0;border-radius:20px;background:radial-gradient(ellipse at center,#31917a70,#092f31a6);box-shadow:inset 0 0 0 1px #ffe2a64a,inset 0 5px 18px #011f2570;isolation:isolate}
+.cup button[aria-pressed=true]{z-index:2}
+.rolling :is(.wheel,.cup,.logbook) button{cursor:wait;pointer-events:none}
+.rolling .logbook button:not(.filled) b{visibility:hidden}
+.rolling .toss{box-shadow:0 10px 12px -8px #001b20b3}
+.cup .toss .core{position:absolute;inset:3%;background:#efc992;backface-visibility:hidden;transform:var(--turn) translateZ(47cqw)}
+.cup .toss .ivory{display:grid;border-radius:10%;transform:var(--turn) translateZ(50cqw)}
+.cup button{position:relative;display:block;width:min(15.5%,var(--die-limit));aspect-ratio:1;min-height:0;padding:0;background:none;border:none;border-radius:20%;opacity:1;filter:none;container-type:inline-size;perspective:1100px;box-shadow:0 6px #cca475,0 13px 14px #001b20ad}
+.cube,.ivory{position:absolute;inset:0;border-radius:20%;pointer-events:none}
+.cube{transform-style:preserve-3d}
+.ivory{box-sizing:border-box;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:10%;background:linear-gradient(145deg,#fff,#ffe7b9);border:2px solid #fff6d9;backface-visibility:hidden}
+.ivory:not(:first-child){display:none;background:linear-gradient(145deg,#ffeabc,#dda266)}
+.cup i{width:76%;aspect-ratio:1;background:#162b39;border-radius:100%;box-shadow:inset 1px 2px 3px #0008}
+.cup [data-face="1"] i{width:125%;background:#dc3925}
+.cup button[aria-pressed=true]{transform:translateY(-10px);outline:3px solid #ffcc52}
+.cup [aria-pressed=true] .ivory{background:#ffe59e}
+.cup [aria-pressed=true]::after{content:"保留";position:absolute;bottom:-28px;color:#ffdf80;font-size:13px}
+.wheel button,.logbook button{flex:1;background:#12343c;color:#fff5de;border-radius:12px;border:1px solid #ffffff36;padding:8px}
+.wheel button:enabled{color:#0b3534;background:#80ebcd}
+.wheel button:last-child:enabled,.logbook button[aria-pressed=true]{background:#ffda81;color:#402404}
+.logbook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin:16px auto 10px}
+.logbook button{display:flex;align-items:center;justify-content:space-between;padding-inline:8%;background:#ffffff10}
+.logbook b{color:#94f9db}
+.logbook button[aria-pressed=true] b{color:inherit}
+.logbook .filled,.logbook .filled b{color:#b8cbc7;background:#061f2680;opacity:1}
+.logbook .filled b{background:none}
+.bonus{text-align:center;color:#ffe3a3;font-size:14px}
+@media(hover:hover){.yachtDesk button:enabled:hover{filter:brightness(1.18);border-color:#ffd685}}
+@media(prefers-reduced-motion:no-preference){
+ .cup button{transition:transform .15s}
+}
+.bonus{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#y-effects{padding:4px 12px;border-radius:12px;color:#e7f4ed;background:#0c2a30;border:1px solid #ffffff42;font-size:14px}
+#y-effects[aria-pressed=true]{color:#ffdb8d;border-color:#d4a257}
+#guide{min-height:0!important;height:fit-content!important}
+#guide ul{list-style:none;padding:0;margin:0}
+#guide li{padding:10px 0}
+#guide li+li{border-top:1px solid #ffffff19}
+#guide li strong{display:block;color:#ffda87!important;margin-bottom:3px}
+#guide .arcade-guide-close{--close-size:44px}
+#guideClose{width:100%;min-height:44px;margin-top:10px;background:#ffda87;color:#452c12}
+@media(max-width:600px){
+ .yachtDesk{font-size:14px;border-radius:16px}
+ .cup{margin:9px 0}
+ .logbook{gap:4px;margin:10px 0}
+ .logbook button{padding:5px clamp(4px,1.6vw,10px)}
+ .wheel button{padding:4px}
+}
+
+/* Match views share one playable board and read-only rival trays. */
+main:has(#play #deck:not([data-count="1"])){max-width:1880px}
+#match.yachtMatch{max-width:1820px;grid-template-columns:minmax(0,1fr);gap:12px}
+.yachtMatch #stage{padding:0;border:0;box-shadow:none;background:none;overflow:visible;gap:8px}
+.yachtMatch #surface{gap:0}
+.yachtMatch #panel{grid-row:1;max-height:none}
+.yachtMatch #panel :is(.heading,#players){display:none}
+#deck[data-count="1"] .opponents{display:none}
+#deck:not([data-count="1"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.4vw,24px);max-width:none;align-items:start}
+.personal,.opponents{min-width:0}
+.opponents{display:grid;gap:12px}
+.yachtDesk .wake{min-height:42px;align-items:flex-start;font-size:19px}
+.wake small{font-size:14px;line-height:20px}
+.emptyDie{box-sizing:border-box;display:grid;place-items:center;width:min(15.5%,var(--die-limit));aspect-ratio:1;border:2px dashed #98dcbd80;border-radius:20%;background:#0a363747;color:#abdfca;font-size:clamp(19px,2vw,32px);font-weight:bold}
+.rival{border-color:#80b6cb;background:radial-gradient(ellipse at 50% 20%,#285b79,#12394e 60%,#082431)}
+.rival .cup{background:radial-gradient(ellipse at center,#4980a266,#0a2b40b3)}
+.rival .wake{color:#c2eeff}
+.rival .progress{display:grid;place-items:center;color:#c8e7f4;font-weight:bold;min-height:44px;border-radius:12px;background:#07233680}
+.rival .logbook>span{box-sizing:border-box;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:5px 8%;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:12px;min-height:44px}
+.rival .logbook b{color:#bde7ff}
+.rival .bonus{min-height:44px}
+#deck:is([data-count="3"],[data-count="4"]){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#deck:is([data-count="3"],[data-count="4"]) .rival{padding:14px 18px}
+#deck:is([data-count="3"],[data-count="4"]) .rival :is(.logbook,.bonus){display:none}
+#deck:is([data-count="3"],[data-count="4"]) .rival .progress{min-height:26px;font-size:14px}
+#deck:is([data-count="3"],[data-count="4"]) .rival .wake{min-height:24px;font-size:16px}
+.rival .wake small{display:inline-block;margin-left:12px}
+#deck[data-count="3"] .rival .cup{--die-limit:clamp(56px,8vh,92px);height:clamp(220px,calc(22vh + 96px),390px)}
+#deck[data-count="4"] .rival .cup{--die-limit:clamp(48px,5.6vh,72px);height:clamp(192px,22vh,290px);margin:7px 0}
+
+@media(max-width:800px){
+ #deck:is([data-count="2"],[data-count="3"],[data-count="4"]){grid-template-columns:minmax(0,1fr);gap:8px}
+ #deck .opponents{grid-row:1;gap:4px}
+ #deck[data-count] .opponents .rival{border-radius:13px;padding:4px 7px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) auto;align-items:center;gap:5px}
+ #deck[data-count] .rival :is(.logbook,.bonus){display:none}
+ #deck[data-count] .opponents .rival .cup{height:94px;margin:0;gap:3px;min-width:0;border-radius:9px}
+ #deck[data-count] .opponents .rival .cup>*{max-width:24px;font-size:13px}
+ .rival .cup button,.rival .emptyDie{width:17%}
+ .rival .cup button{box-shadow:0 2px #cca475}
+ .rival .cup .ivory{border-width:1px;padding:7%}
+ .rival .cup i{box-shadow:none}
+ #deck[data-count] .opponents .rival .progress{min-height:24px;font-size:12px;padding:0 3px}
+ #deck[data-count] .opponents .rival .wake{justify-content:start;font-size:13px;min-height:0;text-align:left}
+ .rival .wake small{display:block;font-size:11px;line-height:14px;margin:0}
+ .personal .cup{--die-limit:clamp(50px,8vh,90px);height:clamp(210px,32vh,360px)}
+ .personal .cup>*{min-width:44px}
+ .personal .wake{min-height:24px;font-size:16px}
+ .personal .wake small{display:inline;margin-left:10px}
+ #deck[data-count="4"] .personal .cup{--die-limit:clamp(48px,6.8vh,76px);height:clamp(196px,27vh,300px)}
+}
+
+/* Compact rival trays need a marker that stays inside the tray. */
+@media(max-width:800px){
+ .rival .cup button[aria-pressed=true]{transform:translateY(-3px);outline:2px solid #ffcc52}
+ .rival .cup button[aria-pressed=true]::after{content:"✓";display:grid;place-items:center;right:-2px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:#ffcc52;color:#3e2a08;font:900 10px/1 system-ui}
+}

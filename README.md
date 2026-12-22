@@ -2,7 +2,7 @@
 
 > **维护范围**　后续批量修改默认排除《摸鱼小岛》（`island`），包括入口、界面、玩法及共享组件对它的影响。只有用户单独明确要求修改《摸鱼小岛》时才调整该游戏。
 
-摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 167 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
+摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 168 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
 
 [玩法索引](#玩法索引) · [快速启动](#本地部署) · [对局管理](#对局管理) · [新增游戏交付清单](#新增游戏交付清单) · [开发规范](AGENTS.md)
 
@@ -25,6 +25,8 @@
 [星际探针](docs/games/probe.md) · [默契行动](docs/games/accord.md) · [星环突围](docs/games/orbit.md) · [云海滑翔](docs/games/glide.md) · [弹珠熔炉](docs/games/ricochet.md) · [月兔农场](docs/games/harvest.md) · [蒸汽商队](docs/games/convoy.md) · [灯塔守夜](docs/games/beacon.md) · [棱镜花园](docs/games/prism.md) · [猫掌寿司](docs/games/sushi.md) · [小镇调车](docs/games/switchyard.md) · [深海寻宝](docs/games/abyss.md) · [百械斗场](docs/games/brass.md) · [骰塔远征](docs/games/dice.md) · [月影潜行](docs/games/shadow.md) · [飞索行者](docs/games/grapple.md) · [峡湾拉力](docs/games/rally.md) · [溪钓物语](docs/games/angler.md) · [河湾筑城](docs/games/delta.md) · [齿轮工坊](docs/games/mill.md) · [星砂炼金术](docs/games/elixir.md) · [双生遗迹](docs/games/twins.md) · [冰壶大师](docs/games/curling.md) · [群岛舰队](docs/games/sail.md) · [极夜基地](docs/games/colony.md) · [草根球会](docs/games/club.md) · [雨巷鼓点](docs/games/cadence.md) · [锦市行会](docs/games/bazaar.md) · [萤火电台](docs/games/signal.md) · [林野镜头](docs/games/safari.md) · [灵兽山谷](docs/games/fable.md) · [浮塔工匠](docs/games/stack.md) · [树冠邮差](docs/games/canopy.md) · [灯市巡游](docs/games/lantern.md) · [地心引航](docs/games/cavern.md) · [窑火连彩](docs/games/cascade.md) · [虹彩接牌](docs/games/rainbow.md) · [星屿拓荒](docs/games/hexland.md)
 
 ### 经典棋牌
+
+[快艇骰子](docs/games/yacht.md) · 单人冲击最佳。人机和 2～4 人好友对战各自掷骰，实时查看对手点数和保留标记，重掷时仅未保留的骰子滚动，全员锁分后揭晓。
 
 [中国象棋](docs/games/xiangqi.md) · [围棋](docs/games/weiqi.md) · [国际象棋](docs/games/chess.md) · [将棋](docs/games/shogi.md) · [西洋跳棋](docs/games/draughts.md) · [五子棋](docs/games/gomoku.md) · [九子棋](docs/games/morris.md) · [非洲播棋](docs/games/oware.md) · [双陆棋](docs/games/tavli.md) · [乌尔王棋](docs/games/ur.md) · [纸牌接龙](docs/games/klondike.md) · [红心避分](docs/games/hearts.md) · [克里比奇](docs/games/cribbage.md) · [双六接龙](docs/games/domino.md) · [金拉米](docs/games/gin.md) · [惠斯特](docs/games/whist.md) · [疯狂八点](docs/games/eights.md) · [黑白棋](docs/games/reversi.md) · [四子连线](docs/games/fourline.md) · [蜘蛛纸牌](docs/games/spider.md) · [空当接龙](docs/games/freecell.md) · [炸金花](docs/games/zhajinhua.md) · [斗牛](docs/games/douniu.md)
 
@@ -202,11 +204,11 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 大厅顶部可翻页，底部可直接选页。桌面每页显示三行，列数可选 4、5 或 6 列，窄屏每页 12 个入口。搜索和筛选覆盖全部页面，随机推荐会跳到所选游戏所在页。顶部的 GitHub 链接可打开[项目仓库](https://github.com/Mian9527/desk-arcade)。
 
-当前源码共有 167 款游戏。「新上架」包含 38 款原创游戏、53 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
+当前源码共有 168 款游戏。「新上架」包含 38 款原创游戏、54 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
 
 | 想从哪里开始 | 大厅地址后缀 | 说明 |
 | --- | --- | --- |
-| 浏览本批 151 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
+| 浏览本批 153 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
 | 传统棋类、纸牌、运动或益智 | `#classics` | [经典馆游戏与规则来源](经典游戏-来源.md) |
 | 地方玩法 | `#regional` | [短局与长局选法](#地方棋牌)，也可直接搜地区、别名或拼音首字母 |
 | 麻将馆 | `#regional/tiles` | [麻将选桌](#麻将选桌)，按地区和规则查找 26 款麻将 |

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快艇骰子</title>
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<link rel="stylesheet" href="style.css">
+<script defer src="roll.js"></script>
+<script defer src="table.js"></script>
+<script defer src="game.js"></script>
+</head><body>
+<header><a class="hallReturn" href="/">‹ 返回街机厅</a><nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav></header>
+<main>
+<section id="home" hidden><img class="cover" src="/art/yacht-cover.webp" alt="">
+<div class="menu"><h1>快艇骰子</h1></div></section>
+<section id="play"><div class="hud panel"><b id="status" role="status"></b><span id="best"></span></div>
+<div id="deck"></div><button id="again" class="primary" hidden>再来一局</button></section></main>
+<dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">快艇骰子 · 玩法</h2><ul>
+<li><strong>目标</strong>12 轮比总分，同分并列。单人挑战只记录本机最佳。</li>
+<li><strong>掷骰</strong>单人自动首掷，对战时每轮点「掷骰」。点骰子保留或取消，最多重掷两次。选空格后锁分，每项用一次，可填零。</li>
+<li><strong>上区</strong>一点到六点只加对应点数。上区合计满 63 分，另奖 35 分。</li>
+<li><strong>下区</strong>全选计全部点数。四同至少四枚相同，葫芦恰好三枚加一对，均计全部点数。</li>
+<li><strong>顺子</strong>连续四种点数得 15 分，连续五种得 30 分，可降选小顺。五同得 50 分，也可选四同。</li>
+<li><strong>同步</strong>每人独立掷骰。双方可见点数和保留标记，重掷只滚动未保留的骰子，全员锁分后揭晓得分。好友 2～4 人各用一台设备，掉线 30 秒内原页可恢复，超时或离开结束本局。</li>
+</ul><button id="guideClose" class="primary close" autofocus>知道了</button></dialog>
+</body></html>

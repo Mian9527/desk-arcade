@@ -133,10 +133,10 @@ class OnlineRooms{
       act(r.game,u.seat,m);
       // A private edit must not invalidate another seat's in-flight action.
       // Stage changes and the winning submission still advance the whole room.
-      if(privateMove&&playable(r)&&r.game.frame.independent){
+      if(privateMove&&playable(r)&&r.game.frame.independent===privateMove){
         const revisions=r.game.seatRevs??=Array(r.count).fill(r.rev);
         revisions[u.seat]=++r.rev;
-        return this.sync(r,u.seat);
+        return this.sync(r,r.game.frame.notifyPeers?undefined:u.seat);
       }
       return this.advance(r);
     }
