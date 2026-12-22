@@ -99,10 +99,16 @@
     else reset();
   }
   function help(){
+    if($('guide')){
+      $('guideClose').onclick=()=>$('guide').close();
+      $('guide').showModal();
+      window.ArcadeSolo.guide('#guideTitle','#guideClose');
+      return;
+    }
     const options=Object.entries(info?.options||{}).filter(([k])=>room&&relevant(k))
       .map(([k,[label,choices]])=>label+'：'+choices.find(([v])=>v===room.opts[k])?.[1]);
     modal('联机玩法',[info?.help,options.join(' · '),
-      '两名真人即可开局。原标签页刷新可在 30 秒内回座。'+
+      (info?.min?'':'两名真人即可开局。')+'原标签页刷新可在 30 秒内回座。'+
       (info?.realtime||info?.cooperative||info?.kind==='race'?'联机中打开菜单不会暂停游戏。断线超过 30 秒或主动离开，本局结束。':(info?.kind==='planes'?'':'每步不限时，')+'开启托管后由电脑代走。中途离席或超时未回座由电脑接手。')].filter(Boolean).join('\n\n'));
   }
   function menu(){
@@ -192,7 +198,7 @@
     $('setup').hidden=!summary.length;
     if(!room.host)$('roomSettings').close();
     $('start').disabled=!room.ready||!room.host;
-    $('start').textContent=room.ready?'开始游戏':room.users.length<2?'等待牌友':'等待重连';
+    $('start').textContent=room.ready?'开始游戏':room.users.length<(info.min??2)?'等待牌友':'等待重连';
     $('ready').hidden=room.host;$('ready').textContent='等待房主开局';
   }
   function submit(op,data){

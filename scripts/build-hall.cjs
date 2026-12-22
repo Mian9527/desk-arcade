@@ -22,7 +22,7 @@ function render(html,rows=entries){
       typeof keywords!=='string'||!keywords.trim()||/[<>&"']/.test(keywords)))throw Error('检查地方棋牌分类与检索词 '+id);
     const attrs=local?' data-family="'+family+'" data-keywords="'+keywords+'"':'';
     ids.add(id);titles.add(title);
-    const players=online[id]?`1–${online[id].max} 人`:id==='twins'?'1–2 人':'单机';
+    const players=online[id]?`${online[id].min?`1 / ${online[id].min}`:1}–${online[id].max} 人`:id==='twins'?'1–2 人':'单机';
     const hasArt=fs.existsSync(path.join(__dirname,'../release/public',id,'cover.webp'));
     const poker=family==='cards'&&hasArt;
     const illustrated=fs.existsSync(path.join(__dirname,'../release/public/art',id+'-thumb.webp'));

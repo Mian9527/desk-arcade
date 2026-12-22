@@ -11,6 +11,10 @@
  guideStyle.rel='stylesheet';
  guideStyle.href='/guide.css';
  document.head.append(guideStyle);
+ if(document.currentScript?.hasAttribute('data-guide-only')){
+   window.ArcadeSolo={guide};
+   return;
+ }
  // Only the local branch of a two-level game carries data-online.
  if(document.currentScript?.hasAttribute('data-online')){
    const selector='a[href="/"],a[href="/#regional/tiles"]';
