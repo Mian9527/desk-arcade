@@ -380,7 +380,7 @@
   };
   $('guideClose').onclick = () => $('guide').close();
   window.ArcadeSolo?.track?.('cards', () => s && ({
-    mode: '斗牛抢庄', status: s.phase === 'over' ? 'over' : 'playing', chips: s.players[0].chips,
+    mode: '斗牛抢庄', status: s.phase === 'over' ? 'over' : 'playing', chips: s.players[0].chips, points: s.players[0].delta,
     hands: s.players.map(p => p.cards.length), bet: s.players[0].stake, multiplier: s.rate || 1
   }));
 })();

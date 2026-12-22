@@ -151,6 +151,7 @@ content.update(fs.readFileSync(path.join(__dirname,'chat.cjs')));
 for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.update(name).update(file.etag);
 for(const name of ['server.cjs','cabinets.cjs','transport.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
 content.update(fs.readFileSync(path.join(__dirname,'journal.cjs')));
+content.update(fs.readFileSync(path.join(__dirname,'admin.cjs')));
 for(const name of fs.readdirSync(__dirname).filter(n=>/^online-[a-z-]+\.cjs$/.test(n)).sort())
   content.update(fs.readFileSync(path.join(__dirname,name)));
 const version=content.digest('hex').slice(0,12);
@@ -159,12 +160,16 @@ const allowed=remote=>{
   const bits=v=>v.split('.').reduce((n,s)=>(n<<8)|Number(s),0);
   return (bits(remote)&bits(nic.netmask))===(bits(ip)&bits(nic.netmask));
 };
+const admin=require('./admin.cjs').createAdmin(data,origin,ip);
 const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,headersTimeout:10000},(req,res)=>{
   function reject(n){res.writeHead(n,{'Cache-Control':'no-store'});res.end();}
   if(req.headers.host!==host||!allowed(req.socket.remoteAddress))return reject(403);
-  if(gate&&!gate.authorized(req))return gate.login(req,res);
-  if(req.method!=='GET'&&req.method!=='HEAD')return reject(405);
   const pathname=req.url.split('?')[0];
+  if(pathname==='/admin/api')return admin(req,res,journal);
+  const adminPage=['/admin','/admin/','/admin.js','/admin.css'].includes(pathname);
+  if(!adminPage&&gate&&!gate.authorized(req))return gate.login(req,res);
+  if(req.method!=='GET'&&req.method!=='HEAD')return reject(405);
+  if(pathname==='/admin')return redirect('/admin/');
   if(pathname==='/health'){
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify({game:'arcade',version,ok:true,games:activity()}));return;
@@ -178,7 +183,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
       return redirect('/'+route+'/?room='+code);
     }
   }
-  let resource=pathname.endsWith('/')?pathname+'index.html':pathname;
+  let resource=pathname==='/admin/'?'/admin.html':pathname.endsWith('/')?pathname+'index.html':pathname;
   // Unified launch screen. Local games and shared frames retain their own clients.
   if(resource.endsWith('/index.html')){
     const entry=resource.slice(0,-'index.html'.length)+'online.html';

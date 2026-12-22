@@ -208,7 +208,7 @@
   };
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   window.ArcadeSolo?.track?.('cards', () => state && {
-    mode: '炸金花', status: state.phase === 'over' ? 'over' : 'playing', pot: state.pot, chips: state.players[0].chips,
+    mode: '炸金花', status: state.phase === 'over' ? 'over' : 'playing', winner: state.winner, pot: state.pot, chips: state.players[0].chips,
     hands: state.players.map(p => p.cards.length), bet: state.players[0].bet
   });
 })();

@@ -141,6 +141,6 @@
   };
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   window.ArcadeSolo?.track?.('board', () => state && {
-    mode, status: state.over ? 'over' : 'playing', board: [...state.cells], turn: state.turn, moves: state.moves
+    mode, status: state.over ? 'over' : 'playing', winner: state.winner, board: [...state.cells], turn: state.turn, moves: state.moves
   });
 })();

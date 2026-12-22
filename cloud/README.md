@@ -32,3 +32,9 @@
 停服后备份 `data-18080`、`state` 和 `access.json`，升级后在新目录恢复。不要分发玩家资料、明文邀请码、验证配置或证书私钥。浏览器本地存档与访问地址关联。内网包单独运行，不读取公网配置。
 
 运行时许可见 runtime/LICENSE 与 runtime/CADDY-LICENSE。[Caddy](https://github.com/caddyserver/caddy/releases/tag/v2.11.9) 自动续期 [Let's Encrypt 短期 IP 证书](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability)。
+
+## 对局管理后台
+
+在公网 HTTPS 地址后打开 `/admin/`。后台独立验证单个管理员账号，无需玩家邀请码。管理会话不能代替玩家登录。
+
+首次部署前，在可信电脑的独立本机服务上按[对局管理](../README.md#对局管理)修改初始密码。将生成的 `admin.json` 通过安全通道放入服务器的 `data-18080` 目录，限制为服务账户和管理员可访问，然后启动服务。未初始化时公网禁止使用默认密码。后续在后台修改账号和密码即可。升级时保留原配置和 `history.sqlite`，勿将它们放入 public、源码仓库或下载包。

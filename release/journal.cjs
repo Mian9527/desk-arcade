@@ -2,6 +2,7 @@
 // Private, bounded event journal. Never serialize sockets, profiles or complete client messages.
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID}=require('node:crypto');
+const {history,outcome}=require('./admin.cjs');
 const fields=new Set((
   'phase mode status level stage index round turn actor winner won over score points step result done end '+
   'ply moves history log check captures passes side player pieces moves steps mistakes hints lives solved matched pairs errors attempts grid cells '+
@@ -26,6 +27,14 @@ function snapshot(name,r){
     score:p.score,catches:p.catches,place:p.place,grams:p.grams,rare:p.rare,perfect:p.perfect,left:!!p.left
   }))};
   const g=r.game, row={phase:g.phase,round:g.round,turn:g.turn,winner:Number.isInteger(g.winner)?g.winner:undefined};
+  if(g.phase==='end'){
+    if(typeof g.frame?.finish==='string')row.finish=g.frame.finish.slice(0,200);
+    if(Array.isArray(g.frame?.scores))row.scores=g.frame.scores.slice(0,16).map(v=>
+      Number.isFinite(v)?v:typeof v==='string'?v.slice(0,40):null);
+    if(name==='arena'||name==='auction')row.ranked=g.ranked().map(({i,place})=>({i,place}));
+    if(name==='tanks')row.scores=g.teamPoints;
+    if(name==='puffer')row.scores=g.players.map(p=>Math.max(0,p.points-p.shells));
+  }
   for(const k of ['stage','level','score','wave','loop','map','seed','day','bid','pot','step','tick','time','target','price','index'])
     if(Number.isFinite(g[k]))row[k]=Math.round(g[k]*100)/100;
   if(name==='office')Object.assign(row,{phase:g.round,caught:g.caught,missed:g.missed,left:Math.ceil(g.left),winner:g.winner});
@@ -76,6 +85,7 @@ function openJournal(file,version){
       CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER,game TEXT,session TEXT,version TEXT,event TEXT,detail TEXT);
       CREATE INDEX IF NOT EXISTS by_session ON events(session,seq);
       CREATE INDEX IF NOT EXISTS by_game ON events(game,seq);
+      CREATE INDEX IF NOT EXISTS by_boundary ON events(seq) WHERE event IN ('start','result');
       CREATE INDEX IF NOT EXISTS by_time ON events(at);`);
     insert=db.prepare('INSERT INTO events(at,game,session,version,event,detail) VALUES(?,?,?,?,?,?)');
     prune();
@@ -103,7 +113,8 @@ function openJournal(file,version){
       live.add(r);
       let s=sessions.get(r);
       if(s&&s.game!==game){end(r,s,'replaced');s=null}
-      if(!s)s=begin(name,r,game,{source:local?'client':'server',solo:!!r.solo});
+      if(!s)s=begin(name,r,game,{source:local?'client':'server',solo:!!r.solo,
+        room:!local&&!r.solo&&/^\d{4}$/.test(key)?String(key):undefined});
       if(local||s.ended||name==='mahjong')continue;
       const row=snapshot(name,r),done=['end','over'].includes(row.phase);
       const data=JSON.stringify(row);
@@ -117,6 +128,10 @@ function openJournal(file,version){
   const timer=setInterval(flush,500);timer.unref();
   const retention=setInterval(protect(prune),60000);retention.unref();
   return {
+    history(params){
+      const active=new Set([...sessions.values()].filter(s=>!s.ended).map(s=>s.id));
+      return history(db,params,active);
+    },
     scan:protect(scan),
     heartbeat:protect((ws,service,ms)=>{
       const room=service.rooms.get(ws)||ws.cabinet||ws[ws.service]||ws.user?.room||service.seat?.get(ws.player?.id);
@@ -132,10 +147,16 @@ function openJournal(file,version){
       write(s,'order',{kind,id,side,to,target,path,type});
     }),
     sample:protect((room,msg)=>{
-      const s=sessions.get(room);
+      let s=sessions.get(room);
       if(!s||!room.solo)return;
       const detail=clean(msg),body=JSON.stringify(detail);
       if(!detail||typeof detail!=='object'||Array.isArray(detail)||body==='{}'||body===s.sample)return;
+      const finished=!!outcome(s.name,detail,true);
+      if(s.finished&&!finished){
+        end(room,s,'replaced');
+        s=begin(s.name,room,room.game,{source:'client',solo:true});
+      }
+      s.finished=finished;
       s.sample=body;
       if(Date.now()-s.sampleAt<100){s.pending=detail;return}
       s.pending=null;s.sampleAt=Date.now();write(s,'client',detail);
@@ -144,7 +165,7 @@ function openJournal(file,version){
       const g=r.game;
       if(!m){
         const old=sessions.get(r);if(old)end(r,old,'replaced');
-        begin('mahjong',r,g,{source:'server',handNo:r.handNo,humans:r.humans,fast:r.fast,mode:g.mode,red:g.red,
+        begin('mahjong',r,g,{source:'server',room:/^\d{4}$/.test(r.code)?r.code:undefined,solo:!!r.solo,handNo:r.handNo,humans:r.humans,fast:r.fast,mode:g.mode,red:g.red,
           dealer:g.dealer,direction:g.direction,wall:g.wall,hands:g.players.map(p=>p.hand),totals:g.players.map(p=>p.total)});
         return;
       }

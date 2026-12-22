@@ -133,7 +133,7 @@ async function invite(){
 }
 function send(msg){if(ws?.readyState===1)ws.send(JSON.stringify(msg))}
 function recordProgress(){
- if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.cars.map(p=>({lap:p.lap,s:Math.floor(p.s),finish:p.finish}))}});
+ if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.cars.map(p=>({lap:p.lap,s:Math.floor(p.s),finish:p.finish,rank:p.rank}))}});
 }
 setInterval(recordProgress,2000);
 function disconnect(){
