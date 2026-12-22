@@ -37,7 +37,7 @@ function friends(){
 }
 function rules(){
  const help=[['fire','拉弓','向后拖或按方向键开始拉弓，最多 5 秒，到时自动锁定。提前松手或按空格发射，拉回起点或按 Esc 取消。也可直接点落点。'],['users','同时发射','大家锁定后一起弹出。单人不限时，联机超时自动防守。'],['shield','防守','原地增重，更难被撞飞。红格本轮结束时塌陷，记得先离开。'],['trophy','胜负','每人两条命，掉下去扣一条。最多十轮，按剩余生命、存活轮数、击飞、拾取和距中心远近排名。'],['note','随手记','按 B 收起，Esc 返回。好友对战继续计时。']];
- pop('擂台规则','<div class="manual"><div class="rules">'+help.map(([k,t,b])=>'<div>'+icon(k)+'<div><b>'+t+'</b>'+b+'</div></div>').join('')+impactFX.options()+'</div>'+gearGuide()+'</div>'+button('close','明白了','btn primary wide'),'rulebook');
+ pop('碰碰擂台 · 玩法','<div class="manual"><div class="rules">'+help.map(([k,t,b])=>'<div>'+icon(k)+'<div><b>'+t+'</b>'+b+'</div></div>').join('')+impactFX.options()+'</div>'+gearGuide()+'</div>'+button('close','知道了','btn primary wide'),'rulebook');
 }
 function board(m){
  pop('街机排行榜','<div class="tabs">'+button('singleTab','单人',m.solo?'sel':'')+button('multiTab','好友对战',m.solo?'':'sel')+'</div>'+

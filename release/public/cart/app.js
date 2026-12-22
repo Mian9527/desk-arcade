@@ -82,7 +82,7 @@ function modal(title,name,content,close='home',wide=false){
 }
 function dismiss(){panel='';veil.hidden=true;home.inert=race.inert=false;dialog.innerHTML='';delete dialog.dataset.screen}
 function help(){
- modal('矿车手册','help',`<div class="stack" data-manual>
+ modal('疯狂矿车 · 玩法','help',`<div class="stack" data-manual>
  <div class="panes">
   <div><b>弯道漂移</b><p>自动加速。按 A / D 或 ← → 变道，S 减速。转向时按住空格，进度条亮起后松开就能喷射。</p></div>
   <div><b>抢近路</b><p>提前切到青色箭头一侧，冲进窄桥。橙色箭头加速，蓝色跳台能飞过落石和炸药桶。</p></div>

@@ -85,13 +85,13 @@ function dismiss(){
 }
 
 function help(){
- modal('分身作战手册','help',`<div class="manual" data-manual>
+ modal('时间分身 · 玩法','help',`<div class="manual" data-manual>
  <div>${icon('clock')}<p><b>10 秒一轮</b>每轮留下一个分身，之后每轮都按原路线移动，向原来的方向射击。试试先守路口，下一轮让分身掩护你抢核心。</p></div>
  <div>${icon('target')}<p><b>移动与开火</b>WASD 或方向键移动。默认自动瞄准射击，按住鼠标左键手动瞄准。数字键 1、2、3 切换双枪、霰弹和光束。</p></div>
  <div>${icon('warp')}<p><b>穿越火线</b>空格或右键冲刺，闪避子弹并撞伤敌人。每轮可按一次 Q，回到 2 秒前的位置，最多恢复 36 点生命。</p></div>
  <div>${icon('gem')}<p><b>抢分</b>金色核心随机刷新，本体独占 0.4 秒得 3 分。击倒本体得 4 分，打散分身得 1 分。分身得分归你，被打散后 2 秒重聚。</p></div>
  <div>${icon('flag')}<p><b>六轮定胜负</b>总分最高获胜。同分依次比击倒数、核心数、倒下次数少。Esc 菜单，B 随手记。联机时对战会继续。</p></div>
- </div><div class="row"><button class="ridge" data-act="items">${icon('box')}随机道具</button><button data-act="home" class="primary">明白了</button></div>`,'home',true);
+ </div><div class="row"><button class="ridge" data-act="items">${icon('box')}随机道具</button><button data-act="home" class="primary">知道了</button></div>`,'home',true);
 }
 
 function itemGuide(){

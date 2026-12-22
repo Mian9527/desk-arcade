@@ -127,7 +127,7 @@
  function help(){
    const tip=(t,body)=>'<div><b>'+t+'</b><p>'+body+'</p></div>';
    const cards=U.items.map((b,i)=>'<div class="card"><canvas data-item="'+i+'" width="100" height="100"></canvas>'+tip(b.name,b.hint)+'</div>').join('');
-   dialog('help','玩法与道具','<div class="details" data-manual>'+
+   dialog('help','坦克大战 · 玩法','<div class="details" data-manual>'+
      tip('电脑','WASD 或方向键移动，鼠标瞄准，按住左键开火。按住空格可自动瞄准射击。Shift 或右键冲刺。')+
      tip('触屏','左摇杆移动，右摇杆瞄准并开火。按住右摇杆中心可自动瞄准。')+
      tip('计分','90 秒内混战先得 10 分、组队先得 14 分获胜。击破一辆敌车得 1 分。平分加时 15 秒。')+

@@ -42,7 +42,7 @@ function waiting(r){
   ArcadeLobby.render({code:r.code,host:r.host,me:r.you,users:r.members,fill:4,key:'do',copy:'invite',summary:['电脑补至 4 人']});
 }
 function rules(){
-  pop('玩法','<div class="rules" data-manual>'+[
+  pop('开仓大吉 · 玩法','<div class="rules" data-manual>'+[
     ['glass','验货','每人带 3,000 金币。每仓点一箱免费验货，全局另有两张复验券，每仓最多用一张。'],
     ['tag','私单','每人都有一件想收的货，金色标牌提示它可能藏在哪箱。拍到后无论怎么卖都能多赚一笔，验到才计入估价。'],
     ['gavel','暗标','出的是三箱总价。首轮最高两人能再暗加一次，价高者拿走整仓。首轮同价抽签，终轮同价由首轮领先者胜。'],

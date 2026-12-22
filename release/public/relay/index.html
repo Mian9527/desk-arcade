@@ -36,6 +36,7 @@
  <script defer src="controls.js"></script>
  <script defer src="/fog/app.js"></script>
 <link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="/guide.css">
 </head>
 <body class="relay">
  <main id="game">
@@ -44,6 +45,7 @@
    <a href="/" class="back hallReturn" id="hall">‹ 返回街机厅</a>
    <button class="back" id="menu" hidden><i data-icon="back"></i>主菜单</button>
    <div class="utilities">
+    <button id="readingRules" commandfor="guide" command="show-modal">玩法</button>
     <button id="audio" title="声音" aria-label="声音" aria-pressed="false"><i data-icon="mute"></i></button>
     <button id="prefs" title="阅读设置" aria-label="阅读设置"><i data-icon="gear"></i></button>
     <button id="memo" title="随手记 · 与街机厅共用，仅保存在当前浏览器" aria-label="随手记"><i data-icon="note"></i></button>
@@ -107,5 +109,11 @@
  <div id="toast" role="status" hidden></div>
  <input type="file" id="upload" accept=".json,application/json" hidden>
  <section id="pad" hidden><div><strong>随手记</strong><button id="return">返回</button></div><textarea placeholder="记录事项…" spellcheck="false" aria-label="随手记内容"></textarea></section>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">零点回线 · 玩法</h2><ul>
+<li><strong>接起电话</strong>在三个年代间寻找线索，查清第十九个号码的来历。</li>
+<li><strong>切换视角</strong>点角色或按 Q、W、E 换人。按 J 查看手记，按 H 逐步获得提示。阅读和试错不扣时间。</li>
+<li><strong>调查与结局</strong>完成调查，做出决定。不同选择通往五个结局。章节重玩会替换自动进度，尝试其他路线前可先手动保存。</li>
+</ul><form method="dialog"><button class="close">知道了</button></form></dialog>
 </body>
 </html>

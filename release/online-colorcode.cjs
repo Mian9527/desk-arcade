@@ -44,7 +44,7 @@ function localGame(opts,n,solution){
   };
 }
 module.exports={
-  score,localGame,max:4,kind:'turnGuess',seats:(_,n)=>n,scripts:['board.js','online.js'],
+  guide:true,score,localGame,max:4,kind:'turnGuess',seats:(_,n)=>n,scripts:['board.js','online.js'],
   help:'轮流抢答：全桌共用一个答案和猜测次数，按座位轮流提交。所有人都能看见每次猜测和反馈。点彩球填入，点两个球位交换，点历史行复制。同位表示颜色和位置都对，异位表示颜色对但位置错，每颗只算一次。猜中得 1 分，用完次数无人得分。再来一局保留积分并轮换先手，返回房间清零。断线时暂停。',
   options:{limit:['全桌次数',[8,6,10,12].map(n=>[n,n+' 次'])],repeat:['颜色',[[true,'允许重复'],[false,'不可重复']]]},
   create(opts,n,humans,solution){

@@ -121,6 +121,7 @@ dialog::backdrop{background:#021722bc;backdrop-filter:blur(6px)}
 dialog h2{font-size:1.6rem}
 dialog h3,article{margin-top:1rem;border-top:1px dashed #753e2c55;padding-top:.65rem}
 dialog h3,article b{color:#a33b28}
+dialog:has(.arcade-guide-close) .actions{margin-inline:0;background:#102431;padding-block:8px 0}
 dialog .actions{position:sticky;bottom:0;background:#f9eacb;margin:1rem -1.6rem 0;padding:1rem .35rem;border-top:1px solid #753e2c33}
 #notice{position:fixed;z-index:3;bottom:0;left:0;margin:0;background:#812e1e;color:white;font-size:.8rem;padding:.3em .6em;pointer-events:none}
 @keyframes arrive{from{opacity:.2;transform:translateY(.48rem)}to{opacity:1;transform:none}}

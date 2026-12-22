@@ -124,10 +124,25 @@ for(const {id,title} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
   const scripts=spec.kind==='flight'?['engine.js','map.js']:spec.kind==='tiles'?['/mahjong/tiles.js','/online-table.js']:spec.scripts||[];
   const guide=spec.guide?local.match(/<dialog id="guide"[\s\S]*?<\/dialog>/)?.[0]:'';
   const page=roomPage.replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
-    .replace('</body>',()=>guide?guide+'<script defer src="/solo.js" data-guide-only></script></body>':'</body>')
+    .replace(/<dialog id="guide"[\s\S]*?<\/dialog>/,fallback=>guide||fallback)
     .replace('<!-- canvas -->',spec.canvas?`<canvas id="sheet" width="${spec.canvas[0]}" height="${spec.canvas[1]}" aria-label="${title}"></canvas>`:'')
     .replace('<!-- renderer -->',scripts.map(s=>`<script defer src="${s}"></script>`).join(''));
   addAsset(url+'online.html',Buffer.from(page),'.html');
+}
+// Attach the same guide controller to every game, including second-level pages.
+for(const id of Object.keys(services)){
+  for(const page of ['index','online','shared']){
+    const url='/'+id+'/'+page+'.html',file=assets.get(url);
+    if(!file)continue;
+    const html=file.buf.toString();
+    const title=catalog.find(item=>item.id===id)?.title||html.match(/<title>([^<·]+)/)?.[1].trim();
+    const launch=page==='index'&&id!=='island';
+    const cover=['/art/'+id+'-cover.webp','/'+id+'/cover.webp','/'+id+'/cover.svg','/'+id+'/art/keyart.jpg',
+      '/'+id+'/art/cover.webp','/'+id+'/art/hero.jpg','/art/launch.jpg'].find(p=>assets.has(p));
+    const layout=launch?`<link rel="stylesheet" href="/cabinet.css"><script defer src="/cabinet.js" data-id="${id}" data-title="${title}" data-cover="${cover||''}"></script>`:'';
+    const script=layout+`<script defer src="/manual.js" data-title="${title}"></script>`;
+    addAsset(url,Buffer.from(html.replace('</head>',script+'</head>')),'.html');
+  }
 }
 const relayBook=require('./public/relay/book.js');
 const gameAssets=[

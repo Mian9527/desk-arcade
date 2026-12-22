@@ -2,7 +2,7 @@
 
 > **维护范围**　后续批量修改默认排除《摸鱼小岛》（`island`），包括入口、界面、玩法及共享组件对它的影响。只有用户单独明确要求修改《摸鱼小岛》时才调整该游戏。
 
-摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 167 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
+摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 168 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
 
 [玩法索引](#玩法索引) · [快速启动](#本地部署) · [对局管理](#对局管理) · [新增游戏交付清单](#新增游戏交付清单) · [开发规范](AGENTS.md)
 
@@ -25,6 +25,8 @@
 [星际探针](docs/games/probe.md) · [默契行动](docs/games/accord.md) · [星环突围](docs/games/orbit.md) · [云海滑翔](docs/games/glide.md) · [弹珠熔炉](docs/games/ricochet.md) · [月兔农场](docs/games/harvest.md) · [蒸汽商队](docs/games/convoy.md) · [灯塔守夜](docs/games/beacon.md) · [棱镜花园](docs/games/prism.md) · [猫掌寿司](docs/games/sushi.md) · [小镇调车](docs/games/switchyard.md) · [深海寻宝](docs/games/abyss.md) · [百械斗场](docs/games/brass.md) · [骰塔远征](docs/games/dice.md) · [月影潜行](docs/games/shadow.md) · [飞索行者](docs/games/grapple.md) · [峡湾拉力](docs/games/rally.md) · [溪钓物语](docs/games/angler.md) · [河湾筑城](docs/games/delta.md) · [齿轮工坊](docs/games/mill.md) · [星砂炼金术](docs/games/elixir.md) · [双生遗迹](docs/games/twins.md) · [冰壶大师](docs/games/curling.md) · [群岛舰队](docs/games/sail.md) · [极夜基地](docs/games/colony.md) · [草根球会](docs/games/club.md) · [雨巷鼓点](docs/games/cadence.md) · [锦市行会](docs/games/bazaar.md) · [萤火电台](docs/games/signal.md) · [林野镜头](docs/games/safari.md) · [灵兽山谷](docs/games/fable.md) · [浮塔工匠](docs/games/stack.md) · [树冠邮差](docs/games/canopy.md) · [灯市巡游](docs/games/lantern.md) · [地心引航](docs/games/cavern.md) · [窑火连彩](docs/games/cascade.md) · [虹彩接牌](docs/games/rainbow.md) · [星屿拓荒](docs/games/hexland.md)
 
 ### 经典棋牌
+
+[快艇骰子](docs/games/yacht.md) · 单人冲击最佳。人机和 2～4 人好友对战各自掷骰，实时查看对手点数和保留标记，重掷时仅未保留的骰子滚动，全员锁分后揭晓。
 
 [中国象棋](docs/games/xiangqi.md) · [围棋](docs/games/weiqi.md) · [国际象棋](docs/games/chess.md) · [将棋](docs/games/shogi.md) · [西洋跳棋](docs/games/draughts.md) · [五子棋](docs/games/gomoku.md) · [九子棋](docs/games/morris.md) · [非洲播棋](docs/games/oware.md) · [双陆棋](docs/games/tavli.md) · [乌尔王棋](docs/games/ur.md) · [纸牌接龙](docs/games/klondike.md) · [红心避分](docs/games/hearts.md) · [克里比奇](docs/games/cribbage.md) · [双六接龙](docs/games/domino.md) · [金拉米](docs/games/gin.md) · [惠斯特](docs/games/whist.md) · [疯狂八点](docs/games/eights.md) · [黑白棋](docs/games/reversi.md) · [四子连线](docs/games/fourline.md) · [蜘蛛纸牌](docs/games/spider.md) · [空当接龙](docs/games/freecell.md) · [炸金花](docs/games/zhajinhua.md) · [斗牛](docs/games/douniu.md)
 
@@ -202,11 +204,11 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 大厅顶部可翻页，底部可直接选页。桌面每页显示三行，列数可选 4、5 或 6 列，窄屏每页 12 个入口。搜索和筛选覆盖全部页面，随机推荐会跳到所选游戏所在页。顶部的 GitHub 链接可打开[项目仓库](https://github.com/Mian9527/desk-arcade)。
 
-当前源码共有 167 款游戏。「新上架」包含 38 款原创游戏、53 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
+当前源码共有 168 款游戏。「新上架」包含 38 款原创游戏、54 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
 
 | 想从哪里开始 | 大厅地址后缀 | 说明 |
 | --- | --- | --- |
-| 浏览本批 151 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
+| 浏览本批 153 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
 | 传统棋类、纸牌、运动或益智 | `#classics` | [经典馆游戏与规则来源](经典游戏-来源.md) |
 | 地方玩法 | `#regional` | [短局与长局选法](#地方棋牌)，也可直接搜地区、别名或拼音首字母 |
 | 麻将馆 | `#regional/tiles` | [麻将选桌](#麻将选桌)，按地区和规则查找 26 款麻将 |
@@ -601,14 +603,20 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 以规则引擎的真实发牌结果为准。检查整副扑克的 52 张标准牌、牌背及该玩法使用的特殊牌，麻将逐张检查本桌启用的牌种。单副牌不能出现重复牌，多副牌按实际副数核对。分别在桌面和手机竖屏检查最大手牌数、叠放、选择、出牌、翻面、结算和复盘。联机另核对不同座位及重连前后的可见范围。
 
+## 游戏入口与选关布局
+
+从大厅进入的游戏首页，以及后续单人选关、模式页，都以《猜颜色》的入口为准。桌面左侧集中展示游戏名和原有操作，右侧保留封面或棋盘预览。保留每款游戏自己的按钮、选项、顺序、文案和功能。长列表在面板内纵向滚动，窄屏优先保证按钮完整可见、可触达。逐款检查开局、返回和切换选项，避免菜单布局影响实际对局。
+
 ## 玩法介绍样式
 
-新增游戏沿用[公共玩法样式](release/public/guide.css)和[经典馆示例](release/public/merge/index.html)。菜单和对局中的「玩法」打开同一份说明，保留当前局面。
+所有游戏的玩法页统一复用[公共玩法样式](release/public/guide.css)，以[推箱子](release/public/sokoban/index.html)为准。首页、单机、同屏、联机和局内菜单使用同一套样式，保留当前局面、教学示例和各模式特有规则。
 
-- 标题统一为「游戏名 · 玩法」。顶部标题栏随正文滚动保持可见，右上角放带有「关闭」无障碍名称的关闭按钮。
-- 正文采用深色底、浅色文字和暖金色小标题。按实际玩法分段说明目标、操作、限制和计分或胜负。不要把整篇说明堆在菜单上。
-- 使用原生模态对话框，底部提供「知道了」。右上角关闭、底部按钮和 Esc 均可退出，焦点回到原入口。弹窗打开时方向键不能操作背后的棋盘。
-- 窄屏正文允许纵向滚动，不能横向溢出。关闭按钮触控区域至少 44 × 44 CSS 像素。复用公共关闭逻辑，避免重复添加按钮。
+- 标题统一为「游戏名 · 玩法」。标题栏在正文滚动时保持可见，右上角只有一个无障碍名称为「关闭」的按钮，触控区域至少 44 × 44 CSS 像素。
+- 正文采用深色底、浅色文字和暖金色小标题。按实际玩法分段说明目标、操作、限制和计分或胜负。联机说明保留本局设置、断线与回座规则。
+- 使用原生模态对话框。复用公共关闭逻辑，右上角关闭、底部「知道了」和 Esc 均可退出，焦点回到原入口，方向键不能操作背后的棋盘。
+- 「知道了」使用《推箱子》的通栏按钮，背景从上到下由 `#ffda87` 渐变到 `#e09b3d`，文字 `#2b1c05`，字号 16px、字重 800、行高 28px，内边距 12px 22px，标准高度 52px，圆角 14px，阴影 `0 8px 22px #ffc96338`。各游戏不得套用自己的主题色覆盖按钮。
+- 短说明按内容高度居中，末按钮后仅保留正常内边距。视口高度只用于限制最大高度，长正文可纵向滚动，窄屏不能横向溢出。
+- 每款游戏逐入口在后台 ego-browser 实际打开玩法，检查桌面、手机横竖屏的计算样式、按钮尺寸、剩余空白、滚动、关闭和焦点。单机模板和首页截图不能代替联机、局内验收。
 
 ## 新增游戏测试规范
 

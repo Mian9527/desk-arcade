@@ -98,18 +98,37 @@
     if(socket?.readyState===1){closing=true;send('leave')}
     else reset();
   }
-  function help(){
-    if($('guide')){
-      $('guideClose').onclick=()=>$('guide').close();
-      $('guide').showModal();
-      window.ArcadeSolo.guide('#guideTitle','#guideClose');
-      return;
-    }
+  function renderRules(){
     const options=Object.entries(info?.options||{}).filter(([k])=>room&&relevant(k))
       .map(([k,[label,choices]])=>label+'：'+choices.find(([v])=>v===room.opts[k])?.[1]);
-    modal('联机玩法',[info?.help,options.join(' · '),
-      (info?.min?'':'两名真人即可开局。')+'原标签页刷新可在 30 秒内回座。'+
-      (info?.realtime||info?.cooperative||info?.kind==='race'||info?.kind==='turnGuess'?'联机中打开菜单不会暂停游戏。断线超过 30 秒或主动离开，本局结束。':(info?.kind==='planes'?'':'每步不限时，')+'开启托管后由电脑代走。中途离席或超时未回座由电脑接手。')].filter(Boolean).join('\n\n'));
+    const rules=$('onlineRules');
+    if(rules){
+      const timed=info?.realtime||info?.cooperative||info?.kind==='race'||info?.kind==='turnGuess';
+      const leaving=timed
+        ?'联机中打开菜单不会暂停游戏。断线超过 30 秒或主动离开，本局结束。'
+        :(info?.kind==='planes'?'':'每步不限时，')+'开启托管后由电脑代走。中途离席或超时未回座由电脑接手。';
+      const reconnect=(info?.min?'':'两名真人即可开局。')+'原标签页刷新可在 30 秒内回座。'+leaving;
+      rules.replaceChildren();
+      if(!info){rules.append(node('li','正在连接…'));return}
+      for(const [title,text] of [['玩法规则',info?.help],['联机与回座',reconnect]]){
+        if(!text)continue;
+        const item=node('li');
+        item.append(node('strong',title),text);
+        rules.append(item);
+      }
+    }
+    $('guideOptions')?.remove();
+    if(options.length){
+      const settings=node('p',options.join(' · '));
+      settings.id='guideOptions';
+      $('guideClose').before(settings);
+    }
+  }
+  $('guideClose').onclick=()=>$('guide').close();
+  function help(){
+    renderRules();
+    $('guide').showModal();
+    window.ArcadeSolo.guide('#guideTitle','#guideClose');
   }
   function menu(){
     if(!room)return;
@@ -285,6 +304,7 @@
     }
     if(m.type==='info'){
       info=m;$('create').disabled=$('join').disabled=false;
+      if($('guide').open)renderRules();
       let saved;
       try{saved=JSON.parse(localStorage.getItem('arcade-options:'+slug))}catch{}
       for(const [key,[,choices]] of Object.entries(m.options||{})){
