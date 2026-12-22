@@ -1,0 +1,46 @@
+.planeGrid{display:grid;grid-template-columns:.72fr repeat(10,1fr);align-items:center;text-align:center;font:bold clamp(11px,1vw,16px) monospace}
+.planeGrid span{padding:4px 0;color:#537580}
+.planeGrid button{aspect-ratio:1;min-height:0;min-width:0;padding:0;border:1px solid #31608440;border-radius:0;background:transparent;color:#52707a;font:bold clamp(14px,1.8vw,26px)/1 sans-serif;touch-action:manipulation}
+.planeGrid button:disabled{opacity:1;cursor:default}
+.planeGrid button.plane{background:#96d4cc;color:#084745;border-color:#18747166}
+.planeGrid button.color1{background:#acd2f6;color:#18438a}
+.planeGrid button.color2{background:#c3b9eb;color:#4a358e}
+.planeGrid button.miss{background:#dde1d9}
+.planeGrid button.hit{background:#ffc66a;color:#854100}
+.planeGrid button.head{background:#c23e29;color:white}
+.planeGrid button.last{box-shadow:inset 0 0 0 2px #18364c}
+.planeGrid button:focus-visible{outline:3px solid #185895;z-index:1}
+@media(hover:hover){.planeGrid button[aria-disabled=false]:hover{background:#ffe49a;cursor:crosshair;outline:2px solid #b16510;z-index:1}}
+[data-ink="0"]{--pen:#135fae;--tint:#d3edff;--stripe:#79b7f2}
+[data-ink="1"]{--pen:#ab4900;--tint:#ffe4be;--stripe:#f7ac5a}
+[data-ink="2"]{--pen:#7936aa;--tint:#f1deff;--stripe:#c69ae9}
+.planePalette{display:flex;align-items:center;gap:2px;background:#09202b;border-radius:12px;padding-inline:3px}
+#tools .planePalette button,.planeTools .planePalette button{
+  display:grid;place-items:center;background:transparent;padding:0;width:42px;height:42px;border:0;
+}
+.planePalette button::before{
+  content:'';display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+  background:var(--pen);border:2px solid var(--stripe);color:white;font:bold 17px/1 sans-serif;
+}
+.planePalette button[aria-pressed=true]::before{content:'✓';border-color:white;box-shadow:0 0 0 2px var(--stripe)}
+.planePalette button:focus-visible{outline:2px solid white}
+.planeGrid button.marked{background:repeating-linear-gradient(135deg,var(--tint) 0 5px,var(--stripe) 5px 7px)}
+.planeGrid button[data-order]::before{
+  content:attr(data-order);display:inline-block;padding:1px 3px;border-radius:5px;
+  background:var(--pen);color:white;font:bold clamp(12px,1vw,18px)/1.15 monospace;
+  vertical-align:middle;letter-spacing:-.04em;
+}
+.planeGrid button:is(.markRight,.markWrong)::before{
+  position:absolute;bottom:0;left:0;font-size:clamp(10px,.72vw,13px);padding:1px 2px;
+}
+.markReview{text-align:center;font-size:clamp(13px,1vw,16px);font-weight:700;color:#153c48;margin:6px 0}
+.planeGrid button:is(.markRight,.markWrong){position:relative}
+.planeGrid button:is(.markRight,.markWrong)::after{
+  position:absolute;top:0;right:0;display:grid;place-items:center;
+  width:clamp(14px,1.1vw,20px);aspect-ratio:1;border-radius:50%;
+  font:bold clamp(11px,.9vw,16px)/1 sans-serif;color:white;box-shadow:0 0 0 1px #fff;
+}
+.planeGrid .markRight::after{content:'✓';background:#006443}
+.planeGrid .markWrong::after{content:'✕';background:#ae1836}
+.planeClock{display:inline-block;min-width:4em;text-align:center;font:700 14px/1.8 system-ui;font-variant-numeric:tabular-nums;background:#123b50;color:white;border-radius:8px}
+.planeClock.urgent{background:#a22728}

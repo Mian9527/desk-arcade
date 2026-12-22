@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1e29">
+<title>炸飞机</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="board.js"></script>
+<script defer src="game.js"></script>
+<link rel="stylesheet" href="/hall-return.css">
+</head>
+<body class="planes">
+<header>
+  <a href="/" class="hallReturn">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/planes-cover.webp" alt="炸飞机封面">
+    <div class="menu">
+      <p class="eyebrow">经典馆 · 单人益智</p>
+      <h1>炸飞机</h1>
+      <p class="tagline">藏好三架飞机，抢先找出敌方机头。</p>
+      <div class="seg" role="group" aria-label="初始布阵">
+        <button class="sel" id="auto" aria-pressed="true">随机布阵</button>
+        <button id="manual" aria-pressed="false">手动布阵</button>
+      </div>
+      <div class="actions"><button class="primary" id="start">开始布阵</button></div>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <h2 class="gameTitle">炸飞机</h2>
+      <div id="tools" role="group" aria-label="敌方空域操作" hidden>
+        <button id="bomb" aria-pressed="true">攻击</button>
+        <button id="mark" aria-pressed="false">标记机身</button>
+      </div>
+      <b id="status" role="status"></b><button class="btn" id="menu">返回菜单</button>
+    </div>
+    <div id="maps">
+      <section class="map" id="target" hidden><h3>敌方空域 <time class="planeClock" id="clock" role="timer"></time><span id="their"></span></h3><div class="grid" id="enemy"></div></section>
+      <section class="map"><h3>我方空域 <span id="our"></span></h3><div class="grid" id="mine"></div></section>
+      <div id="setup">
+        <div id="preview" aria-hidden="true"></div>
+        <p id="hint"></p>
+        <div class="row"><button id="rotate">↻ 旋转</button><button id="clear">清空</button><button id="shuffle">随机布阵</button></div>
+        <button class="primary" id="fight">开始对战</button>
+      </div>
+    </div>
+    <div id="legend" hidden>● 未命中　<b>× 命中机身</b>　<strong>★ 击毁机头</strong></div>
+    <button class="primary" id="again" hidden>再来一局</button>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">炸飞机 · 玩法</h2>
+  <ul>
+    <li><strong>布阵</strong>双方各藏三架飞机。点格子放机头，点已放的飞机收回。旋转后再放，不能重叠或越界。</li>
+    <li><strong>攻击</strong>你先手，轮流点选一个未炸过的坐标。灰点落空，橙叉命中机身，红星击毁机头。</li>
+    <li><strong>倒计时</strong>每步 60 秒，到时未出手会随机攻击一个未炸格，然后正常换手。布阵不限时，标记不重置计时。</li>
+    <li><strong>标记机身</strong>点未炸过的敌方格子画斜线，不消耗回合。可选蓝、橙、紫三色。同色再点取消，换色再点改色并保留编号。切回「攻击」轰炸该格时，结果会覆盖标记。标记按先后顺序编号，取消后自动补齐序号，重新标记排到末尾。终局保留颜色和编号，用绿勾和红叉核对机身标记。标到机头或空格算错，标后再炸仍计入，主动取消不计。</li>
+    <li><strong>胜负</strong>机身不计分，击毁后机身仍留在原位。先击毁三个机头获胜。</li>
+  </ul>
+  <button class="primary close" id="guideClose" autofocus>知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

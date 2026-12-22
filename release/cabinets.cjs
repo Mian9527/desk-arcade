@@ -150,6 +150,7 @@ const entries=[
   ['snake','贪吃蛇','街机动作','吃果变长','action','classic'],
   ['rainbow','虹彩接牌','纸牌接龙','四色出牌','table','original'],
   ['hexland','星屿拓荒','版图拓荒','掷骰建城','strategy','original'],
+  ['planes','炸飞机','纸笔推理','暗布机群','puzzle','classic'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));

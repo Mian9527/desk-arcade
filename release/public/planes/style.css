@@ -1,0 +1,49 @@
+body.planes{--scene:url("/art/planes-cover.webp");--accent:#4ab2ac}
+.planes #play{max-width:1260px;margin:auto;gap:14px}
+.planes .hud{padding:10px 18px;background:#071e28ee}
+.planes h2,.planes h3{margin:0}
+#status{color:var(--gold)}
+#maps{display:flex;justify-content:center;align-items:center;gap:clamp(18px,4vw,68px)}
+.map,#setup{width:min(44vw,63vh,570px)}
+.map{background:#fbf3de;color:#173b4d;padding:2% 2.6% 2.6% 1%;border-radius:7px;box-shadow:0 12px 32px #00101777,inset 0 -4px #dbcca9}
+.map h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px 7%;font-size:clamp(16px,1.4vw,22px)}
+.map h3 span{font-size:.8em}
+#target h3{color:#993d29}
+#setup,#legend{text-align:center}
+#setup{width:min(340px,42vw)}
+#preview{margin:auto;width:130px;aspect-ratio:1;background:#9cddd8;clip-path:polygon(50% 0,60% 20%,60% 30%,100% 30%,100% 50%,60% 50%,60% 70%,80% 70%,80% 90%,20% 90%,20% 70%,40% 70%,40% 50%,0 50%,0 30%,40% 30%,40% 20%)}
+#setup .row{justify-content:center}
+#fight{margin-top:18px;width:100%}
+#again{align-self:center}
+#legend b{color:#ffd080}
+#legend strong{color:#ff9786}
+@media(max-width:740px){
+ #maps{flex-direction:column;gap:12px}
+ .map{width:min(100%,420px);padding:10px 14px 14px 5px}
+ #setup{width:100%}
+ #preview{width:58px;display:inline-block;vertical-align:middle}
+ #hint{display:inline-block;margin:8px}
+ .planes .hud{padding:8px;font-size:14px;gap:4px}
+ .planes .hud h2{font-size:18px}
+ .planes #play{gap:8px}
+ #target:not([hidden])+.map{width: min(72%,270px)}
+ #target:not([hidden])+.map h3{font-size:14px}
+ #legend{font-size:13px}
+ #setup .row button{padding:10px}
+ #again{order:-1}
+}
+#tools{display:flex;padding:3px;background:#02141b;border:1px solid #ffffff35;border-radius:12px}
+#tools button{background:none;border:0;border-radius:9px;padding:0 14px;min-height:42px;font-weight:bold;color:#cee0e9}
+#tools [aria-pressed=true]{background:var(--gold);color:#342307}
+#tools #mark[aria-pressed=true]{background:#9ad9ff;color:#073854}
+#enemy.marking button:not(:disabled){cursor:cell}
+#enemy button:focus-visible{outline:3px solid #185895}
+@media(max-width:740px){
+ .planes .hud:has(#tools:not([hidden])) .gameTitle{display:none}
+ #tools button{padding:0 8px;font-size:14px}
+ .planes #menu{padding:8px}
+}
+@media(max-width:740px){
+ .planes .hud:has(.planePalette:not([hidden])) #tools{order:1;width:100%;justify-content:center;flex-wrap:wrap}
+ .planes .hud:has(.planePalette:not([hidden])) .gameTitle{display:block}
+}

@@ -40,3 +40,9 @@ for(const {id} of additions)test(id+' 大厅缩略图、独立封面、统一菜
   assert.ok(bytes('thumb')>0 && bytes('thumb')<Math.min(64000,bytes('cover')));
   assert.ok(hall.includes('src="art/'+id+'-thumb.webp"'));
 });
+
+test('单机页不注入联机悬浮按钮，统一主入口保留建房与加入',()=>{
+  assert.doesNotMatch(web('solo.js'),/arcade-online|多人联机/)
+  for(const id of ['create','join'])assert.ok(web('online.html').includes('id="'+id+'"'))
+  for(const {id} of rows)assert.ok(!web(id,'index.html').includes('class="arcade-online"'),id)
+})
