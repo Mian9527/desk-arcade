@@ -4,6 +4,7 @@
 const games={
   spy:require('./online-spy.cjs'),
   captain:require('./online-captain.cjs'),
+  highrise:require('./online-highrise.cjs'),
   pawpark:require('./online-pawpark.cjs'),
   yacht:require('./online-yacht.cjs'),
   colorcode:require('./online-colorcode.cjs'),

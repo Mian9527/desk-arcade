@@ -32,6 +32,7 @@ const familyName={cards:'扑克 纸牌',tiles:'麻将',tokens:'字牌 骨牌',bo
 const aliases={
  spy:'tbtg 特工 夺密 撤离 同步策略',
  captain:'mwjz 潜艇 鱼雷 声呐 海战',
+ highrise:'wlcbs 承包商 危楼 堆叠 高楼 吊车',
  pawpark:'wwsly 汪汪 狗狗 掷骰子 斑纹',
  relay:'ldhx 零点',fog:'wglx 雾岗',mahjong:'scmj 麻将 血战 川麻',gdy:'干瞪眼 扑克',puffer:'htcnj 骰子',banner:'wqzj',echo:'sjfs',parcel:'gwkd',cart:'fkkc',office:'gwdmm',dungeon:'xxdxc',tanks:'tkdz',arena:'pptt',auction:'kcdj',island:'myxd',
  orbit:'xhtw',glide:'yhxx',ricochet:'dzrl',harvest:'ytnc',convoy:'szsd',beacon:'dtsy',prism:'ljhy',sushi:'mzss',switchyard:'xzdc',abyss:'shxb',
@@ -93,7 +94,7 @@ function within({id,series,family,online}){
  if(view==='regional')return !!family;
  return true;
 }
-const newest=["pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
+const newest=["highrise","pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
 const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
 function rank(row){
  if(inTiles())return tileOrder.indexOf(row.id);

@@ -1,0 +1,67 @@
+body.highrise{--scene:url(/art/highrise-cover.webp);--accent:#39bba8}
+#guide{box-sizing:border-box;width:min(92vw,560px);max-height:88dvh;overflow:auto;padding:0 20px 20px;color:#f5efdf;background:#0d2532;border:1px solid #43606b;border-radius:20px;text-align:left}
+#guide::backdrop{background:#010e18c9}
+#guide h2{font-size:21px;margin:0;padding:10px 0;color:#ffe3a5}
+#guide h3{font-size:17px;margin:14px 0 5px;color:#ffcb73}
+#guide p{font:400 15px/1.7 system-ui;margin:0}
+#guide #got{display:block;box-sizing:border-box;width:100%;margin:18px 0 0;height:52px;border:0;border-radius:14px;background:linear-gradient(#ffda87,#e09b3d);color:#2b1c05;font:800 16px/28px system-ui;padding:12px 22px;box-shadow:0 8px 22px #ffc96338}
+#guide h2>button.arcade-guide-close{--close-size:44px}
+
+.highrise header :is(button,a),.films button,.films select{min-height:44px;background:#11263ded;border:1px solid #ffffff33;border-radius:14px;color:#fff4da;padding:8px 16px}
+.highrise #home .menu{padding:clamp(16px,2vw,34px);width:min(100%,500px);background:linear-gradient(135deg,#132a42df,#0b172bd9);border:1px solid #fff3;border-radius:26px;backdrop-filter:blur(15px)}
+.highrise #home h1{font-size:clamp(36px,4vw,66px);white-space:nowrap;margin:0}
+.highrise fieldset{border:none;padding:0;margin:0;min-width:0}
+.highrise legend{margin-bottom:6px;color:#ffda92}
+.highrise #home .seg{display:flex}
+.highrise #home .seg button{min-height:44px;font-size:14px;border-radius:10px}
+.highrise #home button[data-n][aria-pressed=true]{background:#ffcb6b;color:#212538;font-weight:bold}
+.highrise #rooms{width:100%;background:#0b1e32}
+.highrise #start{min-height:54px}
+.site,.films{width:min(100%,860px);margin:auto;border-radius:22px;overflow:hidden;background:#10263d;color:#ffefd5;box-shadow:0 16px 52px #03081560}
+.ledger,.crane{display:flex;justify-content:center;gap:clamp(4px,1vw,12px);align-items:center}
+.ledger{padding:12px 0;font-size:clamp(12px,2vw,17px)}
+.ledger b{padding:5px clamp(3px,1vw,17px);border-radius:9px;white-space:nowrap}
+.ledger .lit{color:#1a273c;background:#ffd086}
+.yard{background:linear-gradient(#364987,#cd7992 46%,#ffb274 68%,#62517e);overflow:hidden}
+.yard svg{display:block;margin:auto;width:100%;height:min(56dvh,660px);background:linear-gradient(transparent 91%,#1c2c49 91%)}
+.deck{text-align:center;padding:14px 6px 20px}
+.deck strong{display:block;font-size:clamp(15px,2vw,21px);margin:7px auto 14px;color:#8ef5dc}
+.deck .danger{color:#ff9b97}
+.bill{font-size:14px;color:#d6ddee}
+.site .crane button{font:700 clamp(15px,1.6vw,19px) system-ui;border:1px solid #ffffff29;color:white;border-radius:13px;background:#2a4765;min-width:46px;min-height:50px;padding:8px clamp(9px,2vw,26px);box-shadow:0 4px #081626}
+.site .crane button:last-child{background:linear-gradient(#ffe49d,#f3a549);color:#422501}
+.site button:disabled{opacity:.46;cursor:default}
+.site button:enabled:active{transform:translateY(3px)}
+:is(.highrise,.site) button:focus-visible{outline:3px solid #70fcf1;outline-offset:2px}
+.films{padding:14px;max-height:90dvh;overflow:auto;width:min(94vw,680px);border:1px solid #fff3}
+.films .yard svg{height:42dvh}
+.films .crane{display:none}
+.films input{width:100%;min-height:44px}
+.films select{max-width:70%}
+#field.site .yard svg{height:44dvh}
+@keyframes tip{30%{transform:rotate(8deg)}100%{transform:translateY(140px) rotate(var(--spin));opacity:0}}
+@keyframes rock{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@keyframes hoist{0%{transform:translate(0,0)}85%{transform:translate(var(--dx),var(--dy))}94%{transform:translate(var(--dx),calc(var(--dy) - .22px))}100%{transform:translate(var(--dx),var(--dy))}}
+@media(prefers-reduced-motion:no-preference){
+ .site .crash{animation:tip .78s ease-in both}
+ .site .sway{animation:rock .65s ease-in-out infinite alternate}
+ .site .drop{animation:hoist .45s ease-in both}
+}
+@media(max-width:760px){
+ .highrise #home .menu{margin:auto;gap:9px}
+ .highrise #home .cover{object-position:82% 46%;max-height:29dvh}
+ .highrise #home .seg button{font-size:12px}
+ .site .yard svg,#field.site .yard svg{height:min(96vw,50dvh)}
+ .site .crane button{padding:7px;min-width:44px}
+ .ledger{gap:3px}
+ .deck strong{font-size:14px}
+}
+
+
+.site .yard{touch-action:none;cursor:grab}
+.site .yard:active{cursor:grabbing}
+.site .yard svg{background:none}
+.highrise:has(#play:not([hidden])){background:radial-gradient(ellipse at 50% 12%,#4a5987,#11273f 60%,#071522)}
+.highrise:has(#play:not([hidden]))::before{display:none}
+.highrise #site{width:min(100%,1050px)}
+.site .crane button:last-child{min-width:clamp(76px,12vw,190px)}

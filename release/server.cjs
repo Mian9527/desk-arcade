@@ -114,7 +114,7 @@ for(const {id,title} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
   const spec=onlineGames[id];
   if(!spec)continue;
   const url='/'+id+'/',local=assets.get(url+'index.html').buf.toString();
-  addAsset(url+'index.html',Buffer.from(local.replace('src="/solo.js"','src="/solo.js" data-online')),'.html');
+  if(id!=='highrise')addAsset(url+'index.html',Buffer.from(local.replace('src="/solo.js"','src="/solo.js" data-online')),'.html');
   if(spec.kind==='shared'){
     const embedded=local.replace(/<script[^>]+src="\/(?:chat|solo)\.js"[^>]*><\/script>/g,'')
       .replace('<head>','<head><script src="/online-clock.js"></script><script defer src="/solo.js" data-shared></script>');
@@ -126,7 +126,7 @@ for(const {id,title} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
   const page=roomPage.replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
     .replace(/<dialog id="guide"[\s\S]*?<\/dialog>/,fallback=>guide||fallback)
     .replace('<!-- canvas -->',spec.canvas?`<canvas id="sheet" width="${spec.canvas[0]}" height="${spec.canvas[1]}" aria-label="${title}"></canvas>`:'')
-    .replace('<!-- renderer -->',(['captain','spy','pawpark'].includes(id)?'<link rel="stylesheet" href="style.css">':'')+scripts.map(s=>`<script defer src="${s}"></script>`).join(''));
+    .replace('<!-- renderer -->',(['captain','spy','pawpark','highrise'].includes(id)?'<link rel="stylesheet" href="style.css">':'')+scripts.map(s=>`<script defer src="${s}"></script>`).join(''));
   addAsset(url+'online.html',Buffer.from(page),'.html');
 }
 // Attach the same guide controller to every game, including second-level pages.
@@ -209,7 +209,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   if(resource.endsWith('/index.html')){
     const entry=resource.slice(0,-'index.html'.length)+'online.html';
     const query=new URLSearchParams(req.url.split('?')[1]);
-    if(assets.has(entry)&&(!query.has('solo')||query.has('room')||query.has('online')))resource=entry;
+    if(assets.has(entry)&&((resource!=='/highrise/index.html'&&!query.has('solo'))||query.has('room')||query.has('online')))resource=entry;
   }
   const file=assets.get(resource);
   if(!file)return reject(404);
@@ -245,7 +245,7 @@ httpServer.on('upgrade',(req,socket,head)=>{
 });
 live.on('connection',ws=>{
   const league=services[ws.service],island=ws.service==='island';
-  if(ws.service==='pawpark'&&league)journal?.observe(ws,league);
+  if(['pawpark','highrise'].includes(ws.service)&&league)journal?.observe(ws,league);
   ws.ok=true;let messages=0,bytes=0,authAttempts=0,epoch=Date.now();
   ws.on('pong',()=>{
     if(!ws.ok&&league)journal?.heartbeat(ws,league,performance.now()-ws.pingAt);

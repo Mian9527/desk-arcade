@@ -2,7 +2,7 @@
 // Each record is the post-action state. Replay never runs AI, timers or randomness.
 const MatchSteps=(()=>{
   const schema=1
-  const ids=['pawpark']
+  const ids=['highrise','pawpark']
   const fresh=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')
   function writer(game,mode,append,id=fresh(),version=1){
     let seq=0,closed=false,at=0
@@ -19,6 +19,8 @@ const MatchSteps=(()=>{
     if(!first||first.schema!==schema||(first.mode!=='online'&&first.version!==1)||first.action?.type!=='start'||!ids.includes(first.game))
       throw Error('缺少开局或不支持的日志版本')
     for(const [i,row] of frames.entries()){
+      if(first.game==='highrise'&&first.mode!=='online'&&(row?.state?.site?.rules!==2||row.state.site.step!==i))
+        throw Error('施工记录版本或步骤不匹配')
       if(!row||!Number.isSafeInteger(row.at)||row.seq!==i||!row.state||!row.action||row.id!==first.id||row.game!==first.game||
         row.mode!==first.mode||row.version!==first.version||row.schema!==schema||
         (i&&(frames[i-1].finish||row.at<frames[i-1].at||row.action.type==='start')))
