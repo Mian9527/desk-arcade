@@ -2,6 +2,7 @@
 // Shared by the hall generator and the server. Each entry is a playable rules
 // adapter, not a second catalog entry. Keep the engine imports lazy.
 const games={
+  pawpark:require('./online-pawpark.cjs'),
   yacht:require('./online-yacht.cjs'),
   colorcode:require('./online-colorcode.cjs'),
   accord:require('./online-accord.cjs'),

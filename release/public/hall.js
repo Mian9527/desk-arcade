@@ -30,6 +30,7 @@ const ids=new Set(Object.keys(initial));
 const categoryName={story:'剧情 推理 故事 阅读',table:'棋牌 桌游',sport:'体育 运动 竞速',puzzle:'益智 解谜',sim:'模拟 养成 经营',action:'街机 动作',strategy:'战棋 策略'};
 const familyName={cards:'扑克 纸牌',tiles:'麻将',tokens:'字牌 骨牌',boards:'棋类 棋盘'};
 const aliases={
+ pawpark:'wwsly 汪汪 狗狗 掷骰子 斑纹',
  relay:'ldhx 零点',fog:'wglx 雾岗',mahjong:'scmj 麻将 血战 川麻',gdy:'干瞪眼 扑克',puffer:'htcnj 骰子',banner:'wqzj',echo:'sjfs',parcel:'gwkd',cart:'fkkc',office:'gwdmm',dungeon:'xxdxc',tanks:'tkdz',arena:'pptt',auction:'kcdj',island:'myxd',
  orbit:'xhtw',glide:'yhxx',ricochet:'dzrl',harvest:'ytnc',convoy:'szsd',beacon:'dtsy',prism:'ljhy',sushi:'mzss',switchyard:'xzdc',abyss:'shxb',
  brass:'bxdc 自走棋',dice:'styz',shadow:'yyqx',grapple:'fsxz',rally:'xwll 赛车',angler:'xdwy',delta:'hwzc',mill:'clgf',elixir:'xsljs',twins:'ssyj 同屏 合作',curling:'bhds',sail:'qdjd',colony:'jyjd',club:'cgqh 足球',cadence:'yxgd 音游',bazaar:'jshh',signal:'yhdt',safari:'lyjt 拍照',fable:'lssg 宠物',stack:'ftgj',
@@ -89,7 +90,7 @@ function within({id,series,family,online}){
  if(view==='regional')return !!family;
  return true;
 }
-const newest=["yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
+const newest=["pawpark","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
 const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
 function rank(row){
  if(inTiles())return tileOrder.indexOf(row.id);

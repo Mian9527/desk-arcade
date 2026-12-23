@@ -122,7 +122,7 @@ class OnlineRooms{
     }
     if(op==='auto'&&spec.kind!=='turnGuess'&&playable(r)&&r.game.frame.turn!==-1){
       u.auto=m.on===true;
-      this.schedule(r);this.sync(r);return;
+      this.schedule(r);this.sync(r);if(this.recordSteps)this.onActivity();return;
     }
     if(op==='act'||op==='select'||op==='answer'){
       if(!playable(r))throw Error('当前没有进行中的对局');
@@ -131,6 +131,7 @@ class OnlineRooms{
       if(u.auto)throw Error('请先取消托管');
       const privateMove=r.game.frame.independent;
       act(r.game,u.seat,m);
+      if(this.recordSteps)r.game.lastAction={type:op,seat:u.seat,input:m.data};
       // A private edit must not invalidate another seat's in-flight action.
       // Stage changes and the winning submission still advance the whole room.
       if(privateMove&&playable(r)&&r.game.frame.independent===privateMove){
@@ -194,6 +195,7 @@ class OnlineRooms{
     const f=r.game.frame;
     f.finish=`${seat+1} 号位${why}，本局结束`;
     r.game.phase='end';
+    if(this.recordSteps)r.game.lastAction={type:'end',seat,reason:why};
     if(r.count===2&&!this.spec.cooperative&&this.spec.kind!=='turnGuess')r.game.winner=f.winner=1-seat;
     this.advance(r);
   }
@@ -228,6 +230,7 @@ class OnlineRooms{
       if(!playable(r)||r.rev!==rev||!owner(r))return;
       try{
         const f=g.frame;
+        if(this.recordSteps)g.lastAction={type:timed?'timeout':'auto',seat:g.turn};
         if(timed){f.onTimeout();g.step++;frame(g)}
         else if(f.auto){f.auto();g.step++;frame(g)}
         else act(g,g.turn,{op:'act',index:f.hint??0});
@@ -268,6 +271,11 @@ class OnlineRooms{
   }
   sync(r,changedSeat){
     const host=owner(r),users=r.users.map(u=>({name:u.name,face:u.face,seat:u.seat,online:!!u.ws,auto:u.auto,host:u===host}));
+    if(r.game&&this.recordSteps){
+      const g=r.game;
+      this.recordSteps(r,users,()=>Array.from({length:r.count},(_,i)=>view(g,i)));
+      g.lastAction=null;
+    }
     for(const u of r.users)if(u.ws){
       if(changedSeat!==undefined&&u.seat!==changedSeat&&u.seat!==r.game.frame.observer)continue;
       sendRoom(u.ws,{type:'room',code:r.code,rev:r.game?.seatRevs?.[u.seat]??r.rev,me:u.seat,ticket:u.ticket,host:u===host,

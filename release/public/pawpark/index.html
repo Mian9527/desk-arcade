@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>汪汪骰乐园</title>
+<link rel="icon" href="/art/pawpark-thumb.webp">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/room-entry.css">
+<link rel="stylesheet" href="/guide.css"><link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="/match-steps.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="boardgame pawpark">
+<header><a id="return" href="/">‹ 返回街机厅</a>
+<nav><button id="rules">玩法</button><button id="sound" aria-pressed="true">音效开</button></nav></header>
+<main>
+<section id="home">
+<img class="cover" src="/art/pawpark-cover.webp" alt="红领巾小狗在游乐园扑向骰子">
+<div class="menu">
+<h1>汪汪骰乐园</h1>
+<div id="modes">
+<label>行动牌组合 <select id="set"></select></label>
+<button class="primary" data-mode="solo">单人挑战 · d0g</button>
+<button class="btn" data-mode="bot">人机对战</button>
+</div>
+</div></section>
+<section id="play" hidden><div id="mission"></div></section>
+</main>
+<dialog id="guide" aria-labelledby="manual"></dialog>
+</body></html>

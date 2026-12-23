@@ -3,6 +3,8 @@
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID}=require('node:crypto');
 const {history,outcome}=require('./admin.cjs');
+const {openReplay,readReplay,observe}=require('./seat-replay.cjs');
+const Steps=require('./public/match-steps.js');
 const fields=new Set((
   'phase mode status level stage index round turn actor winner won over score points step result done end '+
   'ply moves history log check captures passes side player pieces moves steps mistakes hints lives solved matched pairs errors attempts grid cells '+
@@ -62,7 +64,7 @@ function snapshot(name,r){
   return row;
 }
 function openJournal(file,version){
-  let db,insert,queue=[],lastError=0;
+  let db,insert,archive,queue=[],lastError=0;
   const sessions=new Map();
   function warn(e){
     if(Date.now()-lastError>60000){lastError=Date.now();console.error('对局记录写入异常',e.code||'journal')}
@@ -70,8 +72,10 @@ function openJournal(file,version){
   function protect(fn){return (...args)=>{try{return fn(...args)}catch(e){warn(e)}}}
   function prune(){
     db.prepare('DELETE FROM events WHERE at < ? OR seq <= (SELECT max(seq)-200000 FROM events)').run(Date.now()-14*86400000);
+    archive.prune();
   }
   function flush(){
+    try{archive.flush()}catch(e){warn(e)}
     if(!queue.length)return;
     try{
       db.exec('BEGIN');
@@ -88,6 +92,7 @@ function openJournal(file,version){
       CREATE INDEX IF NOT EXISTS by_boundary ON events(seq) WHERE event IN ('start','result');
       CREATE INDEX IF NOT EXISTS by_time ON events(at);`);
     insert=db.prepare('INSERT INTO events(at,game,session,version,event,detail) VALUES(?,?,?,?,?,?)');
+    archive=openReplay(db);
     prune();
   }catch(e){warn(e);db?.close();return}
   function write(s,event,detail){
@@ -100,35 +105,73 @@ function openJournal(file,version){
     sessions.set(r,s);write(s,'start',detail);return s;
   }
   function end(r,s,event){
+    archive.finish(s);
     if(s.pending)write(s,"client",s.pending);
     if(!s.ended)write(s,event,{});
     sessions.delete(r);
   }
+  function session(name,r,game,local=false,key=r.code??r.id){
+    let s=sessions.get(r);
+    if(s&&s.game!==game){end(r,s,'replaced');s=null}
+    if(!s)s=begin(name,r,game,{source:local?'client':'server',solo:!!r.solo,
+      room:!local&&!r.solo&&/^\d{4}$/.test(key)?String(key):undefined});
+    return s;
+  }
   function scan(name,service){
     const live=new Set();
+    let persist=false;
     for(const [key,r] of service.rooms){
       const local=typeof key==='object',island=name==='island';
       const game=island?r.starts:r.game;
       if(!game)continue;
       live.add(r);
-      let s=sessions.get(r);
-      if(s&&s.game!==game){end(r,s,'replaced');s=null}
-      if(!s)s=begin(name,r,game,{source:local?'client':'server',solo:!!r.solo,
-        room:!local&&!r.solo&&/^\d{4}$/.test(key)?String(key):undefined});
+      const s=session(name,r,game,local,key);
       if(local||s.ended||name==='mahjong')continue;
+      if(s.record&&s.pendingStep){persist=true;s.pendingStep=false}
       const row=snapshot(name,r),done=['end','over'].includes(row.phase);
       const data=JSON.stringify(row);
       if(data!==s.last&&(done||s.phase!==row.phase||s.round!==row.round||s.turn!==row.turn||row.play||row.bid!==s.bid||Date.now()-s.time>=2000||!s.last)){
         write(s,done?'result':'state',row);
         Object.assign(s,{last:data,phase:row.phase,round:row.round,turn:row.turn,bid:row.bid,time:Date.now(),ended:done});
+        if(done)archive.finish(s);
       }
     }
     for(const [r,s] of sessions)if(s.name===name&&!live.has(r))end(r,s,'left');
+    if(persist)flush();
   }
   const timer=setInterval(flush,500);timer.unref();
   const retention=setInterval(protect(prune),60000);retention.unref();
   return {
+    observe(ws,service){
+      if(Steps.ids.includes(ws.service)){
+        const name=ws.service;
+        service.recordSteps=protect((r,users,views)=>{
+          const g=r.game,s=session(name,r,g);
+          if(s.ended||s.film?.sealed)return;
+          const before=s.participants;
+          const changed=users.find(u=>{
+            const old=before?.find(p=>p.seat===u.seat);
+            return old?.online!==u.online||old?.auto!==u.auto;
+          });
+          const left=before?.find(p=>!users.some(u=>u.seat===p.seat));
+          const action=!before?{type:'start'}:g.lastAction??(left?{type:'leave',seat:left.seat}:
+            changed?{type:changed.online===before.find(p=>p.seat===changed.seat)?.online?'autoChange':
+              changed.online?'resume':'disconnect',seat:changed.seat}:{type:'sync'});
+          s.participants=users;
+          s.pendingStep=true;
+          s.record??=Steps.writer(name,'online',archive.step,s.id,version);
+          const f=g.frame;
+          s.record(action,{users,opts:r.opts,phase:g.phase,round:g.round,turn:g.turn,
+            step:g.step,winner:g.winner,scores:f.scores,deadline:f.expiresAt,
+            answer:g.driver.archiveAnswer?.(),views:views()},f.finish);
+          if(before)write(s,'move',{step:g.step,seat:action.seat,action:action.type});
+        });
+      }
+      observe(ws,service,session,archive,warn);
+    },
+    replay(query){flush();return readReplay(db,query)},
     history(params){
+      flush();
       const active=new Set([...sessions.values()].filter(s=>!s.ended).map(s=>s.id));
       return history(db,params,active);
     },
