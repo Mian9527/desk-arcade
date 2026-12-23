@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>迷雾舰长</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/room-entry.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/room-entry.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="voyage.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="boardgame captain">
+<header><a id="return" href="/">‹ 返回街机厅</a>
+<nav><button id="rules">玩法</button><button id="sound" aria-pressed="true">音效开</button></nav></header>
+<main>
+<section id="home">
+<img class="cover" src="/art/captain-cover.webp" alt="舰长在潜艇中监听声呐">
+<div class="menu">
+<h1>迷雾舰长</h1>
+<button id="solo" class="primary">单人开局</button>
+<div id="rooms" class="roomPanel login">
+<div class="who"><button class="faceBtn" aria-label="更换头像"></button><input id="nick" maxlength="10" placeholder="输入昵称" aria-label="昵称" required></div>
+<div class="roomRow"><button id="multiplayer" hidden>创建房间</button><button id="join">加入房间</button></div>
+</div>
+<div id="modes" hidden>
+<button class="primary" data-count="2">双人决斗</button>
+<button class="btn" data-count="3">三人混战</button>
+<button class="btn" data-count="4">四人混战</button>
+<button class="btn" id="history" hidden>本机回放</button>
+</div>
+</div></section>
+<p id="saveWarning" role="alert" hidden></p>
+<section id="play" hidden>
+<div id="review" class="panel" hidden>
+<select id="voyage" aria-label="选择对局"></select>
+<select id="viewer" aria-label="舰长视角"></select>
+<button class="btn" id="prev">上一步</button><button class="btn" id="next">下一步</button>
+<input type="range" min="0" id="seek" aria-label="回放步骤">
+<output id="step" for="seek"></output>
+</div><div class="hud panel" id="fleet"></div><div id="sea"></div></section>
+</main>
+<dialog id="guide" aria-labelledby="manual"></dialog>
+</body></html>

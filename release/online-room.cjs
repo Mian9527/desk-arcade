@@ -130,8 +130,10 @@ class OnlineRooms{
       if(m.rev!==(r.game.seatRevs?.[u.seat]??r.rev))throw Error('局面已变化，请重新选择');
       if(u.auto)throw Error('请先取消托管');
       const privateMove=r.game.frame.independent;
+      const round=r.game.round;
       act(r.game,u.seat,m);
       if(this.recordSteps)r.game.lastAction={type:op,seat:u.seat,input:m.data};
+      if(['captain','spy'].includes(spec.kind)&&playable(r)&&round===r.game.round)return this.sync(r);
       // A private edit must not invalidate another seat's in-flight action.
       // Stage changes and the winning submission still advance the whole room.
       if(privateMove&&playable(r)&&r.game.frame.independent===privateMove){

@@ -1,0 +1,164 @@
+'use strict';
+const Spy=(()=>{
+  const homes=n=>n===3?[3,45,27]:[0,48,6,42].slice(0,n),walls=[16,18,30,32],doors=[10,22,26,38];
+  const delta={U:-7,D:7,L:-1,R:1};
+  const dist=(a,b)=>Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7));
+  function start(n,me=null,id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)){
+    if(!Number.isInteger(n)||n<2||n>4)throw Error('需要 2～4 名特工');
+    const state={pos:homes(n),owner:-1,closed:[],round:1,finish:'',frames:[],orders:Array(n).fill(null),sequence:[]};
+    state.record={game:'spy',rules:2,id,mode:me===null?'online':'solo',me,
+      seats:state.pos.map((_,i)=>me===null||i===me?'human':'bot'),
+      initial:{...snapshot(state),walls:[...walls],doors:[...doors],limit:12},
+      rounds:[],steps:[],end:null};
+    return state;
+  }
+  function snapshot({pos,owner,closed}){return {pos:[...pos],owner,closed:[...closed]}}
+  function view(s,me){
+    return {...snapshot(s),me,round:s.round,finish:s.finish,frames:s.frames,locked:s.orders.map(Boolean),mine:s.orders[me]};
+  }
+  function walk(s,p,a){
+    const q=p+delta[a];
+    return q>=0&&q<49&&dist(p,q)===1&&!walls.includes(q)&&!s.closed.includes(q)?q:p;
+  }
+  function step(s,acts,k){
+    const {pos}=s;
+    const near=(i,p)=>dist(pos[i],p)<=1;
+    const jam=pos.map((p,i)=>acts[i]!=='J'&&acts.some((a,j)=>a==='J'&&near(j,p)));
+    const notes=acts.map((a,i)=>jam[i]?'受扰':a==='J'?'脉冲':a==='W'?'等待':'落空');
+    const active=(i,a)=>!jam[i]&&acts[i]===a;
+    for(const d of doors){
+      const ids=pos.map((_,i)=>i).filter(i=>active(i,'T')&&near(i,d));
+      if(!ids.length)continue;
+      const open=s.closed.includes(d);
+      if(open)s.closed.splice(s.closed.indexOf(d),1);
+      else if(!pos.includes(d))s.closed.push(d);
+      for(const i of ids)notes[i]=open?'开门':pos.includes(d)?'门被占':'关门';
+    }
+    // Positions are reserved until the entire movement phase ends.
+    const dest=pos.map((p,i)=>jam[i]?p:walk(s,p,acts[i]));
+    s.pos=dest.map((q,i)=>{
+      if(jam[i]||!delta[acts[i]])return pos[i];
+      const blocked=pos.includes(q)||dest.indexOf(q)!==dest.lastIndexOf(q);
+      notes[i]=q===pos[i]?'受阻':blocked?'相撞':'移动';
+      return blocked?pos[i]:q;
+    });
+    const target=s.pos[s.owner]??24;
+    const grabs=pos.map((_,i)=>i).filter(i=>active(i,'G')&&dist(s.pos[i],target)<=1);
+    if(grabs.length===1){
+      const [i]=grabs;
+      notes[i]=s.owner===i?'守住':'得手';
+      s.owner=i;
+    }else for(const i of grabs)notes[i]='争抢失败';
+    const frame={seq:s.record.steps.length+1,round:s.round,step:k+1,...snapshot(s),acts,notes};
+    s.frames.push(frame);
+    s.record.steps.push(frame);
+    if(s.owner>=0&&s.pos[s.owner]===homes(pos.length)[s.owner]){
+      s.winner=s.owner;s.finish=(s.owner+1)+' 号特工携密撤离，获胜！';
+    }else if(s.round===12&&k===2)s.finish='封楼 · 平局';
+  }
+  function submit(s,i,data){
+    if(s.finish||!Number.isInteger(i)||s.orders[i]!==null||data?.round!==s.round||
+      typeof data.plan!=='string'||!/^[UDLRGTJW]{3}$/.test(data.plan)||data.plan.split('J').length>2)throw Error('指令无效或已锁定');
+    s.orders[i]=data.plan;
+    s.sequence.push(i);
+    if(!s.orders.every(Boolean))return;
+    s.record.rounds.push({round:s.round,order:s.sequence,plans:s.orders.slice()});
+    s.sequence=[];
+    s.frames=[];
+    for(let k=0;k<3&&!s.finish;k++)step(s,s.orders.map(p=>p[k]),k);
+    s.orders.fill(null);
+    if(!s.finish)s.round++;
+    else conclude(s,s.finish,s.winner);
+  }
+  function conclude(s,reason,winner){
+    s.record.end={reason,winner:winner??-1,scores:s.pos.map((_,i)=>Number(i===winner)),
+      step:s.record.steps.length,...snapshot(s)};
+  }
+  // Reapply archived plans, never ask the current bot to guess past decisions.
+  function publicRecord(record){
+    const copy=structuredClone(record);
+    const used=copy.steps.length%3;
+    if(used){
+      const last=copy.rounds.at(-1);
+      last.plans=last.plans.map(p=>p.slice(0,used).padEnd(3,'W'));
+    }
+    return copy;
+  }
+  function restore(record){
+    try{
+      const {id,me,seats,rounds,end}=record;
+      if(typeof id!=='string'||!id||rounds.length>12||
+         (me!==null&&(!Number.isInteger(me)||me<0||me>=seats.length)))throw Error();
+      const s=start(seats.length,me,id);
+      for(const {round,order,plans} of rounds){
+        for(const i of order)submit(s,i,{round,plan:plans[i]});
+      }
+      if(!end&&record.interruption?.step===s.record.steps.length&&!s.finish){
+        s.record.interruption={reason:'中断',step:s.record.steps.length};
+      }else if(!s.finish&&/^(主动退出|中断|[1-4] 号位(已离开|认输)，本局结束)$/.test(end.reason)){
+        const seat=Number(end.reason[0])-1;
+        conclude(s,end.reason,seats.length===2&&seat>=0?1-seat:undefined);
+      }
+      if(JSON.stringify(s.record)!==JSON.stringify(record))throw Error();
+      return s.record;
+    }catch{throw Error('记录不完整、版本不匹配或步骤校验失败')}
+  }
+  // Compact, cumulative copy for the existing solo journal's numeric board field.
+  const actions='UDLRGTJW';
+  function pack(record){
+    return [record.rules,record.me,record.seats.length,...record.rounds.flatMap(r=>
+      r.plans.map(plan=>[...plan].reduce((n,a)=>8*n+actions.indexOf(a),1)))];
+  }
+  function unpack(board,id){
+    const [version,me,n,...codes]=board;
+    if(version!==2||codes.length>48||!Number.isInteger(me)||me<0||me>=n)throw Error('记录版本或座位无效');
+    const s=start(n,me,id);
+    if(codes.length%n)throw Error('记录断步');
+    for(let k=0;k<codes.length;k+=n){
+      const round=s.round;
+      for(const i of [me,...s.pos.map((_,j)=>j).filter(j=>j!==me)]){
+        const c=codes[k+i];
+        if(!Number.isInteger(c)||c<512||c>=1024)throw Error('记录动作无效');
+        submit(s,i,{round,plan:actions[c>>6&7]+actions[c>>3&7]+actions[c&7]});
+      }
+    }
+    return s.record;
+  }
+  function bot(v,random=Math.random){
+    const i=v.me,home=homes(v.pos.length)[i];
+    const others=v.pos.filter((_,j)=>j!==i);
+    let p=v.pos[i],carry=v.owner===i,plan='';
+    for(let k=0;k<3;k++){
+      const goal=carry?home:v.pos[v.owner]??24;
+      if(!carry&&dist(p,goal)<=1){
+        // Vary timing when another agent can reach the file in this step.
+        const contested=others.some(q=>dist(q,goal)<=k+1);
+        if(contested&&random()<.42){
+          plan+=plan.includes('J')?'W':'J';
+        }else{plan+='G';carry=true}
+        continue;
+      }
+      const queue=[[p,'']],seen=new Set([p]);
+      let action='W';
+      for(const [q,path] of queue){
+        if(q===goal){action=path[0]||'W';break}
+        const dirs=['U','D','L','R'];
+        for(let j=3;j>0;j--){
+          const t=Math.floor(random()*(j+1));
+          [dirs[j],dirs[t]]=[dirs[t],dirs[j]];
+        }
+        for(const a of dirs){
+          const r=walk(v,q,a);
+          if(!seen.has(r)&&(!v.pos.includes(r)||r===goal)){
+            seen.add(r);queue.push([r,path+a]);
+          }
+        }
+      }
+      if(action==='W'&&doors.some(d=>dist(p,d)<=1&&v.closed.includes(d)))action='T';
+      plan+=action;p=walk(v,p,action);
+    }
+    return plan;
+  }
+  return {publicRecord,restore,conclude,pack,unpack,bot,homes,walls,doors,start,submit,view,walk,dist};
+})();
+if(typeof module!=='undefined')module.exports=Spy;

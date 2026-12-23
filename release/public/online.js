@@ -83,7 +83,11 @@
   };
   function reset(reason){
     window.ArcadeRender?.stop?.();
-    room=null;pending=false;closing=false;remember(null);
+    room=null;pending=false;remember(null);
+    if(closing&&['spy','captain'].includes(slug)){
+      away=true;clearTimeout(retry);location.replace(base);return;
+    }
+    closing=false;
     $('dialog').close();$('roomSettings').close();$('connection').hidden=true;
     $('gate').hidden=$('entry').hidden=false;
     $('lobby').hidden=$('match').hidden=$('menu').hidden=true;
@@ -126,7 +130,7 @@
   }
   $('guideClose').onclick=()=>$('guide').close();
   function help(){
-    if(slug==='pawpark')return window.ArcadeRender.guide();
+    if(['captain','spy','pawpark'].includes(slug))return window.ArcadeRender.guide();
     renderRules();
     $('guide').showModal();
     window.ArcadeSolo.guide('#guideTitle','#guideClose');
@@ -156,7 +160,7 @@
     const badge=node('i',i+1),line=node('div');
     const color=g?.board?.kind==='flight'?AirMap.colors[g.board.g.teams[i].color]:null;
     if(color)badge.style.setProperty('--color',color);
-    line.append(node('b',(u?u.name:bot?'电脑补位':'等待加入')+(i===room.me?' · 我':'')));
+    line.append(node('b',(u?u.name:slug==='spy'?'已离开':bot?'电脑补位':'等待加入')+(i===room.me?' · 我':'')));
     const extra=[u&&!u.online?'重连中':u?.host?'房主':'',u?.auto?'托管':'',g?.details?.[i]].filter(Boolean).join(' · ');
     if(extra)line.append(node('small',extra));
     el.append(badge,line);
@@ -219,7 +223,7 @@
     if(!room.host)$('roomSettings').close();
     $('start').disabled=!room.ready||!room.host;
     const labels=window.ArcadeRender?.lobbyLabels||{};
-    $('start').textContent=room.ready?(labels.start||'开始游戏'):room.users.length<(info.min??2)?(labels.wait||'等待牌友'):'等待重连';
+    $('start').textContent=room.ready?(labels.start||'开始游戏'):room.users.length<(info.min??2)?(labels.wait||window.ArcadeRender?.waitingLabel||'等待牌友'):'等待重连';
     $('ready').hidden=room.host;$('ready').textContent=labels.guest||'等待房主开局';
   }
   function submit(op,data){
@@ -307,7 +311,7 @@
     }
     if(m.type==='info'){
       info=m;$('create').disabled=$('join').disabled=false;
-      if(slug!=='pawpark'&&$('guide').open)renderRules();
+      if(!['captain','spy','pawpark'].includes(slug)&&$('guide').open)renderRules();
       let saved;
       try{saved=JSON.parse(localStorage.getItem('arcade-options:'+slug))}catch{}
       for(const [key,[,choices]] of Object.entries(m.options||{})){

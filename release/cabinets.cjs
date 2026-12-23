@@ -154,6 +154,8 @@ const entries=[
   ['accord','默契行动','合作扑克','暗号排序','table','original'],
   ['probe','星际探针','光学推理','光谱寻星','puzzle','original'],
   ['colorcode','猜颜色','逻辑推理','彩球解码','puzzle','classic'],
+  ['captain','迷雾舰长','潜艇推理','声呐猎潜','strategy','original'],
+  ['spy','同步特工','潜入夺密','三步撤离','strategy','original'],
   ['pawpark','汪汪骰乐园','宠物骰子','斑纹游园','table','original'],
   ['yacht','快艇骰子','五骰计分','同步掷骰','table','classic',null,'游艇骰子 潜艇骰子 Yacht Dice'],
 ];
