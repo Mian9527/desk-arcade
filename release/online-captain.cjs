@@ -55,7 +55,14 @@ function restore(journal,id){
   let delivery=0;
   for(const {ms,seat,g,users} of frames.sort((a,b)=>a.g.delivery-b.g.delivery)){
     if(g.delivery!==++delivery)throw Error('座位回放断步');
-    if(!isDeepStrictEqual(C.view(states[g.step],seat),g.sea))throw Error('第 '+g.step+' 步座位视角不一致');
+    const state=states[g.step],expected=C.view(state,seat);
+    // Older archives included public torpedoes. Check those against the original orders.
+    if(!isDeepStrictEqual(expected,g.sea)){
+      expected.log.forEach((row,k)=>row.forEach((e,i)=>{
+        if(state.log[k][i].hit)row[i]=state.log[k][i];
+      }));
+      if(!isDeepStrictEqual(expected,g.sea))throw Error('第 '+g.step+' 步座位视角不一致');
+    }
     for(const u of users)if(online[u.seat]!==u.online){
       online[u.seat]=u.online;
       presence.push({ms,step:g.step,seat:u.seat,online:u.online});
@@ -77,11 +84,19 @@ module.exports={
   create(_,n){
     const s=C.start(n),orders=[];
     let seq=0,delivery=0;
-    return {frame:()=>({
+    return {
+      nextBot(users){
+        return s.hp.findIndex((hp,i)=>hp&&!s.orders[i]&&!users.some(u=>u.seat===i));
+      },
+      frame:()=>({
       turn:-1,round:s.round,status:'第 '+s.round+' / 16 轮',scores:s.hp,
       details:s.hp.map((h,i)=>i+1+' 号舰 · '+(!h?'沉没':s.orders[i]?'已锁定':'耐久 '+h)),
       finish:s.finish,winner:s.finish.endsWith('获胜')?s.hp.indexOf(Math.max(...s.hp)):undefined,
       view:i=>({rules:V.rules,delivery:++delivery,sea:C.view(s,i),order:orders[i]}),
+      bot(i){
+        this.answer(C.bot(C.view(s,i)),i);
+        orders[i].bot=true;
+      },
       answer(data,i){
         C.submit(s,i,data);
         const {round,move,target,scan=false}=data;

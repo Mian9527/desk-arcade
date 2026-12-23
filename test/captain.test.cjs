@@ -23,10 +23,14 @@ test('移动后私密声呐、同时击沉、旧轮拒绝与重开',()=>{
   C.submit(s,0,scan(22));C.submit(s,1,order(1,-1));
   assert.equal(s.hp[0],3);
   assert.deepEqual(C.view(s,0).log[0][0].echo,[23]);
+  assert.deepEqual(C.view(s,0).log[0][1],{move:-1});
+  assert.deepEqual(C.view(s,1).log[0][1].hit,[[0,1]]);
+  assert.equal(C.view(s,1).log[0][1].target,1);
   assert.ok(!('echo' in C.view(s,1).log[0][0]));
   assert.throws(()=>C.submit(s,1,order(0)));
   s.hp=[2,2];C.submit(s,0,order(23,0,2));C.submit(s,1,order(0,0,2));
   assert.equal(s.finish,'全舰沉没 · 平局');
+  assert.deepEqual(C.view(s,1).log[0][0],{move:0});
   assert.equal(C.start(2).round,1);
 });
 
@@ -60,11 +64,32 @@ test('四人同版锁单、第五人拒绝、回座换连接、离开交接和�
   service.logout(c);t.mock.timers.tick(29999);op(a,'resume',{ticket});
   assert.equal(a.last.game.round,2);
   op(a,'leave');assert.ok(b.last.host);
+  assert.equal(b.last.game.phase,'play');
+  seats.slice(1).forEach(ws=>op(ws,'answer',{rev:ws.last.rev,data:scan(0,0,2)}));
+  t.mock.timers.tick(1000);
+  assert.equal(b.last.game.round,3);
   seats.slice(1).forEach(ws=>service.logout(ws));t.mock.timers.tick(30000);
   assert.equal(service.rooms.size,0);
   op(c,'resume',{ticket});assert.equal(c.last.type,'gone');
 });
 
+test('已沉没的舰长离开，另两舰保留锁单并继续对战',t=>{
+  const {OnlineRooms}=require('../release/online-room.cjs');
+  const service=new OnlineRooms('captain',require('../release/online-captain.cjs'));
+  t.after(()=>service.close());
+  const seats=Array.from({length:3},()=>({readyState:1,send(s){this.last=JSON.parse(s)}}));
+  const [a,b,c]=seats;
+  const op=(ws,op,data)=>service.message(ws,{op,rev:ws.last?.rev,data,code:a.last?.code,name:'舰'+seats.indexOf(ws)});
+  op(a,'create');op(b,'join');op(c,'join');op(a,'start');
+  const p=c.last.game.sea.pos[2];
+  op(a,'answer',order(p));op(b,'answer',order(p));op(c,'answer',scan(0));
+  assert.equal(c.last.game.sea.hp[2],0);
+  op(a,'answer',scan(0,0,2));op(c,'leave');
+  assert.equal(a.last.game.phase,'play');
+  op(b,'answer',scan(0,0,2));
+  assert.equal(a.last.game.round,3);
+  assert.equal(a.last.game.sea.hp[2],0);
+});
 test('声呐只报九宫格内的匿名位置，排除自己、合并同格且不按座位排序',()=>{
   const s=C.start(4);s.pos=[8,16,0,11];
   assert.throws(()=>C.submit(s,0,scan(-1)));

@@ -142,7 +142,7 @@
     if(playing&&info.kind!=='turnGuess'&&room.count===2&&!info.cooperative)choices.push(['认输并结束本局',()=>modal('确认认输？','本局将对所有玩家结束。',[['确认认输',()=>send('resign'),'danger']])]);
     choices.push(['离开房间',leave,'danger']);
     modal('房间 '+room.code,playing?
-      (room.game.turn===-1||info.kind==='turnGuess'?'离开后本局结束。':'离开后由电脑接手，不能再次入座。'):'离开后将释放你的座位。',choices);
+      (info.kind==='captain'?'离开后对局继续，存活的舰由电脑接手。':room.game.turn===-1||info.kind==='turnGuess'?'离开后本局结束。':'离开后由电脑接手，不能再次入座。'):'离开后将释放你的座位。',choices);
   }
   $('rules').onclick=help;$('menu').onclick=menu;
   $('back').onclick=e=>{if(room){e.preventDefault();room.game?menu():leave()}};
@@ -160,7 +160,7 @@
     const badge=node('i',i+1),line=node('div');
     const color=g?.board?.kind==='flight'?AirMap.colors[g.board.g.teams[i].color]:null;
     if(color)badge.style.setProperty('--color',color);
-    line.append(node('b',(u?u.name:slug==='spy'?'已离开':bot?'电脑补位':'等待加入')+(i===room.me?' · 我':'')));
+    line.append(node('b',(u?u.name:slug==='spy'||(slug==='captain'&&g?.scores?.[i]===0)?'已离开':bot?'电脑补位':'等待加入')+(i===room.me?' · 我':'')));
     const extra=[u&&!u.online?'重连中':u?.host?'房主':'',u?.auto?'托管':'',g?.details?.[i]].filter(Boolean).join(' · ');
     if(extra)line.append(node('small',extra));
     el.append(badge,line);

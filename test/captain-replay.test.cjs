@@ -99,7 +99,7 @@ test('中途退出保留最后有效步骤，异常截断不能伪装成完整�
   v.steps=[];
   assert.throws(()=>V.restore(v),/步骤/);
 });
-test('联机超时中断保留最后锁单及原因，断步拒绝',t=>{
+test('联机超时后电脑接手至正常结算，指令可还原且断步拒绝',t=>{
   t.mock.timers.enable({apis:['setTimeout']});
   const db=openJournal(':memory:','test'),svc=new OnlineRooms('captain',spec);
   t.after(()=>{svc.close();db.close()});
@@ -114,12 +114,20 @@ test('联机超时中断保留最后锁单及原因，断步拒绝',t=>{
   svc.message(a,{op:'start'});
   svc.message(a,{op:'answer',rev:a.last.rev,data:{round:1,move:0,scan:true,target:4}});
   svc.logout(b);t.mock.timers.tick(30000);
+  assert.equal(a.last.game.phase,'play');
+  t.mock.timers.tick(1000);
+  assert.equal(a.last.game.round,2);
+  for(let round=2;round<=16&&a.last.game.phase==='play';round++){
+    svc.message(a,{op:'answer',rev:a.last.rev,data:{round,move:0,scan:true,target:4}});
+    t.mock.timers.tick(1000);
+  }
+  assert.equal(a.last.game.phase,'end');
   const id=db.history(new URLSearchParams('game=captain')).rows[0].id;
   const r=spec.restore(db,id);
-  assert.equal(r.complete,false);
-  assert.equal(r.steps.length,1);
-  assert.equal(r.winner,0);
-  assert.match(r.reason,/超时/);
+  assert.equal(r.complete,true);
+  assert.equal(r.steps.length,a.last.game.round*2);
+  assert.equal(r.reason,a.last.game.finish);
+  assert.equal(r.steps[1].bot,true);
   const {inflateSync,deflateSync}=require('node:zlib');
   const broken={replay(q){
     const data=db.replay(q);

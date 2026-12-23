@@ -143,6 +143,10 @@ function openJournal(file,version){
   const retention=setInterval(protect(prune),60000);retention.unref();
   return {
     observe(ws,service){
+      if(ws.service==='captain')service.recordBot=protect((r,packet)=>{
+        const s=session('captain',r,r.game);
+        if(!s.ended&&!s.film?.sealed)archive.append(s,packet.me,packet,service);
+      });
       if(Steps.ids.includes(ws.service)){
         const name=ws.service;
         service.recordSteps=protect((r,users,views)=>{

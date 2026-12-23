@@ -211,6 +211,19 @@ class OnlineRooms{
     clearTimeout(r.timer);
     if(!playable(r)||!owner(r))return;
     const g=r.game,u=r.users.find(v=>v.seat===g.turn);
+    if(g.driver.nextBot){
+      const seat=g.driver.nextBot(r.users);
+      if(seat>=0)r.timer=setTimeout(()=>{
+        const round=g.round;
+        g.frame.bot(seat);
+        g.step++;
+        frame(g);
+        if(playable(r)&&g.round===round){
+          this.sync(r);this.schedule(r);this.onActivity();
+        }else this.advance(r);
+      },200).unref();
+      return;
+    }
     if(g.driver.pulse){
       if(present(r))r.timer=setInterval(()=>{
         const batch=g.driver.pulse();
@@ -273,6 +286,10 @@ class OnlineRooms{
   }
   sync(r,changedSeat){
     const host=owner(r),users=r.users.map(u=>({name:u.name,face:u.face,seat:u.seat,online:!!u.ws,auto:u.auto,host:u===host}));
+    if(r.game?.driver.nextBot&&this.recordBot){
+      for(let i=0;i<r.count;i++)if(!users.some(u=>u.seat===i))
+        this.recordBot(r,{type:'room',code:r.code,rev:r.rev,me:i,users,opts:r.opts,count:r.count,game:view(r.game,i)});
+    }
     if(r.game&&this.recordSteps){
       const g=r.game;
       this.recordSteps(r,users,()=>Array.from({length:r.count},(_,i)=>view(g,i)));
@@ -323,7 +340,7 @@ class OnlineRooms{
     }else if(!r.game){
       r.users.forEach((v,i)=>v.seat=i);
       this.advance(r);
-    }else if(playable(r)&&(r.game.turn===-1||this.spec.kind==='turnGuess'))this.end(r,u.seat,'已离开');
+    }else if(playable(r)&&!r.game.driver.nextBot&&(r.game.turn===-1||this.spec.kind==='turnGuess'))this.end(r,u.seat,'已离开');
     else{this.schedule(r);this.sync(r);this.onActivity()}
   }
   close(){

@@ -55,7 +55,7 @@ test('separate solo sessions, remove private fields and ignore duplicate samples
 test('every cabinet registers a gameplay reader',()=>{
   for(const {id} of require('../release/cabinets.cjs')){
     const dir=path.join(__dirname,'../release/public',id);
-    assert.ok(fs.readdirSync(dir).some(f=>f.endsWith('.js')&&fs.readFileSync(path.join(dir,f),'utf8').includes('ArcadeSolo?.track?.')),id);
+    assert.ok(fs.readdirSync(dir).some(f=>f.endsWith('.js')&&fs.readFileSync(path.join(dir,f),'utf8').match(/\bArcadeSolo(?:\?\.|\.)track(?:\?\.)?\s*\(/)),id);
   }
 });
 test('solo client emits distinct move, sport, puzzle and card samples and ends before leaving',()=>{

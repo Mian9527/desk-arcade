@@ -254,6 +254,7 @@
  function start(mode){
    screen('play');
    const s=P.start(mode==='solo'?1:2,mode,1,$('set').value),save=MatchSteps.local('pawpark',s.mode);
+   window.ArcadeSolo?.track?.('board',()=>({step:s.step,turn:s.turn,scores:s.players.map(p=>p.score),over:!!s.finish,winner:s.winner}));
    current={s,save};save({type:'start'},s);
    function render(){
      const seat=s.turn,bot=s.players[seat].bot;

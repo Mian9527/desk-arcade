@@ -10,10 +10,10 @@
     }
     d.innerHTML=`<h2 id="manual">迷雾舰长 · 玩法</h2>
       <h3>先找到对手</h3><p>你是青色潜艇。每轮选一个航向，再选声呐或鱼雷，最后锁定。全员锁定后先移动，再同时探测和攻击。双人 5×5、三人 6×6、四人 7×7。可停驻或向八个方向走一格，允许同格。</p>
-      <h3>声呐与静默</h3><p>选声呐再点海图，探测中心和周围八格，越界部分不计。橙色圆点只向你显示本轮探到的敌舰位置，同格只显示一个点，不显示舰号。下一轮结算时清除旧点。每三轮隐藏一次航向，声呐仍有效。</p>
-      <h3>预判鱼雷落点</h3><p>点海图瞄准，再点取消。命中中心扣 2 点，上下左右相邻扣 1 点，射程不限，伤害叠加且不伤自己。敌舰若从 C3 斜移至 D4，射向 C3 的鱼雷就会落空。</p>
+      <h3>声呐与静默</h3><p>选声呐再点海图，探测中心和周围八格，越界部分不计。橙色圆点只向你显示本轮探到的敌舰位置，同格只显示一个点，不显示舰号。下一轮结算时清除旧点。第 3、6、9、12、15 轮全员静默，战报隐藏航向。仍可移动、探测和攻击，也会被发现或击中。</p>
+      <h3>预判鱼雷落点</h3><p>点海图瞄准，再点取消。只有你能看到自己的鱼雷落点和命中结果。命中中心扣 2 点，上下左右相邻扣 1 点，射程不限，伤害叠加且不伤自己。敌舰若从 C3 斜移至 D4，射向 C3 的鱼雷就会落空。</p>
       <h3>胜负</h3><p>每舰耐久 4，归零沉没。最后幸存者胜，第 16 轮后比剩余耐久，最高并列或全部沉没算平局。</p>
-      <h3>好友联机</h3><p>2～4 人，各自为战。房主开局。断线后 30 秒内刷新原标签页可回座，超时或主动离开结束本局。</p>
+      <h3>好友联机</h3><p>2～4 人，各自为战。房主开局。断线后 30 秒内刷新原标签页可回座，超时或主动离开后，存活的舰由电脑接手，已沉没的舰不会复活。</p>
       <button id="got">知道了</button>`;
     $('got').onclick=()=>d.close();
     d.showModal();
@@ -29,7 +29,8 @@
       const result=event.echo?' '+cell(event.target)+' → '+(event.echo.map(cell).join('、')||'无回波'):'';
       return prefix+'声呐'+result+'</div>';
     }
-    const hits=event.hit?.map(([j,n])=>(j+1)+'号 −'+n).join('、');
+    if(!event.hit)return prefix+'</div>';
+    const hits=event.hit.map(([j,n])=>(j+1)+'号 −'+n).join('、');
     return prefix+'鱼雷 '+cell(event.target)+'　'+(hits||'落空')+'</div>';
   }
   function paint(root,v,send,again){
@@ -37,7 +38,7 @@
     const own=pos[me],ready=!!send&&!finish&&hp[me]&&!locked[me];
     const w=v.size,moves=C.moves(w),known=C.track(v);
     const dirs=Object.fromEntries(moves.map((d,i)=>[d,bearings[i]]));
-    dirs.null='静默';
+    dirs.null='航向隐藏';
     const cell=p=>'ABCDEFG'[p%w]+(1+Math.floor(p/w));
     const current=document.activeElement?.dataset.key;
     const map=Array.from({length:w*w},(_,p)=>{
@@ -52,7 +53,7 @@
       <div class="radar" style="--size:${w}">${map}</div>
       <div class="legend">我舰 ${cell(own)}　<span>${finish?'终局舰位':'橙点为上轮匿名回波'}</span></div></div>
       <div class="orders">
-      <h2 aria-live="polite">${finish||(!hp[me]?'我舰沉没 · 观战':locked[me]?'已锁定 · 等待其他舰长':round%3?'第 '+round+' 轮':'第 '+round+' 轮 · 静默')}</h2>
+      <h2 aria-live="polite">${finish||(!hp[me]?'我舰沉没 · 观战':locked[me]?'已锁定 · 等待其他舰长':round%3?'第 '+round+' 轮':'第 '+round+' 轮 · 静默（隐藏航向）')}</h2>
       ${ready?`<div class="helm">${helm}</div>
       <div class="fire"><button data-key="scan" aria-pressed="${scan}">声呐</button>
       <button data-key="fire" aria-pressed="${!scan}">鱼雷</button></div>

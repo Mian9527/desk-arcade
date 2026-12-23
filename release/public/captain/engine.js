@@ -11,7 +11,10 @@ const Captain=(()=>{
     const {hp,round,finish}=s;
     return {size:s.size,me,hp:[...hp],round,finish,locked:s.orders.map(Boolean),
       pos:s.pos.map((p,i)=>i===me||finish?p:null),
-      log:s.log.map(row=>row.map((event,i)=>event.scan&&i!==me?{move:event.move,scan:true}:event))};
+      log:s.log.map(row=>row.map((event,i)=>{
+        if(i===me||event.move===undefined)return event;
+        return event.scan?{move:event.move,scan:true}:{move:event.move};
+      }))};
   }
   return {start,view};
 })();

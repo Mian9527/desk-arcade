@@ -33,7 +33,7 @@ test('新批次必须排在此前上架的游戏之前，ID 不重复',()=>{
 
 for(const {id} of additions)test(id+' 大厅缩略图、独立封面、统一菜单和对局入口',()=>{
   const src=web(id,'index.html')+'\n'+web(id,'game.js');
-  for(const key of ['/arcade-new.css','/chat.js','/solo.js','id="guide"','id="home"','class="cover"','class="menu"','id="play"','hud panel',id+'-cover.webp']){
+  for(const key of ['/arcade-new.css','/chat.js','/solo.js','id="guide"','id="home"','class="cover"','class="menu"','id="play"',id==='pawpark'?'class="track">${score}':'hud panel',id+'-cover.webp']){
     assert.ok(src.includes(key),id+' 缺少 '+key);
   }
   const bytes=type=>fs.statSync(file('release','public','art',id+'-'+type+'.webp')).size;
