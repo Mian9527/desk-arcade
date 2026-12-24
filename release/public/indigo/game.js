@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 靛缸次第界面。
+ * 青靛坊界面。
  * 玩家控制师傅在染坊里走动，走近染缸和其他工位后交互。
  */
 (function () {
@@ -20,6 +20,7 @@
   let lastFrame = 0;
   let walkClock = 0;
   let goal = null;
+  let pendingAct = false;
   let botGoal = null;
   let botAction = null;
   let pendingOrder = '';
@@ -249,6 +250,7 @@
         event.preventDefault();
         keys.add(code);
         goal = null;
+        pendingAct = false;
       }
       /**
        * 松开触控方向。
@@ -278,6 +280,7 @@
       if (hit.station) approachStation(hit.station);
       else if (hit.point) {
         pendingOrder = '';
+        pendingAct = false;
         goal = hit.point;
       }
     });
@@ -317,8 +320,13 @@
   function approachStation(id) {
     if (!canControl()) return;
     const spot = Yard.station(id);
-    if (Yard.distance(pose[state.turn], spot) <= Yard.reachOf(spot)) tryInteract(false);
-    else goal = { x: spot.x, y: spot.y };
+    if (Yard.distance(pose[state.turn], spot) <= Yard.reachOf(spot)) {
+      pendingAct = false;
+      tryInteract(false);
+      return;
+    }
+    pendingAct = true;
+    goal = { x: spot.x, y: spot.y };
   }
 
   /**
@@ -337,6 +345,10 @@
     }
     note = '';
     const seat = state.turn;
+    if (result.station) {
+      pose[seat].x = result.station.x;
+      pose[seat].y = result.station.y;
+    }
     stopMotion(seat);
     faceNearby(seat);
     try {
@@ -422,6 +434,7 @@
     const axis = moveAxis();
     if (axis.dx || axis.dy) {
       goal = null;
+      pendingAct = false;
       drive(seat, axis.dx, axis.dy, dt);
     } else if (goal) {
       const dx = goal.x - pose[seat].x;
@@ -429,6 +442,10 @@
       if (Math.hypot(dx, dy) <= 1.2) {
         goal = null;
         drive(seat, 0, 0, dt);
+        if (pendingAct && !pose[seat].walking) {
+          pendingAct = false;
+          tryInteract(false);
+        }
       } else {
         drive(seat, dx, dy, dt);
       }
@@ -494,6 +511,7 @@
     note = '';
     busy = true;
     goal = null;
+    pendingAct = false;
     keys.clear();
     home.hidden = true;
     play.hidden = false;
@@ -542,6 +560,7 @@
       event.preventDefault();
       keys.add(event.code);
       goal = null;
+      pendingAct = false;
       return;
     }
     if (INTERACT_KEYS.has(event.code) && !event.repeat) {

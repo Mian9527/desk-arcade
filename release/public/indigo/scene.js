@@ -1,5 +1,5 @@
 /**
- * 靛缸次第的三维染坊。
+ * 青靛坊的三维染坊。
  * 模型由 Blender 导出，这里负责加载、走动、镜头和点选工位。
  */
 import * as T from '../office/three.js';
@@ -9,7 +9,7 @@ import { RGBELoader } from './RGBELoader.js';
 const loader = new GLTFLoader();
 const hdriLoader = new RGBELoader();
 const FOOT_BONES = ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot'];
-const SOLE_HEIGHT = 0.05;
+const SOLE_HEIGHT = 0.058;
 const footWorld = new T.Vector3();
 
 /**
@@ -18,6 +18,7 @@ const footWorld = new T.Vector3();
  * @returns {{x:number,z:number}} 地面坐标。
  */
 function toWorld(point) {
+  if (typeof Yard !== 'undefined' && Yard.toWorld) return Yard.toWorld(point);
   return {
     x: (point.x - 50) * 0.14,
     z: -0.15 + (point.y - 78) * 0.16,
@@ -31,6 +32,7 @@ function toWorld(point) {
  * @returns {{x:number,y:number}} 百分比坐标。
  */
 function toYard(x, z) {
+  if (typeof Yard !== 'undefined' && Yard.toYard) return Yard.toYard(x, z);
   return {
     x: x / 0.14 + 50,
     y: (z + 0.15) / 0.16 + 78,
@@ -122,7 +124,7 @@ async function createScene(host) {
   canvas.id = 'yard';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
-  canvas.setAttribute('aria-label', '三维染坊。用方向键或 WASD 走动，走近染缸后按空格交互');
+  canvas.setAttribute('aria-label', '青靛坊。用方向键或 WASD 走动，点染缸会走过去操作');
   host.prepend(canvas);
 
   const renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true });
@@ -448,7 +450,7 @@ async function createScene(host) {
       const box = new T.Box3().setFromObject(anchor);
       const center = box.getCenter(new T.Vector3());
       cloth.visible = true;
-      cloth.position.set(center.x, box.max.y + 0.05, center.z + 0.55);
+      cloth.position.set(center.x, box.max.y + 0.08, center.z);
       const hex = Indigo.colorOf(state.players[occupant].color).hex;
       cloth.traverse(function (node) {
         if (node.isMesh) node.material.color = new T.Color(hex);
@@ -479,18 +481,16 @@ async function createScene(host) {
   function render(seat, pose, dt) {
     follow = seat;
     const world = toWorld(pose);
-    const desired = new T.Vector3(world.x * 0.12, 3.9, 7.3);
+    const desired = new T.Vector3(world.x * 0.28, 2.45, 4.9);
     camera.position.lerp(desired, 1 - Math.pow(0.001, dt || 0.016));
-    camera.lookAt(world.x * 0.08, 1.0, -0.9);
+    camera.lookAt(world.x * 0.16, 0.92, 0.15);
     workers.forEach(function (worker) {
       const step = dt || 0.016;
       const turn = shortestAngle(worker.targetYaw - worker.root.rotation.y);
       const follow = 1 - Math.exp(-(worker.working ? 9 : worker.wantWalk ? 7.2 : 5.4) * step);
       worker.root.rotation.y += turn * follow;
-      const bank = clampNumber(-turn * 0.22, -0.05, 0.05);
-      worker.root.rotation.z += (bank - worker.root.rotation.z) * (1 - Math.exp(-8 * step));
-      const lean = worker.working ? 0.012 : worker.wantWalk ? 0.008 + worker.wantPace * 0.01 : 0;
-      worker.root.rotation.x += (lean - worker.root.rotation.x) * (1 - Math.exp(-6 * step));
+      worker.root.rotation.z += (0 - worker.root.rotation.z) * (1 - Math.exp(-8 * step));
+      worker.root.rotation.x += (0 - worker.root.rotation.x) * (1 - Math.exp(-6 * step));
       updateLocomotion(worker, step);
       worker.mixer.update(step);
       plantWorker(worker);
@@ -530,7 +530,7 @@ async function createScene(host) {
 
   window.addEventListener('resize', resize);
   resize();
-  camera.position.set(0, 3.9, 7.3);
+  camera.position.set(0, 2.45, 4.9);
 
   return {
     canvas: canvas,

@@ -632,8 +632,8 @@ def apply_work(arm, rise=0.0, reach=0.0, dip=0.0, lead=0.0, stir=0.0):
     lower = clamp_unit(dip)
     ahead = clamp_unit(lead)
     wave = max(-1.0, min(1.0, stir))
-    lean = mix_angle(2.6, 8.0, up)
-    lean = mix_angle(lean, 13.0, out) + lower * 6.0
+    lean = mix_angle(2.6, 6.0, up)
+    lean = mix_angle(lean, 9.0, out) + lower * 3.0
     set_euler(arm, "Spine02", (lean * 0.26, ahead * 0.4 + wave * 0.35, -0.5))
     set_euler(arm, "Spine01", (lean * 0.36, ahead * 0.55, -0.35))
     set_euler(arm, "Spine", (lean, 0.6 + ahead * 1.1, -0.6))
@@ -642,14 +642,14 @@ def apply_work(arm, rise=0.0, reach=0.0, dip=0.0, lead=0.0, stir=0.0):
     set_euler(arm, "LeftShoulder", (mix_angle(1.0, 6.0, up), mix_angle(3.0, 5.0, out), mix_angle(-5.0, -6.0, up)))
     set_euler(arm, "RightShoulder", (mix_angle(0.6, 7.0, up) + ahead, mix_angle(-2.5, -5.0, out), mix_angle(4.0, 5.5, up)))
     left_arm = (
-        mix_angle(mix_angle(6.0, 58.0, up), 86.0 - lower * 10.0, out),
-        mix_angle(mix_angle(8.0, 9.0, up), 6.0, out),
-        mix_angle(mix_angle(-34.0, -22.0, up), -16.0, out),
+        mix_angle(mix_angle(6.0, 52.0, up), 62.0 - lower * 6.0, out),
+        mix_angle(mix_angle(8.0, 9.0, up), 8.0, out),
+        mix_angle(mix_angle(-34.0, -24.0, up), -20.0, out),
     )
     right_arm = (
-        mix_angle(mix_angle(4.5, 54.0, up), 82.0 - lower * 9.0 + ahead * 4.0, out),
-        mix_angle(mix_angle(-7.0, -8.0, up), -5.0, out),
-        mix_angle(mix_angle(34.0, 22.0, up), 16.0, out),
+        mix_angle(mix_angle(4.5, 50.0, up), 60.0 - lower * 5.0 + ahead * 3.0, out),
+        mix_angle(mix_angle(-7.0, -8.0, up), -7.0, out),
+        mix_angle(mix_angle(34.0, 24.0, up), 20.0, out),
     )
     set_euler(arm, "LeftArm", (left_arm[0] - wave * 6.0, left_arm[1], left_arm[2]))
     set_euler(arm, "RightArm", (right_arm[0] + wave * 6.5, right_arm[1], right_arm[2]))
@@ -727,13 +727,13 @@ def build_worker(filename, source):
     key_pose(arm, 10)
     apply_work(arm, 1.0, 0.1, 0.0, 0.18, 0.0)
     key_pose(arm, 18)
-    apply_work(arm, 1.0, 0.48, 0.06, 0.4, -0.28)
+    apply_work(arm, 1.0, 0.22, 0.04, 0.35, -0.2)
     key_pose(arm, 26)
-    apply_work(arm, 1.0, 0.82, 0.22, 0.7, 0.45)
+    apply_work(arm, 1.0, 0.38, 0.12, 0.55, 0.28)
     key_pose(arm, 34)
-    apply_work(arm, 1.0, 0.78, 0.55, 0.22, -0.62)
+    apply_work(arm, 1.0, 0.32, 0.22, 0.2, -0.35)
     key_pose(arm, 42)
-    apply_work(arm, 1.0, 0.7, 0.28, 0.55, 0.38)
+    apply_work(arm, 1.0, 0.18, 0.08, 0.4, 0.18)
     key_pose(arm, 50)
     apply_work(arm, 0.72, 0.18, 0.0, 0.12, 0.0)
     key_pose(arm, 60)

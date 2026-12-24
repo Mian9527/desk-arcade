@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 靛缸次第染坊走动与工位判定。
+ * 青靛坊染坊走动与工位判定。
  * 师傅在地板上移动，走近染缸、晾架、漂盆或柜台后才能交互。
  */
 const Yard = (function () {
@@ -10,61 +10,130 @@ const Yard = (function () {
   /** 可走动的地板范围，坐标是染坊画面的百分比。 */
   const FLOOR = { minX: 8, maxX: 92, minY: 66, maxY: 92 };
   /** 走近工位后才能交互的距离，单位与地板坐标相同。 */
-  const REACH = 9;
+  const REACH = 8;
   /** 染缸要走到缸边才能操作，距离比其他工位更近。 */
-  const VAT_REACH = 5.2;
+  const VAT_REACH = 4.6;
   /** 每秒移动的百分比距离。 */
   const SPEED = 32;
+  /** 师傅身体半径，单位米，用来从障碍物外推。范围应大于 0。 */
+  const BODY = 0.38;
   /** 开局时两位师傅的落脚点。 */
-  const HOMES = [{ x: 32, y: 88 }, { x: 68, y: 88 }];
+  const HOMES = [{ x: 36, y: 88 }, { x: 66, y: 88 }];
   /**
    * 各工位的站立点。师傅要走到这里附近才能操作。
    * @type {{id:string,kind:string,vat?:string,x:number,y:number,name:string}[]}
    */
   const STATIONS = [
-    { id: 'rinse', kind: 'rinse', x: 24, y: 86, name: '漂盆', lookX: 16, lookY: 82 },
-    { id: 'indigo', kind: 'vat', vat: 'indigo', x: 35, y: 79, name: '靛缸', lookX: 35, lookY: 70.5 },
-    { id: 'madder', kind: 'vat', vat: 'madder', x: 50, y: 79, name: '茜缸', lookX: 50, lookY: 70.5 },
-    { id: 'weld', kind: 'vat', vat: 'weld', x: 65, y: 79, name: '黄缸', lookX: 65, lookY: 70.5 },
-    { id: 'dry', kind: 'dry', x: 74, y: 70, name: '晾架', lookX: 74, lookY: 66 },
-    { id: 'counter', kind: 'counter', x: 84, y: 82, name: '柜台', lookX: 88, lookY: 78 },
+    { id: 'rinse', kind: 'rinse', x: 28, y: 86, name: '漂盆', lookX: 16, lookY: 82 },
+    { id: 'indigo', kind: 'vat', vat: 'indigo', x: 35, y: 81, name: '靛缸', lookX: 35, lookY: 70.5 },
+    { id: 'madder', kind: 'vat', vat: 'madder', x: 50, y: 81, name: '茜缸', lookX: 50, lookY: 70.5 },
+    { id: 'weld', kind: 'vat', vat: 'weld', x: 65, y: 81, name: '黄缸', lookX: 65, lookY: 70.5 },
+    { id: 'dry', kind: 'dry', x: 82, y: 84, name: '晾架', lookX: 74, lookY: 66 },
+    { id: 'counter', kind: 'counter', x: 80, y: 86, name: '柜台', lookX: 84, lookY: 78 },
   ];
-  /** 染缸占地，师傅不能走进桶身。坐标与地板百分比相同。 */
+  /**
+   * 场景障碍。圆用半径，盒子用半宽半深，单位都是米。
+   * @type {{kind:string,x:number,z:number,r?:number,hx?:number,hz?:number}[]}
+   */
+  const SOLIDS = [
+    { kind: 'circle', x: -2.1, z: -1.35, r: 0.74 },
+    { kind: 'circle', x: 0.0, z: -1.35, r: 0.74 },
+    { kind: 'circle', x: 2.1, z: -1.35, r: 0.74 },
+    { kind: 'circle', x: -4.7, z: 0.55, r: 0.86 },
+    { kind: 'circle', x: -3.5, z: -0.15, r: 0.28 },
+    { kind: 'box', x: 4.7, z: 0.05, hx: 1.28, hz: 0.72 },
+  ];
+  /** 兼容旧测试：染缸占地仍按百分比椭圆给出。 */
   const BLOCKS = [
-    { x: 35, y: 70.5, rx: 10.0, ry: 8.2 },
-    { x: 50, y: 70.5, rx: 10.0, ry: 8.2 },
-    { x: 65, y: 70.5, rx: 10.0, ry: 8.2 },
-    { x: 16.4, y: 82.4, rx: 7.6, ry: 6.6 },
+    { x: 35, y: 70.5, rx: 8.0, ry: 7.0 },
+    { x: 50, y: 70.5, rx: 8.0, ry: 7.0 },
+    { x: 65, y: 70.5, rx: 8.0, ry: 7.0 },
   ];
 
   /**
-   * 把坐标限制在地板范围内，并挡在染缸外面。
+   * 把染坊百分比坐标换成三维地面坐标。
+   * @param {{x:number,y:number}} point 画面百分比。
+   * @returns {{x:number,z:number}} 地面坐标，单位米。
+   */
+  function toWorld(point) {
+    return {
+      x: (point.x - 50) * 0.14,
+      z: -0.15 + (point.y - 78) * 0.16,
+    };
+  }
+
+  /**
+   * 把三维地面坐标换回染坊百分比。
+   * @param {number} x 地面横坐标，单位米。
+   * @param {number} z 地面纵坐标，单位米。
+   * @returns {{x:number,y:number}} 百分比坐标。
+   */
+  function toYard(x, z) {
+    return {
+      x: x / 0.14 + 50,
+      y: (z + 0.15) / 0.16 + 78,
+    };
+  }
+
+  /**
+   * 把点限制在地板矩形内。
+   * @param {{x:number,y:number}} point 目标点。
+   * @returns {{x:number,y:number}} 限制后的点。
+   */
+  function clampFloor(point) {
+    return {
+      x: Math.min(FLOOR.maxX, Math.max(FLOOR.minX, point.x)),
+      y: Math.min(FLOOR.maxY, Math.max(FLOOR.minY, point.y)),
+    };
+  }
+
+  /**
+   * 把一个地面点从全部障碍里推出来。
+   * @param {{x:number,z:number}} point 地面坐标，单位米。
+   * @returns {{x:number,z:number}} 推开后的点。
+   */
+  function pushOut(point) {
+    let next = { x: point.x, z: point.z };
+    for (const solid of SOLIDS) {
+      if (solid.kind === 'circle') {
+        const dx = next.x - solid.x;
+        const dz = next.z - solid.z;
+        const min = solid.r + BODY;
+        const dist = Math.hypot(dx, dz);
+        if (dist >= min) continue;
+        if (dist < 0.001) {
+          next = { x: solid.x, z: solid.z + min };
+          continue;
+        }
+        const scale = min / dist;
+        next = { x: solid.x + dx * scale, z: solid.z + dz * scale };
+        continue;
+      }
+      const hx = solid.hx + BODY;
+      const hz = solid.hz + BODY;
+      const dx = next.x - solid.x;
+      const dz = next.z - solid.z;
+      if (Math.abs(dx) >= hx || Math.abs(dz) >= hz) continue;
+      const ox = hx - Math.abs(dx);
+      const oz = hz - Math.abs(dz);
+      if (ox < oz) next = { x: solid.x + (dx >= 0 ? hx : -hx), z: next.z };
+      else next = { x: next.x, z: solid.z + (dz >= 0 ? hz : -hz) };
+    }
+    return next;
+  }
+
+  /**
+   * 把坐标限制在地板范围内，并挡在染缸、漂盆和柜台外面。
    * @param {{x:number,y:number}} point 目标点。x、y 为画面百分比。
    * @returns {{x:number,y:number}} 限制后的点。
    */
   function clamp(point) {
-    let next = {
-      x: Math.min(FLOOR.maxX, Math.max(FLOOR.minX, point.x)),
-      y: Math.min(FLOOR.maxY, Math.max(FLOOR.minY, point.y)),
-    };
-    for (const block of BLOCKS) {
-      const nx = (next.x - block.x) / block.rx;
-      const ny = (next.y - block.y) / block.ry;
-      const dist = Math.hypot(nx, ny);
-      if (dist >= 1) continue;
-      if (dist < 0.001) {
-        next = { x: block.x, y: block.y + block.ry };
-        continue;
-      }
-      next = {
-        x: block.x + (next.x - block.x) / dist,
-        y: block.y + (next.y - block.y) / dist,
-      };
+    let next = clampFloor(point);
+    for (let index = 0; index < 4; index += 1) {
+      const world = pushOut(toWorld(next));
+      next = clampFloor(toYard(world.x, world.z));
     }
-    return {
-      x: Math.min(FLOOR.maxX, Math.max(FLOOR.minX, next.x)),
-      y: Math.min(FLOOR.maxY, Math.max(FLOOR.minY, next.y)),
-    };
+    return next;
   }
 
   /**
@@ -265,8 +334,8 @@ const Yard = (function () {
   }
 
   return {
-    FLOOR, REACH, VAT_REACH, SPEED, HOMES, STATIONS, BLOCKS,
-    clamp, headingOf, distance, station, reachOf, nearest, step, toward, interact, prompt, stationForAction,
+    FLOOR, REACH, VAT_REACH, SPEED, HOMES, STATIONS, BLOCKS, BODY, SOLIDS,
+    toWorld, toYard, clamp, headingOf, distance, station, reachOf, nearest, step, toward, interact, prompt, stationForAction,
   };
 })();
 

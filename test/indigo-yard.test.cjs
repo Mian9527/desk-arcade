@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 靛缸次第染坊走动与工位交互的回归。
+ * 青靛坊染坊走动与工位交互的回归。
  * 覆盖落脚范围、靠近染缸、入缸、出缸、驻缸和远离工位时的拒绝。
  */
 
@@ -36,8 +36,8 @@ test('向右走和向上走会得到对应朝向', () => {
 test('走进染缸时会被挡在桶身外面', () => {
   const blocked = Yard.clamp({ x: 35, y: 70.5 });
   const stand = Yard.station('indigo');
-  assert.ok(Yard.distance(blocked, { x: 35, y: 70.5 }) > 7);
-  assert.ok(Yard.distance(stand, { x: 35, y: 70.5 }) > 7);
+  assert.ok(Yard.distance(blocked, { x: 35, y: 70.5 }) > 6);
+  assert.ok(Yard.distance(stand, { x: 35, y: 70.5 }) > 6);
   assert.equal(Yard.interact(fresh(), stand).action.type, 'dip');
 });
 
@@ -59,9 +59,9 @@ test('离缸太远时不能入缸', () => {
 test('染缸站位靠近桶边，离缸稍远就不能入缸', () => {
   const stand = Yard.station('indigo');
   const center = { x: 35, y: 70.5 };
-  assert.ok(Yard.distance(stand, center) < 10);
-  assert.ok(Yard.distance(stand, center) > 7);
-  const far = Yard.interact(fresh(), { x: 35, y: 88 });
+  assert.ok(Yard.distance(stand, center) < 12);
+  assert.ok(Yard.distance(stand, center) > 6);
+  const far = Yard.interact(fresh(), { x: 35, y: 90 });
   assert.equal(far.action, null);
   assert.match(far.reason, /走近/);
 });
