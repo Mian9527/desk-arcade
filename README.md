@@ -642,6 +642,8 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 ## 源码与测试
 
+发布时运行全量回归，保留其中的《零点回线》用例。无需单独运行《零点回线》专项测试，也不单独验收 `/relay/` 入口。
+
 安装 Python 3.11 或更高版本，在项目根目录运行 `python3 scripts/package.py`（Windows 用 `py -3.11 scripts/package.py`）。脚本在 `dist` 生成三个内网包、一个 Windows 公网包和 `SHA256SUMS.txt`。仅打包需要 Python。首次构建会校验并缓存 Node.js 24.24.0 和 Caddy 2.11.9 原始归档，以后可离线重复构建。不要提交证书、口令和玩家数据。
 
 只打包 Windows 内网版时，也可用 PowerShell 7 执行 `./scripts/package.ps1` 可在 `dist` 生成 Windows x64 免安装包和 SHA-256 校验文件。脚本下载并校验 [Node.js 24.24.0 官方发行包](https://nodejs.org/dist/v24.24.0/)，仅打入运行时和许可。已有原始压缩包时，可用 `-NodeZip 路径` 离线打包。请勿把玩家数据、测试目录或打包产物提交到仓库。
