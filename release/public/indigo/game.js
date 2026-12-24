@@ -27,8 +27,12 @@
   let sceneReady = null;
   const keys = new Set();
   const pose = [
-    { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, walking: false },
-    { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, walking: false },
+    { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, heading: Math.PI / 2, walking: false, pace: 0 },
+    { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, heading: -Math.PI / 2, walking: false, pace: 0 },
+  ];
+  const motion = [
+    { vx: 0, vy: 0 },
+    { vx: 0, vy: 0 },
   ];
   const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
   const INTERACT_KEYS = new Set(['Space', 'KeyE', 'Enter']);
@@ -97,6 +101,88 @@
   function paintWorker(seat) {
     if (!scene) return;
     scene.placeWorker(seat, pose[seat]);
+  }
+
+  /**
+   * 让当前速度靠近目标速度，起步和停步都会缓一下。
+   * @param {number} current 当前速度，单位为每秒百分比。
+   * @param {number} target 目标速度，单位为每秒百分比。
+   * @param {number} dt 本帧秒数，应为非负数。
+   * @param {number} rate 靠近速度，应大于 0。
+   * @returns {number} 更新后的速度。
+   */
+  function approachSpeed(current, target, dt, rate) {
+    const blend = 1 - Math.exp(-rate * Math.max(0, dt));
+    return current + (target - current) * blend;
+  }
+
+  /**
+   * 站住时让师傅面向附近工位。
+   * @param {number} seat 座位号，只能是 0 或 1。
+   * @returns {void}
+   */
+  function faceNearby(seat) {
+    const here = Yard.nearest(pose[seat]);
+    if (!here) return;
+    const dx = here.lookX - pose[seat].x;
+    const dy = here.lookY - pose[seat].y;
+    if (!dx && !dy) return;
+    pose[seat].heading = Yard.headingOf(dx, dy);
+    pose[seat].face = dx < 0 ? -1 : dx > 0 ? 1 : 0;
+  }
+
+  /**
+   * 按期望方向推动一名师傅，并更新朝向和步态。
+   * @param {number} seat 座位号，只能是 0 或 1。
+   * @param {number} wishX 期望横向，范围约 -1 到 1。
+   * @param {number} wishY 期望纵向，范围约 -1 到 1。
+   * @param {number} dt 本帧秒数，应为非负数。
+   * @returns {boolean} 这一帧仍在移动时返回 true。
+   */
+  function drive(seat, wishX, wishY, dt) {
+    const body = motion[seat];
+    const length = Math.hypot(wishX, wishY);
+    const targetX = length ? (wishX / length) * Yard.SPEED : 0;
+    const targetY = length ? (wishY / length) * Yard.SPEED : 0;
+    const rate = length ? 7.5 : 9;
+    body.vx = approachSpeed(body.vx, targetX, dt, rate);
+    body.vy = approachSpeed(body.vy, targetY, dt, rate);
+    const speed = Math.hypot(body.vx, body.vy);
+    if (!length && speed < 0.6) {
+      body.vx = 0;
+      body.vy = 0;
+    }
+    const before = pose[seat];
+    const next = Yard.clamp({
+      x: before.x + body.vx * dt,
+      y: before.y + body.vy * dt,
+    });
+    if (next.x === before.x) body.vx = 0;
+    if (next.y === before.y) body.vy = 0;
+    pose[seat].x = next.x;
+    pose[seat].y = next.y;
+    const moving = Math.hypot(body.vx, body.vy) > 1.1;
+    pose[seat].walking = moving;
+    pose[seat].pace = Math.min(1, Math.hypot(body.vx, body.vy) / Yard.SPEED);
+    if (moving) {
+      pose[seat].heading = Yard.headingOf(body.vx, body.vy);
+      pose[seat].face = body.vx < -0.4 ? -1 : body.vx > 0.4 ? 1 : 0;
+    } else {
+      faceNearby(seat);
+    }
+    return moving;
+  }
+
+  /**
+   * 清掉一名师傅的走动速度。
+   * @param {number} seat 座位号，只能是 0 或 1。
+   * @returns {void}
+   */
+  function stopMotion(seat) {
+    motion[seat].vx = 0;
+    motion[seat].vy = 0;
+    pose[seat].walking = false;
+    pose[seat].pace = 0;
   }
 
   /**
@@ -231,7 +317,7 @@
   function approachStation(id) {
     if (!canControl()) return;
     const spot = Yard.station(id);
-    if (Yard.distance(pose[state.turn], spot) <= Yard.REACH) tryInteract(false);
+    if (Yard.distance(pose[state.turn], spot) <= Yard.reachOf(spot)) tryInteract(false);
     else goal = { x: spot.x, y: spot.y };
   }
 
@@ -250,8 +336,12 @@
       return;
     }
     note = '';
+    const seat = state.turn;
+    stopMotion(seat);
+    faceNearby(seat);
     try {
       Indigo.act(state, result.action);
+      if (scene && scene.playWork) scene.playWork(seat);
     } catch (error) {
       note = error.message;
     }
@@ -298,19 +388,20 @@
     walkClock += dt * 1000;
     if (botTurn() && botGoal && botAction) {
       const seat = 1;
-      const next = Yard.toward(pose[seat], botGoal, dt);
-      pose[seat].x = next.x;
-      pose[seat].y = next.y;
-      if (next.face) pose[seat].face = next.face;
-      pose[seat].walking = next.moved;
+      const dx = botGoal.x - pose[seat].x;
+      const dy = botGoal.y - pose[seat].y;
+      const arrived = Math.hypot(dx, dy) <= 1.2;
+      drive(seat, arrived ? 0 : dx, arrived ? 0 : dy, dt);
       paintWorker(seat);
-      if (next.arrived) {
+      if (arrived && !pose[seat].walking) {
         const action = botAction;
         botGoal = null;
         botAction = null;
-        pose[seat].walking = false;
+        stopMotion(seat);
+        faceNearby(seat);
         try {
           Indigo.act(state, action);
+          if (scene && scene.playWork) scene.playWork(seat);
         } catch (error) {
           note = error.message;
         }
@@ -319,9 +410,9 @@
       if (scene) scene.render(1, pose[1], dt);
       return;
     }
-    pose[0].walking = false;
-    pose[1].walking = false;
     if (!canControl()) {
+      drive(0, 0, 0, dt);
+      drive(1, 0, 0, dt);
       paintWorker(0);
       paintWorker(1);
       if (scene && state) scene.render(state.winner === null ? state.turn : 0, pose[state.winner === null ? state.turn : 0], dt);
@@ -331,19 +422,21 @@
     const axis = moveAxis();
     if (axis.dx || axis.dy) {
       goal = null;
-      const next = Yard.step(pose[seat], axis.dx, axis.dy, dt);
-      pose[seat].x = next.x;
-      pose[seat].y = next.y;
-      if (next.face) pose[seat].face = next.face;
-      pose[seat].walking = next.moved;
+      drive(seat, axis.dx, axis.dy, dt);
     } else if (goal) {
-      const next = Yard.toward(pose[seat], goal, dt);
-      pose[seat].x = next.x;
-      pose[seat].y = next.y;
-      if (next.face) pose[seat].face = next.face;
-      pose[seat].walking = next.moved;
-      if (next.arrived) goal = null;
+      const dx = goal.x - pose[seat].x;
+      const dy = goal.y - pose[seat].y;
+      if (Math.hypot(dx, dy) <= 1.2) {
+        goal = null;
+        drive(seat, 0, 0, dt);
+      } else {
+        drive(seat, dx, dy, dt);
+      }
+    } else {
+      drive(seat, 0, 0, dt);
     }
+    if (seat !== 0) drive(0, 0, 0, dt);
+    if (seat !== 1) drive(1, 0, 0, dt);
     paintWorker(0);
     paintWorker(1);
     refreshWalkHint();
@@ -394,8 +487,10 @@
    */
   async function startGame() {
     state = Indigo.start({ mode: mode, seed: Date.now() % 100000 });
-    pose[0] = { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, walking: false };
-    pose[1] = { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, walking: false };
+    pose[0] = { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, heading: Math.PI / 2, walking: false, pace: 0 };
+    pose[1] = { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, heading: -Math.PI / 2, walking: false, pace: 0 };
+    stopMotion(0);
+    stopMotion(1);
     note = '';
     busy = true;
     goal = null;

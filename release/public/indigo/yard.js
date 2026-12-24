@@ -11,33 +11,71 @@ const Yard = (function () {
   const FLOOR = { minX: 8, maxX: 92, minY: 66, maxY: 92 };
   /** 走近工位后才能交互的距离，单位与地板坐标相同。 */
   const REACH = 9;
+  /** 染缸要走到缸边才能操作，距离比其他工位更近。 */
+  const VAT_REACH = 5.2;
   /** 每秒移动的百分比距离。 */
   const SPEED = 32;
   /** 开局时两位师傅的落脚点。 */
-  const HOMES = [{ x: 22, y: 88 }, { x: 78, y: 88 }];
+  const HOMES = [{ x: 32, y: 88 }, { x: 68, y: 88 }];
   /**
    * 各工位的站立点。师傅要走到这里附近才能操作。
    * @type {{id:string,kind:string,vat?:string,x:number,y:number,name:string}[]}
    */
   const STATIONS = [
-    { id: 'rinse', kind: 'rinse', x: 16, y: 84, name: '漂盆' },
-    { id: 'indigo', kind: 'vat', vat: 'indigo', x: 35, y: 78, name: '靛缸' },
-    { id: 'madder', kind: 'vat', vat: 'madder', x: 50, y: 78, name: '茜缸' },
-    { id: 'weld', kind: 'vat', vat: 'weld', x: 65, y: 78, name: '黄缸' },
-    { id: 'dry', kind: 'dry', x: 50, y: 68, name: '晾架' },
-    { id: 'counter', kind: 'counter', x: 84, y: 82, name: '柜台' },
+    { id: 'rinse', kind: 'rinse', x: 24, y: 86, name: '漂盆', lookX: 16, lookY: 82 },
+    { id: 'indigo', kind: 'vat', vat: 'indigo', x: 35, y: 79, name: '靛缸', lookX: 35, lookY: 70.5 },
+    { id: 'madder', kind: 'vat', vat: 'madder', x: 50, y: 79, name: '茜缸', lookX: 50, lookY: 70.5 },
+    { id: 'weld', kind: 'vat', vat: 'weld', x: 65, y: 79, name: '黄缸', lookX: 65, lookY: 70.5 },
+    { id: 'dry', kind: 'dry', x: 74, y: 70, name: '晾架', lookX: 74, lookY: 66 },
+    { id: 'counter', kind: 'counter', x: 84, y: 82, name: '柜台', lookX: 88, lookY: 78 },
+  ];
+  /** 染缸占地，师傅不能走进桶身。坐标与地板百分比相同。 */
+  const BLOCKS = [
+    { x: 35, y: 70.5, rx: 10.0, ry: 8.2 },
+    { x: 50, y: 70.5, rx: 10.0, ry: 8.2 },
+    { x: 65, y: 70.5, rx: 10.0, ry: 8.2 },
+    { x: 16.4, y: 82.4, rx: 7.6, ry: 6.6 },
   ];
 
   /**
-   * 把坐标限制在地板范围内。
+   * 把坐标限制在地板范围内，并挡在染缸外面。
    * @param {{x:number,y:number}} point 目标点。x、y 为画面百分比。
    * @returns {{x:number,y:number}} 限制后的点。
    */
   function clamp(point) {
-    return {
+    let next = {
       x: Math.min(FLOOR.maxX, Math.max(FLOOR.minX, point.x)),
       y: Math.min(FLOOR.maxY, Math.max(FLOOR.minY, point.y)),
     };
+    for (const block of BLOCKS) {
+      const nx = (next.x - block.x) / block.rx;
+      const ny = (next.y - block.y) / block.ry;
+      const dist = Math.hypot(nx, ny);
+      if (dist >= 1) continue;
+      if (dist < 0.001) {
+        next = { x: block.x, y: block.y + block.ry };
+        continue;
+      }
+      next = {
+        x: block.x + (next.x - block.x) / dist,
+        y: block.y + (next.y - block.y) / dist,
+      };
+    }
+    return {
+      x: Math.min(FLOOR.maxX, Math.max(FLOOR.minX, next.x)),
+      y: Math.min(FLOOR.maxY, Math.max(FLOOR.minY, next.y)),
+    };
+  }
+
+  /**
+   * 由位移算出朝向。画面向上对应背对镜头。
+   * @param {number} dx 横向位移，向右为正。
+   * @param {number} dy 纵向位移，向下为正。
+   * @returns {number} 朝向弧度，范围 -π 到 π。
+   */
+  function headingOf(dx, dy) {
+    if (!dx && !dy) return 0;
+    return Math.atan2(dx, dy);
   }
 
   /**
@@ -59,7 +97,25 @@ const Yard = (function () {
   function station(id) {
     const found = STATIONS.find((item) => item.id === id);
     if (!found) throw new Error('没有这个工位');
-    return { id: found.id, kind: found.kind, vat: found.vat, x: found.x, y: found.y, name: found.name };
+    return {
+      id: found.id,
+      kind: found.kind,
+      vat: found.vat,
+      x: found.x,
+      y: found.y,
+      name: found.name,
+      lookX: found.lookX,
+      lookY: found.lookY,
+    };
+  }
+
+  /**
+   * 返回某个工位允许交互的距离。
+   * @param {{kind:string}} item 工位。kind 为 vat 时使用更近的缸边距离。
+   * @returns {number} 可交互距离，单位与地板坐标相同。
+   */
+  function reachOf(item) {
+    return item && item.kind === 'vat' ? VAT_REACH : REACH;
   }
 
   /**
@@ -69,10 +125,10 @@ const Yard = (function () {
    */
   function nearest(point) {
     let best = null;
-    let bestDist = REACH;
+    let bestDist = Infinity;
     for (const item of STATIONS) {
       const dist = distance(point, item);
-      if (dist <= bestDist) {
+      if (dist <= reachOf(item) && dist < bestDist) {
         best = item;
         bestDist = dist;
       }
@@ -86,11 +142,12 @@ const Yard = (function () {
    * @param {number} dx 横向方向，范围约 -1 到 1。
    * @param {number} dy 纵向方向，范围约 -1 到 1。
    * @param {number} dt 经过的秒数，应为非负数。
-   * @returns {{x:number,y:number,face:number,moved:boolean}} 新位置、朝向和是否移动。face 为 1 朝右，-1 朝左。
+   * @returns {{x:number,y:number,face:number,heading:number,moved:boolean}} 新位置、朝向和是否移动。face 为 1 朝右，-1 朝左；heading 为行进朝向弧度。
    */
   function step(point, dx, dy, dt) {
     const length = Math.hypot(dx, dy);
-    if (!length || dt <= 0) return { x: point.x, y: point.y, face: dx < 0 ? -1 : 1, moved: false };
+    const heading = headingOf(dx, dy);
+    if (!length || dt <= 0) return { x: point.x, y: point.y, face: dx < 0 ? -1 : 1, heading: heading, moved: false };
     const next = clamp({
       x: point.x + (dx / length) * SPEED * dt,
       y: point.y + (dy / length) * SPEED * dt,
@@ -99,6 +156,7 @@ const Yard = (function () {
       x: next.x,
       y: next.y,
       face: dx < 0 ? -1 : dx > 0 ? 1 : 0,
+      heading: heading,
       moved: next.x !== point.x || next.y !== point.y,
     };
   }
@@ -108,14 +166,14 @@ const Yard = (function () {
    * @param {{x:number,y:number}} point 当前落脚点。
    * @param {{x:number,y:number}} target 目标点。
    * @param {number} dt 经过的秒数，应为非负数。
-   * @returns {{x:number,y:number,face:number,moved:boolean,arrived:boolean}} 新位置。到达目标附近时 arrived 为 true。
+   * @returns {{x:number,y:number,face:number,heading:number,moved:boolean,arrived:boolean}} 新位置。到达目标附近时 arrived 为 true。
    */
   function toward(point, target, dt) {
     const goal = clamp(target);
     const dx = goal.x - point.x;
     const dy = goal.y - point.y;
     if (Math.hypot(dx, dy) <= 1.2) {
-      return { x: goal.x, y: goal.y, face: dx < 0 ? -1 : 1, moved: false, arrived: true };
+      return { x: goal.x, y: goal.y, face: dx < 0 ? -1 : 1, heading: headingOf(dx, dy), moved: false, arrived: true };
     }
     const next = step(point, dx, dy, dt);
     return { ...next, arrived: Math.hypot(goal.x - next.x, goal.y - next.y) <= 1.2 };
@@ -147,7 +205,7 @@ const Yard = (function () {
       const player = state.players[state.turn];
       if (!player.vat) return { action: null, reason: '布不在缸里，不能驻缸', station: here };
       const vatSpot = station(player.vat);
-      if (distance(point, vatSpot) > REACH) return { action: null, reason: '先走到自己的缸边再驻缸', station: here };
+      if (distance(point, vatSpot) > VAT_REACH) return { action: null, reason: '先走到自己的缸边再驻缸', station: here };
       const action = { type: 'stay' };
       const reason = engine.why(state, action);
       return reason ? { action: null, reason, station: vatSpot } : { action, reason: '', station: vatSpot };
@@ -207,8 +265,8 @@ const Yard = (function () {
   }
 
   return {
-    FLOOR, REACH, SPEED, HOMES, STATIONS,
-    clamp, distance, station, nearest, step, toward, interact, prompt, stationForAction,
+    FLOOR, REACH, VAT_REACH, SPEED, HOMES, STATIONS, BLOCKS,
+    clamp, headingOf, distance, station, reachOf, nearest, step, toward, interact, prompt, stationForAction,
   };
 })();
 
