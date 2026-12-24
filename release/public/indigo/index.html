@@ -13,6 +13,8 @@
   <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
   <script defer src="/solo.js"></script>
   <script defer src="engine.js"></script>
+  <script defer src="yard.js"></script>
+  <script type="module" defer src="scene.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body class="boardgame indigo">
@@ -49,9 +51,9 @@
     <h3>颜色</h3>
     <p>素布入一缸得到靛蓝、绛红或缃黄。再入另一缸时，顺序不同颜色就不同：黄再靛是翠绿，靛再黄是天青。已染色的布再入同一口缸，或两道色完成后再入缸，会得到浊褐。每块布同时写出名称和纹样。</p>
     <h3>操作</h3>
-    <p>每回合只做一件事：入缸、出缸、晾布、驻缸、交单或漂洗。出缸后布是湿的，晾干前不能再入缸或交单。缸里有布时对方不能使用。驻缸可再占一回合，每次入缸只能驻一次。</p>
+    <p>每回合只做一件事。在三维染坊里用方向键或 WASD 控制当前师傅走动，也可点地面或染缸让师傅走过去。走近染缸后按空格入缸或出缸，按 Q 驻缸。晾架、漂盆和柜台同样要先走近再交互。出缸后布是湿的，晾干前不能再入缸或交单。缸里有布时对方不能使用。驻缸可再占一回合，每次入缸只能驻一次。</p>
     <h3>交单</h3>
-    <p>晾干后的布色与台面订单相同才能交单。交单后换回素布，并补一张新订单。浊褐布只能漂洗。局内会提示下一步缸口和禁用原因。</p>
+    <p>晾干后的布色与台面订单相同才能交单。交单后换回素布，并补一张新订单。浊褐布只能漂洗。师傅会跑到对应工位完成这一步。</p>
     <button class="primary close" id="guideClose" type="button">知道了</button>
   </dialog>
 </body>
