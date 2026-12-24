@@ -1,0 +1,8 @@
+靛缸次第使用的外部三维资源
+
+以下资源按 CC0 使用，可随本仓库分发和修改。
+
+- Poly Haven：木地板、灰泥墙、金属板、布纹、深色木材、旧混凝土地面、大理石的 1K 贴图；酒桶、木桶、盆栽、吊灯、壁灯、木凳、木箱、藤篮、置物架、木柜；small_workshop 的 1K HDRI。来源 https://polyhaven.com/ ，许可 https://polyhaven.com/license
+- Grab3D：Man in T-Shirt and Jeans、Female Mechanic 的绑定模型，含 walk 动画。来源 https://grab3d.com/ ，页面标注 CC0。
+
+染缸开口、染料液面、漂盆、晾架、柜台和布片由本仓库的 Blender 脚本在上述资源基础上整理导出。

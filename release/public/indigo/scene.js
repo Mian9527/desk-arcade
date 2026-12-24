@@ -4,8 +4,10 @@
  */
 import * as T from '../office/three.js';
 import { GLTFLoader } from './GLTFLoader.js';
+import { RGBELoader } from './RGBELoader.js';
 
 const loader = new GLTFLoader();
+const hdriLoader = new RGBELoader();
 
 /**
  * 把染坊百分比坐标换成三维地面坐标。
@@ -76,6 +78,38 @@ function enableShadows(root) {
 }
 
 /**
+ * 加载染坊环境光用的 HDR。
+ * @param {string} url HDR 地址。
+ * @returns {Promise<object>} 等距柱状贴图。
+ * @throws {Error} 加载失败时抛出。
+ */
+function loadHdri(url) {
+  return new Promise(function (resolve, reject) {
+    hdriLoader.load(url, resolve, undefined, function () {
+      reject(new Error('环境光加载失败'));
+    });
+  });
+}
+
+/**
+ * 把布挂到师傅右手；找不到手骨时仍挂在身体上。
+ * @param {object} root 师傅根节点。
+ * @param {object} hold 布模型。
+ * @returns {void}
+ */
+function attachCloth(root, hold) {
+  const hand = root.getObjectByName('RightHand');
+  if (!hand) {
+    hold.position.set(0.42, 0.95, 0.18);
+    root.add(hold);
+    return;
+  }
+  hold.position.set(0.02, 0.08, 0.04);
+  hold.rotation.set(0.4, 0.2, 0.1);
+  hand.add(hold);
+}
+
+/**
  * 启动三维染坊。
  * @param {HTMLElement} host 放置画布的容器。
  * @returns {Promise<object>} 场景控制器。
@@ -92,17 +126,19 @@ async function createScene(host) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
-  scene.background = new T.Color('#c5ced6');
-  const camera = new T.PerspectiveCamera(46, 16 / 9, 0.1, 80);
-  scene.add(new T.HemisphereLight('#f7f1e6', '#8d8478', 1.05));
-  const sun = new T.DirectionalLight('#fff4e4', 1.55);
-  sun.position.set(3.2, 7.4, 5.2);
+  scene.background = new T.Color('#1b1714');
+  scene.fog = new T.Fog('#1b1714', 12, 28);
+  const camera = new T.PerspectiveCamera(48, 16 / 9, 0.1, 80);
+  scene.add(new T.HemisphereLight('#f3e6d4', '#3a2c24', 0.55));
+  const sun = new T.DirectionalLight('#ffe6c8', 1.15);
+  sun.position.set(2.6, 6.8, 4.4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0002;
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 24;
   sun.shadow.camera.left = -8;
@@ -111,17 +147,24 @@ async function createScene(host) {
   sun.shadow.camera.bottom = -8;
   scene.add(sun);
   [[-2.1, 2.45, -1.35], [0, 2.45, -1.35], [2.1, 2.45, -1.35]].forEach(function (spot) {
-    const lamp = new T.PointLight('#ffe7c2', 8, 6);
+    const lamp = new T.PointLight('#ffd7a8', 6, 7, 2);
     lamp.position.set(spot[0], spot[1], spot[2]);
     scene.add(lamp);
   });
 
-  const [yardGltf, youGltf, rivalGltf, clothGltf] = await Promise.all([
+  const [yardGltf, youGltf, rivalGltf, clothGltf, hdri] = await Promise.all([
     loadModel('yard.glb'),
     loadModel('worker-you.glb'),
     loadModel('worker-rival.glb'),
     loadModel('cloth.glb'),
+    loadHdri('workshop.hdr'),
   ]);
+  hdri.mapping = T.EquirectangularReflectionMapping;
+  const pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(hdri).texture;
+  scene.environmentIntensity = 0.35;
+  pmrem.dispose();
+  hdri.dispose();
   scene.add(yardGltf.scene);
   enableShadows(yardGltf.scene);
 
@@ -135,8 +178,7 @@ async function createScene(host) {
     gltf.animations.forEach(function (clip) { clips[clip.name] = mixer.clipAction(clip); });
     const hold = makeCloth(clothGltf.scene, '#f4f0e6');
     hold.visible = false;
-    hold.position.set(0.42, 0.95, 0.18);
-    root.add(hold);
+    attachCloth(root, hold);
     return { root: root, mixer: mixer, clips: clips, hold: hold, action: '', seat: seat };
   });
 
@@ -251,9 +293,9 @@ async function createScene(host) {
   function render(seat, pose, dt) {
     follow = seat;
     const world = toWorld(pose);
-    const desired = new T.Vector3(world.x * 0.16, 4.7, 7.5);
+    const desired = new T.Vector3(world.x * 0.12, 3.9, 7.3);
     camera.position.lerp(desired, 1 - Math.pow(0.001, dt || 0.016));
-    camera.lookAt(world.x * 0.1, 1.05, -1.05);
+    camera.lookAt(world.x * 0.08, 1.0, -0.9);
     workers.forEach(function (worker) { worker.mixer.update(dt || 0); });
     renderer.render(scene, camera);
   }
@@ -290,7 +332,7 @@ async function createScene(host) {
 
   window.addEventListener('resize', resize);
   resize();
-  camera.position.set(0, 4.7, 7.5);
+  camera.position.set(0, 3.9, 7.3);
 
   return {
     canvas: canvas,

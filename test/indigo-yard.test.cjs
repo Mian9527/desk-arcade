@@ -67,6 +67,11 @@ test('三维染坊和师傅模型是 Blender 导出的 GLB', () => {
     assert.equal(bytes.subarray(0, 4).toString(), 'glTF');
     assert.ok(bytes.length > 1000);
   }
+  for (const name of ['worker-you.glb', 'worker-rival.glb']) {
+    const bytes = fs.readFileSync(path.join(__dirname, '..', 'release', 'public', 'indigo', name));
+    assert.ok(bytes.includes(Buffer.from('Idle')));
+    assert.ok(bytes.includes(Buffer.from('Walk')));
+  }
 });
 
 test('湿布站在黄缸前不能再入缸', () => {

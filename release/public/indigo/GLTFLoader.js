@@ -2538,15 +2538,8 @@ class GLTFParser {
 
 		}
 
-		if ( typeof createImageBitmap === 'undefined' || isSafari || ( isFirefox && firefoxVersion < 98 ) ) {
-
-			this.textureLoader = new TextureLoader( this.options.manager );
-
-		} else {
-
-			this.textureLoader = new ImageBitmapLoader( this.options.manager );
-
-		}
+		// 当前内置 Three.js 的 ImageBitmapLoader 读不了 blob 贴图，统一改用 TextureLoader。
+		this.textureLoader = new TextureLoader( this.options.manager );
 
 		this.textureLoader.setCrossOrigin( this.options.crossOrigin );
 		this.textureLoader.setRequestHeader( this.options.requestHeader );
