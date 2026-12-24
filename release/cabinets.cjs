@@ -159,6 +159,7 @@ const entries=[
   ['pawpark','汪汪骰乐园','宠物骰子','斑纹游园','table','original'],
   ['yacht','快艇骰子','五骰计分','同步掷骰','table','classic',null,'游艇骰子 潜艇骰子 Yacht Dice'],
   ['highrise','危楼承包商','建筑博弈','吊装高楼','strategy','original'],
+  ['indigo','靛缸次第','染坊工序','抢缸交单','strategy','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));
