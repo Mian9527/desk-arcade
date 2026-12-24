@@ -2,13 +2,15 @@
 
 /**
  * 靛缸次第规则引擎。
- * 双方共用三口染缸，按入缸顺序得到容易区分的颜色，先到目标分获胜。
+ * 双方共用三口染缸。出缸后须先晾布，错误入缸会把布染成浊褐。先到目标分获胜。
  */
 const Indigo = (function () {
   /** 获胜所需分数。 */
-  const TARGET = 6;
+  const TARGET = 9;
   /** 三口共用染缸。 */
   const VATS = ['indigo', 'madder', 'weld'];
+  /** 染缸的中文名。 */
+  const VAT_NAMES = { indigo: '靛缸', madder: '茜缸', weld: '黄缸' };
   /**
    * 全部布色。hex、纹样和名称同时不同，避免只靠相近色相区分。
    * @type {{id:string,name:string,hex:string,pattern:string,points:number}[]}
@@ -26,7 +28,7 @@ const Indigo = (function () {
     { id: 'brick', name: '赭红', hex: '#8A3E28', pattern: 'weave', points: 2 },
     { id: 'muddy', name: '浊褐', hex: '#5C564E', pattern: 'blot', points: 0 },
   ];
-  /** 素布或一道色再入一口缸后的结果。键为「当前色:染缸」。 */
+  /** 素布或一道色再入一口缸后的结果。键为「当前色:染缸」。没有记录的组合会染成浊褐。 */
   const NEXT = {
     'plain:indigo': 'indigo',
     'plain:madder': 'madder',
@@ -37,6 +39,18 @@ const Indigo = (function () {
     'madder:weld': 'brick',
     'weld:indigo': 'green',
     'weld:madder': 'orange',
+  };
+  /** 每种可交单颜色对应的入缸顺序。 */
+  const RECIPES = {
+    indigo: ['indigo'],
+    madder: ['madder'],
+    weld: ['weld'],
+    cyan: ['indigo', 'weld'],
+    magenta: ['indigo', 'madder'],
+    purple: ['madder', 'indigo'],
+    brick: ['madder', 'weld'],
+    green: ['weld', 'indigo'],
+    orange: ['weld', 'madder'],
   };
 
   /**
@@ -49,6 +63,38 @@ const Indigo = (function () {
     const found = COLORS.find((item) => item.id === id);
     if (!found) throw new Error('未知颜色');
     return found;
+  }
+
+  /**
+   * 返回目标色的入缸顺序。
+   * @param {string} color 颜色编号。
+   * @returns {string[]} 染缸编号列表；素白或浊褐返回空数组。
+   */
+  function recipeOf(color) {
+    return (RECIPES[color] || []).slice();
+  }
+
+  /**
+   * 把入缸顺序写成可读工序。
+   * @param {string[]} steps 染缸编号列表，长度 0 到 2。
+   * @returns {string} 例如「黄缸 → 靛缸」。空列表返回「无需再染」。
+   */
+  function recipeText(steps) {
+    if (!steps || !steps.length) return '无需再染';
+    return steps.map((vat) => VAT_NAMES[vat] || vat).join(' → ');
+  }
+
+  /**
+   * 计算当前布再入一口缸后的颜色。
+   * @param {string} color 当前颜色编号。
+   * @param {string[]} dyes 已经完成的入缸记录，长度 0 到 2。
+   * @param {string} vat 即将进入的染缸编号。
+   * @returns {string|null} 结果颜色；布已是浊褐或染缸无效时返回 null。
+   */
+  function resultOf(color, dyes, vat) {
+    if (color === 'muddy' || !VATS.includes(vat)) return null;
+    if ((dyes || []).length >= 2) return 'muddy';
+    return NEXT[color + ':' + vat] || 'muddy';
   }
 
   /**
@@ -82,17 +128,30 @@ const Indigo = (function () {
   }
 
   /**
+   * 生成一张带工序的订单。
+   * @param {string} id 订单编号。
+   * @param {string} color 目标颜色编号。
+   * @returns {{id:string,color:string,points:number,steps:string[]}} 订单。
+   * @throws {Error} 颜色没有对应工序时抛出。
+   */
+  function makeOrder(id, color) {
+    const info = colorOf(color);
+    if (!info.points) throw new Error('这张订单没有可交的颜色');
+    return { id: id, color: color, points: info.points, steps: recipeOf(color) };
+  }
+
+  /**
    * 生成一副订单牌。一道色 1 分，两道色 2 分。
    * @param {function(): number} random 随机函数。
-   * @returns {{id:string,color:string,points:number}[]} 订单牌堆。
+   * @returns {{id:string,color:string,points:number,steps:string[]}[]} 订单牌堆。
    */
   function buildDeck(random) {
     const deck = [];
     let serial = 1;
     for (const color of COLORS) {
       if (!color.points) continue;
-      deck.push({ id: 'o' + serial++, color: color.id, points: color.points });
-      deck.push({ id: 'o' + serial++, color: color.id, points: color.points });
+      deck.push(makeOrder('o' + serial++, color.id));
+      deck.push(makeOrder('o' + serial++, color.id));
     }
     return shuffle(deck, random);
   }
@@ -100,7 +159,7 @@ const Indigo = (function () {
   /**
    * 从牌堆补一张订单。牌堆空时把弃牌洗回。
    * @param {object} state 对局状态。
-   * @returns {{id:string,color:string,points:number}} 新订单。
+   * @returns {{id:string,color:string,points:number,steps:string[]}} 新订单。
    * @throws {Error} 牌堆和弃牌都空时抛出。
    */
   function drawOrder(state) {
@@ -127,8 +186,8 @@ const Indigo = (function () {
       scores: [0, 0],
       winner: null,
       players: [
-        { color: 'plain', dyes: [], vat: null, stayed: false },
-        { color: 'plain', dyes: [], vat: null, stayed: false },
+        { color: 'plain', dyes: [], vat: null, stayed: false, wet: false },
+        { color: 'plain', dyes: [], vat: null, stayed: false, wet: false },
       ],
       vats: { indigo: { occupant: null }, madder: { occupant: null }, weld: { occupant: null } },
       deck: buildDeck(random),
@@ -141,27 +200,60 @@ const Indigo = (function () {
   }
 
   /**
+   * 说明当前座位为什么不能执行该动作。
+   * @param {object} state 对局状态。
+   * @param {{type:string,vat?:string,orderId?:string}} action 动作。
+   * @returns {string} 不能执行时的中文原因；可以执行时返回空字符串。
+   */
+  function why(state, action) {
+    if (!state || !action) return '没有可执行的动作';
+    if (state.winner !== null) return '本局已经结束';
+    const player = state.players[state.turn];
+    if (action.type === 'dip') {
+      if (player.vat) return '布还在缸里，先出缸';
+      if (player.wet) return '布还湿着，先晾布';
+      if (player.color === 'muddy') return '浊褐布只能先漂洗';
+      if (!VATS.includes(action.vat)) return '没有这口缸';
+      if (state.vats[action.vat].occupant !== null) return VAT_NAMES[action.vat] + '里已有布';
+      return '';
+    }
+    if (action.type === 'lift') return player.vat ? '' : '布不在缸里';
+    if (action.type === 'stay') {
+      if (!player.vat) return '布不在缸里，不能驻缸';
+      if (player.stayed) return '这次入缸已经驻过一次';
+      return '';
+    }
+    if (action.type === 'dry') {
+      if (player.vat) return '布还在缸里，不能晾布';
+      if (!player.wet) return '布已经干了';
+      return '';
+    }
+    if (action.type === 'rinse') {
+      if (player.vat) return '布还在缸里，不能漂洗';
+      if (player.color === 'plain') return '素布不用漂洗';
+      return '';
+    }
+    if (action.type === 'submit') {
+      if (player.vat) return '布还在缸里，不能交单';
+      if (player.wet) return '布还湿着，先晾布再交单';
+      if (player.color === 'plain') return '素布不能交单';
+      if (player.color === 'muddy') return '浊褐布不能交单';
+      const order = state.market.find((item) => item.id === action.orderId);
+      if (!order) return '台面上没有这张订单';
+      if (order.color !== player.color) return '布色和这张订单不一致';
+      return '';
+    }
+    return '未知动作';
+  }
+
+  /**
    * 判断当前座位能否执行动作。
    * @param {object} state 对局状态。
    * @param {{type:string,vat?:string,orderId?:string}} action 动作。
    * @returns {boolean} 合法为 true。
    */
   function can(state, action) {
-    if (!state || state.winner !== null || !action) return false;
-    const player = state.players[state.turn];
-    if (action.type === 'dip') {
-      if (player.vat || player.color === 'muddy' || player.dyes.length >= 2) return false;
-      if (!VATS.includes(action.vat) || state.vats[action.vat].occupant !== null) return false;
-      return Boolean(NEXT[player.color + ':' + action.vat]);
-    }
-    if (action.type === 'lift') return Boolean(player.vat);
-    if (action.type === 'stay') return Boolean(player.vat) && !player.stayed;
-    if (action.type === 'rinse') return !player.vat && player.color !== 'plain';
-    if (action.type === 'submit') {
-      if (player.vat || player.color === 'plain' || player.color === 'muddy') return false;
-      return state.market.some((order) => order.id === action.orderId && order.color === player.color);
-    }
-    return false;
+    return why(state, action) === '';
   }
 
   /**
@@ -174,6 +266,7 @@ const Indigo = (function () {
     for (const vat of VATS) if (can(state, { type: 'dip', vat })) actions.push({ type: 'dip', vat });
     if (can(state, { type: 'lift' })) actions.push({ type: 'lift' });
     if (can(state, { type: 'stay' })) actions.push({ type: 'stay' });
+    if (can(state, { type: 'dry' })) actions.push({ type: 'dry' });
     if (can(state, { type: 'rinse' })) actions.push({ type: 'rinse' });
     for (const order of state.market) if (can(state, { type: 'submit', orderId: order.id })) actions.push({ type: 'submit', orderId: order.id });
     return actions;
@@ -197,7 +290,8 @@ const Indigo = (function () {
    * @throws {Error} 动作不合法或已经分出胜负时抛出。
    */
   function act(state, action) {
-    if (!can(state, action)) throw new Error('这一步不合法');
+    const reason = why(state, action);
+    if (reason) throw new Error(reason);
     const seat = state.turn;
     const player = state.players[seat];
     if (action.type === 'dip') {
@@ -208,14 +302,18 @@ const Indigo = (function () {
       player.stayed = true;
     } else if (action.type === 'lift') {
       const vat = player.vat;
-      player.color = NEXT[player.color + ':' + vat];
+      player.color = resultOf(player.color, player.dyes, vat);
       player.dyes.push(vat);
       player.vat = null;
       player.stayed = false;
+      player.wet = true;
       state.vats[vat].occupant = null;
+    } else if (action.type === 'dry') {
+      player.wet = false;
     } else if (action.type === 'rinse') {
       player.color = 'plain';
       player.dyes = [];
+      player.wet = false;
     } else if (action.type === 'submit') {
       const index = state.market.findIndex((order) => order.id === action.orderId);
       const order = state.market[index];
@@ -224,6 +322,7 @@ const Indigo = (function () {
       state.market[index] = drawOrder(state);
       player.color = 'plain';
       player.dyes = [];
+      player.wet = false;
     }
     state.log.push({ seat, action: { ...action }, color: player.color, scores: state.scores.slice() });
     finishTurn(state);
@@ -233,22 +332,93 @@ const Indigo = (function () {
   /**
    * 找出从当前布色做到目标色的下一步染缸。
    * @param {string} color 当前颜色。
+   * @param {string[]} dyes 已经完成的入缸记录。
    * @param {string} target 目标颜色。
-   * @returns {string|null} 下一缸编号；无法到达时返回 null。
+   * @returns {string|null} 下一缸编号；已经到达或无法安全到达时返回 null。
    */
-  function nextVatToward(color, target) {
-    if (color === target) return null;
-    for (const vat of VATS) {
-      const mid = NEXT[color + ':' + vat];
-      if (!mid) continue;
-      if (mid === target) return vat;
-      for (const vat2 of VATS) if (NEXT[mid + ':' + vat2] === target) return vat;
-    }
-    return null;
+  function nextVatToward(color, dyes, target) {
+    if (color === target || color === 'muddy') return null;
+    const steps = recipeOf(target);
+    const done = dyes || [];
+    if (done.length > steps.length) return null;
+    for (let i = 0; i < done.length; i++) if (done[i] !== steps[i]) return null;
+    return steps[done.length] || null;
   }
 
   /**
-   * 为当前座位选择一步。优先交高分订单，其次推进订单，必要时驻缸或漂洗。
+   * 判断这块布还能不能走向某张订单。
+   * @param {object} player 玩家状态。
+   * @param {{color:string,steps?:string[]}} order 订单。
+   * @returns {boolean} 还能安全完成时返回 true。
+   */
+  function canReach(player, order) {
+    if (!player || !order) return false;
+    if (player.color === order.color) return true;
+    if (player.color === 'muddy') return false;
+    return Boolean(nextVatToward(player.color, player.dyes, order.color));
+  }
+
+  /**
+   * 估计一方还要几步才能交某张订单。步数越少越接近。
+   * @param {object} player 玩家状态。
+   * @param {{color:string}} order 订单。
+   * @returns {number} 估计步数；走不到时返回 99。
+   */
+  function stepsLeft(player, order) {
+    if (!canReach(player, order)) return 99;
+    let steps = 0;
+    if (player.vat) steps += 1;
+    if (player.wet) steps += 1;
+    if (player.color === order.color) return steps + 1;
+    const remain = recipeOf(order.color).length - player.dyes.length;
+    return steps + remain * 2 + 1;
+  }
+
+  /**
+   * 给当前座位写一句下一步提示。
+   * @param {object} state 对局状态。
+   * @param {number} [seat] 座位号，默认当前回合座位。只能是 0 或 1。
+   * @returns {string} 中文提示。
+   */
+  function advice(state, seat) {
+    if (!state) return '';
+    if (state.winner !== null) return '本局已经结束。';
+    const index = seat === 0 || seat === 1 ? seat : state.turn;
+    const player = state.players[index];
+    const foe = state.players[1 - index];
+    if (player.vat) {
+      const preview = colorOf(resultOf(player.color, player.dyes, player.vat)).name;
+      const foeWants = !foe.vat && state.market.some((order) => nextVatToward(foe.color, foe.dyes, order.color) === player.vat);
+      if (!player.stayed && foeWants) return '出缸会得到' + preview + '。对方也要用这口缸，可以先驻缸占住。';
+      return '布在' + VAT_NAMES[player.vat] + '，出缸后得到' + preview + '，接着要晾布。';
+    }
+    if (player.wet) {
+      const ready = state.market.find((order) => order.color === player.color);
+      if (ready) return '布还湿着。先晾布，下一手才能交「' + colorOf(ready.color).name + '」。';
+      return '布还湿着，先晾布才能再入缸、交单。';
+    }
+    if (player.color === 'muddy') return '布已经染成浊褐，只能漂洗回素白。';
+    const ready = state.market.filter((order) => order.color === player.color).sort((a, b) => b.points - a.points)[0];
+    if (ready) return '可以交「' + colorOf(ready.color).name + '」，得 ' + ready.points + ' 分。工序是' + recipeText(ready.steps || recipeOf(ready.color)) + '。';
+    const ranked = state.market.slice().sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      return stepsLeft(player, a) - stepsLeft(player, b);
+    });
+    for (const order of ranked) {
+      const vat = nextVatToward(player.color, player.dyes, order.color);
+      if (!vat) continue;
+      const preview = colorOf(resultOf(player.color, player.dyes, vat)).name;
+      const occupied = state.vats[vat].occupant !== null && state.vats[vat].occupant !== index;
+      const head = '优先做「' + colorOf(order.color).name + '」，工序 ' + recipeText(order.steps || recipeOf(order.color)) + '。';
+      if (occupied) return head + VAT_NAMES[vat] + '被占着，可改做别的单，或等对方出缸。';
+      return head + '下一步入' + VAT_NAMES[vat] + '，会得到' + preview + '。';
+    }
+    if (player.color !== 'plain') return '当前布色对不上台面订单，漂洗后重新选一道工序。';
+    return '先看订单工序，再选一口空缸。';
+  }
+
+  /**
+   * 为当前座位选择一步。先晾湿布，再交高分订单，并避免把布染浊。
    * @param {object} state 对局状态。
    * @returns {{type:string,vat?:string,orderId?:string}} 合法动作。
    * @throws {Error} 没有任何合法动作时抛出。
@@ -256,6 +426,9 @@ const Indigo = (function () {
   function bot(state) {
     const actions = legal(state);
     if (!actions.length) throw new Error('没有合法动作');
+    const player = state.players[state.turn];
+    const foe = state.players[1 - state.turn];
+    if (can(state, { type: 'dry' })) return { type: 'dry' };
     const submits = actions.filter((item) => item.type === 'submit');
     if (submits.length) {
       submits.sort((a, b) => {
@@ -265,26 +438,37 @@ const Indigo = (function () {
       });
       return submits[0];
     }
-    const player = state.players[state.turn];
-    const foe = state.players[1 - state.turn];
     if (player.vat) {
-      const foeWants = foe.vat ? null : nextVatToward(foe.color, state.market[0].color);
-      if (!player.stayed && foeWants === player.vat) return { type: 'stay' };
+      const foeWants = !foe.vat && state.market.some((order) => nextVatToward(foe.color, foe.dyes, order.color) === player.vat);
+      if (!player.stayed && foeWants) return { type: 'stay' };
       return { type: 'lift' };
     }
     if (player.color === 'muddy') return { type: 'rinse' };
-    const ranked = state.market.slice().sort((a, b) => b.points - a.points);
+    if (player.color !== 'plain' && !state.market.some((order) => canReach(player, order))) return { type: 'rinse' };
+    const ranked = state.market.slice().sort((a, b) => {
+      const threat = stepsLeft(foe, a) - stepsLeft(foe, b);
+      const mine = stepsLeft(player, a) - stepsLeft(player, b);
+      if (mine !== 0) return mine;
+      if (b.points !== a.points) return b.points - a.points;
+      return threat;
+    });
     for (const order of ranked) {
-      const vat = nextVatToward(player.color, order.color);
-      if (vat && can(state, { type: 'dip', vat })) return { type: 'dip', vat };
+      const vat = nextVatToward(player.color, player.dyes, order.color);
+      if (vat && can(state, { type: 'dip', vat }) && resultOf(player.color, player.dyes, vat) !== 'muddy') {
+        return { type: 'dip', vat };
+      }
     }
-    const dip = actions.find((item) => item.type === 'dip');
-    if (dip) return dip;
+    const safe = actions.find((item) => item.type === 'dip' && resultOf(player.color, player.dyes, item.vat) !== 'muddy');
+    if (safe) return safe;
     if (can(state, { type: 'rinse' })) return { type: 'rinse' };
     return actions[0];
   }
 
-  return { TARGET, VATS, COLORS, NEXT, colorOf, start, can, legal, act, bot };
+  return {
+    TARGET, VATS, VAT_NAMES, COLORS, NEXT, RECIPES,
+    colorOf, recipeOf, recipeText, resultOf,
+    start, can, why, legal, act, advice, bot,
+  };
 })();
 
 if (typeof module !== 'undefined') module.exports = Indigo;

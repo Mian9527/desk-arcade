@@ -18,18 +18,20 @@ function fresh() {
 }
 
 /**
- * 让指定座位完成一次入缸和出缸。中间把回合交回该座位，便于单独检查颜色结果。
+ * 让指定座位完成一次入缸、出缸和晾布。中间把回合交回该座位，便于单独检查颜色结果。
  * @param {object} state 对局状态。
  * @param {string} vat 染缸编号，取值 indigo、madder 或 weld。
  * @param {number} seat 座位号，只能是 0 或 1。
  * @returns {void}
- * @throws {Error} 入缸或出缸不合法时抛出。
+ * @throws {Error} 入缸、出缸或晾布不合法时抛出。
  */
 function dyeOnce(state, vat, seat = 0) {
   state.turn = seat;
   Indigo.act(state, { type: 'dip', vat });
   state.turn = seat;
   Indigo.act(state, { type: 'lift' });
+  state.turn = seat;
+  Indigo.act(state, { type: 'dry' });
 }
 
 test('开局三口缸为空，双方都是素布，台面上有三张订单', () => {
@@ -49,7 +51,23 @@ test('素布入靛缸再取出，得到靛蓝', () => {
   const state = fresh();
   dyeOnce(state, 'indigo');
   assert.equal(state.players[0].color, 'indigo');
+  assert.equal(state.players[0].wet, false);
   assert.equal(state.vats.indigo.occupant, null);
+});
+
+test('出缸后布是湿的，晾干前不能交单或再入缸', () => {
+  const state = fresh();
+  state.market[0] = { id: 'wet-order', color: 'indigo', points: 1, steps: ['indigo'] };
+  state.turn = 0;
+  Indigo.act(state, { type: 'dip', vat: 'indigo' });
+  state.turn = 0;
+  Indigo.act(state, { type: 'lift' });
+  assert.equal(state.players[0].wet, true);
+  state.turn = 0;
+  assert.throws(() => Indigo.act(state, { type: 'submit', orderId: 'wet-order' }));
+  assert.throws(() => Indigo.act(state, { type: 'dip', vat: 'weld' }));
+  Indigo.act(state, { type: 'dry' });
+  assert.equal(state.players[0].wet, false);
 });
 
 test('先黄后靛得到翠绿，先靛后黄得到天青', () => {
@@ -82,15 +100,28 @@ test('缸被占用、布已在缸中或重复染同一色时拒绝操作', () =>
   state.turn = 0;
   Indigo.act(state, { type: 'lift' });
   state.turn = 0;
-  assert.throws(() => Indigo.act(state, { type: 'dip', vat: 'indigo' }));
+  Indigo.act(state, { type: 'dry' });
+  state.turn = 0;
+  Indigo.act(state, { type: 'dip', vat: 'indigo' });
+  assert.equal(state.players[0].vat, 'indigo');
+});
+
+test('已染色的布再入会染坏的缸，得到浊褐', () => {
+  const state = fresh();
+  dyeOnce(state, 'indigo');
+  state.turn = 0;
+  Indigo.act(state, { type: 'dip', vat: 'indigo' });
+  state.turn = 0;
+  Indigo.act(state, { type: 'lift' });
+  assert.equal(state.players[0].color, 'muddy');
 });
 
 test('交单按订单得分，并补上一张新订单', () => {
   const state = fresh();
   state.market = [
-    { id: 'a', color: 'indigo', points: 1 },
-    { id: 'b', color: 'green', points: 2 },
-    { id: 'c', color: 'madder', points: 1 },
+    { id: 'a', color: 'indigo', points: 1, steps: ['indigo'] },
+    { id: 'b', color: 'green', points: 2, steps: ['weld', 'indigo'] },
+    { id: 'c', color: 'madder', points: 1, steps: ['madder'] },
   ];
   dyeOnce(state, 'indigo');
   state.turn = 0;
@@ -105,7 +136,7 @@ test('交单按订单得分，并补上一张新订单', () => {
 
 test('颜色对不上的订单不能交', () => {
   const state = fresh();
-  state.market[0] = { id: 'need-green', color: 'green', points: 2 };
+  state.market[0] = { id: 'need-green', color: 'green', points: 2, steps: ['weld', 'indigo'] };
   dyeOnce(state, 'indigo');
   state.turn = 0;
   assert.throws(() => Indigo.act(state, { type: 'submit', orderId: 'need-green' }));
@@ -133,21 +164,49 @@ test('漂洗把染过的布变回素布，素布不能漂洗', () => {
   assert.equal(state.players[0].color, 'plain');
 });
 
-test('先到 6 分获胜，结束后不能再操作', () => {
+test('先到 9 分获胜，结束后不能再操作', () => {
   const state = fresh();
-  state.scores[0] = 5;
-  state.market[0] = { id: 'last', color: 'indigo', points: 1 };
+  state.scores[0] = 8;
+  state.market[0] = { id: 'last', color: 'indigo', points: 1, steps: ['indigo'] };
   dyeOnce(state, 'indigo');
   state.turn = 0;
   Indigo.act(state, { type: 'submit', orderId: 'last' });
-  assert.equal(state.scores[0], 6);
+  assert.equal(state.scores[0], 9);
   assert.equal(state.winner, 0);
   assert.throws(() => Indigo.act(state, { type: 'rinse' }));
 });
 
+test('提示会指出湿布要先晾，以及下一缸能得到什么颜色', () => {
+  const state = fresh();
+  state.market = [
+    { id: 'g', color: 'green', points: 2, steps: ['weld', 'indigo'] },
+    { id: 'i', color: 'indigo', points: 1, steps: ['indigo'] },
+    { id: 'm', color: 'madder', points: 1, steps: ['madder'] },
+  ];
+  const opening = Indigo.advice(state);
+  assert.match(opening, /黄缸/);
+  assert.match(opening, /缃黄|翠绿/);
+  state.turn = 0;
+  Indigo.act(state, { type: 'dip', vat: 'weld' });
+  state.turn = 0;
+  Indigo.act(state, { type: 'lift' });
+  state.turn = 0;
+  assert.match(Indigo.advice(state), /晾/);
+});
+
+test('开局订单带有对应工序，错缸按钮会说明结果是浊褐', () => {
+  const state = fresh();
+  for (const order of state.market) {
+    assert.deepEqual(order.steps, Indigo.recipeOf(order.color));
+    assert.equal(order.points, Indigo.colorOf(order.color).points);
+  }
+  assert.equal(Indigo.resultOf('indigo', ['indigo'], 'indigo'), 'muddy');
+  assert.equal(Indigo.resultOf('plain', [], 'weld'), 'weld');
+});
+
 test('电脑可以连续行动并结束一局', () => {
   const state = Indigo.start({ mode: 'solo', seed: 19 });
-  for (let step = 0; step < 240 && state.winner === null; step++) {
+  for (let step = 0; step < 480 && state.winner === null; step++) {
     const action = Indigo.bot(state);
     Indigo.act(state, action);
   }

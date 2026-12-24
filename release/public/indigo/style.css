@@ -61,7 +61,20 @@ legend { color: var(--muted); margin-bottom: 8px; }
   border: 1px solid var(--line);
   border-radius: 16px;
 }
+.hud .note { flex: 1 1 240px; min-inline-size: 0; }
 #studio { display: grid; gap: 12px; }
+.recipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #14202c;
+  color: var(--muted);
+  font-size: 13px;
+}
+.recipes span { white-space: nowrap; }
 .market, .vats, .racks { display: grid; gap: 12px; }
 .market { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .vats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -73,7 +86,9 @@ legend { color: var(--muted); margin-bottom: 8px; }
   padding: 12px;
 }
 .ticket { display: grid; gap: 8px; }
+.recipe, .preview { margin: 0; color: var(--muted); font-size: 13px; }
 .vat { min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.vat.risk { border-color: #8a5a32; }
 .vat strong, .rack strong { font-size: 18px; }
 .liquid {
   height: 52px;
@@ -81,6 +96,7 @@ legend { color: var(--muted); margin-bottom: 8px; }
   border: 1px solid #ffffff33;
 }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+button:disabled { opacity: 0.55; }
 .swatch {
   display: flex;
   align-items: center;
@@ -124,7 +140,12 @@ dialog {
   color: var(--text);
   padding: 20px;
 }
-dialog::backdrop { background: #00000099; }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop {
+  background: #00000099;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
 dialog form { margin-top: 16px; }
 @media (max-width: 860px) {
   #home { grid-template-columns: 1fr; }
