@@ -91,7 +91,7 @@
   let x=0,r=0
   const last=s.last,done=!!s.finish
   root.classList.add('site')
-  root.innerHTML=`<div class="ledger">${s.scores.map((v,i)=>`<b class="${!done&&i===s.turn?'lit':''}">${$('home')?(i?'电脑'+i:'我'):i+1+' 号'}　${v}</b>`).join('')}</div>
+  root.innerHTML=`<div class="ledger hud panel">${s.scores.map((v,i)=>`<b class="${!done&&i===s.turn?'lit':''}">${$('home')?(i?'电脑'+i:'我'):i+1+' 号'}　${v}</b>`).join('')}</div>
   <div class="yard"></div><div class="deck">
   <div class="bill">${done?'已交楼':'第 '+(s.step+1)+' / 24 次'}　${s.tower.length} 层　${last?(last.seat+1)+' 号 '+(last.points<0?'倒楼 −15':'+'+last.points):s.scores.length===1?'目标 320 分':'轮流施工'}</div>
   <strong aria-live="polite"></strong>
