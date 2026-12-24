@@ -19,7 +19,7 @@ TARGETS = {
     'macos-x64': ('darwin-x64.tar.gz', '584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272'),
 }
 EXTENSIONS = {'.cjs', '.json', '.js', '.mjs', '.css', '.html', '.jpg', '.jpeg',
-              '.webp', '.png', '.svg', '.ico', '.wasm', '.md', '.txt'}
+              '.webp', '.png', '.svg', '.ico', '.wav', '.glb', '.hdr', '.wasm', '.md', '.txt'}
 
 
 def sha256(path):

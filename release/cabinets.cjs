@@ -160,6 +160,7 @@ const entries=[
   ['yacht','快艇骰子','五骰计分','同步掷骰','table','classic',null,'游艇骰子 潜艇骰子 Yacht Dice'],
   ['highrise','危楼承包商','建筑博弈','吊装高楼','strategy','original'],
   ['indigo','青靛坊','染坊工序','抢缸交单','strategy','original',null,'靛缸次第 染坊 蓝染'],
+  ['bigtwo','大老二','港式扑克','粤语牌桌','table','regional','cards','dle big two 香港 锄大D 锄大地 粤语 联机 多人 黑桃2'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));

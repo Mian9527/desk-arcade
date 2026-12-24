@@ -22,13 +22,13 @@ function render(html,rows=entries){
       typeof keywords!=='string'||!keywords.trim()||/[<>&"']/.test(keywords)))throw Error('检查地方棋牌分类与检索词 '+id);
     const attrs=local?' data-family="'+family+'" data-keywords="'+keywords+'"':'';
     ids.add(id);titles.add(title);
-    const players=online[id]?`${online[id].min?`1 / ${online[id].min}`:1}–${online[id].max} 人`:id==='twins'?'1–2 人':'单机';
+    const players=id==='bigtwo'?'1–4 人':online[id]?`${online[id].min?`1 / ${online[id].min}`:1}–${online[id].max} 人`:id==='twins'?'1–2 人':'单机';
     const hasArt=fs.existsSync(path.join(__dirname,'../release/public',id,'cover.webp'));
     const poker=family==='cards'&&hasArt;
     const illustrated=fs.existsSync(path.join(__dirname,'../release/public/art',id+'-thumb.webp'));
     const cover=illustrated?'art/'+id+'-thumb.webp':id+'/'+(poker?'thumb.webp':family==='tiles'&&hasArt?'cover.webp':'cover.svg');
     const heading=poker?`<img src="${id}/logo.svg" alt="${title}" loading="lazy">`:title;
-    return `<article class="slot" data-category="${category}" data-series="${series}"${attrs}${online[id]?' data-online':''}>
+    return `<article class="slot" data-category="${category}" data-series="${series}"${attrs}${online[id]||id==='bigtwo'?' data-online':''}>
 <a class="game ${id}" href="${id}/" aria-label="${title}" data-new${illustrated?' data-illustrated':''}${poker?' data-poker-art':''}><img class="picture" alt="" loading="lazy" decoding="async" width="${poker||illustrated?640:480}" height="360" src="${cover}">
 <div class="tag">${genre}</div><div class="foot"><div><h2>${heading}</h2>
 <span><svg><use href="#team"/></svg>${players}<i></i><b id="${id}">${summary}</b></span></div><strong><svg><use href="#go"/></svg></strong></div></a>

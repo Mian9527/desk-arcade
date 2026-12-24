@@ -73,7 +73,8 @@ test('hall thumbnail URLs are immutable only for the matching bytes and account 
     const scripts=Array.from(entry.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/g));
     assert.deepEqual(scripts.slice(0,2).map(m=>m[1]),['/chat.js','/solo.js'],key);
     assert.ok(scripts.length>2&&scripts.every(m=>/\bdefer\b/.test(m[0])),key);
-    assert.match(scripts[0][0],/\bdata-chat="public"/);
+    if(key==='bigtwo')assert.doesNotMatch(scripts[0][0],/data-chat="public"/);
+    else assert.match(scripts[0][0],/\bdata-chat="public"/);
     for(const [,ref] of entry.matchAll(/<(?:script|link|img|use)\b[^>]*\b(?:src|href)=["']([^"'#]+)(?:#[^"']*)?["']/g)){
       if(ref.startsWith('data:'))continue;
       assert.doesNotMatch(ref,/^(?:[a-z]+:|\/\/)/i,key);

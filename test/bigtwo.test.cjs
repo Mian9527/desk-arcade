@@ -1,0 +1,119 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {BigTwoRooms}=require('../release/bigtwo-room.cjs');
+const E=require('../release/public/chudi/engine.js');
+const socket=()=>({readyState:1,send(s){this.last=JSON.parse(s)}});
+function open(t,n){
+  const svc=new BigTwoRooms(),seats=Array.from({length:n},socket);
+  t.after(()=>svc.close());
+  const act=(i,op,extra)=>svc.message(seats[i],{op,...extra});
+  act(0,n===1?'solo':'create',{name:'<庄家>'});
+  const r=seats[0].bigtwo;
+  for(let i=1;i<n;i++)act(i,'join',{code:r.code});
+  return {svc,seats,r,act};
+}
+test('四席独立手牌，房主权限，首手和过期动作校验',t=>{
+  const {seats,r,act,svc}=open(t,4);
+  assert.throws(()=>svc.message(socket(),{op:'join',code:r.code}),/已满/);
+  assert.throws(()=>act(1,'start'),/房主/);
+  act(0,'start');
+  assert.equal(new Set(seats.flatMap(s=>s.last.game.hand)).size,52);
+  for(const s of seats){
+    assert.equal(s.last.game.hand.length,13);
+    assert.ok(!('reveal' in s.last.game));
+    for(const k of ['initial','hands','ticket'])assert.ok(!(k in s.last.game));
+    assert.equal(s.last.game.names[0],'庄家');
+  }
+  if(r.game.dragon)return;
+  const {turn}=r.game,rev=r.rev;
+  assert.throws(()=>act((turn+1)%4,'play',{rev,cards:[0]}));
+  assert.throws(()=>act(turn,'play',{rev,cards:[]}));
+  assert.throws(()=>act(turn,'play',{rev,cards:[0,0]}));
+  assert.throws(()=>act(turn,'play',{rev,cards:[r.game.hands[turn][1]]}),/第一手/);
+  act(turn,'play',{rev,cards:[0]});
+  assert.throws(()=>act(r.game.turn,'play',{rev,cards:[]}));
+  for(let i=0;i<3;i++)act(r.game.turn,'play',{rev:r.rev,cards:[]});
+  assert.equal(r.game.turn,turn);assert.equal(r.game.top,null);
+});
+test('四人完整对局、结算和重开',t=>{
+  const {r,act,seats}=open(t,4);
+  act(0,'start');
+  while(r.game.phase==='play'){
+    assert.ok(r.rev<220);
+    act(r.game.turn,'play',{rev:r.rev,cards:E.choose(E.view(r.game))});
+  }
+  for(const s of seats)assert.equal(s.last.game.bill[r.game.winner].points,0);
+  for(const s of seats){
+    const {reveal,winner,history}=s.last.game;
+    assert.equal(reveal.length,4);
+    assert.deepEqual(reveal[winner],r.game.dragon?r.game.initial.slice(winner*13,winner*13+13):history.at(-1).cards);
+    for(let i=0;i<4;i++)if(i!==winner)assert.deepEqual(reveal[i],r.game.hands[i]);
+  }
+  act(0,'start');assert.equal(r.game.history.length,0);
+  if(!r.game.dragon)assert.ok(!seats[0].last.game.reveal);
+  assert.ok(E.beats(E.classify([51],r.game.r),E.classify([50],r.game.r),r.game.r));
+});
+test('两人补位、断线留座、重连、离桌和清房',t=>{
+  const {r,act,seats,svc}=open(t,2);
+  act(0,'start');assert.equal(r.names.length,4);
+  const old=seats[0].last;
+  svc.logout(seats[0]);assert.equal(seats[1].last.host,true);
+  seats[0]=socket();act(0,'resume',{ticket:old.ticket});
+  assert.deepEqual(seats[0].last.game.hand,old.game.hand);
+  act(0,'leave');assert.equal(seats[1].last.me,1);
+  act(1,'leave');assert.equal(svc.rooms.size,0);assert.ok(!r.timer||r.timer._destroyed);
+});
+test('练习桌禁止加入，真人席位不会自动过牌',t=>{
+  const {r,svc}=open(t,1);
+  assert.throws(()=>svc.message(socket(),{op:'join',code:r.code}));
+  assert.equal(!!r.timer,r.game.turn!==0&&!r.game.dragon);
+});
+
+test('粤语精简模式不报普通牌，每局最多三句，关键提示间隔十二秒',()=>{
+  const announce=require('../release/public/bigtwo/voice.js')();
+  const game={winner:null,history:[],counts:[13,13,13,13]};
+  const play=(name,time,count=4)=>{
+    game.history.push({name,seat:0,cards:name==='过牌'?[]:[1]});
+    game.counts[0]=count;
+    return announce(game,'brief',time);
+  };
+  assert.equal(announce(game,'brief',0),undefined);
+  for(const name of ['过牌','单张','对子','三条','顺子','同花','葫芦'])assert.equal(play(name,100),undefined);
+  assert.equal(play('铁支',500),8);
+  assert.equal(play('单张',12499,1),undefined);
+  assert.equal(play('对子',12500,1),10);
+  assert.equal(play('同花顺',30000),undefined);
+  assert.equal(play('单张',50000,1),undefined);
+  game.winner=1;
+  assert.equal(announce(game,'brief',51000),11);
+  assert.equal(announce(game,'off',52000),undefined);
+  game.winner=null;game.history=[];
+  assert.equal(announce(game,'all',53000),0);
+  game.history.push({cards:[]});
+  assert.equal(announce(game,'all',54000),1);
+  assert.equal(play('同花顺',55000),9);
+});
+
+test('四家分别留牌，本人过牌只替换自己，换领出者不清桌',()=>{
+  const table=require('../release/public/bigtwo/plays.js');
+  const history=[0,1,2,3].map(seat=>({seat,cards:[seat]}));
+  assert.deepEqual(table(history).map(p=>p.cards),[[0],[1],[2],[3]]);
+  history.push({seat:0,cards:[4]});
+  assert.deepEqual(table(history).map(p=>p.cards),[[4],[1],[2],[3]]);
+  history.push({seat:1,cards:[]});
+  assert.deepEqual(table(history).map(p=>p.cards),[[4],[],[2],[3]]);
+  for(const seat of [2,3])history.push({seat,cards:[]});
+  assert.deepEqual(table(history).map(p=>p.passed),[false,true,true,true]);
+  history.push({seat:0,cards:[8,9]});
+  assert.deepEqual(table(history).map(p=>p.cards),[[8,9],[],[],[]]);
+  assert.deepEqual(table(history).map(p=>p.passed),[false,true,true,true]);
+  assert.ok(table([]).every(p=>!p.passed&&!p.cards.length));
+});
+test('牌面映射逐一核对 52 张明牌',()=>{
+  const {artId}=require('../release/public/bigtwo/plays.js');
+  for(let c=0;c<52;c++){
+    const id=artId(c);
+    assert.equal('♠♥♣♦'[Math.floor(id/13)]+['A','2','3','4','5','6','7','8','9','10','J','Q','K'][id%13],E.label(c));
+  }
+});

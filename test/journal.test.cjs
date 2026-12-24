@@ -52,8 +52,24 @@ test('separate solo sessions, remove private fields and ignore duplicate samples
   assert.deepEqual(rows[1].detail.move,{a:0,b:8});
   assert.notEqual(rows[0].session,rows[4].session);
 });
-test('every cabinet registers a gameplay reader',()=>{
-  for(const {id} of require('../release/cabinets.cjs')){
+test('bigtwo records public actions without private hands',t=>{
+  const {j,read}=fixture(t),svc=new (require('../release/bigtwo-room.cjs').BigTwoRooms)();
+  t.after(()=>svc.close());
+  svc.onActivity=()=>j.scan('bigtwo',svc);
+  const ws={readyState:1,send(){}};
+  svc.message(ws,{op:'solo'});
+  const r=ws.bigtwo;
+  if(!r.game.dragon){
+    require('../release/public/chudi/engine.js').play(r.game,[0]);
+    svc.advance(r);
+  }
+  const row=read().findLast(e=>['state','result'].includes(e.event)).detail;
+  if(!r.game.dragon)assert.deepEqual(row.play.cards,[0]);
+  assert.equal(row.remaining.length,4);
+  assert.equal(row.hands,undefined);
+});
+test('every solo cabinet registers a gameplay reader',()=>{
+  for(const {id} of require('../release/cabinets.cjs').filter(g=>g.id!=='bigtwo')){
     const dir=path.join(__dirname,'../release/public',id);
     assert.ok(fs.readdirSync(dir).some(f=>f.endsWith('.js')&&fs.readFileSync(path.join(dir,f),'utf8').match(/\bArcadeSolo(?:\?\.|\.)track(?:\?\.)?\s*\(/)),id);
   }

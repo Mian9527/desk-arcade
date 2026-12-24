@@ -48,6 +48,11 @@ function snapshot(name,r){
     const {who,bid,total,sold,bonus}=g.result;
     row.sale={who,bid,total,sold,bonus};
   }
+  if(name==='bigtwo'){
+    row.play=g.history.at(-1);
+    row.remaining=g.hands.map(h=>h.length);
+    if(g.bill)row.penalties=g.bill.map(b=>b.points);
+  }
   if(name==='gdy'){
     const ev=g.log.at(-1);
     row.trick=g.trick;row.left=g.deck.length;

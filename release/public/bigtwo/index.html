@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>大老二</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-collapse="all"></script>
+<script defer src="/solo.js" data-guide-only></script>
+<script defer src="/klondike/art.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="/chudi/engine.js"></script>
+<script defer src="/gdy/rules.js"></script>
+<script defer src="/gdy/cards.js"></script>
+<script defer src="voice.js"></script>
+<script defer src="plays.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header><a class="hallReturn" href="/">‹ 返回街机厅</a><span id="status">连接中</span><button id="sound">粤语 · 精简</button><button id="rules">玩法</button></header>
+<svg width="0" height="0" id="deck" aria-hidden="true" style="position:absolute"></svg>
+<main id="app"></main>
+<dialog id="joinBox">
+<form method="dialog"><button aria-label="关闭">关闭</button></form>
+<h2>加入房间</h2>
+<form id="enter"><input id="joinName" maxlength="10" placeholder="输入昵称" aria-label="昵称">
+<input id="code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="四位房号" aria-label="四位房号">
+<button class="gold" data-op="join">进入房间</button></form>
+</dialog>
+<div role="status" id="tip" hidden></div>
+<dialog id="panel"><form method="dialog"><button>关闭</button></form><section id="guide"></section></dialog>
+</body></html>

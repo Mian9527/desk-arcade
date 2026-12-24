@@ -39,7 +39,7 @@ test('shared port serves the complete catalog and slash redirects retain invitat
  assert.equal(health.game,'arcade');
  assert.deepEqual(Object.keys(health.games).sort(),['arena','auction','banner','cart','dungeon','echo','fog','gdy','island','mahjong','office','parcel','puffer','relay','tanks',...Object.keys(cabinets)].sort());
 });
-for(const key of ['dungeon','fog','relay',...Object.keys(cabinets)])test('single player '+key+' presence is reversible, never creates a joinable room or exposes a run',async t=>{
+for(const key of ['dungeon','fog','relay',...Object.keys(cabinets).filter(id=>id!=='bigtwo')])test('single player '+key+' presence is reversible, never creates a joinable room or exposes a run',async t=>{
  const health=async()=>(await (await fetch(origin+'/health')).json()).games[key];
  const base=await health(),d=await connect(key+'/play',t);
  d.send('state',{active:true});d.send('state',{active:true});

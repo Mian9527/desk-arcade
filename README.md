@@ -2,7 +2,7 @@
 
 > **维护范围**　后续批量修改默认排除《摸鱼小岛》（`island`），包括入口、界面、玩法及共享组件对它的影响。只有用户单独明确要求修改《摸鱼小岛》时才调整该游戏。
 
-摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 173 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
+摸鱼街机厅是一个可自行架设的浏览器游戏合集，收录 174 款游戏。一个人可以沿着《零点回线》的电话追查失踪者，也可以开一桌地方棋牌，或邀请朋友进房间联机。服务端使用 Node.js，玩家用浏览器打开大厅即可游玩。
 
 [玩法索引](#玩法索引) · [快速启动](#本地部署) · [对局管理](#对局管理) · [新增游戏交付清单](#新增游戏交付清单) · [开发规范](AGENTS.md)
 
@@ -54,7 +54,7 @@
 
 ### 地方棋牌
 
-[德州扑克](docs/games/holdem.md) · [象棋暗棋](docs/games/anqi.md) · [飞行棋](docs/games/feiqi.md) · [中国跳棋](docs/games/tiaoqi.md) · [斗兽棋](docs/games/douqi.md) · [军棋](docs/games/junqi.md) · [四色牌](docs/games/sihuse.md) · [打天九](docs/games/tianjiu.md) · [四川大贰](docs/games/dazi.md) · [广西字牌](docs/games/zipai.md) · [跑胡子](docs/games/paohuzi.md) · [二十四点](docs/games/twentyfour.md) · [福建五十一](docs/games/fiftyone.md) · [争上游](docs/games/shangyou.md) · [争分](docs/games/zhengfen.md) · [千分](docs/games/qianfen.md) · [三打哈](docs/games/zhaojia.md) · [十三张](docs/games/shisanzhang.md) · [刨幺](docs/games/paoyao.md) · [挖坑](docs/games/wakeng.md) · [三打一](docs/games/sandayi.md) · [五十K](docs/games/wsk.md) · [红十](docs/games/redten.md) · [找朋友](docs/games/pengyou.md) · [炒地皮](docs/games/chao.md) · [拱猪](docs/games/gongzhu.md) · [锄大地](docs/games/chudi.md) · [打大A](docs/games/daban.md) · [逮狗腿](docs/games/dgg.md) · [保皇](docs/games/baohuang.md) · [够级](docs/games/gouji.md) · [双扣](docs/games/shuangkou.md) · [跑得快](docs/games/pdk.md) · [升级拖拉机](docs/games/tractor.md) · [掼蛋](docs/games/guandan.md) · [斗地主](docs/games/doudizhu.md)
+[德州扑克](docs/games/holdem.md) · [象棋暗棋](docs/games/anqi.md) · [飞行棋](docs/games/feiqi.md) · [中国跳棋](docs/games/tiaoqi.md) · [斗兽棋](docs/games/douqi.md) · [军棋](docs/games/junqi.md) · [四色牌](docs/games/sihuse.md) · [打天九](docs/games/tianjiu.md) · [四川大贰](docs/games/dazi.md) · [广西字牌](docs/games/zipai.md) · [跑胡子](docs/games/paohuzi.md) · [二十四点](docs/games/twentyfour.md) · [福建五十一](docs/games/fiftyone.md) · [争上游](docs/games/shangyou.md) · [争分](docs/games/zhengfen.md) · [千分](docs/games/qianfen.md) · [三打哈](docs/games/zhaojia.md) · [十三张](docs/games/shisanzhang.md) · [刨幺](docs/games/paoyao.md) · [挖坑](docs/games/wakeng.md) · [三打一](docs/games/sandayi.md) · [五十K](docs/games/wsk.md) · [红十](docs/games/redten.md) · [找朋友](docs/games/pengyou.md) · [炒地皮](docs/games/chao.md) · [拱猪](docs/games/gongzhu.md) · [锄大地](docs/games/chudi.md) · [大老二](docs/games/bigtwo.md) · [打大A](docs/games/daban.md) · [逮狗腿](docs/games/dgg.md) · [保皇](docs/games/baohuang.md) · [够级](docs/games/gouji.md) · [双扣](docs/games/shuangkou.md) · [跑得快](docs/games/pdk.md) · [升级拖拉机](docs/games/tractor.md) · [掼蛋](docs/games/guandan.md) · [斗地主](docs/games/doudizhu.md)
 
 ### 地方麻将
 
@@ -214,11 +214,11 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 大厅顶部可翻页，底部可直接选页。桌面每页显示三行，列数可选 4、5 或 6 列，窄屏每页 12 个入口。搜索和筛选覆盖全部页面，随机推荐会跳到所选游戏所在页。顶部的 GitHub 链接可打开[项目仓库](https://github.com/Mian9527/desk-arcade)。
 
-当前源码共有 173 款游戏。「新上架」包含 43 款原创游戏、54 款经典游戏和 61 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
+当前源码共有 174 款游戏。「新上架」包含 43 款原创游戏、54 款经典游戏和 62 款新接入的地方棋牌。「地方棋牌」还会列出其他分类中符合条件的游戏，同一款只计入大厅总数一次。
 
 | 想从哪里开始 | 大厅地址后缀 | 说明 |
 | --- | --- | --- |
-| 浏览本批 158 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
+| 浏览本批 159 款游戏 | `#fresh` | 按玩法筛选，点星星加入收藏，点「随机挑一款」只在当前结果内推荐 |
 | 传统棋类、纸牌、运动或益智 | `#classics` | [经典馆游戏与规则来源](经典游戏-来源.md) |
 | 地方玩法 | `#regional` | [短局与长局选法](#地方棋牌)，也可直接搜地区、别名或拼音首字母 |
 | 麻将馆 | `#regional/tiles` | [麻将选桌](#麻将选桌)，按地区和规则查找 26 款麻将 |

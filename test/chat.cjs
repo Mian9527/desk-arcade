@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {once}=require('node:events');
 const WS=require('../release/vendor/ws');
 const origin=require('./test-origin.cjs');
-const multiplayer=['arena','auction','tanks','island','office','cart','parcel','echo','puffer','banner','gdy','mahjong'];
+const multiplayer=['bigtwo','arena','auction','tanks','island','office','cart','parcel','echo','puffer','banner','gdy','mahjong'];
 const native=new Set(['puffer','banner','gdy']);
 const run=Date.now().toString(36).slice(-6);
 
@@ -45,7 +45,7 @@ async function connect(t,game,name=''){
 
 test('chat script, style and public channel work on the hall and all games',async t=>{
   const online=require('../release/online-games.cjs');
-  const cabinets=require('../release/cabinets.cjs').map(game=>game.id);
+  const cabinets=require('../release/cabinets.cjs').map(game=>game.id).filter(id=>!multiplayer.includes(id));
   const publicOnly=['fog','relay',...cabinets.filter(id=>!online[id])];
   const games=['hall','dungeon','fog','relay',...cabinets,...multiplayer];
   for(const key of games){

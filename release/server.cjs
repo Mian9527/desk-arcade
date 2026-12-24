@@ -60,6 +60,7 @@ const services={
   fog:soloPresence(),
   ...Object.fromEntries(cabinets.map(name=>[name,onlineGames[name]?new OnlineRooms(name,onlineGames[name]):soloPresence()])),
   mahjong:new MahjongRooms(),
+  bigtwo:new (require('./bigtwo-room.cjs').BigTwoRooms)(),
   gdy:new GdyRooms(),
   banner:new BannerRooms(),
   puffer:new PufferRooms(),
@@ -89,7 +90,7 @@ function activity(){
   for(const c of live.clients)if(c.readyState===1&&games[c.service])games[c.service].online++;
   return games;
 }
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
+const mime={'.wav':'audio/wav','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
   '.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.glb':'model/gltf-binary','.hdr':'application/octet-stream'};
 const assets=new Map();
 function addAsset(pathName,buf,ext){
