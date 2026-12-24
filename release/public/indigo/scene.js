@@ -63,6 +63,19 @@ function makeCloth(source, hex) {
 }
 
 /**
+ * 让模型投射并接收阴影。
+ * @param {object} root 模型根节点。
+ * @returns {void}
+ */
+function enableShadows(root) {
+  root.traverse(function (node) {
+    if (!node.isMesh) return;
+    node.castShadow = true;
+    node.receiveShadow = true;
+  });
+}
+
+/**
  * 启动三维染坊。
  * @param {HTMLElement} host 放置画布的容器。
  * @returns {Promise<object>} 场景控制器。
@@ -78,16 +91,30 @@ async function createScene(host) {
   const renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
-  scene.background = new T.Color('#1a140f');
-  const camera = new T.PerspectiveCamera(48, 16 / 9, 0.1, 80);
-  scene.add(new T.HemisphereLight('#f2e2c8', '#2a2118', 1.15));
-  const sun = new T.DirectionalLight('#ffe2b0', 1.35);
-  sun.position.set(4, 8, 6);
+  scene.background = new T.Color('#c5ced6');
+  const camera = new T.PerspectiveCamera(46, 16 / 9, 0.1, 80);
+  scene.add(new T.HemisphereLight('#f7f1e6', '#8d8478', 1.05));
+  const sun = new T.DirectionalLight('#fff4e4', 1.55);
+  sun.position.set(3.2, 7.4, 5.2);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 24;
+  sun.shadow.camera.left = -8;
+  sun.shadow.camera.right = 8;
+  sun.shadow.camera.top = 8;
+  sun.shadow.camera.bottom = -8;
   scene.add(sun);
-  const lamp = new T.PointLight('#ffc27a', 18, 12);
-  lamp.position.set(6.1, 2.8, -3.3);
-  scene.add(lamp);
+  [[-2.1, 2.45, -1.35], [0, 2.45, -1.35], [2.1, 2.45, -1.35]].forEach(function (spot) {
+    const lamp = new T.PointLight('#ffe7c2', 8, 6);
+    lamp.position.set(spot[0], spot[1], spot[2]);
+    scene.add(lamp);
+  });
 
   const [yardGltf, youGltf, rivalGltf, clothGltf] = await Promise.all([
     loadModel('yard.glb'),
@@ -96,10 +123,12 @@ async function createScene(host) {
     loadModel('cloth.glb'),
   ]);
   scene.add(yardGltf.scene);
+  enableShadows(yardGltf.scene);
 
   const workers = [youGltf, rivalGltf].map(function (gltf, seat) {
     const root = gltf.scene;
     root.scale.setScalar(1);
+    enableShadows(root);
     scene.add(root);
     const mixer = new T.AnimationMixer(root);
     const clips = {};
@@ -222,9 +251,9 @@ async function createScene(host) {
   function render(seat, pose, dt) {
     follow = seat;
     const world = toWorld(pose);
-    const desired = new T.Vector3(world.x * 0.12, 5.5, 8.8);
+    const desired = new T.Vector3(world.x * 0.16, 4.7, 7.5);
     camera.position.lerp(desired, 1 - Math.pow(0.001, dt || 0.016));
-    camera.lookAt(world.x * 0.08, 0.85, -1.15);
+    camera.lookAt(world.x * 0.1, 1.05, -1.05);
     workers.forEach(function (worker) { worker.mixer.update(dt || 0); });
     renderer.render(scene, camera);
   }
@@ -249,7 +278,7 @@ async function createScene(host) {
         if (name === 'rinse' || name === 'rinse_water') return { station: 'rinse', point: null };
         if (name === 'dry' || name.startsWith('rack_')) return { station: 'dry', point: null };
         if (name === 'counter' || name.startsWith('order_')) return { station: 'counter', point: null };
-        if (name === 'floor') {
+        if (name === 'floor' || name.startsWith('floor_')) {
           const yard = toYard(hit.point.x, hit.point.z);
           return { station: null, point: Yard.clamp(yard) };
         }
@@ -261,7 +290,7 @@ async function createScene(host) {
 
   window.addEventListener('resize', resize);
   resize();
-  camera.position.set(0, 5.5, 8.8);
+  camera.position.set(0, 4.7, 7.5);
 
   return {
     canvas: canvas,
