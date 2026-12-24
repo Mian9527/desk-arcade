@@ -8,6 +8,9 @@ import { RGBELoader } from './RGBELoader.js';
 
 const loader = new GLTFLoader();
 const hdriLoader = new RGBELoader();
+const FOOT_BONES = ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot'];
+const SOLE_HEIGHT = 0.05;
+const footWorld = new T.Vector3();
 
 /**
  * 把染坊百分比坐标换成三维地面坐标。
@@ -179,7 +182,25 @@ async function createScene(host) {
     const hold = makeCloth(clothGltf.scene, '#f4f0e6');
     hold.visible = false;
     attachCloth(root, hold);
-    return { root: root, mixer: mixer, clips: clips, hold: hold, action: '', seat: seat };
+    mixer.addEventListener('finished', function (event) {
+      if (event.action === clips.Work) workerDone(seat);
+    });
+    const footBones = FOOT_BONES.map(function (name) { return root.getObjectByName(name); }).filter(Boolean);
+    return {
+      root: root,
+      mixer: mixer,
+      clips: clips,
+      hold: hold,
+      action: '',
+      seat: seat,
+      targetYaw: Math.PI / 2,
+      working: false,
+      placed: false,
+      wantWalk: false,
+      wantPace: 0,
+      gaitReady: false,
+      footBones: footBones,
+    };
   });
 
   const vatCloths = {};
@@ -195,6 +216,151 @@ async function createScene(host) {
     scene.add(cloth);
     return cloth;
   });
+
+  /**
+   * 操作动画结束后允许回到站立或跑步。
+   * @param {number} seat 座位号，只能是 0 或 1。
+   * @returns {void}
+   */
+  function workerDone(seat) {
+    const worker = workers[seat];
+    if (!worker) return;
+    if (worker.clips.Work) worker.clips.Work.fadeOut(0.22);
+    worker.working = false;
+    worker.action = '';
+  }
+
+  /**
+   * 把角度差收进 -π 到 π，便于平滑转身。
+   * @param {number} delta 弧度差。
+   * @returns {number} 最短弧度差。
+   */
+  function shortestAngle(delta) {
+    let value = delta;
+    while (value > Math.PI) value -= Math.PI * 2;
+    while (value < -Math.PI) value += Math.PI * 2;
+    return value;
+  }
+
+  /**
+   * 切换师傅当前动画。同名动画正在播放时不重头开始。
+   * @param {object} worker 师傅状态。
+   * @param {string} next 动画名，只能是 Idle、Run、Walk 或 Work。
+   * @param {boolean} once 为真时只播放一次。
+   * @returns {void}
+   */
+  function playClip(worker, next, once) {
+    const clip = worker.clips[next];
+    if (!clip || worker.action === next) return;
+    if (worker.clips[worker.action]) worker.clips[worker.action].fadeOut(0.18);
+    clip.reset();
+    clip.enabled = true;
+    clip.setEffectiveWeight(1);
+    clip.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity);
+    clip.clampWhenFinished = once;
+    clip.fadeIn(0.18).play();
+    worker.action = next;
+  }
+
+  /**
+   * 把数值限制在两端之间。
+   * @param {number} value 原值。
+   * @param {number} min 下限。
+   * @param {number} max 上限，应不小于下限。
+   * @returns {number} 限制后的值。
+   */
+  function clampNumber(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  /**
+   * 按脚骨高度把师傅抬到地板上，避免鞋底陷进地面。
+   * @param {object} worker 师傅状态。
+   * @returns {void}
+   */
+  function plantWorker(worker) {
+    if (!worker.footBones.length) return;
+    worker.root.updateMatrixWorld(true);
+    let minY = Infinity;
+    for (let index = 0; index < worker.footBones.length; index += 1) {
+      worker.footBones[index].getWorldPosition(footWorld);
+      if (footWorld.y < minY) minY = footWorld.y;
+    }
+    if (!Number.isFinite(minY)) return;
+    worker.root.position.y += SOLE_HEIGHT - minY;
+  }
+
+  /**
+   * 让动画权重平滑靠近目标，避免走跑切换时突然跳变。
+   * @param {object|undefined} clip 动画；缺失时直接返回。
+   * @param {number} target 目标权重，0 到 1。
+   * @param {number} dt 本帧秒数，应为非负数。
+   * @returns {void}
+   */
+  function blendWeight(clip, target, dt) {
+    if (!clip) return;
+    const current = clip.getEffectiveWeight();
+    const next = current + (target - current) * (1 - Math.exp(-10 * Math.max(0, dt)));
+    clip.enabled = true;
+    clip.setEffectiveWeight(next < 0.01 && target === 0 ? 0 : next);
+  }
+
+  /**
+   * 按步速在走路和跑步之间过渡，并让步频跟上移动速度。
+   * @param {object} worker 师傅状态。
+   * @param {number} dt 本帧秒数，应为非负数。
+   * @returns {void}
+   */
+  function updateLocomotion(worker, dt) {
+    const idle = worker.clips.Idle;
+    const walk = worker.clips.Walk;
+    const run = worker.clips.Run;
+    if (worker.working) {
+      blendWeight(idle, 0, dt);
+      blendWeight(walk, 0, dt);
+      blendWeight(run, 0, dt);
+      return;
+    }
+    if (worker.wantWalk && worker.clips.Work && worker.clips.Work.isRunning()) {
+      worker.clips.Work.fadeOut(0.12);
+      worker.working = false;
+      worker.action = '';
+    }
+    const pace = clampNumber(worker.wantPace, 0, 1);
+    const mix = worker.wantWalk ? clampNumber((pace - 0.34) / 0.36, 0, 1) : 0;
+    const runWeight = mix * mix * (3 - 2 * mix);
+    const walkWeight = worker.wantWalk ? 1 - runWeight : 0;
+    const idleWeight = worker.wantWalk ? 0 : 1;
+    if (worker.wantWalk) {
+      if (walk && !walk.isRunning()) {
+        walk.reset();
+        walk.setLoop(T.LoopRepeat, Infinity);
+        walk.play();
+      }
+      if (run && !run.isRunning()) {
+        run.reset();
+        run.setLoop(T.LoopRepeat, Infinity);
+        run.play();
+      }
+      worker.gaitReady = true;
+      worker.action = runWeight > 0.55 ? 'Run' : 'Walk';
+    } else {
+      worker.gaitReady = false;
+      if (idle && !idle.isRunning()) {
+        idle.reset();
+        idle.setLoop(T.LoopRepeat, Infinity);
+        idle.play();
+      }
+      worker.action = 'Idle';
+    }
+    const meters = pace * 4.6;
+    if (walk) walk.timeScale = clampNumber(meters / 1.55, 0.78, 1.28);
+    if (run) run.timeScale = clampNumber(meters / 3.7, 0.88, 1.22);
+    if (idle) idle.timeScale = 1;
+    blendWeight(idle, idleWeight, dt);
+    blendWeight(walk, walkWeight, dt);
+    blendWeight(run, runWeight, dt);
+  }
 
   const raycaster = new T.Raycaster();
   const pointer = new T.Vector2();
@@ -215,22 +381,42 @@ async function createScene(host) {
   /**
    * 把一名师傅放到地面坐标，并切换走路或站立动画。
    * @param {number} seat 座位号，只能是 0 或 1。
-   * @param {{x:number,y:number,face:number,walking:boolean}} pose 落脚点和朝向。
+   * @param {{x:number,y:number,face:number,heading?:number,walking:boolean,pace?:number}} pose 落脚点、朝向和步速。pace 为 0 到 1，越大越接近跑步。
    * @returns {void}
    */
   function placeWorker(seat, pose) {
     const worker = workers[seat];
     const world = toWorld(pose);
     worker.root.position.set(world.x, 0, world.z);
-    if (pose.face < 0) worker.root.rotation.y = -Math.PI / 2;
-    else if (pose.face > 0) worker.root.rotation.y = Math.PI / 2;
-    else worker.root.rotation.y = Math.PI;
-    const next = pose.walking ? 'Walk' : 'Idle';
-    if (worker.action !== next && worker.clips[next]) {
-      if (worker.clips[worker.action]) worker.clips[worker.action].fadeOut(0.12);
-      worker.clips[next].reset().fadeIn(0.12).play();
-      worker.action = next;
+    if (typeof pose.heading === 'number' && Number.isFinite(pose.heading)) worker.targetYaw = pose.heading;
+    else if (pose.face < 0) worker.targetYaw = -Math.PI / 2;
+    else if (pose.face > 0) worker.targetYaw = Math.PI / 2;
+    else worker.targetYaw = Math.PI;
+    if (!worker.placed) {
+      worker.root.rotation.y = worker.targetYaw;
+      worker.placed = true;
     }
+    worker.wantWalk = Boolean(pose.walking);
+    worker.wantPace = typeof pose.pace === 'number' ? pose.pace : (pose.walking ? 1 : 0);
+    if (worker.wantWalk) worker.working = false;
+  }
+
+  /**
+   * 播放一次伸手操作。走动会打断这次操作。
+   * @param {number} seat 座位号，只能是 0 或 1。
+   * @returns {void}
+   */
+  function playWork(seat) {
+    const worker = workers[seat];
+    if (!worker || !worker.clips.Work) return;
+    worker.working = true;
+    worker.wantWalk = false;
+    worker.action = '';
+    if (worker.clips.Idle) worker.clips.Idle.fadeOut(0.16);
+    if (worker.clips.Walk) worker.clips.Walk.fadeOut(0.16);
+    if (worker.clips.Run) worker.clips.Run.fadeOut(0.16);
+    playClip(worker, 'Work', true);
+    if (worker.clips.Work) worker.clips.Work.timeScale = 1;
   }
 
   /**
@@ -296,7 +482,19 @@ async function createScene(host) {
     const desired = new T.Vector3(world.x * 0.12, 3.9, 7.3);
     camera.position.lerp(desired, 1 - Math.pow(0.001, dt || 0.016));
     camera.lookAt(world.x * 0.08, 1.0, -0.9);
-    workers.forEach(function (worker) { worker.mixer.update(dt || 0); });
+    workers.forEach(function (worker) {
+      const step = dt || 0.016;
+      const turn = shortestAngle(worker.targetYaw - worker.root.rotation.y);
+      const follow = 1 - Math.exp(-(worker.working ? 9 : worker.wantWalk ? 7.2 : 5.4) * step);
+      worker.root.rotation.y += turn * follow;
+      const bank = clampNumber(-turn * 0.22, -0.05, 0.05);
+      worker.root.rotation.z += (bank - worker.root.rotation.z) * (1 - Math.exp(-8 * step));
+      const lean = worker.working ? 0.012 : worker.wantWalk ? 0.008 + worker.wantPace * 0.01 : 0;
+      worker.root.rotation.x += (lean - worker.root.rotation.x) * (1 - Math.exp(-6 * step));
+      updateLocomotion(worker, step);
+      worker.mixer.update(step);
+      plantWorker(worker);
+    });
     renderer.render(scene, camera);
   }
 
@@ -337,6 +535,7 @@ async function createScene(host) {
   return {
     canvas: canvas,
     placeWorker: placeWorker,
+    playWork: playWork,
     syncState: syncState,
     render: render,
     pick: pick,
