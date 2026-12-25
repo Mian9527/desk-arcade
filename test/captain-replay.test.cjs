@@ -39,6 +39,14 @@ for(const n of [2,3,4])test(n+' 艇人机局从磁盘逐步还原，含电脑决
 const {openJournal}=require('../release/journal.cjs');
 const {OnlineRooms}=require('../release/online-room.cjs');
 const spec=require('../release/online-captain.cjs');
+test('四人旧局按原 7×7 海图还原，仍可瞄准 G7',()=>{
+  const s={...C.start(4),size:7,pos:[0,6,42,48]};
+  const v=V.begin(s,'solo');
+  for(let i=0;i<4;i++)V.accept(v,s,i,{round:1,move:0,target:48,scan:true});
+  assert.deepEqual(V.restore(v).at(-1),s);
+  v.size=v.initial.size=8;
+  assert.throws(()=>V.restore(v),/开局/);
+});
 for(const n of [2,3,4])test(n+' 人联机后台持久化，逐步核对私密视角、断线、重开',t=>{
   const file=temp(t),expected=[];
   let id;
@@ -82,6 +90,7 @@ for(const n of [2,3,4])test(n+' 人联机后台持久化，逐步核对私密视
   let result;
   try{result=spec.restore(db,id)}finally{db.close()}
   assert.equal(result.reason,'耐久并列 · 平局');
+  assert.equal(result.size,n===2?5:6);
   assert.ok(result.presence.some(e=>e.online===false));
   assert.ok(result.presence.some(e=>e.online===true));
   assert.equal(result.states.length,expected.length);

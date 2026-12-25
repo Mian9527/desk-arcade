@@ -2,6 +2,8 @@
 const CaptainVoyage=(()=>{
   const C=typeof module==='undefined'?Captain:require('./engine.js');
   const rules=1;
+  // Older four-player voyages used a 7×7 chart.
+  const validSize=(n,size)=>size===C.mapSize(n)||(n===4&&size===7);
   function begin(s,mode){
     const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
     return {game:'captain',rules,id,mode,started:Date.now(),size:s.size,
@@ -29,7 +31,7 @@ const CaptainVoyage=(()=>{
     if(v?.game!=='captain'||v.rules!==rules)throw Error('无法读取此回放版本');
     const n=v.seats.length,s=structuredClone(v.initial);
     if(!Array.isArray(s.log)||!Array.isArray(v.steps)||!Array.isArray(s.orders)||!Array.isArray(s.hp)||!Array.isArray(s.pos)||
-      !['online','solo'].includes(v.mode)||n<2||n>4||v.size!==n+3||s.size!==v.size||
+      !['online','solo'].includes(v.mode)||n<2||n>4||!validSize(n,v.size)||s.size!==v.size||
       s.pos.length!==n||new Set(s.pos).size!==n||s.pos.some(p=>!Number.isInteger(p)||p<0||p>=s.size*s.size)||
       s.hp.length!==n||s.hp.some(h=>h!==4)||s.round!==1||s.orders.length!==n||s.orders.some(o=>o!==null)||s.log.length||s.finish!==''||
       v.seats.some((role,i)=>role!==(v.mode==='solo'&&i?'bot':'human')))throw Error('开局记录损坏');
@@ -46,6 +48,6 @@ const CaptainVoyage=(()=>{
       throw Error('步骤或结算不完整，已还原 '+check.count+' 步');
     return states;
   }
-  return {rules,begin,accept,restore};
+  return {rules,begin,accept,restore,validSize};
 })();
 if(typeof module!=='undefined')module.exports=CaptainVoyage;

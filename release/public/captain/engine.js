@@ -1,8 +1,9 @@
 'use strict';
 const Captain=(()=>{
+  const mapSize=n=>n===2?5:6;
   function start(n){
     if(!Number.isInteger(n)||n<2||n>4)throw Error('需要 2 至 4 位舰长');
-    const size=n+3;
+    const size=mapSize(n);
     const sea=Array.from({length:size*size},(_,i)=>i);
     const pos=Array.from({length:n},()=>sea.splice(Math.floor(Math.random()*sea.length),1)[0]);
     return {size,pos,hp:pos.map(()=>4),orders:pos.map(()=>null),round:1,log:[],finish:''};
@@ -16,7 +17,7 @@ const Captain=(()=>{
         return event.scan?{move:event.move,scan:true}:{move:event.move};
       }))};
   }
-  return {start,view};
+  return {start,view,mapSize};
 })();
 if(typeof module!=='undefined')module.exports=Captain;
 

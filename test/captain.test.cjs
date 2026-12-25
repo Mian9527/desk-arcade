@@ -91,16 +91,16 @@ test('已沉没的舰长离开，另两舰保留锁单并继续对战',t=>{
   assert.equal(a.last.game.sea.hp[2],0);
 });
 test('声呐只报九宫格内的匿名位置，排除自己、合并同格且不按座位排序',()=>{
-  const s=C.start(4);s.pos=[8,16,0,11];
+  const s=C.start(4);s.pos=[7,14,0,11];
   assert.throws(()=>C.submit(s,0,scan(-1)));
-  assert.throws(()=>C.submit(s,0,scan(49)));
-  C.submit(s,0,scan(8));
+  assert.throws(()=>C.submit(s,0,scan(36)));
+  C.submit(s,0,scan(7));
   for(let i=1;i<4;i++)C.submit(s,i,scan(0));
-  assert.deepEqual(C.view(s,0).log[0][0].echo,[0,16]);
+  assert.deepEqual(C.view(s,0).log[0][0].echo,[0,14]);
   assert.deepEqual(C.view(s,1).log[0][0],{move:0,scan:true});
-  assert.deepEqual(C.view(s,1).log[0][1].echo,[0,8]);
-  for(let i=0;i<4;i++)C.submit(s,i,scan(0,i===2?8:0,2));
-  assert.deepEqual(C.view(s,1).log[0][1].echo,[8]);
+  assert.deepEqual(C.view(s,1).log[0][1].echo,[0,7]);
+  for(let i=0;i<4;i++)C.submit(s,i,scan(0,i===2?7:0,2));
+  assert.deepEqual(C.view(s,1).log[0][1].echo,[7]);
 });
 test('电脑只凭匿名回波出击，下一轮无新回波时清除旧标记',()=>{
   const s=C.start(2);s.pos=[0,24];
@@ -139,8 +139,8 @@ test('四人可同时打满十六轮，房主重开清除定位和战报',t=>{
   }
 });
 
-test('两到四人使用不同海图，八向移动不能跨边或跳格',()=>{
-  for(const [n,w] of [[2,5],[3,6],[4,7]]){
+test('双人用 5×5，三、四人用 6×6，八向移动不能跨边或跳格',()=>{
+  for(const [n,w] of [[2,5],[3,6],[4,6]]){
     const s=C.start(n);
     assert.equal(C.view(s,0).size,w);
     assert.ok(s.pos.every(p=>p>=0&&p<w*w));

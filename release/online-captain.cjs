@@ -41,9 +41,10 @@ function restore(journal,id){
       }
     }
   }
-  if(n<2||n>4||pos.length!==n||new Set(pos).size!==n||pos.some(p=>!Number.isInteger(p)||p<0||p>=(n+3)**2))
+  const size=frames[0]?.g.sea.size;
+  if(n<2||n>4||!V.validSize(n,size)||pos.length!==n||new Set(pos).size!==n||pos.some(p=>!Number.isInteger(p)||p<0||p>=size**2))
     throw Error('开局座位不完整');
-  const size=n+3,s={size,pos,hp:pos.map(()=>4),orders:pos.map(()=>null),round:1,log:[],finish:''};
+  const s={size,pos,hp:pos.map(()=>4),orders:pos.map(()=>null),round:1,log:[],finish:''};
   const states=[structuredClone(s)];
   for(let seq=1;seq<=count;seq++){
     const order=orders.get(seq);
