@@ -78,12 +78,13 @@
     home=true;paused=false;close();window.ArcadeSolo?.active(false);
     $('#pause').hidden=true;
     const c=g?.config??{n:6,depth:100,rate:4,bb:10};
-    app.innerHTML=`<section class="lobby">
-      <div class="art"><img src="cover.webp" alt=""><div class="brand">
-      <small>◆　澳门常规桌　 /　无限注　◆</small>
-      <h1>德州扑克</h1>
-      <p>两张底牌，五张公牌。读懂每一次加注。</p></div></div>
+    app.innerHTML=`<section class="lobby" aria-labelledby="table-title">
       <div class="setup">
+        <h1 id="table-title">德州扑克</h1>
+        <div class="brand">
+          <strong>◆　澳门常规桌　 /　无限注　◆</strong>
+          <p>两张底牌，五张公牌。读懂每一次加注。</p>
+        </div>
         ${g?`<button class="resume" data-do="resume">继续牌桌　›<span>第 ${c.hand} 手 · ${c.n} 人 · 持有 ${g.players[0].stack}</span></button>`:''}
         <h2>入座 <small id="count"></small></h2>
         <div class="fields">
@@ -108,11 +109,10 @@
   app.addEventListener('change',()=>{if(home) terms()});
   function card(c,cls='',delay=0){
     if(c==null) return '<i class="card empty"></i>';
-    if(c===-1) return '<i role="img" aria-label="暗牌" class="card back '+cls+'" style="--d:'+delay+'ms"></i>';
-    const text=H.label(c);
-    return `<i class="card ${[1,3].includes(Math.floor(c/13))?'red':''} ${cls}" style="--d:${delay}ms"><b>${text.slice(0,-1)}</b>${text.slice(-1)}</i>`;
+    if(c===-1) return '<i role="img" aria-label="暗牌" class="card back gdy-back '+cls+'" style="--d:'+delay+'ms"></i>';
+    const face=HoldemCards.fromLabel(H.label(c));
+    return cls?`<span class="${cls}" style="--d:${delay}ms">${face}</span>`:face;
   }
-  const cards=cs=>cs.map(c=>card(c)).join('');
   // Each pair is mirrored across the long axis. Seat zero stays near the player.
   const left=[
     [],[],[],[[20,24]],[[10,50]],[[10,61],[25,12]],[[11,68],[15,21]],

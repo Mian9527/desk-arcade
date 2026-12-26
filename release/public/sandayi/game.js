@@ -5,6 +5,7 @@ const app=$('app'),sheet=$('sheet');
 const seats=[0,1,2,3], wind=['南','东','北','西'], bots=['','小松','白桦','阿岭'];
 const slot=n=>'sandayi.run.'+n;
 globalThis.window?.ArcadeSolo?.track?.('cards',()=>m);
+globalThis.ArcadeTable?.watch(()=>({state:{...m,dealer:m.bank},engine:E,names:who,info:seatInfo,me:mine(),humans:m.players}));
 let m=null,id='anshan',players=1,sort=0,selected=[],info='',timer=null,review=false;
 let shown=-1,modal='',paused=false,sound=true,audio,fast=false,pending=null;
 const saves={};
@@ -63,11 +64,13 @@ function menu(){
       (resume?btn('load'+n,'续玩 · 第 '+run.log.length+' 副<small>'+E.tables[run.id].name+' / '+run.players+' 人</small>','resume'):'<small>'+(n===1?'打一副，争末墩':'轮流首叫，累计排名')+'</small>')+'</div>';
   }).join('');
   const t=E.tables[id];
+  const intro='一副牌 · 四方坐 · 三家合力破独庄';
   app.innerHTML=`<section class="lobby">
     <div class="poster"><div><span class="seal">关东</span><h1>三打一</h1>
-    <p>一副牌 · 四方坐 · 三家合力破独庄</p></div></div>
+    <p>${intro}</p></div></div>
     <div class="ticket">
       <div class="eyebrow">雪 夜 牌 桌　 /　 选 桌</div>
+      <p class="cabinet-intro">${intro}</p>
       <div class="tabs">${Object.entries(E.tables).map(([key,x])=>btn('table'+key,x.name,id===key?'chosen':'')).join('')}</div>
       <p class="details"><b>60 至 ${t.max} 分</b>　${t.note}</p>
       <div class="people"><span>同屏人数</span>${[1,2,3,4].map(n=>btn('seat'+n,n,n===players?'chosen':'')).join('')}<small>${players===4?'四位真人':'另有 '+(4-players)+' 位电脑'}</small></div>
@@ -76,10 +79,10 @@ function menu(){
     </div></section>`;
 }
 function tile(c,t,cls='',action=false,disabled=false){
-  const suit=E.suit(c),face=E.face(c),val=E.value(c),symbol=E.suits[suit]||'✦';
+  const suit=E.suit(c),face=E.face(c),val=E.value(c);
   const tag=action?'button':'span',tr=E.group(c,t)===4;
   return `<${tag} class="card ${cls} ${suit===1||suit===3||c===53?'red':''} ${tr?'tr':''} ${c>=52?'joker':''}" ${action?'data-go="card'+c+'" aria-pressed="'+selected.includes(c)+'"':''} aria-label="${E.name(c)}${tr?' 主':''}${val?' '+val+'分':''}" ${disabled?'disabled':''}>
-    <b>${face}</b><i>${symbol}</i><em>${symbol}</em>${val?'<small>'+val+'</small>':''}
+    ${window.SeatCard(E,c)}${val?'<small>'+val+'</small>':''}
     </${tag}>`;
 }
 function mini(list){
@@ -105,9 +108,12 @@ function end(){
     <h3>${champ?'八副总榜':m.limit===1?'本副积分':'累计积分'}</h3>${scoreboard()}
     <div class="controls">${btn('menu','选桌')}${btn('log','牌谱')}${btn(done?'again':'next',done?'再来一场':'下一副','gold')}</div></section>`;
 }
-function seatLabel(i){
+function seatInfo(i){
   const bid=m.bids.find(b=>b.seat===i);
-  const text=m.phase==='bid'?(bid?(bid.bid||'过'):'待叫'):m.bank===i?'庄 '+m.bid:'闲';
+  return m.phase==='bid'?(bid?(bid.bid||'过'):''):m.bank===i?'叫 '+m.bid:'';
+}
+function seatLabel(i){
+  const text=m.phase==='bid'?seatInfo(i)||'待叫':m.bank===i?'庄 '+m.bid:'闲';
   return `<div class="player ${m.turn===i&&!review?'turn':''}"><b>${wind[i]}</b><span>${who(i)} · ${text}<small>${m.hands[i].length} 张　${fmt(m.totals[i])} 分</small></span></div>`;
 }
 function hud(){
@@ -125,6 +131,12 @@ function center(){
     <p>${m.phase==='bid'?'六张底牌 · 叫 70 起不亮底':original.length?(m.bid<=65?'原底 · 全桌可见':'原底 · 仅庄家可见'):'暗底 · 仅庄家可见'}</p></div>`;
   }
   const lead=pile.length?pile[0].seat:m.turn, winner=pile.length?E.top(pile,m.trump,id).seat:-1;
+  if(globalThis.ArcadeTable){
+    const summary=review?who(h.winner)+'收下 '+h.points+' 分':
+      '第 '+(m.history.length+1)+' 墩'+(m.history.length===11?' · 末墩':'')+' · '+who(lead)+'领牌'+
+      (pile.length?'<br>'+who(winner)+'暂大 · 桌面 '+E.sum(pile.map(x=>x.card))+' 分':'');
+    return `<div class="tricks"><p>${summary}</p></div>`;
+  }
   return `<div class="tricks"><p>${review?who(h.winner)+'收下 '+h.points+' 分':'第 '+(m.history.length+1)+' 墩 · '+(pile.length?'桌面 '+E.sum(pile.map(x=>x.card))+' 分':who(lead)+'领牌')}${!review&&m.history.length===11?'　末墩':''}</p>
     <div class="row">${seats.map(k=>{
       const i=(lead+k)%4, x=pile[k];
@@ -156,7 +168,7 @@ function controls(){
   return btn('hint','提示')+actions;
 }
 function hand(i){
-  if(i<0)return '';
+  if(i<0)return '<div class="hand"></div>';
   const h=m.hands[i],play=active()&&m.phase==='play',pick=play||active()&&m.phase==='bury';
   const ok=play?E.legal(h,m.pile,m.trump):h;
   const cards=E.sorted(h,m.trump,id,sort);
@@ -194,8 +206,8 @@ function paint(){
   else table();
   report();
 }
-function run(){
-  clearTimeout(timer);paint();
+function run(redraw=true){
+  clearTimeout(timer);if(redraw)paint();else report();
   if(!running()||modal||paused)return;
   if(review){
     timer=setTimeout(()=>{review=false;run()},fast?520:1320);
@@ -232,8 +244,12 @@ function dialog(type){
   clearTimeout(timer);modal=type;report();
   let title='',body='',actions=btn('close',running()&&!paused?'继续游戏':'返回','gold');
   if(type==='rules'){
+    actions=btn('close','知道了','gold');
     title='三打一 · 玩法';body=$('guide').innerHTML.replace('<div id="variants"></div>',
       Object.values(E.tables).map(t=>'<h3>'+t.name+' · 最高 '+t.max+'</h3><p>'+t.note+t.detail+'</p>').join(''));
+  }else if(type==='leave'){
+    title='离开牌桌？';body='<p>本局尚未结束，返回后可从选桌页续玩。未确认的选牌不会保留。</p>';
+    actions=btn('close','取消')+btn('leave','确认离开','gold');
   }else if(type==='replace'){
     title='重开本场？';body='<p>将覆盖原有的'+(pending===8?'八副长赛':'快速局')+'进度，重新洗牌并清零本场积分。</p>';
     actions=btn('close','取消')+btn('confirm','确定重开','gold');
@@ -264,10 +280,11 @@ function dispatch(go){
   if(go==='pause'){pause();return}
   if(go==='resume'){paused=false;run();return}
   if(go==='log'||go==='rules'){dialog(go);return}
-  if(go==='close'){closeSheet();run();return}
+  if(go==='close'){closeSheet();run(false);return}
   if(go==='menu'){closeSheet();m=null;reset();return}
   if(go==='restart'){pending=m.limit;dialog('replace');return}
   if(go==='confirm'){closeSheet();launch(pending);return}
+  if(go==='leave'&&modal==='leave'){location.assign('./');return}
   if(modal)return;
   note('tap');
   if(!m){
@@ -304,13 +321,19 @@ function dispatch(go){
   }else if(go==='clear')selected=[];
   else if(go==='send'){
     if(m.phase==='play'&&selected.length===1)commit(selected[0]);
-    if(m.phase==='bury'&&selected.length===6)commit(selected);
+    else if(m.phase==='bury'&&selected.length===6)commit(selected);
+    else {info=m.phase==='bury'?'请选满六张再扣底':'请先选一张可出的牌';paint()}
     return;
   }else if(go.startsWith('bid')){commit(Number(go.slice(3)));return}
   else if(go.startsWith('trump')){commit(Number(go.slice(5)));return}
   paint();
 }
 document.addEventListener('click',e=>{
+  // The shared exit guard only runs while the board is mounted.
+  if(running()&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&
+    app.querySelector('.pass')&&e.target.closest?.('header a[href="./"]')){
+    e.preventDefault();dialog('leave');return;
+  }
   const b=e.target.closest?.('button[data-go]');
   if(b&&!b.disabled)dispatch(b.dataset.go);
 });

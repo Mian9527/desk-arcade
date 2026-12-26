@@ -142,3 +142,25 @@ footer{flex-wrap:wrap}
  .hand{--t:min(4.4vw,8.45dvh);padding:.5rem 0 .66rem}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* The shared cabinet paints the cover and fixes the settings panel in place. */
+.lobby[data-launch-scene]{
+  display:block;background:none;border:0;box-shadow:none;animation:none;overflow:visible
+}
+.lobby[data-launch-scene]>.poster{display:none}
+.lobby[data-launch-scene] .choose>.launch,.lobby[data-launch-scene] .choose>.tabs{grid-column:1}
+@media(min-width:761px){
+  .launch button,#panel button[data-act="again"],#panel button[data-act="next"]{min-height:58px;font-size:22px;padding:.45em}
+}
+@media(max-width:760px) and (orientation:portrait){
+  html[data-cabinet=fuma] .lobby[data-launch-scene]:has(>.choose[data-launch-title])::before{
+    background:linear-gradient(transparent 20%,#062c2d 48%),var(--cabinet-art) center 45px/100% auto no-repeat!important
+  }
+  html[data-cabinet=fuma] .lobby .choose[data-launch-title]:not([hidden]){
+    inset-block:clamp(155px,25dvh,240px) 16px!important;
+    max-height:calc(100dvh - clamp(155px,25dvh,240px) - 16px)!important;gap:9px!important
+  }
+  html[data-table-open] #app .game[data-table-layout] .dash[data-table-part=note]{
+    display:block;padding-inline:42px
+  }
+  .dash strong,.dash span{display:block}
+}

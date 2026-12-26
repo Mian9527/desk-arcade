@@ -1,0 +1,36 @@
+@import url('cards.css');
+body:has(#match[hidden]) #auto{display:none}
+html:has(#match:not([hidden])){font-size:clamp(15px,.9vw,21px)}
+body:has(#match:not([hidden])){
+  background:radial-gradient(ellipse at 52% 44%,#104939aa,#021b1dee 82%),linear-gradient(#03252ae6,#02201eeb),url(cover.webp) center / cover fixed;
+}
+body:has(#match:not([hidden])) header{
+  background:#041d20a1;border-bottom:1px solid #efd18829;max-width:none;min-height:42px;height:6.6dvh
+}
+body:has(#match:not([hidden])) header button{
+  border-color:#f6cf7a66;background:#073532a8;color:var(--paper);padding:.38rem .86rem;font-size:.9rem;min-height:0
+}
+body:has(#match:not([hidden])) header #auto[aria-pressed=true]{background:#ffda92;color:#382516}
+main:has(#match:not([hidden])){display:block;min-height:0;padding:0}
+#match:not([hidden]){display:block;max-width:none}
+#match #stage,#match #surface,#match #panel{display:contents}
+#match :is(#turn,#status,#table,#players,#console,.heading),#match #finish{display:none}
+#match #field{display:block;width:100%;min-width:0;background:none}
+#match #result:not([hidden]){
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;border:none;padding:0 1rem 1rem;gap:.75rem
+}
+#match #result #wait{color:var(--paper)}
+#match #result #wait:empty{display:none}
+#result button{min-width:9rem;border-color:#96d5b799;background:linear-gradient(#1c675a,#0a423a);color:#fff2d3}
+#result #again{background:linear-gradient(130deg,#ffe8a9,#f2ae5b);color:#32200c}
+@media(max-width:820px){
+  body:has(#match:not([hidden])) header{padding:0 2vw}
+  body:has(#match:not([hidden])) header button{padding:.36rem .45rem}
+  #roomNumber{margin-left:3px;font-size:.8rem}
+  #result button{min-width:0}
+}
+@media(max-width:560px){
+  body:has(#match:not([hidden])) header{height:auto;flex-wrap:wrap;gap:5px;padding-block:5px}
+  body:has(#match:not([hidden])) header strong{font-size:1rem}
+  body:has(#match:not([hidden])) nav{gap:4px}
+}

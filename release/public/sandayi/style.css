@@ -44,6 +44,26 @@ h1{font-size:6.3rem;letter-spacing:-.06em;line-height:1.2}
 .start>button:first-child{font-size:1.18em;padding:.7em}
 .resume{color:#983921}
 .resume small{display:block;font-size:.74em}
+/* Let the shared cover replace the old poster only when it is active. */
+.cabinet-intro{display:none}
+.lobby[data-launch-scene]:has(>.ticket[data-launch-title]:not([hidden])){
+ display:block;border:0;box-shadow:none;overflow:visible
+}
+.lobby[data-launch-scene]:has(>.ticket[data-launch-title]:not([hidden]))>.poster{display:none}
+.lobby[data-launch-scene]>.ticket[data-launch-title]>.cabinet-intro{
+ display:block;text-align:center;color:#fff4d6;font-size:15px
+}
+/* Position the setup header above the fixed cabinet artwork. */
+html[data-cabinet] body:has(.ticket[data-launch-title])>header{position:relative}
+html[data-cabinet] body:has(.ticket[data-launch-title])>header>a{
+ display:inline-flex;align-items:center;min-height:40px;padding:0 .75em;
+ border:1px solid #ffebbe66;border-radius:12px;background:#09181ed9;color:#fff4d6;font:700 15px/1.5 system-ui
+}
+.ticket[data-launch-title] .details b{color:#ffe29c}
+.ticket[data-launch-title] .resume{
+ background:#114745;border-color:#75aa99;color:#ffe29c;font-size:16px;font-weight:700;padding:.45em .3em
+}
+.ticket[data-launch-title] .resume small{color:#fff4d6;font-size:13px;font-weight:500}
 footer,.hud,.self{justify-content:space-between;gap:.55em}
 footer button{padding:.25em 0;border:none;text-decoration:underline;text-underline-offset:5px}
 .board{display:grid;gap:.65rem;min-height:calc(100dvh - var(--bar) - 3.2rem);grid-template-rows:auto 1fr auto}
@@ -82,16 +102,10 @@ footer button{padding:.25em 0;border:none;text-decoration:underline;text-underli
  color:#192f40;background:linear-gradient(145deg,#fffef7,#f6edd8);border:1px solid #dcc9a2;
  border-radius:calc(var(--size)*.09);box-shadow:0 .2em .4em #081c2444;user-select:none
 }
-.card b,.card i,.card em,.card small{position:absolute;left:8%;font-style:normal}
-.card b{font-size:calc(var(--size)*.33);top:5%;letter-spacing:-.08em}
-.card i{top:29%;font-size:calc(var(--size)*.27)}
-.card em{font-size:calc(var(--size)*.76);bottom:4%;left:auto;right:7%;font-weight:normal}
+.card small{position:absolute;left:8%;font-style:normal}
 .card small{font:bold calc(var(--size)*.17)/1.36 system-ui;top:7%;left:auto;right:6%;color:white;background:#a04820;border-radius:1em;padding:0 .25em}
-.card.joker b{writing-mode:vertical-rl;font-size:calc(var(--size)*.26)}
-.joker i{display:none}
 .red{color:#bc3726}
 .tr:after{content:'◆';position:absolute;bottom:5%;left:5%;font-size:calc(var(--size)*.19);color:#af7613}
-.back{background:repeating-linear-gradient(45deg,#ffb46944 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#ffb46944 0 1px,transparent 1px 6px),#a23428;box-shadow:inset 0 0 0 4px #f9e3b6,0 4px 4px #1224}
 .blank{display:grid;place-items:center;background:#00332e44;border:1px dashed #ffe5ae55;color:#fff5;box-shadow:none;font-size:1.4em}
 .mini .card{--size:3.6rem}
 .hand,.line{gap:.34rem}
@@ -161,10 +175,7 @@ dialog h2{font-size:1.7em}
  .felt{min-height:13.5rem;padding:3.9rem 0 .65rem}
  .kitty p,.tricks p{font-size:.85em}
  .card,.many .card{--size:min(9.72vw,8.7dvh)}
- .card b{font-size:calc(var(--size)*.405)}
  .card small{font-size:calc(var(--size)*.205);top:38%}
- .card i{top:34%}
- .card em{font-size:calc(var(--size)*.65)}
  .controls{gap:.4em}
  .controls button,.controls .gold:last-child{min-width:0;padding:.68em .85em}
  .mini{gap:.32em}
@@ -214,4 +225,22 @@ dialog h2{font-size:1.7em}
  .many .card{--size:min(4.36vw,3rem)}
  .controls{min-height:2.4em}
  .controls button{padding:.44em .82em}
+}
+
+/* The shared seats already show our identity, score and bid. */
+#app [data-table-layout=cards] .self>.player{display:none}
+#app [data-table-layout=cards] .kitty .mini{
+  --bottom-card:min(3.6rem,10vw,9dvh);
+  width:100%;max-width:calc(var(--bottom-card)*6 + 25px);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) var(--bottom-card);gap:0;
+  flex:none;justify-items:start
+}
+#app [data-table-layout=cards] .kitty .card{--size:var(--bottom-card)}
+#app .hand .card.tr::after{
+  content:'◆';font:bold clamp(10px,.9vw,16px)/1.25 system-ui;
+  left:3%;bottom:6%;border-radius:3px;background:#ffc75c;color:#492800;padding:0 2px
+}
+#app .hand .card.tr small{bottom:27%}
+@media(max-width:680px){
+  #app [data-table-layout=cards] .self{padding-right:40px;box-sizing:border-box}
 }

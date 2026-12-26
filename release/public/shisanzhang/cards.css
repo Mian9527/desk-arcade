@@ -1,0 +1,9 @@
+.seat .avatar,.card .avatar{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:url(/gdy/avatars.webp);background-size:300% 300%;flex:none}
+.card{display:block;position:relative;flex:none;width:var(--w);aspect-ratio:5/7;pointer-events:none;
+ border:1px solid #c5b9a5;border-radius:calc(var(--w)*.087);color:#15243c;
+ background:linear-gradient(120deg,#fff,#fffdf5 65%,#fff6e1);
+ box-shadow:inset 0 0 0 2px #ffffffb0,0 2px #bba88b,-2px 2px 5px #022e2a42,0 7px 12px #0417142e}
+.card svg{display:block;width:100%;height:100%;fill:currentColor;stroke:none}
+.card.red{color:#d42736}
+.sd-dialog .sd-piece .card{--w:100cqw;box-shadow:none}
+.card .court{position:absolute;inset:30.9% 24%;display:block}

@@ -167,18 +167,20 @@ test('教学、手动暂停、电脑停手、短局结算、长赛恢复与拒�
   const data=new Map([['paoyao.v1.sound','off']]);
   function boot(block=false){
     const nodes=new Map(),events={},timers=new Map();
-    let active=false,serial=0;
+    let active=false,serial=0,table;
     function el(id){
       if(!nodes.has(id))nodes.set(id,{querySelector:el,innerHTML:'',textContent:''});
       return nodes.get(id);
     }
     const listen=(name,fn)=>{events[name]=fn};
     const context={
+      ArcadeTable:{watch:get=>{table=get}},
       window:{Paoyao:{...E,start:(k,g)=>E.start(k,g,deck)},ArcadeSolo:{active:v=>{active=v}},addEventListener:listen},
       document:{addEventListener:listen,getElementById:el,querySelector:()=>null},
       setTimeout(fn){timers.set(++serial,fn);return serial},clearTimeout(id){timers.delete(id)},
       localStorage:{getItem:k=>data.get(k),setItem(k,v){if(block)throw Error('拒绝');data.set(k,v)}}
     };
+    context.Cards=require('./deck-fixture.cjs')('paoyao',context.window);
     vm.runInNewContext(source,context);
     function click(doit){
       const b={dataset:{do:doit},closest:()=>b};
@@ -189,13 +191,29 @@ test('教学、手动暂停、电脑停手、短局结算、长赛恢复与拒�
       if(!item)return false;
       timers.delete(item[0]);item[1]();return true;
     }
-    return {el,events,click,tick,doc:context.document,active:()=>active};
+    return {el,events,click,tick,table,doc:context.document,active:()=>active};
   }
   const a=boot();
   a.click('rules');
   for(const c of [1,14,11])a.click('try-'+c);
   assert.match(a.el('lesson').textContent,/漂亮/);
   a.click('close');a.click('new-1');
+  for(const paused of [false,true]){
+    if(paused)a.click('pause');
+    a.click('rules');
+    const sheet=a.el('sheet').innerHTML;
+    assert.match(sheet,/雪分与续局/);
+    assert.equal((sheet.match(/data-do="(?:close|backpause)"/g)||[]).length,1);
+    assert.equal(a.active(),false);
+    assert.equal(a.tick(),false);
+    a.click(paused?'backpause':'close');
+    assert.equal(a.active(),!paused);
+    if(paused)a.click('close');
+  }
+  a.click('pause');a.click('leave');
+  assert.match(a.el('sheet').innerHTML,/确认离开/);
+  a.click('backpause');a.click('close');
+  assert.equal(a.active(),true);
   for(const pause of ['blur','arcade-pause','visibilitychange']){
     a.doc.hidden=pause==='visibilitychange';
     a.events[pause]();assert.equal(a.active(),false);assert.equal(a.tick(),false);
@@ -203,19 +221,31 @@ test('教学、手动暂停、电脑停手、短局结算、长赛恢复与拒�
     a.click('close');assert.equal(a.active(),true);
   }
   for(let i=0;i<432&&a.active();i++){
+    const {state,scores,scoreUnit}=a.table();
+    assert.equal(scoreUnit,'分');
+    assert.deepEqual([0,1,2,3].map(scores),[...state.score,...state.score]);
     if(a.tick())continue;
     a.click('hint');
     a.click(a.el('[data-do="play"]').disabled?'pass':'play');
   }
   assert.match(a.el('app').innerHTML,/逐轮抓分明细/);
   assert.equal(a.active(),false);
-  a.click('home');a.click('new-6');a.tick();
+  assert.doesNotMatch(a.el('app').innerHTML,/累计/);
+  const done=data.get('paoyao.v1.1');
+  a.click('clear');a.click('play');
+  assert.equal(data.get('paoyao.v1.1'),done);
+  a.click('next');
+  assert.equal(a.table().state.moves.length,0);
+  assert.notEqual(a.el('feedback').className,'warn');
+  a.click('pause');a.click('leave');a.click('home');
+  a.click('new-6');a.tick();
+  assert.match(a.el('app').innerHTML,/累计 0 ∶ 0 星/);
   const before=data.get('paoyao.v1.6');
   const b=boot();
   assert.match(b.el('app').innerHTML,/继续长赛/);
   b.click('load-6');assert.equal(before,data.get('paoyao.v1.6'));
   b.click('pause');b.click('restart');b.click('begin-6');
   assert.equal(E.restore(data.get('paoyao.v1.6')).moves.length,0);
-  const c=boot(true);c.click('new-1');
+  const c=boot(true);c.click('load-1');
   assert.match(c.el('notice').textContent,/未能保存/);assert.equal(c.active(),true);
 });

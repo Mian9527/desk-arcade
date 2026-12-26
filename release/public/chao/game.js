@@ -5,6 +5,7 @@
   const phase={call:'亮主',fry:'炒底',bury:'打底',play:'出牌'};
   const prefix='chao.v1.', slots=['quick','long'];
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
+  globalThis.ArcadeTable?.watch(()=>({state:g,engine:E,names,scores:i=>E.ranks[g.levels[i%2]]+' 级',scoreUnit:'级'}));
   let g=null,region='river',swap=false,practice=false,selection=[],rankSort=false,fast=false,sound=true;
   let clock,hold=false,queued=null,note='',audio,modal='',confirmAction,blocked=false;
   const saved={};
@@ -87,11 +88,11 @@
   }
   function card(c,hand=false,dim=false){
     const r=E.rank(c),s=E.suit(c),t=E.group(g,c)===4;
-    const sym=E.faces[s]||'✦',sel=selection.includes(c);
+    const sel=selection.includes(c);
     const cls='card'+([0,2].includes(s)||r===16?' rouge':'')+(t?' trump':'')+(sel&&hand?' picked':'')+(dim?' dim':'');
     const fresh=hand&&g.phase==='bury'&&g.turn===0&&g.hands[0].slice(-8).includes(c);
     const title=E.label(c)+(t?' 主牌':'')+(E.value(c)?' '+E.value(c)+' 分':'')+(fresh?' 新取底牌':'');
-    const body='<b>'+(r>14?E.ranks[r][0]:E.ranks[r])+'</b><i>'+(r>14?'王':sym)+'</i><em>'+sym+'</em>'+(fresh?'<u>底</u>':'');
+    const body=window.SeatCard(E,c)+(fresh?'<u>底</u>':'');
     return hand?'<button data-card="'+c+'" aria-label="'+title+'" title="'+title+'" aria-pressed="'+sel+'" class="'+cls+'">'+body+'</button>':
       '<span class="'+cls+'" title="'+title+'">'+body+'</span>';
   }
@@ -236,7 +237,7 @@
   function operate(op){
     if(op==='sound'){sound=!sound;write('sound',sound?'on':'off');toolbar();chime(523,659);return}
     if(op==='help'){
-      popup('help','炒地皮 · 玩法',$('guide').innerHTML,btn('close',active()?'继续游戏':'知道了','primary'));window.ArcadeSolo?.guide?.('#heading');return;
+      popup('help','炒地皮 · 玩法',$('guide').innerHTML,btn('close','知道了','primary'));window.ArcadeSolo?.guide?.('#heading');return;
     }
     if(op==='close'){close();return}
     if(op==='yes'){close();confirmAction();return}

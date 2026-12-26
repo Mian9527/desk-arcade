@@ -7,36 +7,21 @@
   const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const suits=['黑桃','红桃','梅花','方块'];
   const label=c=>suits[E.suit(c)]+ranks[E.rank(c)-1];
-  const paths=[
-    'M12 1C10 5 1 9 1 15C1 21 8 22 11 18L8 23H16L13 18C16 22 23 21 23 15C23 9 14 5 12 1Z',
-    'M12 23C9 18 0 13 1 7C2 1 9 0 12 5C15 0 22 1 23 7C24 13 15 18 12 23Z',
-    'M12 1A6 6 0 0 0 7 10A5.6 5.6 0 1 0 11 18L8 23H16L13 18A5.6 5.6 0 1 0 17 10A6 6 0 0 0 12 1Z',
-    'M12 0 22 12 12 24 2 12Z'
-  ];
-  const pip=c=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="'+paths[E.suit(c)]+'"/></svg>';
-  const courts=[
-    'M12 5a3 3 0 1 0 0 .1M12 5v17M7 9h10M2 13q1 8 10 9 9-1 10-9M1 17l1-4 4 2m12 0 4-2 1 4',
-    'M12 20Q0 17 2 7q7 1 10 13Q5 9 12 1q7 8 0 19 3-12 10-13 2 10-10 13ZM6 23h12',
-    'M4 18 1 5l6 6 5-9 5 9 6-6-3 13ZM5 22h14M12 11v4'
-  ];
-  function face(c) {
-    const n=E.rank(c), small='<b>'+ranks[n-1]+pip(c)+'</b>';
-    const icon=n<11?pip(c):'<svg viewBox="0 0 24 24"><path d="'+courts[n-11]+'" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/></svg>';
-    return small+'<i>'+icon+'</i>'+small;
-  }
+  function face(c) { return window.SeatCard(E,c); }
   function card(c,cls='',index,disabled=false) {
     const tag=index===undefined?'span':'button';
     const attr=tag==='button'?' data-do="card" data-n="'+index+'" data-key="'+(index+1)+'" aria-pressed="'+selected.includes(c)+'" '+(disabled?'disabled':''):' role="img"';
     return '<'+tag+attr+' aria-label="'+label(c)+'" class="card '+(E.suit(c)%2?'red ':'')+cls+'">'+face(c)+'</'+tag+'>';
   }
-  const back='<span class="card back"><img alt="" src="mark.svg"></span>';
+  const back='<span class="card">'+Cards.back+'</span>';
   const backs=n=>'<div class="backs">'+back.repeat(n)+'</div>';
-  const inline=c=>'<span class="tiny '+(E.suit(c)%2?'red':'')+'">'+ranks[E.rank(c)-1]+pip(c)+'</span>';
+  const inline=c=>'<span class="tiny">'+face(c)+'</span>';
   const btn=(a,t,n='',cls='',extra='')=>'<button data-do="'+a+'" data-n="'+n+'" class="'+cls+'" '+extra+'>'+t+'</button>';
   const line=t=>'<div class="ornament"><span>'+t+'</span></div>';
   const type=g=>g===31?'快速分段赛':'完整航程';
   const goalName=g=>type(g)+' · '+g+' 分';
   globalThis.window?.ArcadeSolo?.track?.('table',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let s=null,level=1,selected=[],mission=0,focus=-1,timer,noticeTimer,audio,unavailable=false;
   const cache=new Map();
   function get(k) {
@@ -122,7 +107,14 @@
     persist();
     const last=s.log.at(-1);
     if (s.phase==='done') {
-      globalThis.ArcadeShowdown?.solo(s,E,names);
+      // A final "go" can replace the seat's public play. Show the actual last
+      // card for an empty hand, without changing the play log or saved state.
+      const front=s.hands.map((hand,p)=>{
+        if (hand.length) return s.front[p];
+        const play=s.log.findLast(e=>e.round===s.round && e.p===p && e.label==='出牌');
+        return play && play.cards.slice(-1);
+      });
+      globalThis.ArcadeShowdown?.solo({...s,front},E,names);
       if (!s.practice) {
         const [wins,total,best]=stats(s.goal,s.level);
         put('stats.'+s.goal+'.'+s.level,[wins+(s.winner===0?1:0),total+1,Math.max(best,s.medals)].join(','));
@@ -164,9 +156,9 @@
     const last=s.log.at(-1);
     const entries=s.log.map((e,i)=>({e,i})).filter(x=>x.e.round===s.round).reverse().slice(0,6);
     return '<aside><div class="shelf"><strong>'+(last.show?'计分明细':'本副牌谱')+'</strong>'+btn('log','复盘 ›','','link')+'</div>'+
-      (last.show?'<div class="total">'+summary(last)+'</div><small>点选组合，高亮对应牌</small><div class="breakdown">'+details(last,'focus',focus)+'</div>':
+      '<div class="records">'+(last.show?'<div class="total">'+summary(last)+'</div><small>点选组合，高亮对应牌</small><div class="breakdown">'+details(last,'focus',focus)+'</div>':
       entries.map(({e,i})=>btn('event',summary(e),i,'entry')).join(''))+
-      '<div class="tools">'+btn('hint','提示')+btn('undo','撤销练习','','',s.actions.length?'':'disabled')+'</div></aside>';
+      '</div><div class="tools">'+btn('hint','提示')+btn('undo','撤销练习','','',s.actions.length?'':'disabled')+'</div></aside>';
   }
 
   function desk() {

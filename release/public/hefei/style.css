@@ -69,7 +69,7 @@ td,th{border-bottom:1px solid #856d4e40;padding:.28em}
 .turn{background:linear-gradient(120deg,#1e6757,#10443d);border-color:var(--gold);box-shadow:inset 0 0 0 2px #ecbb6633,0 0 1.2em #cfa65e41}
 .who small{margin-left:auto;color:#b9d6cd}.who strong{color:var(--gold)}
 .backs{display:flex;gap:2px;margin:.23em 0}
-.backs i{width:min(.9em,5.35%);aspect-ratio:3/4;border:1px solid #a6cac2;box-shadow:0 2px #56918c;border-radius:14%;background:repeating-linear-gradient(135deg,#21647d 0 3px,#2a768f 3px 5px)}
+.backs i{width:min(.9em,5.35%);aspect-ratio:3/4}
 .seat .river{max-height:11dvh;overflow-y:auto;scrollbar-width:thin}
 .who em{font-style:normal;font-size:.77em;background:var(--gold);color:#5b320f;border-radius:.32em;padding:.05em .33em}
 .river,.melds{display:flex;flex-wrap:wrap;gap:2px;margin-top:.25em}
@@ -83,16 +83,7 @@ td,th{border-bottom:1px solid #856d4e40;padding:.28em}
 .assist{text-align:center;color:#f9e5bb;font-size:.9em;overflow-wrap:anywhere}
 .tools{margin-top:.4em;flex-wrap:wrap;justify-content:center}
 .tools button{min-width:5em}
-.tile{position:relative;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(135deg,#fffef4,#f5e7be);border:1px solid #fff9df;border-radius:calc(var(--w)*.12);color:#173c49;box-shadow:inset 0 -2px 1px #c6ad7e,0 3px #35897a,0 4px #083130;width:var(--w);padding:0;aspect-ratio:5/7;font:800 calc(var(--w)*.48)/1.06 var(--serif)}
-.tile em{color:#ad2e21;font-style:normal}.u3{font-size:calc(var(--w)*.66)}
-.u3.n5{color:#aa2518}.u3.n6{color:#056941}
-.tile small{font:700 .63em/1 system-ui;color:#284859;align-self:flex-start;margin-left:.13em}
-.tile i{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:84%;height:65%;gap:3%}
-.tile i b{place-self:center;width:92%;aspect-ratio:1;border-radius:50%;border:calc(.06*var(--w)) solid #144e7c;background:#fff4cf}
-.tile .p1,.tile .p2,.tile .p3{grid-row:1}.tile .p4,.tile .p5,.tile .p6{grid-row:2}.tile .p7,.tile .p8,.tile .p9{grid-row:3}
-.tile .p1,.tile .p4,.tile .p7{grid-column:1}.tile .p2,.tile .p5,.tile .p8{grid-column:2}.tile .p3,.tile .p6,.tile .p9{grid-column:3}
-.tile i .p5,.n4 i .p3,.n4 i .p7{border-color:#b72719}.u2 i b{border:none;background:#087454;width:54%;height:94%;border-radius:18%}.u2 i .p5{background:#b72719}
-.tile.n1 i b{grid-area:1/1/4/4;width:76%;aspect-ratio:1;border-width:calc(.12*var(--w));background:#0b7e66}.u2.n1 i b{width:39%;background:#0e7154}
+.tile{flex:none;width:var(--w);border:0;aspect-ratio:5/7;font-size:calc(var(--w)*.48)}
 .tile.drawn{margin-left:.32em}.tile.hot,.tile.pick{background:#ffe390;outline:2px solid #f0af42}.tile.pick{transform:translateY(-17%)}
 .hub .tile{--w:min(3.9vw,6vh)}
 @keyframes rise{from{opacity:.5;transform:translateY(1em)}}
@@ -123,3 +114,27 @@ td,th{border-bottom:1px solid #856d4e40;padding:.28em}
  .tray{padding:.35em .65em}.hand{--w:min(5.2vw,10.7vh);margin:.72em 0 .46em}.tools{margin:.2em 0}
 }
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+
+/* The shared entrance supplies the full-screen artwork and the settings card. */
+.home[data-launch-scene]{display:contents}
+.home[data-launch-scene]>.art{display:none}
+.home[data-launch-scene] :is(h2 small,footer){color:#c1ddd2}
+.home[data-launch-scene] .tags span{color:#c7f0dd;background:#ffffff12}
+.home[data-launch-scene] .custom{border-color:#ffdc9544;gap:.5em}
+.home[data-launch-scene] :is(.custom button,.resume){color:var(--gold)}
+.home[data-launch-scene] :is(.tabs button,.outline,.resume){background:#134944;border:1px solid #97ccae80}
+.home[data-launch-scene] :is(.tabs .chosen,.main){background:linear-gradient(#ffeb9d,#ffc45c,#f5a53e);color:#57320f;border-color:#ffeaab;box-shadow:0 3px #ad571d}
+.home[data-launch-scene] .starts button{min-height:58px;font-size:22px;font-weight:bold}
+@media(max-width:760px){
+ .home[data-launch-scene] .starts button{font-size:18px}
+ .options{flex-wrap:wrap}
+}
+
+@media(max-width:760px) and (orientation:portrait){
+ html[data-cabinet=hefei] .home[data-launch-scene]::before{
+  background:linear-gradient(transparent 30%,#062729 62%),var(--cabinet-art) 92% top / auto 58% no-repeat,#062729!important;
+ }
+ html[data-cabinet=hefei] .home [data-launch-title]:not([hidden]){
+  inset-block:36dvh 18px!important;max-height:calc(64dvh - 18px)!important;margin-block:0!important;
+ }
+}

@@ -180,3 +180,21 @@ th:not(:first-child){text-align:center}
 .felt .r3{grid-area:2/1}
 .felt .river>div{width:100%;max-height:16vh}
 .felt .river{min-width:0}
+
+/* 公共入口负责主画，独立打开时仍保留原海报。 */
+.menu[data-launch-scene]:has(> .choices[data-launch-title]) {
+  background:none;
+  border:0;
+  box-shadow:none;
+}
+.menu[data-launch-scene]:has(> .choices[data-launch-title]) > .poster {display:none}
+body:has(.menu[data-launch-scene] > .choices[data-launch-title]) > header {position:relative}
+@media(max-width:760px) and (orientation:portrait) {
+  html[data-cabinet=hainan] .menu[data-launch-scene]:has(> .choices[data-launch-title])::before {
+    background:linear-gradient(transparent 25%,#05282b 51%),var(--cabinet-art) 84% top/auto 56dvh no-repeat!important;
+  }
+  html[data-cabinet=hainan] .menu[data-launch-scene] > .choices[data-launch-title]:not([hidden]) {
+    margin-block:auto 0!important;
+    max-height:68dvh!important;
+  }
+}

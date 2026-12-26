@@ -11,17 +11,17 @@
 .accord #result button:not(.primary){color:#183535}
 .accord #again{display:block;margin:16px auto}
 .mission{width:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(265px,20vw,345px);gap:16px 24px;color:#fff4d9}
-.felt{height:clamp(410px,60svh,825px);position:relative;container-type:size;isolation:isolate}
+.felt{height:clamp(345px,49svh,750px);position:relative;container-type:size;isolation:isolate}
 .rail,.rail:before,.rail:after{position:absolute;border-radius:42% / 49%}
 .rail{inset:8% 4%;background:repeating-linear-gradient(25deg,#aff4bf08 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 40%,#218572,#125445 57%,#092e30 88%);border:.65cqw solid #37271f;box-shadow:inset 0 0 0 3px #d4a65c,inset 0 0 3cqw #001d19,0 0 0 .7cqw #573726,0 0 0 .93cqw #ce9b51,0 0 0 1.4cqw #241e1a,0 1.9cqw 2.4cqw #0009}
 .rail:before,.rail:after{content:"";inset:8% 6%;border:1px solid #fdd88660}
 .rail:after{inset:9% 6.55%;border-style:dashed;opacity:.63}
 .middle,.agent{position:absolute;transform:translate(-50%,-50%);text-align:center;left:50%;top:50%}
 .mission .spread{flex-wrap:nowrap;width:max-content}
-.middle{display:grid;justify-items:center;gap:14px}
+.middle{top:59%;display:grid;justify-items:center;gap:14px}
 .intel{border-radius:30px;border:1px solid var(--rim);background:#072723df;color:#ffdf99;padding:5px 16px;white-space:nowrap;font-size:clamp(14px,1.5cqw,21px)}
 .hand,.spread,.controls,.tokens,.shown{display:flex;align-items:center;justify-content:center;gap:8px}
-.mission .svgcard{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px #00141280)}
+.mission span[role="img"]{position:relative;border-radius:7%;display:block;aspect-ratio:5/7;filter:drop-shadow(0 3px 3px #00141280)}
 .spread>*{width:min(8.5cqw,15cqh);aspect-ratio:120/170}
 .spread i{border:1px dashed #ffe2a775;border-radius:6px;background:#041b1c30}
 .agent{display:flex;align-items:center;gap:7px;justify-content:center;width:21%;padding:10px 6px;line-height:1.35;
@@ -31,16 +31,31 @@
 .agent strong{color:var(--brass);font-size:.94em}
 .agent small{color:#b5d8d1}
 .hand{gap:1px}
-.hand span{width:min(3.8cqw,7cqh)}
-.hand span:first-child{transform:rotate(-6deg)}
-.hand span:last-child{transform:rotate(5deg)}
-.hero{top:86%;width:33%;border:2px solid #ffdf91;box-shadow:0 0 23px #ffcd5a66;background:linear-gradient(125deg,#634124,#13282a);gap:16px}
-.hero .hand span{width:min(6.6cqw,12cqh)}
+.hand>span{width:min(3.8cqw,7cqh)}
+.hand>span:first-child{transform:rotate(-6deg)}
+.hand>span:last-child{transform:rotate(5deg)}
+.hero{border:2px solid #ffdf91;box-shadow:0 0 23px #ffcd5a66;background:linear-gradient(125deg,#634124,#13282a);gap:16px}
+.mission .hero{position:relative;transform:none;left:auto;top:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);grid-column:1;width:100%;padding:10px 3%;gap:10px;text-align:left;font-size:clamp(13px,1.4vw,22px)}
+.hero .plate{grid-column:2;grid-row:1}
+.hero .hand{grid-column:3;grid-row:1}
+.hero .hand>span{width:clamp(46px,min(14vw,6.5vw + 30px,10svh),125px)}
+.mission .hero .paid{bottom:auto;right:4%}
+.mission .avatar{display:block;flex:none;width:clamp(30px,4.5cqw,74px);aspect-ratio:1;border-radius:50%;background:url(/gdy/avatars.webp) 0 0/300% 300%;box-shadow:0 0 0 2px #789e91}
+.mission .pending .avatar{box-shadow:0 0 0 2px #ffe7a5,0 0 10px #ffac45}
+.mission .controls .primary{font-size:18px}
+.accord #leavePractice{border:1px solid #caa564;border-radius:18px;color:#fff1cf;background:#103731;padding:22px}
+#leavePractice h2{margin:0}
+#leavePractice form{display:flex;gap:12px}
+#leavePractice button{flex:1;min-height:46px;background:linear-gradient(#235d50,#123f37);border:1px solid #d1b47e;border-radius:12px;color:#fff3d2;font-weight:700}
+#leavePractice button:focus-visible{outline:2px solid #ffe09a;outline-offset:3px}
+#leavePractice p{margin:12px 0 18px}
+#leavePractice [value=leave]{background:#823a29}
+#leavePractice::backdrop{background:#001714bb}
 .n{top:10%}.nw{top:17%;left:24%}.ne{top:17%;left:76%}
 .w{left:11%}.e{left:89%}
-.paid{position:absolute;bottom:-14px;right:5%;background:#6b251f;border:2px dashed #ffdb92;color:white;border-radius:22px;min-width:32px;padding:3px 7px;font-weight:bold}
-.mission aside,.controls{border:1px solid var(--rim);background:#0a1e26e8;border-radius:18px;padding:clamp(14px,1.4vw,25px)}
-.mission aside{grid-column:2;grid-row:1/3}
+.paid{position:absolute;bottom:0;right:5%;background:#6b251f;border:2px dashed #ffdb92;color:white;border-radius:22px;min-width:32px;padding:3px 7px;font-weight:bold}
+.mission aside,.controls{border:1px solid var(--rim);background:#0a1e26e8;border-radius:18px;padding:clamp(10px,1vw,16px)}
+.mission aside{grid-column:2;grid-row:1/4}
 .mission h3{font-size:22px;margin-bottom:12px}
 .record{display:grid;gap:4px;padding:12px 0;border-top:1px solid #b2d9cf21;color:#d3ede5}
 .record b{color:#ebca8b;font-size:14px}
@@ -60,25 +75,27 @@ dialog::backdrop{overflow:hidden}
   .mission aside{grid-column:1;grid-row:auto;order:3}
 }
 @media(max-width:680px){
-  .felt{height:clamp(390px,52svh,510px)}
+  .felt{height:clamp(340px,45svh,480px)}
   .rail{inset:5% 3%;border-radius:40% / 27%}
-  .agent{width:31%;padding:6px 3px;flex-direction:column;gap:4px;font-size:12px}
+  .agent{width:31%;padding:6px 3px;flex-wrap:wrap;gap:4px;font-size:12px}
   .agent .plate{max-width:100%}
-  .agent .hand span{width:6cqw}
-  .hero{flex-direction:row;width:72%;gap:12px;font-size:14px}
-  .hero .hand span{width:14cqw}
-  .nw{left:17%;top:14%}.ne{left:83%;top:14%}.n{top:11%}
-  .w,.e{top:33%;width:29%}.w{left:15%}.e{left:85%}
-  .w .hand,.e .hand{display:none}
+  .felt .paid{line-height:1.15;right:8%}
+  .mission .hero{gap:6px;padding-inline:8px}
+  .mission .hero .avatar{width:30px}
+  .mission .hero .paid{right:5%}
+  .felt .agent .hand>span{width:6cqw}
+  .nw{left:17%;top:14%}.ne{left:83%;top:14%}.n{top:14%}
+  .w,.e{top:42%;width:31%}.w{left:16%}.e{left:84%}
   .count3 .nw{left:27%;width:40%}.count3 .ne{left:73%;width:40%}
-  .middle{top:55%;gap:9px}
-  .spread{gap:4px}.spread>*{width:min(16cqw,15cqh)}
+  .middle{top:73%;gap:6px}
+  .count3 .middle{top:62%}
+  .spread{gap:4px}.spread>*{width:min(13cqw,13cqh)}
   .intel{font-size:13px;padding:4px 8px}
-  .controls{padding:12px 4px;gap:12px}
-  .tokens{gap:4px}
+  .controls{padding:10px 4px;gap:10px}
+  .tokens{gap:4px;flex-wrap:wrap}
   .accord .mission button.chip{width:clamp(44px,13vw,60px);font-size:18px;border-width:3px}
   .mission .primary{width:90%}
-  .paid{right:0;bottom:-9px;min-width:24px;padding:1px 3px}
+  .paid{right:0;bottom:-17px;min-width:24px;padding:1px 3px}
 }
 .accord #guide{width:min(92vw,620px);max-width:none;max-height:88vh;max-height:88dvh;overflow:auto;padding:0 clamp(16px,3vw,30px) 22px;background:#0c2430;border:1px solid #dbb5728c;box-shadow:0 18px 80px #000a}
 .accord #guideTitle{font-size:clamp(21px,2vw,27px);color:#ffe0a1;line-height:1.4;margin:0;background:#0c2430}
@@ -107,30 +124,29 @@ dialog::backdrop{overflow:hidden}
 .accord .outcome #again{margin:10px auto 0}
 .mission .outcome{font-variant-numeric:tabular-nums}
 @media(min-width:1051px){
-  .mission aside{max-height:calc(clamp(410px,60svh,825px) + 175px);overflow:auto}
+  .mission aside{max-height:calc(clamp(345px,49svh,750px) + 320px);overflow:auto}
   .mission .outcome{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 18px}
   .mission .outcome h3{grid-row:1/3;margin:0}
   .mission .outcome #again{grid-column:2;grid-row:3}
 }
 @media(min-width:681px){
-  .mission .agent{font-size:clamp(16px,1.65cqw,26px);padding:12px 8px}
-  .agent .hand span{width:min(5.2cqw,10cqh)}
-  .mission .hero{width:36%}
-  .hero .hand span{width:min(6.6cqw,12cqh)}
+  .mission .agent{font-size:clamp(16px,1.65cqw,26px);padding:8px}
+  .felt .agent .hand>span{width:min(5.2cqw,10cqh)}
   .mission :is(.nw,.ne,.n){width:30%;top:15%}
   .count6 .nw{left:17%}.count6 .ne{left:83%}
   .mission .count3 :is(.nw,.ne){width:36%;top:16%}
-  .count3 :is(.nw,.ne) .hand span{width:min(6.6cqw,12cqh)}
+  .count3 :is(.nw,.ne) .hand>span{width:min(6.6cqw,12cqh)}
   .mission .count3 .agent{font-size:clamp(18px,1.9cqw,29px)}
-  .mission :is(.w,.e){width:23%;flex-direction:column}
+  .mission :is(.w,.e){width:23%;flex-wrap:wrap;top:62%}
   .agent.w{left:12%}.agent.e{left:88%}
-  .mission .paid{min-width:42px;font-size:22px}
+  .mission .paid{min-width:38px;font-size:clamp(15px,1.3vw,22px)}
+  .felt .paid{transform:translateY(80%)}
   .mission .shown{font-size:16px}
   .mission .shown [role=img]{width:46px;flex:none}
 }
 @media(max-width:680px){
   .accord:has(:is(#play,#match):not([hidden])) main{padding-inline:10px}
-  .mission .count3 :is(.nw,.ne){font-size:15px;width:45%;top:17%}
-  .count3 :is(.nw,.ne) .hand span{width:10cqw}
+  .mission .count3 :is(.nw,.ne){font-size:15px;width:45%;top:20%}
+  .count3 :is(.nw,.ne) .hand>span{width:10cqw}
   .mission .agent strong{line-height:1.18}
 }

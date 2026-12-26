@@ -7,7 +7,6 @@
   const beep = (freq, dur, type, vol) => ArcadeKit.beep(freq, dur, type, vol, sound);
   const toast = (msg, ms) => ArcadeKit.toast(msg, ms);
   let state = Z.create(), aiTimer = null, compareOpen = false;
-  ArcadeKit.deck($('#deck'));
 
   function seatInner(i) {
     const p = state.players[i];
@@ -58,7 +57,8 @@
     if (state.turnCount >= state.players.length && aliveOpponents.length) {
       const cmp = document.createElement('button');
       cmp.className = 'target';
-      cmp.textContent = '比牌（付 ' + (cost * 2) + '）';
+      cmp.setAttribute('aria-expanded', String(compareOpen));
+      cmp.textContent = compareOpen ? '取消比牌' : '比牌（付 ' + (cost * 2) + '）';
       cmp.onclick = () => { compareOpen = !compareOpen; renderActions(); };
       box.append(cmp);
       if (compareOpen) {
@@ -103,7 +103,15 @@
       ov.hidden = false;
       const w = state.players[state.winner];
       $('#overTitle').textContent = w.name + '赢得底池 ' + state.wonPot;
-      globalThis.ArcadeShowdown?.solo(state,Z,null,{hands:state.players.map(p=>p.cards),label:ArcadeShowdown.face,title:state.players[state.winner]?.name+' 获胜'});
+      globalThis.ArcadeShowdown?.show({
+        title: $('#overTitle').textContent,
+        rows: state.players.map((p, i) => ({
+          name: p.name, hand: p.cards.map(ArcadeShowdown.face),
+          place: Z.evaluate(p.cards).name + (i === state.winner ? ' · 赢家' : p.folded ? ' · ' + p.last : ''),
+          score: (i === state.winner ? state.wonPot : 0) - p.bet, total: p.chips
+        })),
+        actions: [$('#backHome'), $('#restart'), $('#nextHand')]
+      });
       ZjhCards.results($('#results'), state.players, state.winner, i => state.players[i].name);
     } else {
       ov.hidden = true;
@@ -139,9 +147,9 @@
 
   function doAct(action) {
     if (state.phase !== 'betting' || state.turn !== 0) return;
-    compareOpen = false;
     const res = Z.act(state, action);
     if (!res.ok) { toast(res.error || '当前不能这样操作'); return; }
+    compareOpen = false;
     beep(action.type === 'raise' ? 520 : action.type === 'fold' ? 220 : 420, 0.04, 'triangle', 0.04);
     afterStep();
   }
@@ -191,15 +199,35 @@
     };
     $('#join').onclick = () => entry.join({name: nick.value, submit: entry.launch});
   }
-  $('#nextHand').onclick = () => newHand();
-  $('#restart').onclick = () => start();
-  $('#backHome').onclick = () => {
+  // This dedicated table does not register ArcadeTable.watch.
+  const leave = $('#leave');
+  function confirmExit(label, proceed) {
+    if ($('#play').hidden || state.phase !== 'betting') return proceed();
+    clearTimeout(aiTimer);
+    leave.returnValue = '';
+    $('#leaveTitle').textContent = label + '？';
+    $('#confirmLeave').textContent = '确认' + label;
+    leave.onclose = () => {
+      if (leave.returnValue === 'leave') proceed();
+      else scheduleAI();
+    };
+    leave.showModal();
+  }
+  const up = $('header a');
+  up.addEventListener('click', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || $('#play').hidden || state.phase !== 'betting') return;
+    e.preventDefault();
+    confirmExit('离开', () => location.assign(up.href));
+  });
+  $('#nextHand').onclick = () => { if (state.phase === 'over') newHand(); };
+  $('#restart').onclick = () => confirmExit('重新开局', start);
+  $('#backHome').onclick = () => confirmExit('返回菜单', () => {
     clearTimeout(aiTimer);
     $('#play').hidden = true; $('#home').hidden = false;
     window.ArcadeSolo?.active(false);
-  };
+  });
   $('#guideBtn').onclick = () => {
-    const d = $('#guide'); d.showModal();
+    const d = $('#guide'); d.onclose = () => $('#guideBtn').focus({preventScroll:true}); d.showModal();
     window.ArcadeSolo?.guide?.('#guideTitle', '#guideClose');
   };
   $('#guideClose').onclick = () => $('#guide').close();

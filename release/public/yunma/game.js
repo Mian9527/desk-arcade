@@ -4,8 +4,9 @@
   const {names,tables,tile}=E;
   const key='yunma.series.v1',soundKey='yunma.sound';
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let s=null,saved=null,mode='bird',bonus=false,live=false,sound=true,audio=null;
-  let timer,fast=false,sort=true,selected=-1,tip='',ordered=[],options=[],previous='',resumeWhenClosed=false;
+  let timer,fast=false,sort=true,selected=-1,tip='',ordered=[],options=[],previous='';
   const points=n=>n>0?'+'+n:String(n);
   function report(t){$('notice').textContent=t}
   function trouble(){report('本机无法保存，进度仅在此页有效')}
@@ -49,7 +50,7 @@
     active(false);s=null;sheet.close();
     const info=tables[mode],done=saved?.round===8&&saved?.result;
     const list=['bird','spring','snow','mix'].map(k=>button('mode-'+k,tables[k].name,mode===k?'on':'')).join('');
-    app.innerHTML=`<section class="welcome"><div class="poster"></div>
+    app.innerHTML=`<section class="welcome">
       <div class="intro">
         <div class="kicker">洱 海 晴 岚　 ✦　 四 人 桌</div>
         <h1>云南麻将<small>滇</small></h1>
@@ -94,14 +95,18 @@
     const table=tables[s.mode],mine=s.actor===0,playing=mine&&s.phase==='play';
     options=mine?E.choices(s):[];
     ordered=s.hands[0].slice();
-    const drawn=s.turn===0&&s.phase==='play'&&s.draw!=null?ordered.pop():null;
+    const drawn=playing&&s.turn===0&&s.draw!=null?ordered.lastIndexOf(s.draw):-1;
+    if(drawn>=0)ordered.splice(drawn,1);
     if(sort)ordered.sort((a,b)=>a-b);
-    if(drawn!=null)ordered.push(drawn);
-    const hand=ordered.map((t,i)=>'<button aria-label="'+tile(t)+(t===table.wild?' 百搭':'')+'" class="piece '+(i===selected?'chosen ':'')+(drawn!=null&&i===ordered.length-1?'drawn':'')+'" data-act="tile-'+i+'" '+(!playing?'disabled':'')+'>'+chip(t)+'</button>').join('');
+    if(drawn>=0)ordered.push(s.draw);
+    const hand=ordered.map((t,i)=>'<button aria-label="'+tile(t)+(t===table.wild?' 百搭':'')+'" class="piece '+(i===selected?'chosen ':'')+(drawn>=0&&i===ordered.length-1?'drawn':'')+'" data-act="tile-'+i+'" '+(!playing?'disabled':'')+'>'+chip(t)+'</button>').join('');
     let msg=mine?({play:'选一张牌，再点一次打出',claim:'有人出牌，请选择回应',tail:'杠成了，选一张明牌补摸'}[s.phase]):names[s.actor]+' 正在思考…';
-    if(mine&&s.phase==='claim'&&s.last.rob)msg='有人补杠，可以抢杠胡';
     if(mine&&options[0]?.win)msg='可以胡！'+options[0].win.parts.join(' · ');
     let detail=s.log[0]||'庄家先出牌';
+    if(mine&&s.phase==='claim'){
+      detail=names[s.last.from]+(s.last.rob?' 补杠 ':' 打出 ')+tile(s.last.t);
+      if(s.last.rob)msg='可以抢杠胡';
+    }
     if(playing&&selected>=0){
       const t=ordered[selected],list=E.waits(E.view(s,0),t);
       msg='选中 '+tile(t)+(t===table.wild?' · 打出失去百搭':'');
@@ -162,16 +167,15 @@
       button('continue','继续对局','gold')+button('restart','重新开局')+button('help','玩法')+button('home','回菜单'));
   }
   function help(){
-    if(live){previous='play';resumeWhenClosed=true}
-    else resumeWhenClosed=false;
-    open('茶社牌谱',$('guide').innerHTML,button('back',resumeWhenClosed?'继续对局':'返回','gold'));
+    if(live)previous='play';
+    open('云南麻将 · 玩法',$('guide').innerHTML,button('back','返回','gold'));
     window.ArcadeSolo?.guide?.('#caption');
     $('example').innerHTML=[[0,1,2],[12,13,14],[22,22,22],[27,27,27],[31,31]].map(a=>'<span class="group">'+a.map(t=>chip(t)).join('')+'</span>').join('');
   }
   function scores(){
-    return '<table><thead><tr><th>局</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+
+    return '<table><thead><tr><th>局（分）</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+
       s.books.map((a,i)=>'<tr><td>'+(i+1)+'</td>'+a.map(n=>'<td>'+points(n)+'</td>').join('')+'</tr>').join('')+
-      '<tr><th>总计</th>'+s.scores.map(n=>'<th>'+points(n)+'</th>').join('')+'</tr></tbody></table>';
+      '<tr><th>累计</th>'+s.scores.map(n=>'<th>'+points(n)+'</th>').join('')+'</tr></tbody></table>';
   }
   function finish(){
     globalThis.ArcadeShowdown?.solo(s,E,names,{tiles:true});
@@ -195,9 +199,13 @@
     persist();chime('start');run();
   }
   function back(){
+    const fromGuide=sheet.querySelector?.('#example');
     sheet.close();
     if(previous==='done')finish();
-    else if(previous==='pause'){live=true;pause()}
+    else if(previous==='pause'){
+      showPause();
+      if(fromGuide)sheet.querySelector('[data-act="help"]')?.focus();
+    }
     else if(previous==='play'){run()}
     else menu();
   }
@@ -213,7 +221,13 @@
       try{localStorage.setItem(soundKey,sound?'on':'off')}catch{trouble()}
       return;
     }
-    if(id==='home'){previous='';menu();return}
+    if(id==='home'&&s&&!s.result){
+      previous='pause';
+      const note=s.limit===8?'八局会将离开牌桌，可从菜单继续已保存的进度。':'本局尚未结束，回菜单后无法继续本局。';
+      open('离开牌桌？','<p>'+note+'</p>',button('back','取消')+button('leave','确认离开','red'));
+      return;
+    }
+    if(id==='home'||id==='leave'){previous='';menu();return}
     if(id==='help'){help();return}
     if(id==='back'){back();return}
     if(id==='continue'){sheet.close();previous='';run();return}
@@ -264,10 +278,12 @@
     if(s.actor!==0)return;
     if(e.code==='KeyH'){act('hint');return}
     if(s.phase!=='play')return;
+    if(e.key==='Escape'){selected=-1;tip='';render();return}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault();
       choose((selected<0?(e.key==='ArrowRight'?0:ordered.length-1):selected+(e.key==='ArrowRight'?1:-1)+ordered.length)%ordered.length);
-    }else if(e.key==='Enter'&&selected>=0&&!e.target.closest('button,a')){
+    }else if(e.key==='Enter'&&!e.target.closest('button,a')){
+      if(selected<0){tip='请先选一张手牌，再按回车打出';render();return}
       e.preventDefault();act('discard');
     }
   });

@@ -152,7 +152,7 @@ test('拒写和坏档时仍能玩，暂停清定时器，续玩和重开可操�
     return nodes[q]??={focus(){},contains(){return true}};
   }};
   const source=require('node:fs').readFileSync(require.resolve('../release/public/wsk/game.js'),'utf8');
-  require('node:vm').runInNewContext(source,{
+  require('node:vm').runInNewContext(source,{Cards:require('./deck-fixture.cjs')('wsk',window),
     window,document,setTimeout(fn){timers.set(++id,fn);return id},clearTimeout(i){timers.delete(i)},
     localStorage:{getItem(){return 'bad'},setItem(){throw Error('denied')}}
   });
@@ -166,7 +166,11 @@ test('拒写和坏档时仍能玩，暂停清定时器，续玩和重开可操�
   handlers.blur();assert.ok(!live);assert.equal(timers.size,0);
   click('continue');assert.ok(live);
   handlers['arcade-pause']();assert.ok(!live);
-  click('menu');assert.match(nodes.main.innerHTML,/继续游戏/);
+  click('menu');assert.match(nodes['#panel'].innerHTML,/确认离开/);
+  click('close');assert.match(nodes['#panel'].innerHTML,/继续游戏/);
+  click('continue');click('rules');assert.ok(!live);
+  click('close');assert.ok(live);
+  click('pause');click('menu');click('leave');assert.match(nodes.main.innerHTML,/继续游戏/);
   click('resume');assert.ok(live);
   click('pause');click('restart');click('yes');assert.ok(live);
   assert.match(nodes.main.innerHTML,/27 张/);

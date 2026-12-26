@@ -18,7 +18,7 @@ small{display:block;color:var(--mist);font-size:.82rem}
 .gold{background:linear-gradient(170deg,#ffe6a1,#efa357);color:#402718;border-color:#ffde94;box-shadow:inset 0 1px #fff5cc,0 4px 0 #97532e,0 .4rem 1.4rem #03171c66}
 .on,.continue{background:#165957;color:#ffdc92;border-color:#efc174}
 .menu{position:relative;isolation:isolate;max-width:95rem;min-height:calc(100dvh - var(--bar));margin:auto;overflow:hidden;display:flex;align-items:center;padding:2rem 6vw 4rem}
-.art{position:absolute;z-index:-1;right:0;top:0;width:78%;height:100%;background:url(cover.webp) center right/contain no-repeat;mask-image:linear-gradient(to right,transparent,#000 39%,#000 91%,transparent),linear-gradient(transparent 1%,#000 13%,#000 85%,transparent);mask-composite:intersect;animation:rise .6s ease-out}
+
 .menu article{width:min(29rem,43vw);text-shadow:0 2px 7px #04232d}
 .eyebrow{color:#8bdcc6;letter-spacing:.24em;font-weight:700;font-size:.83rem}
 h1{font-size:clamp(5rem,7.2vw,8rem);line-height:1.26;letter-spacing:.04em;text-shadow:0 5px 0 #883f29,0 8px 30px #01191f}
@@ -109,7 +109,7 @@ footer{margin-top:1.3rem;justify-content:center;flex-wrap:wrap}
  nav button,a,.ledger button,.handtop button{padding:.45rem .45rem}
  .menu{padding:1rem 5vw 5rem;align-items:flex-start}
  .menu article{width:100%;max-width:33rem;margin:auto}
- .art{height:clamp(210px,71vw,365px);width:100%;top:0;mask-image:linear-gradient(90deg,transparent,#000 56%),linear-gradient(#000 50%,transparent 100%);background-position:top right}
+
  .eyebrow{font-size:.8rem;letter-spacing:.09em}
  h1{margin:1.5rem 0 1rem;font-size:clamp(3rem,12vw,5.3rem)}
  .intro{max-width:88%;background:#05232cce;border-radius:.55rem;padding:.5rem .65rem;margin-bottom:1rem}
@@ -156,7 +156,7 @@ footer{margin-top:1.3rem;justify-content:center;flex-wrap:wrap}
  .played,.hand{--w:3.1rem;--h:3.8rem;flex-wrap:nowrap;margin:.25rem auto}
  .hand{margin-top:1rem}.card{flex:1 1 0}.card b,.card i{font-size:1.15rem;width:1.5rem}.card em{font-size:1.1rem}
  .pot b{font-size:1rem}.score:after{bottom:.16rem}#controls{padding-top:.3rem}.actions{padding:0 7rem}
- .menu article{width:max(305px,52%);margin-left:0}.art{height:100%;width:70%;background-position:center}
+ .menu article{width:max(305px,52%);margin-left:0}
 }
 @media(max-height:650px){
  #veil{padding-bottom:4.5rem}#panel{max-height:calc(100dvh - 5.5rem)}
@@ -172,4 +172,44 @@ footer{margin-top:1.3rem;justify-content:center;flex-wrap:wrap}
  .desc p{margin:.15rem 0;min-height:0}
  .tabs button,.start button{padding-block:.45rem}
  .start{margin-top:.5rem}
+}
+
+html[data-cabinet=wsk] body>header{position:relative}
+html[data-cabinet=wsk] .menu .start button{min-height:58px;font-size:22px}
+@media(max-width:760px){
+  html[data-cabinet=wsk] .menu[data-launch-scene]::before{background-position:85% top!important}
+  html[data-cabinet=wsk] .menu article[data-launch-title]:not([hidden]){inset-block:auto 16px!important;max-height:calc(100dvh - 78px)!important}
+}
+.board .center .played{width:100%;padding:0;flex-wrap:nowrap;--w:min(10vw,8dvh,76px);--h:calc(var(--w)*1.4)}
+.board .played .card{flex:0 1 var(--w);max-width:var(--w);min-width:0}
+.board .played .card:last-child{flex-shrink:0}
+.board .played .card::before,.board .played .card::after{content:none}
+.board .played gdy-face{display:block;width:var(--w);height:var(--h)}
+@media(max-height:530px) and (orientation:landscape){
+  /* Keep the whole score line clear of the collapsed chat button. */
+  html[data-table-open] [data-table-layout=cards] #controls .handtop[data-table-part=utility]{
+    right:52px;width:14%;max-width:14%;max-height:32dvh;line-height:1.25
+  }
+  /* Reserve the same right gutter for a full single row of cards. */
+  html[data-table-open] .board[data-table-layout=cards] #controls .hand[data-table-part=hand]{
+    --area:calc(68vw - 112px);
+    --card-width:min(calc(14dvh / var(--rows,1)),calc(var(--area) * 3 / var(--cols,1)))
+  }
+}
+/* Seat plays change the usable height even without a viewport resize. */
+html[data-table-open] .board[data-table-layout=cards] .center[data-table-part=middle]{
+  container:wsk-trick / size;height:var(--middle-room,32dvh);
+  display:grid;grid-template-columns:40% minmax(0,1fr);align-content:center;
+  gap:0 4px;padding:0;border-radius:0;line-height:1.2
+}
+.board .center[data-table-part=middle] .played{
+  grid-area:1/1/3/2;margin:0;
+  --w:min(10vw,8dvh,76px,calc(100cqh / 1.4))
+}
+.board .center .pot b,.board .center .call{font-size:inherit}
+@container wsk-trick (min-height:9em){
+  .board .center[data-table-part=middle] > :is(.pot,.played,.call){grid-area:auto/1/auto/-1}
+  .board .center[data-table-part=middle] .played{
+    margin:.3em 0;--w:min(10vw,8dvh,76px,calc((100cqh - 5em) / 1.4))
+  }
 }

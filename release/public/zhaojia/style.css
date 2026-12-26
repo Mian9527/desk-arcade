@@ -55,7 +55,7 @@ body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 50% 28%,#
 .who b.lord{color:#ffcc80}
 .middle{font-size:15px;color:#ffdc99;text-align:center;margin:4px 0}
 .backs,.seat .spread{min-height:66px;display:flex;justify-content:center;align-items:center;padding-top:6px;color:#bfdfd4}
-.backs i{width:33px;height:45px;background:repeating-linear-gradient(45deg,#99483a 0 3px,#b45d45 4px 6px);border:2px solid #eed4a2;border-radius:5px;box-shadow:1px 3px 4px #0426337a}
+.backs i{width:33px;height:45px;background:var(--poker-back);border:2px solid #eed4a2;border-radius:5px;box-shadow:1px 3px 4px #0426337a}
 .backs i:first-child{transform:rotate(-12deg)}
 .backs i+i{margin-left:-13px}
 .backs i:last-child{transform:rotate(12deg)}
@@ -70,15 +70,11 @@ body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 50% 28%,#
 #shell .card.red{color:#b9342b}
 #shell .card.main{border-color:#f6bb54;background:linear-gradient(135deg,#ffe19d,#fff8e2 62%)}
 #shell .card i{font:inherit;font-size:1.05em}
-#shell .card em,#shell .card small{position:absolute;font:700 11px/1 system-ui;bottom:2px;right:2px}
-#shell .card small{bottom:auto;right:auto;top:-2px;left:-2px;background:#a85b1b;padding:2px 3px;color:#fff3be;border-radius:6px 1px}
-#shell .newcard{position:absolute;top:-2px;right:-2px;background:#176558;color:white;font:700 10px/1 system-ui;padding:2px;border-radius:1px 6px}
 #shell .card:enabled:hover{border-color:var(--mint);transform:translateY(-4px)}
 #shell .card.chosen,#shell .card.chosen:hover{transform:translateY(-12px);border-color:#79ffdc;box-shadow:0 4px 0 #19bd98,0 0 16px #69ffda99;background:#bdffea}
 #shell .card:disabled{opacity:1}
 #shell .hand:has(:enabled) .card:disabled:not(.chosen){filter:brightness(.65)}
 #shell .card.mini{width:40px;height:58px;font-size:18px;box-shadow:0 2px 0 #b6966c;border-radius:6px;animation:arrive .18s ease-out}
-#shell .mini em,#shell .mini small{display:none}
 .result{max-width:1000px;padding:clamp(26px,4.5vw,80px);background:radial-gradient(ellipse at top right,#266359,transparent 66%),#0c2e39}
 #shell .result h1{font-size:clamp(30px,4vw,60px);margin:24px 0}
 .summary{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:30px 0}
@@ -148,7 +144,6 @@ body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 50% 28%,#
  .handbar{font-size:12px;padding:5px 0 15px}
  .hand{gap:13px 3px}
  #shell .hand .card{width:calc((100% - 27px)/10);min-width:30px;height:clamp(54px,15.5vw,76px);font-size:clamp(16px,4.6vw,22px);border-radius:6px}
- #shell .card em,#shell .card small{font-size:9px;padding:1px}
  #shell .card.chosen,#shell .card.chosen:hover{transform:translateY(-8px)}
  .modal{padding:17px}
  .result{margin-top:12px;padding:20px}
@@ -196,5 +191,28 @@ body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 50% 28%,#
  .hand{gap:12px 5px}
  #shell .hand .card{height:51px;width:min(5.08vw,45px);font-size:16px}
  #shell .card.chosen,#shell .card.chosen:hover{transform:translateY(-7px)}
- #shell .card em,#shell .card small{font-size:9px}
 }
+/* Keep the shared fixed menu independent of the poster animation. */
+.home:has(>[data-launch-title]){animation:none;overflow:visible}
+#shell .modal:has(.arcade-guide-close)>.buttons button{width:100%;min-height:52px}
+#shell .hand .card .tags{
+ position:absolute;bottom:5%;left:3%;display:grid;gap:1px;pointer-events:none;
+ font:700 clamp(10px,.85vw,15px)/1.1 system-ui;color:#fff5bf
+}
+.tags>span{background:#85381d;padding:1px 2px;border-radius:3px}
+.tags>.newcard{background:#176558;color:white}
+.mini .tags{display:none}
+@media(max-width:640px),(max-height:530px){
+ #shell .hand .card .tags{font-size:9px;line-height:1}
+ .tags>span{padding:0 1px}
+}
+@media(max-width:640px) and (orientation:portrait){
+ /* Keep a stable action row clear of the floating chat button. */
+ #shell .actions>.buttons:not(:empty){flex:0 0 100%;padding-right:44px;justify-content:center}
+ #shell #game .actions>.buttons button:not([hidden]){padding-inline:.55em}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #shell #game .handbar button{white-space:normal;font-size:11px;padding:4px}
+}
+.home:has(>[data-launch-title])>.poster{display:none}
+#shell:has(.home>[data-launch-title]) header{position:relative}

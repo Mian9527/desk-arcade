@@ -3,7 +3,7 @@ const {button,choice,seat}=require('./online-utils.cjs');
 const {seed}=require('./online-card-utils.cjs');
 const games={};
 const levels=(n,title='关卡')=>choice(title,...Array.from({length:n},(_,i)=>[i,'第 '+(i+1)+' 关']));
-function add(id,help,options,setup,scripts=id==='klondike'?['deals.js','engine.js']:['engine.js']){
+function add(id,help,options,setup,scripts=['engine.js']){
   games[id]={kind:'coop',max:4,seats:(_,n)=>Math.max(2,n),cooperative:true,help,options,
     scripts:[...scripts,'/online-coop.js'],
     create(opts,n){
@@ -84,7 +84,11 @@ add('nonogram','按行列边缘的数字填色。每个数字代表一段连续�
     answer:a=>requireMove(Array.isArray(a)&&a.length===2&&Number.isInteger(a[0])&&g.cells[a[0]]===0&&e.mark(g,a[0],a[0],a[1])),
     actions:g.history.length?[undo(()=>e.undo(g))]:[],finish:({won:win,lost:'失误达到三次'})[g.status]});
 });
-add('klondike','大家共用一副牌。先点来源牌列，再点高亮的目标列。牌列按红黑交错递减，空列只收 K。上方四个收牌位按花色从 A 到 K 递增。',{
+add('klondike',
+  '两至四人共用一副牌。房主可选残局或完整牌局，设置每次翻单张或三张。把 52 张牌全部移到上方四个回收位就合作通关。'+
+  '【移牌】先点来源列，再点高亮目标，标记显示会移几张。七列明牌按红黑交错、点数递减相接，空列只能放 K 或以 K 开头的一串牌。移开最后一张明牌会自动翻开下面的暗牌。'+
+  '【翻牌】点牌堆翻牌，只能使用弃牌堆顶牌。牌堆空后可重新翻牌。每个回收位只收同花色，按 A 到 K 逐张递增。'+
+  '【协作】所有人都能操作，同一局面只接受最先成功的一步。遇到死局提示可点「撤销上一步」另找走法。走满 2400 步仍未收齐，本局结束。',{
   mode:choice('牌局',['short','残局'],['full','完整牌局']),draw:choice('翻牌',[1,'单张'],[3,'三张'])
 },(e,{mode,draw})=>{
   const g=e.create({mode,draw,id:seed()%e.size(mode,draw)});
@@ -98,11 +102,12 @@ add('klondike','大家共用一副牌。先点来源牌列，再点高亮的目�
     });
     if(s.stock.length||s.w.length)actions.push(button(s.stock.length?'翻牌 · 余 '+s.stock.length:'重新翻牌',()=>e.play(g,'.')));
     if(g.moves.length)actions.push(undo(()=>e.undo(g)));
-    return {status:`归位 ${e.banked(s)}/52 · ${g.moves.length} 步 · ${e.score(g)} 分`,board:{piles},actions,
+    return {status:`归位 ${e.banked(s)}/52 · ${g.moves.length} 步 · ${e.score(g)} 分`,
+      board:{piles,stock:s.stock.length,dead:e.stuck(s)},actions,
       answer:code=>requireMove(typeof code==='string'&&/^[1-7wabcd][1-7abcd]$/.test(code)&&e.play(g,code)),
       finish:e.won(s)?win:g.moves.length>=2400?'达到本桌步数上限':''};
   };
-});
+},['deals.js','engine.js','/gdy/rules.js','/gdy/cards.js','faces.js']);
 add('cascade','点列投下下一块彩陶。按本关要求凑直线或三角，消除后转动窑盘并结算连锁。可选旋转方向和换色。',{
   level:levels(30)
 },(e,{level})=>{

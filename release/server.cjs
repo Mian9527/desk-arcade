@@ -111,7 +111,7 @@ loadAssets(root,'/');
 // the network client and the public renderer for the selected game.
 const roomPage=assets.get('/online.html').buf.toString();
 assets.delete('/online.html');
-for(const {id,title} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
+for(const {id,title,category} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
   const spec=onlineGames[id];
   if(!spec)continue;
   const url='/'+id+'/',local=assets.get(url+'index.html').buf.toString();
@@ -124,12 +124,16 @@ for(const {id,title} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
   const cover=['/art/'+id+'-cover.webp',url+'cover.webp',url+'cover.svg',url+'art/keyart.jpg'].find(p=>assets.has(p));
   const scripts=spec.kind==='flight'?['engine.js','map.js']:spec.kind==='tiles'?['/mahjong/tiles.js','/online-table.js']:spec.scripts||[];
   const guide=spec.guide?local.match(/<dialog id="guide"[\s\S]*?<\/dialog>/)?.[0]:'';
-  const page=roomPage.replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
+  const template=category==='table'?roomPage.replace('<body>','<body data-table-entry>'):roomPage;
+  const page=template.replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
     .replace(/<dialog id="guide"[\s\S]*?<\/dialog>/,fallback=>guide||fallback)
     .replace('<!-- canvas -->',spec.canvas?`<canvas id="sheet" width="${spec.canvas[0]}" height="${spec.canvas[1]}" aria-label="${title}"></canvas>`:'')
     .replace('<!-- renderer -->',(['captain','spy','pawpark','highrise'].includes(id)?'<link rel="stylesheet" href="style.css">':'')+scripts.map(s=>`<script defer src="${s}"></script>`).join(''));
   addAsset(url+'online.html',Buffer.from(page),'.html');
 }
+// Match real deck families, including the classics listed outside the regional catalog.
+const pokerTables=new Set(['gdy','klondike','hearts','cribbage','gin','whist','eights','spider','freecell','zhajinhua','douniu','accord',
+  ...catalog.filter(g=>g.family==='cards').map(g=>g.id)]);
 // Attach the same guide controller to every game, including second-level pages.
 for(const id of Object.keys(services)){
   for(const page of ['index','online','shared']){
@@ -147,7 +151,13 @@ for(const id of Object.keys(services)){
       ? '<link rel="stylesheet" href="/seat-plays.css"><script defer src="/seat-rivers.js"></script>' : '';
     const showdown=plays||rivers||['mahjong','holdem','douniu','zhajinhua','shisanzhang','accord','twentyfour'].includes(id)
       ? (rivers||id==='mahjong'?'<script src="/meld-faces.js"></script>':'')+'<link rel="stylesheet" href="/showdown.css"><script src="/showdown.js" data-game="'+id+'"></script>' : '';
-    const script=showdown+plays+rivers+layout+`<script defer src="/manual.js" data-title="${title}"></script>`;
+    const deck=pokerTables.has(id)?(html.includes('href="/gdy/cards.css"')?'':'<link rel="stylesheet" href="/gdy/cards.css">')+
+      (id==='gdy'||html.includes('src="/gdy/cards.js"')?'':'<script src="/gdy/rules.js"></script><script src="/gdy/cards.js"></script>'):'';
+    const cardBoard=plays&&pokerTables.has(id);
+    const table=rivers||cardBoard?(rivers&&page==='online'?'<link rel="stylesheet" href="/mahjong/tiles.css">':'')+
+      '<link rel="stylesheet" href="/game-table.css">'+(rivers?'<script src="/regional-tiles.js"></script>':'')+
+      `<script src="/game-table.js" data-kind="${rivers?'tiles':'cards'}" data-game="${id}" data-online="${page==='online'?1:0}"></script>`:'';
+    const script=deck+showdown+plays+rivers+table+layout+`<script defer src="/manual.js" data-title="${title}"></script>`;
     addAsset(url,Buffer.from(html.replace('</head>',script+'</head>')),'.html');
   }
 }

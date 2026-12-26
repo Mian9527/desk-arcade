@@ -39,7 +39,7 @@ button.primary:disabled{filter:saturate(.25)}
   button:not(.card):not(:disabled):hover,a:hover{filter:brightness(1.11);border-color:currentColor}
   .hand button.card:not(:disabled):hover{translate:0 -.3rem}
 }
-header,.line,.rail,.actions,nav,.meter,.pick,.seats,footer{display:flex;align-items:center;justify-content:space-between;gap:.55rem}
+header,.line,.rail,.actions,nav,.pick,.seats,footer{display:flex;align-items:center;justify-content:space-between;gap:.55rem}
 header{
   position:relative;z-index:1;background:#041d21ab;padding:.7rem 3.5vw;border-bottom:1px solid #e8cb8333;
 }
@@ -129,22 +129,13 @@ body[data-screen="play"] main{padding:.65rem 3vw 3.8rem}
   border:4px double #ffecac45;box-shadow:0 0 0 .6rem #ffecac0e,0 0 0 1.1rem #ffecac0e;z-index:-1;
 }
 .felt:after{left:auto;right:-8%}
-.meter{color:#d7ebd9}
-.meter span{flex:1;text-align:left}
-.meter span:last-child{text-align:right}
-.meter strong{color:var(--gold);padding:.32rem 1.4rem;background:#082f2c9c;border:1px solid #fdd99144;border-radius:2rem}
-.lead h2{font-size:2.8rem;margin:.4rem 0}
-.lead small,.arena b{color:var(--gold)}
-.arena{min-width:0;animation:arrive .22s}
-.arena p{margin-bottom:.55rem}
+.meter{color:#d7ebd9;text-wrap:balance}.meter b{color:var(--gold);white-space:nowrap}
 .ribbon{color:#ffedc5;font-size:.92rem}
 .dock{margin-top:.75rem}
 .dock .line{padding:0 1rem;font-size:.92rem}
 .tip{color:var(--gold)}
-.hand,.spread{display:flex;justify-content:center;align-items:center;--w:clamp(4.5rem,6vw,6.4rem)}
+.hand{display:flex;justify-content:center;align-items:center;--w:clamp(4.5rem,6vw,6.4rem)}
 .hand{padding:1.6rem 0 .3rem;min-height:8rem;user-select:none;--step:min(5.3vw,5rem)}
-.spread{--w:clamp(3.35rem,4.4vw,5.3rem);--step:calc(var(--w) + .26rem)}
-.spread.dense{--step:min(2.9vw,3rem)}
 .hand.many{--step:min(4.6vw,3.8rem)}
 .hand.huge{--step:min(3vw,2.5rem)}
 .card{
@@ -206,17 +197,11 @@ body[data-screen="play"] main{padding:.65rem 3vw 3.8rem}
   .seat strong{font-size:1.1rem}
   .felt{padding:.65rem .9rem;min-height:clamp(14rem,30dvh,20rem);border-radius:1.65rem;border-width:.23rem}
   .meter,.ribbon{font-size:.83rem}
-  .meter strong{padding:.22rem .7rem}
-  .lead h2{font-size:2rem}
-  .arena p{font-size:.9rem}
   .dock .line{padding:0 .1rem}
   .tip{display:none}
   .hand,.hand.many,.hand.huge{--w:min(13vw,4rem);--step:min(7.2vw,3.6rem);padding:1.5rem 0 .3rem;min-height:6.1rem}
   .hand.many,.hand.huge{display:grid;grid-template-columns:repeat(9,var(--step));row-gap:1.36rem;padding-right:calc(var(--w) - var(--step));--step:min(9.8vw,4rem)}
   .hand.many .card+.card{margin-left:0}
-  .spread{--w:min(11vw,3.5rem)}
-  .spread.dense{--step:4.4vw;--w:min(9vw,2.9rem)}
-  .spread.dense .card b{font-size:1.18em}
   .feedback{font-size:.85rem;min-height:1.8rem}
   .actions{gap:.4rem}
   .actions button,.actions button.primary{padding:.75rem .42rem;min-width:0;flex:1}
@@ -228,7 +213,6 @@ body[data-screen="play"] main{padding:.65rem 3vw 3.8rem}
   .felt{min-height:15rem;padding:.5rem 2rem}
   .board{gap:.5rem}
   .hand{--w:4.2rem;min-height:6rem}
-  .spread{--w:3.3rem}
   .dock{margin-top:.4rem}
   .feedback{min-height:1.75rem}
 }
@@ -250,16 +234,43 @@ body[data-screen="play"] main{padding:.65rem 3vw 3.8rem}
  .seal{display:none}
  .seats{gap:.32rem}
  .felt{grid-template:1fr/1fr 2.55fr 1fr;align-items:center;gap:.5rem;min-height:6.8rem;padding:.31rem .75rem}
- .meter{flex-direction:column;gap:.1rem;text-align:center}
- .meter strong{padding:.16rem .62rem}
+ html[data-table-open] .board[data-table-layout=cards] .felt[data-table-part=middle]{gap:0;padding-block:0;line-height:1.2}
  .ribbon{font-size:.84rem;line-height:1.32}
- .lead h2{font-size:1.58rem;margin:.15rem 0}
- .spread{--w:2.72rem}
- .spread.dense{--step:min(2.55vw,2.45rem)}
- .arena p{margin-bottom:.26rem}
  .dock{margin-top:0}
  .hand{--w:3.08rem;min-height:0;padding:.88rem 0 .19rem}
  .hand.many{--step:min(4.48vw,3.2rem)}
  .feedback{margin:.2rem auto 0;min-height:1.52rem}
  .actions button{padding:.44rem .85rem}
+}
+
+/* The shared cabinet places these controls on dark felt. */
+.ticket[data-launch-title]{--muted:#c4ded2}
+.ticket[data-launch-title] .description{color:#daeee4}
+.ticket[data-launch-title] .description b{color:#ffdc89}
+.ticket[data-launch-title] button:not(.primary){
+  background:linear-gradient(#15514a,#0b3736);border-color:#7ba69a;color:#fff4d6
+}
+.ticket[data-launch-title] .pick button.on{
+  background:#176454;border-color:#ffda86;color:#ffe19c;box-shadow:inset 0 0 0 1px #ffda86
+}
+body[data-screen=menu] main{grid-template-columns:minmax(0,1fr)}
+.ticket .intro{display:none}
+.lobby[data-launch-scene]:has(>.ticket[data-launch-title]:not([hidden])){
+  display:contents;animation:none
+}
+.lobby[data-launch-scene]:has(>.ticket[data-launch-title]:not([hidden]))>.poster{display:none}
+.lobby[data-launch-scene]>.ticket[data-launch-title] .intro{
+  display:block;text-align:center;margin-top:-12px
+}
+/* Leave the full +10 visible when adjacent cards overlap. */
+html[data-table-open] #app .board .hand .card.point[data-table-part=piece] small{
+  left:1px;padding-inline:1px;font-family:Arial,sans-serif;letter-spacing:0
+}
+
+/* Short landscape tables have room for two lines between the exposed cards. */
+@media (orientation:landscape) and (max-width:760px) and (max-height:380px){
+  html[data-table-open] .board[data-table-layout=cards] .felt[data-table-part=middle]{
+    flex-flow:row wrap;gap:3px .85em;padding-block:0;line-height:1.2
+  }
+  .felt[data-table-part=middle] .meter{flex-basis:100%}
 }

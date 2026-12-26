@@ -6,21 +6,33 @@
   const beep = (freq, dur, type, vol) => ArcadeKit.beep(freq, dur, type, vol, sound);
   const toast = (msg, ms) => ArcadeKit.toast(msg, ms);
   let suits = 1, state = null, selected = null, hint = null;
-  let stats = store.get('stats', { wins: 0, played: 0 });
-  ArcadeKit.deck($('#deck'));
+  const stats = store.get('stats', { wins: 0, played: 0 });
+  let countedWin = false, winChime;
+  const table = $('#table');
+  let drag = null, suppressClick = false;
+  const faces = document.createElement('template');
+  faces.innerHTML = Array.from({ length: 52 }, (_, id) => Cards.front(id)).join('');
+  const groups = Array.from({ length: 8 }, () => {
+    const slot = document.createElement('span');
+    slot.textContent = 'K–A';
+    $('#groups').append(slot);
+    return slot;
+  });
 
   function showHome() {
     $('#bestline').innerHTML = '累计通关 <b>' + (stats.wins || 0) + '</b> 局';
   }
 
   function cardEl(c, idx, colIndex) {
-    const el = document.createElement('div');
-    if (!c.up) {
-      el.className = 'card back';
-      el.innerHTML = ArcadeKit.cardSvg(52);
+    let el;
+    if (c.up) {
+      // 干瞪眼按 3…K、A、2 编号，每个点数依次为黑桃、红桃、梅花、方块。
+      const id = ((c.r + 10) % 13) * 4 + c.s;
+      el = faces.content.children[id].cloneNode(true);
+      el.classList.add('up');
     } else {
-      el.className = 'card up';
-      el.innerHTML = ArcadeKit.cardSvg(c.s * 13 + (c.r - 1));
+      el = document.createElement('span');
+      el.className = 'card back gdy-back';
     }
     el.dataset.col = colIndex;
     el.dataset.idx = idx;
@@ -29,16 +41,21 @@
   }
 
   function render() {
-    const table = $('#table');
+    clearDrag();
     table.innerHTML = '';
     // 牌堆
-    $('#stockRow').innerHTML = '<div class="stock" id="stock"><div class="mini"></div><span>' +
-      (state.stock.length ? '牌堆 ' + state.stock.length + ' 张 · 可发 ' + Math.floor(state.stock.length / 10) + ' 轮' : '牌堆已空') + '</span></div>';
+    $('#stockText').textContent = state.stock.length
+      ? '牌堆 ' + state.stock.length + ' 张 · 可发 ' + Math.floor(state.stock.length / 10) + ' 轮'
+      : '牌堆已空';
+    $('#stock .mini').hidden = !state.stock.length;
+    groups.forEach((slot, i) => slot.classList.toggle('complete', i < state.completed));
 
     for (let ci = 0; ci < 10; ci++) {
       const col = state.cols[ci];
       const el = document.createElement('div');
-      el.className = 'col' + (col.length === 0 ? ' empty' : '') + (hint && hint.to === ci ? ' drop' : '') + (selected && selected.from !== ci && selected.to === ci ? ' drop' : '');
+      const drop = hint ? hint.to === ci : selected && selected.from !== ci &&
+        Spider.canDrop(state, state.cols[selected.from][selected.idx], ci);
+      el.className = 'col' + (col.length ? '' : ' empty') + (drop ? ' drop' : '');
       el.dataset.col = ci;
       col.forEach((c, i) => el.append(cardEl(c, i, ci)));
       table.append(el);
@@ -47,86 +64,162 @@
     $('#moves').textContent = state.moves;
     $('#score').textContent = state.score;
     $('#deals').textContent = Math.floor(state.stock.length / 10);
-    if (state.won) {
+  }
+
+  function clearFeedback() {
+    clearTimeout(winChime);
+    $('#toast').classList.remove('on');
+    $('#toast').textContent = '';
+  }
+
+  function resetTurn() {
+    selected = hint = null;
+    clearFeedback();
+    render();
+  }
+
+  function afterPlay() {
+    resetTurn();
+    if (!state.won) return;
+    // 撤销会还原牌局，但同一局已经记过的胜利不再累加。
+    if (!countedWin) {
+      countedWin = true;
       stats.wins = (stats.wins || 0) + 1;
       store.set('stats', stats); showHome();
-      setTimeout(() => toast('🎉 恭喜通关！得分 ' + state.score, 4000), 60);
-      beep(660, 0.1); setTimeout(() => beep(880, 0.14), 110);
     }
+    toast('🎉 恭喜通关！得分 ' + state.score, 4000);
+    beep(660, 0.1);
+    winChime = setTimeout(() => beep(880, 0.14), 110);
   }
 
   function start() {
     state = Spider.create(suits, Math.random);
-    selected = null; hint = null;
+    countedWin = false;
     $('#home').hidden = true; $('#play').hidden = false;
-    render();
+    resetTurn();
     window.ArcadeSolo?.active(true);
+  }
+
+  function move(from, idx, to) {
+    if (!Spider.move(state, from, idx, to)) {
+      return toast('这里放不下：只能放到点数大 1 的牌上，或空列');
+    }
+    beep(420, 0.05, 'triangle', 0.045);
+    afterPlay();
   }
 
   function clickCol(ci, idx) {
     if (!state || state.won) return;
-    hint = null;
-    // 有选中的牌串：优先尝试移到这一列。
     if (selected) {
-      if (selected.from === ci && idx >= selected.idx) { selected = null; render(); return; }
-      if (selected.from !== ci) {
-        if (Spider.move(state, selected.from, selected.idx, ci)) {
-          beep(420, 0.05, 'triangle', 0.045);
-          selected = null;
-          render();
-          return;
-        }
-        toast('这里放不下：只能放到点数大 1 的牌上，或空列');
-      }
-      selected = null;
+      if (selected.from !== ci) return move(selected.from, selected.idx, ci);
+      if (idx < 0 || idx >= selected.idx) return resetTurn();
     }
     if (idx < 0) return;
     const col = state.cols[ci];
+    if (!col[idx].up) return toast('暗牌不能移动');
     // 允许点选可整组拿起的牌。
     for (let k = idx; k < col.length; k++) {
       if (Spider.canPick(state, ci, k)) {
+        clearFeedback();
+        hint = null;
         selected = { from: ci, idx: k };
         beep(300, 0.025, 'sine', 0.025);
         render();
         return;
       }
     }
-    if (!col[idx].up) toast('暗牌不能移动');
   }
 
   function autoMove(ci, idx) {
-    if (!state || state.won) return;
-    const col = state.cols[ci];
-    if (!col[idx] || !col[idx].up) return;
-    let from = idx;
-    // 双击的是牌串中的一张时，尝试移动从它开始的牌串。
-    if (!Spider.canPick(state, ci, from)) return;
-    const to = Spider.autoMove(state, ci, from);
+    if (!state || state.won || !Spider.canPick(state, ci, idx)) return;
+    const to = Spider.autoMove(state, ci, idx);
     if (to < 0) return toast('没有可自动移动的位置');
-    if (Spider.move(state, ci, from, to)) {
-      selected = null; hint = null;
-      beep(420, 0.05, 'triangle', 0.045);
-      render();
+    move(ci, idx, to);
+  }
+
+  // 按下只记录起点。超过手指轻微抖动的距离才拖动，点选和双击仍走 click。
+  table.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || !state || state.won) return;
+    suppressClick = false;
+    const card = e.target.closest('.card.up');
+    if (!card) return;
+    const from = Number(card.dataset.col);
+    let idx = Number(card.dataset.idx);
+    if (selected?.from === from && idx >= selected.idx) idx = selected.idx;
+    if (!Spider.canPick(state, from, idx)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, card, from, idx };
+    card.setPointerCapture(e.pointerId);
+  });
+
+  function targetColumn(e) {
+    return document.elementFromPoint(e.clientX, e.clientY)?.closest('#table .col');
+  }
+
+  table.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.cards) {
+      if (Math.hypot(dx, dy) < 6) return;
+      drag.cards = Array.from(drag.card.parentElement.children).slice(drag.idx);
+      for (const c of drag.cards) c.classList.add('dragging');
+    }
+    for (const c of drag.cards) c.style.translate = dx + 'px ' + dy + 'px';
+    const target = targetColumn(e);
+    if (target !== drag.target) {
+      drag.target?.classList.remove('dragOver');
+      drag.target = target;
+      const to = Number(target?.dataset.col);
+      if (target && to !== drag.from && Spider.canDrop(state, state.cols[drag.from][drag.idx], to)) {
+        target.classList.add('dragOver');
+      }
+    }
+  });
+
+  function clearDrag() {
+    if (!drag) return;
+    const { id, card, cards, target } = drag;
+    drag = null;
+    if (card.hasPointerCapture(id)) card.releasePointerCapture(id);
+    if (!cards) return;
+    suppressClick = true;
+    target?.classList.remove('dragOver');
+    for (const c of cards) {
+      c.style.translate = '';
+      c.classList.remove('dragging');
     }
   }
+
+  table.addEventListener('pointerup', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { from, idx, cards } = drag;
+    const target = cards && targetColumn(e);
+    clearDrag();
+    if (target && Number(target.dataset.col) !== from) move(from, idx, Number(target.dataset.col));
+  });
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    table.addEventListener(type, e => { if (drag?.id === e.pointerId) clearDrag(); });
+  }
+  window.addEventListener('blur', clearDrag);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') clearDrag(); });
 
   const tableWrap = $('.tableWrap');
   tableWrap.addEventListener('click', e => {
     if (e.target.closest('#stock')) {
       if (!state || state.won) return;
       if (Spider.drawStock(state)) {
-        selected = null; hint = null;
         beep(360, 0.06, 'triangle', 0.04);
-        render();
+        afterPlay();
       } else toast(state.stock.length ? '有空列时不能发新牌' : '牌堆已经发完');
       return;
     }
+    // 拖放松手后，浏览器可能仍向起点补发一次 click。
+    if (suppressClick && e.detail) { suppressClick = false; return; }
     const colEl = e.target.closest('.col');
     if (!colEl) return;
     const ci = Number(colEl.dataset.col);
     const card = e.target.closest('.card');
     // The first click replaces the card, so use the second click's count.
-    if (card && e.detail === 2) return autoMove(ci, Number(card.dataset.idx));
+    if (card && e.detail === 2 && (!selected || selected.from === ci)) return autoMove(ci, Number(card.dataset.idx));
     clickCol(ci, card ? Number(card.dataset.idx) : -1);
   });
 
@@ -136,15 +229,15 @@
     for (const x of $('#suits').children) x.classList.toggle('sel', x === b);
   });
   $('#start').onclick = () => { beep(560, 0.05); start(); };
-  $('#restart').onclick = () => start();
+  $('#restart').onclick = () => askLeave('重开', start);
   $('#undo').onclick = () => {
     if (!state || !Spider.undo(state)) return toast('没有可以撤销的步骤');
-    selected = null; hint = null;
     beep(300, 0.04);
-    render();
+    resetTurn();
   };
   $('#hint').onclick = () => {
     if (!state || state.won) return;
+    clearFeedback();
     const h = Spider.hint(state);
     if (!h) {
       hint = selected = null;
@@ -156,12 +249,34 @@
     beep(520, 0.04);
     render();
   };
-  $('#backHome').onclick = () => {
-    state = null; selected = null;
+  const leave = $('#leaveGame');
+  function askLeave(action, proceed) {
+    if (!state || state.won) return proceed();
+    clearDrag();
+    $('#leaveTitle').textContent = '确定' + action + '吗？';
+    $('#confirmLeave').textContent = '确认' + action;
+    $('#confirmLeave').onclick = () => {
+      if (!leave.open) return;
+      leave.close();
+      proceed();
+    };
+    leave.showModal();
+  }
+  $('#keepPlaying').onclick = () => leave.close();
+  $('#backHome').onclick = () => askLeave('返回菜单', () => {
+    clearFeedback();
+    state = selected = hint = null;
+    table.innerHTML = '';
     $('#play').hidden = true; $('#home').hidden = false;
     showHome();
     window.ArcadeSolo?.active(false);
-  };
+  });
+  $('.hallReturn').addEventListener('click', e => {
+    if (!state || state.won || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    askLeave('返回街机厅', () => location.assign(href));
+  });
   $('#guideBtn').onclick = () => {
     const d = $('#guide'); d.showModal();
     window.ArcadeSolo?.guide?.('#guideTitle', '#guideClose');

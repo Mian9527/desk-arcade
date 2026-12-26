@@ -22,6 +22,11 @@
   }
   const raw=get(key);
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names,info:i=>{
+    const place=s.places.indexOf(i);
+    if(place>=0) return title(place,s.hands.length);
+    return i!==0&&s.mode==='hai'?team(i):'';
+  }}));
   let s=E.restore(raw), mode=s?.mode||'classic', revolt=s?.revolt||false;
   if(raw!==null && !s) notice('存档已损坏，已忽略，可重新开桌');
   let sound=get('shangyou.sound')!=='off', fast=false, sort=0, screen='menu', panel='', timer, ac;
@@ -108,10 +113,10 @@
     popup('confirm','重新开桌？','<p>将替换已保存的整桌进度和分数。</p>'+btn('yes','确认重开','primary wide')+btn('back','保留原局','wide'));
   }
   function card(c,small=false){
-    const r=E.rank(c), joker=r>14, suit=joker?'★':'♠♥♣♦'[E.suit(c)];
+    const r=E.rank(c), joker=r>14;
     const cls='card '+((joker?r===16:E.suit(c)%2)?'red ':'')+(joker?'joker ':'')+
       (r===s.level && s.mode==='hai'?'trump ':'')+(selection.includes(c)?'picked':'');
-    const content=`<b>${joker?E.face(r)[0]:E.face(r)}</b><i>${suit}</i><em>${suit}</em>`;
+    const content=window.SeatCard(E,c);
     return small?`<span class="${cls}">${content}</span>`:
       `<button data-card="${c}" aria-label="${E.label(c)}" aria-pressed="${selection.includes(c)}" class="${cls}">${content}</button>`;
   }
@@ -135,7 +140,7 @@
     const n=s.hands.length,p=s.places.indexOf(i);
     const info=s.log.findLast(ev=>ev.seat===i);
     const last=p>=0?title(p,n):s.turn===i?'行动中':info?(info.play?.type||'不要'):'待出牌';
-    return `<div class="seat ${s.turn===i?'current':''} ${p>=0?'gone':''}">${window.SeatPlays?.(s,i,E,false)||''}
+    return `<div class="seat ${s.turn===i?'current':''} ${p>=0?'gone':''}">${!globalThis.ArcadeTable&&window.SeatPlays?.(s,i,E,false)||''}
       <div><b>${i+1} ${names[i]}</b> <small>${n===6?team(i):s.totals[i]+'分'}</small></div>
       <div><strong>${s.hands[i].length}</strong> 张 <span>${last}</span></div></div>`;
   }
@@ -155,7 +160,7 @@
     const n=s.hands.length, hai=n===6;
     const info=hai?'将 '+E.face(s.level)+' · '+names[s.lead]+'庄 · 舟 '+s.totals[0]+' 潮 '+s.totals[1]:
       s.reverse?'革命中 · 3 最大，王除外':s.revolt?'正序 · 四同革命':'正序 · 3 至大王';
-    const last=s.log.at(-1);
+    const shared=!!globalThis.ArcadeTable;
     const trade=s.trade.find(t=>t.back===undefined);
     const lead=trade?'等待还贡':s.first?'首手带 ♠3':'自由领出';
     const top=s.top, h=s.hands[0];
@@ -164,11 +169,11 @@
         <div>${btn('log','牌谱')}${btn('speed',fast?'极速':'常速')}</div></div>
       <div class="seats">${E.range(n-1).map(i=>seat(i+1)).join('')}</div>
       <section class="pool">
-        <small>${top?names[s.owner]+' 领先　·　'+top.type+'　'+top.cards.length+' 张':lead}</small>
-        ${top?row(top.cards,true):`<div class="seal">${trade?'贡':s.first?'♠':'潮'}</div>`}
-        <div class="trail">${trade?tradeText(trade):last?eventText(last):s.trade.length?s.trade.map(tradeText).join('　'):'按座号轮流行动，先出完争上游'}</div>
+        <small>${top?names[s.owner]+' 领先 <span>'+top.type+' '+top.cards.length+' 张</span>':lead}</small>
+        ${top?(shared?'':row(top.cards,true)):`<div class="seal">${trade?'贡':s.first?'♠':'潮'}</div>`}
+        <div class="trail">${trade?tradeText(trade):!s.log.length&&s.trade.length?s.trade.map(tradeText).join('　'):''}</div>
       </section>
-      <div class="status">${window.SeatPlays?.(s,0,E,true)||''}<span>① 你　${hai?'舟队':s.totals[0]+'分'} · ${h.length}张</span>
+      <div class="status">${!shared&&window.SeatPlays?.(s,0,E,true)||''}<span>① 你　${hai?'舟队':s.totals[0]+'分'} · ${h.length}张</span>
         <b id="tip" role="status"></b>${btn('sort',['理牌 · 点数','理牌 · 张数','理牌 · 花色'][sort])}</div>
       <div id="hand"></div>
       <div id="actions" class="row">

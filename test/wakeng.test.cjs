@@ -109,7 +109,7 @@ test('拒绝损坏存档、伪造牌堆和非法动作',()=>{
 // Only controller callbacks are exercised here. No rendering or browser is involved.
 function controller(blocked=false){
   const nodes=new Map(), listeners={}, storage=new Map();
-  let timer,active;
+  let timer,active,table;
   function node(id){
     if(!nodes.has(id))nodes.set(id,{
       classList:{toggle(){}},focus(){},addEventListener(k,f){listeners[k]=f}
@@ -117,7 +117,7 @@ function controller(blocked=false){
     return nodes.get(id);
   }
   const context={
-    Wakeng:W,
+    Wakeng:W,ArcadeTable:{watch(read){table=read}},
     document:{querySelector:node,addEventListener:node('doc').addEventListener},
     window:{ArcadeSolo:{active(v){active=v}},addEventListener:node('win').addEventListener},
     localStorage:{
@@ -127,8 +127,9 @@ function controller(blocked=false){
     setTimeout(fn){timer=fn;return 1},clearTimeout(){timer=null}
   };
   const src=require('node:fs').readFileSync(require.resolve('../release/public/wakeng/game.js'),'utf8');
+  context.Cards=require('./deck-fixture.cjs')('wakeng',context.window);
   require('node:vm').runInNewContext(src,context);
-  return {node,listeners,storage,get active(){return active},get timer(){return timer},
+  return {node,listeners,storage,table,get active(){return active},get timer(){return timer},
     click(cmd,card){listeners.click({target:{closest:()=>({dataset:{do:cmd,card}})}})}};
 }
 test('电脑定时器在失焦时停止，手动恢复，拒写仍能页内续玩和重开',()=>{
@@ -176,4 +177,18 @@ test('牌谱只在定主后展示四张坑牌，黑挖不提前发牌',()=>{
   assert.match(ui.node('#sheet').innerHTML,/每份 4 分/);
   for(const c of s.pit)assert.ok(ui.node('#sheet').innerHTML.includes(W.label(c)));
   assert.equal(ui.timer,null);
+});
+test('桌心在黑挖前不摆牌，叫分只露牌背，开坑后显示坑牌、身份和累计分',()=>{
+  const ui=controller();
+  ui.click('tableblind');ui.click('quick');
+  const center=()=>ui.node('#board').innerHTML.split('class="center"')[1].split('class="desk"')[0];
+  assert.doesNotMatch(center(),/gdy-face|gdy-back/);
+  ui.click('pause');ui.click('menu');ui.click('tablexian');ui.click('share');ui.click('series');ui.click('reveal');
+  assert.equal(center().match(/<gdy-back/g)?.length,4);
+  assert.doesNotMatch(center(),/gdy-face/);
+  ui.click('bid3');ui.click('reveal');
+  assert.equal(center().match(/<gdy-face/g)?.length,4);
+  assert.match(center(),/坑主.*3 分/);
+  assert.deepEqual(ui.table().scores,[0,0,0]);
+  assert.equal(ui.table().info(ui.table().state.owner),'坑主');
 });

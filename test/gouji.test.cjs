@@ -107,7 +107,7 @@ test('拒绝损坏的牌谱和伪造出牌',()=>{
 test('离线控制器可暂停、恢复、连续开桌和跨结算重新发牌',()=>{
   // No renderer or browser. Only model the elements currently mounted by the controller.
   const nodes={},events={},store=new Map();
-  let active=false,pending=null;
+  let active=false,pending=null,readTable;
   function node(id){
     return nodes[id]={
       id,open:false,showModal(){this.open=true},close(){this.open=false},
@@ -125,23 +125,37 @@ test('离线控制器可暂停、恢复、连续开桌和跨结算重新发牌',
   ['app','notice','sound','panel','pause'].forEach(node);
   const listen=(name,fn)=>{events[name]=fn};
   const context={
+    ArcadeTable:{watch(read){readTable=read}},
     window:{Gouji:E,ArcadeSolo:{active(x){active=x}},addEventListener:listen},
     document:{getElementById:id=>nodes[id],addEventListener:listen},
     localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},
     setTimeout(fn){pending=fn;return 1},clearTimeout(){pending=null},
     Math:Object.assign(Object.create(Math),{random:()=>.4})
   };
+  context.Cards=require('./deck-fixture.cjs')('gouji',context.window);
   vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/gouji/game.js'),'utf8'),context);
   const act=(a,v)=>events.click({target:{closest:()=>({dataset:{a,v}})}});
   act('length','3');act('start');
   assert.ok(active&&nodes.hand);
+  act('help');
+  assert.match(nodes.panel.html,/够级 · 玩法/);
+  act('back');
+  assert.ok(active&&!nodes.panel.open);
   events.blur();assert.ok(!active&&nodes.panel.open&&!pending);
+  act('help');act('back');
+  assert.ok(!active&&nodes.panel.open);
+  assert.match(nodes.panel.html,/已暂停/);
   act('resume');
   for(let j=0;j<3;j++){
     for(let k=0;k<400&&active;k++){
       if(pending)pending();else{act('hint');act('play')}
     }
     assert.equal(nodes.app.className,'result');
+    const table=readTable(),total=E.total(table.state);
+    assert.equal(table.scoreUnit,'联邦分');
+    assert.deepEqual(Array.from(table.scores),E.names.map((_,i)=>total[i%2]));
+    act('history');act('back');
+    assert.deepEqual(E.total(readTable().state),total);
     assert.ok(!active&&!nodes.hand);
     act(j===2?'again':'next');
     assert.ok(active&&nodes.hand);

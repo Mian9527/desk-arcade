@@ -42,8 +42,8 @@
 /* Four seats around a shared pot. The action strip stays outside the felt. */
 body.zhajinhua #play .table{
   position:relative;isolation:isolate;display:grid;grid-template-columns:25% 50% 25%;
-  grid-template-rows:30% 31% 39% auto;gap:0;padding:0;border:0;box-shadow:none;
-  background:none;height:clamp(458px,65svh,940px);margin-bottom:88px
+  grid-template-rows:auto minmax(155px,1fr) auto auto;gap:0;padding:0;border:0;box-shadow:none;
+  background:none;min-height:clamp(458px,72svh,1100px);margin:0
 }
 #play .table::before,#play .table::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 #play .table::before{
@@ -56,7 +56,7 @@ body.zhajinhua #play .table{
 #play #aiSeats .seat:nth-child(1){grid-area:2/1;--avatar:0 0}
 #play #aiSeats .seat:nth-child(2){grid-area:1/2;--avatar:50% 0}
 #play #aiSeats .seat:nth-child(3){grid-area:2/3;--avatar:100% 0}
-#play #meSeat{grid-area:3/2;--avatar:0 50%;width:clamp(330px,28vw,416px)}
+#play #meSeat{grid-area:4/1/5/-1;--avatar:0 50%}
 #play .table .seat{
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;place-self:center;gap:5px 12px;
   padding:10px 16px;width:min(100%,300px);background:linear-gradient(145deg,#193e3d,#061820);
@@ -69,8 +69,8 @@ body.zhajinhua #play .table{
 #play .table .seat .head:last-child{grid-column:1/-1;justify-content:center}
 #play .table .seat .cards{grid-area:2/2;min-height:0;min-width:0;justify-content:flex-start;gap:4px}
 #play .table .seat .pcard{max-width:calc((100% - 8px)/3)}
-#play .table #aiSeats .pcard{width:clamp(35px,4.6vh,60px);height:auto;aspect-ratio:12/17}
-#play #meSeat .pcard{width:clamp(58px,8vh,94px);height:auto;aspect-ratio:12/17}
+#play .table #aiSeats .pcard{width:clamp(35px,4.6vh,60px);height:auto;aspect-ratio:5/7}
+#play #meSeat .pcard{width:clamp(58px,8vh,94px);height:auto;aspect-ratio:5/7}
 #play .middle{grid-area:2/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 #play .potBox{border:0;background:none;padding:0;gap:0;line-height:1.35}
 #play .potBox b{font-size:clamp(30px,4.5vh,58px);display:flex;align-items:center;gap:12px;text-shadow:0 3px 4px #001e19}
@@ -90,12 +90,25 @@ body.zhajinhua #play .table{
   background:linear-gradient(90deg,transparent,#052f2bb3 35% 65%,transparent)
 }
 #log p:only-child{margin-top:calc(var(--line-height) / 2)}
-#play #actions{grid-area:4/1/5/-1;align-self:start;padding:8px;min-height:64px}
+#play #actions{grid-area:3/1/4/-1;align-self:start;padding:8px;min-height:64px}
 #play #actions button{border-radius:14px;min-width:92px;background:#163b3c;border-color:#537271}
 #play #actions button.primary{background:linear-gradient(#ffe3a6,#e8ab44);border-color:#ffda82}
 #play #actions button.target{color:#ffdc86;border-color:#daaa56}
 #play #actions button:hover{filter:brightness(1.18)}
-#play .table:has(#actions button:nth-child(7)){margin-bottom:132px}
+#play .table #meSeat{
+ width:100%;grid-template-columns:1fr auto 1fr;grid-template-rows:repeat(3,auto);
+ border:0;background:none;box-shadow:none;padding:8px;opacity:1
+}
+#play .table #meSeat::before{grid-area:1/1;justify-self:center}
+#play .table #meSeat.active::before{box-shadow:0 0 0 3px #ffd26d,0 0 18px #f8bc4c}
+#play .table #meSeat .head{grid-column:1;justify-content:center;text-align:center}
+#play .table #meSeat .cards{grid-area:1/2/4/3}
+#play .table #meSeat .pcard{width:clamp(80px,12vh,158px)}
+#play #actions button{min-height:47px;font-size:18px}
+#leave{width:min(390px,92vw);padding:24px}
+#leave p{margin:16px 0}
+#leave form{display:flex;gap:10px;justify-content:flex-end}
+#confirmLeave{background:#842f28;color:white}
 @media(max-width:1100px) and (min-width:901px){
  #play .table .seat{padding:8px;gap:4px}
  #play .table #aiSeats .pcard{width:34px}
@@ -120,7 +133,12 @@ body.zhajinhua #play .table{
  #play .table #aiSeats .chips{font-size:clamp(9px,2.6vw,12px);text-align:center}
  #play .middle{grid-area:2/1/3/-1;gap:2px}
  #log{--line-height:21px;font-size:13px}
- #play #meSeat{grid-area:3/1/4/-1;width:min(320px,96%);padding:8px;gap:4px 10px}
+ #play .table #meSeat{grid-template-columns:30% auto;gap:4px;padding:4px}
+ #play .table #meSeat .pcard{width:min(20vw,82px)}
+ #play .table #meSeat .head{flex-direction:column;gap:2px;font-size:13px}
+ #play .table #meSeat .chips{font-size:11px}
+ #play .table #meSeat::before{width:44px}
+ body.zhajinhua #play .table{min-height:0}
  #play #actions{padding:0;gap:5px}
  #play #actions button{min-width:0;padding:9px;font-size:14px}
 }
@@ -128,3 +146,33 @@ body.zhajinhua #play .table{
 #tablePrefs form{display:grid;gap:16px}
 #tablePrefs label{display:flex;align-items:center;justify-content:space-between}
 #tablePrefs select{font:inherit;padding:10px;background:#092d2c;color:#fff7dc;border:1px solid #9ddcc468;border-radius:10px}
+@media(max-width:900px){
+ #play .tips{display:none}
+ body.zhajinhua:has(#play:not([hidden])) main{padding-bottom:6px}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:720px){
+ body.zhajinhua header{padding-block:4px}
+ body.zhajinhua #play{display:grid;grid-template-columns:112px 1fr;gap:6px}
+ #play .hud{padding:5px;gap:4px;flex-direction:column;justify-content:center}
+ #play .gameTitle,#play .tips{display:none}
+ #play .hud .stats,#play .hud .row{display:grid;gap:4px}
+ #play .hud .stat{display:flex;align-items:center;gap:5px;padding:0;border:0}
+ #play .hud .stat b{font-size:16px}
+ body.zhajinhua #play .table{min-height:0;grid-template-rows:auto auto auto auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #play #aiSeats .seat:nth-child(n){grid-area:auto;grid-row:1;display:grid;grid-template-columns:36px 1fr;gap:1px;padding:3px}
+ #play .table #aiSeats .seat .head:first-child{flex-direction:row;gap:4px;font-size:12px}
+ #play .table #aiSeats .seat .chips{font-size:10px}
+ #play .table #aiSeats .pcard{width:25px}
+ #play .table #aiSeats .seat::before{width:34px}
+ #play .middle{grid-area:2/1/3/-1;flex-direction:row}
+ #play .potBox{flex-direction:row;gap:6px}
+ #play .potBox b{font-size:19px}
+ #play #log{width:43%;--line-height:18px;font-size:12px}
+ #play #actions{padding:0;gap:4px;min-height:36px}
+ #play #actions button{min-width:0;min-height:34px;padding:5px;font-size:13px}
+ #play .table #meSeat{grid-template-columns:1fr auto 1fr;padding:0;gap:2px}
+ #play .table #meSeat .pcard{width:54px}
+ #play .table #meSeat::before{width:32px}
+ #play .table #meSeat .head{flex-direction:row;font-size:12px}
+ #play .table #meSeat .status{font-size:11px}
+}

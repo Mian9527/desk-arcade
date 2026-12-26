@@ -56,17 +56,58 @@ test('云南 · 八局总账和逐步恢复，终局不能继续开第九局',()
  }
  assert.throws(()=>E.next(s));
 });
-test('云南 · B 随手记先保持最上层，关闭后才显示暂停并等手动继续',()=>{
+function mount(engine=E){
  const fs=require('node:fs'),vm=require('node:vm'),handlers={},notes={addEventListener:(k,f)=>handlers[k]=f};
  const make=()=>({addEventListener(k,f){this[k]=f},innerHTML:'',querySelectorAll:()=>[]});
  let showing=false;
  const nodes={game:make(),sheet:{...make(),showModal(){this.open=true},close(){this.open=false}},pause:make(),notice:make(),sound:make(),header:make()};
  const document={getElementById:id=>nodes[id],querySelector:q=>q.includes('header')?nodes.header:showing?notes:null,addEventListener(){}};
- const window={MJTiles:require('./helpers/mahjong-faces.cjs'),Yunma:E,addEventListener:(k,f)=>handlers[k]=f};
+ const window={MJTiles:require('./helpers/mahjong-faces.cjs'),Yunma:engine,addEventListener:(k,f)=>handlers[k]=f};
  const localStorage={getItem:k=>k==='yunma.sound'?'off':null,setItem(){}};
  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/yunma/game.js'),'utf8'),{document,window,localStorage,clearTimeout});
  const click=(p,act)=>p.click({target:{closest:()=>({dataset:{act}})}});
- click(nodes.game,'quick');showing=true;handlers['arcade-pause']();assert.ok(!nodes.sheet.open);
- showing=false;handlers.close();assert.ok(nodes.sheet.open);assert.match(nodes.sheet.innerHTML,/继续对局/);
+ return {click,nodes,handlers,notesOpen(value){showing=value}};
+}
+test('云南 · B 随手记先保持最上层，关闭后才显示暂停并等手动继续',()=>{
+ const {click,nodes,handlers,notesOpen}=mount();
+ click(nodes.game,'quick');notesOpen(true);handlers['arcade-pause']();assert.ok(!nodes.sheet.open);
+ notesOpen(false);handlers.close();assert.ok(nodes.sheet.open);assert.match(nodes.sheet.innerHTML,/继续对局/);
+ click(nodes.sheet,'home');assert.match(nodes.sheet.innerHTML,/取消/);
+ click(nodes.sheet,'back');assert.match(nodes.sheet.innerHTML,/继续对局/);
  click(nodes.sheet,'continue');assert.equal(nodes.sheet.open,false);
+ const rack=nodes.game.innerHTML;
+ assert.equal((rack.match(/piece drawn/g)||[]).length,1);
+ click(nodes.game,'tile-0');assert.match(nodes.game.innerHTML,/piece chosen/);
+ handlers.keydown({key:'Escape',target:{}});
+ assert.equal(nodes.game.innerHTML,rack);
+ click(nodes.header,'pause');click(nodes.sheet,'home');click(nodes.sheet,'leave');
+ assert.match(nodes.game.innerHTML,/快速开局/);
+});
+
+test('云南 · 排序与原序均按真实摸牌分隔，吃碰后不标记，双明补张后重新标记',()=>{
+ const seen=new Set();
+ for(const mode of ['spring','bird']){
+  const random=rng(72);
+  for(let n=0;n<12;n++){
+   const state=E.fresh(mode,1,false,E.shuffled(random));
+   while(!state.result){
+    if(state.actor===0&&state.phase==='play'){
+     const {click,nodes}=mount({...E,fresh:()=>state});
+     click(nodes.game,'quick');
+     for(const action of ['原序','理牌']){
+      assert.ok(nodes.game.innerHTML.includes(action));
+      const marked=[...nodes.game.innerHTML.matchAll(/aria-label="([^"]+)" class="piece drawn"/g)];
+      assert.deepEqual(marked.map(m=>m[1].split(' ')[0]),state.draw==null?[]:[E.tile(state.draw)]);
+      click(nodes.game,'sort');
+     }
+     if(state.draw==null)seen.add(state.melds[0].at(-1).kind);
+     if(state.after&&state.tail.length)seen.add('pick');
+    }
+    const legal=E.choices(state),pick=legal.findIndex(a=>['dark','kong','pong','eat','pick'].includes(a.type));
+    if(pick>=0)E.step(state,pick);else step(state);
+   }
+   if(seen.has('eat')&&seen.has('pong')&&(mode==='spring'||seen.has('pick')))break;
+  }
+ }
+ assert.deepEqual(seen,new Set(['eat','pong','pick']));
 });

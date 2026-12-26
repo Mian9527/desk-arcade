@@ -6,7 +6,7 @@ const rng = () => randomInt(0x100000000) / 0x100000000;
 
 module.exports = {
   kind:'cards', max:4,
-  scripts:['/klondike/art.js','/arcade-new.js','engine.js','online.js','game.js'],
+  scripts:['/arcade-new.js','engine.js','online.js','game.js'],
   options:{rounds:['积分赛',[[8,'8 局快赛'],[16,'16 局长赛']]]},
   help:'2～4 人，电脑补至四家。看四张依次暗抢 0～4 倍，最高者坐庄，同倍随机，全不抢则随机 1 倍庄。闲家选 1～3 倍后发第五张。向右拖动咪牌，选三张凑整十或自动组牛，轮到你时亮牌。A 算 1，花牌算 10，余两张之和取个位，0 为牛牛。炸弹 ×5、五花牛 ×4、牛牛 ×3、牛七至牛九 ×2，其余 ×1。同型比最大牌，再依次比较其余牌和最大花色，平局庄赢。每家与庄家比较，输赢为庄倍 × 闲倍 × 赢家牌型倍数。每局由一号位继续，赛末按总积分排名。',
   create({rounds=8}={}) {

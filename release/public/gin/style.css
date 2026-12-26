@@ -108,7 +108,6 @@ h1{
 .card i{font-size:1.95em;line-height:1}
 .card em{display:block;font-size:.84em;letter-spacing:0}
 .red{color:#c7342a}
-.card.back{background:#083044 url(back.svg) center/cover;border:2px solid #f6dda6}
 .card.empty{background:#07283044;box-shadow:none;border:2px dashed #abcaca55}
 .hiddenhand .card{font-size:.73rem;transform:rotate(-4deg)}
 .hiddenhand .card+.card{margin-left:-1.42rem}
@@ -295,4 +294,34 @@ summary{color:var(--gold);cursor:pointer}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
+}
+
+/* The two piles flank the seat plays. Only the round number needs the
+   narrow gap between both players' latest discards. */
+html[data-table-open] #app .center[data-table-part=middle]{
+  width:min(92%,max(44%,340px));max-height:none;flex-wrap:nowrap;
+  gap:1.3em;padding:0;overflow:visible;pointer-events:none
+}
+.center[data-table-part] .stack{
+  min-width:0;gap:8px;pointer-events:auto;white-space:nowrap
+}
+.center[data-table-part] .stack .card{
+  width:min(22vw,16dvh,7.25rem,calc((var(--stage-height,50dvh) - 64px) / 1.4));
+  height:auto;padding:0;border-radius:8.7% / 6.21%
+}
+.center[data-table-part] .medal{width:5em;flex:none}
+.center[data-table-part] .medal:before,.center[data-table-part] .medal:after{display:none}
+.center[data-table-part] .medal strong{font-size:min(2em,4dvh)}
+.center[data-table-part] .medal small{white-space:nowrap}
+.metrics[data-table-part] > strong{display:none}
+.metrics[data-table-part] .key{margin:0;line-height:1.6}
+.metrics[data-table-part] .key i{margin:0 .2em}
+@media(max-height:530px) and (orientation:landscape){
+  .center[data-table-part] .stack strong,.center[data-table-part] .medal small{font-size:11px}
+  .metrics[data-table-part] :is(.key,.cost){font-size:11px}
+  .metrics[data-table-part] .cost b{font-size:1.16em}
+}
+@media(max-width:760px) and (orientation:portrait){
+  html[data-table-open] #app .metrics[data-table-part=utility]{padding-right:48px;gap:2vw}
+  .metrics[data-table-part] :is(.key,.cost){font-size:12px;white-space:nowrap}
 }

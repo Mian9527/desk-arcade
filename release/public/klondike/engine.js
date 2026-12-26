@@ -172,17 +172,45 @@
     return Math.max(0, (banked(b)-banked(a))*15 + (hidden(a)-hidden(b))*10 -
       g.moves.length - b.turns*10 - g.hints*5 - g.undos*2);
   }
-  // Test every exposed waste card reachable in a complete pass, including
-  // cards accessible before the first redeal. Never declare a speculative loss.
-  function stuck(s) {
-    if (won(s) || suggest(s).length || [...bases].some(k=>options(s,k).length)) return false;
+  // Until a waste card is played the current pass plus one redeal covers
+  // every accessible top card, even when drawing three after a removal.
+  function wasteTops(s) {
+    const cards=new Set(s.w.length?[top(s.w)]:[]);
     for (let i=0; i<2; i++) {
       while (s.stock.length) {
         s=move(s,'.');
-        if (options(s,'w').length) return false;
+        cards.add(top(s.w));
       }
       if (!s.w.length) break;
       s=move(s,'.');
+    }
+    return cards;
+  }
+  // A closed set of reversible moves is also a dead end. Explore only while
+  // the hidden cards and waste stay unchanged. An exit or search limit means
+  // "unknown", never a loss. Permuting whole columns cannot open a new move.
+  function stuck(s) {
+    if (!hidden(s) && !s.stock.length && !s.w.length) return false;
+    const queue=[s],seen=new Set();
+    let waste;
+    for (const p of queue) {
+      const columns=Array.from(tabs,k=>p.down[k-1]+':'+p[k].join(',')).sort();
+      const id=Array.from(bases,k=>p[k].length).join(',')+'|'+columns.join('|');
+      if (seen.has(id)) continue;
+      if (seen.size>=64) return false;
+      seen.add(id);
+      for (const from of tabs+bases) {
+        for (const t of options(p,from)) {
+          if (tabs.includes(from) && t.at && t.at===p.down[from-1]) return false;
+          const n=move(p,t.code);
+          if (won(n)) return false;
+          queue.push(n);
+        }
+      }
+      waste??=wasteTops(s);
+      for (const c of waste) {
+        if (p[home(c)].length+1===rank(c) || [...tabs].some(k=>fits(c,top(p[k])))) return false;
+      }
     }
     return true;
   }

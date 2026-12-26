@@ -3,7 +3,7 @@ const {button,choice,seat}=require('./online-utils.cjs');
 const {seed}=require('./online-card-utils.cjs');
 const games={};
 games.twentyfour={
-  max:4,kind:'race',seats:(_,n)=>Math.max(2,n),scripts:['engine.js','/online-puzzles.js'],
+  max:4,kind:'race',seats:(_,n)=>Math.max(2,n),scripts:['engine.js','/gdy/rules.js','/gdy/cards.js','cards.js','/online-puzzles.js'],
   options:{mode:choice('计算规则',['classic','经典四牌'],['court','人头牌'],['whole','正整数'],['ace','人头作一'],['color','红负黑正'])},
   help:'大家同时拿到相同的四张牌。依次点一个数、运算符、另一个数，每个数用一次。最先把四张牌算出 24 的玩家获胜。每人可独立撤销，服务器核对完整算式。',
   create({mode}){

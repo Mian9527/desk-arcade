@@ -191,6 +191,9 @@ test('纯 Node 事件桩：拒写、手动恢复、跳过电脑、短局续成�
   const localStorage={getItem(){return null},setItem(){throw Error('denied')}};
   let task;
   const ctx={window,document,localStorage,setTimeout:f=>{task=f;return 1},clearTimeout:()=>{task=null}};
+  let readTable;
+  ctx.ArcadeTable={watch(read){readTable=read}};
+  ctx.Cards=require('./deck-fixture.cjs')('shangyou',ctx.window);
   vm.runInNewContext(fs.readFileSync('release/public/shangyou/game.js','utf8'),ctx);
   const click=(id,area='app')=>{
     const b={area,dataset:{do:id}};
@@ -211,6 +214,12 @@ test('纯 Node 事件桩：拒写、手动恢复、跳过电脑、短局续成�
     assert.equal(flags.at(-1),true);
   }
   for(let step=0;step<130 && flags.at(-1);step++){
+    const {state}=readTable();
+    if(state.top){
+      assert.match(node('app').innerHTML,/领先/);
+      assert.doesNotMatch(node('app').innerHTML,/cards mini|data-play-seat/);
+      assert.deepEqual(state.front[state.owner],state.top.cards);
+    }
     if(task) click('skip');
     else if(buttons['[data-do="hint"]'].disabled) click('pass');
     else {click('hint');click('play')}
@@ -221,4 +230,5 @@ test('纯 Node 事件桩：拒写、手动恢复、跳过电脑、短局续成�
   assert.match(node('app').innerHTML,/2 \/ 5 局/);
   click('pause','header');click('restart','veil');click('yes','veil');
   assert.match(node('app').innerHTML,/1 \/ 5 局/);
+  assert.equal(readTable().state.front.length,0);
 });

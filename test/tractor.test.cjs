@@ -164,34 +164,58 @@ test('长线从 2 到过 A，中途读档、轮庄和升级持续有效',()=>{
 test('双人换手遮牌、暂停不自动恢复，拒写时仍可在本页续玩',()=>{
   const vm=require('node:vm'),fs=require('node:fs');
   const handlers={},nodes={},queue=new Map();
-  let active=false;
+  let active=false,readTable;
   function node(){
     return {innerHTML:'',append(){},querySelectorAll(){return []},style:{setProperty(){}},
       clientWidth:920,contains(){return true},showModal(){this.open=true},close(){this.open=false}};
   }
   const elem=k=>nodes[k]??=node();
+  elem('#cards').append=row=>{
+    const s=readTable().state;
+    for(const [,id,attrs] of row.innerHTML.matchAll(/<button data-card="(\d+)"([^>]*)>/g)){
+      const trump=T.lane(s,Number(id))===4;
+      assert.equal(attrs.includes('class="master"'),trump);
+      assert.equal(attrs.includes(' 主牌"'),trump);
+    }
+  };
   const listen=(name,fn)=>{handlers[name]=fn};
   const sandbox={
-    Tractor:T,window:{addEventListener:listen,ArcadeSolo:{active(v){active=v}}},
+    ArcadeTable:{watch(get){readTable=get}},Tractor:T,window:{addEventListener:listen,ArcadeSolo:{active(v){active=v}}},
     document:{addEventListener:listen,createElement:node,querySelector:q=>q==='dialog[open]'?null:elem(q)},
     setTimeout(fn){queue.set(fn,fn);return fn},clearTimeout(fn){queue.delete(fn)},
     localStorage:{getItem(){return null},setItem(){throw Error('拒写')},removeItem(){throw Error('拒写')}}
   };
+  sandbox.Cards=require('./deck-fixture.cjs')('tractor',sandbox.window);
   vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/tractor/game.js'),'utf8'),sandbox);
   const click=act=>handlers.click({target:{closest:()=>({dataset:{act}})}});
   click('players');click('table0');click('short');
   assert.ok(active);assert.match(elem('#controls').innerHTML,/南家看牌/);
+  assert.equal(readTable().state.dealer,-1);
+  assert.equal(readTable().scoreUnit,'级');
+  assert.deepEqual([0,1,2,3].map(readTable().scores),['2 级','2 级','2 级','2 级']);
   click('reveal');assert.match(elem('#controls').innerHTML,/不亮/);
+  click('sort');
   handlers.blur();assert.equal(active,false);
+  assert.match(elem('#app').innerHTML,/继续牌局/);
+  let prevented=false;
+  handlers.click({button:0,target:{closest:q=>q==='header a[href="./"]'?{href:'./'}:null},
+    preventDefault(){prevented=true}});
+  assert.equal(prevented,true);
+  assert.match(elem('#modal').innerHTML,/确认离开/);
+  click('close');
+  assert.equal(active,false);
   assert.match(elem('#app').innerHTML,/继续牌局/);
   click('continue');assert.match(elem('#controls').innerHTML,/南家看牌/);
   click('reveal');click('pass');
+  assert.equal(readTable().me,0);
+  assert.equal(elem('#cards').innerHTML,'');
   assert.equal(queue.size,1);
   handlers['arcade-pause']();assert.equal(queue.size,0);
   click('menu');assert.match(elem('#app').innerHTML,/续玩短局/);
   click('resumeShort');
   queue.keys().next().value();
   assert.match(elem('#controls').innerHTML,/北家看牌/);
+  assert.equal(readTable().me,2);
   assert.match(elem('#warn').textContent,/未能写入/);
   for(let k=0;k<130&&active;k++){
     if(queue.size){queue.keys().next().value();continue}
@@ -200,6 +224,8 @@ test('双人换手遮牌、暂停不自动恢复，拒写时仍可在本页续�
     else if(controls.includes('data-act="pass"'))click('pass');
     else{
       if(controls.includes('data-act="hint"')){
+        click('play');
+        assert.match(elem('#controls').innerHTML,/请选择手中的牌/);
         const target={closest:sel=>sel==='.minis'?{}:null};
         const preventDefault=()=>assert.fail('已出牌区的键盘操作不应变成手牌操作');
         handlers.keydown({target,key:'ArrowRight',code:'ArrowRight',preventDefault});

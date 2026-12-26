@@ -55,7 +55,7 @@ class MahjongRooms{
     }
     if(host(r)!==u)throw Error('请由房主操作');
     if(op==='lobby'&&!r.solo&&r.game?.phase==='end'){
-      r.game=null;r.handNo=0;
+      r.game=null;r.seatStates=null;r.handNo=0;
       return this.update(r);
     }
     if(!r.game&&op==='settings'&&!r.solo){
@@ -109,6 +109,8 @@ class MahjongRooms{
     if(prev)players.forEach((p,i)=>{p.total=prev.players[i].total});
     const dealer=prev?.first??(prev?(prev.dealer+1)%4:r.solo?0:randomInt(4));
     r.game=Game.create(players,r.opts,dealer);
+    // Seats remain fixed for the hand even when the live user list shrinks.
+    r.seatStates=players.map((_,i)=>i<r.humans?'player':'bot');
     r.handNo++;
     this.record?.(r);
     this.update(r);
@@ -149,6 +151,13 @@ class MahjongRooms{
     const common={type:'room',rev:r.rev,solo:r.solo,code:r.solo?'':r.code,opts:r.opts,
       handNo:r.handNo,users,fast:r.fast,
       canAgain:r.game?.phase==='end'&&online(r).length===r.humans};
+    if(r.game){
+      common.seatStates=r.seatStates.slice();
+      for(const u of users){
+        if(!u.online)common.seatStates[u.seat]=u.auto&&active(r)?'offlineAuto':'offline';
+        else if(u.auto&&active(r))common.seatStates[u.seat]='auto';
+      }
+    }
     r.users.forEach((u,i)=>{
       if(!u.ws)return;
       sendRoom(u.ws,{...common,me:users[i].seat,host:u===owner,ticket:u.ticket,
@@ -182,6 +191,7 @@ class MahjongRooms{
   }
   remove(r,u){
     clearTimeout(u.expire);
+    if(r.game)r.seatStates[u.seat]=!active(r)?'left':u.ws?'takenOver':'expired';
     if(u.ws)u.ws.mahjong=null;
     r.users.splice(r.users.indexOf(u),1);
     if(!r.users.length){

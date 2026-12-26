@@ -10,6 +10,7 @@
   };
   const btn=(action,t,cls='',disabled=false)=>`<button data-action="${action}" class="${cls}" ${disabled?'disabled':''}>${t}</button>`;
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let s=null,o=E.options(),active=false,modal='',chosen=[],sort=0,hint=-1,reason='',advice=null,auto=false,fast=false,timer,audio;
   const prefix='wsk.v1.', slot=long=>long?'league':'quick';
   function warn(msg){$('#warning').textContent=msg}
@@ -55,7 +56,6 @@
     s=null;o={...o};live(false);auto=false;hide();
     const row=info[o.id], saved=slots[+o.long];
     main.innerHTML=`<section class="menu">
-      <div class="art"></div>
       <article><div class="eyebrow">江上牌会　◆　四人对家</div>
       <h1>五十<span>K</span></h1>
       <p class="intro">三位电脑同桌，你和小满搭档，对阵阿岚和青禾。<br>5 值 5 分，10 和 K 各值 10 分。赢下这一轮，拿走桌上所有分。</p>
@@ -71,7 +71,7 @@
   function show(id,title,content,foot=''){
     live(false);modal=id;veil.hidden=false;
     main.inert=true;$('header').inert=true;
-    panel.innerHTML=`<h2 id="title">${title}</h2>${content}<footer>${foot||btn('close',s&&!s.result?'返回暂停页':'知道了','gold')}</footer>`;
+    panel.innerHTML=`<h2 id="title">${title}</h2>${content}<footer>${foot||btn('close',id==='history'&&s&&!s.result?'返回暂停页':'知道了','gold')}</footer>`;
     panel.scrollTop=0;
     if(!document.querySelector('dialog[open]')&&!$('#arcade-chat')?.matches(':focus-within'))panel.focus({preventScroll:true});
   }
@@ -108,6 +108,7 @@
   }
   function close(){
     if(modal==='pause')return;
+    if(modal==='rules'&&s&&!s.result){hide();render();return}
     if(s&&!s.result){paused();return}
     hide();if(!s)menu();
   }
@@ -123,9 +124,8 @@
   const cardName=c=>E.ranks[E.rank(c)]+(E.rank(c)>12?'王':E.suits[E.suit(c)]);
   function card(c,inHand){
     const r=E.rank(c),t=E.suit(c),red=r===14||r<13&&t%2===0,selected=chosen.includes(c),tag=inHand?'button':'span';
-    const symbol=r>12?'王':E.suits[t];
     return `<${tag} class="card${red?' red':''}${selected&&inHand?' up':''}${E.point(c)?' score':''}" ${inHand?`data-card="${c}" aria-label="${cardName(c)}" aria-pressed="${selected}"`:''}>
-      <b>${E.ranks[r]}</b><i>${symbol}</i><em>${symbol}</em></${tag}>`;
+      ${window.SeatCard(E,c)}</${tag}>`;
   }
   function sorted(){
     const h=[...s.hands[0]], count=c=>h.filter(x=>E.rank(x)===E.rank(c)).length;
@@ -135,7 +135,7 @@
   }
   function seat(p){
     const n=s.hands[p].length;
-    return `<div class="seat ${p%2?'rival':''} ${s.turn===p?'turn':''}">${window.SeatPlays?.(s,p,E,false)||''}<i>${tags[p]}</i><div><b>${names[p]} · ${p===2?'搭档':team(p)}</b><small>${n?n+' 张':place[s.order.indexOf(p)]}　抓 ${s.bank[p]}</small></div></div>`;
+    return `<div class="seat ${p%2?'rival':''} ${s.turn===p?'turn':''}">${window.SeatPlays?.(s,p,E,false)||''}<i>${tags[p]}</i><div><b>${names[p]} · ${p===2?'搭档':team(p)}</b><small>${n?n+' 张':place[s.order.indexOf(p)]}　抓 ${s.bank[p]} 分</small></div></div>`;
   }
   function note(t){
     return `${names[t.w]} 收 ${t.points} 分${t.wind===null?'':' · '+names[t.wind]+'接风'}`;
@@ -150,7 +150,7 @@
     const text=!h.length?place[s.order.indexOf(0)]+' · 等待结算':!mine?auto?'电脑托管中':'可提前选牌':
       chosen.length?(!m?'不成牌型':can?m.name+' · '+E.value(chosen)+' 分':'压不住，请换牌'):
         !s.target?'自由领出':!advice.moves.length?'没有能压过的牌，请过牌':advice.why||'跟 '+s.target.name+' 或出炸弹';
-    $('#controls').innerHTML=`<div class="handtop">${window.SeatPlays?.(s,0,E,true)||''}${btn('sort','理牌 · '+['点数','成组','分牌'][sort])}<b aria-live="polite">${reason||text}</b><span>你 · ${h.length} 张 · 抓 ${s.bank[0]}</span></div>
+    $('#controls').innerHTML=`<div class="handtop">${window.SeatPlays?.(s,0,E,true)||''}${btn('sort','理牌 · '+['点数','成组','分牌'][sort])}<b aria-live="polite">${reason||text}</b><span>你 · ${h.length} 张 · 抓 ${s.bank[0]} 分</span></div>
       <div class="hand">${h.map(c=>card(c,true)).join('')||'<strong>已走完 · '+place[s.order.indexOf(0)]+'</strong>'}</div>
       <div class="actions">${btn('clear','清空','',!chosen.length)}${btn('hint',hint<0?'提示':'换一组','',!mine||!advice?.moves.length)}
       ${btn('pass','过牌','',!mine||!s.target)}${btn('play','出牌','gold',!mine||!can)}</div>`;
@@ -159,8 +159,8 @@
     const t=s.target, last=s.last, prev=s.tricks.at(-1), sums=[s.bank[0]+s.bank[2],s.bank[1]+s.bank[3]];
     const recent=last?.trick?note(prev):!last?'首家领牌':names[last.p]+(last.move?' 出 '+last.move.name:' 过牌')+(s.passes?' · 连过 '+s.passes+' 家':'');
     main.innerHTML=`<section class="board">
-      <div class="ledger"><div><b>${desk()} · 第 ${s.round} 局</b><small>${o.long?'千分赛　'+s.total.join(' ∶ '):'单局　'+wind()+'接风'}</small></div>
-        <strong>我方 ${sums[0]}　<span>对方 ${sums[1]}</span></strong>
+      <div class="ledger"><div><b>${desk()} · 第 ${s.round} 局</b><small>${o.long?'千分赛累计 '+s.total.join(' ∶ ')+' 分':'单局　'+wind()+'接风'}</small></div>
+        <strong>抓分　我方 ${sums[0]}　<span>对方 ${sums[1]}</span></strong>
         <div>${btn('history','记录')}${btn('fast',fast?'常速':'加速')}${btn('auto',auto?'接管':'托管',auto?'on':'',!s.hands[0].length)}</div>
       </div>
       <div class="felt">
@@ -182,8 +182,8 @@
     main.innerHTML=`<article class="result">
       <div class="eyebrow">${desk()}　·　第 ${s.round} 局　·　${o.long?'千分赛':'单局'}</div>
       <h2>${win?'对方':'我方'}${o.long&&r.done?'赢得千分赛':'本局胜出'}</h2>
-      <div class="ranks">${s.order.map((p,i)=>`<div class="${p%2?'rival':''}"><small>${place[i]}</small><b>${names[p]}</b>抓 ${s.bank[p]}</div>`).join('')}</div>
-      ${pair('分数明细',['我方','对方'])}${pair('牌面抓分',r.bank)}
+      <div class="ranks">${s.order.map((p,i)=>`<div class="${p%2?'rival':''}"><small>${place[i]}</small><b>${names[p]}</b>抓 ${s.bank[p]} 分</div>`).join('')}</div>
+      ${pair('分数明细（分）',['我方','对方'])}${pair('牌面抓分',r.bank)}
       ${r.changes.map(c=>pair(c.label,[0,1].map(i=>c.team===i?(c.n>0?'+':'')+c.n:'—'))).join('')}
       ${pair('本局得分',r.gain,'sum')}${o.long?pair('累计 / 1000',r.total,'sum'):''}
       <p>末游手分 ${r.rest} 分${o.id==='gf'?'归'+team(1-s.order[3]%2)+'，已抓分归头游'+(s.order[0]%2===s.order[3]%2?'（同队）':''):'作废'}。${team(r.win)}赢本局。${r.gain[0]===r.gain[1]?'同分由头游决胜。':''}</p>
@@ -204,7 +204,7 @@
   }
   function act(cards){
     const p=s.turn;
-    if(!E.play(s,cards))return;
+    if(!E.play(s,cards)){reason='出牌无效，请检查牌型和大小';hand();return}
     if(!p)chosen=[];
     reason='';hint=-1;
     tone(s.result?((s.result.done?s.result.champ:s.result.win)?'lose':'win'):
@@ -219,7 +219,12 @@
     if(k==='rules'){auto=false;rules();return}
     if(k==='pause'){pause();return}
     if(k==='close'){close();return}
-    if(k==='menu'){menu();return}
+    if(k==='menu'&&s&&!s.result){
+      show('leave','离开牌桌？','<p>返回菜单将中断本局，未出手的选牌会清除。可从最近一次成功保存的进度继续。</p>',
+        btn('close','取消','gold')+btn('leave','确认离开'));
+      return;
+    }
+    if(k==='menu'||k==='leave'&&modal==='leave'){menu();return}
     if(k==='continue'){hide();render();return}
     if(k==='restart'||k==='start'){fresh();return}
     if(k==='yes'||k==='again'){launch(E.start(o));return}
@@ -245,6 +250,8 @@
     if(k==='clear'){chosen=[];reason='';hint=-1;hand();return}
     if(k==='sort'){sort=(sort+1)%3;hand();return}
     if(!myTurn())return;
+    if(k==='pass'&&!s.target){reason='领出时不能过牌';hand();return}
+    if(k==='play'&&!chosen.length){reason='请先选牌';hand();return}
     if(k==='pass'&&s.target)act([]);
     if(k==='play'&&chosen.length)act(chosen);
     if(k==='hint'&&advice.moves.length){

@@ -44,6 +44,28 @@ function handTable(hands,turn,face,status,extra={}){
   return {turn,status,actions:[],details:hands.map(h=>'余 '+h.length+' 张'),
     reveal:()=>hands.map(hand=>hand.map(face)),view:me=>({hand:hands[me].map(face)}),...extra};
 }
+// A climbing game already puts this play at its owner's seat. Keep the
+// description in the middle and fall back to faces if the seat lacks them.
+function topPlay(front,owner,kind,cards){
+  const label=[seat(owner),kind].filter(Boolean).join(' · ');
+  const shown=front?.[owner];
+  if(shown?.length===cards.length&&shown.toSorted().join('|')===cards.toSorted().join('|'))return {label};
+  return {label,cards};
+}
+// Opt in only after a driver has chosen what may be shown. A generic table
+// may hold face-down plays in f.center. Never forward it from handTable itself.
+function publicTable(f,hands,{dealer,scoreUnit}={}){
+  const counts=hands.map(h=>h.length),view=f.view;
+  f.keepSeatNames=true;
+  f.view=me=>{
+    const own=view(me),details=own.details||f.details;
+    const benches=counts.map((count,i)=>({
+      count,dealer:i===dealer,scoreUnit,
+      info:(details[i]||'').split(' · ').filter(v=>!/^余 \d+ 张$/.test(v)).join(' · ')
+    }));
+    return {center:f.center,benches,...own};
+  };
+}
 function topScores(scores){
   const high=Math.max(...scores);
   return scores.flatMap((x,i)=>x===high?[i]:[]);
@@ -55,4 +77,4 @@ function result(scores,who=topScores(scores),reason=''){
 }
 const teams=(n,team)=>Array.from({length:n},(_,i)=>i).filter(i=>i%2===team);
 const teamScores=(n,scores)=>Array.from({length:n},(_,i)=>scores[i%2]);
-module.exports={cardGame,seed,indexes,selection,tips,handTable,result,teams,teamScores};
+module.exports={cardGame,seed,indexes,selection,tips,handTable,publicTable,topPlay,result,teams,teamScores};

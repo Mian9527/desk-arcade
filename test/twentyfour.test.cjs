@@ -178,8 +178,30 @@ test('静态接入和资源范围',()=>{
   assert.doesNotMatch(fs.readFileSync(path.join(dir,'cover.svg'),'utf8'),/<text\b/i);
 });
 
-test('Node 事件替身：手动恢复、输入保护、完成首关和分步回放',()=>{
+function loadUI(ctx) {
   const vm=require('node:vm');
+  const run=file=>vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../release/public',file),'utf8'),ctx);
+  for(const file of ['gdy/rules.js','gdy/cards.js','twentyfour/engine.js','twentyfour/cards.js'])run(file);
+  return run;
+}
+
+test('52 张题牌逐张匹配干瞪眼，变体的实际算值和分数独立显示',()=>{
+  const ctx={};
+  loadUI(ctx);
+  const cards=require('node:vm').runInNewContext('TwentyFourCards',ctx);
+  for(let id=0;id<52;id++){
+    const label='♠♥♣♦'[E.suit(id)]+E.face(id);
+    const html=cards.face(id);
+    assert.equal(html,cards.fromLabel(label));
+    assert.ok(html.includes('aria-label="'+['黑桃','红桃','梅花','方块'][E.suit(id)]+E.face(id)+'"'));
+    assert.equal((html.match(/<path /g)||[]).length,2+(E.rank(id)>10?2:E.rank(id)));
+  }
+  assert.match(cards.content({id:23,n:-11,d:1}),/>-11</);
+  assert.match(cards.content({id:12,n:1,d:1}),/>1</);
+  assert.match(cards.content({n:8,d:3}),/>8\/3</);
+});
+
+test('Node 事件替身：手动恢复、输入保护、完成首关和分步回放',()=>{
   const events={},nodes={},activity=[];
   const listen=(k,f)=>{events[k]=f;};
   const get=id=>nodes[id]??={children:[],classList:{toggle(){}},querySelector:get};
@@ -188,8 +210,9 @@ test('Node 事件替身：手动恢复、输入保护、完成首关和分步回
   const window={scrollTo(){},addEventListener:listen,ArcadeSolo:{active:on=>activity.push(on)},
     localStorage:{getItem:()=>null,setItem(){}}};
   const document={getElementById:get,addEventListener:listen,querySelector:()=>null};
-  const code=fs.readFileSync(path.join(__dirname,'../release/public/twentyfour/game.js'),'utf8');
-  vm.runInNewContext(code,{TwentyFour:E,document,window,performance:{now:()=>100},setInterval(){},clearInterval(){}});
+  let summary;
+  const ArcadeShowdown={problem:cards=>cards,show:data=>{summary=data;}};
+  loadUI({document,window,ArcadeShowdown,performance:{now:()=>100},setInterval(){},clearInterval(){}})('twentyfour/game.js');
   const click=act=>events.click({target:{closest:()=>({dataset:{act},closest:()=>true})}});
   click('tour');click('level-0');
   assert.equal(activity.at(-1),true);
@@ -209,6 +232,9 @@ test('Node 事件替身：手动恢复、输入保护、完成首关和分步回
   }
   assert.equal(activity.at(-1),false);
   assert.match(get('page').innerHTML,/挑战成功/);
+  assert.match(summary.detail,/ = 24/);
+  assert.equal(summary.common.length,4);
+  assert.equal(summary.actions[1],get('.primary'));
   for(let i=0;i<3;i++) events.replay({target:{dataset:{act:'forward'}}});
   assert.match(get('equation').textContent,/3 \/ 3.*= 24$/);
   click('advance');

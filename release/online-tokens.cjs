@@ -21,6 +21,13 @@ games.tianjiu=cardGame('tianjiu',4,'首家可打一至四张组合，跟牌须�
     return f;
   }};
 });
+const controls='轮到自己时点手牌，再确认打出，按提示选择接牌动作。';
+const guides={
+  sihuse:'将帅不能打，单张算 1 胡。同色将士象、车马炮或异色三兵等能成组。先胡、杠、碰，再吃，接完须再打，能胡必胡。台湾十胡要全成组且至少 10 胡，明杠必接，吃对须其余牌满 10 胡，每家付超出 10 胡的部分加 1 分。金门单胡要全成组且胡数为奇数，可过杠，每家付胡数加 3 分。',
+  dazi:'上家亮的字或自己明摸的字可吃成顺子、二七十或大小绞，起手三同锁坎。通常凑七列，有招或垅须留一对将。泸州、长宁 10 胡起，有碰必碰，长宁另可零胡。内江 10 胡起或零胡，重庆 15 胡起，两桌可弃碰。胡息除以十向上取整，底分至少 2，再乘名堂倍数，重庆点炮独付两份。',
+  zipai:'可吃上家或自翻牌，凑顺子、二七十或同点大小搭。手里剩的同字必须一同比出。先扫、扫穿，再判胡、开舵、碰、吃。通常凑七比，有四张组须留一对将。桂林大字牌 10 胡起，桂林十五胡 15 胡起，都可碰打牌，每多 5 胡进一子。柳州八一只碰翻牌，10 胡起，每多 3 胡进一舵。',
+  paohuzi:'吃上家或自翻牌可凑顺子、二七十或同点大小搭，剩余同字须比出。对子自翻第三张要偎，坎偎遇第四张自翻提、他人亮牌跑。凑七门，有跑提须留一对将，能胡必胡。郴州字牌 9 息起，零息毛胡按 15 息。衡阳十胡卡 10 息起，正好 10 息三囤。常德跑胡子 15 息起，天胡外只胡墩牌，自摸加一囤。',
+};
 const rules={
   sihuse:{max:4,modes:{tw:'台湾十胡',km:'金门单胡'},start:(e,m,n)=>e.start(m,n),face:(e,c)=>e.name(c)},
   dazi:{max:3,modes:{lu:'泸州',cn:'长宁',nei:'内江',yu:'重庆'},start:(e,m)=>e.deal(m,seed()),face:(e,c)=>e.str([c])},
@@ -78,7 +85,7 @@ function play(id,e,s,face){
   }};
 }
 for(const [id,r] of Object.entries(rules)){
-  games[id]=cardGame(id,r.max,'轮到自己时点手牌，再确认打出。翻牌或出牌后按所选桌规依次判定胡、碰、吃等行动。成组与计分沿用本地桌规。',
+  games[id]=cardGame(id,r.max,controls+guides[id],
     r.modes,(e,{mode},n)=>play(id,e,r.start(e,mode,n),c=>r.face(e,c)),id==='sihuse'?{seats:({mode},n)=>mode==='km'?4:Math.max(2,n)}:{});
 }
 module.exports=games;

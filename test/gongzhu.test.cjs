@@ -163,7 +163,7 @@ function harness(block=false){
     getItem(k){if(block)throw Error('denied');return db.get(k)??null},
     setItem(k,v){if(block)throw Error('denied');db.set(k,v)}
   };
-  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/gongzhu/game.js'),'utf8'),{
+  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/gongzhu/game.js'),'utf8'),{Cards:require('./deck-fixture.cjs')('gongzhu',win),
     window:win,document,localStorage:storage,setTimeout(f){timers.set(++id,f);return id},
     clearTimeout(k){timers.delete(k)}
   });
@@ -188,7 +188,7 @@ test('单机菜单到结算，暂停、再战、读档与重开（无浏览器�
   assert.ok(!playing());
   click('short');assert.ok(playing());
   click('hint');click('send');events.blur();advance();assert.ok(!playing());
-  click('resume');advance();events['arcade-pause']();click('menu');click('load-short');advance();
+  click('resume');advance();events['arcade-pause']();click('menu');click('leaveMenu');click('load-short');advance();
   click('record');assert.ok(!playing());click('back');
   for(let i=0;i<13;i++){
     click('sort');click('hint');click('send');advance();
@@ -206,9 +206,40 @@ test('存储拒写时仍能同屏遮牌、继续和打完',()=>{
     assert.doesNotMatch(html(),/data-do="c-/);
     click('reveal');click('hint');
     if(i===5){
-      events['arcade-pause']();click('menu');click('load-league');click('reveal');click('hint');
+      events['arcade-pause']();click('menu');click('leaveMenu');click('load-league');click('reveal');click('hint');
     }
     click('send');advance();
   }
   assert.match(html(),/下一副|再来一场/);
+});
+test('暂停两处离场可取消，换手保持遮牌，普通牌桌交给公共确认',()=>{
+  const {click,events,nodes,html}=harness();
+  const panel=nodes['#panel'];
+  let intercepted=0;
+  const back=()=>nodes.header.handlers.click({button:0,preventDefault(){intercepted++},
+    target:{closest:s=>s.startsWith('a')?{href:'./'}:null}});
+  assert.doesNotMatch(html(),/class="poster"/);
+  click('num-2');click('short');back();assert.equal(intercepted,0);
+  click('reveal');events.blur();back();
+  assert.equal(intercepted,1);assert.match(panel.innerHTML,/确认离开/);
+  panel.handlers.cancel({preventDefault(){}});
+  assert.ok(!panel.open);assert.match(html(),/继续牌局/);
+  click('menu');click('back');click('resume');
+  assert.match(html(),/查看手牌/);assert.doesNotMatch(html(),/data-do="c-/);
+});
+test('局内与暂停玩法均使用统一的知道了出口，关闭后保持原状态',()=>{
+  const {click,events,nodes,html,playing}=harness();
+  click('short');
+  for(const paused of [false,true]){
+    if(paused)events['arcade-pause']();
+    const before=html();
+    nodes.header.handlers.click({target:{closest:()=>({dataset:{do:'help'}})}});
+    const panel=nodes['#panel'];
+    assert.match(panel.innerHTML,/>知道了<\/button>/);
+    assert.doesNotMatch(panel.innerHTML,/返回牌局/);
+    click('back');
+    assert.equal(panel.open,false);
+    assert.equal(playing(),!paused);
+    assert.equal(html(),before);
+  }
 });

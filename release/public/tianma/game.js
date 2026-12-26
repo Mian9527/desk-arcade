@@ -6,6 +6,7 @@
   const key='tianma.v1.';
   const sessions={};
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>state);
+  globalThis.ArcadeTable?.watch(()=>({state:state,engine:E,names:names}));
   let state,mode='menu',table='jin',limit=1,back='menu',answer,sorted=false;
   let timer,selected=-1,tip='',sound=true,fast=false,audio,storageFailed=false;
   function warn(msg){$('warning').textContent=msg}
@@ -116,12 +117,15 @@
     show(state.phase==='over'?'over':'game');
   }
   function order() {
-    const hand=state.seats[0].hand.slice(),sep=state.turn===0&&state.phase==='play'&&state.from!=='pong'&&!sorted;
-    const top=sep?hand.pop():null;
+    const hand=state.seats[0].hand.slice();
+    // take() appends the physical draw. Stable sorting keeps it last among equals.
+    const drawn=state.turn===0&&state.phase==='play'&&['draw','kong'].includes(state.from);
+    const top=drawn?hand.at(-1):null;
+    if(drawn&&!sorted) hand.pop();
     const weight=t=>sorted&&state.wild.includes(t)?t-40:t;
     hand.sort((a,b)=>weight(a)-weight(b));
-    if(sep) hand.push(top);
-    return {hand,sep};
+    if(drawn&&!sorted) hand.push(top);
+    return {hand,drawIndex:drawn?hand.lastIndexOf(top):-1};
   }
   function melds(p) {
     return p.melds.map(m=>'<span class="meld">'+verbs[m.kind]+' '+E.name(m.tile)+'</span>').join('');
@@ -154,7 +158,7 @@
   }
   function renderBoard() {
     const s=state, own=!s.turn&&s.phase!=='take', v=own?E.view(s):null;
-    const {hand,sep}=order(), a=v?.choices||[], last=s.log[0];
+    const {hand,drawIndex}=order(), a=v?.choices||[], last=s.log[0];
     const center=last?'<div class="latest">'+face(last.tile)+'<div><small>'+names[last.by]+' · '+verbs[last.kind]+'</small><b>'+E.name(last.tile)+'</b></div></div>':
       '<div class="latest">'+face(s.flip)+'<div><small>翻牌</small><b>'+E.name(s.flip)+'</b></div></div>';
     let actions='';
@@ -173,9 +177,9 @@
       '<div class="rack"><div class="control"><b>'+(own?(s.phase==='claim'?'可碰杠':'轮到你'):'牌局中')+'</b><div>'+btn('sort','理牌')+actions+'</div></div>'+
       '<div class="prompt" aria-live="polite">'+prompt(v,hand)+'</div>'+
       '<div class="hand">'+hand.map((t,j)=>{
-        const w=s.wild.includes(t),fresh=sep&&j===hand.length-1;
+        const w=s.wild.includes(t),fresh=j===drawIndex;
         const label=E.name(t)+(w?' 混儿':'')+(fresh?' 新摸':'')+(selected===j?' 已选中':'');
-        return btn('tile:'+j,face(t,w),'tile'+(fresh?' fresh':'')+(selected===j?' selected':''),!a.includes('drop:'+t),label);
+        return btn('tile:'+j,face(t,w),'tile'+(fresh?' drawn':'')+(selected===j?' selected':''),!a.includes('drop:'+t),label);
       }).join('')+'</div></div></section>';
   }
   function results(){
@@ -192,7 +196,7 @@
     }
     return '<section class="settle"><div class="eyebrow">'+E.tables[s.rule].name+'　/　'+round(s)+'</div><h2>'+
       (p?names[win]+'自摸和':'荒牌')+'</h2>'+recap+
-      '<table><thead><tr><th>牌友</th><th>和分</th><th>杠净分</th><th>本盘</th><th>累计</th></tr></thead><tbody>'+
+      '<table><thead><tr><th>牌友</th><th>和分</th><th>杠净分</th><th>本盘分</th><th>累计分</th></tr></thead><tbody>'+
       names.map((n,i)=>'<tr><td>'+(r.dealer===i?'庄 · ':'')+n+'</td><td>'+num(r.main[i])+'</td><td>'+num(r.side[i])+'</td><td>'+num(r.delta[i])+'</td><td>'+num(s.totals[i])+'</td></tr>').join('')+'</tbody></table>'+
       '<p class="muted">'+(r.cancel?'黄庄黄杠，本盘杠分取消。':r.kongs.some(Boolean)?'每家应付的杠分　'+s.seats.map((seat,i)=>seat.melds.filter(m=>m.kind!=='pong').map(m=>names[i]+verbs[m.kind]+E.name(m.tile)+' '+(m.kind==='closed'?2:1)).join('、')).filter(Boolean).join(' · '):'本盘无人开杠')+'</p>'+
       '<h3>'+(done?(leaders.length===4?'全桌平分':leaders.join('、')+(leaders.length>1?'并列':'')+(s.limit===1?'本盘领先':'联赛夺冠')):names[r.next]+(r.next===r.dealer?'连庄':'接庄'))+'</h3>'+
@@ -211,17 +215,31 @@
     if(sessions[n]) show('ask');
     else fresh();
   }
+  function confirmLeave(link) {
+    const dialog=$('leave');
+    if(dialog.open) return;
+    dialog.querySelector('p').textContent=storageFailed&&link
+      ?'离开本页将丢失未保存的进度。'
+      :'离开将中断当前对局，可从单人菜单继续。';
+    dialog.returnValue='';
+    dialog.onclose=()=>{
+      if(dialog.returnValue!=='leave') return;
+      if(link) location.assign(link.href);
+      else show('menu');
+    };
+    dialog.showModal();
+  }
   function act(token) {
     const [kind,arg]=token.split(':');
     if(kind==='sound') {
       sound=!sound;write('sound',sound?'on':'off');header();chime('select');return;
     }
     if(kind==='help'||kind==='back') {
-      if(mode==='rules') show(back);
-      else if(mode!=='ask') {back=mode==='game'?'pause':mode;show('rules')}
+      if(mode==='rules') {show(back); $('help').focus({preventScroll:true})}
+      else if(mode!=='ask') {back=mode;show('rules')}
       return;
     }
-    if(kind==='menu') return show('menu');
+    if(kind==='menu') return mode==='pause'?confirmLeave():show('menu');
     if(mode==='menu') {
       if(kind==='rule'){table=arg;app.innerHTML=menu();chime('select')}
       if(kind==='new') request(+arg);
@@ -252,7 +270,12 @@
     if(kind==='move'){
       const m=token.slice(5);
       if(v.choices.includes(m)) play(m);
+      else app.querySelector('.prompt').textContent='当前不能'+verbs[arg]+'，请按可用操作继续。';
     } else if(kind==='discard'||kind==='tile'&&selected===+arg) {
+      if(selected<0) {
+        app.querySelector('.prompt').textContent=state.phase==='claim'?'请先选择碰、杠或过。':'请先选一张可打的牌。';
+        return;
+      }
       const m='drop:'+hand[selected];
       if(v.choices.includes(m)) play(m);
     } else if(kind==='tile'&&v.choices.includes('drop:'+hand[arg])){
@@ -265,6 +288,12 @@
     }
   }
   document.addEventListener('click',e=>{
+    // The shared table guards its live board. Pause replaces that board.
+    if((mode==='pause'||mode==='ask'&&answer==='pause')&&!e.defaultPrevented&&
+       !e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&e.button===0) {
+      const link=e.target.closest?.('header a');
+      if(link){e.preventDefault();confirmLeave(link);return}
+    }
     const b=e.target.closest?.('button[data-do]');
     if(b&&(app.contains(b)||b.closest('header')===document.querySelector('body > header'))) act(b.dataset.do);
   });

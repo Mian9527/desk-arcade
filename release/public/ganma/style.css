@@ -20,6 +20,8 @@ button.gold,button.gold:hover:enabled{background:linear-gradient(#ffe9b1,#edba67
 button.gold:hover:enabled{filter:brightness(1.08)}
 .jade{background:#2d7e70}
 .lobby{width:min(93vw,78em);margin:auto;display:grid;grid-template-columns:1.45fr 1fr;align-items:center;min-height:calc(100dvh - 4em);padding:3em 0 4em}
+.lobby[data-launch-scene]:has(>.book[data-launch-title]:not([hidden])){display:block;min-height:0;padding:0}
+.lobby[data-launch-scene]:has(>.book[data-launch-title]:not([hidden]))>.painting{display:none}
 .painting{position:relative;container-type:inline-size;width:100%;aspect-ratio:4/3;background:linear-gradient(49deg,#011e2be6,transparent 46%),url(cover.webp) center/cover;border-radius:1.6em 0 0 1.6em;border:1px solid #ffe6a550;box-shadow:0 2em 5em #02101970}
 .brand{position:absolute;bottom:6%;left:6%;text-shadow:0 3px 12px #001522}
 .brand small,.brand p{color:var(--gold);letter-spacing:.12em;font-size:min(3.8cqw,1em)}
@@ -58,12 +60,12 @@ button.chosen{border-color:#ebc579;background:#285953;color:#ffe3a4}
 .id em{font:700 .83em var(--serif);background:#b64526;color:#ffebac;padding:.2em;border-radius:.23em}
 .backs,.melds,.river,.pair,.winning,.reveal,.group,.hand{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.18em}
 .backs{flex-wrap:nowrap;gap:1px;width:100%}
-.backs i{width:min(1.18vw,1em);height:1.48em;background:linear-gradient(120deg,#37a48a,#0f6659);box-shadow:inset 0 0 0 2px #308371,0 2px 0 #c2bb8c;border:1px solid #95cba7;border-radius:3px}
+.backs i{width:min(1.18vw,1em);height:1.48em}
 .river,.melds{min-width:0;gap:.25em .16em}
 .melds{gap:.33em}
 .group{padding:.13em;background:#002b2f8c;border-radius:.25em;gap:1px}
 .river:empty,.melds:empty{display:none}
-.tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;position:relative;flex:none;background:linear-gradient(145deg,#fffff8 4%,#fff8dc 60%,#e8deb7);box-shadow:inset 0 0 0 1px #ffffef,0 .12em 0 #ae9f74,0 .22em 0 #174b3e,0 .28em .3em #001d2480;border-radius:.22em;color:#153651;width:1.88em;height:2.38em;font-weight:800;font-size:min(1.1vw,1em);line-height:1;font-family:var(--serif)}
+.tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;position:relative;flex:none;color:#153651;width:1.88em;height:2.38em;font-weight:800;font-size:min(1.1vw,1em);line-height:1;font-family:var(--serif)}
 .tile.green{color:#076452}
 .tile.red,.tile em{color:#bb3526}
 .tile.jing{background:linear-gradient(150deg,#fff6c2,#ffdc80);box-shadow:inset 0 0 0 2px #ffa92c,0 .1em 0 #b4742d,0 .24em .25em #00232688}

@@ -207,3 +207,19 @@ footer{justify-content:center;margin-top:1em}
  #hand{gap:5px 3px}
  #hand .card{width:calc((100% - 54px)/19);height:43px;font-size:16px;border-radius:5px}
 }
+
+/* Keep the message on its own line so the chat shortcut stays clear of Play. */
+@media(max-width:600px) and (orientation:portrait){
+  html[data-table-open] #app .game .actions[data-table-part=commands]{flex-direction:column;flex-wrap:nowrap}
+  #app .actions #moves{flex-shrink:0}
+}
+
+@media(max-height:530px) and (orientation:landscape){
+  html[data-table-open] #app .game .row[data-table-part=utility]{max-height:34dvh;padding-inline:0}
+}
+
+/* The shared entry supplies the full-screen cover. Standalone keeps its poster. */
+.entry-intro{display:none}
+.lobby[data-launch-scene]{display:contents;animation:none}
+.lobby[data-launch-scene]>.art{display:none}
+.lobby[data-launch-scene]>.setup .entry-intro{display:block;margin:.4em 0;font-size:.9em}

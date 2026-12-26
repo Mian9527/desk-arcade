@@ -137,7 +137,7 @@ test('混王对仅限自定变牌桌，判型、提示、读档一致',()=>{
   }
 });
 // No browser or server. Exercise the controller with timer, storage and DOM doubles.
-function controller(storage) {
+function controller(storage,random=0.35) {
   const listeners={}, timers=new Set(), reports=[];
   class Element {
     children=[]; style={setProperty(){}}; dataset={}; classList={add(){},toggle(){}};
@@ -154,8 +154,12 @@ function controller(storage) {
   const window={ArcadeSolo:{active:on=>reports.push(on)},addEventListener};
   const context=vm.createContext({document,window,localStorage:storage,matchMedia:()=>({matches:true}),
     setTimeout:fn=>{timers.add(fn); return fn;},clearTimeout:fn=>timers.delete(fn)});
-  vm.runInContext('Math.random=()=>0.35',context);
+  let table,showdown;
+  context.ArcadeTable={watch:read=>{table=read;}};
+  context.ArcadeShowdown={solo:(g,e,name)=>{showdown=[0,1,2,3].map(name);}};
+  vm.runInContext('Math.random=()=>'+random,context);
   vm.runInContext(source('engine.js'),context);
+  context.Cards=require('./deck-fixture.cjs')('shuangkou',context.window);
   vm.runInContext(source('game.js'),context);
   function step() {
     assert.ok(timers.size<=1);
@@ -165,8 +169,51 @@ function controller(storage) {
       nodes.hint.click(); assert.equal(nodes.play.disabled,false); nodes.play.click();
     } else { assert.equal(nodes.pass.disabled,false); nodes.pass.click(); }
   }
-  return {nodes,listeners,document,timers,reports,step};
+  return {nodes,listeners,document,timers,reports,step,table,showdown:()=>showdown};
 }
+test('玩法从牌桌关闭后续局，从暂停面板关闭后仍暂停',()=>{
+  const {nodes:n,reports,timers}=controller({getItem:()=>null,setItem(){}},7/4294967296);
+  n.quick.click();
+  n.hint.click();
+  const selection=n.cue.textContent;
+  n.help.click();
+  assert.equal(reports.at(-1),false);
+  n.actions.children[0].click();
+  assert.equal(n.shade.hidden,true);
+  assert.equal(reports.at(-1),true);
+  assert.equal(n.cue.textContent,selection);
+  n.play.click();
+  assert.equal(timers.size,1);
+  n.help.click();
+  assert.equal(timers.size,0);
+  n.actions.children[0].click();
+  assert.equal(timers.size,1);
+  n.pause.click();
+  n.actions.children[1].click();
+  n.actions.children[0].click();
+  assert.equal(n.heading.textContent,'牌局暂停');
+  assert.equal(reports.at(-1),false);
+  assert.equal(timers.size,0);
+});
+test('双扣座位显示搭档与头游，双扣时两人同负，再开清空名次',()=>{
+  const app=controller({getItem:()=>null,setItem(){}},7/4294967296);
+  const n=app.nodes;
+  n.quick.click();
+  assert.equal(app.table().info(2),'搭档');
+  n.hint.click();
+  assert.ok(n.hand.querySelectorAll().some(b=>b['aria-pressed']==='true'));
+  n.clear.click();
+  assert.ok(n.hand.querySelectorAll().every(b=>b['aria-pressed']==='false'));
+  app.step(); n.play.click();
+  assert.equal(app.table().state.events.length,1);
+  for(let i=0;i<432&&!app.table().state.result;i++) app.step();
+  assert.deepEqual(app.showdown(),['你 · 二游','鹿鸣 · 同负','阿澜 · 头游','舟远 · 同负']);
+  assert.match(n.cue.textContent,/头游 · 阿澜.*双扣/);
+  assert.ok(n.play.disabled&&n.pass.disabled&&n.hint.disabled);
+  n.actions.children[0].click();
+  assert.equal(app.table().info(2),'搭档');
+  assert.equal(app.table().state.front.length,0);
+});
 test('单机接入、手动恢复、回菜单读档、两种赛程互不覆盖',()=>{
   const data=new Map(), store={getItem:key=>data.get(key)??null,setItem:(k,v)=>data.set(k,v)};
   const {nodes:n,listeners,document,timers,reports,step}=controller(store);

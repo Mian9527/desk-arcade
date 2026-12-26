@@ -18,7 +18,9 @@
     '<button data-act="'+act+'" class="'+cls+'" data-val="'+val+'">'+title+'</button>';
   const badge = '<img class="badge" src="wing.svg" alt="">';
   globalThis.window?.ArcadeSolo?.track?.('table',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:name}));
   let s, screen, modal='', timer, pending, focusCard, drawCard, advice, audio;
+  let fromPause;
   let n=3, style=0, goal=0, speed=1;
   const saves = window.EightsStore(E,()=>localStorage,warn);
   const {read,write}=saves;
@@ -70,11 +72,7 @@
   }
 
   function face(c) {
-    const r=E.rank(c), p=symbols[E.suit(c)];
-    const corner='<b>'+ranks[r]+'<i>'+p+'</i></b>';
-    const mark=r===8 ? '<span class="eight">'+('<i>'+p+'</i>').repeat(8)+'</span>' :
-      '<span class="pip">'+(r>10?'<small>♛</small>':'')+p+'</span>';
-    return '<span class="face '+(E.suit(c)%2?'red ':'')+(r===8?'wild':'')+'">'+corner+mark+corner+'</span>';
+    return '<span class="face '+(E.suit(c)%2?'red ':'')+(E.rank(c)===8?'wild':'')+'">'+window.SeatCard(E,c)+'</span>';
   }
 
   function active(on) {
@@ -87,6 +85,7 @@
     if (sheet.open) sheet.close();
   }
   function show(kind,title,body) {
+    fromPause=modal==='pause';
     active(kind==='wild');
     modal=kind;
     sheet.innerHTML='<h2 id="heading">'+title+'</h2>'+body;
@@ -139,8 +138,13 @@
     hide();
     pending=null;
     if (screen==='live') {
-      if (last==='wild' || last==='pause') render();
-      else pause();
+      if (fromPause) {
+        pause();
+        sheet.querySelector('[data-act="'+(last==='help'?'help':'restart')+'"]').focus();
+        return;
+      }
+      render();
+      if (last==='help' || last==='log') document.querySelector('[data-act="'+last+'"]').focus();
     }
   }
   function wild(c) {
@@ -211,7 +215,7 @@
         <div class="radar"></div>
         <div class="center">
           <button data-act="draw" aria-label="${pileAction}" class="deck ${need?'ready':''}" ${need?'':'disabled'}>
-            <span class="back">${badge}</span><strong>${need?pileAction:'牌堆 '+s.stock.length}</strong>
+            <span class="back"></span><strong>${need?pileAction:'牌堆 '+s.stock.length}</strong>
           </button>
           <div class="discard" role="img" aria-label="桌面牌 ${label(current)}">
             <div class="${moved&&latest.type==='play'?(latest.seat?'land':'throw'):''}">${face(current)}</div><strong>桌面牌</strong>
@@ -331,7 +335,9 @@
     if (s.turn) return;
     const legal=E.legal(s);
     if (e.code==='KeyD') {
-      if (!legal.length) { e.preventDefault(); act('draw'); }
+      e.preventDefault();
+      if (!legal.length) act('draw');
+      else app.querySelector('.message').textContent='有可出的牌，请先打出亮牌';
     } else if (['ArrowLeft','ArrowRight'].includes(e.key) && legal.length) {
       e.preventDefault();
       const dir=e.key==='ArrowRight'?1:-1;

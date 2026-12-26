@@ -65,8 +65,10 @@ em{font-style:normal;white-space:nowrap;font-size:.8em;border-radius:.3em;backgr
 .center small{color:#f6d59f;font-weight:700;letter-spacing:.08em;font-size:.9em}
 .ticker{position:absolute;bottom:7%;width:44%;left:28%;text-align:center;color:#acd8ce;font-size:.85rem}
 .pile{display:flex;justify-content:center;gap:.35rem}
-.mini{min-width:3.8rem;background:linear-gradient(#fff5d8,#f5dfad);border-radius:.42rem;padding:.5em .35em;color:var(--ink);box-shadow:0 3px #ba8859,0 5px 13px #001e29a8;font-weight:900;font-size:1.25rem;animation:deal .22s ease-out}
-.mini small{color:inherit;font-size:.72em;margin-left:.2em}
+.mini{display:grid;justify-items:center;gap:3px;animation:deal .22s ease-out}
+.played-face{width:clamp(26px,4.6dvh,56px);aspect-ratio:5/7;border-radius:8.7% / 6.21%}
+.mini small{color:var(--gold);font-size:max(11px,.8em);line-height:1.1;white-space:nowrap}
+
 .dock{padding:0 .6rem}
 .player{margin-bottom:1.24rem;color:#cce3da}
 .player b{color:var(--gold)}
@@ -130,7 +132,7 @@ th{color:#a3c7c4;font-size:.86em}
   .seat{font-size:.93rem}.coin{display:none}.seat{grid-template-columns:1fr;text-align:center}
   .controls{gap:.5rem;padding-right:0;flex-direction:column;padding-bottom:3.5rem}
   .slogan{font-size:1.2rem}.brief{font-size:.9rem}.intro{margin:2rem;width:50%}
-  .center h3{font-size:1.2rem}.mini{min-width:0;padding:.45em .25em;font-size:1rem}
+  .center h3{font-size:1.2rem}
 }
 @media(max-width:680px){
   header{min-height:3.3rem;padding:.4rem .7rem}
@@ -157,7 +159,7 @@ th{color:#a3c7c4;font-size:.86em}
   .current:before{right:.27rem;top:.3rem;width:.32rem;height:.32rem}
   .center{top:46%;width:95%;font-size:.84rem}.center h3{margin:.16em 0;font-size:1.3rem}
   .ticker{width:96%;left:2%;bottom:28%;font-size:.76rem}
-  .pile{gap:.25rem}.mini{padding:.27em .5em}
+  .pile{gap:.25rem}
   .player{font-size:.92rem;padding:0 .25rem}
   .stack{flex-basis:calc((100% - 21px)/8)}
   .hand{gap:.8rem 3px}
@@ -210,3 +212,9 @@ th{color:#a3c7c4;font-size:.86em}
 
 #sheet{padding-block-start:0}
 #sheet>.dialoghead{position:sticky;top:0;z-index:5;background:#0f3942;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+
+/* Separate the private seal from the shared stack counter. */
+html[data-table-open] #scene .game .hand .stack>button.paper>i:not(:empty){
+  inset:0 0 auto auto;padding:.12em .25em;border-radius:3px;background:#a82c21;color:white;line-height:1.2
+}
+@media(max-width:600px){.played-face{width:27px}}

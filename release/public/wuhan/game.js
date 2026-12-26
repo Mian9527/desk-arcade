@@ -7,6 +7,7 @@
   const sorted=a=>a.slice().sort((a,b)=>a-b);
   const btn=(action,label,cls='',extra='')=>'<button data-do="'+action+'" class="'+cls+'" '+extra+'>'+label+'</button>';
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:W,names:names}));
   let key=0,min=4,s=null,mode='home',panel='',timer,speed=1,sort=true,auto=false;
   let selected=-1,display=[],actions=[],hint='',pending=0,audio,sound=true;
   const slots={};

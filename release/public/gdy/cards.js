@@ -8,7 +8,8 @@ const Cards=(()=>{
    'M0-48L38 0 0 48-38 0Z'
   ];
   const icons=['♠','♥','♣','♦'];
-  const avatar=i=>'<span aria-hidden="true" class="avatar" style="background-position:'+(i%3*50)+'% '+(Math.floor(i/3)*50)+'%"></span>';
+  const portrait=(i,tag)=>'<'+tag+' aria-hidden="true" class="avatar" style="background-position:'+(i%3*50)+'% '+(Math.floor(i/3)*50)+'%"></'+tag+'>';
+  const avatar=i=>portrait(i,'span');
   const ink=(id)=>id%2?'red':'black';
   function suit(id,x,y,scale,down=false){
     return '<path transform="translate('+x+' '+y+') scale('+scale+' '+(down?-scale:scale)+')" d="'+paths[id%4]+'"/>';
@@ -37,8 +38,10 @@ const Cards=(()=>{
       const crown='<path d="M34 28 43 34 50 23 57 34 66 28 62 42H38Z" fill="#ecad31" stroke="#ab601b" stroke-width="1.7"/>';
       center=crown+'<circle cx="50" cy="69" r="29.2" fill="#f6c467" stroke="#ad7334" stroke-width="2"/>'+crest;
       center+='<circle cx="50" cy="69" r="27.2" fill="#fff1c9"/>';
+      // Legacy tables use spans for rotated corner marks, hiding them in a fan.
+      // Keep the existing classes for tables using Cards.front directly.
       return '<svg viewBox="0 0 100 140" aria-hidden="true">'+index+opp+center+'</svg>'+
-        '<span class="court">'+avatar(joker?(id===52?4:0):pic)+'</span>';
+        '<gdy-court class="court">'+portrait(joker?(id===52?4:0):pic,'gdy-portrait')+'</gdy-court>';
     }
     return '<svg viewBox="0 0 100 140" aria-hidden="true">'+index+opp+pips(id,r===15?2:r)+'</svg>';
   }
@@ -58,5 +61,40 @@ const Cards=(()=>{
     return '<span class="mini '+ink(face)+'">'+c+'</span>';
   }
   const mini=m=>m.cards.map((id,i)=>small(id,m.values[i])).join('');
-  return {front,small,mini,avatar};
+  // Engines have different physical ids and suit orders. Only resolve an
+  // explicit, public label here. In particular, do not infer a suit from rank.
+  const indices=new Map();
+  for(let id=0;id<54;id++){
+    indices.set(R.label(id),id);
+    if(id>=52)continue;
+    const rank=R.faces[R.rank(id)],symbol=icons[id%4];
+    indices.set(symbol+rank,id);
+    indices.set(rank+symbol,id);
+    if(symbol==='♥')indices.set('红心'+rank,id);
+  }
+  const index=label=>indices.get(label)??-1;
+  const back='<gdy-back role="img" aria-label="牌背"></gdy-back>';
+  const pictures=faces.map((svg,id)=>'<gdy-face role="img" aria-label="'+R.label(id)+'" class="'+ink(id)+'">'+svg+'</gdy-face>');
+  // Grouped hands can contain a rank without any physical suit. Use all
+  // four pips on that face. A real, known card always uses its original suit.
+  const groups=new Map();
+  const symbols=[0,1,3,2].map((s,i)=>'<g fill="'+(s%2?'#d42736':'#15243c')+'">'+
+    suit(s,i%2?67:33,i<2?53:88,.29)+'</g>').join('');
+  for(const rank of R.faces.slice(3,16)){
+    const corner=print(rank,13,23,rank==='10'?20:25);
+    groups.set(rank,'<gdy-face role="img" aria-label="'+rank+'，不分花色" class="black group">'+
+      '<svg viewBox="0 0 100 140" aria-hidden="true">'+corner+
+      '<g transform="translate(100 140) rotate(180)">'+corner+'</g>'+symbols+'</svg></gdy-face>');
+  }
+  function picture(label){
+    if(label==='背'||label==='牌背'||label==='暗牌')return back;
+    return pictures[index(label)]||groups.get(label)||'';
+  }
+  // Legacy A..K decks use 52 for a hidden card. Gdy uses 52 for a small joker.
+  function legacy(id){
+    if(id===52)return back;
+    if(!Number.isInteger(id)||id<0||id>51)return '';
+    return pictures[(id%13+11)%13*4+Math.floor(id/13)];
+  }
+  return {front,small,mini,avatar,index,picture,legacy,back,suit};
 })();

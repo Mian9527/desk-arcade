@@ -10,6 +10,7 @@
   const btn=(key,text,cls='',extra='')=>`<button class="${cls}" data-do="${key}" ${extra}>${text}</button>`;
   const key=limit=>'hainan.round.'+limit;
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>state);
+  globalThis.ArcadeTable?.watch(()=>({state:state,engine:E,names:names}));
   let mode='hai',state=null,screen='menu',modal='',back='',timer,selected=-1,sorted=true,
       hint='',fast=false,audio,on=true,version=0;
   const slots={};
@@ -93,9 +94,10 @@
     back=modal;modal=type;active();
     let content;
     if(type==='help') content=help()+btn('close','知道了','gold');
-    if(type==='pause') content=`<h2 id="heading">歇一杯茶</h2><p>${table[state.mode]}　·　第 ${state.index+1} 局</p><div class="stack">${btn('continue','继续对局','gold')}${btn('help','玩法教学')}${btn('restart','重新开桌')}${btn('menu','返回选桌')}</div>`;
+    if(type==='pause') content=`<h2 id="heading">歇一杯茶</h2><p>${table[state.mode]}　·　第 ${state.index+1} 局</p><div class="stack">${btn('continue','继续对局','gold')}${btn('help','玩法教学')}${btn('restart','重新开桌')}${btn('leave','返回选桌')}</div>`;
+    if(type==='leave') content=`<h2 id="heading">返回选桌？</h2><p>将离开当前牌桌，可从「继续对局」回到本局。</p><div class="stack">${btn('close','取消','gold')}${btn('menu','确认返回选桌')}</div>`;
     if(type.startsWith('confirm')) content=`<h2 id="heading">重新开桌？</h2><p>将替换${type==='confirm1'?'短局':'十六局长桌'}进度，另一份存档不受影响。</p>${btn('close','保留进度')} ${btn('replace','确认重开','gold')}`;
-    if(type==='record') content=`<h2 id="heading">本桌记分</h2>${matrix(state.history.map((r,i)=>({reason:(i+1)+' · '+(r.winner<0?'流局':names[r.winner]+'胡'),row:r.delta})).concat({reason:'总分',row:state.scores}))}${btn('close','返回','gold')}`;
+    if(type==='record') content=`<h2 id="heading">本桌记分</h2>${matrix(state.history.map((r,i)=>({reason:(i+1)+' · '+(r.winner<0?'流局':names[r.winner]+'胡'),row:r.delta})).concat({reason:'累计',row:state.scores}))}${btn('close','返回','gold')}`;
     if(type==='log') content=`<h2 id="heading">牌局记录</h2><p>最新在前 · 共 ${state.events.length} 项</p>${btn('close','返回','gold')}<div class="events">${state.events.slice().reverse().map(e=>'<p>'+eventLabel(e)+'</p>').join('')}</div>`;
     panel.innerHTML=content; $('shade').hidden=false;panel.focus();panel.scrollTop=0;
     if(type==='help')window.ArcadeSolo?.guide?.('#heading');
@@ -144,6 +146,7 @@
     let advice=hint;
     if(!advice && my && v.pick) advice=names[v.pick.from]+(v.pick.rob?' 想补杠 ':' 打出 ')+E.name(v.pick.t)+'，请选择';
     if(!advice && can) advice=ready?'再点 '+E.name(hand[selected])+' 打出':'点牌选中，再点一次打出';
+    if(!advice && my && !v.left) advice='最后一摸，不能出牌，请选择下方操作';
     if(!advice && !my) advice='等待其他家行动';
     const waits=rest.length%3===1?E.waits(v,rest):[];
     const listening=waits.length?'<span class="listening">听 '+waits.map(w=>E.name(w.t)+'×'+w.n+(w.ron?'':'(自摸)')).join('　')+'</span>':'';
@@ -185,19 +188,19 @@
     for(const div of app.querySelectorAll('.river>div')) div.scrollTop=div.scrollHeight;
   }
   function matrix(rows) {
-    return `<table><thead><tr><th>项目</th>${names.map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>
+    return `<table><thead><tr><th>项目（分）</th>${names.map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>
       `<tr><td>${r.reason}</td>${r.row.map(n=>'<td class="'+(n>0?'plus':'')+'">'+score(n)+'</td>').join('')}</tr>`).join('')}</tbody></table>`;
   }
   function result() {
-    globalThis.ArcadeShowdown?.solo(state,E,names,{tiles:true});
     const s=state,{winner:w,from,t,info,delta,ledger}=s.result,p=s.players[w],more=s.index+1<s.limit;
     const top=Math.max(...s.scores),leaders=seats.filter(j=>s.scores[j]===top);
     const title=w<0?'流局':names[w]+({self:'自摸',tail:'补尾开花',rob:'抢杠胡',ron:'胡牌'})[info.way];
+    globalThis.ArcadeShowdown?.solo(state,E,names,{tiles:true,title});
     const win=p?.hand.slice()||[];
     if(p && from<0) win.pop();
     app.innerHTML=`<section class="results">
       <div class="kicker">${table[s.mode]}　·　第 ${s.index+1} / ${s.limit} 局</div>
-      <h2>${title}<span>${score(delta[0])} 分</span></h2>
+      <h2>${title}<span>你 ${score(delta[0])} 分</span></h2>
       ${p?`<div class="reveal">${melds(p)}${win.sort((a,b)=>a-b).map(x=>tile(x)).join('')}${tile(t,'drawn')}</div>
       <p>${info.fan.join(' · ')||'无番'}　${from>=0?names[from]+'点炮':''}</p>
       <p>牌型 ${info.base} 台 ＋ 花 ${info.flower} 台 ${bloom(p,w)} ＝ 每份 ${info.unit} 分</p>`:'<p>牌墙已空，本局保留杠分和跟庄分。</p>'}
@@ -242,7 +245,7 @@
     }
     if(key==='menu') return menu();
     if(key==='close'||key==='continue') return close();
-    if(key==='help'||key==='pause'||key==='record'||key==='log') return dialog(key);
+    if(key==='leave'||key==='help'||key==='pause'||key==='record'||key==='log') return dialog(key);
     if(key==='replace') return enter(E.create(mode,Number(modal.slice(7))));
     if(key==='restart') return dialog('confirm'+state.limit);
     if(key==='again') return enter(E.create(state.mode,state.limit));
@@ -303,7 +306,10 @@
       select(selected<0?(r?0:n-1):(selected+(r?1:-1)+n)%n,false);
     }
     if(e.target.closest?.('button,a')) return;
-    if(e.key==='Enter' && selected>=0) act('out');
+    if(e.key==='Enter') {
+      if(selected>=0) act('out');
+      else if(!state.pending && state.wall.length) {hint='请先选择一张手牌，再按回车出牌';board();}
+    }
     if(e.code==='Space' && E.choices(state).includes('-')) {e.preventDefault();play('-');}
   });
   menu();

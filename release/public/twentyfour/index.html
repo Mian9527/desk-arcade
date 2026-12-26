@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>二十四点</title>
+<link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
 <script defer src="engine.js"></script>
+<script defer src="/gdy/rules.js"></script>
+<script defer src="/gdy/cards.js"></script>
+<script defer src="cards.js"></script>
 <script defer src="game.js"></script>
 </head>
 <body>
@@ -43,10 +47,10 @@
  </section>
  <section id="desk" hidden>
   <div class="caption head"><h2 id="mode"></h2><strong id="time"></strong></div>
-  <progress id="meter" max="1" value="1"></progress>
+  <progress aria-label="抢答剩余时间" id="meter" max="1" value="1"></progress>
   <div id="score"></div>
   <p id="rule"></p>
-  <div id="cards"></div>
+  <div id="cards" role="group" aria-label="共用题牌"></div>
   <div id="task" role="status"></div>
   <div id="ops"></div>
   <div class="row" id="actions">

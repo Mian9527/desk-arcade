@@ -99,7 +99,7 @@ aside small{color:#c5e2e9}
 .prompt{color:#ffdc9e;font-size:.9rem;min-height:2.3rem;padding-top:.4rem;overflow-wrap:anywhere}
 .hand{--tile:min(5.94vw,4.65rem,8.3vh);justify-content:center;gap:.29rem;margin-top:1.2rem;min-height:calc(var(--tile)*1.42);flex-wrap:wrap;row-gap:1.2rem}
 .tile{border:0;background:transparent;box-shadow:none;padding:0;min-height:0;position:relative;user-select:none}
-.fresh{margin-left:.62rem;animation:deal .3s ease-out}
+.drawn{margin-left:.62rem;animation:deal .3s ease-out}
 @keyframes deal{from{transform:translate(8px,-10px);opacity:.5}}
 .selected{transform:translateY(-.68rem)}
 .selected .face{outline:.055em solid var(--green);box-shadow:0 .09em #c59552,0 .16em #208475,0 0 .4em #75ffdd87}
@@ -149,7 +149,7 @@ summary{cursor:pointer;color:var(--green)}
  .seat{padding:.5rem;grid-template-columns:5.7rem auto}
  .rack{padding:.7rem .55rem 1rem}
  .hand{gap:.2rem;row-gap:1rem;--tile:5.98vw}
- .fresh{margin-left:.22rem}
+ .drawn{margin-left:.22rem}
 }
 @media(max-width:760px){
  :root{font-size:15px}
@@ -247,3 +247,24 @@ summary{cursor:pointer;color:var(--green)}
 .rivers .seat:last-child{grid-area:3/1/4/-1}
 .rivers .seat{min-width:0;grid-template-columns:auto minmax(0,1fr)}
 @media(max-width:640px){.rivers .seat{display:block}}
+
+.landing[data-launch-scene]:has(>.setup[data-launch-title]){
+  display:contents;animation:none
+}
+.landing[data-launch-scene]:has(>.setup[data-launch-title])>.hero{display:none}
+#leave{color:var(--milk);width:min(92vw,23rem)}
+#leave::backdrop{background:#031420bf}
+@media(min-width:900px){
+  #app .launch button,#app .card .gold{min-height:58px;font-size:22px}
+}
+
+@media(orientation:portrait) and (max-width:760px){
+  #app .landing[data-launch-scene]:has(>.setup[data-launch-title])::before{
+    background:linear-gradient(#01171955,transparent 25%,#042221 60dvh),
+      var(--cabinet-art) 75% top/auto 60dvh no-repeat,#042221!important
+  }
+  #app .landing .setup[data-launch-title]{
+    margin:auto 0 0!important;inset:60px auto 56px 16px!important;
+    max-height:calc(100dvh - 116px)!important
+  }
+}

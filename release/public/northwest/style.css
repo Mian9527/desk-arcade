@@ -123,3 +123,20 @@ header{height:3rem}.line{padding:.3rem}
  .pos0 .river,.pos2 .river{grid-column:3}
  .medal{width:7em}.control{padding:0 3.2rem}
 }
+
+.lobby[data-launch-scene]:has(>.setup[data-launch-title]){border:0;background:none;box-shadow:none}
+.lobby[data-launch-scene]:has(>.setup[data-launch-title])>.poster{display:none}
+html[data-cabinet=northwest] body:has(.setup[data-launch-title]) header strong{display:none}
+@media(max-width:760px) and (orientation:portrait){
+  html[data-cabinet=northwest] body:has(.setup[data-launch-title]) header a{background:#052724db;border-radius:.6rem;padding:.5rem}
+  html[data-cabinet=northwest] .lobby[data-launch-scene]:has(>.setup[data-launch-title])::before{
+    background:linear-gradient(transparent 25%,#062224 49%),var(--cabinet-art) 84% top/auto 50% no-repeat,#062224!important
+  }
+  html[data-cabinet=northwest] .setup[data-launch-title]:not([hidden]){
+    margin-block:auto 28px!important;max-height:64dvh!important
+  }
+}
+@media(max-width:580px) and (orientation:portrait){
+  .results .scores{grid-template-columns:repeat(2,1fr)}
+  .game .hand button.pick.drawn{position:relative;left:calc(var(--piece,2rem)*.23)}
+}

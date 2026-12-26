@@ -6,6 +6,7 @@ header,nav,.cap,.line,.meta,.tag,.hand,.sets,.controls,.actions,.example,.exampl
 header,main{margin:auto;width:min(92%,82rem)}
 header,.cap,.rule,.controls,.meta{justify-content:space-between}
 header{height:4rem}
+html[data-cabinet] header>a{z-index:4}
 header strong{color:var(--gold);font-size:1.22em;letter-spacing:.21em}
 button,a{touch-action:manipulation;cursor:pointer;border:1px solid var(--edge);border-radius:.48em;color:inherit;background:#0f4246;font:inherit;line-height:1.45;padding:.52em 1em;text-decoration:none}
 button:hover:enabled,a:hover{filter:brightness(1.24)}

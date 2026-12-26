@@ -20,6 +20,7 @@
   const flushes={off:'无普通同花',high:'同花比最大单张',all:'同花逐张比点，再比花色',suit:'同花先比花色再比最大点'};
   const prefix='chudi.', slots={}, custom={...E.presets.gd};
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
+  globalThis.ArcadeTable?.watch(()=>({state:game,engine:E,names:name,me:viewer,humans,scores:game?E.totals(game):null,scoreUnit:'罚分'}));
   let id='gd', humans=1, game=null, mode='menu', viewer=0, bySuit=false, selection=[], options=[],
       cursor=-1, hintType='',timer, audio, speed=false, sound=true, popup='';
   const name=i=>i<game.humans ? game.humans===1?'我':('玩家'+(i+1)) : names[i];
@@ -65,7 +66,10 @@
       <p>按余牌罚分，越少越好。${scores[r.scoring]}</p></div>`;
   }
   function hide(){
-    shade.hidden=true;app.inert=false;document.querySelector('header').inert=false;popup='';
+    shade.hidden=true;
+    // Remove the guide marker so manual.js releases its modal wrapper.
+    if(popup==='help')panel.innerHTML='';
+    app.inert=false;document.querySelector('header').inert=false;popup='';
   }
   function dialog(type,title,html){
     popup=type;app.inert=true;document.querySelector('header').inert=true;
@@ -99,7 +103,10 @@
   }
 
   function help(){
-    if(mode==='play') stop();
+    if(mode==='play'){
+      clearTimeout(timer);
+      active(false);
+    }
     const r=current();
     dialog('help','三步上桌',`<div class="lesson">
       <h3>一　先把手里的牌打完</h3>
@@ -135,14 +142,17 @@
     const human=game.turn<game.humans;
     if(game.humans>1 && human && !revealed){
       viewer=game.turn;mode='handoff';active(false);app.innerHTML='';$('pause').hidden=true;
-      dialog('handoff','请交给'+name(viewer),`${portrait(viewer)}<p>其他人请移开视线。确认后显示手牌。</p>${btn('take','查看手牌','gold wide')}${btn('menu','返回选桌','wide')}`);
+      dialog('handoff','请交给'+name(viewer),`${portrait(viewer)}<p>其他人请移开视线。确认后显示手牌。</p>${btn('take','查看手牌','gold wide')}${btn('leave','返回选桌','wide')}`);
       return;
     }
     if(human)viewer=game.turn;
     mode='play';active(true);$('pause').hidden=false;
     options=human?E.advice(E.view(game)):[];
     board();
-    if(!human) timer=setTimeout(()=>{
+    scheduleComputer();
+  }
+  function scheduleComputer(){
+    if(!myTurn()) timer=setTimeout(()=>{
       if(mode==='play') act(E.choose(E.view(game)));
     },speed?300:930);
   }
@@ -163,7 +173,7 @@
   function pauseMenu(){
     dialog('pause','茶歇片刻',`<p>${titles[id]}桌 · 第 ${game.past.length+1} / ${game.limit} 局　${name(game.turn)}行动</p>
       ${btn('continue','继续游戏','gold wide')}${btn('help','玩法教学','wide')}${btn('log','牌局记录','wide')}
-      ${btn('restart','重新开桌','wide')}${btn('menu','返回选桌','wide')}`);
+      ${btn('restart','重新开桌','wide')}${btn('leave','返回选桌','wide')}`);
   }
   function record(){
     if(mode==='play')stop();
@@ -171,7 +181,19 @@
     dialog('log','牌局记录',`<div class="log">${rows.join('')||'尚无人出牌'}</div>${btn('back',mode==='paused'?'返回暂停页':'返回结算','gold wide')}`);
   }
   function back(){
+    if(popup==='help'){
+      if(mode==='paused'){
+        pauseMenu();
+        panel.querySelector('[data-action="help"]').focus();
+      }else{
+        hide();
+        queueMicrotask(()=>document.querySelector('header [data-action="help"]').focus());
+        if(mode==='play'){active(true);scheduleComputer();}
+      }
+      return;
+    }
     if(mode==='paused')pauseMenu();
+    else if(mode==='handoff')enterTurn();
     else if(mode==='menu')menu();
     else hide();
   }
@@ -184,12 +206,10 @@
   function fresh(limit){begin(E.start({id,custom,limit,humans}));}
 
   const myTurn=()=>mode==='play' && game.turn<humans;
-  function face(c,hand=false){
+  function face(c){
     const suit=E.suits[E.suit(c)], red='♦♥'.includes(suit);
-    const rank=E.label(c).slice(1);
-    const html=`<span>${rank}<i>${suit}</i></span><strong>${suit}</strong>`;
+    const html=window.SeatCard(E,c);
     const cls='card'+(red?' red':'');
-    if(!hand)return `<div class="${cls}">${html}</div>`;
     return `<button class="${cls}${game.must===c?' must':''}" data-value="${c}" data-action="card" aria-label="${E.label(c)}" aria-pressed="false" ${myTurn()?'':'disabled'}>${html}</button>`;
   }
   function seat(i,pos){
@@ -212,13 +232,12 @@
       <div class="felt">
         ${[1,2,3].map(p=>seat((viewer+p)%4,p)).join('')}
         <div class="middle"><b>${turnText}</b>
-        <div class="pile">${top?top.cards.map(c=>face(c)).join(''):'<div class="seal">♠<small>夜 港 茶 楼</small></div>'}</div>
-        <span class="ticker">${last?name(last.seat)+' · '+last.name+'　'+last.cards.map(E.label).join(' '):'发牌完毕　·　'+name(g.turn)+'先出'}</span></div>
+        ${last&&!last.cards.length?`<span class="ticker">${name(last.seat)} · ${last.name}</span>`:''}</div>
       </div>
       <div class="rack">${window.SeatPlays?.(game,viewer,E,true)||''}
         <div class="info"><b>${viewer+1} · ${name(viewer)}　${g.hands[viewer].length} 张　罚 ${E.totals(g)[viewer]}</b>
         ${visible?btn('sort',bySuit?'按点数理牌':'按花色理牌'):''}</div>
-        <div class="hand">${visible?E.sort(g.hands[viewer],g.r,bySuit).map(c=>face(c,true)).join(''):'<b>同屏保护 · 手牌已遮挡</b>'}</div>
+        <div class="hand">${visible?E.sort(g.hands[viewer],g.r,bySuit).map(face).join(''):'<b>同屏保护 · 手牌已遮挡</b>'}</div>
         <div class="types">${human?[...new Set(options.map(a=>a.name))].map(s=>btn('hint',s,'',s)).join(''):''}</div>
         <div role="status" id="tip"></div>
         <div class="controls">${btn('clear','清空','', '',true)}${btn('hint','提示','mint','',!options.length)}
@@ -282,6 +301,9 @@
   const actions={
     sound(){sound=!sound;write('sound',sound?'on':'off');soundLabel();tone([523,784]);},
     help, pause:stop, menu,back,custom:edit,log:record,
+    leave(){
+      dialog('leave','返回选桌？',`<p>可从选桌页继续本场。</p><div class="actions">${btn('back','取消')}${btn('menu','返回选桌','gold')}</div>`);
+    },
     table(k){id=k;menu();},human(n){humans=+n;menu();},
     cycle(k){
       const values=E.choices[k],y=panel.scrollTop;
@@ -317,10 +339,16 @@
       hint('');
       if(selection.length)app.querySelector('.controls [data-action="play"]').focus();
     }
-    else if(ev.code==='KeyP'&&!E.check(E.view(game),[]))act([]);
+    else if(ev.code==='KeyP'){
+      const error=E.check(E.view(game),[]);
+      if(error)$('tip').textContent=error;
+      else act([]);
+    }
     else if(ev.key==='Enter' && (item||!ev.target.closest?.('a,button'))){
       ev.preventDefault();
-      if(selection.length&&!E.check(E.view(game),selection))act(selection);
+      if(!selection.length)$('tip').textContent='请先选牌，或点提示';
+      else if(!E.check(E.view(game),selection))act(selection);
+      else refresh();
     }
   });
   window.addEventListener('blur',stop);

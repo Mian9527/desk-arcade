@@ -194,7 +194,7 @@ test('喜牌分独立叠加，天赦只在启用且地主无火力时触发',()=
 });
 
 // Run the event controller in Node with only the DOM properties it consumes.
-function controller(refuse=false) {
+function controller(refuse=false,engine=E) {
   const vm=require('node:vm');
   const fs=require('node:fs');
   const listeners={},nodes={},storage=new Map(),timers=new Set();
@@ -203,7 +203,7 @@ function controller(refuse=false) {
     addEventListener(){},contains(){return true;}};
   const listen=(id,fn)=>{listeners[id]=fn;};
   const box={
-    window:{Dgg:E,ArcadeSolo:{active(v){active=v;}},addEventListener:listen},
+    window:{Dgg:engine,ArcadeSolo:{active(v){active=v;}},addEventListener:listen},
     document:{getElementById:elem,addEventListener:listen,querySelector:()=>null},
     setTimeout(fn){timers.add(fn);return fn;},clearTimeout(fn){timers.delete(fn);},
     localStorage:{getItem:key=>storage.get(key)??null,setItem(key,val){
@@ -211,6 +211,7 @@ function controller(refuse=false) {
       storage.set(key,val);
     }}
   };
+  box.Cards=require('./deck-fixture.cjs')('dgg',box.window);
   vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/dgg/game.js'),'utf8'),box);
   const click=act=>listeners.click({target:{closest:()=>({dataset:{act}})}});
   function tick(){
@@ -255,4 +256,32 @@ test('拒写降级为页面续玩，五局赛离开后可手动恢复',()=>{
   assert.match(nodes.app.innerHTML,/继续牌局/);
   click('load5');
   assert.ok(active() && tick());
+});
+
+test('领出时快捷键提示原因，保留已选牌且不推进牌局',()=>{
+  const {click,listeners,nodes,storage,tick}=controller();
+  click('lord');click('new1');click('team');click('keep');while (tick()) {}
+  const saved=storage.get('dgg.game1');
+  const key=code=>listeners.keydown({code,target:{},preventDefault(){}});
+  key('Enter');
+  assert.match(nodes.msg.textContent,/先选牌/);
+  key('KeyH');
+  const hand=nodes.hand.innerHTML;
+  key('KeyP');
+  assert.match(nodes.msg.textContent,/领出时不能/);
+  assert.equal(nodes.hand.innerHTML,hand);
+  assert.equal(storage.get('dgg.game1'),saved);
+});
+
+test('提示找不到可出组合时不清空预选',()=>{
+  let empty=false;
+  const {click,tick,nodes}=controller(false,{...E,choices:v=>empty?[]:E.choices(v)});
+  click('lord');click('new1');click('team');click('keep');while (tick()) {}
+  click('hint');
+  const hand=nodes.hand.innerHTML;
+  assert.match(hand,/aria-pressed="true"/);
+  empty=true;
+  click('hint');
+  assert.match(nodes.msg.textContent,/没有能压的牌/);
+  assert.equal(nodes.hand.innerHTML,hand);
 });

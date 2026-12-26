@@ -236,6 +236,70 @@ test('无浏览器入口冒烟，拒写、提示出牌、失焦和手动恢复�
   click('resume');assert.equal(active.at(-1),true);
   handlers['arcade-pause']();click('restart');click('confirm');
   assert.match(nodes.app.innerHTML,/第 1 \/ 8 盘/);
-  handlers.blur();click('menu');click('load:8');
+  handlers.blur();
+  nodes.leave={querySelector:()=>({}),showModal(){this.open=true},
+    close(value){this.open=false;this.returnValue=value;this.onclose()}};
+  click('menu');assert.equal(nodes.leave.open,true);
+  nodes.leave.close('cancel');assert.match(nodes.app.innerHTML,/继续游戏/);
+  click('menu');nodes.leave.close('leave');click('load:8');
   assert.equal(active.at(-1),true);
+});
+
+test('本人摸牌和杠补追踪同值末张，发牌、碰后和他家行动不标新摸',()=>{
+  for(const from of ['draw','kong']){
+    const nodes={},handlers={},on=(key,fn)=>{handlers[key]=fn};
+    const s=E.start('jin',1,23);
+    const ctx={
+      Tianma:{...E,start:()=>s},
+      document:{getElementById:id=>nodes[id]??={},addEventListener:on,querySelector:()=>null},
+      window:{MJTiles:require('./helpers/mahjong-faces.cjs'),addEventListener:on,scrollTo(){}},
+      localStorage:{getItem:()=>null,setItem(){}},setTimeout:()=>1,clearTimeout(){}
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../release/public/tianma/game.js'),'utf8'),ctx);
+    nodes.app.contains=()=>true;
+    const click=token=>handlers.click({target:{closest:()=>({dataset:{do:token}})}});
+    const marked=()=>[...nodes.app.innerHTML.matchAll(/data-do="tile:(\d+)" class="tile drawn"/g)].map(m=>Number(m[1]));
+    click('new:1');
+    assert.deepEqual(marked(),[]);
+    s.phase='play';s.turn=0;s.from=from;
+    const hand=s.seats[0].hand=[0,1,2,3,4,5,6,7,8,9,10,11,12,4];
+    click('pause');click('resume');
+    assert.deepEqual(marked(),[13]);
+    click('sort');
+    const weight=t=>s.wild.includes(t)?t-40:t;
+    assert.deepEqual(marked(),[hand.slice().sort((a,b)=>weight(a)-weight(b)).lastIndexOf(4)]);
+    assert.equal(hand.at(-1),4);
+    s.turn=1;click('sort');assert.deepEqual(marked(),[]);
+    s.turn=0;s.from='pong';click('sort');assert.deepEqual(marked(),[]);
+  }
+});
+
+test('天津联机四桌只向行动者标记真实摸牌或杠补，发牌、碰后及应答不标',t=>{
+  const online=require('../release/online-tiles.cjs').tianma;
+  let state;
+  const start=E.start,seen=new Set();
+  t.mock.method(E,'start',rule=>state=start(rule,1,1));
+  for(const [mode,name] of online.options.mode[1]){
+    const game=online.create({mode});
+    assert.equal(E.tables[state.rule].name,name);
+    assert.equal(state.limit,1);
+    const frame=game.frame();
+    assert.equal(frame.view(0).hand.length,14);
+    assert.equal(frame.view(0).drawn,undefined);
+    while(state.phase!=='over'){
+      const f=game.frame();
+      if(state.phase==='over') break;
+      const i=state.turn,v=f.view(i);
+      seen.add(state.phase==='claim'?'claim':state.from);
+      if(state.phase==='play'&&['draw','kong'].includes(state.from)){
+        assert.equal(v.drawn,v.hand.length-1);
+        assert.equal(v.hand[v.drawn],E.name(state.seats[i].hand.at(-1)));
+      }else assert.equal(v.drawn,undefined);
+      assert.equal(f.view((i+1)%4).drawn,undefined);
+      const move=E.actions(state).find(a=>/^(closed:|add:|open$|pong$)/.test(a))||E.advise(E.view(state));
+      E.step(state,move);
+    }
+    assert.equal(game.frame().view(0).drawn,undefined);
+  }
+  assert.deepEqual(seen,new Set(['deal','claim','pong','draw','kong']));
 });

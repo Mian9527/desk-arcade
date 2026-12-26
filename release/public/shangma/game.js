@@ -12,6 +12,7 @@
     wild:'翻一张定百搭，手中百搭能补顺子、刻子或对子。只收自摸，四百搭直接胡。'
   };
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>g);
+  globalThis.ArcadeTable?.watch(()=>({state:g,engine:E,names:names,label:t=>E.tiles[t]}));
   let g,mode='knock',bao=true,playing=false,timer,fast=false,sorted=true,sel=-1,hint='',ctx;
   const warn=()=>$('notice').textContent='本机存储受限，本页可继续。离开前请注意保存状态。';
   function read(k){try{return localStorage.getItem(key+k)}catch{warn()}}

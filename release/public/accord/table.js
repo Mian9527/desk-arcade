@@ -1,21 +1,32 @@
 'use strict'
 ;(()=>{
+  // An online seat is reserved while offline, then removed on departure.
+  // Only practice games (no room roster) have computer players.
+  function seatInfo(b,room,i){
+    const person=room.users?.find(u=>u.seat===i)
+    if(room.users&&!person)return {name:room.finalNames?.[i]||'',state:'已离开'}
+    const name=i===room.me?'你':person?person.name:['','灰狼','海燕','夜鹰','雪豹','赤狐'][i]
+    const face=person?person.face:[0,6,5,7,2,8][i]
+    const revealing=b.history.length===4
+    const stopped=room.game?.phase==='end'&&!b.result
+    const state=person?.online===false?'重连中':stopped?'本局结束':
+      revealing?(b.shown.some(row=>row.seat===i)?'已亮牌':'待亮牌'):
+      b.ready[i]?'已确认':b.chips[i]?'已选筹码':'待选'
+    return {name,face,state,pending:!stopped&&!revealing&&!b.ready[i]&&person?.online!==false}
+  }
+  if(typeof module!=='undefined'){module.exports=seatInfo;return}
+
   const style=document.createElement('link')
   style.rel='stylesheet'
   style.href='style.css'
   document.head.append(style)
   document.body.classList.add('accord')
-  const defs=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  defs.style.cssText='position:absolute;width:0;height:0'
-  defs.setAttribute('aria-hidden','true')
-  ArcadeKit.deck(defs)
-  document.body.append(defs)
 
   const rounds=['底牌','翻牌','转牌','河牌']
   function card(c){
     const id=c==null?52:13*Math.floor(c/13)+(c+1)%13
     const label=c==null?'牌背':['黑桃','红心','梅花','方块'][Math.floor(c/13)]+('23456789TJQKA'[c%13].replace('T','10'))
-    return '<span role="img" aria-label="'+label+'">'+ArcadeKit.cardSvg(id)+'</span>'
+    return '<span role="img" aria-label="'+label+'">'+Cards.legacy(id)+'</span>'
   }
 
   function seats(b,room){
@@ -23,17 +34,18 @@
     const positions={3:['nw','ne'],4:['w','n','e'],5:['w','nw','ne','e'],6:['w','nw','n','ne','e']}
     return b.chips.map((chip,i)=>{
       const mine=i===me,relative=(i-me+n)%n
-      const person=room.users?.find(u=>u.seat===i)
+      const {name,face,state,pending}=seatInfo(b,room,i)
       const revealed=b.shown.find(row=>row.seat===i)
       const hand=mine?b.hand:revealed?.cards??[null,null]
       const seat=document.createElement('div')
       seat.className='agent '+(mine?'hero':positions[n][relative-1])
-      const state=person&&!person.online?'重连中':b.ready[i]?'已确认':chip?'已选筹码':'待选'
-      seat.innerHTML='<div class="hand">'+hand.map(card).join('')+'</div>'+
+      if(pending)seat.classList.add('pending')
+      seat.innerHTML=(face==null?'':Cards.avatar(face))+'<div class="hand">'+hand.map(card).join('')+'</div>'+
         '<div class="plate"><b></b><strong></strong><small></small></div>'
-      seat.querySelector('b').textContent=(i+1)+'席 · '+(mine?'你':person?.name??['','灰狼','海燕','夜鹰','雪豹','赤狐'][i])
-      seat.querySelector('strong').textContent=mine?b.hint:revealed?.label??state
-      seat.querySelector('small').textContent=(mine||revealed)&&(!chip||b.ready[i]||person?.online===false)?state:''
+      seat.querySelector('b').textContent=(i+1)+'席'+(name?' · '+name:'')
+      const label=mine?b.hint:revealed?.label
+      seat.querySelector('strong').textContent=label||state
+      seat.querySelector('small').textContent=label&&(!chip||b.ready[i]||room.game?.phase==='end'||state==='重连中')?state:''
       if(chip)seat.insertAdjacentHTML('beforeend','<span class="paid" data-rank="'+chip+'" aria-label="筹码 '+chip+'">'+chip+(b.ready[i]?' ✓':'')+'</span>')
       return seat
     })
@@ -41,20 +53,23 @@
 
   window.ArcadeRender=({$,g,room,can,submit})=>{
     const b=g.board,me=room.me,r=b.history.length,ours=b.chips[me]
-    const line=r<1?'按牌力从弱到强选筹码':r===1?'本轮锁定 1 席和 2 席的强弱预测':
+    const stopped=g.phase==='end'&&!b.result
+    const line=stopped?'本局结束':r<1?'按牌力从弱到强选筹码':r===1?'本轮锁定 1 席和 2 席的强弱预测':
       '预测 · '+(b.history[1][0]>b.history[1][1]?'1 席强于 2 席':'2 席强于 1 席')
     const el=document.createElement('section')
     el.className='mission'
     const order=rounds.map((name,i)=>{
       const row=b.history[i]
-      const text=row?row.map((_,k)=>(row.indexOf(k+1)+1)+'席').join(' ‹ '):i===r?'进行中':'—'
+      const text=row?row.map((_,k)=>(row.indexOf(k+1)+1)+'席').join(' ‹ '):i===r?(stopped?'已中止':'进行中'):'—'
       return '<div class="record"><b>'+name+'</b><span>'+text+'</span></div>'
     }).join('')
     el.innerHTML='<div class="felt count'+b.chips.length+'"><div class="rail"></div>'+
       '<div class="middle"><div class="intel">'+line+'</div><div class="spread">'+
       Array.from({length:5},(_,i)=>b.common[i]==null?'<i aria-label="未揭开"></i>':card(b.common[i])).join('')+
       '</div></div></div><aside><h3>行动记录</h3>'+order+'</aside>'
-    el.querySelector('.felt').append(...seats(b,room))
+    const players=seats(b,room)
+    const self=players.splice(me,1)[0]
+    el.querySelector('.felt').append(...players)
     const log=el.querySelector('aside')
     for(const row of b.shown){
       const item=document.createElement('div')
@@ -86,7 +101,7 @@
         tokens.append(btn)
       })
       const waiting=!room.users&&ours&&b.chips.includes(0)
-      add(waiting?'队友选筹中':b.ready[me]?'撤销确认':'确认排序','ok','primary',!ours||waiting)
+      add(!ours?'请先选筹码':waiting?'队友选筹中':b.ready[me]?'撤销确认':'确认排序','ok','primary',!ours||waiting)
     }else if(can)add('亮出第 '+(b.shown.length+1)+' 组底牌','show','primary')
     if(can)el.append(controls)
     if(b.result){
@@ -101,6 +116,7 @@
         '<div>排序 '+(sorted?'正确 +2':'错误 +0')+'　预测 '+(prediction?'命中 +1':'落空 +0')+'</div>'
       el.append(outcome)
     }
+    el.append(self)
     $('surface').replaceChildren($('board'),$('field'),$('table'),el)
   }
 })()

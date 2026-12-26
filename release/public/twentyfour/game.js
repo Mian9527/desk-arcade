@@ -2,7 +2,6 @@
 (()=>{
   const E=TwentyFour;
   const $=id=>document.getElementById(id);
-  const suits=['♠','♥','♣','♦'];
   const names=['你','青团','小满','阿橘'];
   const speeds=['慢','中','快'];
   const button=(act,label,cls='',disabled=false)=>
@@ -152,22 +151,18 @@
     return ordered?a.sort((a,b)=>a.n*b.d-b.n*a.d):a;
   }
   function tile(x,i,interactive) {
-    const combined=x.id===undefined;
-    const mark=combined?'✦':suits[E.suit(x.id)];
-    const corner=(combined?'':E.face(x.id))+mark;
-    const cls=['card',combined?'mixed':E.red(x.id)?'red':'',chosen===x.mask&&interactive?'selected':'',
-      E.fmt(x).length>4?'tiny':E.fmt(x).length>2?'small':''].join(' ');
     const a=interactive && op && session.nodes.find(n=>n.mask===chosen);
     const blocked=a && a!==x && !E.calc(a,op,x,session.config.rule);
     const attr=interactive?'button data-act="pick-'+x.mask+'" aria-pressed="'+(chosen===x.mask)+'"'+
       (blocked?' disabled title="'+(!x.n && op==='÷'?'除数不能为零':'结果必须为正整数')+'"':''):'div';
-    return '<'+attr+' class="'+cls+'"><i>'+corner+'</i><strong>'+E.fmt(x)+'</strong><i>'+corner+'</i>'+
-      (interactive?'<small>'+(i+1)+'</small>':'')+'</'+(interactive?'button':'div')+'>';
+    return '<'+attr+' class="puzzleCard" aria-label="'+TwentyFourCards.label(x)+'">'+TwentyFourCards.content(x)+
+      (interactive?'<small aria-hidden="true">'+(i+1)+'</small>':'')+'</'+(interactive?'button':'div')+'>';
   }
   function render() {
     const s=session, r=s.config.rule, a=list(), first=a.find(x=>x.mask===chosen);
     $('cards').innerHTML=a.map((x,i)=>tile(x,i,true)).join('');
     $('ops').innerHTML=E.ops.map((x,i)=>button('op-'+i,x,op===x?'on':'',!first || !a.some(b=>b!==first && E.calc(first,x,b,r)))).join('');
+    for (const b of $('ops').children) b.setAttribute('aria-pressed',String(b.textContent===op));
     $('task').textContent=message || (a.length===1 ? '得到 '+E.fmt(a[0])+'，还差一点！撤销或重摆再试。' :
       first ? '已选 '+E.fmt(first)+(op?' '+op+' ？　请选择亮起的第二张牌':'　请选择运算符') :
       '选一张牌 → 选符号 → 再选一张牌　目标 '+goal(r));
@@ -231,12 +226,11 @@
     save();
     sound(t.right?[523,659,784,1047]:[392,294,196]);
     review=s.log.length-1;
-    result();
+    result(true);
   }
-  function result() {
+  function result(showSummary=false) {
     const s=session, c=s.config, t=s.log[review], done=E.finished(s), r=c.rule;
     const initial=E.board(s.hands[review],r);
-    globalThis.ArcadeShowdown?.solo(t,E,names,{hands:[],common:ArcadeShowdown.problem(initial),title:done?E.verdict(s):t.winner<0?'无人得分':names[t.winner]+' 得分'});
     const path=t.why==='solve'?t.moves:E.solve(initial,r);
     const why={solve:'算对了',pass:'放弃本题',time:path?'电脑抢先':'无解题超时',none:t.right?'无解判断正确':'误报无解'}[t.why];
     const detail=t.winner<0?'无人得分':names[t.winner]+' +'+t.points+' 分';
@@ -268,6 +262,17 @@
     }
     const frames=E.replay(initial,path||[],r);
     show(0);
+    if (showSummary && globalThis.ArcadeShowdown) {
+      // The replay also has a “下一步” button. Only offer round actions here.
+      const final=frames.at(-1)[0];
+      const equation=t.why==='solve' ? final.expr.slice(1,-1)+' = '+E.fmt(final)+'　·　' : '';
+      ArcadeShowdown.show({
+        rows:[],common:ArcadeShowdown.problem(initial),
+        title:done?E.verdict(s):t.winner<0?'无人得分':names[t.winner]+' 得分',
+        detail:equation+$('page').querySelector('.summary').textContent,
+        actions:[$('page').querySelector('[data-act="home"]'),$('page').querySelector('.primary')]
+      });
+    }
     if (path) {
       const controls=$('page').querySelector('.row');
       const stop=()=>{clearInterval(animation);animation=null;controls.children[1].textContent='解法回放';};

@@ -12,6 +12,10 @@ header,nav,.row,.sheethead,.meta,.status{display:flex;align-items:center;gap:.58
 header,.sheethead,.meta,.status,.slim{justify-content:space-between}
 header{height:4rem;padding:0 3vw;border-bottom:1px solid var(--line);background:#06252dd9}
 header a{text-decoration:none;color:#b4dcd0}
+html[data-cabinet] body>header>a{
+  position:relative;z-index:4;padding:7px 12px;white-space:nowrap;
+  background:#09181ec9;border:1px solid #ffebbe42;color:#f5efdf
+}
 header strong{font:700 1.45rem STSong,SimSun,serif;letter-spacing:.22em;color:var(--paper)}
 header button,.slim button,.meta button,.status button{background:transparent;padding:.35rem .75rem;font-size:.89rem}
 small,.copy,.brief,.result p{color:#b5dbd0}
@@ -41,7 +45,7 @@ p{margin:.5rem 0}
 .setup .row:not(.slim) button,#actions button{flex:1;padding:.76rem .32rem}
 .slim{margin-top:1rem}
 .slim button{color:#c1dfd7}
-.game{width:min(100%,88rem);padding:1.1rem 1.8rem 1.4rem;align-self:center;background:radial-gradient(ellipse at 50% 38%,#21686499,transparent 70%),linear-gradient(160deg,#134949,#072c36);box-shadow:inset 0 0 0 6px #0e3537,inset 0 0 0 7px #b097635c,0 1.4rem 3rem #011b21aa;animation:none}
+.game{width:min(100%,88rem);padding:1.1rem 1.8rem 1.4rem;align-self:stretch;background:radial-gradient(ellipse at 50% 38%,#21686499,transparent 70%),linear-gradient(160deg,#134949,#072c36);box-shadow:inset 0 0 0 6px #0e3537,inset 0 0 0 7px #b097635c,0 1.4rem 3rem #011b21aa;animation:none}
 .meta{font-size:.92rem}
 .meta button+button{margin-left:.4rem}
 .seats{display:flex;justify-content:center;gap:.65rem;margin:.7rem 0}
@@ -62,7 +66,7 @@ p{margin:.5rem 0}
 #tip{color:var(--gold);text-align:center;font-size:1.06rem}
 #hand{min-height:2rem}
 .cards{--cw:clamp(4rem,min(6.4vw,10.3dvh),7rem);--gap:calc(var(--cw) * .76);width:min(100%,calc((var(--n) - 1) * var(--gap) + var(--cw)));display:grid;grid-template-columns:repeat(calc(var(--n) - 1),minmax(0,1fr)) var(--cw);margin-inline:auto;isolation:isolate;user-select:none}
-.cards:has(:only-child){grid-template-columns:var(--cw)}
+.cards:has(> :only-child){grid-template-columns:var(--cw)}
 .card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:var(--cw);height:calc(var(--cw)*1.41);background:linear-gradient(145deg,#fffef5,#f5e6c6);color:#0c2b38;border-radius:calc(var(--cw)*.095);border:1px solid #c9bfa7;box-shadow:-2px 3px 5px #02202964,inset 0 0 0 2px #fffffb8c;padding:calc(var(--cw)*.065);font:800 calc(var(--cw)*.31)/1 Arial,sans-serif;transition:translate .15s,background .15s;overflow:hidden}
 .card:disabled{cursor:default;opacity:1}
 .card.red{color:#cf3828}
@@ -155,4 +159,37 @@ th{color:#a1cabe;font-size:.87rem}
 }
 @media(max-width:480px){
  .double .pool{min-height:clamp(10rem,23dvh,14rem)}
+}
+
+.game[data-table-layout] .trail:empty{display:none}
+.game[data-table-layout] .pool small{font-size:1em;letter-spacing:normal}
+.game[data-table-layout] .status button{flex:none}
+@media(max-width:480px){
+  .game[data-table-layout] #tip{width:auto;flex:1;font-size:12px}
+  .game[data-table-layout] .status>span{max-width:7em}
+  .game[data-table-layout] #actions{padding-right:46px}
+  #app .game[data-table-layout] .pool[data-table-part=middle]{width:24%;padding-inline:0}
+  .game[data-table-layout] .pool small span{display:block}
+}
+/* Short landscape tables have no gap below the north player's cards. */
+@media(min-width:721px) and (max-height:530px) and (orientation:landscape){
+  #app .game[data-table-layout] .status[data-table-part=utility]{
+    line-height:1.25;text-wrap:balance
+  }
+  .game[data-table-layout] #tip{font-size:11px}
+  #app .game[data-table-layout] .pool[data-table-part=middle]{
+    top:3px;transform:translateX(-50%);width:32%;max-height:28px;
+    padding:0;font-size:11px
+  }
+  .game[data-table-layout] .pool .seal,
+  .game[data-table-layout] .pool:has(.trail:not(:empty)) small{display:none}
+}
+
+/* Six five-card plays need separate upper and lower lanes on short screens. */
+@media(min-width:721px) and (max-height:530px) and (orientation:landscape){
+  .game arc-surface[data-count="6"] arc-place[data-place=nw]{left:25%}
+  .game arc-surface[data-count="6"] arc-place[data-place=ne]{left:75%}
+  .game arc-surface[data-count="6"] arc-place:is([data-place=east],[data-place=west]) arc-front{
+    top:calc(54% + 34cqh)
+  }
 }

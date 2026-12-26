@@ -11,6 +11,7 @@
   const btn=(act,text,cls='',disabled=false)=>'<button data-do="'+act+'" class="'+cls+'"'+(disabled?' disabled':'')+'>'+text+'</button>';
   const slots={quick:null,match:null};
   globalThis.window?.ArcadeSolo?.track?.('table',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:G,names:players}));
   let s=null,selected=null,choice=0,order=0,timer,toastTimer,audio,muted=false,warning=false;
   let popup='',pending=null,step=0,lesson='',visible=[];
   const warn=text=>{ $('warning').textContent=text; };
@@ -73,13 +74,18 @@
       btn('resume','继续游戏','gold')+btn('help','玩法')+btn('restart','重新开始')+btn('menu','回到菜单')+'</div></section>';
   }
   function help() {
-    dialog('help','玩法 · 金拉米',$('guide').innerHTML+'<div class="sticky">'+btn('back',s&&!s.result?'返回暂停页':'知道了','gold')+'</div>');
+    dialog(live()?'tableHelp':'help','金拉米 · 玩法',$('guide').innerHTML+'<div class="sticky">'+btn('back','知道了','gold')+'</div>');
     window.ArcadeSolo?.guide?.('#heading');
   }
   function back() {
     if(popup==='paused') return;
+    const resume=popup==='tableHelp';
     close();
-    if(s&&!s.result) pause();
+    if(resume) show();
+    else if(s&&!s.result) {
+      if($('pause').hidden) popup='paused';
+      else pause();
+    }
   }
   function request(mode,practice=false) {
     pending={mode,practice};
@@ -115,11 +121,10 @@
       '<div class="tutorial">'+btn('help','新手教学　↗')+'<span>配成顺子或同点组<br>死牌 ≤ 10 即可敲牌</span></div></div></section>';
   }
   function face(c,cls='',interactive=false) {
-    const tag=interactive?'button':'span',pip=marks[G.suit(c)];
-    const corner='<b>'+rank(c)+'<em>'+pip+'</em></b>';
+    const tag=interactive?'button':'span';
     return '<'+tag+' class="card '+(G.suit(c)%2?'red ':'')+cls+'" aria-label="'+name(c)+(cls.includes('lock')?'，本轮不可弃':'')+'" '+
       (interactive?'data-do="select" data-card="'+c+'" aria-pressed="'+(c===selected)+'"':'role="img"')+'>'+
-      corner+'<i>'+pip+'</i>'+corner+'</'+tag+'>';
+      window.SeatCard(G,c)+'</'+tag+'>';
   }
   function group(g) {return G.rank(g[0])===G.rank(g[1])?'set':'run';}
   function marked(c,x) {
@@ -291,7 +296,17 @@
       case 'pause':pause();break;
       case 'resume':close();show();break;
       case 'back':back();break;
-      case 'menu':menu();break;
+      case 'menu':
+        if(popup==='paused') {
+          dialog('leave','回到菜单？','<p>'+(warning?'进度仅在本页保留，关闭页面可能丢失。':'本局已保存，可从菜单继续。')+
+            '</p><div class="buttons">'+btn('back','取消')+btn('leave','回到菜单','gold')+'</div>');
+        } else menu();
+        break;
+      case 'exit':
+        el.disabled=true;
+        location.assign(parentLink.href);
+        break;
+      case 'leave':menu();break;
       case 'newquick':case 'newmatch':request(action.slice(3));break;
       case 'loadquick':case 'loadmatch':
         s=slots[action.slice(4)];selected=null;choice=0;lesson='';order=0;show('deal');break;
@@ -311,6 +326,16 @@
       default:if(mine()) move(action,selected,choice);
     }
   }
+  // Pause replaces the table, so the shared guard only covers live play.
+  const parentLink=document.querySelector('.bar a');
+  parentLink.addEventListener('click',event=>{
+    if(popup!=='paused'||!s||s.result||event.defaultPrevented||event.button!==0||
+      event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+    event.preventDefault();
+    dialog('exit','离开牌桌？','<p>本局尚未结束。返回上一级会离开当前牌桌，'+
+      (warning?'本页未保存的进度可能丢失。':'可从单人菜单继续，未确认的选牌不会保留。')+
+      '</p><div class="buttons">'+btn('back','取消')+btn('exit','确认离开','gold')+'</div>');
+  });
   document.addEventListener('click',event=>{
     const el=event.target.closest?.('button[data-do]');
     if(el && !el.disabled && (!popup||popup==='paused'||panel.contains(el))) handle(el.dataset.do,el);

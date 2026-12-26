@@ -17,6 +17,7 @@
   }
  }
  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+ globalThis.ArcadeTable?.watch(()=>({state:s,engine:G,names:names}));
  let s=null,mode=slots[8]?.mode??0,screen='menu',popup='',timer,selected=-1,hint='',autoSort=true;
  let sound=read('sound')!=='off',fast=read('speed')==='fast',ctx;
  function tone(freq=440,dur=.09,delay=0){

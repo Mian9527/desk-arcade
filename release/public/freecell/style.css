@@ -2,26 +2,64 @@
 .seedRow label{font-size:14px;color:var(--muted)}
 .seedRow input{width:120px;background:#0a1f2b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);font:inherit}
 .bestline{color:var(--muted);font-size:14px}
-.boardWrap{overflow-x:auto;padding:14px}
-#top{display:flex;justify-content:space-between;gap:14px;margin-bottom:14px;min-width:820px}
-.slotGroup{display:flex;gap:8px}
-.slot{width:84px;height:118px;border-radius:9px;border:1px dashed #ffffff2e;background:#ffffff08;position:relative;display:flex;align-items:center;justify-content:center;font-size:24px;color:#ffffff30;cursor:pointer;flex:none}
-.slot.found{background:#0d2b3a;border-style:solid}
-.slot.found::after{content:attr(data-suit);font-size:28px;color:#ffffff38}
-.slot.drop{border-color:var(--gold);background:#ffc9631a}
-#tableau{display:grid;grid-template-columns:repeat(8,minmax(84px,1fr));gap:8px;min-width:820px;align-items:start}
-.col{position:relative;min-height:120px;border-radius:10px;background:#ffffff07;border:1px dashed #ffffff14;padding:2px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.col.drop{border-color:var(--gold);background:#ffc9631a}
-.col.empty::after{content:'空列';color:#ffffff2e;font-size:12px;margin-top:14px}
-.card{position:relative;width:100%;max-width:88px;aspect-ratio:5/7;border-radius:7px;user-select:none;flex:none;transition:transform .1s}
-.card .svgcard{width:100%;height:100%;display:block;border-radius:6px;filter:drop-shadow(0 2px 3px #00000055)}
-.card+.card{margin-top:-76px}
-.card.sel{transform:translateY(-4px)}
-.card.sel .svgcard{outline:3px solid var(--gold);outline-offset:-1px}
-.slot .card{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0}
-.col.hint .card:last-child{animation:pulse .6s infinite alternate}
-@keyframes pulse{from{box-shadow:0 0 0 #ffc96300}to{box-shadow:0 0 14px #ffc963cc}}
-.tips{font-size:13px;text-align:center}
-@media (max-width:700px){.boardWrap{padding:8px}.slot{width:70px;height:98px}}
 
-.slot.hint{outline:3px solid var(--gold);outline-offset:2px}
+body:has(#play:not([hidden]))::after{background:linear-gradient(#011d22e8,#041e22bb 44%,#031b20ec)}
+main:has(#play:not([hidden])){padding-bottom:12px}
+/* 开局七张，额外预留两张叠牌高度，移牌时保持牌宽不变。 */
+#play{--cw:clamp(64px,calc(13.5dvh - 31px),148px);--gold:#ffd782;gap:24px}
+#play .hud{background:linear-gradient(115deg,#103e38,#052927ed);border-color:#8cc2b166;color:#fff4d6}
+#play .stat b{color:var(--gold)}
+#play .hud .row button,body:has(#play:not([hidden])) header :is(button,a){
+  border:1px solid #8cc2b1a1;background:linear-gradient(#1d635c,#104840);color:#fff4d6;
+  box-shadow:inset 0 2px #ffffff12,0 3px #022b29,0 5px 11px #00131142;text-shadow:0 1px 2px #071e22
+}
+#play #autoBtn{
+  border-color:#ffeaab;background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e);color:#57320f;
+  box-shadow:inset 0 2px #fff5bc,0 3px #ad571d,0 5px 14px #0e170d4a;text-shadow:0 1px #ffe9a2
+}
+@media(hover:hover){#play .row button:hover,header :is(button,a):hover{filter:brightness(1.18)}}
+#play .row button:active{transform:translateY(2px)}
+.freecell #play .boardWrap{
+  padding:clamp(10px,1.9vh,26px);border:3px solid #f6c87a;border-radius:22px;
+  background:repeating-radial-gradient(circle at 0 0,#b9fac609 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 49% 32%,#19785f,#12644f 43%,#094839 76%,#082e2a);
+  box-shadow:0 0 0 3px #572e21,0 0 0 5px #ca7b3a,0 0 0 10px #783f23,
+    0 0 0 12px #3a2018,0 6px 0 12px #1c1716,0 18px 32px 12px #0008,
+    inset 0 5px 18px #021b1c9e,inset 0 0 70px #01352db8
+}
+#top{display:flex;margin-bottom:clamp(14px,2.4vh,32px)}
+.freecell #play .slot{width:min(100%,var(--cw));position:relative;cursor:pointer;border-radius:8% / 6%;
+  border:2px dashed #f6f2cb42;background:#ffffff09}
+.freecell #play .slot.found{border-style:solid;display:grid;place-items:center}
+.slot.found::after{content:attr(data-suit);font-size:calc(var(--cw)*.4);color:#fff4d650}
+.freecell #play .slot:has(.card){border:none}
+#tableau{display:grid;align-items:start}
+.col{gap:0;align-items:center;cursor:pointer;border-radius:10px}
+.col.empty::after{content:'空列';display:grid;place-items:center;width:min(100%,var(--cw));aspect-ratio:5/7;
+  color:#fff4d685;font-size:12px;outline:1px dashed #fff4d65c;outline-offset:-1px;border-radius:8% / 6%}
+#play .slot.drop,.col.drop,.slot.hint{outline:2px solid var(--gold);outline-offset:3px;background:#ffc9631a}
+
+/* 与 /gdy/cards.js 的 100 × 140 牌面和人物图集配套。 */
+.card{
+  display:block;position:relative;flex:none;width:min(100%,var(--cw));aspect-ratio:5/7;min-height:0;
+  border:1px solid #c5b9a5;border-radius:8.7% / 6.2%;user-select:none;
+  background:linear-gradient(120deg,#fff,#fffdf5 65%,#fff6e1);
+  box-shadow:inset 0 0 0 2px #ffffffb0,0 2px #bba88b,-2px 2px 5px #022e2a42,0 7px 12px #0417142e
+}
+.card svg{display:block;width:100%;height:100%;fill:currentColor;stroke:none}
+.card.black{color:#15243c}
+.card.red{color:#d42736}
+.card .court{position:absolute;inset:30.9% 24%;display:block}
+.card .avatar{display:block;width:100%;aspect-ratio:1;border-radius:50%;background-image:url(/gdy/avatars.webp);background-size:300% 300%}
+.card>*{pointer-events:none}
+.slot .card{position:absolute;inset:0;width:100%}
+/* 每张叠牌露出半张牌宽，完整显示左上角点数与花色。 */
+.freecell #play .col .card+.card{margin-top:max(-90cqw,calc(var(--cw)*-.9))}
+.card.sel{transform:translateY(-3px);background:#ffedaa;
+  box-shadow:inset 0 0 0 3px #ffba30,0 0 0 2px #f5ae2c,0 10px 12px #06221b80}
+.tips{font-size:13px;text-align:center;margin-top:4px}
+@media(max-width:700px){
+  .freecell #play .boardWrap{padding-inline:6px;border-width:2px;border-radius:12px}
+  .freecell #play .slot{border-width:1px}
+  #play .hud{justify-content:center}
+}

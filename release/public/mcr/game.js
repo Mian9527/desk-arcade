@@ -48,6 +48,10 @@ function tile(t,cls=''){
 const rack=a=>a.map(t=>tile(t)).join('');
 const fans=s=>Object.entries(s.fan).sort(([a],[b])=>S.price[b]-S.price[a]).map(([n,k])=>'<span>'+n+(k>1?' ×'+k:'')+' <b>'+S.price[n]*k+'</b></span>').join('');
 const player=i=>E.names[g.players[i].id];
+globalThis.ArcadeTable?.watch(()=>{
+ const totals=g&&E.totals(g);
+ return {state:g,engine:E,names:player,me:g?E.human(g):0,scores:g?.players.map(p=>totals[p.id])};
+});
 const round=()=>E.winds[g.round]+'风圈 · 第'+(g.index%4+1)+'盘';
 function menu(){
  clearTimeout(timer);mode='menu';hidePanel();report();
@@ -141,11 +145,11 @@ function render(){
  '<div class="hand">'+ordered(p.hand).map(j=>button('tile-'+j,tile(p.hand[j]),'piece '+(sel===j?'selected ':'')+(!tidy&&turn&&g.tile!==null&&j===p.hand.length-1?'drawn':''),'aria-label="'+E.name(p.hand[j])+'" aria-pressed="'+(sel===j)+'" '+(turn?'':'disabled'))).join('')+'</div></div>';
 }
 function end(){
-  globalThis.ArcadeShowdown?.solo(g,E,player,{tiles:true});
  mode='end';report();
  const {i,s,self,from,delta,t}=g.end,p=g.players[i],final=g.index+1===g.length,sum=E.totals(g);
  const order=[0,1,2,3].sort((a,b)=>sum[b]-sum[a]),rank=sum.filter(x=>x>sum[0]).length+1;
  const headline=i<0?'荒牌':player(i)+(self?'自摸':'和牌')+' · '+s.total+' 番';
+ globalThis.ArcadeShowdown?.solo(g,E,player,{tiles:true,title:headline,me:E.human(g),scores:g.players.map(p=>delta[p.id])});
  main.innerHTML='<section class="result"><small>'+round()+'　'+(g.index+1)+' / '+g.length+' 盘</small><h2>'+headline+'</h2>'+
  (p?'<p>'+(self?'自摸，三家各付 '+(8+s.total):player(from)+'点出，三家各付 8，点出者另付 '+s.total)+'　和张 '+E.name(t)+'</p><div class="example">'+melds(p,true)+rack(p.hand)+(self?'':tile(t,'fresh'))+'</div><div class="fans">'+fans(s)+'</div>':'<p>牌墙用尽，本盘不增减积分。</p>')+
  '<h3>'+(final?rank===1?(sum.filter(x=>x===sum[0]).length>1?'并列第一':'你赢了'):'全赛结束 · 第 '+rank+' 名':'累计排名')+'</h3><table><thead><tr><th>选手</th><th>本盘</th><th>累计</th></tr></thead><tbody>'+

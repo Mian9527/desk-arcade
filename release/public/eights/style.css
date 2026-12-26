@@ -51,6 +51,18 @@ main>section{width:100%;min-width:0}
   width:min(91vw,72rem);overflow:hidden;
   background:linear-gradient(115deg,#fff8df,#ffdf98);
 }
+/* The launcher is fixed to the viewport. A transformed poster would trap it
+   in an empty, clipped box after both of its children leave normal flow. */
+.poster[data-launch-scene]{
+  animation:none;transform:none;overflow:visible;border:0;box-shadow:none;
+}
+.poster[data-launch-scene] .view{display:none}
+.ticket[data-launch-title] .choose button{background:#103e3c;border-color:#719b8b}
+.ticket[data-launch-title] .choose button[aria-pressed=true]{
+  color:#46290b;background:#ffdc8b;border-color:#ffeac0;box-shadow:0 2px #ad7329;
+}
+.ticket[data-launch-title] :is(.blurb,.record){color:#c1e1d6}
+.ticket[data-launch-title] .blurb strong{color:#ffdc8b}
 .view{position:absolute;inset:0 0 0 37%;overflow:hidden;z-index:-1}
 .view img{width:100%;height:100%;object-fit:cover;object-position:81% center;display:block;animation:floatin 1s ease-out}
 .view:after{content:"";position:absolute;inset:0;background:linear-gradient(98deg,#ffedbd 6%,#ffebbaee 12%,transparent 31%)}
@@ -110,8 +122,7 @@ h1{
 .fan{display:flex;padding-left:1.15em}
 .fan i,.back{
   display:block;border:.12em solid #fff2cb;border-radius:.24em;
-  background:repeating-linear-gradient(45deg,#fff1c724 0 1px,transparent 1px 7px),
-             repeating-linear-gradient(-45deg,#fff1c724 0 1px,transparent 1px 7px),#c64432;
+  background:var(--poker-back);
   box-shadow:0 2px 5px #00263870;
 }
 .fan i{width:1.7em;height:2.55em;margin-left:-1.13em;transform:rotate(7deg)}
@@ -129,11 +140,9 @@ h1{
   width:100%;aspect-ratio:5/7;font-size:calc(var(--card) * .23);
   border-radius:.32em;position:relative;display:flex;align-items:center;justify-content:center;
 }
-.back{box-shadow:inset 0 0 0 .1em #a73429,inset 0 0 0 .14em #ffe2ab,0 .1em #a96a45,0 .16em #fff3c8,0 .24em #b2664d,0 .29em #ffefc7,0 .4em .45em #023543}
-.back .badge{width:76%;transform:rotate(-15deg)}
+.back{box-shadow:0 .1em #a96a45,0 .16em #fff3c8,0 .24em #b2664d,0 .29em #ffefc7,0 .4em .45em #023543}
 .deck.ready .back{outline:.12em solid var(--gold);animation:beacon 1.3s infinite alternate}
 .deck.ready strong{background:var(--gold);color:var(--navy);border-radius:1em}
-.discard>div{transform:rotate(4deg)}
 .face{
   background:linear-gradient(135deg,#fffef6,#fff6da);
   box-shadow:0 .08em #d5b580,0 .18em .29em #001c3677;
@@ -141,14 +150,6 @@ h1{
   border:1px solid #f4eacc;
 }
 .red{color:#d92e26}
-.face b{position:absolute;left:.1em;top:.12em;min-width:1em;text-align:center;font-family:Arial,sans-serif;letter-spacing:-.06em}
-.face b:last-child{top:auto;left:auto;bottom:.12em;right:.1em;transform:rotate(180deg)}
-.face i{display:block;font-style:normal;font-family:Georgia,"Times New Roman",serif}
-.pip{font-size:2.5em}
-.pip small{display:block;font-size:.48em;text-align:center;line-height:.55;color:#ce8723}
-.eight{display:grid;grid-template-columns:1fr 1fr;gap:.08em .1em;font-size:1.04em}
-.eight i:nth-child(n+5){transform:rotate(180deg)}
-.wild:before{content:"";position:absolute;inset:5%;border-block:2px solid #da941c;width:44%;margin:auto}
 .call{display:flex;flex-direction:column;align-items:center;color:var(--cream)}
 .disc{
   display:grid;place-items:center;width:78%;aspect-ratio:1;
@@ -204,10 +205,10 @@ ol{padding-left:2.5em}
 #warning{position:fixed;bottom:0;left:0;background:#852d21;color:white;font-size:14px;padding:5px 9px;z-index:12}
 @keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes floatin{from{transform:scale(1.07)}to{transform:none}}
-@keyframes deal{from{opacity:.2;transform:translateY(-3.3em) rotate(-15deg)}to{opacity:1;transform:rotate(4deg)}}
+@keyframes deal{from{opacity:.2;transform:translateY(-8%) scale(.8)}to{opacity:1;transform:none}}
 @keyframes receive{from{transform:translateY(-5rem) rotate(12deg);opacity:.1}}
 @keyframes beacon{to{transform:translateY(-.32rem);filter:brightness(1.2)}}
-@keyframes throwcard{from{opacity:.25;transform:translateY(5em) rotate(21deg)}to{opacity:1;transform:rotate(4deg)}}
+@keyframes throwcard{from{opacity:.25;transform:translateY(8%) scale(.8)}to{opacity:1;transform:none}}
 .land{animation:deal .28s cubic-bezier(.2,.9,.33,1.22)}
 .throw{animation:throwcard .28s cubic-bezier(.2,.9,.33,1.22)}
 .drawn{animation:receive .28s ease-out}
@@ -264,7 +265,6 @@ ol{padding-left:2.5em}
   .seat small{font-size:.73em}
   header strong{font-size:1em}
   .seat:only-child .fan{display:flex}
-  .face b{letter-spacing:-.1em}
 }
 @media(max-width:380px){
   header strong{display:none}
@@ -301,4 +301,49 @@ ol{padding-left:2.5em}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition:none!important;animation:none!important}
+}
+
+/* Fit the piles to the shared table center without covering side seats. */
+#app .arena[data-table-part=middle]{container-type:inline-size;padding:4px}
+#app .arena[data-table-part=middle] .radar{display:none}
+.arena[data-table-part=middle] .center{
+  --pile:min(var(--card),28cqw,max(40px,calc((var(--middle-room,32dvh) - 54px) / 1.4)));
+  gap:min(5cqw,2vw);
+}
+.arena[data-table-part=middle] .center>*{--card:var(--pile)}
+@container (max-width:260px){
+  .arena[data-table-part=middle] .center{
+    display:grid;grid-template-columns:repeat(2,auto);gap:8px;
+    --pile:min(44cqw,max(44px,calc((var(--middle-room,32dvh) - 90px) / 1.4)));
+  }
+  .center .call{
+    grid-column:1/-1;width:auto;display:grid;grid-template-columns:auto auto;
+    justify-content:center;gap:0 6px;
+  }
+  .center .disc{grid-row:span 2;width:32px;font-size:22px}
+  .center .call strong,.center .deck strong,.center .discard strong{font-size:13px;margin-top:4px}
+  .center .call small{font-size:11px}
+}
+
+/* In short landscape games the two public plays leave only one row. */
+@media (orientation:landscape) and (max-height:530px){
+  @container (min-width:261px){
+    .arena[data-table-part=middle] .center{
+      --pile:min(13cqw,48px,calc((var(--middle-room,32dvh) - 12px) / 1.4));
+      gap:3cqw;
+    }
+    .center :is(.deck,.discard,.call){
+      display:flex;flex-direction:row;align-items:center;width:auto;gap:6px;
+    }
+    .center .deck .back,.center .discard>div{width:var(--pile);flex:none}
+    /* Use brightness and a focus ring within the 4px vertical clearance. */
+    .center .deck.ready:is(:hover,:active){transform:none}
+    .center .deck.ready .back{animation:none}
+    #app .center .deck.ready:focus-visible{outline-offset:0!important}
+    .center .deck.ready:active{filter:brightness(.9)}
+    .center .call{display:grid;grid-template-columns:auto auto;gap:0 6px}
+    .center .disc{grid-row:span 2;width:28px;font-size:19px}
+    .center :is(.deck,.discard,.call) strong{font-size:12px;margin:0}
+    .center .call small{font-size:11px}
+  }
 }

@@ -21,6 +21,7 @@
   };
   const slots={},prefix='pdk.v1.';
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
+  globalThis.ArcadeTable?.watch(()=>({state:g,engine:E,names:people,me:viewer,humans:shared?3:1,scores:E.totals(series)}));
   let table='short',rule=E.rules(table),series,g,state='menu',timer,sorted=false;
   let selected=[],choices=[],hints=[],index=-1,v,audio;
   const dlg=$('dialog');
@@ -169,6 +170,11 @@
     else if(shared) handoff();
     else resume();
   }
+  function confirmMenu() {
+    modal('返回选桌？','<p>本局尚未结束。返回后可从选桌页继续，当前选牌会清除。</p><footer><button id="cancel">取消</button><button id="leave">确认返回</button></footer>');
+    $('cancel').onclick=()=>dlg.close();
+    $('leave').onclick=()=>{dlg.close();menu();};
+  }
   function handoff() {
     changeState('handoff');
     viewer=g.turn;sorted=false;
@@ -180,7 +186,7 @@
       '</p><p>请其他人移开视线，再查看自己的手牌。</p>'+
       '<button class="primary wide" id="reveal">我是'+people[viewer]+'，查看手牌</button><footer><button id="back">返回选桌</button></footer>';
     $('reveal').onclick=resume;
-    $('back').onclick=menu;
+    $('back').onclick=confirmMenu;
   }
   function resume() {
     if(document.hidden) return;
@@ -196,7 +202,7 @@
       <footer><button id="again">重新开始</button><button id="back">返回选桌</button></footer>`;
     $('resume').onclick=resume;
     $('again').onclick=()=>confirmNew(series.limit,true);
-    $('back').onclick=menu;
+    $('back').onclick=confirmMenu;
   }
   $('pause').onclick=pause;
   window.addEventListener('arcade-pause',pause);
@@ -205,7 +211,7 @@
   function card(c,interactive) {
     const el=document.createElement(interactive?'button':'span');
     el.className='card'+(c%2?' red':'');
-    el.innerHTML='<b>'+E.ranks[E.rank(c)]+'</b><i>'+E.suit(c)+'</i><em>'+E.suit(c)+'</em>';
+    el.innerHTML=window.SeatCard(E,c);
     if(interactive) {
       el.dataset.id=c;
       el.setAttribute('aria-label',E.face(c));
@@ -309,7 +315,7 @@
     }).join('');
     const finished=series.rounds.filter(round=>round.result);
     const league=series.limit===6 && finished.length?
-      '<h3>联赛积分</h3><table><thead><tr><th>局次</th>'+people.map(name=>'<th>'+name+'</th>').join('')+'</tr></thead><tbody>'+
+      '<h3>联赛积分（分）</h3><table><thead><tr><th>局次</th>'+people.map(name=>'<th>'+name+'</th>').join('')+'</tr></thead><tbody>'+
       finished.map((round,i)=>'<tr><td>'+(i+1)+'</td>'+round.result.delta.map((n,j)=>
         '<td>'+signs(n)+(round.result.winner===j?' ★':'')+'</td>').join('')+'</tr>').join('')+
       '<tr><td>合计</td>'+E.totals(series).map(n=>'<td>'+signs(n)+'</td>').join('')+'</tr></tbody></table>':'';
@@ -317,16 +323,16 @@
   }
   $('log').onclick=log;
   function result() {
-    globalThis.ArcadeShowdown?.solo(g,E,people,{me:viewer});
-    changeState('result');
     const r=g.result,scores=E.totals(series),done=series.rounds.length===series.limit;
+    globalThis.ArcadeShowdown?.solo(g,E,people,{me:viewer,totals:series.limit===6?scores:undefined});
+    changeState('result');
     const winners=people.filter((_,i)=>scores[i]===Math.max(...scores));
     const final=series.limit===6&&done;
     const line=final?'联赛第一 · '+winners.join('、'):!shared&&r.winner===0?'你赢了！':people[r.winner]+'先跑完了';
     $('sheet').innerHTML=`<div class="eyebrow">${tables[table]} · 第 ${series.rounds.length} / ${series.limit} 局</div>
       <h2>${line}</h2>
       <p>${people[r.winner]}用${g.target.name}收尾　${g.target.cards.map(E.face).join(' ')}</p>
-      <table><thead><tr><th>座位</th><th>余牌</th><th>牌分</th><th>炸分</th><th>本局</th><th>累计</th></tr></thead>
+      <table><thead><tr><th>座位</th><th>余牌(张)</th><th>牌分</th><th>炸分</th><th>本局(分)</th><th>累计(分)</th></tr></thead>
       <tbody>${people.map((name,i)=>'<tr><td>'+name+'</td><td>'+r.left[i]+'</td><td>'+signs(r.base[i])+'</td><td>'+signs(r.extra[i])+'</td><td>'+signs(r.delta[i])+'</td><td>'+signs(scores[i])+'</td></tr>').join('')}</tbody></table>
       <p>${E.options.score[rule.score]} · ${E.options.bonus[rule.bonus]}<br>炸弹次数　${people.map((name,i)=>name+' '+r.bombs[i]).join('　')}</p>
       <button id="next" class="primary wide">${!done?'下一局':final?'再赛六局':'再来一局'}</button>

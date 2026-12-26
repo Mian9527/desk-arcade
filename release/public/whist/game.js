@@ -27,6 +27,15 @@
   };
   globalThis.window?.ArcadeSolo?.track?.('table',()=>g);
   let g = null, playing = false, timer, hint, ctx, modal = '', pending, cursor = null;
+  globalThis.ArcadeTable?.watch(() => {
+    if (!g) return;
+    const { voids } = W.view(g, 0);
+    return {
+      state: g, engine: W, names,
+      scores: names.map((_, i) => g.tricks[i % 2]), scoreUnit: '墩',
+      info: i => [i === 2 ? '搭档' : '', voids[i].length ? '缺' + voids[i].map(s => suits[s]).join('') : ''].filter(Boolean).join(' · ')
+    };
+  });
   function unlock() {
     try {
       ctx ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -92,6 +101,7 @@
     const s = data.short, l = data.long;
     const i = ongoing(s) ? W.charts.indexOf(s.seed) : nextPort();
     app.className = 'home';
+    $('returnLink').classList.add('hallReturn');
     app.innerHTML = `
       <section class="poster">
         <div class="horizon"></div>
@@ -153,10 +163,7 @@
   function label() {
     return g.mode === 'short' ? '残局 '+number(index())+' · '+ports[index()] : '五分赛 · 第 '+(g.scores.length + (['end','deal'].includes(g.phase)?0:1))+' 副';
   }
-  function face(c) {
-    const corner = '<span>'+value(c)+'<i>'+glyph(c)+'</i></span>';
-    return corner+'<b>'+glyph(c)+'</b>'+corner;
-  }
+  function face(c) { return window.SeatCard(W,c); }
   function seat(p,voids) {
     const turn = W.turn(g) === p;
     return `<div class="seat s${p} ${turn?'thinking':''} ${p===2?'mate':''}">
@@ -192,13 +199,17 @@
       const isTrump = W.suit(c)===g.trump;
       return `<button class="card ${ink(c)} ${hint?.card===c?'suggest':''} ${isTrump?'isTrump':''}" data-op="card" data-id="${c}" aria-label="${title(c)}${isTrump?' 将牌':''}" ${can?'':'disabled'}>${face(c)}</button>`;
     }).join('');
+    const leadText = g.table.length
+      ? ['你','西','北','东'][g.leader] + '首引 ' + glyph(g.table[0]) + value(g.table[0])
+      : last && W.turn(g) >= 0 ? names[last.winner] + ' 赢上墩' : '';
     const exposed = ![...g.table,...history.flatMap(t=>t.cards)].includes(g.face);
     app.className = 'game';
+    $('returnLink').classList.remove('hallReturn');
     app.innerHTML = `
       <div class="status">
         <div><strong>${label()}</strong><small>${g.mode==='long'?'总分　'+g.total.join(' ∶ '):'最后四墩 · 争七'}</small></div>
         <div class="score"><span>我方</span><b>${g.tricks[0]}</b><div class="track"><small>第 ${Math.min(13,history.length+1)} / 13 墩</small><div>${Array.from({length:13},(_,i)=>'<i class="'+(!history[i]?'':history[i].winner%2?'them':'us')+'"></i>').join('')}</div></div><b>${g.tricks[1]}</b><span>对方</span></div>
-        <div class="flip ${effect==='deal'?'reveal':''}"><div><strong>将 · ${flowers[g.trump]}</strong><small>${['你','西','北','东'][g.dealer]}庄翻牌${exposed?'':' · 已出'}</small></div>${mark(g.face)}</div>
+        <div class="flip ${effect==='deal'?'reveal':''}"><div><strong>将 · ${flowers[g.trump]}</strong><small>${['你','西','北','东'][g.dealer]}庄翻牌${exposed?'':' · 已出'}</small></div><span class="turned" aria-label="明将${title(g.face)}">${face(g.face)}</span></div>
       </div>
       <section class="felt">
         <div class="compass"></div>
@@ -210,7 +221,7 @@
       </section>
       <div class="bar">
         <div>${btn('review','牌谱')}${btn('speed', data.fast?'恢复常速':'快速')}</div>
-        <strong role="status">${prompt(moves)}</strong>
+        <strong role="status">${leadText ? leadText + ' · ' : ''}${prompt(moves)}</strong>
         <div>${player?btn('hint',hint?'收起提示':'提示','tip'):btn('skip','跳到我','tip')}</div>
       </div>
       <div class="hand ${player?'ready':''} ${g.hands[0].length>7?'many':''} ${effect==='deal'?'new':''}">${hand}</div>`;
@@ -273,7 +284,7 @@
   function command(op,id) {
     switch (op) {
       case 'sound': data.sound=!data.sound; save(); sound([494,660]); break;
-      case 'help': show('help','新手教学',$('tutorial').innerHTML,btn('back',g?'继续打牌':'知道了','primary'));window.ArcadeSolo?.guide?.('#heading');break;
+      case 'help': show('help','新手教学',$('tutorial').innerHTML,btn('back','知道了','primary'));window.ArcadeSolo?.guide?.('#heading');break;
       case 'map': map(); break;
       case 'short': case 'long':
         if (ongoing(data[op])) { g=data[op]; resume(); }

@@ -5,6 +5,7 @@
   const flowers=['黑桃','红桃','梅花','方块'];
   const opts={players:4,mode:'plain',goal:500};
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:G,names:names,scores:s.initial}));
   let s=null, slot='', paused=false, timer, ctx, muted=false, order=0, pending=null;
   let give=[], take=null, hint='';
   const warn=why=>{
@@ -66,10 +67,10 @@
       '<div class="starts">'+btn('new-quick','开始短局','gold')+btn('new-match','开启长赛')+'</div>'+resume+
       '<div class="caption">单人对 '+(opts.players-1)+' 位电脑 · 本机自动保存</div></div></section>';
   }
-  function popup(title,body,fn=null) {
+  function popup(title,body,fn=null,confirmLabel='确认重开') {
     pending=fn;
     panel.innerHTML='<h2 id="heading">'+title+'</h2><div class="copy">'+body+'</div><footer>'+
-      btn('close',fn?'取消':'知道了')+(fn?btn('confirm','确认重开','gold'):'')+'</footer>';
+      btn('close',fn?'取消':'知道了')+(fn?btn('confirm',confirmLabel,'gold'):'')+'</footer>';
     panel.showModal();
   }
   function enter(p,k) {
@@ -90,9 +91,7 @@
   const cardName=c=>c>=52?G.label(c):flowers[G.suit(c)]+G.ranks[G.rank(c)];
   const cardsText=a=>a.map(G.label).join(' ');
   function card(c,zone,selected,locked,newCard) {
-    const symbol=c>=52?'✦':G.suits[G.suit(c)], face=c>=52?(c===52?'小':'大'):G.ranks[G.rank(c)];
-    const corner='<span>'+face+'<i>'+symbol+'</i></span>';
-    const content=corner+'<b>'+symbol+'</b>'+corner;
+    const content=window.SeatCard(G,c);
     const cls='card suit'+(c===53?5:G.suit(c))+(selected?' picked':'')+(newCard?' fresh':'');
     if(locked) return '<div class="'+cls+'" aria-label="'+cardName(c)+'">'+content+'</div>';
     return btn(zone+'-'+c,content,cls,false,'aria-label="'+(zone==='hand'?'手牌':'桌牌')+cardName(c)+'" aria-pressed="'+selected+'"');
@@ -186,11 +185,11 @@
       '<div class="rivals">'+rivals+'</div>'+
       '<div class="felt"><div class="ticker">'+(e?eventText(e):'你先手 · 逆时针行牌')+'</div>'+
       '<div class="market"><div class="stack"><i>'+s.stock.length+'</i><small>牌堆</small></div><div class="cards">'+table+
-      '<i class="empty"></i>'.repeat(5-s.table.length)+'</div></div>'+
+      '<i class="market-slot"></i>'.repeat(5-s.table.length)+'</div></div>'+
       '<div class="instruction" role="status">'+(hint||prompt(v))+'</div></div>'+
       '<div class="mine">' + (window.SeatPlays?.(s,0,G,true)||'') + '<b>你　'+s.initial[0]+' 分</b><span>'+describe(s.hands[0])+'</span>'+
       btn('sort',['按花色','按点数','原顺序'][order])+'</div>'+
-      '<div class="hand cards">'+hand+'</div><div class="preview">'+(preview||(!lock&&give.length?'已选 '+give.length+' 张':'　'))+'</div>'+
+      '<div class="hand cards">'+hand+'</div><div class="preview">'+(preview||(!lock&&give.length?'已选 '+give.length+' 张':''))+'</div>'+
       '<div class="actions">'+controls(v)+btn('hint','提示','',!!s.turn)+'</div></section>';
   }
   function summary(){
@@ -273,6 +272,16 @@
     play('select');board(false);
   }
   document.addEventListener('click',e=>{
+    // The shared exit guard handles a mounted board. Pausing replaces it with a sheet.
+    if(paused&&s&&!s.result&&!e.defaultPrevented&&e.button===0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+      const link=e.target.closest?.('header a[href="./"]');
+      if(link&&!link.hasAttribute('download')&&(!link.target||link.target==='_self')){
+        e.preventDefault();
+        if(!panel.open) popup('离开牌桌？','本局尚未结束。返回上一级会离开牌桌，未确认的选牌和未保存的进度会丢失。',
+          ()=>window.location.assign(link.href),'确认离开');
+        return;
+      }
+    }
     const b=e.target.closest?.('button[data-act]');
     if(!b||b.disabled||(panel.open&&!panel.contains(b))) return;
     unlock();act(b.dataset.act);

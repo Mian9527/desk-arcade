@@ -1,5 +1,5 @@
 'use strict';
-// 新批次游戏共用的小工具：本地存储、提示音、浮动提示，以及复用《纸牌接龙》的牌面绘制。
+// 新批次游戏共用的小工具：本地存储、提示音、浮动提示。
 window.ArcadeKit = (() => {
   function store(prefix) {
     return {
@@ -24,13 +24,5 @@ window.ArcadeKit = (() => {
     el.textContent = msg; el.classList.add('on');
     clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms);
   }
-  // 复用《纸牌接龙》的 53 张 SVG 牌面（id 0-51 为明牌，52 为牌背）。
-  function deck(el) {
-    if (!el || !window.KlondikeArt) return;
-    el.innerHTML = '<defs>' + Array.from({ length: 53 }, (_, i) => '<g id="card' + i + '">' + window.KlondikeArt.face(i) + '</g>').join('') + '</defs>';
-  }
-  function cardSvg(id) {
-    return '<svg class="svgcard" viewBox="0 0 120 170" aria-hidden="true"><use href="#card' + id + '"/></svg>';
-  }
-  return { store, beep, toast, deck, cardSvg };
+  return { store, beep, toast };
 })();

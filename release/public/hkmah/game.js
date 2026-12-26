@@ -7,6 +7,7 @@
  const baoNames={both:'大三元与十二章包',four:'十二章包',dragon:'大三元包',off:'不包牌'};
  const flowerNames={full:'打花计入起胡',bonus:'花分只加算',off:'不放花牌'};
  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>game);
+ globalThis.ArcadeTable?.watch(()=>({state:game,engine:E,names:name,label:t=>E.names[t],me:player,covered:!revealed}));
  let config=E.rules('old'), saved=null, game=null, pane='', timer=0, sound=true, fast=false, audio;
  let player=0, moves={}, focus=-1, sorted=false, tip='', revealed=false, pendingStart=0;
  const name=i=>i<game.humans?(game.humans===1?'你':'玩家'+(i+1)):['','阿棠','小满','荣叔'][i];

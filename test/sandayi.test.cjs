@@ -185,16 +185,23 @@ test('本地控制器：拒写降级、暂停清除计时、续玩、同屏交�
   const context={window,document,Math:Object.assign(Object.create(Math),{random:random(42)}),
     localStorage:{getItem(){return null},setItem(){throw Error('拒写')}},
     setTimeout(f){timeouts.set(++seq,f);return seq},clearTimeout(k){timeouts.delete(k)}};
+  context.Cards=require('./deck-fixture.cjs')('sandayi',context.window);
   vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/sandayi/game.js'),'utf8'),context);
   const click=go=>{
     assert.ok((nodes.sheet.open?nodes.sheet:nodes.app).innerHTML.includes('data-go="'+go+'"'),go);
-    events.click({target:{closest(){return {dataset:{go}}}}});
+    events.click({target:{closest(selector){return selector==='button[data-go]'?{dataset:{go}}:null}}});
   };
   const tick=()=>{
     const [k,f]=timeouts.entries().next().value;
     timeouts.delete(k);f();
   };
-  click('new1');click('bid80');click('hint');click('send');click('trump1');
+  click('new1');
+  assert.equal(nodes.app.innerHTML.match(/class="card back"/g).length,6);
+  assert.equal(nodes.app.innerHTML.match(/<span class="card /g).length,18);
+  click('bid80');click('hint');
+  assert.equal(nodes.app.innerHTML.match(/aria-pressed="true"/g).length,6);
+  click('clear');assert.doesNotMatch(nodes.app.innerHTML,/aria-pressed="true"/);
+  click('hint');click('send');click('trump1');
   assert.match(nodes.notice.textContent,/无法写入/);
   assert.ok(playing);
   click('hint');click('send');

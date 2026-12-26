@@ -1,10 +1,11 @@
+@scope (body.douniu, #bull-table) to (.sd-dialog) {
 [hidden]{display:none!important}
 body.douniu{
   --cream:#fff1cd;--brass:#eac076;
   background:radial-gradient(ellipse at 50% 35%,#193835,transparent 74%),#080f14;
   color:var(--cream);margin:0;min-height:100dvh;font-size:clamp(14px,1.05vw,21px)
 }
-header,nav,.choices,#buttons,#self,.identity,#hand,.fan{display:flex;align-items:center;justify-content:center;gap:.6em}
+header,nav,.choices,#bull-buttons,.identity,#hand,.fan{display:flex;align-items:center;justify-content:center;gap:.6em}
 header{justify-content:space-between;height:8dvh;min-height:50px;padding:0 4vw;border-bottom:1px solid #efca8029;background:#080f14a6}
 header strong{position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.18em}
 em,small,.tag,#round,#self{color:var(--brass)}
@@ -29,42 +30,51 @@ p{color:#c3d4ce;line-height:1.85}
 .choices button{flex:1}
 .choices [aria-pressed=true]{background:#204942;color:#ffdf93;border-color:var(--brass)}
 #start{width:100%;font-size:1.25em}
-#play{padding:1.6dvh 3vw 0;max-width:190dvh;margin:auto}
+#play{padding:2dvh 3vw 0;margin:auto}
 #felt{
-  position:relative;height:70dvh;min-height:330px;border-radius:24% / 42%;
-  background:repeating-linear-gradient(35deg,#ffffff03 0 1px,transparent 1px 4px),radial-gradient(ellipse,#236959,#0f493e 60%,#062620 90%);
-  border:clamp(6px,1vw,18px) solid #502921;
-  box-shadow:inset 0 0 0 3px #d1a361,inset 0 0 55px #021914,0 0 0 2px #b6834b,0 12px 0 #2a1615,0 19px 36px #0009
+  position:relative;height:84dvh;min-height:310px;border-radius:38% / 48%;
+  background:repeating-radial-gradient(circle at 0 0,#b9fac609 0 1px,transparent 1px 3px),radial-gradient(ellipse at 49% 32%,#19785f,#12644f 43%,#094839 76%,#082e2a);
+  border:3px solid #f6c87a;
+  box-shadow:0 0 0 4px #572e21,0 0 0 6px #ca7b3a,0 0 0 14px #783f23,0 0 0 17px #3a2018,0 10px 0 18px #1c1716,inset 0 5px 18px #021b1c9e,inset 0 0 70px #01352db8
 }
-#felt:before{content:"";position:absolute;inset:3%;border:1px solid #e8c68560;border-radius:inherit;pointer-events:none}
-#round,.seat,#center,#self,#hand{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#felt:before{content:"";position:absolute;inset:4.6% 2.5%;border:2px solid #d6c57c63;border-radius:inherit;pointer-events:none}
+#round,.seat,#center,#self,#hand,#dock{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
 #round{left:23%;top:8%;letter-spacing:.1em;font-size:.93em}
-.seat{text-align:center;top:25%;font-size:clamp(13px,min(1.1vw,2dvh),23px)}
-.seat1{left:16%}.seat2{top:2.5%}.seat3{left:84%}
-.identity,.tag,#self{width:max-content;margin:auto;background:#052624df;padding:.25em .95em;border:1px solid #d2e0cd30;border-radius:2em}
-.identity i{font:1.25em Georgia;color:#ffdc98}
-.seat2 i{color:#ff9281}
+.seat,#self{text-align:center;top:33%;font-size:clamp(13px,min(1.1vw,2dvh),21px)}
+.seat1,#self{left:12%}.seat2{top:2%}.seat3{left:88%}
+.identity,.tag{width:max-content;margin:auto;background:#052624df;padding:.3em .8em;border:1px solid #d2e0cd30;border-radius:1em}
+.identity{text-align:left;color:#ffdf9f}
+.identity b,.identity div span{display:block;max-width:6em;overflow:hidden;text-overflow:ellipsis}
+.identity b{color:#fff5d8}
+.identity .avatar{width:clamp(40px,6dvh,86px);aspect-ratio:1;border-radius:50%;background-image:url(/gdy/avatars.webp);background-size:300% 300%;border:2px solid #f1cd89}
+.identity.acting .avatar{box-shadow:0 0 0 3px #c57111,0 0 0 5px #ffe78d,0 0 22px #ffcf5a}
+.acting div span:after{content:" · 行动中";color:#ffe78d;font-size:.8em}
 .banker .identity,.banker .tag{background:#702e22;color:#ffe4a1;border-color:#eab159}
-.banker .identity:before{content:"庄";font-weight:bold}
-.fan{gap:0;margin:.65em auto .42em}
-.fan>*{width:min(4.55vw,7.6dvh);aspect-ratio:12/17;display:block;filter:drop-shadow(-1px 3px 3px #0007)}
-.fan>*+*{margin-left:max(-1.42vw,-2.3dvh)}
+.fan{gap:0;margin:.45em auto}
+.fan>*{width:min(4.25vw,7dvh);aspect-ratio:5/7;display:block;filter:drop-shadow(-1px 3px 3px #0007)}
+.fan>*+*{margin-left:max(-1.7vw,-2.8dvh)}
 .fan.fresh .svgcard{animation:turn .32s ease-out}
 .tag{font-size:.9em}
-.back{position:relative;border-radius:7%;border:2px solid #f9e9c4;background:repeating-linear-gradient(45deg,#eed39a27 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#eed39a27 0 1px,transparent 1px 6px),#81283a;box-shadow:inset 0 0 0 3px #59172b,inset 0 0 0 4px #dbb975}
-.back svg{position:absolute;left:13%;width:74%;top:25%;height:50%;color:#ffe2a0;background:#67192e;border-radius:50%;padding:5%;border:1px solid}
-#center{top:36%;text-align:center}
+.back,.svgcard{position:relative;border-radius:7%}
+#center{top:39%;text-align:center}
 #center svg{width:9dvh;height:6dvh;color:#e2c68a99}
 #phase{font-size:clamp(20px,3.65dvh,54px);color:#ffdf9f;text-shadow:0 3px 6px #081911}
 #phase.won{animation:win .52s;color:#ffe085}
 #phase.lost{color:#ffab97}
-#self{bottom:36%;font-weight:bold}
+#self{top:auto;bottom:10%;left:17%;display:block}
+.tag:empty{display:none}
+#self .tag{margin-top:.45em}
+:scope#bull-table #hand .card{width:min(8vw,11dvh)}
+:scope#bull-table #dock{bottom:30%}
+:scope#bull-table .fan>*{width:min(3.7vw,5.5dvh)}
+:scope#bull-table #center{top:37%}
+:scope#bull-table #center svg{height:4dvh}
 #hand{bottom:4%;gap:min(.85vw,1.5dvh)}
 button.card{
-  position:relative;display:block;width:min(12vw,13.4dvh);aspect-ratio:12/17;border:0;border-radius:7%;
+  position:relative;display:block;width:min(10vw,13.4dvh);aspect-ratio:5/7;border:0;border-radius:7%;
   background:none;box-shadow:0 7px 14px #001a18a8;opacity:1;padding:0;cursor:default;user-select:none
 }
-.card svg.svgcard{display:block;width:100%;height:100%}
+.card .svgcard{display:block;width:100%;height:100%}
 .card:enabled{cursor:pointer}
 .card[aria-pressed=true]{transform:translateY(-12%);outline:3px solid #ffcf64;box-shadow:0 0 25px #ffc44599}
 .card.peek{touch-action:none;overflow:hidden;outline:3px solid #ffcf64;cursor:grab}
@@ -72,9 +82,9 @@ button.card{
 #hand:has(.peek) .peek{animation:turn .24s}
 #hand:not(:has(.peek)) .card:nth-last-child(4):first-child,
 #hand:not(:has(.peek)):has(>:nth-child(4):last-child) .card{animation:deal .28s calc(var(--i)*75ms) both}
-#dock{text-align:center;margin-top:2.4dvh}
-#hint{font-size:.94em;color:#c2d8ce;margin-bottom:1dvh}
-#buttons button{min-width:6.5em;font-size:1.08em}
+#dock{text-align:center;bottom:32%;width:71%;white-space:normal}
+#bull-hint{font-size:.94em;color:#c2d8ce;margin-bottom:1dvh}
+#bull-buttons button{min-height:47px;min-width:5em;font-size:clamp(16px,1.2vw,21px);padding:.45em 1em}
 dialog{background:#102c2a;color:var(--cream);border:1px solid #c8995b;border-radius:18px;max-width:min(92vw,35em);padding:2em;max-height:85dvh}
 dialog::backdrop{background:#050c11bd;backdrop-filter:blur(6px)}
 dialog button{margin:.5em .4em 0 0}
@@ -87,41 +97,62 @@ dialog button{margin:.5em .4em 0 0}
   .cover{width:65vw;height:30dvh;object-position:center 35%}
   .menu{text-align:center}
   h1{font-size:6dvh}
-  #felt{border-radius:16% / 12%;height:67dvh}
-  .seat1,.seat3{top:24%}.seat1{left:20%}.seat3{left:80%}
-  .seat2{top:3%}
-  .fan>*{width:8.4vw}.fan>*+*{margin-left:-3.9vw}
-  .fan:has(.svgcard)>*+*{margin-left:-2.6vw}
-  .identity,.tag{padding:.15em .5em}
-  #center{top:47%}#center svg{display:none}
-  #self{bottom:32%}
-  button.card{width:min(16vw,10.4dvh)}
-  #hand{bottom:6%}
-  #round{left:18%;font-size:12px}
-  #buttons button{min-width:0;padding:.68em 2.6vw}
+  #play{padding:3dvh 5vw 0}
+  #felt{border-radius:22% / 14%;height:81dvh}
+  .seat1,.seat3{top:24%}.seat1{left:21%}.seat3{left:79%}
+  .seat2{top:2%}
+  .identity,.tag{padding:.18em .45em;font-size:12px}
+  .identity .avatar{width:36px}
+  .fan>*,:scope#bull-table .fan>*{width:min(8vw,6dvh)}.fan>*+*{margin-left:-3.9vw}
+  #center,:scope#bull-table #center{top:49%}#center svg{display:none}
+  #phase{font-size:clamp(16px,5.4vw,27px)}
+  #self{bottom:1%;left:50%;display:flex}
+  #self .tag{margin:0}
+  #hand button.card,:scope#bull-table #hand .card{width:min(16vw,10.4dvh)}
+  #hand{bottom:12%}
+  #dock,:scope#bull-table #dock{bottom:32%;width:99%}
+  #round{left:17%;font-size:11px;top:14%}
+  #bull-buttons{gap:1vw}
+  #bull-buttons button{min-width:0;padding:.5em 1.55vw;font-size:14px;min-height:42px}
   header strong{display:none}
 }
-@media(max-height:620px) and (orientation:landscape){
-  header{min-height:36px}#felt{min-height:265px}
-  #center svg{display:none}#center{top:47%}
+@media(max-height:650px) and (orientation:landscape){
+  header{min-height:36px;padding:0 2vw}
+  #play{padding-top:4dvh}
+  #felt{height:78dvh;min-height:270px}
+  #center svg{display:none}
+  #phase{font-size:17px}
   .seat,.tag,#self{font-size:11px}.fan{margin:.15em auto}
-  #buttons button{padding:.3em .8em}
+  #self{bottom:5%}
+  .identity .avatar{width:29px}
+  .identity,.tag{padding:.1em .5em}
+  #bull-buttons button{padding:.2em .65em;min-width:0;min-height:32px;font-size:14px}
+  #bull-hint{font-size:12px;margin:0}
+  #dock,:scope#bull-table #dock{bottom:32%}
+  #center,:scope#bull-table #center{top:36%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 body{font:16px/1.5 "Microsoft YaHei","PingFang SC",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
+:scope#bull-table button:not(.card,.primary){background:linear-gradient(#253c41,#13262b);color:var(--cream);border-color:#a6c6b94d}
+#bull-buttons button{white-space:nowrap}
+.acting div span{max-width:none}
+#play button:focus-visible{outline:3px solid #ffda74;outline-offset:3px}
+#play button.card{min-height:0;background:none}
+#play #bull-buttons button.primary{background:linear-gradient(#ffdf97,#dfa051);color:#432409}
 h3{color:#efc982}
 #home .cover{aspect-ratio:1/1}
-#play{max-width:175dvh}
+#play{max-width:185dvh}
 .card[aria-pressed=true]{transform:translateY(-8%)}
-#self{bottom:37%}
-@media(max-aspect-ratio:6/5){#self{bottom:32%}#home .cover{aspect-ratio:auto}}
-body.douniu main{max-width:none;padding:0}
-body.douniu header{max-width:none;margin:0}
+
+@media(max-aspect-ratio:6/5){#home .cover{aspect-ratio:auto}}
+:scope.douniu main{max-width:none;padding:0}
+:scope.douniu header{max-width:none;margin:0}
 #play{display:block}
 #play .seat,#play .seat.banker{background:none;box-shadow:none}
 #play #round{padding:.32em .85em;border-radius:2em}
 #home .menu{display:block}
 #home .cover{border-radius:32% 32% 18px 18px;outline-offset:6px}
 @media(max-aspect-ratio:6/5){#home .cover{width:65vw;height:30dvh}#play #round{padding:.2em .4em}}
+}

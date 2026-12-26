@@ -216,16 +216,16 @@ test('菜单、双人遮牌、手动恢复、提示出牌、续局、存档损�
     const events={}, fields={}, on=(k,f)=>events[k]=f;
     const element=()=>({addEventListener:on,contains:()=>true,showModal(){this.open=true;},close(){this.open=false;}});
     const document={addEventListener:on,querySelector:s=>fields[s]??=element()};
-    let active;
+    let active,table;
     const window={Friends:E,PengyouBot:AI,innerWidth:390,addEventListener:on,ArcadeSolo:{active:v=>active=v}};
     const math=Object.create(Math);math.random=()=>0.21;
-    vm.runInNewContext(code,{document,window,localStorage,Math:math,setTimeout(){},clearTimeout(){}});
+    vm.runInNewContext(code,{ArcadeTable:{watch:get=>table=get},Cards:require('./deck-fixture.cjs')('pengyou',window),document,window,localStorage,Math:math,setTimeout(){},clearTimeout(){}});
     const html=()=>fields['#app'].innerHTML;
     function click(op,v='') {
       const el={dataset:{do:op,v:String(v)}};
       events.click({target:{closest:()=>el}});
     }
-    return {html,click,events,active:()=>active};
+    return {html,click,events,table,active:()=>active};
   }
   const first=boot();
   assert.match(first.html(),/存档损坏/);
@@ -234,11 +234,16 @@ test('菜单、双人遮牌、手动恢复、提示出牌、续局、存档损�
   assert.doesNotMatch(first.html(),/data-do="card"/);
   first.click('reveal');
   assert.match(first.html(),/亮主/);
+  assert.equal(first.table().names(0),'玩家一');
+  assert.equal(first.table().names(1),'玩家二');
+  assert.equal(first.table().scoreUnit,'分');
   first.events['arcade-pause']();
   assert.equal(first.active(),false);
+  first.click('menu');first.click('close');
+  assert.match(first.html(),/已暂停/);
   first.click('resume');
   assert.match(first.html(),/请交给/);
-  const {html,click,events,active}=boot();
+  const {html,click,events,active,table}=boot();
   click('continue');
   assert.equal(active(),true);
   events.blur();assert.match(html(),/已暂停/);
@@ -257,6 +262,10 @@ test('菜单、双人遮牌、手动恢复、提示出牌、续局、存档损�
     }
   }
   assert.match(html(),/再来一桌/);
+  const {scores,state}=table();
+  assert.deepEqual(scores,state.bank);
+  assert.deepEqual(scores,E.unpack(memory.get('pengyou.v1.quick')).bank);
+  assert.ok(scores.some(x=>x>0));
   assert.equal(active(),false);
   click('menu');click('mode','three');click('n',6);click('humans',1);
   localStorage.setItem=()=>{throw Error('deny');};

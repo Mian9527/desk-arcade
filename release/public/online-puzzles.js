@@ -43,7 +43,7 @@
       field.append(node('p',b.initial.map(x=>e.fmt(x)).join('　')+'　→　'+(b.mode==='color'?'±24':'24')));
       const row=node('div',undefined,'numbers'),ops=node('div',undefined,'ops');
       for(const x of nodes){
-        const card=button(e.fmt(x),()=>{
+        const card=button('',()=>{
           if(!race.op||x.mask===race.pick){
             race.pick=x.mask===race.pick?null:x.mask;race.op=null;update();return;
           }
@@ -53,6 +53,9 @@
           if(next.length===1&&e.target(next[0],b.mode))submit('answer',{data:path});
           update();
         });
+        card.className='puzzleCard';
+        card.innerHTML=TwentyFourCards.content(x);
+        card.setAttribute('aria-label',TwentyFourCards.label(x));
         card.disabled=!can;card.setAttribute('aria-pressed',x.mask===race.pick);row.append(card);
       }
       for(const op of e.ops){

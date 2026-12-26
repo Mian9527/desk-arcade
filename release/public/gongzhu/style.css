@@ -25,13 +25,7 @@ nav button{padding:.4rem .78rem}
 #storage{padding:.4rem;text-align:center;background:#8d402c;color:white}
 main{min-height:calc(100dvh - var(--head));display:grid;place-items:center;padding:.85rem 0}
 .menu,.result,.rest,dialog{border:1px solid #d9b87488;background:#132e37;border-radius:1.45rem;overflow:hidden;box-shadow:0 1.4rem 4rem #06182077}
-.menu{width:min(92vw,67rem);display:grid;grid-template-columns:51% 49%;animation:enter .42s ease-out}
-.poster{min-height:33rem;position:relative;background:linear-gradient(transparent 42%,#0e233000 53%,#102630 88%),url(cover.webp) 95% 14%/112% auto no-repeat,#122632;isolation:isolate}
-.poster:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(40deg,#102630 12%,transparent 52%)}
-.brand{position:absolute;bottom:8%;left:9%}
-.brand small,.result>small{font-weight:700;color:var(--gold);letter-spacing:.17em}
-.brand h1{font-size:6rem;line-height:1.14;letter-spacing:.06em;text-shadow:0 5px 0 #a83c2d;transform:rotate(-4deg);margin:.3rem 0 1rem}
-.brand p{font-size:1.04rem;color:#f7d9b0;line-height:1.6;letter-spacing:.1em}
+.result>small{font-weight:700;color:var(--gold);letter-spacing:.17em}
 .setup{padding:2rem 2.1rem;background:linear-gradient(130deg,#193944,#112b36);display:flex;flex-direction:column;justify-content:center}
 .setup h2,.setup h3{display:flex;align-items:center;justify-content:space-between}
 .setup h2{font-size:1.66rem}
@@ -116,8 +110,6 @@ td,th{border-bottom:1px solid var(--line);padding:.3em}
 @keyframes enter{from{opacity:0;transform:translateY(.6rem)}}
 @keyframes drop{from{opacity:.4;transform:translateY(-1rem) rotate(-9deg)}}
 @media(max-width:1050px){
-  .menu{grid-template-columns:45% 55%;width:96vw}
-  .poster{background-size:auto,auto 76%;background-position:center,94% top}
   .setup{padding:1.25rem}
   .sales{gap:.2rem}
   .sales span{font-size:.81rem;padding:0 .28rem}
@@ -126,13 +118,6 @@ td,th{border-bottom:1px solid var(--line);padding:.3em}
 }
 @media(max-width:800px){
   :root{font-size:15px;--head:54px}
-  .menu{grid-template-columns:1fr;width:min(94vw,35rem)}
-  .poster{min-height:12rem;background-size:auto,71% auto;background-position:center,right 44%}
-  .poster:before{background:linear-gradient(90deg,#122632 18%,#122632e8 30%,transparent 58%)}
-  .brand{left:6%;bottom:16%}
-  .brand h1{font-size:3.7rem;margin:.2rem 0 .5rem}
-  .brand p{font-size:.84rem;letter-spacing:0}
-  .brand small{font-size:.66rem}
   .setup{padding:1.1rem}
   .seat{min-width:7rem;padding:.32rem .48rem;font-size:.85rem}
   .seat small{font-size:.69rem}
@@ -196,8 +181,6 @@ td,th{border-bottom:1px solid var(--line);padding:.3em}
 }
 @media(max-width:370px){
   header strong{display:none}
-  .brand h1{font-size:3rem}
-  .poster{min-height:10rem}
   .setup{padding:.85rem}
   .tray{--w:12.35vw}
   .seat,.seat small{font-size:10px}
@@ -208,8 +191,6 @@ td,th{border-bottom:1px solid var(--line);padding:.3em}
 }
 @media(min-width:681px) and (max-height:510px){
  :root{font-size:12.5px;--head:35px}
- .menu{grid-template-columns:42% 58%;width:min(96%,78rem)}
- .poster{min-height:26rem;background-size:cover}
  .setup{padding:.7rem 1.35rem}
  .setup h2{font-size:1.4rem}
  .setup h3,.tip,.modes,.launch{margin:.36rem 0}
@@ -225,3 +206,7 @@ td,th{border-bottom:1px solid var(--line);padding:.3em}
  .handoff{min-height:6.5rem}
  .controls button,.actions button{padding-block:.45rem}
 }
+
+html[data-cabinet=gongzhu] header{position:relative}
+.menu{width:min(92vw,32rem)}
+.menu[data-launch-scene]{border:0;background:none;box-shadow:none}

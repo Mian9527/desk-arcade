@@ -6,6 +6,7 @@
   const sign=n=>n>0?'+'+n:String(n);
   const label=n=>n===1?'单局':'八局联赛';
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
+  globalThis.ArcadeTable?.watch(()=>({state:g,engine:E,names,info:seatInfo}));
   let g=null, mode=0, playing=false, timer, fast=false, grouped=false, audio, sound=true;
   let selected=new Set(), hand=[], anchor=null, hints=[], cursor=-1, note='', modal='';
   const saves={};
@@ -131,6 +132,8 @@
   function back() { if(!g) menu(); else if(g.result) results(); else pause(); }
   function rules() {
     const i=g?g.mode:mode;
+    // show() pauses the table. Remember whether this guide interrupted live play.
+    const leaveRules=playing?resume:back;
     show('四人 · 两副牌 · 每人 27 张','怎样拿下双扣',
       '<h3>本桌 · '+E.tables[i].name+'</h3>'+spec(i)+
       '<h3>第一手</h3><p>你与阿澜同队。按你 → 鹿鸣 → 阿澜 → 舟远的次序出牌，跳过已出完者。第一局和双扣后随机先出，其余由上局头游先出。点牌选中，再点取消。提示会轮换可出组合。</p>'+
@@ -142,7 +145,7 @@
       '<h3>名次与家庭积分</h3><p>首位出完称头游。搭档第二是双扣，第三是单扣，第四是平扣。双扣时另外两人同负。除平扣外负方扣相同名次分。翻倍桌从五星 ×2 起，每升一星再翻倍，取一次最高值。百变平扣按头游队计。贡献逐炸另加，十二星以上按十二星计。</p>'+
       '<p>八局联赛按两名队员的累计积分之和决胜，个人分也记在牌谱里。本桌固定座次搭档，不换位、不抄底。规则采用多种公开玩法中的一套组合。</p>'+
       E.tables.map((t,j)=>j===i?'':'<h3>'+t.name+'</h3>'+spec(j)).join(''),
-      [[g?'返回':'知道了',back]],'rules');
+      [[g?'返回':'知道了',leaveRules]],'rules');
     window.ArcadeSolo?.guide?.('#heading');
   }
   $('help').onclick=rules;
@@ -158,7 +161,7 @@
   }
   $('journal').onclick=journal;
   function results() {
-    globalThis.ArcadeShowdown?.solo(g,E,names);
+    globalThis.ArcadeShowdown?.solo(g,E,i=>names[i]+' · '+seatInfo(i));
     const r=g.result, done=g.round===g.total, diff=g.scores[0]+g.scores[2]-g.scores[1]-g.scores[3];
     const verdict=r.type==='平扣'?'平扣':(r.first?'对手':'我方')+r.type;
     const head=done&&g.total>1?'联赛'+(diff===0?'平局':diff>0?'获胜':'落败'):verdict;
@@ -181,8 +184,7 @@
     const r=E.rank(id), joker=r>=13, red=joker?r===14:id%2;
     const el=document.createElement(interactive?'button':'span');
     el.className='card'+(red?' red':'')+(joker?' joker':'');
-    const pip=joker?'✦':E.face(id).slice(-1);
-    el.innerHTML='<b>'+E.ranks[r]+'</b><i>'+pip+'</i><em>'+pip+'</em>'+(r>=E.tables[mode].wild?'<small>变</small>':'');
+    el.innerHTML=window.SeatCard(E,id)+(r>=E.tables[mode].wild?'<small>变</small>':'');
     if(interactive) {
       el.dataset.id=id; el.setAttribute('aria-label',E.face(id));
       el.onclick=e=>{
@@ -214,11 +216,11 @@
       row.className='fan'; row.style.setProperty('--gaps',Math.max(1,ids.length-1));
       row.append(...ids.map(c=>card(c,true))); $('hand').append(row);
     }
-    if(!hand.length) $('hand').textContent='你的牌已出完 · '+(fast?'正在快进':'可切换快进观看余局');
+    if(!hand.length&&!g.result) $('hand').textContent='你的牌已出完 · '+(fast?'正在快进':'可切换快进观看余局');
     updateControls();
   }
   function updateControls() {
-    const mine=playing&&g.turn===0;
+    const mine=playing&&!g.result&&g.turn===0;
     const m=E.classify([...selected],mode,g.mixed), legal=E.beats(m,g.table);
     for(const el of $('hand').querySelectorAll('button')) el.setAttribute('aria-pressed',String(selected.has(+el.dataset.id)));
     $('play').disabled=!mine||!legal;
@@ -226,6 +228,11 @@
     $('hint').disabled=!mine||!hints.length;
     $('clear').disabled=!selected.size;
     $('sort').disabled=!g.hands[0].length;
+    if(g.result) {
+      $('cue').textContent='头游 · '+names[g.order[0]]+'　'+g.result.type;
+      $('cue').classList.toggle('bad',false);
+      return;
+    }
     let msg=g.turn===0?(g.table?'同型压过，或用炸弹':'你先出 · 请选择一组牌'):
       g.hands[0].length?'可提前选牌':'阿澜还剩 '+g.hands[2].length+' 张';
     if(mine&&!hints.length) msg='没有能压过的牌 · 请点不要';
@@ -234,6 +241,11 @@
     $('cue').classList.toggle('bad',!!selected.size&&(!m||(mine&&!legal)));
     $('cue').textContent=note||msg;
   }
+  function seatInfo(i) {
+    const place=g.order.indexOf(i);
+    if(place>=0) return ['头游','二游','三游','末游'][place];
+    return g.result?'同负':i===2?'搭档':i===0?'我方':'对手';
+  }
   function render() {
     const t=E.tables[g.mode], last=g.events.at(-1);
     $('mode').textContent=t.name+' · '+t.tag+(g.mixed?' · 混王对':'');
@@ -241,7 +253,7 @@
     $('seats').innerHTML=names.map((n,i)=>{
       const pos=g.order.indexOf(i), count=g.hands[i].length;
       const recent=g.events.findLast(e=>e.seat===i&&e.trick===g.trick);
-      const status=pos>=0?['头游','二游','三游','末游'][pos]:recent?(recent.move?recent.move.kind:'不要'):i===2?'搭档':i===0?'我方':'对手';
+      const status=pos<0&&!g.result&&recent?(recent.move?recent.move.kind:'不要'):seatInfo(i);
       return '<div class="seat s'+i+(!g.result&&g.turn===i?' current':'')+'">' + (window.SeatPlays?.(g,i,E,i===0)||'') + '<i>'+seals[i]+'</i><div><b>'+n+' <small>'+sign(g.scores[i])+'</small></b><span>'+status+' · '+count+' 张</span></div></div>';
     }).join('');
     $('turn').textContent=(g.wind!=null?names[g.wind]+'接风 · ':'')+(g.table?names[g.owner]+'占先　':'')+

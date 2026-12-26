@@ -238,7 +238,9 @@ const Anhui = (() => {
       if(a==='明杠')draw(s,p,true);
     }else{
       const t=Number(a.slice(a.startsWith('打')?1:2));
-      announce(s,who+' '+a.replace(/\d+$/,'')+' '+label(s.id,t));
+      const kind=a.replace(/\d+$/,'');
+      // The solo log is read by seat zero, even during another seat's turn.
+      announce(s,who+' '+kind+(kind==='暗杠' && p!==0?'':' '+label(s.id,t)));
       if(a.startsWith('补'))offer(s,t,true);
       else if(a.startsWith('暗')){
         s.hands[p]=without(h,t,4);s.melds[p].push({kind:'暗杠',t});
@@ -257,11 +259,15 @@ const Anhui = (() => {
     return s;
   }
 
+  function visibleTiles(s,viewer){
+    return s.rivers.flat().concat(s.melds.flatMap((sets,seat)=>
+      groups(seat===viewer?sets:sets.filter(m=>m.kind!=='暗杠'))));
+  }
   // Decision boundary: no remaining wall, shuffle seed, replay or other hands.
   function view(s){
     const p=s.turn;
     return {id:s.id,hand:s.hands[p].slice(),melds:s.melds[p].map(x=>({...x})),
-      visible:s.rivers.flat().concat(s.melds.flatMap(groups)),left:left(s),
+      visible:visibleTiles(s,p),left:left(s),
       pending:s.pending?.t,choices:actions(s)};
   }
   // Standard shanten. Branch on the first tile and restore the multiset on return.
@@ -367,6 +373,6 @@ const Anhui = (() => {
     }catch{return null}
   }
   return {names,rules,label,deck,suits,groups,shapes,waits,price,start,actions,step,left,
-    view,advise,save,restore,without,counts};
+    visibleTiles,view,advise,save,restore,without,counts};
 })();
 if(typeof module!=='undefined')module.exports=Anhui;

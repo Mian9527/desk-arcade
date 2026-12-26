@@ -38,6 +38,7 @@ header a{padding-left:0}
 #notice{position:fixed;top:0;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:0 0 8px 8px;background:#852635;z-index:10;font-size:13px;white-space:nowrap}
 .menu{display:grid;align-items:center;grid-template-columns:41% 59%;width:min(88vw,153dvh);min-height:calc(100dvh - var(--bar));margin:auto;padding:3dvh 0 6dvh}
 .intro{grid-area:1/1;z-index:1;padding:1em 1vw}
+.menu[data-launch-scene] > .hero{display:none}
 .hero{grid-area:1/2;position:relative;isolation:isolate}
 .hero:before,.hero:after{position:absolute;content:"";inset:-1.1%;border:1px solid #bb955b88;border-radius:46% 46% 20% 20%/45% 45% 17% 17%;transform:rotate(3deg);z-index:-1}
 .hero:after{transform:rotate(-3deg)}
@@ -91,14 +92,22 @@ h1{font-size:min(6.8vw,11.8dvh);font-weight:900;color:var(--cream);letter-spacin
 .seat1{left:5%}
 .seat3{right:5%}
 .fan{position:absolute;left:50%;top:calc(100% + 1.8em);transform:translateX(-50%);width:2.8em;height:4em}
-.fan svg{position:absolute;width:100%;height:100%;transform-origin:50% 112%}
-.fan svg:first-child{transform:rotate(-19deg)}
-.fan svg:nth-child(3){transform:rotate(19deg)}
+.fan i{position:absolute;width:100%;height:100%;transform-origin:50% 112%}
+.fan i:first-child{transform:rotate(-19deg)}
+.fan i:nth-child(3){transform:rotate(19deg)}
 .fan b{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 1px 4px #041722;color:white;font-weight:800}
 .seat2 .fan{left:calc(100% + 2.6em);top:0;width:2.15em;height:3.07em}
 .last{position:absolute;bottom:6%;left:18%;color:#bcdfcc;font-size:.8em}
 .exchange,.trick{font-size:var(--cw)}
 .exchange{display:flex;gap:.15em}
+/* The shared middle panel normally stacks text. Keep all three cards in one row. */
+html[data-table-open] #app .desk[data-table-layout=cards] .exchange[data-table-part=middle]{
+  --exchange-width:min(12vw,13dvh,calc(var(--stage-height,43dvh) * .27),150px);
+  flex-direction:row;gap:min(1vw,14px);padding:2px;transform:translate(-50%,-50%)
+}
+.exchange[data-table-part=middle] :is(.slot,.tile){
+  flex:none;font-size:var(--exchange-width);height:1.4em
+}
 .slot,.tile{display:block;position:relative;padding:0;width:1em;height:1.42em;border:0;background:none;border-radius:.08em;font-size:inherit;font-weight:normal;line-height:1}
 .slot{background:#09383a55;border:2px dashed #fbe2ae66}
 .slot:before{content:"";height:.16em;width:.16em;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #d8c28a73}
@@ -112,7 +121,8 @@ h1{font-size:min(6.8vw,11.8dvh);font-weight:900;color:var(--cream);letter-spacin
 .face i:before{content:"";position:absolute;inset:-2%;border:1px solid #c6954859;transform:rotate(45deg)}
 .face i.royal{width:60%;height:42%;top:29%;left:20%}
 .face i svg{position:relative;width:100%;height:100%}
-.face b{position:absolute;right:6%;top:6%;font:bold .14em/1.35 system-ui;color:#fff3db;background:#ab2e41;border-radius:2em;padding:0 .33em}
+.face b{position:absolute;left:3%;bottom:4%;font:bold clamp(10px,1.5dvh,18px)/1.25 system-ui;color:#fff3db;background:#ab2e41;border-radius:2em;padding:0 .33em}
+.hand .tile.suggested:not(.selected){outline:3px solid var(--gold);outline-offset:1px}
 .trick .tile{position:absolute;box-shadow:0 0 0 1px #10273350}
 .place0{left:-.5em;top:.13em}
 .place1{left:-1.62em;top:-.71em}
@@ -168,8 +178,8 @@ td:last-child{font-weight:bold;color:var(--gold)}
 .review small{color:var(--muted)}
 .review .insight{grid-column:2/-1;text-align:left;padding:.32em 0 0 .45em}
 .review .taker,.review strong{color:var(--gold)}
-.mini{display:inline-block;padding:.16em .2em;border-radius:.25em;background:#fff4d8;color:#182e40;font-weight:700;min-width:2.55em;white-space:nowrap}
-.mini.red{color:#bc2940}
+.mini{display:inline-block;width:2.6em;aspect-ratio:5/7;vertical-align:middle;position:relative}
+.mini gdy-face,.mini svg{display:block;width:100%;height:100%}
 .seat2 .void,.seat0 .void{top:50%;bottom:auto;left:auto;right:calc(100% + .65em);transform:translateY(-50%)}
 @media(max-aspect-ratio:4/3){
  .desk{--space:6.55vw;--hw:10.5vw;--cw:min(9.7vw,9.2dvh)}
@@ -194,7 +204,7 @@ td:last-child{font-weight:bold;color:var(--gold)}
  .seat1 small,.seat3 small{white-space:pre-line;max-width:5em}
  .seat1 .fan,.seat3 .fan{display:none}
  .holder .face span{font-size:max(.26em,15px)}
- .holder .face b{font-size:max(.14em,10px)}
+
  .hero{margin-left:1em}
  .copy p{font-size:15px}
 }
@@ -230,7 +240,7 @@ td:last-child{font-weight:bold;color:var(--gold)}
  .seat0 .void{top:auto;bottom:100%}
  .inlay{width:78%;height:auto}
  .hand .face span{left:2%;font-size:clamp(14px,4.35vw,23px)}
- .hand .face b{display:none}
+
  .hand .face i{left:39%;width:38%}
  .hand .face span:last-of-type{display:none}
  .actions{gap:.4em}
@@ -284,7 +294,7 @@ td:last-child{font-weight:bold;color:var(--gold)}
  .seat2,.seat0{left:34%}
  .seat2 .void,.seat0 .void{right:calc(100% + .4em)}
  .last,.info>div:first-child span{display:none}
- .face b{display:none}
+
  .guide>div:first-child{max-width:70%}
  .guide p{margin:0}
  .guide strong{font-size:13px}
@@ -295,3 +305,10 @@ td:last-child{font-weight:bold;color:var(--gold)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
+@media(max-width:600px) and (orientation:portrait){
+  .desk .guide>div[role=status]{max-width:calc(100% - 100px)}
+  .desk .hand .face b{font-size:10px;left:1%;padding-inline:1px}
+}
+#sheet[data-manual-panel] > .actions{display:none}
+#app .desk arc-caption strong{white-space:pre-line}
+@media(max-height:485px) and (orientation:landscape){#app .desk arc-caption strong{font-size:10px;line-height:12px}}

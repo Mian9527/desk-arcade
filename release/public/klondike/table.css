@@ -12,7 +12,6 @@ header{padding:clamp(17px,2.6vh,36px) 3vw 0;justify-content:space-between;flex:n
 nav{gap:.32em}
 header button,a,#more button{padding:.43em .82em;border-radius:2em}
 #caption{position:absolute;left:50%;transform:translateX(-50%);color:var(--gold);font: bold 1.25em SimSun,serif;letter-spacing:.23em}
-#deck{position:absolute}
 #lobby{width:min(87vw,148vh,1800px);margin:auto;display:flex;align-items:center;justify-content:space-between;padding:3vh 0 7vh}
 article{order:-1;flex:0 0 39%;padding-left:1vw;z-index:1}
 #hero{width:58%;aspect-ratio:4/3;object-fit:cover;object-position:88% center;border-radius:1.4em;border:2px solid #d5ae6888;box-shadow:0 1.2em 3em #00181177;pointer-events:none}
@@ -46,8 +45,8 @@ small{display:block;font-size:.83em;opacity:.84;margin-top:.44em}
 .slot{box-shadow:inset 0 3px 8px #032a215c;background:#03372d5e;border:1px solid #ffdf9b66;font: bold calc(var(--cw)*.32) Georgia,serif;color:#bcdccc6b}
 .slot svg{width:58%;opacity:.35}
 .slot small{position:absolute;bottom:9%;font:normal calc(var(--cw)*.15) sans-serif}
-.tile{box-shadow:0 2px 4px #1119,0 0 0 .5px #1b2b21;touch-action:none;cursor:grab}
-.tile svg,.reserve svg,.sample svg{width:100%;height:100%;pointer-events:none;display:block}
+.tile{border-radius:calc(var(--cw)*.087);touch-action:none;cursor:grab}
+.tile,.reserve{grid-template-columns:100%;grid-template-rows:100%}
 .tile:disabled{cursor:default;opacity:1}
 .tile.covered,.reserve{pointer-events:none}
 .tile:focus-visible{z-index:auto;outline-offset:-3px}
@@ -58,6 +57,7 @@ small{display:block;font-size:.83em;opacity:.84;margin-top:.44em}
 .dragging{opacity:.32}
 #ghost{pointer-events:none;position:fixed;top:0;left:0;z-index:1000;filter:drop-shadow(1px 7px 6px #0006)}
 #tip{display:grid;place-items:center;min-height:3.1em;margin:.12em 0;color:#f4db9d;text-align:center}
+#tip[data-dead=true]{align-self:center;padding:0 1em;border:1px solid #ffce83;border-radius:.75em;background:#672a22;color:#fff4da;font-weight:bold}
 #tools{gap:.65em;justify-content:center}
 #tools button{padding:.62em 1.5em}
 #auto:disabled{background:#123d31;color:#a0bcb2;border-color:#bdcdaf50}
@@ -75,7 +75,7 @@ h2{font-size:2em;margin:.4em 0}
 #copy .problems button{padding:.34em .15em;border-radius:6px}
 #copy button.cleared{color:#f9d383;border-color:#ecc472}
 .sample{display:flex;align-items:center;justify-content:center;gap:.85em;color:var(--gold)}
-.sample svg{width:3.3em}
+.sample .k-face{width:3.3em}
 .result{font:bold 2.5em Georgia,serif;color:var(--gold)}
 @media(hover:hover){
   button:enabled:hover,a:hover{filter:brightness(1.17)}

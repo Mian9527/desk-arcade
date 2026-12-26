@@ -137,13 +137,16 @@ test('Node 模拟事件：暂停停止电脑、拒写保留内存、同屏交接
   const events={}, nodes={}, tasks=new Set(), reports=[];
   const node=id=>nodes[id]??={innerHTML:'',focus(){},querySelector:node,querySelectorAll:()=>[]};
   const listen=(k,f)=>events[k]=f;
+  let read;
   const g={
+    queueMicrotask,ArcadeTable:{watch(get){read=get;}},
     window:{Chudi:E,ArcadeSolo:{active:on=>reports.push(on)},addEventListener:listen},
     document:{getElementById:node,querySelector:node,addEventListener:listen},
     localStorage:{getItem(){return '{';},setItem(){throw Error('只读');}},
     setTimeout(fn){tasks.add(fn);return fn;},clearTimeout(id){tasks.delete(id);},
     Math:Object.assign(Object.create(Math),{random:rng(89)})
   };
+  g.Cards=require('./deck-fixture.cjs')('chudi',g.window);
   vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/chudi/game.js'),'utf8'),g);
   const click=(action,value='')=>{
     const b={dataset:{action,value:String(value)},closest:q=>q==='[inert]'?null:b};
@@ -154,13 +157,21 @@ test('Node 模拟事件：暂停停止电脑、拒写保留内存、同屏交接
   click('table','tw');click('new',8);
   assert.equal(reports.at(-1),true);
   assert.match(node('warning').textContent,/无法写入/);
+  const pending=tasks.size;
+  click('help');
+  assert.equal(tasks.size,0);
+  click('back');
+  assert.equal(tasks.size,pending);
+  assert.equal(read().scoreUnit,'罚分');
+  assert.deepEqual(read().scores,[0,0,0,0]);
   events.blur();
   assert.equal(tasks.size,0);
   assert.equal(reports.at(-1),false);
   click('help');click('back');click('continue');
   assert.equal(reports.at(-1),true);
   events['arcade-pause']();
-  click('menu');click('resume',8);
+  click('leave');click('back');assert.match(node('panel').innerHTML,/继续游戏/);
+  click('leave');click('menu');click('resume',8);
   for(let i=0;i<208 && !node('app').innerHTML.includes('下一局');i++){
     if(tasks.size){
       const fn=tasks.values().next().value;
@@ -174,11 +185,18 @@ test('Node 模拟事件：暂停停止电脑、拒写保留内存、同屏交接
   }
   assert.match(node('app').innerHTML,/下一局/);
   assert.equal(reports.at(-1),false);
+  const penalties=read().state.bill.map(b=>b.points);
+  assert.deepEqual(read().scores,penalties);
   click('next');
+  assert.deepEqual(read().scores,penalties);
+  assert.doesNotMatch(node('app').innerHTML,/class="pile"/);
   assert.match(node('app').innerHTML,/2 \/ 8 局/);
   click('pause');click('restart');click('fresh',8);
   assert.match(node('app').innerHTML,/1 \/ 8 局/);
   click('pause');click('menu');click('human',4);click('new',1);
+  assert.match(node('panel').innerHTML,/查看手牌/);
+  assert.equal(node('app').innerHTML,'');
+  click('leave');click('back');
   assert.match(node('panel').innerHTML,/查看手牌/);
   assert.equal(node('app').innerHTML,'');
   click('take');click('hint');click('play');

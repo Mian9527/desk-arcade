@@ -10,6 +10,20 @@ html[data-cabinet]{
   transform:none!important;filter:none!important;opacity:1!important;pointer-events:none!important;z-index:0!important;
 }
 html[data-cabinet] :is(header,nav,.tools):not([data-launch-title] *):has(button,a){z-index:4}
+/* Keep the header's existing z-index above the fixed menu cover. */
+html:is(
+  [data-cabinet=weiqi],[data-cabinet=shogi],[data-cabinet=hearts],[data-cabinet=eights],
+  [data-cabinet=holdem],[data-cabinet=feiqi],[data-cabinet=douqi],[data-cabinet=junqi],
+  [data-cabinet=sihuse],[data-cabinet=tianjiu],[data-cabinet=dazi],[data-cabinet=zipai],
+  [data-cabinet=paohuzi],[data-cabinet=fiftyone],[data-cabinet=redten],[data-cabinet=dgg],
+  [data-cabinet=hebei],[data-cabinet=qilu],[data-cabinet=jinma],[data-cabinet=zhongyuan],
+  [data-cabinet=hainan],[data-cabinet=guangxi],[data-cabinet=hefei],[data-cabinet=northwest],
+  [data-cabinet=ximah],[data-cabinet=yunma],[data-cabinet=guima],[data-cabinet=fuma],
+  [data-cabinet=beima],[data-cabinet=nanjing],[data-cabinet=shangma],[data-cabinet=hangma],
+  [data-cabinet=wuhan],[data-cabinet=twmah],[data-cabinet=guangma]
+) body:has([data-launch-scene]>[data-launch-title]:not([hidden])) header:has(>a[href="./"]){
+  position:relative
+}
 html[data-cabinet] [data-launch-title]:not([hidden]){
   position:fixed!important;inset:76px auto 42px var(--launch-left)!important;
   z-index:3!important;box-sizing:border-box!important;

@@ -175,6 +175,7 @@ test('接入脚本离线事件检查，拒写仍可开局、暂停、继续、�
     setTimeout(){},clearTimeout(){},ArcadeSolo:{active(x){active.push(x)}},addEventListener(k,fn){events[k]=fn}};
   ctx.window=ctx;
   ctx.document={addEventListener:ctx.addEventListener,getElementById:get,querySelector(){return null}};
+  ctx.Cards=require('./deck-fixture.cjs')('doudizhu',ctx.window);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../release/public/doudizhu/app.js'),'utf8'),ctx);
   const click=cmd=>events.click({target:{closest(){return this},hasAttribute(){return false},dataset:{do:cmd}}});
   assert.match(el.game.innerHTML,/单局速玩/);
@@ -188,4 +189,75 @@ test('接入脚本离线事件检查，拒写仍可开局、暂停、继续、�
   assert.doesNotMatch(el.game.innerHTML,/data-id/);
   click('reveal');assert.match(el.game.innerHTML,/data-id/);
   click('bid-0');assert.match(el.game.innerHTML,/请交给 白鹭/);
+});
+
+test('叫牌时手牌禁用，领出快捷键和无可跟提示保留选牌并说明原因',()=>{
+  const events={}, elements={}, cards=[];
+  const get=id=>elements[id]??={addEventListener(){},querySelectorAll(){return cards}};
+  const game=L.create('score',1,1);
+  const ctx={Landlord:{...L,create:()=>game},innerWidth:390,
+    localStorage:{getItem(){},setItem(){}},setTimeout(){},clearTimeout(){},
+    addEventListener(k,fn){events[k]=fn}};
+  ctx.window=ctx;
+  ctx.document={addEventListener:ctx.addEventListener,getElementById:get,querySelector(){return null}};
+  ctx.Cards=require('./deck-fixture.cjs')('doudizhu',ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../release/public/doudizhu/app.js'),'utf8'),ctx);
+  const click=cmd=>events.click({target:{closest(){return this},hasAttribute(){return false},dataset:{do:cmd}}});
+  const key=code=>events.keydown({code,target:{},preventDefault(){}});
+  click('new-1');
+  assert.match(elements.game.innerHTML,/data-id="\d+"[^>]*disabled/);
+  click('bid-3');click('bid-0');
+  key('Enter');assert.match(elements.cue.textContent,/先选/);
+  const b={dataset:{id:game.hands[0][0]},closest(){return this},hasAttribute(){return true},
+    classList:{toggle(){}},setAttribute(k,v){this[k]=v}};
+  cards.push(b);
+  events.click({target:b,detail:0});
+  key('Space');assert.match(elements.cue.textContent,/不可过/);
+  assert.equal(b['aria-pressed'],true);
+  click('clear');
+  game.top=L.moves([52,53],game,true)[0];
+  events.click({target:b,detail:0});
+  click('hint');assert.match(elements.cue.textContent,/没有能压过/);
+  assert.equal(b['aria-pressed'],true);
+});
+
+test('仅未结束的遮挡页拦截上一级，取消不揭牌，确认只导航一次',()=>{
+  const events={},elements={},visits=[];
+  let modal=null;
+  const get=id=>elements[id]??={addEventListener(){},querySelectorAll(){return []}};
+  const ctx={Landlord:L,innerWidth:390,location:{assign:url=>visits.push(url)},
+    localStorage:{getItem(){},setItem(){}},setTimeout(){},clearTimeout(){},
+    addEventListener(k,fn){events[k]=fn}};
+  ctx.window=ctx;
+  ctx.document={addEventListener:ctx.addEventListener,getElementById:get,
+    querySelector:selector=>selector==='#arc-table-leave'?modal:null,
+    body:{append(node){modal=node}},createElement:()=>({
+      setAttribute(){},showModal(){this.open=true},remove(){modal=null},
+      querySelector(){return this.exit??={}}
+    })};
+  ctx.Cards=require('./deck-fixture.cjs')('doudizhu',ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../release/public/doudizhu/app.js'),'utf8'),ctx);
+  const click=cmd=>events.click({target:{closest(){return this},hasAttribute(){return false},dataset:{do:cmd}}});
+  const link={href:'/doudizhu/',textContent:'‹ 返回上一级',hasAttribute(){return false},focus(){}};
+  function back(){
+    let prevented=false;
+    events.click({button:0,target:{closest:q=>q.includes('a[href')?link:null},preventDefault(){prevented=true}});
+    return prevented;
+  }
+  function cancel(){
+    const before=get('game').innerHTML;
+    assert.equal(back(),true);assert.ok(modal.open);
+    assert.match(modal.innerHTML,/取消/);
+    modal.onclose();
+    assert.equal(get('game').innerHTML,before);
+    assert.doesNotMatch(before,/data-id/);
+    assert.deepEqual(visits,[]);
+  }
+  assert.equal(back(),false);
+  click('new-1');assert.equal(back(),false);
+  click('pause');cancel();
+  click('close');click('help');click('close');cancel();
+  click('home');click('humans');click('new-6');cancel();
+  assert.equal(back(),true);
+  modal.exit.onclick();assert.deepEqual(visits,[link.href]);
 });

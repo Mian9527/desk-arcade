@@ -1,0 +1,76 @@
+/* The same felt and card geometry for local play, the room and replay. */
+#desk,#stage:has(#field.twentyfour){
+  position:relative;isolation:isolate;color:#fff4d6;
+  background:repeating-radial-gradient(circle at 0 0,#b9fac609 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 49% 32%,#19785f,#12644f 43%,#094839 76%,#082e2a);
+  border:3px solid #f6c87a;border-radius:36%/47%;
+  box-shadow:0 0 0 4px #572e21,0 0 0 6px #ca7b3a,0 0 0 16px #783f23,
+    0 0 0 19px #3a2018,0 14px 0 20px #1c1716,0 23px 48px 20px #0008,
+    inset 0 5px 18px #021b1c9e,inset 0 0 70px #01352db8
+}
+#desk:before,#stage:has(#field.twentyfour):before{
+  content:"";position:absolute;inset:4% 2.6%;border:3px double #d6c57c63;
+  border-radius:inherit;pointer-events:none;z-index:-1
+}
+#cards,#showcards,.twentyfour .numbers{
+  display:flex;justify-content:center;align-items:center;gap:2.6%;container-type:inline-size
+}
+.puzzleCard,#field.twentyfour .numbers .puzzleCard{
+  flex:0 0 22%;min-width:0;width:22%;aspect-ratio:5/7;position:relative;display:block;
+  background:none;border:none;padding:0;min-height:0;border-radius:1.91cqw;text-shadow:none;
+  box-shadow:none;transition:transform .16s,box-shadow .16s
+}
+.puzzleCard>*,.sd-piece>.card{pointer-events:none}
+.puzzleCard .card,.sd-piece>.card,.puzzleCard .answer{
+  position:absolute;inset:0;display:block;border-radius:8.7%/6.22%;border:1px solid #c5b9a5;
+  background:linear-gradient(120deg,#fff,#fffdf5 65%,#fff6e1);color:#15243c;
+  box-shadow:inset 0 0 0 2px #ffffffb0,0 2px #bba88b,-2px 2px 5px #022e2a42,0 7px 12px #0417142e
+}
+:is(.puzzleCard,.sd-piece)>.card.red{color:#d42736}
+:is(.puzzleCard,.sd-piece)>.card svg{display:block;width:100%;height:100%;fill:currentColor;stroke:none}
+:is(.puzzleCard,.sd-piece) .court{position:absolute;inset:30.9% 24%;display:block}
+:is(.puzzleCard,.sd-piece) .court .avatar{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:url(/gdy/avatars.webp) 0 0/300% 300%}
+.sd-dialog .sd-piece:has(>.card){position:relative}
+.puzzleCard .worth,.puzzleCard small{position:absolute;left:5%;bottom:4%;font:700 2.2cqw/1.35 system-ui;color:#62716e}
+.puzzleCard small{background:#dee5df;padding:0 .32em;border-radius:.24em;font-size:1.8cqw}
+.puzzleCard .worth{inset:1% 2% auto auto;color:#fff2bd;background:#153d39;padding:0 .32em;border-radius:.33em;font-size:2.55cqw}
+.puzzleCard .answer{
+  display:grid;place-items:center;font:700 10cqw/1 Georgia,serif;letter-spacing:-.05em;
+  color:#07504d;background:radial-gradient(#efffed,#8de0be);border-color:#cbffe7;animation:join .24s ease-out
+}
+.puzzleCard .answer.small{font-size:6.5cqw}
+.puzzleCard .answer.tiny{font-size:4cqw;overflow-wrap:anywhere}
+button.puzzleCard[aria-pressed=true],#field.twentyfour button.puzzleCard[aria-pressed=true]{
+  transform:translateY(-1.65cqw);outline:3px solid #ffce55;outline-offset:2px;box-shadow:0 0 22px #ffce5566
+}
+.puzzleCard[aria-pressed=true] .card{background:#ffedaa}
+button.puzzleCard:focus-visible{outline:3px dashed #fff;outline-offset:5px}
+button.puzzleCard:disabled{opacity:.65;filter:grayscale(.8)}
+#desk button:not(.puzzleCard),#field.twentyfour .ops button,body:has(#desk:not([hidden])) header button{
+  background:linear-gradient(#1d635c,#104840);color:#fff4d6;border:1px solid #8cc2b1a1;
+  box-shadow:inset 0 2px #ffffff12,0 3px #022b29,0 5px 11px #00131142;text-shadow:0 1px 2px #071e22
+}
+#desk #ops .on,#field.twentyfour .ops button[aria-pressed=true]{
+  background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e);color:#57320f;border-color:#ffeaab;
+  box-shadow:inset 0 2px #fff5bc,0 3px #ad571d,0 5px 14px #0e170d4a;text-shadow:none
+}
+#desk .foot .outline{border-color:#f6c87a;color:#ffdf9f}
+#desk #ops .on,#field.twentyfour .ops button[aria-pressed=true]{transform:translateY(-3px);outline:2px solid #fff1ae;outline-offset:2px}
+#stage:has(#field.twentyfour){padding:3.2rem 7%;margin:24px 20px 38px;width:calc(100% - 40px);overflow:visible}
+#field.twentyfour{width:min(100%,760px);grid-template-columns:minmax(0,1fr);gap:20px;text-align:center}
+#field.twentyfour .numbers{width:100%}
+#field.twentyfour .ops button{width:clamp(44px,6vw,74px);height:clamp(44px,5vw,60px)}
+#field.twentyfour p{font-weight:700;color:#ffe6a1}
+@media(max-width:950px),(max-height:670px){
+  #desk,#stage:has(#field.twentyfour){
+    border-radius:15%/20%;box-shadow:0 0 0 3px #572e21,0 0 0 5px #ca7b3a,0 0 0 10px #783f23,0 7px 0 11px #241912,inset 0 0 26px #01352db8
+  }
+  #desk:before,#stage:has(#field.twentyfour):before{inset:1.2%}
+  #stage:has(#field.twentyfour){padding:2rem 4%;margin:13px 12px 20px;width:calc(100% - 24px)}
+}
+@media(max-width:760px){
+  #desk,#stage:has(#field.twentyfour){border-radius:12%/9%}
+  .puzzleCard small{display:none}
+  .puzzleCard .worth{font-size:3.1cqw}
+  #field.twentyfour{gap:14px;min-height:0}
+}

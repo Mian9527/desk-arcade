@@ -28,6 +28,8 @@ nav button,#score button,#cue button{background:#06263087;padding:.28rem .75rem;
 main{margin:auto}
 .menu,.result{display:flex;align-items:center;justify-content:center;min-height:calc(100dvh - 4.25rem);padding:2.2rem 0 4rem}
 .menu{width:min(91%,76rem);gap:clamp(2rem,5vw,6rem)}
+/* Keep the standalone poster only when the cabinet is not painting the cover. */
+.menu[data-launch-scene]:has(> .ticket[data-launch-title]:not([hidden])) > .poster{display:none}
 .poster{position:relative;flex:1;min-width:0;isolation:isolate;border-radius:48% 48% 1rem 1rem;overflow:hidden;box-shadow:0 0 0 .3rem #0a3741,0 0 0 .38rem #edb96599,0 1rem 3rem #00132270;background:#062637}
 .poster img{width:100%;display:block;aspect-ratio:1.04;object-fit:cover;object-position:86% 50%;animation:rising 1s ease-out}
 .poster:after{content:"";position:absolute;inset:0;background:linear-gradient(44deg,#031d29 5%,transparent 52%),linear-gradient(0deg,#031d29,transparent 29%);z-index:1}
@@ -39,7 +41,7 @@ main{margin:auto}
 .ticket{width:44%;padding:clamp(1.1rem,2.2vw,2.5rem);display:grid;gap:.78rem;position:relative}
 .choice{display:flex;gap:1rem;text-align:left;align-items:center;background:#042731a8;padding:1rem;line-height:1.43}
 .choice b{font-size:1.13rem;display:block;margin-bottom:.24rem}
-.choice em{font:italic bold 1.5rem Georgia,serif;color:#81aba9}
+.choice em{white-space:nowrap;font:italic bold 1.5rem Georgia,serif;color:#81aba9}
 .choice small{display:block;font-weight:400}
 .choice[aria-pressed=true]{background:#1d5051;border-color:var(--gold);box-shadow:inset .24rem 0 var(--gold)}
 .choice[aria-pressed=true] b,.choice[aria-pressed=true] em{color:var(--gold)}
@@ -210,3 +212,7 @@ dialog .row{position:sticky;bottom:-2rem;padding:1rem 0;background:#0b303b}
  .stack .face{height:3.96rem;gap:.08rem;font-size:1.18rem}
  #controls button{padding-block:.36rem}
 }
+
+/* Full history stays accessible through the score bar. */
+#app[data-table-layout=cards] .arena aside{display:none!important}
+#panel[data-manual-panel] .row:has([data-manual-action]){display:none}

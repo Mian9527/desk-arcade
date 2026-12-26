@@ -60,5 +60,32 @@ test('西北 · 玩家换手与同屏重载时清空牌面，主动揭示后才�
  const shield=player=>{assert.equal(nodes.app.innerHTML,'');assert.match(nodes.layer.innerHTML,new RegExp('请交给玩家'+player))};
  boot();click('human-2');click('new-1');shield(1);click('reveal','layer');
  assert.match(nodes.app.innerHTML,/第1张/);click('hint');events.keydown({target:{closest:()=>null},key:'Enter',preventDefault(){}});
- shield(2);boot();click('load-1');shield(2);
+ shield(2);click('menu','layer');assert.match(nodes.layer.innerHTML,/确认离开/);
+ assert.equal(nodes.app.innerHTML,'');click('stay','layer');shield(2);
+ boot();click('load-1');shield(2);
+});
+
+test('西北 · 重排保持摸牌身份，吃碰后不标记，暂停取消离开保留选牌',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),nodes={},events={};
+ const element=id=>nodes[id]??={innerHTML:'',contains:b=>b.root===id,querySelector:()=>({focus(){}}),firstChild:{}};
+ const document={getElementById:element,querySelector:element,addEventListener:(k,f)=>events[k]=f};
+ const state=G.start('quiet',1,1,22);
+ const window={MJTiles:require('./helpers/mahjong-faces.cjs'),Northwest:{...G,start:()=>state},addEventListener(){}};
+ const localStorage={getItem:()=>null,setItem(){}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/northwest/game.js'),'utf8'),
+  {document,window,localStorage,clearTimeout,setTimeout});
+ const click=(op,root='app')=>events.click({target:{closest:()=>({root,dataset:{do:op}})}});
+ state.players[0].h[0]=state.drawn;
+ click('new-1');
+ for(let i=0;i<2;i++){
+  assert.equal(nodes.app.innerHTML.match(/pick drawn/g)?.length,1);
+  assert.match(nodes.app.innerHTML,/data-do="tile-13" class="pick drawn"/);
+  click('sort');
+ }
+ click('tile-0');click('pause');click('menu','layer');click('stay','layer');
+ assert.match(nodes.layer.innerHTML,/继续游戏/);click('close','layer');
+ assert.match(nodes.app.innerHTML,/pick raised/);click('clear');
+ assert.doesNotMatch(nodes.app.innerHTML,/pick raised/);
+ state.drawn=null;click('sort');
+ assert.doesNotMatch(nodes.app.innerHTML,/pick drawn/);
 });

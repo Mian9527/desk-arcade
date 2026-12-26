@@ -16,16 +16,26 @@
     sound=!sound
     $('soundBtn').textContent=sound?'音效开':'音效关'
   }
+  const leave=$('leavePractice')
   document.querySelector('.hallReturn').addEventListener('click',event=>{
     if($('play').hidden)return
     event.preventDefault()
+    if(game&&!game.frame().finish){
+      leave.returnValue=''
+      leave.showModal()
+    }else exitPractice()
+  })
+  leave.onclose=()=>{
+    if(leave.returnValue==='leave')exitPractice()
+  }
+  function exitPractice(){
     clearTimeout(timer)
     window.ArcadeSolo?.active(false)
     game=null
     $('home').hidden=false
     $('play').hidden=true
     $('start').focus()
-  })
+  }
   $('start').onclick=$('again').onclick=()=>{
     clearTimeout(timer)
     game=accordDeal(count,n=>Math.floor(Math.random()*n))

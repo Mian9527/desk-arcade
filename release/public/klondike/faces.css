@@ -1,0 +1,43 @@
+/* Scope the Gdy card treatment to the two Klondike tables and their previews. */
+.k-face,.k-back{
+  display:block;position:relative;width:100%;aspect-ratio:5/7;
+  border-radius:8.7% / 6.21%;pointer-events:none
+}
+.k-face .card{
+  display:block;position:absolute;inset:0;overflow:hidden;
+  border:1px solid #c5b9a5;border-radius:inherit;
+  background:var(--poker-paper);
+  box-shadow:var(--poker-lift);
+  text-shadow:none
+}
+.k-face .black{color:#15243c}
+.k-face .red{color:#d42736}
+.k-face .card svg{display:block;width:100%;height:100%;fill:currentColor;stroke:none}
+/* Leave room for both digits of 10 even with a wider fallback bold font. */
+.k-face text[font-size="20"]{transform:translateX(3px) scaleX(.88)}
+.k-face .court{position:absolute;inset:30.9% 24%;display:block}
+.k-face .avatar{display:block;width:100%;aspect-ratio:1;border-radius:50%;background-image:url(/gdy/avatars.webp);background-size:300% 300%}
+/* Reposition only the top-left rank and suit of the original SVG on stacked cards. */
+.k-strip .card svg{transform-origin:0 0;transform:translateX(3%) scale(var(--index-scale))}
+.k-strip svg>:nth-child(n+3),.k-strip .court{display:none}
+.k-strip svg>path:nth-child(2){transform:translate(38px,14px) scale(.205)}
+
+/* Co-op selects a whole pile. The room sends only public labels and the count of backs. */
+#field.k-table{width:min(100%,82svh,840px);gap:1.1em}
+.k-table>div{column-gap:1.4%!important}
+.k-table button{
+  position:relative;align-self:start;display:flex;flex-direction:column;padding:0;min-height:0;
+  border:0;border-radius:8px;background:none;box-shadow:none
+}
+.k-table .k-back:has(+.k-face,+.k-back){margin-bottom:-124%}
+.k-table .k-strip{margin-bottom:-106%}
+.k-table .k-slot{
+  display:grid;width:100%;place-items:center;aspect-ratio:5/7;border-radius:8%;color:#ffebb8;
+  font-size:clamp(12px,2.5vw,26px);border:1px solid #ffebba88;background:#032d2e44
+}
+.k-table button.lit{outline:3px solid #ffca65;outline-offset:1px;z-index:1}
+.k-table .k-count{
+  position:absolute;bottom:3%;left:50%;transform:translateX(-50%);
+  border-radius:1em;padding:.1em .4em;background:#ffca65;color:#442408;
+  white-space:nowrap;font:bold clamp(11px,1.4vw,16px)/1.4 sans-serif
+}

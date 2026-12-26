@@ -339,6 +339,57 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
  #chairs:has(>:last-child:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
  body:has(#gate:not([hidden])) header :is(button,a){padding:7px}
 }
+@media(max-width:760px) and (orientation:portrait){
+ /* Only the login form can overlap these covers. Keep the full lobby backdrop. */
+ body[data-table-entry] #gate:has(> #roomCover:is(
+  [src="/art/accord-cover.webp"],[src="/art/anqi-cover.webp"],[src="/art/chess-cover.webp"],
+  [src="/art/cribbage-cover.webp"],[src="/art/dazi-cover.webp"],[src="/art/domino-cover.webp"],
+  [src="/art/douniu-cover.webp"],[src="/art/douqi-cover.webp"],[src="/art/draughts-cover.webp"],
+  [src="/art/eights-cover.webp"],[src="/art/feiqi-cover.webp"],[src="/art/fourline-cover.webp"],
+  [src="/art/gin-cover.webp"],[src="/art/gomoku-cover.webp"],[src="/art/hearts-cover.webp"],
+  [src="/art/junqi-cover.webp"],[src="/art/klondike-cover.webp"],[src="/art/morris-cover.webp"],
+  [src="/art/oware-cover.webp"],[src="/art/paohuzi-cover.webp"],[src="/art/pawpark-cover.webp"],
+  [src="/art/rainbow-cover.webp"],[src="/art/reversi-cover.webp"],[src="/art/shogi-cover.webp"],
+  [src="/art/sihuse-cover.webp"],[src="/art/tavli-cover.webp"],[src="/art/tianjiu-cover.webp"],
+  [src="/art/tiaoqi-cover.webp"],[src="/art/ur-cover.webp"],[src="/art/weiqi-cover.webp"],
+  [src="/art/whist-cover.webp"],[src="/art/xiangqi-cover.webp"],[src="/art/yacht-cover.webp"],
+  [src="/art/zhajinhua-cover.webp"],[src="/art/zipai-cover.webp"],[src="/baohuang/cover.webp"],
+  [src="/beima/cover.webp"],[src="/changma/cover.webp"],[src="/chao/cover.webp"],
+  [src="/chudi/cover.webp"],[src="/daban/cover.webp"],[src="/dgg/cover.webp"],
+  [src="/dongma/cover.webp"],[src="/doudizhu/cover.webp"],[src="/fiftyone/cover.webp"],
+  [src="/fuma/cover.webp"],[src="/ganma/cover.webp"],[src="/gongzhu/cover.webp"],
+  [src="/gouji/cover.webp"],[src="/guandan/cover.webp"],[src="/guangma/cover.webp"],
+  [src="/guangxi/cover.webp"],[src="/mcr/cover.webp"],
+  [src="/guima/cover.webp"],[src="/hainan/cover.webp"],[src="/hangma/cover.webp"],
+  [src="/hebei/cover.webp"],[src="/hefei/cover.webp"],[src="/hkmah/cover.webp"],
+  [src="/holdem/cover.webp"],[src="/jinma/cover.webp"],[src="/nanjing/cover.webp"],
+  [src="/northwest/cover.webp"],[src="/paoyao/cover.webp"],[src="/pdk/cover.webp"],
+  [src="/pengyou/cover.webp"],[src="/qianfen/cover.webp"],[src="/qilu/cover.webp"],
+  [src="/redten/cover.webp"],[src="/sandayi/cover.webp"],[src="/shangma/cover.webp"],
+  [src="/shangyou/cover.webp"],[src="/shisanzhang/cover.webp"],[src="/shuangkou/cover.webp"],
+  [src="/tianma/cover.webp"],[src="/tractor/cover.webp"],[src="/twentyfour/cover.webp"],
+  [src="/twmah/cover.webp"],[src="/wakeng/cover.webp"],[src="/wsk/cover.webp"],
+  [src="/wuhan/cover.webp"],[src="/ximah/cover.webp"],[src="/yunma/cover.webp"],
+  [src="/zhaojia/cover.webp"],[src="/zhengfen/cover.webp"],[src="/zhongyuan/cover.webp"]
+ ) + #entry:not([hidden])){
+  --portrait-height:66dvh;
+  --portrait-x:88%;
+  html:has(head script[data-kind="tiles"][data-online="1"]) &{
+   --portrait-height:60dvh;
+   --portrait-x:75%;
+  }
+  @media(max-height:620px){
+   &:has(> #roomCover:is(
+    [src="/art/anqi-cover.webp"],[src="/art/draughts-cover.webp"],[src="/art/gomoku-cover.webp"],
+    [src="/art/tianjiu-cover.webp"],[src="/art/weiqi-cover.webp"],[src="/art/zhajinhua-cover.webp"],
+    [src="/zhengfen/cover.webp"],[src="/pengyou/cover.webp"]
+   )){--portrait-height:54dvh;--portrait-x:92%}
+  }
+  &::before{background:linear-gradient(180deg,#01171955,transparent 25%,#042221 var(--portrait-height))}
+  & > #roomCover{height:var(--portrait-height);object-position:var(--portrait-x) top}
+  & > #entry{margin-block:auto 0}
+ }
+}
 
 /* 虹彩接牌共用单机绘制器，联机只接收本人牌名和已打出的牌。 */
 .spread .rainbow-card{width:clamp(56px,7vw,112px);display:block;padding:0;line-height:0;border:0;border-radius:10%;background:none;box-shadow:0 4px 10px #0005}
@@ -359,6 +410,9 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
 #entry #prefs{background:none;border:0;box-shadow:none;min-height:28px;padding:4px;color:#d5e4d8;font-size:14px}
 #entry #prefs:hover{color:#ffd782}
 @media(max-height:650px),(max-width:700px){#entry.roomPanel.login{padding:15px;gap:10px}}
+@media(max-width:760px){
+ body[data-table-entry] #entry.roomPanel.login{max-width:calc(100vw - 32px)}
+}
 
 #entry a.gold svg{width:1.18em;height:1.18em;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
 

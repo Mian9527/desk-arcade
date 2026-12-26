@@ -17,7 +17,15 @@ header b{color:var(--gold);font:700 1.5em "STSong","SimSun",serif;letter-spacing
 .home,.report{margin:4vh auto 4rem;border:1px solid var(--line);border-radius:1rem;overflow:hidden;box-shadow:0 1rem 3rem #03161f99;background:#133237}
 .home{display:grid;grid-template-columns:55% 1fr}
 .scene{display:flex;flex-direction:column;background:#09262b;text-shadow:0 2px 6px #041f25}
-.scene:before{content:"";aspect-ratio:4/3;background:url(cover.webp) center/contain no-repeat}
+.home[data-launch-scene]>.scene{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ html[data-cabinet=jinma] .home[data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+   background:linear-gradient(transparent 25%,#102e32 57%),var(--cabinet-art) 82% top/auto 58dvh no-repeat,#102e32!important;
+ }
+ html[data-cabinet=jinma] .home .lobby[data-launch-title]:not([hidden]){
+   inset-block:32dvh 16px!important;max-height:calc(68dvh - 16px)!important;
+ }
+}
 .scene>div{margin:auto 0;padding:1em 6%}
 h1,h2,.seal,.tables i{font-family:"STSong","SimSun",serif}
 h1,h2,p{margin:.28em 0}
@@ -35,6 +43,9 @@ h2{font-size:1.82em}
 .intro{min-height:3.2em;margin:.9em 0}
 .options{font-size:.86rem;padding-bottom:1.13em}
 .row button{flex:1;font-size:1.1em}
+@media(min-width:761px){
+ .lobby>.row>button:is([data-do="quick"],[data-do="long"]){min-height:58px;font-size:22px}
+}
 .resume,.wide{width:100%;margin-top:.85em}
 .match{display:flex;flex-direction:column;height:calc(100dvh - 5rem);min-height:38rem}
 .info,.tools{height:3.15rem;flex:none}
@@ -50,21 +61,9 @@ h2{font-size:1.82em}
 .sets,.backs,.set,.river,.sample{gap:.1rem;justify-content:center}
 .sets{--w:1.29rem}
 .set{margin-right:.16rem}
-.backs i,.back{display:block;width:calc(var(--w)*.83);height:calc(var(--w)*1.27);border-radius:.17em;background:linear-gradient(130deg,#bf4a29,#84251c);border:1px solid #ecbb82}
 .river{flex-wrap:wrap;max-height:4.6rem;overflow:auto;width:96%;row-gap:.24rem;padding:.14rem}
 .sets:empty,.river:empty{display:none}
-.tile{flex:none;display:inline-flex;align-items:center;justify-content:center;flex-direction:column;position:relative;font-size:var(--w);width:var(--w);height:1.34em;line-height:1;border:none;border-radius:.11em;box-shadow:inset 0 -.07em #c99e61,0 .075em #093638;padding:0 0 .075em;background:linear-gradient(135deg,#fffef7,#fff1ca);color:#163653}
-.tile.back{background:#97341e;border:1px solid #f6d29d}
-.tile b{font:700 .53em/1 "STKaiti","KaiTi",serif}
-.tile b+b,.z31{color:#bc3019}
-.tile strong{font-size:.72em}.z32{color:#0a7151}
-.tile i{display:flex;align-items:center;justify-content:center;gap:.055em;margin:.024em 0}
-.tile small{position:absolute;top:.03em;left:.07em;font:700 .29em Georgia}
-.tile u{width:.22em;height:.22em;border-radius:50%;background:currentColor;box-shadow:inset 0 0 0 .055em currentColor,inset 0 0 0 .082em #fff2d4}
-.tile i:first-child{margin-top:.15em}
-.c1{color:#bf3120}.c2{color:#077351}
-.sticks u{border-radius:.035em;width:.15em;box-shadow:inset 0 -.07em #001f2944}
-.n1 u{width:.58em;height:.58em}
+.tile{flex:none;display:inline-flex;font-size:var(--w);width:var(--w);height:1.34em;line-height:1;border:none}
 .tile em{position:absolute;top:-.43em;right:0;font-size:.28em}
 .tile.lock,.fresh{background:#ffdd91}
 .tile.can,.tile.pick{outline:3px solid #ffae5a}

@@ -5,6 +5,8 @@ const key='guandan.table.v1',settings='guandan.options.v1';
 const labels={classic:'淮安经典',sport:'竞技桌'},places=['头游','二游','三游','末游'];
 const teams=['我方','对手'],seats=['南','东','北','西'];
 globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+globalThis.ArcadeTable?.watch(()=>({state:s,engine:G,names:who,me:seat,human,
+ scores:i=>G.pip(s.levels[i%2])+' 级',scoreUnit:'级'}));
 let s=null,duo=false,page='menu',panel='',prior='',timer,audio,request;
 let table='classic',reset=true,pair=false,sound=true,fast=false,sort=0;
 let selected=[],variant=0,hints=[],cursor=0,ready=false,seat=0;
@@ -61,11 +63,12 @@ function sync(){
 }
 function menu(){
  page='menu';panel='';overlay.hidden=true;overlay.replaceChildren();sync();
- const classic=table==='classic';
+ const classic=table==='classic',intro='两副牌，争头游。红桃配百搭，对家来接风。';
  app.innerHTML=`<section class="lobby">
-  <div class="art"><div><small>淮水月夜　·　四人对家</small><h1>掼蛋</h1><p>两副牌，争头游。红桃配百搭，对家来接风。</p></div></div>
+  <div class="art"><div><small>淮水月夜　·　四人对家</small><h1>掼蛋</h1><p>${intro}</p></div></div>
   <div class="setup">
    <div class="eyebrow">开 桌 <i></i> 2 × 27 张 / 队</div>
+   <small class="summary">${intro}</small>
    <div class="tabs">${btn('classic','淮安经典',classic?'on':'')}${btn('sport','竞技桌',classic?'':'on')}</div>
    <p class="intro">${classic?'还贡可任选一张。长局从 2 一路打到过 A，不限副数。':'还贡限 10 及以下，无则还最小。长局打满八副比较级数，过 A 提前赢。'}</p>
    <div class="setting">${btn('reset','自定 · 三次不过 A <b>'+(reset?'退回 2':'保留 A')+' ⇄</b>')}${btn('pair','入座 <b>'+(pair?'双人同屏 · 南北搭档':'单人 · 对战电脑')+' ⇄</b>')}</div>
@@ -92,7 +95,7 @@ function pause(){
 }
 function rules(){
  prior=panel;
- popup('rules','上桌指南',$('manual').innerHTML,btn('close',prior?'返回':page==='game'?'回到牌桌':'知道了','primary'));
+ popup('rules','掼蛋 · 玩法',$('manual').innerHTML,btn('close','知道了','primary'));
  window.ArcadeSolo?.guide?.('#overlay .paper>h2');
 }
 function openGame(){
@@ -144,14 +147,13 @@ function end(){
  <div class="totals">${teams.map((t,i)=>t+'　'+G.pip(r.before[i])+' → '+(r.cleared&&r.team===i?'过 A':G.pip(r.after[i]))).join('　　 ')}</div>
  <footer>${w===null?btn('next','下一副','primary'):btn('restart','再来一场','primary')}${btn('history','牌谱')}${btn('menu','回主菜单')}</footer></section>`;
 }
-function card(c,onTable=false,as){
+function card(c){
  const r=G.rank(c),color=G.suit(c),red=color===1||color===3||r===16,free=G.wild(c,s.level);
- const chosen=selected.includes(c),joker=r>14;
- const cls='card'+(red?' red':'')+(free?' wild':r===s.level?' level':'')+(joker?' joker':'');
- const face=`<b>${joker?(r===15?'小':'大'):G.pip(r)}</b><i>${joker?'王':['♠','♥','♣','♦'][color]}</i>`;
- if(onTable)return `<span class="${cls}">${face}${as!==r?'<small>→'+G.pip(as)+'</small>':''}</span>`;
+ const chosen=selected.includes(c),joker=r>14,mark=free?'配':r===s.level?'级':'';
+ const cls='card'+(red?' red':'')+(free?' wild':mark?' level':'')+(joker?' joker':'');
+ const face=window.SeatCard(G,c);
  const valid=s.phase==='play'||G.exchangeChoices(s).includes(c);
- return `<button class="${cls}${chosen?' up':''}" data-card="${c}" aria-label="${G.name(c)}${free?'逢人配':''}" aria-pressed="${chosen}" ${!mine()||!valid?'disabled':''}>${face}${free?'<small>配</small>':''}</button>`;
+ return `<button class="${cls}${chosen?' up':''}" data-card="${c}" aria-label="${G.name(c)}${free?'逢人配':mark?'级牌':''}" aria-pressed="${chosen}" ${!mine()||!valid?'disabled':''}>${face}${mark?'<small>'+mark+'</small>':''}</button>`;
 }
 function player(p){
  const pos=s.order.indexOf(p),n=s.hands[p].length;
@@ -167,7 +169,8 @@ function center(){
  }
  if(!s.target)return `<div class="center"><small>♥ ${G.pip(s.level)} 逢人配</small><strong>${who(s.turn)}${s.wind?'接风':'领出'}</strong><p>任意合法牌型</p></div>`;
  const m=s.target;
- return `<div class="center"><strong>${who(s.owner)} · ${G.title(m)}</strong><div class="played ${m.tier?'boom':''}">${m.cards.map((c,i)=>card(c,true,m.as[i])).join('')}</div></div>`;
+ const wild=m.as.filter((r,i)=>r!==G.rank(m.cards[i])).map(G.pip);
+ return `<div class="center"><strong>${who(s.owner)} · ${G.title(m)}</strong>${wild.length?'<span>配作 '+wild.join('、')+'</span>':''}</div>`;
 }
 function paintTable(){
  const ticker=s.log.slice(-3).map(e=>'<span>'+eventText(e)+'</span>').join('');
@@ -274,7 +277,13 @@ function action(id){
   case 'pause':pause();break;
   case 'rules':rules();break;
   case 'history':history();break;
-  case 'close':if(prior==='pause'){pause();break}hide();break;
+  case 'close':{
+   const restore=panel==='rules';
+   if(prior==='pause')pause();else hide();
+   // The shared guide restores focus after closing, but pause rebuilds its buttons.
+   if(restore&&panel==='pause')queueMicrotask(()=>overlay.querySelector('[data-do="rules"]')?.focus({preventScroll:true}));
+   break;
+  }
   case 'continue':hide();break;
   default:if(page==='game')move(id);
  }
@@ -288,6 +297,7 @@ document.addEventListener('click',e=>{
 window.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||
   e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable],dialog')||document.querySelector('dialog[open]'))return;
+ if(panel&&e.key==='Escape'){e.preventDefault();action(panel==='pause'?'continue':'close');return}
  if(panel||page!=='game')return;
  if(e.key==='Escape'){pause();return}
  if(!mine()||!ready)return;

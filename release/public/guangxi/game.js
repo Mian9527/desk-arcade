@@ -16,6 +16,7 @@
   };
   const key='guangxi.game.v1';
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>game);
+  globalThis.ArcadeTable?.watch(()=>({state:game,engine:E,names:names}));
   let game=null,saved=null,city='nn',horses=2,mode='menu',timer,selected=-1,note='',sorted=true;
   let speed=1, sound=true, audio, dialogMode='', hand=[],pendingStart=1;
   function warn(t) { $('warning').hidden=!t; $('warning').textContent=t; }
@@ -108,11 +109,23 @@
   }
   function back() {
     if(dialogMode==='pause') return enter();
+    if(dialogMode==='playRules') {
+      modal.close();
+      setMode('play');
+      schedule();
+      return;
+    }
+    if(dialogMode==='rules'&&mode==='paused') {
+      pauseMenu();
+      modal.querySelector('[data-do="rules"]').focus();
+      return;
+    }
     if(mode==='paused') return pauseMenu();
     modal.close();
   }
   function rules() {
-    if(mode==='play') setMode('paused');
+    const playing=mode==='play';
+    if(playing) setMode('paused');
     const c=game?.city||city;
     const details={
       nn:`<p>不能吃。普通自摸每家给 3 分，门清（暗杠不破）每家 4 分。接炮按自摸总分的一半算，低于 9 分不能接。故普通听口仍可自摸。</p>
@@ -126,7 +139,7 @@
       <p>一方向另一家吃、碰或明杠合计三次，这两家间点炮加倍，任一自摸由另一家包三份再翻倍。补杠沿用原碰，多个关系按座次从你起取首家。</p>
       <p>本桌积分取最高项，平胡 1、碰碰胡 2、清一色或七对或乱烂 4、七星烂 8。自摸加 1，杠上花再加 1。明杠与补杠供牌者给 1，暗杠各给 2，荒庄不计杠。</p>`
     };
-    popup('rules',E.regions[c]+'桌 · 玩法教学',`<h3>先凑四组牌和一对将</h3>
+    popup(playing?'playRules':'rules',E.regions[c]+'桌 · 玩法教学',`<h3>先凑四组牌和一对将</h3>
       <p>四人共 136 张，无花无鬼。你先坐庄拿 14 张，闲家 13 张。摸牌自动完成，点一张手牌，再点它或按「出牌」。出牌顺序是你 → 阿岚 → 桂叔 → 小禾。</p>
       <p>一组可为同门顺子（如 3、4、5 筒）、三张相同的刻子或四张相同的杠。风牌和中发白不能成顺。凑齐可自摸或接别人的弃牌。门内七对也能胡，四同算两对。</p>
       <p>吃只取上家弃牌成顺，碰取任一家弃牌成刻。吃碰后出一张。明杠用手里三张接弃牌，暗杠用手里四张，补杠为碰后加第四张。杠从尾部补摸，补杠可抢胡。墙空只判胡。</p>
@@ -134,7 +147,7 @@
       <h3>${brief[c]}</h3>${details[c]}
       ${c==='nn'?'':'<p>疏牌须门内 14 张全不同，万筒条三门都有，每门内任意两张点数差至少三，如 1、4、8 万。字牌集齐七种为七星烂。</p>'}
       <h3>操作与读牌</h3><p>左右键选牌，回车出牌，空格过牌，H 提示，Esc 暂停。也可全程点按。暗杠对手看不到牌面。听牌余量按自己可见的信息估算，可能在他人手上。清一色只用一种数牌，碰碰胡全为刻或杠配一对。</p>
-      <p>三地民间玩法各有分支。本作采用上述家庭桌计分，不设封胡、互包或额外天杠奖。所有积分仅供本桌娱乐。</p>`,button('back',mode==='paused'?'回到暂停页':'知道了','gold'));
+      <p>三地民间玩法各有分支。本作采用上述家庭桌计分，不设封胡、互包或额外天杠奖。所有积分仅供本桌娱乐。</p>`,button('back','知道了','gold'));
     window.ArcadeSolo?.guide?.('#heading');
   }
   function face(t) {
@@ -210,7 +223,7 @@
       if(waits.length) tip+=(tip?'　':'')+(can?'打出后听 ':'听 ')+waits.map(r=>E.name(r.t)+(r.selfOnly?'(自摸)':'')+'×'+r.n).join('、');
       else if(can&&!tip) tip='选中 '+E.name(hand[selected])+'，再点一次打出';
     }
-    $('tip').textContent=tip||(can?'点选手牌，再点一次或按「出牌」确认。左右键选牌，回车打出。':mine?'选择一种行动，或按空格过牌。':'观察各家的弃牌和亮出的组合。');
+    $('tip').textContent=tip||(can?'点牌两次打出，或选牌后按「出牌」。':mine?'选择一种行动，或按空格过牌。':'观察各家的弃牌和亮出的组合。');
   }
   function schedule() {
     clearTimeout(timer);
@@ -249,9 +262,9 @@
     app.innerHTML=`<section class="sheet"><small>${E.regions[g.city]}　第 ${g.round} / ${g.limit} 局　·　${summary}</small>
       <h2>${title}</h2>
       ${draw?'<p>无人胡牌，按本桌流局规则结算。</p>':`<div class="winning">${openSets(w,true)}<span class="set">${handEnd.map(face).join('')}</span></div>
-      <p>${r.labels.join(' · ')}　|　${self?'每家':'点炮'} ${r.unit} 分${r.extra?'，庄家另加 '+r.extra:''}</p>
+      <p>${r.labels.join(' · ')}　|　${self?'自摸底分':'点炮底分'} ${r.unit} 分${r.extra?'，庄家另加 '+r.extra:''}</p>
       ${g.horses?`<p>翻马　${r.horses.map(t=>E.name(t)+' → '+names[E.horseSeat(t,g.dealer)]).join('　')||'墙空'}　中 ${r.hits} 张 · 胡分 ×${1+r.hits}</p>`:''}`}
-      <table><thead><tr><th>座位</th><th>本局</th><th>总积分</th><th>排名</th></tr></thead>
+      <table><thead><tr><th>座位</th><th>本局（分）</th><th>累计（分）</th><th>排名</th></tr></thead>
       <tbody>${order.map(i=>`<tr class="${i===0?'you':''}"><td>${names[i]}${i===g.dealer?' · 庄':''}</td><td>${points(r.delta[i])}</td><td>${points(g.totals[i])}</td><td>${1+order.filter(j=>g.totals[j]>g.totals[i]).length}</td></tr>`).join('')}</tbody></table>
       <div class="ledger">${g.ledger.map(e=>`<span>${e.reason}　${names[e.from]} → ${names[e.to]}　${e.value} 分</span>`).join('')||'本局无积分变动'}</div>
       ${g.round>1?`<details><summary>逐局战绩</summary>${g.history.map((h,i)=>`<p>${i+1} 局 · ${h.winner===null?'流局':names[h.winner]+'胡'}　${h.delta.map((n,j)=>names[j]+sign(n)).join('　')}</p>`).join('')}</details>`:''}
@@ -292,7 +305,12 @@
       case 'return': enter(); break;
       case 'restart': start(game.limit); break;
       case 'back': back(); break;
-      case 'menu': modal.close(); menu(); break;
+      case 'menu':
+        if(dialogMode==='pause'&&modal.open) {
+          popup('leave','返回选桌？','<p>当前牌局将暂停，可从选桌页继续存档。</p>',button('back','取消')+button('menu','确认返回','gold'));
+          break;
+        }
+        modal.close(); menu(); break;
       case 'next': E.next(game); save(); enter(); break;
       default: if(mode==='play') playAction(cmd,b.dataset);
     }
@@ -304,7 +322,9 @@
     if(e.key==='Escape') {e.preventDefault(); pause(); return;}
     if(game.actor!==0) return;
     if(e.target.closest?.('button,a') && ['Enter',' '].includes(e.key)) return;
-    if(e.code==='KeyH') hint();
+    if(e.key==='Enter'&&game.phase==='play'&&selected<0) {
+      $('tip').textContent='请先点选手牌或用左右键选牌，再按回车出牌。';
+    } else if(e.code==='KeyH') hint();
     else if(e.key===' '&&game.phase==='react') move(E.legal(game).find(a=>a.type==='pass').id);
     else if(game.phase==='play' && e.key==='Enter' && selected>=0) playAction('out');
     else if(game.phase==='play'&&['ArrowLeft','ArrowRight'].includes(e.key)) {

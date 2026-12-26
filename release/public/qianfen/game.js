@@ -3,6 +3,10 @@
   const E=window.Qianfen, $=id=>document.getElementById(id), app=$('app');
   const key='qianfen.match.v1';
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
+  globalThis.ArcadeTable?.watch(()=>({state:game,engine:E,names:name,me:human()?game.turn:0,humans:game.people,
+    scores:i=>'抓'+game.captures[i]+'分 炸'+signed(game.bombs[i])+'分',
+    info:i=>game.target?'累计 '+game.scores[i]+' 分':''
+  }));
   let game,table='quick',people=1,screen='menu',back='menu',returnTo='menu';
   let chosen=[],cycle=0,arrange=0,timer,fast=false,sound=true,audio,notice='';
   const faces=['头游','二游','末游'];
@@ -54,14 +58,8 @@
   function menu(){
     const t=E.tables[table], active=game&&game.phase!=='over';
     return `<div class="lobby">
-      <div class="art"><img src="cover.webp" alt=""></div>
-      <section class="intro">
-        <div class="kicker">湘 水 夜 局　 /　 三 人 抓 分</div>
-        <h1>千分<small>牌<br>社</small></h1>
-        <p class="tag">收下 5、10、K，抢先走完赚名次。</p>
-        ${active?`<div class="resume">${btn('resume','继续对局　›','jade')} <span>${E.tables[game.table].name} · ${race(game)}<br>第 ${round()} 局 · ${mode(game.people)}</span></div>`:''}
-      </section>
       <section class="setup">
+        ${active?`<div class="resume">${btn('resume','继续对局　›','jade')} <span>${E.tables[game.table].name} · ${race(game)}<br>第 ${round()} 局 · ${mode(game.people)}</span></div>`:''}
         <div class="line"><strong>选张牌桌</strong><small>家庭自定桌规 · 地名仅作主题</small></div>
         <div class="options">${Object.entries(E.tables).map(([k,v])=>option('table-'+k,v.name,k===table)).join('')}</div>
         <p class="brief">${brief(t)}</p>
@@ -75,7 +73,7 @@
   const panel=(title,body,foot)=>`<section class="panel"><div class="kicker">千 分　 /　 湘 水 夜 局</div><h2>${title}</h2>${body}<div class="row foot">${foot}</div></section>`;
   function help(){
     const t=E.tables[back==='menu'?table:game.table];
-    return panel('玩法教学',`<article>
+    return panel('千分 · 玩法',`<article>
       <h3>先学一手</h3>
       <p>轮到你时，点牌面逐张加选，选满再点归零。点下方数量一次选整组。也可点「提示」轮看组合，再点「出牌」。比如上家出一对 9，点两次 10 可以跟，也可过牌保住分牌。</p>
       <h3>抢先走，还是守大分？</h3>
@@ -127,7 +125,7 @@
         const n=freq(r),c=chosen.filter(x=>x===r).length,p=E.points([r]);
         return `<div class="stack ${c?'up':''} ${p?'red':''}">
         <button class="face" data-a="pick-${r}" aria-label="${E.label(r)} 共${n}张 已选${c}张" ${human()?'':'disabled'}>
-        <strong>${E.label(r)}</strong><span>${p?'◆ '+p:n>=4?'炸':'♠'}</span>
+        ${window.SeatCard(E,r)}<span>${p?'◆ '+p:n>=4?'炸':''}</span>
         <i>${'●'.repeat(c)}${'·'.repeat(n-c)}</i></button>
         <button class="qty" data-a="all-${r}" aria-label="整组选择${E.label(r)}" ${human()?'':'disabled'}>${c?c+' / '+n:'× '+n}</button></div>`;
       }).join('')}</div>`;
@@ -161,7 +159,7 @@
       <div class="seats">${[0,1,2].map(seat).join('')}</div>
       <section class="felt"><div class="line"><span>第 ${g.trick} 墩</span><b>桌分　${g.pot}</b><span>5 · 10 · K</span></div>
         <div class="center">${m?`<strong>${name(g.owner)} · ${m.kind}　${m.n} 张</strong>
-        <div class="played ${m.power===2?'explode':''}">${[...new Set(m.cards)].map(r=>`<span class="${E.points([r])?'red':''}">${E.label(r)}<small>×${m.cards.filter(x=>x===r).length}</small></span>`).join('')}</div>`:`<strong>${name(g.turn)}领出</strong><p>${g.last?'上墩　'+moveText(g.last.top):'5 算 5 分　·　10 和 K 各算 10 分'}</p>`}</div>
+        <div class="played ${m.power===2?'explode':''}">${[...new Set(m.cards)].map(r=>`<span class="${E.points([r])?'red':''}">${window.SeatCard(E,r)}<small>×${m.cards.filter(x=>x===r).length}</small></span>`).join('')}</div>`:`<strong>${name(g.turn)}领出</strong><p>${g.last?'上墩　'+moveText(g.last.top):'5 算 5 分　·　10 和 K 各算 10 分'}</p>`}</div>
         <div class="latest">${prev?entry(prev):'头游 +'+t.bonus+'　·　'+t.minimum+' 张起计炸分　·　'+(t.onWin?'收墩才记':'出炸就记')}</div>
       </section>
       <div class="rack">${window.SeatPlays?.(g,human()?g.turn:0,E,true)||''}${handArea()}</div>
@@ -173,7 +171,7 @@
     const g=game,over=g.phase==='over',last=g.history.at(-1),winner=last.standings[0];
     const title=over?(g.people===1?(winner===0?'你赢了！':name(winner)+' 获胜'):(name(winner)+' 获胜')):'本局结算';
     return panel(title,`<p>${summary()}　·　${over?'最终':'累计'}排名　${last.standings.map(name).join(' › ')}</p>
-       <table><thead><tr><th>座位</th><th>抓分</th><th>尾底</th><th>炸分</th><th>名次</th><th>本局</th><th>累计</th></tr></thead><tbody>
+       <table><caption>得分明细（单位：分）</caption><thead><tr><th>座位</th><th>抓分</th><th>尾底</th><th>炸分</th><th>名次</th><th>本局</th><th>累计</th></tr></thead><tbody>
        ${last.order.map((i,n)=>{
          const r=last.rows[i];
          return `<tr class="${i===winner?'won':''}"><th>${name(i)}<small>${faces[n]}</small></th><td>${r.caught}</td><td>${r.extra}</td><td>${signed(r.bomb)}</td><td>${signed(r.rank)}</td><td>${signed(r.gain)}</td><td>${r.total}</td></tr>`;
@@ -242,6 +240,20 @@
     resetPick();fast=false;
     ping('take');persist();enter();
   }
+  // The shared table guards the live board. These screens replace it entirely.
+  function askLeave(exit){
+    if(document.querySelector('#arc-table-leave')) return;
+    const dialog=document.createElement('dialog');
+    dialog.id='arc-table-leave';
+    dialog.setAttribute('aria-labelledby','qf-leave-title');
+    dialog.innerHTML='<h2 id="qf-leave-title">离开牌桌？</h2><p>本局尚未结束。离开后，未保存的操作可能丢失。</p><div><button autofocus>取消</button><button>确认离开</button></div>';
+    const [cancel,ok]=dialog.querySelectorAll('button');
+    cancel.onclick=()=>dialog.close();
+    ok.onclick=()=>{dialog.close();exit();};
+    dialog.onclose=()=>dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   function action(code){
     const [a,v]=code.split('-'),n=Number(v);
     if(a==='sound'){
@@ -255,7 +267,12 @@
       if(['help','ledger','confirm'].includes(screen)) return;
       back=screen;screen=a;
     }
-    else if(a==='back') screen=back;
+    else if(a==='back'){
+      const from=screen;
+      screen=back;draw();
+      if(from==='help') $('help').focus?.({preventScroll:true});
+      return;
+    }
     else if(a==='table') table=v;
     else if(a==='people') people=n;
     else if(a==='new'||a==='restart'){
@@ -266,7 +283,10 @@
     else if(a==='confirm') return begin();
     else if(a==='cancel') screen=returnTo;
     else if(a==='resume') return enter();
-    else if(a==='menu') {resetPick();screen='menu';}
+    else if(a==='menu'){
+      if(screen==='pause') return askLeave(()=>{resetPick();screen='menu';draw();});
+      resetPick();screen='menu';
+    }
     else if(a==='reveal') screen='play';
     else if(a==='next'){E.next(game);resetPick();persist();ping('take');return enter();}
     else if(a==='fast') fast=!fast;
@@ -290,7 +310,10 @@
         }
         ping('pick');
       } else if(a==='clear') resetPick();
-      else if(a==='pass'&&g.top) return move([]);
+      else if(a==='pass'){
+        if(g.top) return move([]);
+        notice='领出时不能过牌';
+      }
       else if(a==='play'){
         if(E.beats(E.shape(chosen,t),g.top)) return move(chosen);
         notice='请先选合法组合';
@@ -299,6 +322,14 @@
     draw();
   }
   for(const el of [app,document.querySelector('header')]) el.addEventListener('click',e=>{
+    if(el!==app&&['pause','handoff','ledger'].includes(screen==='confirm'?returnTo:screen)&&
+       game?.phase==='play'&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.metaKey){
+      const link=e.target.closest('a[href="./"]');
+      if(link){
+        e.preventDefault();
+        return askLeave(()=>location.assign(link.href));
+      }
+    }
     const b=e.target.closest('button[data-a]');
     if(b&&!b.disabled) action(b.dataset.a);
   });

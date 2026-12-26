@@ -38,6 +38,7 @@
   function soundText(){$('sound').textContent=sound?'音效开':'音效关'}
   soundText();
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>m);
+  globalThis.ArcadeTable?.watch(()=>({state:m?.round,engine:G,names:name,label:t=>G.names[t],me:viewer,scores:m?.totals,humans:m?.humans}));
   let mode='nc',human=1,m=null,timer,screen='menu',overlay='',viewer=0;
   let pick=-1,tip='',sorted=false,fast=false,confirmLimit=1,guideBack='';
   function name(i){return i<m.humans?(m.humans===1?'你':'玩家'+nums[i]):['','阿棠','小渔','砚舟'][i]}
@@ -102,14 +103,16 @@
     const mark=v&&lg?`<small>${v===2?'正':'副'}</small>`:'';
     return `<span class="tile mj-stone ${lg?'lg':''} ${color} ${v?'jing':''} ${extra}" role="img" aria-label="${G.names[t]}" title="${G.names[t]}">${window.MJTiles.face(G.names[t])}${mark}</span>`;
   }
-  const melds=p=>p.melds.map(x=>`<span class="group" title="${x.kind}">${x.tiles.map(t=>tile(t)).join('')}</span>`).join('');
+  const concealed=(i,kind)=>!m.round.result&&i!==viewer&&kind==='暗杠';
+  const actionText=([i,k,t])=>name(i)+' '+k+(concealed(i,k)?'':' '+G.names[t]);
+  const melds=(p,i)=>p.melds.map(x=>`<span class="group" title="${x.kind}">${x.tiles.map(t=>concealed(i,x.kind)?'<span class="tile mj-stone back" aria-label="牌背"></span>':tile(t)).join('')}</span>`).join('');
   function seat(i,pos){
     const r=m.round,p=r.players[i];
     const last=r.log.at(-1);
     return `<div class="seat pos${pos} ${r.actor===i?'on':''}">
       <div class="id"><b>${name(i)}</b>${r.dealer===i?'<em>庄</em>':''}<span>${signed(m.totals[i])}</span></div>
-     ${pos!==0?`<div class="backs" role="img" aria-label="手牌${p.hand.length}张">${'<i></i>'.repeat(p.hand.length)}</div>`:''}
-      <div class="melds">${melds(p)}</div>
+     ${pos!==0?`<div class="backs" role="img" aria-label="手牌${p.hand.length}张">${'<i class="mj-stone back"></i>'.repeat(p.hand.length)}</div>`:''}
+      <div class="melds">${melds(p,i)}</div>
       <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+pos+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.map((t,k)=>tile(t,false,last?.[0]===i && last[1]==='打' && k===p.river.length-1?'new':'')).join('')}</div>
     </div>`;
   }
@@ -119,7 +122,7 @@
       <div class="indicators"><div class="pair">${tile(r.j,true)}${tile(G.next(r.j),true)}</div>
       <div class="under">${r.opening?'下翻 '+G.names[low]+' / '+G.names[G.next(low)]+'　'+signed(r.opening.delta[viewer]):'下 · 左 · 右　终局揭晓'}</div></div>
       <div class="count"><small>余牌</small><b>${r.wall.length}</b><small>骰 ${r.dice.join(' · ')}</small></div>
-      <div class="latest">${last?tile(last[2],true,'drop'):'<div class="seal">赣</div>'}<div>${last?name(last[0])+' '+last[1]+' '+G.names[last[2]]:'庄家先行'}</div></div>
+      <div class="latest">${last&&!concealed(last[0],last[1])?tile(last[2],true,'drop'):'<div class="seal">赣</div>'}<div>${last?actionText(last):'庄家先行'}</div></div>
     </div>`;
   }
   function label(a){
@@ -249,7 +252,9 @@
       root.innerHTML='';
       panel('log',`<div class="line"><h2>本桌牌谱</h2>${btn('back','继续游戏','gold')}</div>${ledger()}
         <p>${G.rules[m.rule].desc}</p>
-        <ol>${r.log.map(([i,k,t])=>'<li>'+name(i)+' '+k+' '+G.names[t]+'</li>').reverse().join('')||'尚未出牌'}</ol>`);
+        <p>骰 ${r.dice.join(' · ')}　正精 ${G.names[r.j]}　副精 ${G.names[G.next(r.j)]}
+        ${r.opening?'下翻 '+G.names[r.lower[0]]+' / '+G.names[G.next(r.lower[0])]+'　本人 '+signed(r.opening.delta[viewer]):'下 · 左 · 右　终局揭晓'}</p>
+        <ol>${r.log.map(entry=>'<li>'+actionText(entry)+'</li>').reverse().join('')||'尚未出牌'}</ol>`);
       return;
     }
     if(a==='speed'){fast=!fast;render();return}

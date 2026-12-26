@@ -102,6 +102,14 @@
     if(socket?.readyState===1){closing=true;send('leave')}
     else reset();
   }
+  function matchCaption(spec,m){
+    if(!m.game)return '';
+    const roomLabel='房间 '+m.code;
+    const mode=spec?.options?.mode;
+    if(spec?.kind!=='tiles'||mode?.[0]!=='地方桌规')return roomLabel;
+    const selected=mode[1].find(([key])=>key===m.opts?.mode);
+    return selected?roomLabel+' · '+selected[1]+' · 单局':roomLabel;
+  }
   function renderRules(){
     const options=Object.entries(info?.options||{}).filter(([k])=>room&&relevant(k))
       .map(([k,[label,choices]])=>label+'：'+choices.find(([v])=>v===room.opts[k])?.[1]);
@@ -145,26 +153,77 @@
       (info.kind==='captain'?'离开后对局继续，存活的舰由电脑接手。':room.game.turn===-1||info.kind==='turnGuess'?'离开后本局结束。':'离开后由电脑接手，不能再次入座。'):'离开后将释放你的座位。',choices);
   }
   $('rules').onclick=help;$('menu').onclick=menu;
-  $('back').onclick=e=>{if(room){e.preventDefault();room.game?menu():leave()}};
+  function back(e){if(room){e.preventDefault();room.game?menu():leave()}}
+  $('back').onclick=back;
   $('quit').onclick=leave;
   for(const [id,op] of [['start','start'],['again','again'],['lounge','lobby']])
     $(id).onclick=()=>send(op);
   const user=i=>room.users.find(u=>u.seat===i);
-  const name=i=>user(i)?.name||'电脑 '+(i+1);
+  const name=i=>user(i)?.name||room.finalNames?.[i]||'电脑 '+(i+1);
   const mine=()=>user(room.me);
   $('auto').onclick=()=>send('auto',{on:!mine().auto});
-  function person(i,playing){
+  const pointScore=[
+    'pdk','qianfen','redten','fiftyone','shangyou','zhengfen','zhaojia','wakeng',
+    'sandayi','gongzhu','daban','dgg','baohuang','shuangkou','doudizhu','cribbage',
+    'gin','eights','domino','shisanzhang','sihuse','dazi','zipai','paohuzi',
+    'tavli','feiqi','rainbow','yacht','dongma','hebei','qilu','jinma',
+    'zhongyuan','hainan','guangxi','hefei','northwest','ximah','yunma','guima',
+    'ganma','fuma','tianma','beima','nanjing','shangma','hangma','wuhan',
+    'changma','twmah','hkmah','guangma','mcr'
+  ].includes(slug);
+  // The final team array repeats each result on both partners. Mid-hand
+  // 五十K uses each seat's individual captures instead.
+  function teamResult(g){
+    const hai=slug==='shangyou'&&room.opts.mode==='hai';
+    const pair=slug==='gongzhu'&&room.opts.mode==='team';
+    if(!hai&&!pair&&slug!=='wsk'&&slug!=='gouji')return;
+    const scores=g.scores;
+    if(scores?.length!==(pair||slug==='wsk'?4:6)||scores.some((n,i)=>!Number.isFinite(n)||n!==scores[i%2]))return;
+    const sides=pair?['1、3 号位','2、4 号位']:hai?['舟队','潮队']:['红队','蓝队'];
+    const rows=sides.map((side,i)=>side+(slug==='wsk'?'抓':'得')+' '+scores[i]+' 分');
+    return pair?rows:[rows.join(' · ')];
+  }
+  function seatScore(g,i){
+    const value=g.scores[i],unit=g.benches?.[i]?.scoreUnit;
+    if(pointScore)return value+' 分';
+    if(slug==='wsk'||slug==='paoyao')return '抓 '+value+' 分';
+    if(slug==='tianjiu')return value+(g.phase==='end'?' 分':' 栋');
+    if(slug==='douniu')return '累计 '+value+' 分';
+    if(slug==='oware')return value+' 粒';
+    if(slug==='reversi'||slug==='ur')return value+' 子';
+    if(slug==='douqi')return '吃 '+value+' 只';
+    if(slug==='pawpark')return value+' 只';
+    if(slug==='holdem')return (g.phase==='end'?'本手 '+(value>0?'+':''):'持有 ')+value+' 筹码';
+    if(slug==='whist'&&unit==='墩')return value+' 墩';
+    if((slug==='chudi'||slug==='hearts')&&unit==='罚分')return '罚分 '+value;
+    if(slug==='zhajinhua')return '持有 '+value;
+    if(slug==='pengyou'&&unit==='分')return value+' 分';
+    if(slug!=='guandan'&&(unit!=='级'||!['chao','tractor','pengyou'].includes(slug)))return value;
+    const level=slug==='pengyou'?value+2:value;
+    if(level>14)return slug==='chao'?'升过 A':'过 A';
+    return (({11:'J',12:'Q',13:'K',14:'A'})[level]??level)+' 级';
+  }
+  function person(i,playing,teamScore=false){
     const u=user(i),g=room.game,bot=!u&&i<room.count&&!!(playing||room.opts.fill||room.count===info.max&&info.max>2);
     const el=node('div',undefined,'person'+(u?.seat===room.me?' mine':'')+(g?.turn===i?' current':'')+
       (!u&&!bot?' empty':u&&!u.online?' off':''));
     const badge=node('i',i+1),line=node('div');
     const color=g?.board?.kind==='flight'?AirMap.colors[g.board.g.teams[i].color]:null;
     if(color)badge.style.setProperty('--color',color);
-    line.append(node('b',(u?u.name:slug==='spy'||(slug==='captain'&&g?.scores?.[i]===0)?'已离开':bot?'电脑补位':'等待加入')+(i===room.me?' · 我':'')));
-    const extra=[u&&!u.online?'重连中':u?.host?'房主':'',u?.auto?'托管':'',g?.details?.[i]].filter(Boolean).join(' · ');
+    const departed=g?.phase==='end'&&['coop','race','turnGuess'].includes(info.kind)||
+      slug==='spy'||(slug==='captain'&&g?.scores?.[i]===0);
+    const former=room.finalNames?.[i];
+    line.append(node('b',(u?u.name:former?former+' · 已离开':departed?'已离开':bot?'电脑补位':'等待加入')+(i===room.me?' · 我':'')));
+    const award=slug==='paoyao'?g?.benches?.[i]?.starGain:null;
+    let detail=g?.details?.[i];
+    if(slug==='guandan'&&g?.scores?.[i]!=null&&detail?.endsWith(' · '+seatScore(g,i)))
+      detail=detail.slice(0,detail.lastIndexOf(' · '));
+    if((slug==='douniu'||slug==='rainbow')&&detail)detail=detail.replace(/([+-]\d+| 0)$/,'$1 分');
+    const extra=[u&&!u.online?'重连中':u?.host?'房主':'',u?.auto?'托管':'',detail,
+      award==null?'':'本局 +'+award+' 星'].filter(Boolean).join(' · ');
     if(extra)line.append(node('small',extra));
     el.append(badge,line);
-    if(g?.scores?.[i]!=null)el.append(node('span',g.scores[i],'score'));
+    if(g?.scores?.[i]!=null&&!teamScore)el.append(node('span',seatScore(g,i),'score'));
     else if(u&&!playing&&u.online)el.append(node('em','已就位'));
     return el;
   }
@@ -177,7 +236,10 @@
       if(!relevant(key,draft))continue;
       const wrap=node('label',label),select=node('select');
       select.id='option-'+key;
-      const available=choices.filter(([v])=>key!=='fill'||!room||!v||v>room.users.length);
+      const available=choices.filter(([v])=>{
+        if(room&&key==='mode'&&info.modeSeats)return info.modeSeats[v]>=room.users.length;
+        return key!=='fill'||!room||!v||v>room.users.length;
+      });
       if(!available.some(([v])=>v===draft[key]))draft[key]=available.find(([v])=>v===0)?.[0]??available[0][0];
       available.forEach(([value,text],index)=>select.add(new Option(text,index,false,draft[key]===value)));
       select.onchange=()=>{
@@ -200,7 +262,7 @@
     $('roomSettings').close();
   };
   function chair(i){
-    const u=user(i),bot=!u&&i<room.count&&(room.opts.fill||room.count===info.max&&info.max>2);
+    const u=user(i),bot=!u&&i<room.count&&(!!info.modeSeats||room.opts.fill||room.count===info.max&&info.max>2);
     const el=node('div',undefined,u?'chair':'chair empty');
     if(u)el.append(entry.avatar(u.face));
     else{
@@ -213,8 +275,9 @@
   }
   function lobby(){
     $('roomCode').textContent=room.code;
-    $('chairs').replaceChildren(...Array.from({length:info.max},(_,i)=>chair(i)));
-    $('chairs').style.setProperty('--cols',info.max<=4?info.max:info.max<=6?3:info.max<=8?4:5);
+    const capacity=info.modeSeats?.[room.opts.mode]??info.max;
+    $('chairs').replaceChildren(...Array.from({length:capacity},(_,i)=>chair(i)));
+    $('chairs').style.setProperty('--cols',capacity<=4?capacity:capacity<=6?3:capacity<=8?4:5);
     const summary=Object.entries(info.options||{}).filter(([k])=>relevant(k))
       .map(([k,[label,choices]])=>node('span',choices.find(([v])=>v===room.opts[k])?.[1]||label));
     $('conditions').replaceChildren(...summary);
@@ -258,16 +321,19 @@
     const turn=g.turn,tone=ended?'本局结束':turn===-1?info.cooperative?'协作中':'同场竞赛':mine().auto?'电脑托管中':can?'轮到你了':turn==null?'等待暗选':name(turn)+' 的回合';
     $('turn').textContent=tone;
     document.title=(can&&turn!==-1?'轮到你了 · ':'')+gameTitle;
-    $('players').replaceChildren(...Array.from({length:room.count},(_,i)=>person(i,true)));
+    const teams=ended&&teamResult(g);
+    $('players').replaceChildren(...Array.from({length:room.count},(_,i)=>person(i,true,!!teams)));
     $('auto').hidden=ended||turn===-1||info.kind==='turnGuess';
     $('auto').textContent=mine().auto?'取消托管':'托管';
     $('auto').setAttribute('aria-pressed',mine().auto);
     $('console').hidden=ended;$('result').hidden=!ended;
     if(ended){
       $('finish').textContent=g.finish;
+      if(teams)for(const row of teams)$('finish').append(node('br'),node('span',row));
       $('again').hidden=$('lounge').hidden=!room.host;
       $('again').disabled=!room.ready;
-      $('wait').textContent=!room.host?'等待房主再开一局或返回房间。':!room.ready?'有玩家离开或掉线，请返回房间或等待重连。':'';
+      $('wait').textContent=!room.host?'等待房主再开一局或返回房间。':room.ready?'':
+        room.users.some(u=>!u.online)?'有玩家掉线，请等待重连或返回房间。':'有玩家已离开，请返回房间等待新玩家。';
     }
     $('status').textContent=g.status;
     $('table').textContent=g.table||'';$('table').hidden=!g.table;
@@ -335,10 +401,14 @@
     if(!prev||m.game?.phase!==prev.game?.phase)$('dialog').close();
     if(m.ticket)remember({code:m.code,ticket:m.ticket});
     room=m;pending=false;
-    $('entry').hidden=true;$('connection').hidden=true;$('menu').hidden=!m.game;
+    $('entry').hidden=true;$('connection').hidden=true;
+    // Leaving the shared table restores the header above settlement details.
+    const sameMenu=m.game?.phase==='end'&&window.ArcadeTable?.network&&
+      !$('back').hidden&&$('back').onclick===back&&$('menu').onclick===menu;
+    $('menu').hidden=!m.game||!!sameMenu;
     if(m.game)$('roomSettings').close();
     $('back').classList.remove('hallReturn');$('back').textContent=m.game?'‹ 菜单':'‹ 离开';
-    $('roomNumber').textContent=m.game?'房间 '+m.code:'';
+    $('roomNumber').textContent=matchCaption(info,m);
     $('gate').hidden=$('lobby').hidden=!!m.game;
     $('match').hidden=!m.game;
     if(!prev)history.replaceState(null,'',base+'?room='+m.code);

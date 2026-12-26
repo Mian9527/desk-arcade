@@ -45,6 +45,7 @@ nav button,.ribbon button,.me button {font-size:.9rem;padding:.42em .95em;backgr
   min-height:calc(100dvh - var(--bar));display:flex;align-items:center;
   position:relative;background:#072b38;overflow:hidden;
 }
+html[data-cabinet] #lobby > .art {display:none}
 .art {
   position:absolute;inset:0 0 0 auto;width:min(85vw,166vh);
   background:url(cover.webp) 68% 18% / cover no-repeat;
@@ -127,7 +128,7 @@ h1 {
 #right .crest:before {background:#ff7744;clip-path:polygon(0 32%,30% 52%,63% 24%,100% 48%,68% 77%,30% 56%,0 85%)}
 #right .crest:after {background:#ffdeb4;clip-path:polygon(41% 41%,60% 20%,71% 76%)}
 .backs {width:7.2rem;margin-top:.22rem;height:1.1rem}
-.backs i {width:.87rem;height:100%;margin-right:-.46rem;background:#d07350;border:1px solid #ffebc3;border-radius:3px;box-shadow:inset 0 0 0 2px #a23e2c}
+.backs i {width:.87rem;height:100%;margin-right:-.46rem;}
 .middle {display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:.6rem;margin:.6rem 0}
 #lead {font-size:.92rem;color:#cfefe2}
 #action,#feedback {font-weight:bold;letter-spacing:.04em;color:#ffe29c}
@@ -344,4 +345,17 @@ li {margin:.6rem 0;border-bottom:1px solid var(--line);padding:.25rem}
  .middle{line-height:1.15}
  #match .controls button{padding-block:.32rem}
  #feedback{min-height:1.95rem}
+}
+
+@media (max-width:760px) and (orientation:portrait) {
+  html[data-cabinet=pdk] #lobby[data-launch-scene]::before {
+    background-position:75% var(--bar)!important;
+    background-size:auto 39dvh!important;
+    background-color:#072b38!important;
+  }
+  html[data-cabinet=pdk] #lobby .ticket[data-launch-title]:not([hidden]) {
+    inset-block:30dvh 16px!important;
+    max-height:calc(70dvh - 16px)!important;
+    margin-block:0!important;
+  }
 }

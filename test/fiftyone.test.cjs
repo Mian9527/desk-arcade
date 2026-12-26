@@ -191,16 +191,17 @@ test('两档长赛从开局到达标，交替先手，局间保存并续玩',()=
     }
   }
 });
-function harness(saved) {
+function harness(saved,assign) {
   const elements={},events={},timers=new Map(),memory=new Map();
   if(saved) memory.set('fiftyone.v1.quick',G.encode(saved));
   let active=false,id=0;
   const element=key=>elements[key]??={innerHTML:'',setAttribute(){},showModal(){this.open=true;},close(){this.open=false;}};
   const on=(key,fn)=>{events[key]=fn;};
-  const context={window:{FiftyOne:G,ArcadeSolo:{active:x=>active=x},addEventListener:on},
+  const context={window:{location:{assign},FiftyOne:G,ArcadeSolo:{active:x=>active=x},addEventListener:on},
     document:{getElementById:element,addEventListener:on,querySelector:()=>null},
     localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},
     setTimeout:fn=>{timers.set(++id,fn);return id;},clearTimeout:i=>timers.delete(i)};
+  context.Cards=require('./deck-fixture.cjs')('fiftyone',context.window);
   vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/fiftyone/game.js'),'utf8'),context);
   const click=act=>events.click({target:{closest:()=>({dataset:{act}})}});
   const html=()=>element('app').innerHTML;
@@ -246,4 +247,34 @@ test('续玩满桌，手牌与桌牌键盘选择、整手确认和聊天避让',
     assert.equal(after.hands[0].filter(c=>s.table.includes(c)).length,whole?5:1);
     intact(after);
   }
+});
+
+test('顶栏仅在暂停时由本款确认离开，取消保留选牌与存档',()=>{
+  let destination;
+  const {events,click,element,html,memory}=harness(null,url=>destination=url);
+  const link={href:'https://example.invalid/fiftyone/',hasAttribute:()=>false};
+  function back(){
+    let prevented=false;
+    events.click({button:0,target:{closest:selector=>selector==='header a[href="./"]'?link:null},
+      preventDefault(){prevented=true;}});
+    return prevented;
+  }
+  assert.equal(back(),false);
+  click('new-quick');click('hint');
+  const before=html(),saved=memory.get('fiftyone.v1.quick');
+  assert.equal(back(),false);
+  click('pause');
+  const paused=html(),panel=element('panel');
+  assert.equal(back(),true);
+  assert.match(panel.innerHTML,/尚未结束.*取消.*确认离开/);
+  panel.contains=()=>true;
+  click('close');
+  assert.equal(html(),paused);
+  click('resume');
+  assert.equal(html(),before);
+  assert.equal(memory.get('fiftyone.v1.quick'),saved);
+  click('pause');
+  assert.equal(back(),true);
+  click('confirm');
+  assert.equal(destination,link.href);
 });

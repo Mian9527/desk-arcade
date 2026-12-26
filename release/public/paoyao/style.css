@@ -65,6 +65,8 @@ h1{font-size:clamp(5rem,min(10vw,16dvh),9rem);line-height:1.24;letter-spacing:.0
 .score{display:flex;justify-content:space-between;align-items:center;width:min(100%,49rem);margin:0 auto}
 .team,.seat,.tools,.heading,.record{display:flex;align-items:center;gap:.65rem}
 .team{border-bottom:2px solid currentColor;min-width:8rem;justify-content:space-between;padding:0 .4rem .15rem;font-weight:700}
+.board .score .team{min-width:0;justify-content:center;text-align:center}
+.board .score .mode{margin-right:auto}
 .team.t0{color:#9ff1d9}
 .team.t1{color:#ffad8d;flex-direction:row-reverse;text-align:right}
 .team b{font:800 2.25rem/1.17 system-ui;font-variant-numeric:tabular-nums}
@@ -198,6 +200,7 @@ summary{cursor:pointer}
   .pile,.empty{min-height:4.3rem}
   .pile .card{width:min(10.5vw,3rem);font-size:1.25rem}
   .pile.many .card{width:1.6rem;height:2.3rem;font-size:1rem}
+  .tools[data-table-part=utility] b{margin-right:0}
   .tools{gap:.25rem;margin:.1rem auto .34rem}
   .tools button,.tools b{font-size:.8rem}
   #hand{gap:.6rem .22rem}
@@ -276,4 +279,15 @@ summary{cursor:pointer}
  #hand .card.chosen{transform:translateY(-.54rem)}
  #feedback{padding:0}
  .actions button{padding:.42em .6em}
+}
+
+/* Leave the squirrel above the settings panel on portrait screens. */
+@media (max-width:760px) and (orientation:portrait){
+  html[data-cabinet=paoyao] .poster[data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+    background:linear-gradient(180deg,#01171955,transparent 25%,#062224 66%),
+      var(--cabinet-art) 88% top/auto 66dvh no-repeat,#062224!important
+  }
+  html[data-cabinet=paoyao] .poster>.intro[data-launch-title]:not([hidden]){
+    margin-block:auto 0!important
+  }
 }

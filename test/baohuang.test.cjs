@@ -186,7 +186,7 @@ test('Node 事件桩验证入口、存储拒绝、暂停、手动恢复和随手
     addEventListener:listen,querySelector:q=>q==='header'?{}:null};
   const window={Bao:E,ArcadeSolo:{active:on=>active.push(on)},addEventListener:listen};
   const fail=()=>{throw Error('禁用');};
-  vm.runInNewContext(file('game.js'),{document,window,localStorage:{getItem:fail,setItem:fail,removeItem:fail},
+  vm.runInNewContext(file('game.js'),{Cards:require('./deck-fixture.cjs')('baohuang',window),document,window,localStorage:{getItem:fail,setItem:fail,removeItem:fail},
     setTimeout:()=>1,clearTimeout:()=>{}});
   const click=act=>events.click({target:{closest:()=>({dataset:{do:act}})}});
   assert.match(els.scene.innerHTML,/快速一局/);

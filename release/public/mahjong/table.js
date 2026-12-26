@@ -20,20 +20,31 @@ window.MJTable=(()=>{
   function bench(p){
     return '<div class="rack">'+back.repeat(p.count)+melds(p)+'</div>';
   }
+  const seatLabels={bot:'电脑',auto:'托管',offline:'离线待回',offlineAuto:'离线 · 托管',
+    takenOver:'已离开 · 电脑接手',expired:'已超时 · 电脑接手',left:'已离席'};
+  function seatLabel(state,i){
+    return seatLabels[state.seatStates?.[i]]||'';
+  }
+  function actor(state,i){
+    const name=esc(state.game.players[i].name);
+    return ['takenOver','expired'].includes(state.seatStates?.[i])?
+      '<span class="actingName">'+name+'</span><small class="actingBot">电脑接手</small>':name;
+  }
   function seats(state){
-    const {me,users,game:g}=state;
+    const {me,game:g}=state;
     return g.players.map((p,i)=>{
-      const rel=(i-me+4)%4,u=users.find(v=>v.seat===i),active=g.phase==='play'&&i===g.turn;
-      const status=!u?'电脑':!u.online?'重连中':u.auto?'托管':'';
+      const rel=(i-me+4)%4,active=g.phase==='play'&&i===g.turn;
+      const status=seatLabel(state,i);
       const out=p.hu&&g.mode==='battle';
-      const badge=p.hu?(out?'已胡':'胡 × '+p.hu):p.ready?(g.phase==='exchange'?'已选好':'已定缺'):status;
+      const badge=p.hu?(out?'已胡':'胡 × '+p.hu):p.ready?(g.phase==='exchange'?'已选好':'已定缺'):'';
+      const tag=status?'<span class="seatControl">'+status.replace(' · ','<br>')+'</span>':'';
       return '<div class="seat '+positions[rel]+(active?' current':'')+(out?' out':'')+'">'+
         '<div class="player"><div class="portrait">'+avatar(p.face)+(g.dealer===i?'<em>庄</em>':'')+
         (p.lack===null?'':'<b class="missing s'+p.lack+'">缺'+R.suits[p.lack]+'</b>')+'</div>'+
         '<div class="name"><strong title="'+esc(p.name)+'">'+esc(p.name)+'</strong>'+
         '<b class="points '+(p.total<0?'negative':'')+'">'+score(p.total)+' 分</b></div>'+
-        (badge?'<small class="'+(p.hu?'won':'')+'">'+badge+'</small>':'')+
-        '</div></div>'+(p.lastOut==null?'':'<div class="last-discard '+positions[rel]+'" aria-label="最近出牌">'+tile(face(p.lastOut))+'</div>')+(rel===0?'':'<div class="tiles '+positions[rel]+'">'+bench(p)+'</div>');
+        (badge||tag?'<small class="'+(p.hu?'won':'')+'">'+tag+badge+'</small>':'')+
+        '</div></div>'+(p.lastOut==null?'':'<div class="last-discard '+positions[rel]+'" aria-label="'+esc(p.name)+'最近出牌">'+tile(face(p.lastOut))+'</div>')+(rel===0?'':'<div class="tiles '+positions[rel]+'">'+bench(p)+'</div>');
     }).join('');
   }
   function rivers({me,game:g}){
@@ -79,11 +90,11 @@ window.MJTable=(()=>{
     return (p.melds.length?'<span class="myMelds">'+melds(p)+'</span>':'')+ids.map(id=>{
       const t=face(id),picked=chosen.includes(id),received=lack&&p.received.includes(id),missing=p.lack===suit(t);
       const deny=swap?(t===27||target!==null&&suit(t)!==target):a?.legal&&!a.legal.includes(id);
-      const can=!auto&&a&&!deny&&(swap||a.legal);
+      const can=!auto&&a&&(swap||a.legal);
       const cls=(id===draw?' drawn':'')+(picked?' picked':'')+(deny?' dim':'')+(received?' incoming':'')+(missing?' forced':'');
       const mark=received?'换入':swap&&t===27?'癞':missing?'缺':t===27?'癞':'';
       return '<button class="piece'+cls+'" data-id="'+id+'" aria-label="'+R.name(t)+'" aria-pressed="'+picked+'" '+
-        (can?'':'disabled')+'>'+tile(t)+(mark?'<em>'+mark+'</em>':'')+'</button>';
+        (can?(deny?'aria-disabled="true" tabindex="-1"':''):'disabled')+'>'+tile(t)+(mark?'<em>'+mark+'</em>':'')+'</button>';
     }).join('');
   }
   function visibleWaits(g,p,selected){
@@ -121,7 +132,7 @@ window.MJTable=(()=>{
     let msg='',buttons='';
     if(g.phase==='react'&&a){
       const o=g.offer;
-      msg='<strong class="caller">'+esc(g.players[o.from].name)+'</strong><span>'+(o.rob?'补杠':'打出')+'</span>'+tile(o.t);
+      msg='<strong class="caller">'+actor(state,o.from)+'</strong><span>'+(o.rob?'补杠':'打出')+'</span>'+tile(o.t);
       buttons+=button('pass','过');
       if(a.peng)buttons+=button('peng','碰','jade');
       if(a.kong)buttons+=button('kong','杠','gold');
@@ -136,7 +147,7 @@ window.MJTable=(()=>{
       msg='已胡牌 · 观战中';
       if(state.solo&&host&&!state.fast)buttons+=button('speed','加速');
     }else if(g.phase==='react')msg='等待其他玩家回应';
-    else msg=esc(g.players[g.turn].name)+' 出牌中';
+    else msg=state.seatStates?.[g.turn]==='offline'?'等待 '+esc(g.players[g.turn].name)+' 重连':actor(state,g.turn)+' 出牌中';
     return '<div class="decision'+(a?' myTurn':'')+'"><div id="prompt" role="status">'+msg+'</div>'+buttons+'</div>';
   }
   const won=last=>['hu','rob','self'].includes(last?.kind);
@@ -170,7 +181,7 @@ window.MJTable=(()=>{
     if(!last||won(last)||g.phase==='end'||g.phase==='react'&&g.actions)return '';
     const kind={peng:'碰',hidden:'暗杠',added:'补杠',open:'直杠',discard:'打出'}[last.kind];
     const t=last.id===undefined?last.t:face(last.id);
-    const who=esc(g.players[last.seat].name);
+    const who=actor(state,last.seat);
     return '<div class="lastMove" data-event="'+(last.id??g.step)+'"><span><strong>'+who+'</strong><b>'+kind+(t===undefined?'':' '+R.name(t))+'</b></span>'+
       (t===undefined?'':tile(t))+'</div>';
   }
@@ -186,6 +197,10 @@ window.MJTable=(()=>{
       if(!item)return b;
       item.className=b.className;
       item.disabled=b.disabled;
+      for(const attr of ['aria-disabled','tabindex']){
+        if(b.hasAttribute(attr))item.setAttribute(attr,b.getAttribute(attr));
+        else item.removeAttribute(attr);
+      }
       item.setAttribute('aria-pressed',b.getAttribute('aria-pressed'));
       const mark=item.querySelector('em'),next=b.querySelector('em');
       if(mark?.textContent!==next?.textContent){mark?.remove();if(next)item.append(next)}
@@ -216,5 +231,5 @@ window.MJTable=(()=>{
     controls(state,sel,auto);
     window.MJMotion.play(before,state);
   }
-  return {render,controls,button,score,melds,winCall,visibleWaits};
+  return {render,controls,button,score,seatLabel,melds,winCall,visibleWaits};
 })();

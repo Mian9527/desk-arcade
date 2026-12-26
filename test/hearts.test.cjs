@@ -139,8 +139,8 @@ test('入口脚本顺序、路径、封面和 CSP 约束',()=>{
   assert.match(cover,/viewBox="0 0 960 720"/);
   assert.doesNotMatch(cover,/<text|<image|<script/);
   for(const file of fs.readdirSync(root)) assert.match(file,/^[a-z]+\.(html|css|js|svg)$/);
-  for(const symbol of ['clubs','diamonds','spades','hearts','back','swan','owl','heron','fox'])
-    assert.ok(source('art.svg').includes('id="'+symbol+'"'));
+  assert.deepEqual(Array.from(source('art.svg').matchAll(/<symbol\s+id="([^"]+)"/g),m=>m[1]).sort(),
+    ['fox','hearts','heron','owl','swan']);
 });
 
 // Minimal event doubles exercise the controller without a browser, network, sound or live storage.
@@ -154,7 +154,8 @@ function controller(storage) {
   const window={addEventListener:on,ArcadeSolo:{active(value){window.active=value;}}};
   const document={querySelector:id=>id==='dialog[open]'?null:node(id),addEventListener:on};
   let pending;
-  vm.runInNewContext(source('game.js'),{
+  vm.runInNewContext(source('game.js'),{Cards:require('./deck-fixture.cjs')('hearts',window),
+    ArcadeTable:{watch(read){window.table=read;}},
     Hearts:H,window,document,localStorage:storage,crypto:{getRandomValues(n){n[0]=81;}},
     setTimeout(fn){pending=fn;return 1;},clearTimeout(){pending=null;}
   });
@@ -256,4 +257,51 @@ test('方向键和空格传牌，输入框、聊天、随手记保留键不触�
   key('Escape');
   assert.equal(ui.window.active,false);
   assert.equal(key('Space'),false);
+});
+test('换牌提示可撤回，超选保留原三张，收到的牌只读',()=>{
+  const ui=controller({getItem:()=>null,setItem(){}});
+  const html=()=>ui.node('#app').innerHTML;
+  ui.click('quick');
+  ui.click('hint');
+  const ids=()=>Array.from(html().matchAll(/data-id="(\d+)" aria-label="撤回/g),m=>Number(m[1]));
+  const first=ids();
+  assert.equal(first.length,3);
+  const extra=H.start('quick',1,81).hands[0].find(c=>!first.includes(c));
+  ui.click('card',extra);
+  assert.deepEqual(ids(),first);
+  assert.match(ui.node('.guide p').textContent,/已选满三张/);
+  ui.click('card',first[0]);
+  assert.match(html(),/已选 2\/3/);
+  assert.match(html(),/data-do="pass" class="gold" disabled/);
+  ui.click('card',extra);
+  ui.click('pass');
+  assert.deepEqual(ids(),[]);
+  assert.match(html(),/开始出牌/);
+});
+
+test('共享座位显示已收罚分，跨副只保留结算累计',()=>{
+  for(const mode of ['quick','match']){
+    const g=H.start(mode,1,81);
+    const check=()=>{
+      const ui=controller({getItem:()=>JSON.stringify({slot:H.save(g)}),setItem(){}});
+      ui.click('resume');
+      const {scores}=ui.window.table();
+      for(let i=0;i<4;i++){
+        const expected='本副 '+g.raw[i]+(mode==='match'?'\n累计 '+g.total[i]:'');
+        assert.equal(scores(i),expected);
+      }
+    };
+    while(!g.raw.some(Boolean)) step(g);
+    assert.equal(g.phase,'play');
+    check();
+    if(mode==='quick')continue;
+    while(g.phase!=='round') step(g);
+    const settled=g.total.slice();
+    step(g);
+    assert.deepEqual(g.raw,[0,0,0,0]);
+    check();
+    while(!g.raw.some(Boolean)) step(g);
+    assert.deepEqual(g.total,settled);
+    check();
+  }
 });

@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  let pick,tool,dir=1,swap=false,rot=0,flip=false,pin=false,phase=0;
- window.ArcadeRender=({$,g,button,can,submit,changed})=>{
+ window.ArcadeRender=({$,g,button,can,submit,changed,act})=>{
   const b=g.board,f=$('field');
   if(changed){
    pick=null;
@@ -67,12 +67,25 @@
      });break;
     }
     case 'klondike':{
-     const top=row(5),bottom=row(7);
+     const top=row(7),bottom=row(7);
+     f.classList.add('k-table');
+     if(can)$('prompt').textContent=b.dead?'已陷入死局，试试撤销之前的移牌。':'点选来源牌列，再点高亮的目标。';
+     const deal=b.stock||b.piles.find(p=>p.key==='w').faces.length;
+     const stock=key(top,'',deal&&(()=>act(0)));
+     stock.setAttribute('aria-label',b.stock?'翻牌，余 '+b.stock+' 张':deal?'重新翻牌':'已翻完');
+     stock.innerHTML=b.stock?KlondikeFaces.back+'<span class="k-count">'+b.stock+'</span>':
+      '<span class="k-slot">'+(deal?'重发':'—')+'</span>';
      for(const p of b.piles){
       const move=pick?.moves.find(([v])=>v===p.key);
-      const k=key(+p.key?bottom:top,([p.down?'▧ '+p.down:'',...p.faces].filter(Boolean).join('\n')||({w:'废牌',a:'♠',b:'♥',c:'♣',d:'♦'}[p.key]||'K'))+(move?'\n移 '+move[1]:''),
+      const slot={w:'弃牌',a:'♠',b:'♥',c:'♣',d:'♦'}[p.key]||'K';
+      const k=key(+p.key?bottom:top,'',
        ()=>move?send(pick.key+p.key):pick=pick===p?null:p,!!move||pick===p);
-      k.style.alignSelf='start';
+      if(p.key==='a')k.style.gridColumn='4';
+      k.setAttribute('aria-label',[(+p.key?'第 '+p.key+' 列':p.key==='w'?'弃牌':'回收位'),
+       p.down?p.down+' 张暗牌':'',p.faces.join(' ')||slot,move?'移 '+move[1]+' 张':''].filter(Boolean).join('，'));
+      k.innerHTML=KlondikeFaces.back.repeat(p.down)+
+       (p.faces.map((value,i)=>KlondikeFaces.fromLabel(value,i<p.faces.length-1 ? .34 : 0)).join('')||'<span class="k-slot">'+slot+'</span>')+
+       (move?'<span class="k-count">移 '+move[1]+'</span>':'');
      }break;
     }
     case 'cascade':{

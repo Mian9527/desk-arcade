@@ -159,7 +159,7 @@ test('partial game, report save, corrupt data and score validation',()=>{
 });
 
 function harness(data=new Map(),block=false) {
-  const nodes={}, events=[], activity=[];
+  const nodes={}, events=[], activity=[], summaries=[];
   const element=id=>nodes[id] ||= {
     classList:{add(){},remove(){}},innerHTML:'',addEventListener:(type,fn)=>events.push({id,type,fn}),
     show(){this.open=true},showModal(){this.open=true},close(){this.open=false}
@@ -169,14 +169,16 @@ function harness(data=new Map(),block=false) {
     querySelector:s=>s==='dialog[open]'?nodes['#sheet']?.open?nodes['#sheet']:null:element(s)});
   const window=Object.assign(element('window'),{scrollTo(){},ArcadeSolo:{active:v=>activity.push(v)}});
   const localStorage={getItem:k=>data.get(k),setItem:(k,v)=>{if(block) throw Error('denied'); data.set(k,v)}};
-  vm.runInNewContext(fs.readFileSync(path.join(dir,'game.js'),'utf8'),
-    {Thirteen:E,document,window,localStorage,setTimeout:()=>0,clearTimeout(){}});
+  const context=vm.createContext({Thirteen:E,document,window,localStorage,
+    ArcadeShowdown:{solo:()=>summaries.push(true)},setTimeout:()=>0,clearTimeout(){}});
+  for(const file of ['../gdy/rules.js','../gdy/cards.js','table.js','game.js'])
+    vm.runInContext(fs.readFileSync(path.join(dir,file),'utf8'),context);
   function click(act){
     const id=nodes['#sheet'].open?'#sheet':nodes['#game'].innerHTML.includes('data-act="'+act+'"')?'#game':'.mast';
     if(id!=='.mast') assert.ok(nodes[id].innerHTML.includes('data-act="'+act+'"'),act);
     on(id,'click',{target:{closest:q=>q==='[data-act]'?{dataset:{act},isConnected:true}:null}});
   }
-  return {click,on,nodes,activity,data};
+  return {click,on,nodes,activity,data,summaries};
 }
 test('offline event flow: pick, place, replace, undo, pause, resume saved, finish and restart',()=>{
   const h=harness(), {click,on,activity,nodes}=h;
@@ -194,6 +196,7 @@ test('offline event flow: pick, place, replace, undo, pause, resume saved, finis
   on('window','arcade-pause'); click('menu');
   const resumed=harness(h.data);
   for(const act of ['resume','hint','plan-0','show','pair-2','log','close']) resumed.click(act);
+  assert.equal(resumed.summaries.length,1,'switching review pairs must not reopen the summary');
   assert.equal(resumed.activity.at(-1),false);
   assert.equal(saved().history.length,1);
   resumed.click('next'); resumed.click('pause'); resumed.click('restart'); resumed.click('again');
@@ -217,6 +220,25 @@ function fixedTable(hand) {
   h.click('resume');
   return h;
 }
+test('all 52 faces match the original suit and rank in hand, on the table and in review',()=>{
+  const suits=['黑桃','红桃','梅花','方块'];
+  for(let i=0;i<4;i++){
+    const hand=Array.from({length:13},(_,j)=>i*13+j);
+    const {nodes,click}=fixedTable(hand);
+    const html=()=>nodes['#game'].innerHTML;
+    for(const c of hand){
+      const label=suits[i]+E.face(c);
+      const face=`<span class="card ${i%2?'red':'black'}" aria-label="${label}"><svg`;
+      assert.ok(html().split(`data-act="pick-${c}"`)[1].split('</button>')[0].includes(face),label);
+      click('pick-'+c); click('put-0');
+      assert.ok(html().split(`data-act="return-${c}"`)[1].split('</button>')[0].includes(face),label);
+      click('return-'+c);
+    }
+    click('hint'); click('plan-0'); click('show');
+    assert.equal(html().match(/<svg /g).length,26);
+    assert.equal(html().match(/class="court"/g).length,html().match(/[JQK]"><svg/g).length);
+  }
+});
 test('keyboard placements, focus guards, visibility pause and explicit foul confirmation',()=>{
   const {on,nodes,click,data,activity}=fixedTable(foul.rows.flat());
   const press=(key,chat=false)=>on('window','keydown',{key,target:{closest:()=>chat},preventDefault(){}});
@@ -247,4 +269,62 @@ test('special reporting can be declined, then confirmed and reviewed without re-
   again.click('resume');
   assert.match(again.nodes['#game'].innerHTML,/青龙/);
   assert.equal(h.data.get('shisanzhang.table'),record);
+});
+
+
+for(const mode of ['coast','hk'])test('online '+mode+': own rows on resume, private until fourth submission, review and redeal',t=>{
+  const spec=require('../release/online-tricks.cjs').shisanzhang;
+  const {OnlineRooms}=require('../release/online-room.cjs');
+  const svc=new OnlineRooms('shisanzhang',spec);
+  t.after(()=>svc.close());
+  const socket=()=>({readyState:1,send(s){this.state=JSON.parse(s)}});
+  const users=Array.from({length:4},socket);
+  const op=(i,op,data={})=>svc.message(users[i],{op,...data});
+  op(0,'create',{name:'甲',opts:{mode}});
+  const room=users[0].cabinet;
+  for(let i=1;i<4;i++)op(i,'join',{name:'玩家'+i,code:room.code});
+  op(0,'start');
+  const hands=users.map(u=>u.state.game.hand);
+  assert.equal(new Set(hands.flat()).size,52);
+  assert.throws(()=>op(1,'select',{rev:room.rev,cards:Array.from({length:13},(_,i)=>i)}),/还没轮到/);
+  assert.throws(()=>op(0,'select',{rev:room.rev,cards:Array(13).fill(0)}),/重新选择/);
+  for(let i=0;i<4;i++){
+    users.forEach(({state:{game:g}},j)=>{
+      assert.equal(g.acting,i===j);
+      assert.equal(g.board,undefined);
+      assert.equal(g.showdown,undefined);
+      assert.deepEqual(g.hand,hands[j]);
+      if(j<i){
+        assert.deepEqual(g.myRows.map(row=>row.length),[3,5,5]);
+        assert.deepEqual(g.myRows.flat().sort(),hands[j].slice().sort());
+      }else assert.equal(g.myRows,undefined);
+      if(i!==j){assert.equal(g.turn,null);assert.deepEqual(g.actions,[])}
+    });
+    const {actions,hint}=users[i].state.game;
+    if(hint==null)op(i,'act',{rev:room.rev,index:0});
+    else op(i,'select',{rev:room.rev,cards:actions[hint].cards});
+    if(i===0){
+      const {ticket,game}=users[0].state;
+      svc.logout(users[0]); users[0]=socket();
+      op(0,'resume',{ticket});
+      assert.deepEqual(users[0].state.game.myRows,game.myRows);
+    }
+  }
+  const result=users[0].state.game;
+  assert.equal(result.phase,'end');
+  assert.equal(result.board.pairs.length,mode==='coast'?6:3);
+  assert.deepEqual(result.showdown,hands);
+  const scores=[0,0,0,0];
+  for(const {a,b,net} of result.board.pairs){scores[a]+=net;scores[b]-=net}
+  assert.deepEqual(scores,result.scores);
+  users.forEach(({state:{game:g}},i)=>{
+    assert.deepEqual(g.board,result.board);
+    assert.deepEqual(g.board.seats[i].rows,g.myRows);
+    assert.deepEqual(g.scores,scores);
+  });
+  op(0,'again');
+  for(const {state:{game:g}} of users){
+    assert.equal(g.phase,'play');assert.equal(g.myRows,undefined);
+    assert.equal(g.showdown,undefined);assert.equal(g.board,undefined);
+  }
 });

@@ -2,6 +2,66 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const H=require('../release/public/holdem/engine.js');
+test('单人设置只用公共封面，首次和续局都保留六项桌规及原有操作',()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  const source=fs.readFileSync(require.resolve('../release/public/holdem/game.js'),'utf8');
+  for(const table of [null,H.record(H.create({n:4,bb:50}))]){
+    const nodes=new Map();
+    const document={addEventListener(){},querySelector(selector){
+      if(!nodes.has(selector))nodes.set(selector,{addEventListener(){},close(){}});
+      return nodes.get(selector);
+    }};
+    const localStorage={getItem:()=>table&&JSON.stringify({table,saved:[],recent:[]})};
+    vm.runInNewContext(source,{Holdem:H,document,window:{addEventListener(){}},localStorage,clearTimeout});
+    const menu=nodes.get('#app').innerHTML;
+    assert.doesNotMatch(menu,/<img\b|cover\.webp|class="art"/);
+    assert.match(menu,/class="lobby"[^>]*>\s*<div class="setup">/);
+    assert.match(menu,/澳门常规桌[\s/]+无限注/);
+    assert.match(menu,/两张底牌，五张公牌。读懂每一次加注。/);
+    assert.deepEqual([...menu.matchAll(/<select id="(\w+)"/g)].map(m=>m[1]),
+      ['people','blind','depth','rate','quad','free']);
+    assert.equal(menu.includes('data-do="resume"'),!!table);
+    assert.match(menu,table?/另开新桌/:/快速开局/);
+  }
+});
+test('Holdem seats see only their own hand plus the same public cards on every street',()=>{
+  const {view,act,frame}=require('../release/online-room.cjs');
+  const g={driver:require('../release/online-classic.cjs').holdem.create({bb:10},2),step:0};
+  frame(g);
+  for(const count of [0,0,3,3,4,4,5,5,5]){
+    const a=view(g,0),b=view(g,1);
+    assert.deepEqual(a.center,b.center);
+    const board=a.center[0].cards;
+    assert.equal(board.length,count);
+    assert.equal(new Set([...a.hand,...b.hand,...board]).size,4+count);
+    if(g.phase==='end')break;
+    assert.equal(a.center.length,1);
+    assert.equal(a.showdown,undefined);
+    assert.equal(b.showdown,undefined);
+    act(g,g.turn,{op:'act',index:0});
+  }
+  assert.equal(g.phase,'end');
+  assert.equal(view(g,0).showdown.length,2);
+});
+test('Holdem labels select the matching Gdy face for all 52 cards',()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  const context=vm.createContext({});
+  for(const file of ['gdy/rules.js','gdy/cards.js','holdem/cards.js']){
+    vm.runInContext(fs.readFileSync(require.resolve('../release/public/'+file),'utf8'),context);
+  }
+  const draw=vm.runInContext('HoldemCards.fromLabel',context);
+  const deck=Array.from({length:52},(_,c)=>draw(H.label(c)));
+  assert.equal(new Set(deck).size,52);
+  for(const [c,html] of deck.entries()){
+    const suit=Math.floor(c/13),rank=c%13+2;
+    const name=['黑桃','红桃','梅花','方块'][suit]+(rank<=10?rank:'JQKA'[rank-11]);
+    assert.ok(html.includes('aria-label="'+name+'"'),name);
+    assert.ok(html.includes('class="card '+(suit%2?'red':'black')+'"'),name);
+    assert.equal(html.includes('class="court"'),rank>=11&&rank<=13,name);
+    if(rank<=10||rank===14)assert.equal((html.match(/<path /g)||[]).length,(rank===14?1:rank)+2,name);
+  }
+  assert.equal(draw('暗牌'),undefined);
+});
 const cards=s=>s.split(' ').map(x=>'23456789TJQKA'.indexOf(x[0])+13*'shcd'.indexOf(x[1]));
 function rig(s){
   const front=cards(s);

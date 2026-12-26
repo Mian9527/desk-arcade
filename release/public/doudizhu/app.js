@@ -23,6 +23,7 @@
     }
   }
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:L,names:seat,me:s.humans===1?0:visible,info:role}));
   let s=null,mode='score',humans=1,sound=read('sound')!=='0',audio,timer,
     panel='',pending=0,visible=-1,sort=0,selected=[],variants=[],variant=0,
     tips=[],hintIndex=-1,guide='',fast=false;
@@ -68,8 +69,8 @@
     const suit=r>15?'✦':['♠','♥','♣','♦'][id%4], face=faces[r];
     const on=selected.includes(id),tag=pick?'button':'span';
     return '<'+tag+' class="card '+(red?'red ':'')+(wild?'wild ':'')+(on&&pick?'up':'')+'" '+
-      (pick?'data-id="'+id+'" aria-label="'+face+suit+'" aria-pressed="'+on+'"':'')+'>'+
-      '<b>'+(r>15?face[0]:face)+'</b><i>'+(r>15?'王':suit)+'</i><em>'+suit+'</em>'+
+      (pick?'data-id="'+id+'" aria-label="'+face+suit+'" aria-pressed="'+on+'"'+(canPick()?'':' disabled'):'')+'>'+
+      window.SeatCard(L,id)+
       (wild?'<small>'+(as&&as!==r?faces[as]:'赖')+'</small>':'')+'</'+tag+'>';
   }
   function strip(ids,as=[],cls=''){
@@ -259,11 +260,17 @@
     else if(canPick()){
       if(op==='clear')return choose([]);
       if(op==='variant'){variant=(variant+1)%variants.length;return refresh()}
-      if(op==='skip'&&s.top)return advance('过');
-      if(op==='play'&&variants[variant])return advance(L.action(variants[variant]));
+      if(op==='skip'){
+        if(s.top)return advance('过');
+        guide='自由领出，不可过牌';return refresh();
+      }
+      if(op==='play'){
+        if(variants[variant])return advance(L.action(variants[variant]));
+        guide=selected.length?'无法这样出牌，请调整牌型或点提示':'请先选牌，或点「提示」';return refresh();
+      }
       if(op==='hint'){
         if(!tips.length)tips=L.hints(L.view(s));
-        if(!tips.length){choose([]);guide='没有能压过的牌，点「不出」';return refresh()}
+        if(!tips.length){guide='没有能压过的牌，点「不出」';return refresh()}
         hintIndex=(hintIndex+1)%tips.length;
         const m=tips[hintIndex];choose(m.ids,L.key(m));
         if(variants.length===1){
@@ -303,7 +310,33 @@
     if(b)pick(b);
   });
   for(const ev of ['pointerup','lostpointercapture','pointercancel'])root.addEventListener(ev,()=>{drag=null});
+  // 遮挡页已卸下共用牌桌。只覆盖确认框，不重绘交接页或恢复手牌。
+  function guardPanelExit(e){
+    if(!panel||!s||s.phase==='end'||e.defaultPrevented||e.button!==0||
+       e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const link=e.target.closest('header a[href="./"]');
+    if(!link||!link.textContent.includes('返回上一级')||link.hasAttribute('download')||
+       link.target&&link.target!=='_self')return;
+    e.preventDefault();
+    if(document.querySelector('#arc-table-leave'))return;
+    const modal=document.createElement('dialog');
+    modal.id='arc-table-leave';
+    modal.setAttribute('aria-labelledby','arc-leave-title');
+    modal.setAttribute('aria-describedby','arc-leave-note');
+    modal.innerHTML='<h2 id="arc-leave-title">离开牌桌？</h2>'+
+      '<p id="arc-leave-note">本局尚未结束。返回上一级会离开当前牌桌，未保存的操作可能丢失。</p>'+
+      '<form method="dialog"><div><button autofocus>取消</button><button type="button">确认离开</button></div></form>';
+    const exit=modal.querySelector('button[type="button"]');
+    exit.onclick=()=>{exit.disabled=true;location.assign(link.href)};
+    modal.onclose=()=>{
+      modal.remove();
+      if(link.isConnected)link.focus({preventScroll:true});
+    };
+    document.body.append(modal);
+    modal.showModal();
+  }
   document.addEventListener('click',e=>{
+    guardPanelExit(e);
     const b=e.target.closest('button');
     if(!b||b.disabled||!b.closest('main,body > header'))return;
     if(b.hasAttribute('data-id')&&e.detail===0)pick(b);

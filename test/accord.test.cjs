@@ -102,3 +102,65 @@ test('3～6 人无需玩家先确认，四轮均能结束，揭完后才公开�
   assert.match(g.frame().finish,new RegExp(board().result.points+' 分'))
  }
 })
+
+test('撤销确认不结算，重新确认仅推进一轮，亮牌只计一次',()=>{
+ const g=require('../release/public/accord/engine.js')(3,()=>0)
+ const act=(a,i=0)=>g.frame().answer(a,i)
+ for(let r=0;r<4;r++){
+   for(let i=0;i<3;i++)act(i+1,i)
+   act('ok');act('ok')
+   act('ok',1);act('ok',2)
+   assert.equal(g.frame().view(0).board.history.length,r)
+   assert.equal(g.frame().finish,undefined)
+   act('ok')
+   assert.equal(g.frame().view(0).board.history.length,r+1)
+ }
+ act('show');act('show')
+ assert.equal(g.frame().finish,undefined)
+ act('show')
+ const final=g.frame().view(0).board
+ assert.throws(()=>act('show'),/请按顺序亮牌/)
+ assert.deepEqual(g.frame().view(0).board,final)
+ assert.equal(final.result.points,3)
+})
+
+test('练习电脑与联机真人断线、回座、释放及房主离开分别显示',t=>{
+ const seatInfo=require('../release/public/accord/table.js')
+ const {OnlineRooms}=require('../release/online-room.cjs')
+ const rooms=new OnlineRooms('accord',spec)
+ t.after(()=>rooms.close())
+ const [a,b,c,d]=Array.from({length:4},()=>({readyState:1,send(s){this.last=JSON.parse(s)}}))
+ const send=(ws,op,params={})=>rooms.message(ws,{op,...params})
+ send(a,'create',{name:'甲'})
+ const {code}=a.last
+ send(b,'join',{name:'乙',code})
+ send(c,'join',{name:'丙',code,face:7})
+ send(a,'start')
+ const info=(ws,i)=>seatInfo(ws.last.game.board,ws.last,i)
+ assert.equal(seatInfo(a.last.game.board,{me:0},2).name,'海燕')
+ assert.equal(info(c,2).name,'你')
+ assert.deepEqual(info(a,2),{name:'丙',face:7,state:'待选',pending:true})
+ const {ticket}=c.last
+ rooms.logout(c)
+ for(const ws of [a,b])assert.deepEqual(info(ws,2),{name:'丙',face:7,state:'重连中',pending:false})
+ send(d,'resume',{ticket})
+ assert.equal(info(a,2).pending,true)
+ send(d,'leave')
+ for(const ws of [a,b]){
+   assert.deepEqual(info(ws,2),{name:'',state:'已离开'})
+   assert.equal(info(ws,ws.last.me).state,'本局结束')
+   assert.equal(info(ws,ws.last.me).pending,false)
+   assert.deepEqual(ws.last.game.board.shown,[])
+ }
+ send(a,'leave')
+ assert.equal(b.last.host,true)
+ assert.deepEqual(info(b,0),{name:'',state:'已离开'})
+})
+
+test('结算后离席保留公共牌力及已有姓名，不分配电脑头像',()=>{
+ const seatInfo=require('../release/public/accord/table.js')
+ const board={history:[[],[],[],[]],shown:[{seat:2,label:'高牌'}],result:{points:1}}
+ const room={me:0,users:[{seat:0}],finalNames:['甲','乙','丙'],game:{phase:'end'}}
+ assert.deepEqual(seatInfo(board,room,2),{name:'丙',state:'已离开'})
+ assert.equal(board.shown[0].label,'高牌')
+})

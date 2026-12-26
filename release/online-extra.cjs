@@ -22,7 +22,7 @@ function board(id,help){
   }};
 }
 function cards(id,help){
-  const scripts=['/klondike/art.js','/arcade-new.js','engine.js','cards.js','online.js'];
+  const scripts=['/arcade-new.js','engine.js','cards.js','online.js'];
   const table={seats,options:{fill:['联机桌人数',[[4,'电脑补至 4 人'],[3,'电脑补至 3 人'],[0,'仅真人']]]}};
   return {kind:'cards',max:4,help,scripts,...table,create(opts,count=4){
     const e=require('./public/'+id+'/engine.js'),s=e.create();
@@ -54,12 +54,12 @@ function cards(id,help){
         }:undefined,
         status:done?seat(s.winner)+' 赢得底池 '+s.wonPot:'底池 '+s.pot+' · 底注档位 '+s.level,
         board:done&&s.reveal?{kind:'showdown',winner:s.winner,
-          hands:players.map(({cards,folded,last})=>({cards,folded,last}))}:undefined,
+          hands:players.map(({cards,folded,last,bet},i)=>({cards,folded,last,delta:(i===s.winner?s.wonPot:0)-bet}))}:undefined,
         details:players.map(p=>p.last),
         view(i){
-          const mine=players[i];
-          if(done)return {};
-          return {privateCards:mine?.seen?mine.cards:undefined,
+          const mine=players[i],benches=players.map(p=>({scoreText:'持有 '+p.chips}));
+          if(done)return {benches};
+          return {benches,privateCards:mine?.seen?mine.cards:undefined,
             table:mine?.seen?'手牌　'+show(mine):'闷牌'};
         },
         finish:done?winner(s.winner):'',winner:done?s.winner:undefined};
@@ -69,6 +69,10 @@ function cards(id,help){
 module.exports={
   reversi:board('reversi','黑先白后，夹住对手棋子即可翻面。无处可下时跳过，双方均无合法落点时子多者胜。'),
   fourline:board('fourline','红先黄后，选列落子，横、竖或斜向先连四子获胜。'),
-  zhajinhua:cards('zhajinhua','2 至 4 人，房主可设置电脑补位。看牌后跟注翻倍，首轮后可比牌，平局发起方输。结算时亮出所有人的牌。仅用本局积分。'),
+  zhajinhua:cards('zhajinhua',
+    '两至四人，每人三张，房主可设电脑补位。轮到你可闷牌跟注、加注、看牌或弃牌。看牌后仍由你行动，跟注和加注费用翻倍。加注每次升一档，最高五档。积分不足以跟注时自动弃牌。'+
+    '【比牌】首轮过后可对仍在桌上的玩家发起比牌，点对应的「比 × 号位」，费用是本次跟注的两倍。败方退出本局，平局算发起方输。'+
+    '【大小】从小到大为单张、对子、顺子、金花、顺金、豹子。同型比点数，对子先比对再比单张，金花和单张从大到小逐张比。A23 为最小顺子。花色不分高低。'+
+    '【胜负】只剩一人时独得底池。轮转达到 36 次就由剩余玩家摊牌，最大者胜，同值取座号较小者。结算亮出所有手牌，仅计本局积分。'),
   douniu:require('./online-douniu.cjs')
 };

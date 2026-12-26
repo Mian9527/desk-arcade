@@ -168,3 +168,8 @@ tbody tr:first-child{background:#e4bf7620}
  #actions button{padding-block:.45em}
  #tip{min-height:1.8em}
 }
+
+body:has(.lodge)>.bar{position:relative;z-index:4}
+body:has(.lodge)>.bar :is(a,button){background:#072827e8;border-color:#ffde9370}
+#sheet [data-do="dismiss-help"]{width:100%;min-height:52px}
+#sheet[data-manual-panel]>.foot:has([data-manual-action]){display:none}

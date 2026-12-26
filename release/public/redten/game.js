@@ -9,6 +9,7 @@
   const btn=(id,label,cls='',disabled=false)=>`<button class="${cls}" data-do="${id}" ${disabled?'disabled':''}>${label}</button>`;
   const key='redten.table.v1', prefs='redten.settings.v1';
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let s,table='fast',flat=false,sound=true,quick=false,grouped=false,ctx;
   let playing=false,selected=[],timer,hintIndex=0,message='',panel='',inMenu=true;
   const rules={
@@ -83,7 +84,21 @@
     if(!sheet.open)sheet.showModal();
     sheet.scrollTop=0;
   }
-  function help(){
+  let helpSource,helpPaused;
+  function dismissHelp(){
+    if(panel!=='help')return;
+    if(helpPaused){
+      pause();
+      sheet.querySelector('[data-do="help"]').focus();
+    }else{
+      close();
+      if(!inMenu && s.phase!=='end'){active(true);render();}
+      helpSource?.focus();
+    }
+  }
+  function help(source){
+    helpSource=source;
+    helpPaused=panel==='pause';
     const t=inMenu?table:s.t, r=rules[t];
     modal('help',E.tables[t].name+' · '+r[0],`
       <h3>先认阵营</h3>
@@ -97,15 +112,15 @@
       <p>六局联赛累计积分最高者胜，可并列。每局重新洗牌，单局与联赛共用一个存档位。</p>
       <h3>小窍门</h3><p>小单牌先探路，留炮拦截对手收尾。队友快走时不妨让一手。点提示可轮看合法选择。键盘用 Tab 和空格选牌，H 提示，P 过，Esc 暂停。暂停后须手动继续。</p>
       <small>各地有不同打法。本馆取四人常见版本，分歧处按上文约定，非统一竞赛规则。</small>`,
-      inMenu?btn('menu','返回选桌'):s.phase==='end'?btn('result','返回结算','gold'):
-        btn('pause','返回暂停')+btn('resume','继续对局','gold'));
-    window.ArcadeSolo?.guide?.('#heading','.foot button:first-child');
+      btn('dismiss-help','知道了','gold'));
+    window.ArcadeSolo?.guide?.('#heading',dismissHelp);
+    sheet.querySelector('.arcade-guide-close')?.focus();
   }
   function pause(){
     if(inMenu || s.phase==='end')return;
-    modal('pause','牌局暂停',`<p>${round()}　·　积分 ${signed(s.total[0])}</p><p>手牌已收好，等你回来出牌。</p>
+    modal('pause','牌局暂停',`<p>${round()}　·　累计 ${signed(s.total[0])} 分</p><p>手牌已收好，等你回来出牌。</p>
       ${btn('quick',quick?'节奏 · 快':'节奏 · 标准')} ${btn('help','玩法')} ${btn('restart','重新开赛')}`,
-      btn('menu','返回选桌')+btn('resume','继续对局','gold'));
+      btn('leave','返回选桌')+btn('resume','继续对局','gold'));
   }
   function request(n){
     if(s && (s.phase!=='end'||s.history.length<s.limit)){
@@ -124,12 +139,12 @@
     render();
   }
   const isHot=c=>c===68 || c<64 && c%4<2;
-  const mini=c=>`<span class="tile ${isHot(c)?'hot':''}">${label(c)}</span>`;
+  const mini=c=>`<span class="tile ${isHot(c)?'hot':''}">${window.SeatCard(E,c)}</span>`;
   function card(c,hand){
     const on=hand && selected.includes(c), tag=hand?'button':'span';
     return `<${tag} class="card ${isHot(c)?'hot':''} ${E.red(c)?'special':''} ${on?'up':''}"
       ${hand?'data-do="card-'+c+'" aria-pressed="'+on+'"':''} aria-label="${label(c)}">
-      <b>${point(c)}</b><i>${suit(c)}</i><em>${suit(c)}</em>
+      ${window.SeatCard(E,c)}
     </${tag}>`;
   }
   function sorted(){
@@ -248,16 +263,23 @@
       <h2>${outcome}　${signed(r.delta[0])} 分</h2>
       <p>${solo?names[s.owners[0]]+'独战三家':'双人搭档'}　·　${r.reason}</p>
       <p>${r.base} 份 × ${r.unit} 分 × ${r.factor} 倍 ${solo?' · 独家合计对方得失，先走者免扣':''}</p>
-      <table><thead><tr><th>座位</th><th>阵营</th><th>名次</th><th>本局</th><th>累计</th></tr></thead><tbody>
+      <table><thead><tr><th>座位</th><th>阵营</th><th>名次</th><th>本局（分）</th><th>累计（分）</th></tr></thead><tbody>
       ${names.map((name,i)=>`<tr><th>${name}</th><td>${identity(i)}</td><td>${r.order.indexOf(i)+1||'余 '+s.hands[i].length+' 张'}</td><td>${signed(r.delta[i])}</td><td>${signed(s.total[i])}</td></tr>`).join('')}
       </tbody></table>
       ${s.limit>1?`<h3>${more?'当前领先':'联赛冠军'} · ${winners.join('、')}</h3><small>你的分局　${s.history.map(x=>signed(x.delta[0])).join('　')}</small>`:''}
       <div class="foot">${btn('menu','返回选桌')+btn('log','牌谱')+btn(more?'next':'start-'+s.limit,more?'下一局':s.limit===1?'再来一局':'再赛六局','gold')}</div>
     </section>`;
   }
-  function dispatch(id){
+  function dispatch(id,source){
     if(id==='sound'){sound=!sound;settings();tones([523]);return;}
-    if(id==='help'){help();return;}
+    if(id==='help'){help(source);return;}
+    if(id==='dismiss-help'){dismissHelp();return;}
+    if(id==='leave'){
+      modal('leave','返回选桌？','<p>本局尚未结束。返回后可从上次保存的进度继续，当前选牌将清除。</p>',
+        btn('pause','取消')+btn('menu','确认返回','gold'));
+      sheet.querySelector('[data-do="pause"]').focus();
+      return;
+    }
     if(id==='menu'){menu();return;}
     if(id==='pause'){pause();return;}
     if(id==='resume'){enter();return;}
@@ -270,7 +292,7 @@
       if(id.startsWith('pick-')){table=id.slice(5);tones([392]);menu();}
       if(id==='flat'){flat=!flat;menu();}
       if(id==='one'||id==='six')request(id==='six'?6:1);
-      if(id==='detail')help();
+      if(id==='detail')help(source);
       return;
     }
     if(id==='next'){act('next');enter();return;}
@@ -291,16 +313,20 @@
     if(s.turn!==0)return;
     if(id.startsWith('say-'))act(id.slice(4));
     else if(id==='hint')hint();
-    else if(id==='pass' && s.top)act([]);
+    else if(id==='pass'){
+      if(s.top)act([]);
+      else if(s.phase==='play'){message='领出不能过牌，请选牌或点提示';controls();}
+    }
     else if(id==='play' && E.check(E.view(s),selected))act(sorted().filter(c=>selected.includes(c)));
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('button[data-do]');
-    if(b && !b.disabled && (!sheet.open || sheet.contains(b))) dispatch(b.dataset.do);
+    if(b && !b.disabled && (!sheet.open || sheet.contains(b))) dispatch(b.dataset.do,b);
   });
   sheet.addEventListener('cancel',e=>{
     e.preventDefault();
-    if(inMenu)menu();
+    if(panel==='help')dismissHelp();
+    else if(inMenu)menu();
     else if(s.phase==='end'){close();end();}
     else pause();
   });

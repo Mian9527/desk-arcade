@@ -25,10 +25,17 @@
 </header>
 <main id="app"></main>
 <div id="warning" role="status"></div>
+<dialog id="leave" class="card" aria-labelledby="leave-title">
+  <form method="dialog">
+    <h2 id="leave-title">离开牌桌？</h2><p></p>
+    <button value="cancel" autofocus>取消</button>
+    <button value="leave">确认离开</button>
+  </form>
+</dialog>
 <template id="rules">
   <article>
     <div class="eyebrow">第一巡　/　海河牌社</div>
-    <h2>摸一张，打一张</h2>
+    <h2>天津麻将 · 玩法</h2>
     <p>你坐头家，对手依次是柳姨、阿津、海叔。136 张牌，庄家 14 张先出，闲家 13 张，轮到你时自动摸牌。金角是混儿，可代任意牌凑和，不能打、碰或杠。</p>
     <p>点一张牌预览打出后的听口，再点同一张或「出牌」确认。「提示」会选一张建议牌。未见张数包括对家的手牌和底牌，只是上限。</p>
     <h3>四副一将，只能自摸</h3>

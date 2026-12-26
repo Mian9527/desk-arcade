@@ -25,7 +25,7 @@ function controller(refuse=false){
     storage.set(k,v);
   }};
   const code=fs.readFileSync(require.resolve('../release/public/zhaojia/game.js'),'utf8');
-  vm.runInNewContext(code,{window,document,ZhaoJia:E,localStorage,
+  vm.runInNewContext(code,{Cards:require('./deck-fixture.cjs')('zhaojia',window),window,document,ZhaoJia:E,localStorage,
     setTimeout:fn=>{timer=fn;return 1},clearTimeout:()=>{timer=null}});
   return {nodes,events,storage,document,active:()=>active,tick:()=>timer?.(),
     click:act=>events.click({target:{closest:()=>({dataset:{act}})}})};
@@ -194,4 +194,19 @@ for(const key of Object.keys(E.tables))test(key+' 随机合法与电脑对局，
     assert.deepEqual(E.load(E.save(g)),g);
     assert.throws(()=>E.next(g));
   }
+});
+test('玩法帮助可用 Esc 关闭，焦点回到工具栏，保持局面',()=>{
+  const {click,nodes,events,document,storage}=controller();
+  click('new-1');
+  const saved=storage.get('zhaojia.v1.1');
+  document.activeElement={dataset:{act:'help'}};
+  let focus;
+  nodes.tools.querySelector=selector=>({focus(){focus=selector}});
+  click('help');
+  assert.match(nodes.overlay.innerHTML,/三打哈 · 玩法/);
+  assert.match(nodes.overlay.innerHTML,/知道了/);
+  events.keydown({key:'Escape',target:{},preventDefault(){}});
+  assert.equal(nodes.overlay.hidden,true);
+  assert.equal(focus,'[data-act="help"]');
+  assert.equal(storage.get('zhaojia.v1.1'),saved);
 });

@@ -71,9 +71,9 @@ small{font-size:.8rem;opacity:.8;font-weight:400;line-height:1.65}
 .auction h2{font-size:1.55rem;color:#ffe39e;margin-top:.7rem}
 .auction ol{list-style:none;text-align:left;padding:0;min-width:14rem;max-width:50%;margin:0}
 .auction li{font-size:.94rem;line-height:2.25;border-bottom:1px solid var(--line)}
-.auction li:last-child{color:var(--honey);animation:arrive .25s}
+.auction li:last-child{color:var(--honey)}
 .backs{position:relative;height:7rem;display:inline-flex;align-items:center;justify-content:center}
-.backs i{position:absolute;width:4.3rem;height:6.4rem;border-radius:.46rem;border:3px solid #ffe8b2;background:repeating-linear-gradient(45deg,transparent 0 6px,#ffd79f4d 6px 7px),repeating-linear-gradient(-45deg,#a3342c 0 6px,#e4754e 6px 7px);box-shadow:0 7px 14px #04202c66,inset 0 0 0 3px #952f25}
+.backs i{position:absolute;width:4.3rem;aspect-ratio:5/7;border-radius:.46rem}
 .backs i:first-child{transform:translateX(-44%) rotate(-16deg)}
 .backs i:last-child{transform:translateX(44%) rotate(16deg)}
 .line{justify-content:space-between;gap:.45rem;min-height:2.2rem;padding:0 .45rem;color:#ffdf9e}
@@ -237,3 +237,30 @@ dialog .actions{position:sticky;bottom:0;background:#f9eacb;margin:1rem -1.6rem 
  .hand{padding:.9rem 0 .32rem;gap:.8rem}
  .card.picked,.card.picked:hover{transform:translateY(-.65rem)}
 }
+
+/* 共享桌心在横屏并排显示叫主和记录，窄屏让记录用满一行。 */
+html[data-table-open] #app .auction[data-table-part=middle]{padding:.25em;gap:.5em}
+#app .auction ol{width:auto;min-width:0;max-width:100%}
+#app .auction li{font-size:.95em;line-height:1.45;padding:.12em 0}
+#app .auction .backs{height:4.4em;transform:none}
+#app .auction .backs i{width:2.7em}
+@media(min-width:700px){
+  html[data-table-open] #app .auction[data-table-part=middle]{flex-direction:row;gap:1em}
+  #app .auction ol{max-width:54%}
+}
+@media(max-width:480px){
+  #app #dock .actions:has([data-op=bid0]){padding-right:42px}
+}
+@media(max-height:500px),(max-width:699px){
+  #app .auction .backs{height:3.2em}
+  #app .auction .backs i{width:1.9em}
+  #app .auction li{font-size:12px;line-height:1.35;padding:0}
+  html[data-table-open] #app .auction[data-table-part=middle] h2{padding:.22em .5em}
+}
+
+/* 固定定位的统一封面和选桌面板以视口为准，避免入场动画形成裁切容器。 */
+#app.menu[data-launch-scene]{animation:none;overflow:visible;margin:0;border:0;box-shadow:none}
+#app.menu[data-launch-scene] .poster{display:none}
+#app .lobby[data-launch-title] .intro b{color:#ffdf8b}
+body:has(#app.menu[data-launch-scene])>header{position:relative;z-index:4}
+#app .lobby[data-launch-title] .outline{color:#ffe39e;border-color:#ffdf8b88}

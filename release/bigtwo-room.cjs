@@ -70,6 +70,7 @@ class BigTwoRooms{
     r.names=Array.from({length:4},(_,i)=>r.users[i]?.name||['','阿乐','小满','九叔'][i]);
     const free=Array.from({length:9},(_,i)=>i).filter(i=>!r.users.some(u=>u.face===i));
     r.faces=r.names.map((_,i)=>r.users[i]?.face??free.shift());
+    r.takeoverAt=Array(4).fill(null);
     r.game=E.start({id:'hk',humans:r.users.length});
     this.advance(r);
   }
@@ -86,7 +87,7 @@ class BigTwoRooms{
       if(!u.ws)return;
       const me=users[i].seat;
       sendRoom(u.ws,{type:'room',ticket:u.ticket,rev:r.rev,solo:r.solo,code:r.solo?'':r.code,
-        host:u===owner,me,users,game:g?{names:r.names,faces:r.faces,hand:g.hands[me],counts:g.hands.map(h=>h.length),
+        host:u===owner,me,users,game:g?{names:r.names,takeoverAt:r.takeoverAt,faces:r.faces,hand:g.hands[me],counts:g.hands.map(h=>h.length),
           turn:g.turn,must:g.must,owner:g.owner,top:g.top,winner:g.winner,dragon:g.dragon,
           bill:g.bill,history:g.history,
           reveal:g.winner===null?undefined:g.hands.map((hand,i)=>i!==g.winner?hand:
@@ -126,6 +127,11 @@ class BigTwoRooms{
   remove(r,u){
     clearTimeout(u.expire);
     if(u.ws)u.ws.bigtwo=null;
+    if(playing(r)){
+      // Only leave or seat expiry transfers control, never a temporary disconnect.
+      r.takeoverAt[u.seat]=r.game.history.length;
+      r.faces[u.seat]=Array.from({length:9},(_,i)=>i).find(i=>!r.faces.includes(i));
+    }
     r.users.splice(r.users.indexOf(u),1);
     if(!r.users.length)this.rooms.delete(r.code);
     this.sync(r);

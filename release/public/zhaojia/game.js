@@ -8,6 +8,7 @@ const btn=(act,label,cls='',off=false)=>`<button data-act="${act}" class="${cls}
 const signed=n=>n>0?'+'+n:n;
 const key=n=>'zhaojia.v1.'+n;
 globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
+globalThis.ArcadeTable?.watch(()=>({state:g,engine:E,names:players}));
 let g=null,table='cs',layer='',selected=[],note='',timer,showLast=false,byPair=false,ctx,focusBefore;
 let warning='',sound=true,fast=false;
 function warn(msg){warning=msg;$('notice').textContent=msg}
@@ -49,10 +50,10 @@ const trump=()=>g.t?marks[g.t]+(g.t==='N'?'':' '+suits[g.t]):'待定';
 function card(c,mini=false,off=false){
   const main=E.suit(c,g.t)==='M',on=selected.includes(c)&&!mini;
   const cls='card'+(red(c)?' red':'')+(main?' main':'')+(on?' chosen':'')+(mini?' mini':'');
-  const joker=c[0]==='J',v=joker?face(c)[0]:face(c).slice(1),s=joker?'王':marks[c[0]];
+
   const fromBottom=!mini&&g.dealer===0&&['trump','bury'].includes(g.phase)&&g.hands[0].slice(-rules().bottom).includes(c);
-  const inside=`<b>${v}</b><i>${s}</i>${main?'<small>主</small>':''}${fromBottom?'<span class="newcard">底</span>':''}${E.points(c)?'<em>'+E.points(c)+'</em>':''}`;
-  return mini?`<span class="${cls}">${inside}</span>`:`<button class="${cls}" data-act="pick-${c}" aria-label="${face(c)}${main?'主':''}" aria-pressed="${on}" ${off?'disabled':''}>${inside}</button>`;
+  const inside=`${window.SeatCard(E,c)}<span class="tags">${main?'<span>主</span>':''}${fromBottom?'<span class="newcard">底</span>':''}${E.points(c)?'<span>'+E.points(c)+'</span>':''}</span>`;
+  return mini?`<span class="${cls}">${inside}</span>`:`<button class="${cls}" data-act="pick-${c}" aria-label="${face(c)}${main?'主':''}${fromBottom?'底':''}" aria-pressed="${on}" ${off?'disabled':''}>${inside}</button>`;
 }
 const spread=cards=>`<div class="spread">${cards.map(c=>card(c,true)).join('')}</div>`;
 const list=cards=>cards.map(c=>`<b class="${red(c)?'coral':''}">${face(c)}</b>`).join(' ');
@@ -61,7 +62,7 @@ function describe(id){
   return `两副去${id==='xt'?' 3、4、6':' 3、4'} · ${n} 张手牌 · 留 ${r.bottom} 张<br>最高 ${r.max} 分 · ${r.noTrump?'可无主':'必定花色'} · ${id==='xt'?'三档积分':'不进档'}<br>单 / 对 / 拖拉机扣底　×${r.multi.join(' / ×')}`;
 }
 function tools(){
-  $('tools').innerHTML=btn('sound',sound?'音效开':'音效关')+btn('help','玩法教学')+(g?btn('log','牌谱'):'')+
+  $('tools').innerHTML=btn('sound',sound?'音效开':'音效关')+btn('help','玩法')+(g?btn('log','牌谱'):'')+
    (live()?btn('speed',fast?'快速':'常速')+btn('pause','暂停'):'');
 }
 function home(){
@@ -214,7 +215,7 @@ function panel(){
    title='牌局暂停';
    body=`<p>${rules().name} · 第 ${g.round} 局 · ${phases[g.phase]}<br>进度已保留，恢复后继续当前回合。</p>${standings()}`;
    end=btn('home','返回选桌')+btn('restart','重新开场')+end;
- }else if(layer==='help'){title='玩法教学';body=help()}
+ }else if(layer==='help'){title='三打哈 · 玩法';body=help();end=btn('close','知道了','gold')}
  else if(layer==='log'){title='本局牌谱';body=book()}
  else if(layer==='lower'){
    title='跳叫庄分';const v=E.view(g);
@@ -261,7 +262,10 @@ function pop(name){
 }
 function close(){
  layer='';render();
- if(focusBefore)app.querySelector('[data-act="'+focusBefore+'"]')?.focus({preventScroll:true});
+ if(focusBefore){
+   const selector='[data-act="'+focusBefore+'"]';
+   ($('tools').querySelector(selector)||app.querySelector(selector))?.focus({preventScroll:true});
+ }
 }
 function pause(){
  if(live()&&(!layer||layer==='lower'))pop('pause');
@@ -323,9 +327,10 @@ window.addEventListener('arcade-pause',pause);
 window.addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('keydown',ev=>{
- if(ev.defaultPrevented||ev.isComposing||ev.repeat||ev.key!=='Escape'||layer||document.querySelector('dialog[open]')||
+ if(ev.defaultPrevented||ev.isComposing||ev.repeat||ev.key!=='Escape'||document.querySelector('dialog[open]')||
  ev.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable]'))return;
- if(live()){ev.preventDefault();pause()}
+ if(layer==='help'||layer==='log'||layer==='lower'){ev.preventDefault();close();return}
+ if(!layer&&live()){ev.preventDefault();pause()}
 });
 render();
 })();

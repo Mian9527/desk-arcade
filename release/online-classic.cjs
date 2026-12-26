@@ -1,6 +1,6 @@
 'use strict';
 const {button,choice,seat}=require('./online-utils.cjs');
-const {cardGame,seed,selection,tips,handTable,result,teams,teamScores}=require('./online-card-utils.cjs');
+const {cardGame,seed,selection,tips,handTable,publicTable,result,teams,teamScores}=require('./online-card-utils.cjs');
 const games={};
 const suits='♠♥♣♦',ranks=['','A','2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const standard=(e,symbols=suits)=>c=>symbols[e.suit(c)]+ranks[e.rank(c)];
@@ -14,10 +14,12 @@ games.hearts=cardGame('hearts',4,'每人向下家传三张。梅花 2 先出，�
     const passing=s.phase==='pass',turn=passing?passes.length:s.turn??0;
     const f=handTable(s.hands,turn,face,passing?'选三张传给下家':`已收 ${s.tricks.length} / 13 墩 · 罚分越低越好`,
       {scores:s.raw,center:[{label:'本墩',cards:s.table.map(a=>face(a.card))}]});
+    publicTable(f,s.hands,{scoreUnit:'罚分'});
     f.front=s.front?.map(play=>play?.map(face));
     if(s.phase==='done')return {...f,...result(s.total,e.winners(s))};
     const hand=s.hands[turn];
     if(passing){
+      f.prompt='选 3 张传给下家';
       selection(f,hand,cards=>{
         passes.push(cards);
         if(passes.length===4){e.act(s,passes[0],passes);e.act(s,'go')}
@@ -36,9 +38,13 @@ games.whist=cardGame('whist',4,'对家搭档，跟首张花色，无同花可出
   return {frame(){
     if(s.phase==='trick')e.act(s);
     const turn=Math.max(0,e.turn(s)),hand=s.hands[turn];
+    const previous=s.history.at(-1),played=s.table.includes(s.face)||s.history.some(t=>t.cards.includes(s.face));
+    const lead=s.table.length?seat(s.leader)+' 领出 · '+seat(e.ahead(s))+' 领先':
+      previous?seat(previous.winner)+' 赢墩':seat(s.leader)+' 领出';
     const f=handTable(s.hands,turn,face,`王牌 ${suits[s.trump]} · 已收 ${s.history.length} / 13 墩`,
       {scores:teamScores(4,s.tricks),details:s.hands.map((_,i)=>i%2?'蓝队':'红队'),
-        center:[{label:seat(s.leader)+' 领出',cards:s.table.map(face)}]});
+        center:[{label:played?'明将 · 已出':'明将',cards:[face(s.face)]},{label:lead,cards:s.table.map(face)}]});
+    publicTable(f,s.hands,{dealer:s.dealer,scoreUnit:'墩'});
     f.front=s.front?.map(play=>play?.map(face));
     if(s.phase!=='play')return {...f,...result(f.scores,teams(4,Number(s.tricks[0]<s.tricks[1])))};
     const legal=e.legal(hand,s.table);
@@ -56,7 +62,8 @@ games.cribbage=cardGame('cribbage',2,'各选两张扣入庄家底牌。交替出
     const hands=discard?s.six:s.hands,hand=hands[turn];
     const f=handTable(hands,turn,face,`第 ${s.round} 轮 · 目标 ${s.goal} 分 · ${seat(s.dealer)}坐庄`,
       {scores:s.score,center:discard?[{label:'各自选两张入底'}]:[
-        {label:'翻牌',cards:[face(s.cut)]},{label:'当前点数 '+e.sum(s.trail),cards:s.trail.map(face)}]});
+        {label:'翻牌 '+face(s.cut)+' · 当前点数 '+e.sum(s.trail),cards:[face(s.cut)]},{label:'本段出牌',cards:s.trail.map(face)}]});
+    publicTable(f,hands,{dealer:s.dealer});
     f.front=s.front?.map(play=>play?.map(face));
     if(s.phase==='done')return {...f,...result(s.score,s.winner)};
     if(discard){
@@ -98,6 +105,7 @@ games.eights=cardGame('eights',4,'跟出同花或同点的牌，8 可指定新�
   return {frame(){
     const f=handTable(s.hands,s.turn,face,`跟 ${suits[s.color]} 或同点 · 余 ${s.stock.length} 张`,
       {center:[{label:'上一张',cards:[face(e.top(s))]}]});
+    publicTable(f,s.hands);
     f.front=s.front?.map(play=>play?.map(face));
     if(s.result)return {...f,...result(s.scores,s.result.winners)};
     const pick=e.choose(s);
@@ -109,12 +117,17 @@ games.eights=cardGame('eights',4,'跟出同花或同点的牌，8 可指定新�
     return f;
   }};
 },{seats:(_,n)=>Math.max(2,n)});
-games.gin=cardGame('gin',2,'拿弃牌或摸暗牌，再丢一张。三张以上同点或同花连号可成组，散牌点数不超过 10 时可以敲门。A 算 1，J、Q、K 算 10。',null,e=>{
+games.gin=cardGame('gin',2,
+  '两人各十张，尽量把手牌组成牌组。首张明牌可以拿或过，两人都过则首家摸暗牌。之后轮流选「拿弃牌」或「摸暗牌」，再选一张丢掉。刚拿的弃牌不能当场丢回。'+
+  '【成组】三张以上同点或同花连续牌可成组，一张牌只能用一次。A 算 1 点，只能接在 2 前，J、Q、K 各 10 点。未成组的为散牌。丢牌后散牌不超过 10 点，可选「敲门」结束本手。'+
+  '【胜负】敲门后对方可以把散牌贴到敲门者的牌组。双方比剩余散牌，敲门者更少就赢点数差。若对方追平或更少，则对方反敲，赢点数差再加 25 分。'+
+  '零散牌敲门叫全配，对方不能贴牌，敲门者赢对方散牌点数再加 25 分。普通丢牌后暗牌只剩两张，或已丢牌 100 次，流局不计分。',null,e=>{
   const s=e.start(),face=standard(e);
   return {frame(){
     const turn=s.turn,hand=s.hands[turn];
     const f=handTable(s.hands,turn,face,'暗牌余 '+s.stock.length+' 张',
       {center:[{label:'弃牌堆',cards:s.pile.slice(-1).map(face)}]});
+    publicTable(f,s.hands);
     f.front=s.front?.map(play=>play?.map(face));
     if(s.result)return {...f,...result(s.scores,s.result.winner)};
     const [what,pick]=e.decide(e.view(s));
@@ -134,12 +147,17 @@ games.gin=cardGame('gin',2,'拿弃牌或摸暗牌，再丢一张。三张以上�
     return f;
   }};
 });
-games.holdem=cardGame('holdem',10,'每人两张底牌，结合五张公共牌取最佳五张。按轮次弃牌、跟注或加注。单手结算，使用没有兑换价值的虚拟筹码。',null,(e,{bb},n)=>{
+games.holdem=cardGame('holdem',10,
+  '每人两张底牌，桌面依次发出三张翻牌、一张转牌和一张河牌，共五张公共牌。每轮可弃牌、跟注，或在无需补注时过牌。加注时拖动「本轮加到」滑块选定本轮总额，再点「确认加注」，也可按提示全下。'+
+  '【赢池】若其他人都弃牌，只剩一人就直接赢得底池。摊牌时从底牌和公共牌中任取最佳五张，也可只用公共牌。'+
+  '从小到大为高牌、一对、两对、三条、顺子、同花、葫芦、四条、同花顺。A2345 是最小顺子。牌型相同比有效点数，四条不比第五张，花色不分高低。'+
+  '【结算】同值者平分。全下时按投入分主池与边池，只能争自己投入覆盖的部分。见翻牌后扣底池的 4%，向下取整，最多五个大盲。联机只打一手，按净增减结算，虚拟筹码没有兑换价值。',null,(e,{bb},n)=>{
   const s=e.create({n,bb}),face=e.label;
   return {frame(){
     while(s.actor<0&&!s.result)e.advance(s);
+    const center=[{label:'公共牌',cards:s.board.map(face)}];
     const f=handTable(s.players.map(p=>p.cards),s.actor,face,`${e.streets[s.street]} · 底池 ${e.pot(s)}`,
-      {center:[{label:'公共牌',cards:s.board.map(face)}],scores:s.players.map(p=>p.stack),
+      {center,view:me=>({hand:s.players[me].cards.map(face),center}),scores:s.players.map(p=>p.stack),
         details:s.players.map((p,i)=>(i===s.config.button?'庄 · ':'')+(p.fold?'弃牌':`已投 ${p.total} · ${p.last||'等待'}`))});
     if(s.result){
       if(s.result.show)for(const p of s.players)if(!p.fold)f.center.push({label:seat(p.id)+' · '+e.describe(p.value),cards:p.cards.map(face)});
@@ -155,5 +173,6 @@ games.holdem=cardGame('holdem',10,'每人两张底牌，结合五张公共牌取
     f.auto=()=>e.play(s,...e.decide(s));
     return f;
   }};
-},{options:{bb:choice('大盲注',[10,'10'],[2,'2'],[50,'50']),fill:choice('人数',[0,'仅真人'],[4,'补至 4 人'],[6,'补至 6 人'],[10,'补至 10 人'])},seats:(o,n)=>Math.max(2,n,o.fill)});
+},{scripts:['/gdy/rules.js','/gdy/cards.js','cards.js','/online-table.js'],
+  options:{bb:choice('大盲注',[10,'10'],[2,'2'],[50,'50']),fill:choice('人数',[0,'仅真人'],[4,'补至 4 人'],[6,'补至 6 人'],[10,'补至 10 人'])},seats:(o,n)=>Math.max(2,n,o.fill)});
 module.exports=games;

@@ -3,6 +3,7 @@
 const E=window.Fuma,{name,names,rules}=E;
 const $=id=>document.getElementById(id),app=$('app'),panel=$('panel');
 globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
 let s,previous=[],id='fu',length=1,paused=true,timer,selected=-1,tip='',mark=-1,speed=650,mode='',sound=true,ctx;
 const sign=n=>n>0?'+'+n:n;
 const slot=()=> 'fuma.v1.'+length;
@@ -106,7 +107,7 @@ function board(){
   const canPlay=dis.some(a=>a.t===t);
   const forced=r.follow&&dis.length&&dis.length<new Set(h).size;
   let status=s.result?'本局结束':!mine?names[s.actor]+'思考中…':s.phase==='open'?'开金 · 可抢先和牌':
-    s.phase==='add'?'可抢补杠':s.phase==='claim'?'有人出牌，请回应':p.swim?'游金已过，选择和法':
+    s.phase==='add'||s.phase==='claim'?names[s.last.from]+(s.phase==='add'?'补杠':'打出')+name(s.last.t)+'，请回应':p.swim?'游金已过，选择和法':
     forced?'须跟打已见的单张字牌':'请出牌 · 点两次或选后确认';
   let message=tip;
   if(!message&&canPlay){
@@ -128,7 +129,7 @@ function board(){
    <div class="hand">${h.map((x,k)=>btn('tile-'+k,tile(x),'pick '+(selected===k?'selected ':'')+(drawn&&k===h.length-1?'drawn ':'')+(forced&&dis.some(a=>a.t===x)?'must':''),!dis.some(a=>a.t===x),name(x)+(x===s.gold?' · 金':'')+(selected===k?' · 已选':''))).join('')}</div>
    <div class="controls">${btn('sort','理牌')}${btn('hint','提示', '',!mine)}
    ${m.map((a,k)=>a.kind==='打'?'':btn('move-'+k,label(a),(E.wins.includes(a.kind)?'primary ':'')+(k===mark?'marked':''))).join('')}
-   ${dis.length?btn('discard',canPlay?'打出 '+name(t):'出牌','primary',!canPlay):''}</div>
+   ${dis.length?(canPlay?btn('clear','取消选择'):'')+btn('discard',canPlay?'打出 '+name(t):'出牌','primary',!canPlay):''}</div>
   </section>`;
 }
 function save(){write(slot(),E.encode(s,previous))}
@@ -166,9 +167,10 @@ function show(title,body,buttons,what){
 function pause(){
   if(!s||paused||s.result)return;
   show('牌局暂停','<p>'+rules[s.id].title+' · 第 '+s.round+' 局。牌局已暂停，手动继续后才会出牌。</p>',
-    btn('resume','继续游戏','primary')+btn('help','玩法')+btn('restart','重新开桌')+btn('menu','回到菜单'),'pause');
+    btn('resume','继续游戏','primary')+btn('help','玩法')+btn('restart','重新开桌')+btn('leave','回到菜单'),'pause');
 }
 function help(){
+  const fromPause=mode==='pause';
   const r=rules[s?.id||id];
   show('福建麻将 · 玩法',`<h3>${r.city}　${r.title}</h3><p>${descriptions[s?.id||id]}</p>
   <h3>摸一张，打一张</h3>
@@ -184,7 +186,7 @@ function help(){
   ${Object.keys(rules).map(k=>'<p><b>'+rules[k].title+' · '+rules[k].size+' 张</b>　'+descriptions[k]+'</p>').join('')}
   <p>庄赢连庄，流局福州换庄、闽南连庄。闲家赢则泉州赢家坐庄，其余下家接庄。八局打完看总分，允许并列。两种赛程分别自动存档。</p>
   <h3>键盘</h3><p>← → 选牌，回车出牌，H 提示，空格过，Esc 暂停。B 随手记。所有操作也能点按。</p>`,
-  btn(s?'resume':'menu',s?'继续游戏':'返回选桌','primary'),'help');
+  btn(fromPause?'backPause':s?'resume':'menu','知道了','primary'),'help');
   window.ArcadeSolo?.guide?.('#heading');
 }
 
@@ -196,7 +198,7 @@ function end(){
     `<p>第 ${s.round} / ${s.length} 局　${rules[s.id].title}　金牌 ${name(s.gold)} ${a.source||''}</p>
     ${p?'<div class="reveal">'+sets(p)+(a.groups||[a.tiles]).map(group=>'<span class="set">'+row(group)+'</span>').join('')+'</div>':''}
     ${a.lines.map(l=>'<p>'+l+'</p>').join('')}
-    <table><thead><tr><th>牌友</th><th>本局</th><th>总分</th></tr></thead><tbody>
+    <table><thead><tr><th>牌友</th><th>本局（分）</th><th>累计（分）</th></tr></thead><tbody>
     ${E.seats.map(i=>'<tr><td>'+names[i]+(i===s.dealer?' · 庄':'')+'</td><td>'+sign(a.delta[i])+'</td><td>'+sign(s.scores[i])+'</td></tr>').join('')}</tbody></table>
     <h3>${over?(leaders.length>1?'并列第一':'本桌第一')+' · '+leaders.map(i=>names[i]).join('、'):'下一局由'+names[s.nextDealer]+'坐庄'}</h3>`,
     btn(over?'again':'next',over?'再来一桌':'下一局','primary')+btn('log','牌谱')+btn('menu','回到菜单'),'end');
@@ -242,8 +244,14 @@ function handle(act){
     case 'restart':confirmNew();break;
     case 'next':previous.push([s.seed,s.history]);s=E.next(s);resetPick();save();resume();break;
     case 'help':help();break;
+    case 'backPause':
+      const target=mode==='leave'?'leave':'help';paused=false;pause();panel.querySelector('[data-act="'+target+'"]').focus();break;
+    case 'clear':resetPick();board();break;
     case 'resume':resume();break;
     case 'pause':pause();break;
+    case 'leave':
+      show('离开牌局？','<p>返回选桌后可从当前赛程继续，本页保留当前进度。</p>',
+        btn('menu','确认离开','primary')+btn('backPause','取消'),'leave');break;
     case 'menu':menu();break;
     case 'log':logbook();break;
     case 'end':end();break;
@@ -258,6 +266,12 @@ function handle(act){
   }
 }
 let grouped=false;
+app.addEventListener('pointerdown',e=>{
+  if(!s||paused||s.actor!==0||!e.target.closest('.pick:disabled'))return;
+  const reason=s.phase!=='play'||s.players[0].swim?'请先选择手牌上方的应答操作':
+    rules[s.id].follow?'本轮须跟打已见的单张字牌':'福州桌不能打金，请选择其他牌';
+  app.querySelector('.dash strong').textContent=reason;
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');
   if(b&&!b.disabled&&(app.contains(b)||panel.contains(b)||b.closest('body > header')))handle(b.dataset.act);
@@ -283,6 +297,8 @@ window.addEventListener('keydown',e=>{
   }
 });
 panel.addEventListener('cancel',e=>{
+  if(e.defaultPrevented)return;
+  if(mode==='help'){e.preventDefault();panel.querySelector('footer button').click();return}
   e.preventDefault();
   if(s?.result){if(mode!=='end')end();return}
   if(!s)menu();else if(mode!=='pause'){paused=false;pause()}

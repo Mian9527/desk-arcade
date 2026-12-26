@@ -10,14 +10,20 @@
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
   let s=null,mode='quick',limit=1,playing=false,timer,muted=false,audio,fast=false,sort=0;
   let selection=[],hints=[],cursor=0,modal='',stamp='';
+  let fromPause=false;
+  globalThis.ArcadeTable?.watch(()=>{
+    const totals=s&&E.total(s);
+    return {state:s,engine:E,names:n,scores:totals?n.map((_,i)=>totals[i%2]):null,
+      scoreUnit:'联邦分',info:p=>[relation[p],seatStatus(p)].filter(Boolean).join(' · ')};
+  });
   const btn=(a,t,c='',extra='')=>'<button type="button" data-a="'+a+'" class="'+c+'" '+extra+'>'+t+'</button>';
   const attr=v=>'data-v="'+v+'"';
   const flag=(v,on)=>attr(v)+' aria-pressed="'+on+'"';
   const signed=v=>v>0?'+'+v:String(v);
   const red=r=>r===17||r<16&&r%2===0;
-  const pip=r=>r>15?'♛':['♥','♠','♦','♣'][r%4];
+  const relation=['海青','对方','同伴','对头','同伴','对方'];
   const times=(h,r)=>h.filter(x=>x===r).length;
-  const tag=r=>r>15?E.label(r):E.label(r)+'<i>'+pip(r)+'</i>';
+  const tag=r=>window.SeatCard(E,r);
   const scoreline=t=>'<span class="ours">海青 '+t[0]+'</span>　∶　<span class="theirs">'+t[1]+' 霞红</span>';
   function notice(text){$('notice').textContent=text}
   function save(){
@@ -61,6 +67,7 @@
   }
   function menu(){
     activity(false);hide();
+    $('parentLink')?.classList.add('hallReturn');
     app.className='menu';
     const resume=s?btn('resume',(s.result?'查看结算':'继续对局')+'　'+rules[s.mode].name+' · '+(s.orders.length+1)+' / '+s.limit,'resume'):'';
     app.innerHTML='<section class="poster"><img src="cover.webp" alt=""><div><small>青 岛　/　六 人 联 邦</small><h1>够级</h1><p>隔座是同伴，对面是对头。</p></div></section>'+
@@ -72,7 +79,8 @@
   }
   function help(){
     const active=app.className==='match'?s.mode:mode;
-    popup('help','牌桌指南','<p class="call">'+rules[active].name+'　'+detail[active]+'</p>'+
+    fromPause=modal==='pause';
+    popup('help','够级 · 玩法','<p class="call">'+rules[active].name+'　'+detail[active]+'</p>'+
       '<h3>先试一手</h3><p>你先发牌。点牌面逐张加，点底部整组选择，再点「出牌」。例如对方出两张 8，可压两张 9 或 9 贴 2。不能出顺子。点「提示」轮看可出组合，没有合法牌会自动过。发牌时也可把大组拆开引对手。</p>'+
       '<h3>六人，两支联邦</h3><p>逆时针出牌。松子、小满和你同属海青，海生是你的对头。先走未必赢，别轻易压同伴。无人跟就重新领出，走科的末手无人跟则下家接风。过牌本轮不再接，遇对头够级仍可应。对头出普通牌时可让后家先试，有人出就算过，否则轮回自己。</p>'+
       '<h3>贴 2 与挂王</h3><p>3 最小，依次到 A、2、小王、大王。只出同点牌，可添任意张 2 和王。贴的 2 当主体，单出 2 比 A 大。跟牌总张数相等、主体更大，遇小王还要逐张用大王压。含大王不能再压。图案仅装饰。</p>'+
@@ -82,7 +90,7 @@
       '<p>连局按闷、烧、点、落依次自动进贡。被闷或被烧成功给对方一张，未开点给对头一张，大落给头科两张，二落给二科一张。只交原手最大的王或 2，没有就免。仅落贡尽量还双方共同持有的最低 5 至 A。</p>'+
       '<h3>看联邦总分</h3><p>从头科到大落依次 +4、+2、0、0、−2、−4。同队相加，只给正分方积分，包揽前三叫串三户，改计本桌奖励。连局累计，平分和局。</p>'+
       '<details><summary>桌规取舍与键盘</summary><p>参考青岛日报规则、2015 青岛赛事报道和山东民间玩法，均为家庭改编。自定首局你先、次局大落先、民间预留每人至少一张 3 和 4，统一无宣点、无革命、自动接风，串三户仍照常进贡。快桌为 72 张缩编。可用 Tab 和空格选牌，H 提示，Enter 出牌，P 过，Esc 暂停。B 随手记。</p></details>',
-      btn('back',app.className==='match'?'返回牌桌':'知道了','gold'));
+      btn('back','知道了','gold wide'));
     window.ArcadeSolo?.guide?.('#heading');
   }
   function pause(){
@@ -105,6 +113,7 @@
   }
   function end(){
     globalThis.ArcadeShowdown?.solo(s,E,E.names);
+    $('parentLink')?.classList.remove('hallReturn');
     activity(false);hide();app.className='result';
     const r=s.result,t=E.total(s),last=s.orders.length+1===s.limit;
     const winner=arr=>arr[0]===arr[1]?'平局':arr[0]>arr[1]?'海青胜':'霞红胜';
@@ -116,12 +125,15 @@
       (s.orders.length?'<details><summary>逐局积分</summary>'+s.orders.concat([r.order]).map((o,i)=>'<p>第 '+(i+1)+' 局　'+scoreline(E.score(o,s.mode).earned)+'</p>').join('')+'</details>':'')+
       '<div class="row">'+btn(last?'again':'next',last?'再来一场':'下一局','gold')+btn('history','牌谱')+btn('menu','返回选桌')+'</div></section>';
   }
-  function seat(p){
+  function seatStatus(p){
     const place=s.out.indexOf(p),bottom=s.bottom.indexOf(p);
-    const status=place>=0?E.places[place]:bottom>=0?'闷 · '+E.places[5-bottom]:
+    return place>=0?E.places[place]:bottom>=0?'闷 · '+E.places[5-bottom]:
       s.burning?.seat===p?'烧牌中':s.passed.includes(p)&&s.turn!==p?'已过':s.open[p]?'开点':s.lost[p]?'弃点':'';
+  }
+  function seat(p){
+    const status=seatStatus(p);
     return '<div class="seat p'+p+(p%2?' enemy':'')+(s.turn===p?' current':'')+(!E.live(s,p)?' done':'')+'">' + (window.SeatPlays?.(s,p,E,p===0)||'') + ''+
-      '<span class="token">'+['⚓','◆','✦','♠','✿','☀'][p]+'</span><div><b>'+n[p]+'</b> <small>'+['海青','对方','同伴','对头','同伴','对方'][p]+'</small><br><span>'+(E.live(s,p)?s.hands[p].length+' 张 ':'')+status+'</span></div></div>';
+      '<span class="token">'+['⚓','◆','✦','♠','✿','☀'][p]+'</span><div><b>'+n[p]+'</b> <small>'+relation[p]+'</small><br><span>'+(E.live(s,p)?s.hands[p].length+' 张 ':'')+status+'</span></div></div>';
   }
   function center(){
     if(!s.top)return '<div class="lead"><b>'+(s.chance===s.turn?'开点机会':s.burning?'继续烧牌':n[s.turn]+'领出')+'</b><small>'+(s.chance===s.turn?'立即单出全部 4':s.turn===0?'点选同点牌，再按出牌':'等待发牌')+'</small></div>';
@@ -132,6 +144,7 @@
   function board(){
     if(app.className!=='match'){
       stamp='';
+      $('parentLink')?.classList.remove('hallReturn');
       app.className='match';
       app.innerHTML='<div id="score"></div><div class="arena"><section id="table"><div id="players"></div><div id="center"></div></section><aside><h3>潮汐牌谱</h3><div id="logs"></div></aside></div><section id="dock"><div id="cue" role="status"></div><div id="hand"></div><div id="controls"></div></section>';
     }
@@ -199,8 +212,15 @@
     if(a==='history'){history();return}
     if(a==='menu'){menu();return}
     if(a==='back'){
+      const paused=modal==='help'&&fromPause,action=modal;
       hide();
-      if(app.className==='match')pauseMenu();
+      if(paused){
+        pauseMenu();
+        panel.querySelector('[data-a="help"]')?.focus();
+      }else if(app.className==='match'){
+        run();
+        if(action==='history')focusBack('history');
+      }
       return;
     }
     if(a==='cancel'){

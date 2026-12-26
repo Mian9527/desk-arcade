@@ -4,13 +4,6 @@
 <linearGradient id="rust" x2=".4" y2="1"><stop stop-color="#ffbc67"/><stop offset="1" stop-color="#be413a"/></linearGradient>
 <linearGradient id="night" x2=".3" y2="1"><stop stop-color="#469a8c"/><stop offset="1" stop-color="#183849"/></linearGradient>
 </defs>
-<symbol id="clubs" viewBox="0 0 100 100">
- <path fill="currentColor" d="M44 66C29 95 0 80 3 57Q6 36 32 38C12-5 87-5 68 38Q94 36 97 57C100 80 71 95 56 66Q56 85 70 95H30Q44 85 44 66"/>
-</symbol>
-<symbol id="diamonds" viewBox="0 0 100 100"><path fill="currentColor" d="M50 1Q63 26 93 50Q63 74 50 99Q37 74 7 50Q37 26 50 1"/></symbol>
-<symbol id="spades" viewBox="0 0 100 100">
- <path fill="currentColor" d="M50 1C40 20 3 38 3 60C3 83 31 92 45 71Q44 87 32 97H68Q56 87 55 71C69 92 97 83 97 60C97 38 60 20 50 1"/>
-</symbol>
 <symbol id="hearts" viewBox="0 0 100 100">
  <path fill="currentColor" d="M50 95C41 78 2 59 2 33C2 6 37-4 50 22C63-4 98 6 98 33C98 59 59 78 50 95Z"/>
 </symbol>
@@ -58,12 +51,5 @@
  <circle cx="30" cy="29" r="2" fill="#ffe78b"/>
  <path d="M32 61Q48 71 83 51Q65 71 32 61M31 68Q53 74 73 64Q54 78 31 68" fill="#69b197"/>
  <path d="M28 79H72M41 85H62" stroke="#efba69" stroke-width="2"/>
-</symbol>
-<symbol id="back" viewBox="0 0 70 100">
- <rect x="1" y="1" width="68" height="98" rx="6" fill="#11404c" stroke="#f4c97e" stroke-width="2"/>
- <path d="M6 7H64V93H6ZM35 9L61 50L35 91L9 50ZM8 20L62 80M62 20L8 80" fill="none" stroke="#79b597"/>
- <path d="M35 20L55 50L35 80L15 50Z" fill="#266368" stroke="#f4c97e"/>
- <circle cx="35" cy="50" r="12" fill="#ffcf81"/>
- <circle cx="39" cy="46" r="10" fill="#266368"/>
 </symbol>
 </svg>

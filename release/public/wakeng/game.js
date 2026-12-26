@@ -4,6 +4,7 @@ const W=Wakeng,$=s=>document.querySelector(s);
 const menu=$('#menu'),board=$('#board'),shade=$('#shade');
 const key='wakeng.v1.', slots={},seats=[0,1,2];
 globalThis.window?.ArcadeSolo?.track?.('cards',()=>match?.games.at(-1));
+globalThis.ArcadeTable?.watch(()=>({state:game(),engine:W,names:names(),me:viewer(),humans:match.shared?3:1,scores:W.totals(match),info:role}));
 let mode='xian', shared=false, match, layer='', pending, timer, audio, sound=true;
 let selected=[],sort=0,hint=-1,message='',cursor=0,info=null,confirmBack='';
 const game=()=>match.games.at(-1);
@@ -56,8 +57,12 @@ function layout(){
   menu.hidden=!!match;board.hidden=!match;
   $('[data-do=log]').hidden=$('[data-do=pause]').hidden=!match;
   $('#brand').textContent=match?rule().title+' · '+(match.rounds===1?'单局':match.games.length+'/6 局'):'长安夜局';
+  $('header a').textContent=match?'‹ 菜单':'‹ 返回上一级';
   soundLabel();
 }
+$('header a').addEventListener('click',e=>{
+  if(match){e.preventDefault();pause()}
+});
 function home(){
   clearTimeout(timer);active(false);match=null;layer='';shade.hidden=true;board.innerHTML='';layout();
   $('#tables').innerHTML=Object.entries(W.tables).map(([k,v])=>button('table'+k,v.title,k===mode?'chosen':'')).join('');
@@ -128,7 +133,7 @@ function pause(){
     button('menu','回菜单')+button('restart','重开')+button('back','继续游戏','primary'));
 }
 function card(c){
-  return '<span class="tile '+(c%2===0?'red':'')+'"><b>'+rank(c)+'</b><i>'+W.suits[c%4]+'</i></span>';
+  return '<span class="tile '+(c%2===0?'red':'')+'">'+window.SeatCard(W,c)+'</span>';
 }
 function fan(a){
   return '<div class="fan '+(a.length>10?'many':'')+'">'+a.slice().sort((a,b)=>a-b).map(card).join('')+'</div>';
@@ -159,15 +164,15 @@ function draw(){
   const event=s.events.at(-1),notice=event?names()[event.seat]+' · '+actionText(event):'三人就座';
   const phase=playing?(p?names()[p.seat]+' · '+p.name+'　'+p.cards.length+' 张':names()[s.turn]+' 自由出牌'):
     blind?'发牌前 · 黑挖':'轮流叫分 · '+(s.bid?names()[s.owner]+' 叫 '+s.bid+' 分':'尚未叫分');
-  const pit=playing?fan(s.pit):'<div class="backs"><i></i><i></i><i></i><i></i></div>';
+  const pit=blind?'':playing?fan(s.pit):'<div class="backs">'+('<span class="tile">'+Cards.back+'</span>').repeat(4)+'</div>';
   const head=playing?'坑主 '+names()[s.owner]+' · '+W.unit(s)+' 分':blind?'先定 4 分':'四张坑牌';
   const note=blind?'看牌前直接独战两家':!playing?W.label(s.heart)+' 在'+names()[s.first]+'手中，最高叫 3 分':
     !p?(s.events.some(e=>e.phase==='play')?'两家都过，重新领出':'本桌由'+(rule().host?'坑主':W.label(s.heart)+' 持有人')+'先出'):
     (p.bomb?'只能用更大的炸弹':p.span>1?'同组数 · 顶张高于 '+W.faces[p.hi]:'同牌型 · 高于 '+W.faces[p.hi])+(rule().bomb&&!p.bomb?' 或炸弹':'');
   board.innerHTML='<div class="arena"><div class="opponents">'+seat((v+2)%3)+
-    '<div class="pit">'+pit+'<small>'+head+'</small></div>'+seat((v+1)%3)+'</div>'+
-    '<div class="center"><small class="notice">'+notice+'</small><h2>'+phase+'</h2>'+
-    (p?fan(p.cards):'<div class="pattern">◆</div>')+'<p>'+note+'</p></div></div>'+
+    seat((v+1)%3)+'</div>'+
+    '<div class="center"><div class="pit">'+pit+'<small>'+head+'</small></div>'+
+    '<small class="notice">'+notice+'</small><h2>'+phase+'</h2><p>'+note+'</p></div></div>'+
     '<div class="desk"><div class="strip">' + (window.SeatPlays?.(s,v,W,true)||'') + '<b>'+names()[v]+' · '+role(v)+(blind?'':'　'+s.hands[v].length+' 张')+'　'+points(W.totals(match)[v])+' 分</b>'+
     '<small>4 最小　K ‹ A ‹ 2 ‹ 3</small>'+(!blind?button('sort','理牌 · '+['升序','降序','同点'][sort]):'')+
     '</div><div id="hand"></div><div id="feedback" aria-live="polite"></div><div id="moves"></div></div>';
@@ -197,7 +202,7 @@ function controls(){
   $('#feedback').textContent=text;$('#moves').innerHTML=buttons;
 }
 function help(){
-  open('help','三分钟学挖坑',`
+  open('help','挖坑 · 玩法',`
     <h3>一人挖坑，两家联手</h3><p>一副牌去掉双王，三人各 16 张，余 4 张扣作坑牌。按一号 → 二号 → 三号循环。最小红桃（从 ♥4 起，落坑则顺延）先叫。可不叫，或比当前更高地叫 1、2、3 分。每人一次，3 分立定。全不叫由首叫者 1 分烂挖。</p>
     <p>坑主亮坑并收下，拿 20 张单打。联手任一人先走完，两人同赢。坑主先走完则独赢。首出不强制带红桃。</p>
     <h3>牌力从小到大</h3><p class="gold">4　5　6　7　8　9　10　J　Q　K　A　2　3</p>
@@ -207,7 +212,7 @@ function help(){
     <p>黑挖首局从一号开始，以后由上局首出者先选，首出仍看最小红桃。炸弹桌单组四条才是炸弹，炸弹间比点。各桌均保留连四。仅为本牌社选用的玩法组合。</p>
     <h3>怎样计分</h3><p>以叫分加花分或乘炸弹倍数得本局分值。坑主赢取或扣除两份，联手各反向一份。六局累计，个人最高分夺魁，同分并列。仅供娱乐。</p>
     <h3>操作</h3><p>再次点牌可撤选，连续点提示可换组合。理牌循环升序、降序和同点优先。键盘用左右选牌、空格切换、Enter 出牌、H 提示、P 过、Esc 暂停。叫分可按数字，0 跳过。B 随手记。同屏请轮流接手设备。</p>`,
-    button('back',match?'继续游戏':'知道了','primary'));
+    button('back','知道了','primary'));
   window.ArcadeSolo?.guide?.('#caption');
 }
 function log(){
@@ -246,6 +251,7 @@ function command(cmd,c){
   if(cmd==='menu'){close();return home()}
   if(cmd==='launch')return launch();
   if(cmd==='cancel'){close();return confirmBack==='pause'?pause():home()}
+  if(cmd==='back'&&layer==='help'){back();if(!layer)$('[data-do=help]').focus();return}
   if(cmd==='back'||cmd==='reveal')return back();
   if(cmd==='restart')return ask(match.rounds,true);
   if(cmd==='next'){
@@ -296,6 +302,7 @@ $('#app').addEventListener('click',e=>{
   if(b&&!b.disabled)command(b.dataset.do,Number(b.dataset.card));
 });
 window.addEventListener('keydown',e=>{
+  if(layer==='help'&&e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();return command('back')}
   if(!match||layer||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||
     e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable],dialog,[role=dialog]')||
     document.querySelector('dialog[open]'))return;

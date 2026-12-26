@@ -112,7 +112,17 @@ function saveSettings(){
   prefs=next;save('options',JSON.stringify(prefs));
   homeView();modal.close();
 }
-function manual(){
+function manual(trigger){
+  // The table menu and guide reuse the same dialog. Restore the menu only
+  // when the player closes its guide, never on a transition to results.
+  if(modal.contains(trigger)){
+    modal.addEventListener('close',()=>{
+      if(!play.hidden&&!modal.open){
+        menu();
+        modal.querySelector('[data-do=help]').focus();
+      }
+    },{once:true});
+  }
   const o=state?.opts||prefs;
   dialog('干瞪眼 · 玩法','<div class="instructions"><h3 data-manual>先出完就赢</h3>'+
     '<p>2 至 4 人用一副牌（54 张），5 至 6 人用两副牌（108 张），电脑也算人数。庄家 6 张，其他人 5 张。庄家先出，从右手边开始逆时针接牌。上一局赢家坐庄。</p>'+
@@ -150,7 +160,7 @@ function lobbyView(){
     const u=users[i],bot=!u&&i<o.fill;
     return '<div class="chair '+(!u?'empty':'')+'">'+(u?C.avatar(u.face):'<i>'+icon(bot?'bot':'plus')+'</i>')+
       '<b>'+esc(u?.name||(bot?'电脑补位':'空位'))+'</b><small>'+
-      (!u?'':!u.online?'重连中':u.host?'房主':u.seat===state.me?'我':'已就位')+'</small></div>';
+      (!u?'':!u.online?'重连中':u.host?(u.seat===state.me?'房主 · 我':'房主'):u.seat===state.me?'我 · 已就位':'已就位')+'</small></div>';
   }).join('');
   lobby.innerHTML='<div class="panel room"><div class="head"><h2>房间 <strong>'+code+'</strong></h2>'+
     btn('invite',icon('copy')+'复制邀请')+'</div>'+
@@ -228,7 +238,11 @@ function receive(m){
   if(changed)pending=false;
   state=m;joining=null;if(m.ticket!==prev?.ticket)save('ticket',m.ticket,true);
   $('#linkState').hidden=true;
+  if(prev?.game?.phase==='end'&&m.game?.phase!=='end')final.replaceChildren();
   if(!m.game){
+    if(prev?.game){
+      for(const key of ['#hand','#seats','#me','#center'])$(key).replaceChildren();
+    }
     screen(lobby);lobbyView();return;
   }
   if(m.game.phase==='end'){

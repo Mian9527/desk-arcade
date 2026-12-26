@@ -10,6 +10,14 @@ const nickname=s=>typeof s==='string'?Array.from(s.normalize('NFKC')
 const playable=r=>r.game?.phase==='play';
 const present=r=>r.users.every(u=>u.ws);
 const available=r=>r.users.length>=2&&present(r)&&(!r.game||r.humans===r.users.length);
+// These tables display the completed result under the original seat names,
+// including games with a custom reveal or no public hands at all.
+const namedResults=new Set([
+  'xiangqi','weiqi','chess','shogi','draughts','gomoku','morris','oware','tavli','ur',
+  'anqi','feiqi','tiaoqi','douqi','junqi','reversi','fourline',
+  'domino','holdem','sihuse','tianjiu','dazi','zipai','paohuzi','twentyfour',
+  'shisanzhang','zhajinhua','douniu','rainbow','accord','pawpark','yacht'
+]);
 
 function settings(spec,input={},base={}){
   const opts={};
@@ -35,6 +43,7 @@ function frame(g){
   // Only a naturally completed deal may publish every hand. Disconnects
   // and concessions end the room without producing a new engine frame.
   if(f.finish&&f.reveal)f.showdown=f.reveal();
+  if(f.finish)g.finishedByEngine=true;
   g.frame=f;g.phase=f.finish?'end':'play';g.turn=f.turn;g.round=f.round;
   g.winner=f.winner;
 }
@@ -80,7 +89,7 @@ class OnlineRooms{
     const {op}=m,spec=this.spec,r=ws.cabinet;
     if(op==='info'){
       const {max,help,options,kind,realtime,cooperative}=spec;
-      return send(ws,{type:'info',max,min:spec.min,help,options,kind,realtime:!!realtime,cooperative:!!cooperative});
+      return send(ws,{type:'info',max,min:spec.min,help,options,modeSeats:spec.modeSeats,kind,realtime:!!realtime,cooperative:!!cooperative});
     }
     if(!r){
       if(op==='local'&&spec.localGame){
@@ -148,7 +157,9 @@ class OnlineRooms{
     }
     if(u!==owner(r))throw Error('请由房主操作');
     if(op==='settings'&&!r.game){
-      r.opts=settings(spec,m.opts,r.opts);
+      const next=settings(spec,m.opts,r.opts);
+      if(spec.modeSeats&&r.users.length>spec.modeSeats[next.mode])throw Error('当前人数超过所选桌规上限');
+      r.opts=next;
       return this.advance(r);
     }
     if(op==='lobby'&&r.game?.phase==='end'){
@@ -181,7 +192,9 @@ class OnlineRooms{
       r=this.rooms.get(String(m.code));
       if(!r)throw Error('没有找到这个房间，请核对游戏和房号');
       if(r.game)throw Error('已经开局，请等房主返回房间');
-      if(r.users.length>=this.spec.max)throw Error('房间已满');
+      // Dynamic tables can grow as players join. Only explicitly fixed
+      // modes (such as Shangyou's three-player table) limit the lobby.
+      if(r.users.length>=(this.spec.modeSeats?.[r.opts.mode]??this.spec.max))throw Error('房间已满');
       if(r.users.some(u=>u.name===name))throw Error('昵称重复，请换一个');
     }else{
       r={code:this.code(),game:null,users:[],rev:0,opts:settings(this.spec,m.opts)};
@@ -286,6 +299,11 @@ class OnlineRooms{
   }
   sync(r,changedSeat){
     const host=owner(r),users=r.users.map(u=>({name:u.name,face:u.face,seat:u.seat,online:!!u.ws,auto:u.auto,host:u===host}));
+    // A forced finish never passes through frame(). Preserve public names
+    // separately from the current occupants without publishing more cards.
+    const g=r.game;
+    if(g?.finishedByEngine&&(g.frame.keepSeatNames&&g.frame.showdown||namedResults.has(this.id)))
+      g.finalNames??=Array.from({length:r.count},(_,i)=>users.find(u=>u.seat===i)?.name??null);
     if(r.game?.driver.nextBot&&this.recordBot){
       for(let i=0;i<r.count;i++)if(!users.some(u=>u.seat===i))
         this.recordBot(r,{type:'room',code:r.code,rev:r.rev,me:i,users,opts:r.opts,count:r.count,game:view(r.game,i)});
@@ -298,7 +316,7 @@ class OnlineRooms{
     for(const u of r.users)if(u.ws){
       if(changedSeat!==undefined&&u.seat!==changedSeat&&u.seat!==r.game.frame.observer)continue;
       sendRoom(u.ws,{type:'room',code:r.code,rev:r.game?.seatRevs?.[u.seat]??r.rev,me:u.seat,ticket:u.ticket,host:u===host,
-        users,opts:r.opts,ready:available(r)&&r.users.length>=(this.spec.min??2),count:r.game?r.count:this.spec.seats?.(r.opts,users.length)??this.spec.max,
+        users,finalNames:g?.finalNames,opts:r.opts,ready:available(r)&&r.users.length>=(this.spec.min??2),count:r.game?r.count:this.spec.seats?.(r.opts,users.length)??this.spec.max,
         game:r.game?view(r.game,u.seat):null});
       if(playable(r)&&r.game.driver.replay&&u.ws.sharedGame!==r.game.frame.board.seed){
         u.ws.sharedGame=r.game.frame.board.seed;

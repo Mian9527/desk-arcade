@@ -3,6 +3,7 @@
 const E=window.Jinma,$=id=>document.getElementById(id),root=$('main'),sheet=$('sheet');
 const key='jinma.session.v1',pref='jinma.sound';
 globalThis.window?.ArcadeSolo?.track?.('tiles',()=>game);
+globalThis.ArcadeTable?.watch(()=>({state:game,engine:E,names:E.names}));
 let game=null,mode='push',wind=false,sound=true,ctx,fast=false,screen='menu',overlay='',timer;
 let selected=-1,reverse=false,tip='',suggested=-1;
 function warn(message){$('warning').textContent=message}
@@ -74,13 +75,13 @@ function help(){
     push:`<p>无须报听，可接炮、一炮多响。开桌前可切换带风。过胡后，到下次摸牌前不能再接同张。手里三张却选碰，之后不得补杠。</p>
     <p>每位未胡者向每位赢家付分。接炮 / 自摸分别为平胡 1 / 2，清一色、一条龙、七对 3 / 9，清龙、清七对、豪华七对 6 / 18，清豪七对、十三幺 9 / 27。取最高档。七对含四张相同为豪华，十三幺需带风，集齐所有一九和字牌再配一个重复。</p>
     <p>杠独立结算，荒庄也算。明杠出牌者付 3，补杠各付 1，暗杠各付 2。摸尽为止，首位胡家接庄，荒庄连庄。</p>`,
-    four:`<p>金标是首抓的四张立牌，平时不能打。碰杠能用，至少留一张。能听时选带「听」的立牌，按「扣牌报听」，其余立牌照常参与组牌。只认基本胡型，放过接炮本局再不能胡。</p>
+    four:`<p>手牌左侧标「立」的是首抓的四张立牌，平时不能打。碰杠能用，至少留一张。能听时选带「听」的立牌，按「扣牌报听」，其余立牌照常参与组牌。只认基本胡型，放过接炮本局再不能胡。</p>
     <p>每家付底 1，赢家是庄家 +1，万筒条恰好两门 +1，嵌张或边张 +1，青龙 +20。自摸翻倍。未听点炮者再单独多付 1。</p>`,
     jin:`<p>万、筒、条须缺至少一门（含副露，字牌不限），再扣一张报听，俗称上架。能胡别人补杠的牌。过胡须等自己再摸才解禁。未听点炮 +1 且一人包三家，否则各付一份。</p>
     <p>底 2。门清接炮、断幺、庄家各 +1，单钓、嵌张、边张只取一项 +1。碰碰胡 +5，七对 +7，清一色、一条龙各 +10，清龙合计 +20，字一色 +20。可叠加，自摸翻倍。</p>`
   };
   modal('help',`<h2>山西麻将 · 玩法</h2>
-    <h3 data-manual>先学这一手</h3><p>你先坐庄。摸牌后选一张，再点一次或按「出牌」。保留同花相邻牌和对子，先舍孤张。点「提示」看建议，理牌可切换升降序。</p>
+    <h3 data-manual>先学这一手</h3><p>你先坐庄。摸牌后选一张，再点一次或按「打出」。保留同花相邻牌和对子，先舍孤张。点「提示」看建议，理牌可切换升降序。</p>
     <div class="sample">${[0,1,2,12,12,12,19,20,21,5,6,7,25,25].map(t=>tile(t)).join('')}</div>
     <p>凑四组和一对将。每组是同门连续三张、三张相同或杠。上例为三顺一刻加一对。别人出牌可碰、明杠或胡，不能吃。碰完直接打牌。自摸四张可暗杠，碰后再摸同张可补杠，杠后从尾部补摸。过碰须等再摸才能碰同张。</p>
     <h3>${E.modes[id].name}怎么算</h3>${rules[id]}
@@ -91,7 +92,7 @@ function help(){
 }
 function pause(){
   if(screen!=='play'||overlay)return;
-  modal('pause','<small>'+title(game)+' · 第 '+game.round+' 局</small><h2>茶歇片刻</h2><p>牌局已暂停，返回后从当前行动继续。</p><div class="row">'+btn('back','继续游戏','primary')+btn('restart','重新开桌')+'</div>'+btn('menu','回到选桌','wide'));
+  modal('pause','<small>'+title(game)+' · 第 '+game.round+' 局</small><h2>茶歇片刻</h2><p>牌局已暂停，返回后从当前行动继续。</p><div class="row">'+btn('back','继续游戏','primary')+btn('restart','重新开桌')+'</div>'+btn('leave','回到选桌','wide'));
 }
 function tile(t,cls='',idx=-1,badge=''){
   const name=t<0?'暗牌':E.label(t),tag=idx<0?'span':'button';
@@ -105,7 +106,7 @@ function melds(i){
 function seat(i){
   const g=game,p=g.ps[i],lit=g.turn===i;
   return `<div class="seat s${i} ${lit?'lit':''}"><div class="name"><b>${'东南西北'[(4+i-g.dealer)%4]}</b> ${E.names[i]} ${i===g.dealer?'<em>庄</em>':''} ${p.ready?'<em>听</em>':''} <strong>${num(g.totals[i])}</strong></div>
-   <div class="sets">${melds(i)}${i?'<span role="img" class="backs" aria-label="手牌 '+E.all(p).length+' 张">'+'<i></i>'.repeat(E.all(p).length)+'</span>':''}</div>
+   <div class="sets">${melds(i)}${i?'<span role="img" class="backs" aria-label="手牌 '+E.all(p).length+' 张">'+tile(-1).repeat(E.all(p).length)+'</span>':''}</div>
    <div class="river">${(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')}${p.river.map((t,j)=>tile(j===p.cover?-1:t,g.last?.from===i&&j===p.river.length-1&&!g.added?'fresh':'')).join('')}</div></div>`;
 }
 let rack=[],options=[];
@@ -157,7 +158,7 @@ function panel(){
       buttons+=btn('move',actName(a),(a.k==='pass'?'':a.k==='win'||a.k==='ready'?'red':'primary')+(suggested===i?' suggest':''),'data-id="'+i+'"');
     });
     if(!buttons&&g.phase==='play')buttons=btn('noop','出牌','','disabled');
-    if(options[0].k==='win')caption='牌成了！'+(g.phase==='ron'&&g.mode==='four'?' 过则本局禁胡':'');
+    if(options[0].k==='win')caption=(g.phase==='ron'?'可胡 '+E.names[g.last.from]+' 的'+E.label(g.last.t):'牌成了！')+(g.phase==='ron'&&g.mode==='four'?' 过则本局禁胡':'');
   }
   let waiting='';
   if(p.ready){
@@ -199,17 +200,28 @@ function hint(){
   render();
 }
 function select(i,commit){
-  if(game.turn||game.phase!=='play')return;
+  if(game.turn||game.phase!=='play'||game.ps[0].ready){
+    const status=root.querySelector('.prompt [role="status"]');
+    if(!status)return;
+    let message;
+    if(game.turn)message='请等待'+E.names[game.turn]+'行动';
+    else if(game.phase!=='play')message='请先回应'+E.names[game.last.from]+'的'+E.label(game.last.t)+(game.phase==='ron'&&game.mode==='four'?' · 过则本局禁胡':'');
+    else message=options[0].k==='win'?'已报听，请自摸胡牌':'已报听，自动打出摸牌';
+    status.firstChild.textContent=message;
+    return;
+  }
   if(commit&&selected===i){
     const a=options.findIndex(x=>x.k==='drop'&&isFor(x,rack[i]));
     if(a>=0){move(a);return}
+    tip=options.some(x=>x.k==='ready'&&isFor(x,rack[i]))?'请按「扣牌报听」，立牌不能直接打出':'此立牌不能打出，请选普通牌';
+    render();return;
   }
   reset();selected=i;render();
 }
 function scores(){
-  return '<div class="ledger"><div><b>局</b>'+E.names.map(n=>'<b>'+n+'</b>').join('')+'</div>'+
+  return '<div class="ledger"><div><b>局 / 分</b>'+E.names.map(n=>'<b>'+n+'</b>').join('')+'</div>'+
     game.history.map((h,j)=>'<div><span>'+(j+1)+'</span>'+h.delta.map((v,i)=>'<span class="'+(h.wins.includes(i)?'gold':'')+'">'+num(v)+'</span>').join('')+'</div>').join('')+
-    '<div><b>总分</b>'+game.totals.map(x=>'<b>'+num(x)+'</b>').join('')+'</div></div>';
+    '<div><b>累计分</b>'+game.totals.map(x=>'<b>'+num(x)+'</b>').join('')+'</div></div>';
 }
 function result(){
   globalThis.ArcadeShowdown?.solo(game,E,E.names,{tiles:true});
@@ -218,7 +230,7 @@ function result(){
   const rank=1+g.totals.filter(v=>v>g.totals[0]).length;
   const outcome=g.wins.includes(0)?'你胡了':!g.wins.length?'荒庄':g.wins.map(i=>E.names[i]).join('、')+'胡牌';
   root.innerHTML=`<article class="report"><small>${title(g)}　·　第 ${g.round} 局</small>
-    <h2>${outcome}　<span>${num(r.delta[0])} 分</span></h2>
+    <h2>${outcome}　<span>本局 ${num(r.delta[0])} 分</span></h2>
     ${r.hands.map(h=>`<h3>${E.names[h.i]} · ${h.kind} ${E.label(h.t)} ${h.kind==='自摸'?'':' · '+E.names[g.last.from]+' 点炮'}</h3><div class="sample">${melds(h.i)}${h.a.slice().sort((a,b)=>a-b).map(t=>tile(t)).join('')}${tile(h.t,'fresh')}</div>`).join('')}
     ${r.lines.map(s=>'<p>'+s+'</p>').join('')||'<p>可摸牌已尽，本局不计分。</p>'}
     ${scores()}
@@ -247,6 +259,9 @@ function click(ev){
     case 'restart':ask(game.limit);break;
     case 'again':start(game.limit);break;
     case 'next':E.next(game);save();play();break;
+    case 'leave':
+      modal('leave','<h2>离开当前牌桌？</h2><p>回到选桌后可继续存档，另开新桌会覆盖当前进度。</p><div class="row">'+btn('cancelLeave','取消')+btn('menu','回到选桌','primary')+'</div>');break;
+    case 'cancelLeave':close();pause();break;
     case 'menu':menu();break;
     case 'pause':pause();break;
     case 'back':back();break;
@@ -260,6 +275,7 @@ function click(ev){
 }
 for(const el of [document.querySelector('header'),root,sheet])el.addEventListener('click',click);
 window.addEventListener('keydown',ev=>{
+  if(overlay==='leave'&&ev.key==='Escape'){close();pause();return}
   if(screen!=='play'||overlay||ev.repeat||ev.isComposing||ev.ctrlKey||ev.altKey||ev.metaKey||ev.defaultPrevented||
      ev.target.closest?.('input,textarea,select,button,a,[contenteditable],dialog,#arcade-chat')||document.querySelector('dialog[open]'))return;
   if(ev.code==='KeyP')pause();

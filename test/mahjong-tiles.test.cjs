@@ -21,6 +21,26 @@ test('麻将馆 · 各桌按牌名共用四川牌面，六筒上二绿下四红�
   assert.equal(face('红中'),face('中'));
   assert.equal(new Set([...'东南西北中发白春夏秋冬梅兰竹菊'].map(face)).size,15);
 });
+test('麻将馆 · 风牌、箭牌、四季和四君子花牌使用同一套确认字图',()=>{
+  const {face}=window.MJTiles;
+  assert.equal(face('红中'),face('中'));
+  assert.match(face('中'),/fill-rule="evenodd"/);
+  for(const [short,long] of Object.entries({东:'东风',南:'南风',西:'西风',北:'北风',发:'发财',白:'白板'})){
+    assert.equal(face(short),face(long));
+  }
+  for(const name of '春夏秋冬'){
+    assert.match(face(name),new RegExp('fill="#bd1c25"[^>]*>'+name+'<'));
+    assert.match(face(name),/#15472b|#1a542e/);
+    assert.match(face(name),/#fff6dc/);
+  }
+  for(const name of '梅兰竹菊'){
+    assert.match(face(name),new RegExp('fill="#20457b"[^>]*>'+name+'<'));
+    assert.match(face(name),/#15472b|#1a542e/);
+  }
+  const drawings=[...'春夏秋冬梅兰竹菊'].map(k=>face(k).replace(/<text.*?<\/text>/,''));
+  assert.equal(new Set(drawings).size,8);
+});
+
 const rods=n=>[...tile(17+n).matchAll(/class="bamboo" transform="translate\((\d+) (\d+)\)/g)].map(m=>[+m[1],+m[2]]);
 test('四川麻将牌面 · 每张牌有独立名称和图案，条子笔画数与点数一致',()=>{
   const all=Array.from({length:28},(_,i)=>tile(i));

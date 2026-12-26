@@ -5,19 +5,21 @@
   const names = ['你','赤尾','青鹭','夜枭'], faces = ['swan','fox','heron','owl'];
   const levels = ['悠闲','认真','老练'];
   const modes = {quick:'快速一副',match:'百分整场'};
-  const suits = ['梅花','方块','黑桃','红心'], icons = ['clubs','diamonds','spades','hearts'];
+  const suits = ['梅花','方块','黑桃','红心'];
   const dirs = ['不传牌','向左传','向对面传','向右传'];
   const seats=[0,1,2,3], key='hearts.table.v1';
   const rank = c=>({11:'J',12:'Q',13:'K',14:'A'}[H.rank(c)] || H.rank(c));
   const label = c=>suits[H.suit(c)]+rank(c);
   const art = (name,cls='')=>`<svg class="${cls}" aria-hidden="true"><use href="art.svg#${name}"/></svg>`;
-  const pip = c=>art(icons[H.suit(c)],'pip');
   const red = c=>H.suit(c)%2 ? 'red' : '';
-  const mini = c=>`<span class="mini ${red(c)}" aria-label="${label(c)}">${pip(c)}${rank(c)}</span>`;
+  const mini = c=>`<span class="mini ${red(c)}" aria-label="${label(c)}">${window.SeatCard(H,c)}</span>`;
   const button = (id,text,cls='',extra='')=>`<button data-do="${id}" class="${cls}" ${extra}>${text}</button>`;
   const numbered = g=>g.history.length+Number(!['round','done'].includes(g.phase));
   const summary = g=>`${modes[g.mode]} · 第 ${numbered(g)} 副 · ${levels[g.level]}`;
   globalThis.window?.ArcadeSolo?.track?.('table',()=>g);
+  // 本副收墩即时记罚分，累计等副末处理全收后才更新。
+  const seatScore=i=>'本副 '+g.raw[i]+(g.mode==='match'?'\n累计 '+g.total[i]:'');
+  globalThis.ArcadeTable?.watch(()=>({state:g,engine:H,names,scores:seatScore}));
   let g=null, playing=false, selected=[], suggestion=null, timer, modal='', audio, cursor, replayAt=0;
   let sound=true, fast=false, level=1, stats={}, damaged=false;
   const active = on=>window.ArcadeSolo?.active(on);
@@ -121,11 +123,8 @@
     render();
   }
   function card(c) {
-    const fig=({11:'heron',12:'swan',13:'owl'})[H.rank(c)];
-    const corner=`<span>${rank(c)}${pip(c)}</span>`;
-    return `<span class="face ${red(c)}">${corner}
-      <i class="${fig?'royal':''}">${fig?art(fig):pip(c)}</i>
-      ${corner}${H.points(c)?`<b>+${H.points(c)}</b>`:''}</span>`;
+    return '<span class="face '+red(c)+'">'+window.SeatCard(H,c)+
+      (H.points(c)?'<b>+'+H.points(c)+'</b>':'')+'</span>';
   }
   function seat(i) {
     const now=g.turn===i;
@@ -133,9 +132,9 @@
     const n=g.hands[i].length;
     return `<div class="seat seat${i} ${now?'now':''}">
       ${art(faces[i],'avatar')}<div><strong>${names[i]}</strong>
-      <small>本副 ${g.raw[i]}${g.mode==='match' ? '　累计 '+g.total[i] : ''}</small>
+      <small>${seatScore(i).replace('\n','　')}</small>
       ${voids ? `<small class="void">缺${voids}</small>`:''}</div>
-      ${i&&n ? `<div class="fan" aria-hidden="true">${art('back')}${art('back')}${art('back')}<b>${n}</b></div>`:''}
+      ${i&&n ? `<div class="fan" aria-hidden="true"><i class="gdy-back"></i><i class="gdy-back"></i><i class="gdy-back"></i><b>${n}</b></div>`:''}
     </div>`;
   }
   function moves() {
@@ -174,7 +173,8 @@
   function desk() {
     const allowed=moves(), phase=g.phase, [prompt,sub]=message();
     const mark=phase==='ready' ? g.passed[4-g.dir] : selected;
-    const tip=suggestion ? suggestion.why : sub;
+    const tip=suggestion ? suggestion.why :
+      phase==='pass' && selected.length===3 ? '点已选牌撤回，或确认传牌' : sub;
     const hint=allowed.length ? button('hint','提示') : '';
     const primary=phase==='pass' ? button('pass','确认传牌','gold',selected.length===3?'':'disabled') :
       phase==='ready' ? button('go','开始出牌','gold') :
@@ -199,7 +199,7 @@
         const sel=mark.includes(c), ok=allowed.includes(c);
         return `<div class="holder">${button('card',card(c),
           'tile'+(sel?' selected':'')+(suggestion?.cards.includes(c)?' suggested':'')+(!ok&&allowed.length?' dim':''),
-          `aria-label="${label(c)}" ${phase==='pass'?`aria-pressed="${sel}"`:''} data-id="${c}" ${ok?'':'disabled'}`)}</div>`;
+          `aria-label="${label(c)}${H.points(c)?`，罚 ${H.points(c)} 分`:''}" ${phase==='pass'?`aria-pressed="${sel}"`:''} data-id="${c}" ${ok?'':'disabled'}`)}</div>`;
       }).join('')}</div>
     </section>`;
   }
@@ -255,7 +255,11 @@
     if(g.phase==='play') return commit(c);
     if(selected.includes(c)) selected=selected.filter(x=>x!==c);
     else if(selected.length<3) selected.push(c);
-    else {chime(220);return;}
+    else {
+      $('.guide p').textContent='已选满三张，点已选牌撤回后再换';
+      chime(220);
+      return;
+    }
     chime(392+selected.length*50);
     suggestion=null;
     desk();

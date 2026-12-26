@@ -22,6 +22,7 @@
     }
   }
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>g);
+  globalThis.ArcadeTable?.watch(()=>({state:g,engine:E,names:names}));
   let g=null,city='ji',opts={ji:{},qing:{},yan:{}},mode='home',overlay='',timer;
   let selected=-1,msg='',suggestion=-1,moves=[],tidy=true,fast=false;
   let sound=read('sound')!=='off',audio;
@@ -64,7 +65,7 @@
     clearTimeout(timer);mode='home';g=null;overlay='';status();
     const r=E.rules(city,opts[city]);
     const options={ji:[],qing:[['wild','带混'],['float','带飘'],['eyes','二五八将']],yan:[['flowers','补花'],['eyes','二五八将']]}[city];
-    home.innerHTML=`<div class="art"></div><div class="welcome">
+    home.innerHTML=`<div class="welcome">
       <div class="kicker">山 海 之 间　 /　四 人 桌</div>
       <h1>山东麻将</h1><p>一人对三家电脑　·　家庭娱乐积分</p>
       <div class="cities">${Object.keys(E.cities).map(c=>button('city-'+c,`<b>${E.cities[c].name}</b><small>${desc[c]}</small>`,city===c?'on':'')).join('')}</div>
@@ -87,11 +88,11 @@
   }
   function help(){
     const r=g?.r||E.rules(city,opts[city]);
-    popup('help','从第一手开始',`<p class="accent">${r.name}桌　${summary(r)}</p>
+    popup('help','山东麻将 · 玩法',`<p class="accent">${r.name}桌　${summary(r)}</p>
     <h3>凑四组，留一对</h3>
     <div class="demo">${[0,1,2,12,13,14,27,27,27,19,19,19,7,7].map((t,i)=>face(t,[3,6,9,12].includes(i)?'gap':'')).join('')}</div>
     <p>同门连号三张叫顺子，三张相同叫刻子。字牌不连号。上图是两顺两刻配八万将。四张同牌开杠也算一组，杠后从尾补摸。七对、十三幺另胡，不限将。</p>
-    <p>你先坐庄，自动摸牌。点一张预览，再点同张或“打出”。右端分开的牌是新摸牌。键盘 ← → 选牌，回车打出，H 提示，空格过，Esc 暂停。报听须另点按钮，锁牌后只能摸打或胡。听口按已见牌估算，余张包含别人手里和牌尾。</p>
+    <p>你先坐庄，自动摸牌。点一张预览，再点同张或“打出”，点“取消选牌”可收回选择。右端分开的牌是新摸牌。键盘 ← → 选牌，回车打出，H 提示，空格过，Esc 暂停。报听须另点按钮，锁牌后只能摸打或胡。听口按已见牌估算，余张包含别人手里和牌尾。</p>
     <p>只有下家可吃。各家都可碰或杠。胡优先，其次碰杠，最后吃，同级从下家起截胡。碰后摸到第四张可补杠，别人可抢胡。未报听也能胡。</p>
     <h3>三地桌规</h3>
     <p><b>济南</b>　144 张，七墩留尾。二五八将。明楼须余墙至少 16 张，亮手、自摸翻倍。点炮付三份，抢杠按自摸分摊。同一家供给赢家三组时由其包三份。庄胜连庄，否则轮庄。</p>
@@ -115,7 +116,7 @@
   }
   function seat(i){
     const p=g.p[i],open=p.locked&&g.r.city!=='qing';
-    const recent=p.river.slice(-12);
+    const recent=p.river;
     const mark=g.last&&!g.last.rob&&g.last.from===i;
     const backs=Array(p.hand.length).fill(-1);
     return `<section class="seat seat${i} ${g.actor===i?'turn':''}">
@@ -166,7 +167,7 @@
     }
     return `<div class="notice" role="status">${tip}</div>
       <div class="actions">${button('sort',tidy?'摸牌序':'理牌')}
-      ${moves.length?button('hint','提示'):''}${extra}
+      ${moves.length?button('hint','提示'):''}${selected>=0?button('clear','取消选牌'):''}${extra}
       ${moves.some(x=>x.k==='打')?`<button class="gold" data-do="move-${play}" ${play<0?'disabled':''}>打出${play<0?'':' '+label(t)}</button>`:''}</div>
       <div class="hand">${hand()}</div>`;
   }
@@ -202,9 +203,9 @@
     const text=a<0?'<p>无人胡牌，本局零分。</p>':`<div class="demo win">${sets(g.p[a],false)}${faces(E.sorted(b.hand.slice(0,-1)))}${face(b.tile,'gap fresh')}</div>
       <p>${b.items.map(([k,n])=>k+' '+n).join(' ＋ ')}　${b.times.map(([k,n])=>k+' ×'+n).join('　')}</p>
       <p class="accent">每份 ${b.unit} 分　·　${b.reason.join('，')}</p>`;
-    popup('end',head,text+`<table><thead><tr><th>座位</th>${names.map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>
-      ${g.history.map((x,i)=>`<tr><td>${i+1} · ${x.how}</td>${x.delta.map(n=>'<td>'+signed(n)+'</td>').join('')}</tr>`).join('')}
-      <tr class="accent"><th>总分</th>${g.scores.map(n=>'<th>'+signed(n)+'</th>').join('')}</tr></tbody></table>
+    popup('end',head,text+`<table><thead><tr><th>得分（分）</th>${names.map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>
+      ${g.history.map((x,i)=>`<tr><td>${i===g.history.length-1?'本局':i+1} · ${x.how}</td>${x.delta.map(n=>'<td>'+signed(n)+'</td>').join('')}</tr>`).join('')}
+      <tr class="accent"><th>累计（分）</th>${g.scores.map(n=>'<th>'+signed(n)+'</th>').join('')}</tr></tbody></table>
       ${done&&g.total>1?'<h3>联赛冠军　'+first.map(i=>names[i]).join('、')+'</h3>':''}`,
       button('menu','返回选桌')+button(done?'again':'next',done?'再来一场':'下一局','gold'));
   }
@@ -237,10 +238,17 @@
   function pause(){
     if(mode!=='play'||overlay)return;
     popup('pause','牌局已暂停','<p>'+summary(g.r)+'</p><p>进度自动保存在这台设备上。返回选桌可切换桌规。</p>',
-      button('menu','返回选桌')+button('restart','重新开局')+button('resume','继续游戏','gold'));
+      button('leave','返回选桌')+button('restart','重新开局')+button('resume','继续游戏','gold'));
   }
   function back(){
     if(overlay==='end')return;
+    if(overlay==='help'){
+      overlay='';
+      if(mode==='play')loop();
+      else status();
+      document.querySelector('[data-do="help"]').focus({preventScroll:true});
+      return;
+    }
     if(overlay==='pause'||overlay==='record'){overlay='';loop();return}
     overlay='';
     if(mode==='home')menu();
@@ -261,6 +269,8 @@
     if(k==='help')return help();
     if(k==='pause')return pause();
     if(k==='back'||k==='resume')return back();
+    if(k==='leave')return popup('leave','返回选桌？','<p>当前牌局将暂停。可从选桌页继续已保存的进度。</p>',
+      button('back','取消')+button('menu','确认返回','gold'));
     if(k==='menu')return menu();
     if(k==='city'){city=x;menu();return}
     if(k==='opt'){opts[city][x]=!E.rules(city,opts[city])[x];menu();return}
@@ -276,7 +286,7 @@
     if(mode!=='play'||overlay)return;
     if(k==='record')return record();
     if(k==='speed'){fast=!fast;loop();return}
-    if(k==='sort'){tidy=!tidy;selected=suggestion=-1;msg='';refresh();return}
+    if(k==='sort'||k==='clear'){if(k==='sort')tidy=!tidy;selected=suggestion=-1;msg='';refresh();return}
     if(!moves.length)return;
     if(k==='tile')return select(n);
     if(k==='move')return act(n);
@@ -293,6 +303,9 @@
     b.blur();dispatch(b.dataset.do);
   });
   window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!e.defaultPrevented&&!e.repeat&&['leave','confirm','record','pause'].includes(overlay)&&panel.contains(e.target)){
+      e.preventDefault();return back();
+    }
     if(e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||
       e.target.closest?.('#arcade-chat,input,textarea,select,button,a,[contenteditable],dialog')||document.querySelector('dialog[open]'))return;
     if(overlay||mode!=='play')return;
@@ -303,9 +316,15 @@
     if(e.code==='KeyH')dispatch('hint');
     else if(e.code==='Space'){
       const pass=moves.findIndex(x=>x.k==='过');
-      if(pass<0)return;
+      if(pass<0){
+        e.preventDefault();
+        msg='当前不能过，请选择手牌或其他可用操作。';refresh();return;
+      }
       act(pass);
-    }else if(e.key==='Enter'&&selected>=0)select(selected);
+    }else if(e.key==='Enter'){
+      if(selected>=0)select(selected);
+      else{msg=choices.length?'请先选择要打出的牌。':'请点击可用的操作按钮。';refresh()}
+    }
     else if(choices.length&&['ArrowRight','ArrowLeft'].includes(e.key)){
       const j=choices.indexOf(selected),dir=e.key==='ArrowRight'?1:-1;
       const i=choices[(j<0?(dir===1?0:choices.length-1):(j+dir+choices.length)%choices.length)];

@@ -165,7 +165,7 @@ test('unequal tribute assigns the bigger card to first place and its giver opens
 function controller(storage){
  const vm=require('node:vm'),fs=require('node:fs');
  const events={},nodes={},states=[];
- let pending;
+ let pending,read;
  function node(id){
   return nodes[id]??={hidden:false,innerHTML:'',replaceChildren(){this.innerHTML=''},
    querySelector(){return null},contains(){return true}};
@@ -175,8 +175,8 @@ function controller(storage){
   ArcadeSolo:{active(v){states.push(v)}}};
  const document={getElementById:node,addEventListener:listen,querySelector:()=>null};
  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/guandan/game.js'),'utf8'),
-  {window,document,localStorage:storage,setTimeout(fn){pending=fn},clearTimeout(){pending=null}});
- return {node,events,states,click(id){events.click({target:{closest:()=>({dataset:{do:id}})}})},
+  {ArcadeTable:{watch(fn){read=fn}},Cards:require('./deck-fixture.cjs')('guandan',window),window,document,localStorage:storage,setTimeout(fn){pending=fn},clearTimeout(){pending=null}});
+ return {node,events,states,table:()=>read(),click(id){events.click({target:{closest:()=>({dataset:{do:id}})}})},
   advance(){if(!pending)return false;pending();return true}};
 }
 test('controller: pause, resume, reload, two-seat cover, restart, storage denial',()=>{
@@ -207,4 +207,36 @@ test('controller: pause, resume, reload, two-seat cover, restart, storage denial
  }
  assert.equal(c.states.at(-1),false);
  assert.match(c.node('app').innerHTML,/再来一场/);
+});
+
+test('table uses partnership levels and leaves the cards at the seats',()=>{
+ const a=controller({getItem:()=>null,setItem(){}});
+ a.click('quick');
+ const {state,scores,scoreUnit}=a.table();
+ state.levels=[11,14];
+ assert.equal(scoreUnit,'级');
+ assert.deepEqual([0,1,2,3].map(scores),['J 级','A 级','J 级','A 级']);
+ state.owner=1;
+ state.target={kind:'two',main:8,cards:[1,24],as:[8,8]};
+ a.click('fast');
+ const center=a.node('app').innerHTML.match(/<div class="center">(.*?)<\/div>/s)[1];
+ assert.match(center,/东家 · 对子 8/);
+ assert.match(center,/配作 8/);
+ assert.doesNotMatch(center,/played|class="card|<svg/);
+});
+
+test('ordinary level cards and heart wilds keep distinct hand labels',()=>{
+ const a=controller({getItem:()=>null,setItem(){}});
+ a.click('quick');
+ const {state}=a.table();
+ state.hands[0]=[0,1,2,3,4,55];
+ a.click('sort');
+ const buttons=a.node('rack').innerHTML.match(/<button [^>]*data-card="[^"]+"[^>]*>.*?<\/button>/gs);
+ assert.equal(buttons.length,6);
+ for(const button of buttons){
+  const c=Number(button.match(/data-card="(\d+)"/)[1]);
+  const wild=G.wild(c,state.level),level=G.rank(c)===state.level;
+  assert.ok(button.includes(`aria-label="${G.name(c)}${wild?'逢人配':level?'级牌':''}"`));
+  assert.equal(button.match(/<small>(.*?)<\/small>/)?.[1],wild?'配':level?'级':undefined);
+ }
 });

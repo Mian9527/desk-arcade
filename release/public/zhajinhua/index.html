@@ -13,7 +13,6 @@
 <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
 <script defer src="/solo.js"></script>
 <script defer src="/room-entry.js"></script>
-<script defer src="/klondike/art.js"></script>
 <script defer src="/arcade-new.js"></script>
 <script defer src="engine.js"></script>
 <script defer src="cards.js"></script>
@@ -80,6 +79,11 @@
     <p class="muted tips">先看牌再决定跟不跟：闷牌每次只付 1 倍注，看牌后要付 2 倍 · 比牌要付双倍当前注，输的一方出局</p>
   </section>
 </main>
+<dialog id="leave" aria-labelledby="leaveTitle" aria-describedby="leaveNote">
+  <h2 id="leaveTitle"></h2>
+  <p id="leaveNote">本局尚未结束，离开后本桌筹码和局数将重置。</p>
+  <form method="dialog"><button autofocus value="cancel">取消</button><button value="leave" id="confirmLeave"></button></form>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle">炸金花 · 玩法</h2>
   <ul>
@@ -90,7 +94,6 @@
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>
-<svg id="deck" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
 <div id="toast" role="status"></div>
 </body>
 </html>

@@ -3,6 +3,15 @@
 const E=window.Daban, $=id=>document.getElementById(id), app=$('app');
 const preset=['草原桌','连珠桌'], seats=[0,1,2,3,4], names=['你','青隼','赤狐','白鹿','苍狼'];
 globalThis.window?.ArcadeSolo?.track?.('cards',()=>g);
+function totalsBySeat(){
+ return seats.map(i=>session.games.reduce((n,item)=>n+(item.result?.points[i]??0),0));
+}
+globalThis.ArcadeTable?.watch(()=>{
+ if(!g)return {state:g,scores:null};
+ const v=E.view(g,viewer);
+ return {state:g,engine:E,names:name,me:viewer,humans,scores:totalsBySeat(),scoreUnit:'分',
+  info:i=>g.finish.includes(i)?'第 '+(g.finish.indexOf(i)+1)+' 名':badge(i,v)};
+});
 let session,g,humans=1,extra=false,screen='menu',back='menu',timer,viewer=-1,selected=[],hint=-1,sorted=false;
 let speed=1,sound=true,audio,replace=0,cache={};
 function warn(msg){$('warning').hidden=false;$('warning').textContent=msg}
@@ -97,9 +106,11 @@ function pause(){
  btn('resume','继续对局','gold')+btn('restart','重开本局')+btn('menu','回到菜单'));
 }
 function help(){
- if(screen==='table')pause();
- back=screen;
- panel('help','草原牌谱',`<section class="rules">
+ const opener=document.querySelector('[data-do="help"]');
+ const dialog=document.createElement('dialog');
+ dialog.className='sheet help';
+ dialog.setAttribute('aria-labelledby','rules-title');
+ dialog.innerHTML=`<h2 id="rules-title">打大A · 玩法</h2><section class="rules" tabindex="0">
  <h3>一　亮A找同伴</h3>
  <p>两副共 108 张，随机起抓，逆时针发牌，前三席各 22 张，另两席各 21 张。本作整手发完从玩家 1 起依次询问。亮任一花色的 A 当主家，持另一张同花 A 的是搭档，其他三家是打方。同一人持两张就是独打。</p>
  <p>可只亮一张隐藏独打。无人亮则从起抓席找首位有 ♥A 的主家，被迫持双 ♥A 可交枪（−4，余家各 +1）。单亮后别家可亮同花一对 A 反主，改为明独打。明独打不能再反。定主后，另一张可亮明加倍并先出，否则主家先出。</p>
@@ -115,14 +126,23 @@ function help(){
  <p>任一方全走即结束。最先走的那位叫头游。全走方拿到头游才赢，否则和局。搭档局主方胜时按打方还剩几家计底分。打方胜时，主方两人未走计 3，只有主家未走计 2，只有搭档未走计 1。</p>
  <p>暗搭档局主家按底分的 2 倍、搭档 1 倍、每位打方 1 倍计输赢。明搭档局总分加倍，草原桌主方各 3 倍，连珠桌主家 4 倍、搭档 2 倍，打方各 2 倍。暗独打首出 +32，垫底 −32，其他和局，余家平摊；明独打翻倍。</p>
  <p>五局巡游累计最高者夺冠。仅本机娱乐分。两桌组合内蒙古流传的不同牌型与计分，不限定城市。快捷键 H 提示、Enter 出牌、空格 过、Esc 暂停。双人同屏请轮流看牌。</p>
- </section>`,btn('back','知道了','gold'));
- window.ArcadeSolo?.guide?.('.sheet.help>h2');
+ </section><button class="gold">知道了</button>`;
+ clearTimeout(timer);
+ document.body.append(dialog);
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclose=()=>{
+  dialog.remove();
+  if(screen==='table'&&g.turn>=humans)advance();
+  opener.focus({preventScroll:true});
+ };
+ window.ArcadeSolo?.guide?.('.sheet.help>h2',()=>dialog.close());
+ dialog.showModal();
 }
 function card(c,click=false){
  const r=E.rank(c),s=E.suit(c),big=E.ace(c,g.s),red=s===0||s===2||r===16;
  const label=E.labels[r],mark=E.suits[s]||'王',tag=click?'button':'span';
  return '<'+tag+' class="card '+(red?'red ':'')+(big?'big ':'')+(selected.includes(c)&&click?'picked':'')+'" '+
- (click?'data-do="card'+c+'" aria-pressed="'+selected.includes(c)+'"':'')+' aria-label="'+(big?'大A ': '')+(r>14?label+mark:mark+label)+'"><b>'+label+'</b><i>'+mark+'</i><em>'+(big?'★':r>14?'✦':mark)+'</em></'+tag+'>';
+ (click?'data-do="card'+c+'" aria-pressed="'+selected.includes(c)+'"':'')+' aria-label="'+(big?'大A ': '')+(r>14?label+mark:mark+label)+'">'+window.SeatCard(E,c)+(big?'<em>★</em>':'')+'</'+tag+'>';
 }
 function handMarkup(v){
  const cards=E.ordered(v.hand,g.s,sorted);
@@ -196,7 +216,8 @@ function draw(){
  <div class="rivals">${others.map(i=>seat(i,v)).join('')}</div>
  <div class="center">${prompt(v)}</div></section>
  <section class="rack">
- <div class="self">${window.SeatPlays?.(g,real,E,true)||''}<b>${name(real)}　${personal}　${v.counts[real]}张</b><span id="tip" role="status">${explain(v)}</span>${btn('sort',sorted?'按点数':'按组理牌','',!privateHand)}</div>
+ <div class="self">${window.SeatPlays?.(g,real,E,true)||''}<b>${name(real)}　${personal}　${v.counts[real]}张</b>${btn('sort',sorted?'按点数':'按组理牌','',!privateHand)}</div>
+ <span id="tip" role="status">${explain(v)}</span>
  <div class="hand">${privateHand?handMarkup(v)||'<p>你已出完 · 第 '+(g.finish.indexOf(real)+1)+' 名</p>':'<p>换手保护 · 手牌已隐藏</p>'}</div>
  <div id="bar" class="actions">${actionBar(v)}</div></section>`;
 }
@@ -239,10 +260,10 @@ function advance(){
   timer=setTimeout(()=>{if(screen==='table')act(action)},ms);
  }
 }
-function result(){
-  globalThis.ArcadeShowdown?.solo(g,E,name);
+function result(returning=false){
+ if(!returning)globalThis.ArcadeShowdown?.solo(g,E,name);
  const {points,unit,fold,split}=g.result,final=session.limit===session.games.length;
- const totals=seats.map(i=>session.games.reduce((n,item)=>n+item.result.points[i],0));
+ const totals=totalsBySeat();
  const solo=g.team.length===1, order=g.finish.map(name).join(' › ');
  const title=fold?'交枪收局':unit===0?'双方和局':unit>0?'大A方胜':'打方胜';
  const reason=fold?'被迫双红桃交枪，主家 −4，其余各 +1':solo?
@@ -253,7 +274,7 @@ function result(){
  <table><thead><tr><th>席位</th><th>身份</th><th>名次</th><th>本局</th><th>累计</th></tr></thead><tbody>${rows}</tbody></table>
  ${final&&session.limit===5?'<h3>巡游冠军 · '+seats.filter(i=>totals[i]===Math.max(...totals)).map(name).join('、')+'</h3>':''}`,
  btn(final?'again':'next',final?'再来一轮':'下一局','gold')+btn('record','牌迹')+btn('menu','回到菜单'));
- chime('end');
+ if(!returning)chime('end');
 }
 function record(){
  if(screen==='table')pause();
@@ -263,9 +284,9 @@ function record(){
 }
 function click(key){
  if(key==='sound'){sound=!sound;labelSound();store('sound',sound?'on':'off');chime('tap');return}
- if(key==='help'){if(screen==='help')return click('back');if(!['record','replace','restart'].includes(screen))help();return}
+ if(key==='help')return help();
  if(key==='menu')return menu();
- if(key==='back')return back==='menu'?menu():back==='result'?result():back==='gate'?advance():showPause();
+ if(key==='back')return back==='menu'?menu():back==='result'?result(true):back==='gate'?advance():showPause();
  if(key==='solo'||key==='duo'){humans=key==='solo'?1:2;return menu()}
  if(key.startsWith('preset')){extra=key.endsWith('1');return menu()}
  if(key.startsWith('new')){chime('call');return ask(+key.at(-1))}
@@ -290,7 +311,7 @@ function click(key){
  if(key==='play'&&selected.length)return act(selected);
  if(key==='hint'){
   const opts=E.choices(E.view(g));
-  if(!opts.length){selected=[];hint=-1}
+  if(!opts.length){$('tip').textContent='没有能管的牌，点「过」继续';return}
   else{hint=(hint+1)%opts.length;selected=opts[hint].cards.slice()}
  }else if(key==='clear'){selected=[];hint=-1}
  else if(key.startsWith('card')){
@@ -301,6 +322,11 @@ function click(key){
 }
 function showPause(){screen='table';pause()}
 document.addEventListener('click',event=>{
+ // The shared table guards the active board. These screens replace it entirely.
+ if((['paused','gate','restart'].includes(screen)||screen==='record'&&back==='paused')&&
+    event.target.closest?.('a[href="./"]')&&!window.confirm('本局尚未结束，离开会丢失未保存的操作。确认离开？')){
+  event.preventDefault();return;
+ }
  const button=event.target.closest?.('button[data-do]');
  if(button&&!button.disabled)click(button.dataset.do);
 });

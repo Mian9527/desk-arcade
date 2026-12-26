@@ -10,6 +10,10 @@
   const mode=t=>t?t+' 分赛':'单局';
   const title=s=>E.tables[s.table][0]+'　·　'+s.count+' 人　·　'+mode(s.target);
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:name,me:s.turn<humans?s.turn:0,humans,
+    scores:s.taken.map(E.sum),scoreUnit:'分',
+    info:i=>s.target?'累计 '+s.totals[i]+' 分':''
+  }));
   let s=null, humans=1, count=3, target=0, table='classic', local=1;
   let screen='menu',timer,selected=[],hints=[],hint=-1,sort=0,focus=0,privateSeat=-1;
   let audio,sound=true,fast=false;
@@ -60,9 +64,11 @@
   function menu(){
     setScreen('menu');
     const saved=s && s.phase!=='over';
+    const intro='先走一步，尽收尾家分。';
     app.innerHTML=`<section class="lobby">
-      <div class="poster"><div><small>山 海 快 车　·　零 九 二</small><h1>争分</h1><p>先走一步，尽收尾家分。</p></div></div>
+      <div class="poster"><div><small>山 海 快 车　·　零 九 二</small><h1>争分</h1><p>${intro}</p></div></div>
       <div class="ticket">
+        <small class="intro">${intro}</small>
         <div class="line"><h2>选张牌桌</h2><small>家庭积分</small></div>
         ${row('table',[['classic','传统争分'],['draw','补牌桌'],['keep','留分桌']],table)}
         <p class="description">${table!=='classic'?'<b>自定桌规</b>　':''}${E.tables[table][1]}</p>
@@ -127,9 +133,9 @@
   const mark=c=>c>=52?'✦':signs[E.suit(c)];
   const short=c=>c>=52?E.ranks[E.rank(c)]:mark(c)+E.ranks[E.rank(c)];
   function card(c,hand=false) {
-    const red=c%2, r=E.ranks[E.rank(c)], joker=c>=52;
+    const red=c%2;
     const cls='card'+(red?' red':'')+(E.value(c)?' point':'');
-    const inside=`<b>${joker?r[0]:r}<em>${joker?'王':mark(c)}</em></b><i>${mark(c)}</i>${E.value(c)?'<small>+'+E.value(c)+'</small>':''}`;
+    const inside=window.SeatCard(E,c)+(E.value(c)?'<small>+'+E.value(c)+'</small>':'');
     return hand ? `<button class="${cls}" data-act="card" data-arg="${c}" aria-label="${short(c)}" aria-pressed="false">${inside}</button>` :
       `<span class="${cls}" aria-label="${short(c)}">${inside}</span>`;
   }
@@ -161,7 +167,6 @@
     h.sort([byRank,bySuit,byGroup][sort]);
     const top=s.top, last=s.log.at(-1);
     const info=s.stock.length?'余牌 '+s.stock.length+' 张':s.order.length?'头家 '+name(s.order[0]):'共 100 分';
-    const show=top?.cards || [];
     const newly=s.last?.trick===s.trick-1 && s.last.draw.includes(seat) && h.includes(s.hands[seat].at(-1)) &&
       !s.log.slice(s.log.indexOf(s.last)+1).some(e=>e.who===seat);
     app.innerHTML=`<section class="board">
@@ -169,13 +174,9 @@
         <div>${btn('speed',fast?'快放中':'常速','mini')}${btn('review','牌谱','mini')}</div></div>
       <div class="seats n${s.count}">${s.hands.map((_,i)=>person(i)).join('')}</div>
       <div class="felt">
-        <div class="meter"><span>第 ${s.trick} 墩</span><strong>本墩　${E.sum(s.pot)} 分</strong><span>${info}</span></div>
-        <div class="arena">
-        ${top?`<p><b>${name(s.owner)}</b>　${E.label(top)}</p>
-          <div class="spread ${show.length>7?'dense':''}">${show.map(c=>card(c)).join('')}</div>`:
-        `<div class="lead"><small>◆　新 墩　◆</small><h2>${name(s.turn)}领出</h2><span>${s.last?describe(s.last):'5 得 5 分　·　10 和 K 各得 10 分'}</span></div>`}
-        </div>
-        <div class="ribbon" role="status">${last&&!last.draw?describe(last)+'　→　':''}${user?'请出牌':name(s.turn)+' 思考中'}${!s.stock.length && s.order.length===s.count-1?' · 最后反压':''}</div>
+        <div class="meter">第 ${s.trick} 墩 · <b>本墩 ${E.sum(s.pot)} 分</b> · ${info}</div>
+        <p>${top?name(s.owner)+' · '+E.label(top):name(s.turn)+'领出'}</p>
+        <div class="ribbon" role="status">${last?.draw?describe(last)+' · ':''}${user?'请出牌':name(s.turn)+' 思考中'}${!s.stock.length && s.order.length===s.count-1?' · 最后反压':''}</div>
       </div>
       <div class="dock">
         <div class="line">${window.SeatPlays?.(s,seat,E,true)||''}<b>${humans===2&&!user?'同屏隐牌':name(seat)+'的手牌 · '+h.length}${newly?'　新摸 '+short(s.hands[seat].at(-1)):''}</b>
@@ -264,6 +265,8 @@
     }
     if(a==='help') return help();
     if(a==='close') return close();
+    if(a==='leave' && sheet.open && sheet.dataset.panel==='leave')
+      return location.assign(document.querySelector('header > a[href="./"]').href);
     if(a==='confirm') return start();
     if(a==='review') return review();
     if(a==='menu') return menu();
@@ -295,6 +298,14 @@
     if(a==='play' && selected.length) take(selected);
   }
   document.addEventListener('click',e=>{
+    // The shared exit guard only runs while the table itself is mounted.
+    if((screen==='handoff'||screen==='paused') && !e.defaultPrevented && e.button===0 &&
+      !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.closest('header > a[href="./"]')){
+      e.preventDefault();
+      if(!sheet.open) popup('leave','离开牌桌？','<p>本局尚未结束。返回上一级会离开牌桌，之后可从已保存的进度继续。</p>',
+        btn('close','取消')+btn('leave','确认离开','primary'));
+      return;
+    }
     const b=e.target.closest('button[data-act]');
     if(!b || b.disabled || (sheet.open && !sheet.contains(b))) return;
     if(b.dataset.act==='card') focus=[...app.querySelectorAll('.hand button')].indexOf(b);

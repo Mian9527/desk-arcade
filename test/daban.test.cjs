@@ -169,8 +169,9 @@ test('无浏览器事件冒烟，拒绝存储仍能开局、暂停、恢复、�
  const window={Daban:E,scrollTo(){},addEventListener:bind,ArcadeSolo:{active(x){window.active=x}}};
  const document={getElementById:el,addEventListener:bind,querySelector:()=>null};
  const sandbox={window,document,localStorage:{getItem(){throw Error()},setItem(){throw Error()}},clearTimeout(){},setTimeout(){}};
+ sandbox.Cards=require('./deck-fixture.cjs')('daban',sandbox.window);
  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/daban/game.js'),'utf8'),sandbox);
- const press=key=>handlers.click({target:{closest:()=>({dataset:{do:key}})}});
+ const press=key=>handlers.click({target:{closest:selector=>selector==='button[data-do]'?{dataset:{do:key}}:null}});
  assert.match(el('app').innerHTML,/快速一局/);
  press('new1');assert.equal(window.active,true);assert.match(el('warning').textContent,/未写入/);
  press('bidskip');handlers.blur();assert.equal(window.active,false);
@@ -182,25 +183,42 @@ test('无浏览器事件冒烟，拒绝存储仍能开局、暂停、恢复、�
  press('reveal');press('bidskip');assert.match(el('app').innerHTML,/请交给玩家2/);
  assert.doesNotMatch(el('app').innerHTML,/data-do="card/);
 });
-test('脚本层按按钮打完单局，读取结算，再来一轮',()=>{
+test('巡游累计分、牌迹返回与取消重开，单局结算再来一轮',()=>{
  const handlers={},elements={},data=new Map();
  const el=id=>elements[id]??={innerHTML:'',querySelectorAll:()=>[]};
  const bind=(key,cb)=>{handlers[key]=cb};
  const window={Daban:E,scrollTo(){},addEventListener:bind,ArcadeSolo:{active(x){window.active=x}}};
  const document={getElementById:el,addEventListener:bind,querySelector:()=>null};
  const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
- let timer;
- const sandbox={window,document,localStorage,Math:Object.assign(Object.create(Math),{random:()=>4/4294967296}),
+ let timer,readTable,showdowns=0;
+ const sandbox={window,document,localStorage,ArcadeShowdown:{solo(){showdowns++}},ArcadeTable:{watch(fn){readTable=fn}},Math:Object.assign(Object.create(Math),{random:()=>4/4294967296}),
   clearTimeout(){timer=null},setTimeout(cb){timer=cb;return 1}};
+ sandbox.Cards=require('./deck-fixture.cjs')('daban',sandbox.window);
  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/daban/game.js'),'utf8'),sandbox);
- const press=key=>handlers.click({target:{closest:()=>({dataset:{do:key}})}});
- press('new1');assert.match(el('app').innerHTML,/bidd3/);press('bidd3');
- for(let i=0;i<500&&window.active;i++){
-  if(timer){timer();continue}
-  press('hint');
-  if(el('bar').innerHTML.includes('data-do="play" class="gold" disabled'))press('pass');
-  else press('play');
+ const press=key=>handlers.click({target:{closest:selector=>selector==='button[data-do]'?{dataset:{do:key}}:null}});
+ function finishRound(){
+  for(let i=0;i<500&&window.active;i++){
+   if(timer){timer();continue}
+   el('bar').innerHTML='';press('hint');
+   if(!el('bar').innerHTML||el('bar').innerHTML.includes('data-do="play" class="gold" disabled'))press('pass');
+   else press('play');
+  }
  }
+ press('new5');
+ assert.deepEqual(Array.from(readTable().scores),[0,0,0,0,0]);
+ assert.equal(readTable().scoreUnit,'分');
+ assert.match(el('app').innerHTML,/bidd3/);press('bidd3');
+ finishRound();
+ assert.match(el('app').innerHTML,/下一局/);
+ const points=E.restore(data.get('daban.tour5')).games[0].result.points;
+ assert.ok(points.some(Boolean));
+ press('record');press('back');assert.equal(showdowns,1);
+ press('next');
+ assert.deepEqual(Array.from(readTable().scores),points);
+ press('pause');press('restart');press('cancel');press('resume');
+ assert.deepEqual(Array.from(readTable().scores),points);
+ press('pause');press('menu');press('new1');press('bidd3');
+ finishRound();
  assert.match(el('app').innerHTML,/再来一轮/);
  assert.equal(window.active,false);
  assert.ok(E.restore(data.get('daban.tour1')).games[0].result);

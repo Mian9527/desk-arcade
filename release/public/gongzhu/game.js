@@ -81,18 +81,18 @@
       btn('resume','继续牌局','gold')+btn('restart','整场重开')+btn('menu','保存回主菜单')+'</div></section>';
   }
   function back(){
-    if(paused){pauseNow();return}
+    if(paused){panel.close();modal='';return}
     close();render();
   }
   function showHelp(){
     const table=tables[g?.mode||mode];
-    open('help','拱猪怎么玩','<div class="intro"><strong>'+table.name+'</strong>　'+table.rule+'</div>'+$('#guide').innerHTML,btn('back',active()&&!paused?'返回牌局':'知道了','gold'));
+    open('help','拱猪怎么玩','<div class="intro"><strong>'+table.name+'</strong>　'+table.rule+'</div>'+$('#guide').innerHTML,btn('back','知道了','gold'));
     window.ArcadeSolo?.guide?.('#heading');
   }
   function menu(){
     const resumes=Object.values(slots).filter(Boolean).map(a=>btn('load-'+key(a.long),
       '继续'+(a.long?'千分场':'一副')+' · '+tables[a.mode].name+' · 第 '+(a.history.length+(a.phase==='between'?0:1))+' 副 ›','load')).join('');
-    app.innerHTML='<section class="menu"><div class="poster"><div class="brand"><small>四人牌局　·　逆时针</small><h1>拱猪</h1><p>躲黑猪，抢金羊。<br>十三张红桃，也能翻盘。</p></div></div>'+
+    app.innerHTML='<section class="menu">'+
       '<div class="setup"><h2>挑一桌 <small>四席 · 每人十三张</small></h2><div class="modes">'+
       modes.map(m=>btn('set-'+m,tables[m].name,m===mode?'picked':'')).join('')+
       '</div><div class="rule">'+tables[mode].rule+'</div><h3>同屏人数 <small>空位由电脑入座</small></h3>'+
@@ -114,6 +114,13 @@
       btn('back','取消')+btn('new','重新发牌','gold'));
   }
   const viewer=()=>g.humans===1?0:!shield&&E.human(g,g.turn)&&!collect?g.turn:-1;
+  globalThis.ArcadeTable?.watch(()=>{
+    if(!g)return {};
+    const me=viewer(),v=E.view(g,me);
+    return {state:g,engine:E,names:who,me,human:i=>E.human(g,i),
+      scores:E.score(g.mode,v.sales,g.piles).map(d=>'收牌 '+fmt(d.points)+' 分'),
+      info:i=>g.long?'累计 '+fmt(g.total[i])+' 分':''};
+  });
   const myTurn=()=>active()&&!paused&&!collect&&!shield&&E.human(g,g.turn);
   function scheduled(fn,ms){
     timer=setTimeout(()=>{if(!panel.open&&!document.hidden&&g)fn()},ms);
@@ -152,11 +159,11 @@
   }
   function card(c,v,held,extra=''){
     const legal=myTurn()&&v.options.includes(c),up=selling()?offers.some(p=>p[0]===c):chosen===c;
-    const mark=badge(c,v),r=face(c).slice(1),s=signs[suit(c)];
+    const mark=badge(c,v);
     const cls='card '+(suit(c)%2?'red ':'')+(held?'held ':'')+(held&&!legal?'dim ':'')+
       (held&&up?'up ':'')+(held&&chosen===c?'aim ':'')+extra;
     return (held?'<button data-do="c-'+c+'" aria-label="'+face(c)+' '+mark+'" aria-pressed="'+up+'"'+
-      (legal?'':' disabled'):'<div')+' class="'+cls+'"><span>'+r+'<i>'+s+'</i></span><em>'+s+'</em>'+
+      (legal?'':' disabled'):'<div')+' class="'+cls+'">'+window.SeatCard(E,c)+
       (mark?'<small>'+mark+'</small>':'')+(held?'</button>':'</div>');
   }
   function salesLine(v){
@@ -242,9 +249,9 @@
           '（红 '+fmt(d.h)+'　猪 '+fmt(d.q)+'　羊 '+fmt(d.j)+'）× '+d.x;
         const flip=g.mode==='swap'&&g.long&&g.total[i]===1000&&(g.history.at(-2)?.total[i]||0)+last.delta[i]===-1000;
         return '<article class="'+(winners.includes(i)?'lead':'')+'"><div><strong>'+who(i)+'</strong> '+
-          (d.full?'猪羊满圈':d.all?'全红':'')+'　'+points(d.points)+'</div><p>'+text+'</p><small>'+
+          (d.full?'猪羊满圈':d.all?'全红':'')+'　收牌 '+points(last.raw[i])+' 分</div><p>'+text+'</p><small>'+
           (g.piles[i].map(face).join(' ')||'没有分牌')+'</small><div>'+
-          (g.mode==='team'?'合队 '+fmt(last.delta[i])+'　':'')+(flip?'整千翻正　':'')+'累计 '+points(g.total[i])+'</div></article>';
+          (g.mode==='team'?'本副合队 ':'本副 ')+points(last.delta[i])+' 分　'+(flip?'整千翻正　':'')+'累计 '+points(g.total[i])+' 分</div></article>';
       }).join('')+'</div><div class="actions">'+btn(over?'again':'next',over?'再来一场':'下一副','gold')+
       btn('record','牌谱')+btn('menu','回主菜单')+'</div></section>';
   }
@@ -270,6 +277,7 @@
     if(selling())play(offers);
     else if(chosen!==null)play(chosen);
     else if(E.legal(g).length===1)play(E.legal(g)[0]);
+    else {message='请先选择一张可出的牌。';board()}
   }
   function suggest(){
     if(!myTurn())return;
@@ -292,9 +300,13 @@
       case 'audio':audio=!audio;audioText();write('audio',audio?'1':'0');chime(523,784);break;
       case 'help':showHelp();break;
       case 'back':back();break;
+      case 'leavePage':location.assign('./');break;
       case 'resume':close();render();break;
       case 'pause':pauseNow();break;
-      case 'menu':close();g=null;collect=false;clearPick();render();break;
+      case 'menu':
+        if(paused){askLeave('leaveMenu');break}
+        // Fall through after a completed game.
+      case 'leaveMenu':close();g=null;collect=false;clearPick();render();break;
       case 'restart':ask(g.long,true);break;
       case 'set':mode=arg;menu();break;
       case 'num':humans=+arg;menu();break;
@@ -312,10 +324,26 @@
       case 'send':send();break;
     }
   }
+  function askLeave(action){
+    open('leave','离开牌桌？','<p>'+(action==='leavePage'&&!$('#storage').hidden?'本机存储曾出现异常，离开后可能无法恢复进度。':'可从单人设置继续未完成的牌局。')+'</p>',
+      btn('back','取消')+btn(action,'确认离开','gold'));
+  }
   function click(e){
+    // The shared table guard is detached while the pause screen replaces the board.
+    if(paused&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&
+       e.target.closest('a[href="./"]')){
+      e.preventDefault();
+      askLeave('leavePage');
+      return;
+    }
     const b=e.target.closest('button[data-do]');
     if(b&&!b.disabled)dispatch(b.dataset.do);
   }
+  app.addEventListener('pointerdown',e=>{
+    if(!myTurn()||!e.target.closest('.held:disabled'))return;
+    const notice=$('.notice');
+    if(notice)notice.textContent=selling()?'这张牌不能卖，请选亮起的牌或跳过。':'这张牌当前不能出，请选亮起的牌。';
+  });
   [app,panel,$('header')].forEach(el=>el.addEventListener('click',click));
   panel.addEventListener('cancel',e=>{
     e.preventDefault();

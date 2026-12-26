@@ -59,7 +59,7 @@
   </div>
   <div class="optionRow">
    <span>换三张 <i></i> 定缺</span>
-   <label class="redOption"><span class="redIcon">中</span>红中癞子<input type="checkbox" id="red" role="switch" aria-label="红中癞子"></label>
+   <label class="redOption"><span class="redIcon"></span>红中癞子<input type="checkbox" id="red" role="switch" aria-label="红中癞子"></label>
   </div>
   <div class="identity"><button id="face" data-do="avatar" aria-label="选择头像"></button><input id="nick" maxlength="10" aria-label="昵称" placeholder="输入昵称" autocomplete="off" spellcheck="false"></div>
   <button class="gold" id="solo" data-do="solo">单人开局<svg><use href="#i-go"/></svg></button>
@@ -75,6 +75,7 @@
    <div id="rivers"></div>
    <div id="compass"></div>
   </div>
+  <div id="winNotice" role="status" aria-atomic="true"></div>
   <div id="event"></div>
   <div id="stage"></div>
   <div id="mySets"></div>
@@ -88,4 +89,3 @@
 <dialog id="modal"></dialog>
 </body>
 </html>
-  <div id="winNotice" role="status" aria-atomic="true"></div>

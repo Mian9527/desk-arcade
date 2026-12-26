@@ -36,6 +36,10 @@
   const gameOn=()=>g && !g.result && !paused && !sheet.open;
   const role=p=>p===g.dealer?'庄':g.team.includes(p)?'友':g.phase==='play' || g.result ?
     g.calls.some(c=>c.p<0) && !g.result?'待定':'闲':'';
+  globalThis.ArcadeTable?.watch(()=>({
+    state:g,engine:E,names:seat,me:viewer,humans,
+    scores:g?.bank,scoreUnit:'分',info:i=>i===g.dealer?'':role(i)
+  }));
   const level=(l,r=g.rule)=>r.red?l+' 分':ranks[l]||'过 A';
   const trickName=f=>f.len>1?(f.width===3?'连三':'拖拉机')+' · '+f.len+' 组':['','单张','对子','三张'][f.width];
   function ping(name='tap') {
@@ -173,11 +177,10 @@
     const rows=Math.ceil(cards.length/per), cols=Math.ceil(cards.length/rows);
     const fixed= !human() || !['bury','play'].includes(g.phase);
     return '<div class="hand">'+range(rows).map(i=>'<div class="row">'+cards.slice(i*cols,i*cols+cols).map(c=>{
-      const chosen=selected.includes(c), active=selectable(c,r), big=suit(c)===4;
+      const chosen=selected.includes(c), active=selectable(c,r);
       const trump=isTrump(c);
       return '<button data-do="card" data-v="'+c+'" aria-label="'+label(c)+(trump?' 主牌':'')+(points(c)?' '+points(c)+'分':'')+'" aria-pressed="'+chosen+'" '+
-        (active?'':'disabled')+' class="card '+ink(c)+(chosen?' raised':'')+(trump?' trump':'')+(!fixed && !active?' dim':'')+'"><b>'+
-        (big?label(c)[0]:ranks[rank(c)])+'</b><span>'+(big?'王':suits[suit(c)])+'</span><i>'+(big?'★':suits[suit(c)])+'</i>'+
+        (active?'':'disabled')+' class="card '+ink(c)+(chosen?' raised':'')+(trump?' trump':'')+(!fixed && !active?' dim':'')+'">'+window.SeatCard(E,c)+
         (points(c)?'<small>'+points(c)+'</small>':'')+'</button>';
     }).join('')+'</div>').join('')+'</div>';
   }
@@ -213,6 +216,7 @@
       g.history.map((h,i)=>'<h3>第 '+(i+1)+' 墩　'+seat(h.winner)+' 收 '+h.score+' 分</h3><p>'+h.trick.map(t=>seat(t.p)+'　'+compact(t.cards)).join('<br>')+'</p>').reverse().join('');
   }
   function finish() {
+    const names=range(g.n).map(seat);
     globalThis.ArcadeShowdown?.solo(g,E,names);
     const r=g.result, final=g.rule.short || r.champs.length;
     const headline=r.champs.length?r.champs.map(seat).join('、')+' 夺冠':r.draw?'双方打平':humans===2?(r.defending?'闲方胜':'庄方胜'):r.winners.includes(0)?'你赢了':'惜败';
@@ -275,6 +279,12 @@
     else selected.push(c);
     message='';ping();render();
   }
+  function leaveNote() {
+    return '本局尚未结束。'+(blocked?'进度仅在内存中，离开页面后可能丢失。':'已保存到本机，可从本桌继续。');
+  }
+  function returnToMenu() {
+    g=null;paused=false;viewer=-1;
+  }
   function action(op,v,el) {
     if(sheet.open) {
       if(!sheet.contains(el))return;
@@ -289,7 +299,11 @@
       case 'pause':return pause();
       case 'resume':paused=false;viewer=humans===1?0:-1;break;
       case 'reveal':viewer=g.turn;break;
-      case 'menu':g=null;paused=false;viewer=-1;break;
+      case 'leave':return location.assign($('header a').href);
+      case 'menu':
+        if(!g.result)return ask('离开牌桌？',leaveNote(),'toMenu');
+        returnToMenu();break;
+      case 'toMenu':returnToMenu();break;
       case 'mode':mode=v;if(tables[v].red)n=5;break;
       case 'drop':drop=!drop;break;
       case 'humans':humans=+v;break;
@@ -333,6 +347,13 @@
     render();
   }
   document.addEventListener('click',e=>{
+    // The shared table guards the live board. Pause and handoff replace it.
+    if(g && !g.result && (paused || (human() && viewer!==g.turn)) &&
+      !e.defaultPrevented && e.button===0 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey &&
+      e.target.closest?.('header a[href="./"]')) {
+      e.preventDefault();
+      return ask('离开牌桌？',leaveNote(),'leave');
+    }
     const el=e.target.closest?.('button[data-do]');
     if(!el || el.disabled || !(app.contains(el)||sheet.contains(el)||el.closest('header')))return;
     action(el.dataset.do,el.dataset.v,el);

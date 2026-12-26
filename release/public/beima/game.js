@@ -6,6 +6,7 @@
   const button=(a,label,cls='',off=false)=>`<button data-act="${a}" class="${cls}" ${off?'disabled':''}>${label}</button>`;
   const key='beima.series.v1';
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let s, saved, mode=0, modal='', timer, sound=true,fast=false,audio,selected=-1,arranged=true,tip='',back='';
   function warn(msg) {
     $('warning').hidden=false;$('warning').textContent=msg;

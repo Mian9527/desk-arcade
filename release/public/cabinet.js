@@ -3,6 +3,7 @@
 // and saved selections stay in their own game, including dynamically built menus.
 (()=>{
   const {id,title,cover}=document.currentScript.dataset;
+  if(id==='island')return;
   const panels={
     relay:'#home',fog:'#home',mahjong:'#home .launch',gdy:'#home .welcome',
     banner:'#home .hero',puffer:'#home .hero',parcel:'#counter',echo:'#lounge',
@@ -45,17 +46,27 @@
   const preview=['switchyard','chess','draughts','morris','tavli','fifteen','darts','tiaoqi'].includes(id);
   document.documentElement.dataset.cabinet=id;
   if(cover&&!preview)document.documentElement.style.setProperty('--cabinet-art','url("'+cover+'")');
-  let card,scene;
-  const visibility=new ResizeObserver(()=>{
+  const table=!!window.ArcadeTable;
+  let card,scene,frame=0;
+  function showMenu(){
+    frame=0;
+    if(!card?.isConnected)return;
     if(preview){
       if(card?.offsetWidth)document.documentElement.dataset.preview=id;
       else delete document.documentElement.dataset.preview;
     }else scene?.toggleAttribute('data-launch-scene',!!card?.offsetWidth);
+  }
+  const visibility=new ResizeObserver(()=>{
+    // On the card and tile pages a new backdrop can change the scrollbar
+    // and header width. Never resize that header during observer delivery.
+    if(!table)showMenu();
+    else if(!frame)frame=requestAnimationFrame(showMenu);
   });
   function update(){
     const next=document.querySelector(selector);
     if(next===card)return;
     visibility.disconnect();
+    if(frame){cancelAnimationFrame(frame);frame=0}
     if(preview)delete document.documentElement.dataset.preview;
     scene?.removeAttribute('data-launch-scene');
     if(card)card.removeAttribute('data-launch-title');
@@ -65,11 +76,13 @@
     if(!preview&&cover){
       scene=card.parentElement;
     }
+    if(table)showMenu();
     visibility.observe(card);
   }
   update();
   // Some clients swap the whole home screen on mode changes and on return.
-  new MutationObserver(()=>{
+  new MutationObserver(records=>{
     if(!card?.isConnected||!card.matches(selector))update();
-  }).observe(document.body,{childList:true,subtree:true});
+    else if(table&&records.some(record=>record.type==='attributes'&&record.target.contains(card)))showMenu();
+  }).observe(document.body,{childList:true,subtree:true,...(table?{attributeFilter:['hidden']}: {})});
 })();

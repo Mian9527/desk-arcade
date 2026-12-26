@@ -201,7 +201,7 @@ function harness(blockStorage=false) {
     getItem(k){if (blockStorage) throw Error();return saves.get(k)},
     setItem(k,v){if (blockStorage) throw Error();saves.set(k,v)}
   };
-  vm.runInNewContext(fs.readFileSync(path.join(dir,'game.js'),'utf8'),{
+  vm.runInNewContext(fs.readFileSync(path.join(dir,'game.js'),'utf8'),{Cards:require('./deck-fixture.cjs')('cribbage',window),
     window,document,localStorage,setTimeout(fn){timers.set(++id,fn);return id},clearTimeout(i){timers.delete(i)}
   });
   function click(action,n='') {
@@ -267,4 +267,18 @@ test('cribbage | 控制器贯通短局、明细高亮、结算与再来一局',(
   click('again');
   assert.ok(h.active());
   assert.deepEqual(h.game(31).actions,[]);
+});
+test('cribbage | 提示、牌谱与待翻明牌使用共享牌具，送底可取消',()=>{
+  const {click,nodes}=harness();
+  click('new',31);
+  click('hint');
+  assert.equal((nodes.panel.innerHTML.match(/<gdy-face /g)||[]).length,6);
+  click('close');
+  click('card',0);click('card',0);
+  assert.match(nodes.app.innerHTML,/送入底牌　0 \/ 2/);
+  click('card',1);click('card',2);click('confirm');
+  assert.match(nodes.app.innerHTML,/class="cut".*<gdy-back /);
+  assert.match(nodes.app.innerHTML,/class="tiny"><gdy-face /);
+  click('next');
+  assert.match(nodes.app.innerHTML,/class="cut".*<gdy-face /);
 });

@@ -1,6 +1,7 @@
 'use strict';
 (() => {
-  const E=window.Klondike, Art=window.KlondikeArt;
+  const E=window.Klondike;
+  const repeat=(n,build)=>Array.from({length:n},(_,i)=>build(i)).join('');
   const $=id=>document.getElementById(id);
   const board=$('board'), sheet=$('sheet'), ghost=$('ghost');
   const names=['黑桃','红桃','梅花','方块'];
@@ -43,21 +44,8 @@
   globalThis.window?.ArcadeSolo?.track?.('table',()=>game);
   let game=null, playing=false, selected=null, pointer=null, plan=null, advice=null, dead=false;
   let context, dismiss=null, autoTimer=null, ending=false, suppressClick=false;
-  const svg=id=>`<svg viewBox="0 0 120 170" aria-hidden="true"><use href="#card${id}"/></svg>`;
-  const icon=i=>`<svg viewBox="-50 -50 100 100" aria-hidden="true">${Art.pip(i,0,0,95,'#f6e8bb')}</svg>`;
-  function strip(c,ratio) {
-    const suit=E.suit(c), ink=suit%2?'#b32935':'#152e3a', label=cardName(c).slice(2);
-    const h=ratio*120;
-    const size=Math.min(29,h*.96);
-    return `<svg viewBox="0 0 120 170" aria-hidden="true">
-      <rect x=".5" y=".5" width="119" height="169" rx="8" fill="#fff9e9" stroke="#c6b996"/>
-      <text x="7" y="${h/2+.34*size}" font-family="Georgia,serif" font-weight="bold" font-size="${size}" fill="${ink}">${label}</text>
-      ${Art.pip(suit,11+size*(label==='10'?1.45:1.15),h/2,.82*size)}
-      <path d="M77 ${h/2}H100" stroke="#d3b779" stroke-width=".85"/>
-      ${Art.star(104,h/2,3.4)}
-    </svg>`;
-  }
-  $('deck').innerHTML='<defs>'+Art.repeat(53,i=>`<g id="card${i}">${Art.face(i)}</g>`)+'</defs>';
+  const {front,back}=KlondikeFaces;
+  const icon=i=>`<svg viewBox="-50 -50 100 100" aria-hidden="true" fill="#f6e8bb">${Cards.suit(i,0,0,.95)}</svg>`;
 
   function tone(kind='tap') {
     if(!sound)return;
@@ -173,7 +161,7 @@
     const grid=mode=>{
       const run=saved({mode,draw});
       return '<p><strong>'+modeName[mode]+'</strong></p><div class="problems">'+
-        Art.repeat(E.size(mode,draw),id=>`<button class="${id===run?.spec.id?'gold':cleared({mode,draw,id})?'cleared':''}" data-mode="${mode}" data-id="${id}">${pad(id+1)}</button>`)+'</div>';
+        repeat(E.size(mode,draw),id=>`<button class="${id===run?.spec.id?'gold':cleared({mode,draw,id})?'cleared':''}" data-mode="${mode}" data-id="${id}">${pad(id+1)}</button>`)+'</div>';
     };
     modal('精选题册',`<p>每题均有通关解。金底为续玩，金边为已完成。两种翻牌方式各有独立题组，回主菜单切换。</p>${grid('short')}${grid('full')}`,[['返回',refresh]],drawName(draw));
     for(const b of $('copy').querySelectorAll('button'))b.onclick=()=>{
@@ -184,10 +172,10 @@
   function rules() {
     modal('接龙入门',`
       <p><strong>目标</strong>　右上四格各收一种花色，从 A、2 一直排到 K，收齐 52 张即胜。</p>
-      <div class="sample">${svg(9)} ← ${svg(21)} ← ${svg(7)}</div>
+      <div class="sample">${front(9)} ← ${front(21)} ← ${front(7)}</div>
       <p><strong>七列</strong>　红黑交替，下一张小一点。上图中，黑桃 10 能接红桃 9，红桃 9 能接黑桃 8。可整叠搬走，露出的暗牌自动翻开。空列只接 K 或 K 开头的一叠。</p>
       <p><strong>翻牌</strong>　点左上牌背，每次翻一张或三张，只能动弃牌顶张。翻尽点环箭头按原序重发，次数不限。翻三张时，取走一张会改变下一轮的可用牌。</p>
-      <p><strong>出牌</strong>　拖动或点牌再点目标，再点选中牌可快捷移牌，优先安全回收。回收堆顶也能移回桌面。收尾按钮点亮代表已验证能直接收齐。</p>
+      <p><strong>出牌</strong>　拖动或点牌再点目标，再点选中牌可快捷移牌，优先安全回收。点牌桌空白处或按 Esc 取消选牌。回收堆顶也能移回桌面。收尾按钮点亮代表已验证能直接收齐。</p>
       <p><strong>快捷键</strong>　空格翻牌，1–7 选列顶，W 选弃牌。Tab 和回车可选整叠。H 提示，U 撤销，A 收尾，Esc 暂停。</p>
       <p><strong>计分</strong>　从开局算起，每多回收一张 +15，揭暗牌 +10，每步 −1，重发另扣 10，提示 −5，撤销另扣 2。收尾照常计步。用时不影响得分。</p>
       <p>精选题与每日局有解，提示优先走已验证路线，偏离后只提供建议。随机局不保证有解。暂停可认输。每种模式和翻法各续存一局，每日挑战按本机日期轮换。</p>`,
@@ -196,7 +184,7 @@
   }
   $('rules').onclick=rules;
   $('journal').onclick=()=>{
-    const tally=(m,d)=>Art.repeat(E.size(m,d),id=>cleared({mode:m,draw:d,id})?'✓':'').length;
+    const tally=(m,d)=>repeat(E.size(m,d),id=>cleared({mode:m,draw:d,id})?'✓':'').length;
     modal('本机战绩',`<p>累计通关 <strong>${stats.wins}</strong> 局　认输 ${stats.losses} 局</p>
       <p>最高游戏分 <strong>${stats.best}</strong></p>
       <p>翻一张　残局 ${tally('short',1)} / 12　完整 ${tally('full',1)} / 40</p>
@@ -206,11 +194,17 @@
       [[game?'继续游戏':'返回',game?resume:refresh]]);
   };
   function setTip(str) {
-    $('tip').textContent=str;
+    const tip=$('tip');
+    tip.dataset.dead=String(dead);
+    const message=dead?defaultTip():str;
+    if(tip.textContent!==message)tip.textContent=message;
   }
   function defaultTip() {
     if(plan)return '余牌已核验可全部回收，点击「自动收尾」完成。';
-    if(dead)return '已无可用移牌。可撤销，或在暂停中认输。';
+    if(dead){
+      if(game.moves.some(code=>code!=='.'))return '已陷入死局，试试撤销之前的移牌，换条路线。';
+      return game.spec.mode==='free'?'已陷入死局，点击「重开」选择「重新洗牌」。':'已陷入死局，可返回主菜单换题。';
+    }
     if(game.spec.mode==='short'&&game.spec.id===0&&game.spec.draw===1){
       const opening=game.moves.join('');
       if(!opening)return '先点弃牌区的红桃 9，再点第 1 列的黑桃 10。';
@@ -223,7 +217,7 @@
     const highlight=(k,i,style)=>{
       const p=$('pile'+k);
       if(!p)return;
-      const node=i===undefined?p.querySelector('.tile:last-of-type')||p.querySelector('button'):p.querySelector('[data-at="'+i+'"]');
+      const node=i===undefined?p.querySelector('button:last-of-type'):p.querySelector('[data-at="'+i+'"]');
       node?.classList.add(style);
     };
     if(selected){
@@ -238,21 +232,21 @@
   }
   function render(land='') {
     if(!game||ending)return;
-    const s=game.state;
-    plan=autoTimer===null?E.finish(s):null;
-    dead=!plan&&!autoTimer&&E.stuck(s);
-    $('undo').disabled=!game.moves.length||autoTimer!==null;
-    $('hint').disabled=!!plan||dead||autoTimer!==null;
-    $('auto').disabled=!plan||autoTimer!==null;
+    const s=game.state, won=E.won(s), locked=won||autoTimer!==null;
+    plan=locked?null:E.finish(s);
+    dead=!locked&&!plan&&E.stuck(s);
+    $('undo').disabled=locked||!game.moves.length;
+    $('hint').disabled=locked||!!plan||dead;
+    $('auto').disabled=!plan;
     $('progress').textContent=E.banked(s)+'/52';
     $('score').textContent=E.score(game);
     $('steps').textContent=game.moves.length+' 步';
     $('time').textContent=duration(game.seconds);
-    setTip(autoTimer!==null?'正在回收余牌…':defaultTip());
+    setTip(won?'52 张牌已全部回收。':autoTimer!==null?'正在回收余牌…':defaultTip());
     const w=board.clientWidth,h=board.clientHeight;
     const tall=h>w;
     const gap=Math.max(4,Math.min(w*.018,h*.025));
-    const cw=Math.floor(Math.min((w-gap*6)/7,h*.252)), ch=cw*17/12;
+    const cw=Math.floor(Math.min((w-gap*6)/7,h*.252)), ch=cw*7/5;
     const pitch=Math.min((w-cw)/6,cw*1.31);
     const x=(w-cw-6*pitch)/2;
     const space=Math.max(0,h-2*ch);
@@ -263,23 +257,22 @@
     }
     const pile=(id,k,col,y,content,extra=0)=>`<div class="pile" id="${id}" data-pile="${k}" style="top:${y}px;left:${x+pitch*col}px;height:${ch+extra}px">${content}</div>`;
     const tile=(k,i,y=0,dx=0,covered=false,stripRatio=0)=>{
-      const c=covered?52:s[k][i];
-      const face=stripRatio&&!covered?strip(c,stripRatio):svg(c);
       const pos=`style="top:${y}px;left:${dx}px"`;
-      if(covered)return `<div class="tile covered" ${pos}>${face}</div>`;
+      if(covered)return `<div class="tile covered" ${pos}>${back}</div>`;
+      const c=s[k][i],face=front(c,stripRatio);
       const dest=E.bases.includes(k)?'回收区':k==='w'?'弃牌区':'第 '+k+' 列';
       const count=E.tabs.includes(k)&&i<s[k].length-1?' 起的 '+(s[k].length-i)+' 张':'';
       return `<button class="tile${land===k&&i===s[k].length-1?' land':''}" data-at="${i}" ${pos} aria-label="${dest} ${cardName(c)}${count}">${face}</button>`;
     };
     const stock=s.stock.length, canDeal=stock||s.w.length;
     let html=pile('stock','stock',0,0,stock?
-      `<button class="tile${land==='stock'?' land':''}" aria-label="${drawName(s.draw)}，余 ${stock} 张">${svg(52)}</button><div class="badge">${stock}</div>`:
+      `<button class="tile${land==='stock'?' land':''}" aria-label="${drawName(s.draw)}，余 ${stock} 张">${back}</button><div class="badge">${stock}</div>`:
       `<button class="slot" ${canDeal?'':'disabled'} aria-label="${canDeal?'重发':'已翻完'}">${canDeal?'↻<small>重发</small>':'—'}</button>`);
     let waste='<div class="slot"><small>弃牌</small></div>';
     const n=Math.min(s.draw,s.w.length);
     for(let i=0;i<n;i++){
       const at=s.w.length-n+i, dx=i*.33*cw;
-      waste+=i===n-1?tile('w',at,0,dx):`<div class="reserve" style="left:${dx}px">${svg(s.w[at])}</div>`;
+      waste+=i===n-1?tile('w',at,0,dx):`<div class="reserve" style="left:${dx}px">${front(s.w[at])}</div>`;
     }
     html+=pile('pilew','w',1,0,waste);
     for(const [i,k] of [...E.bases].entries()){
@@ -343,9 +336,9 @@
     autoTimer=setTimeout(advance,30);
   }
   function complete(win) {
+    if(win)render();
     ending=true;active(false);
     const spec=game.spec, points=E.score(game), k=recordKey(spec);
-    if(win){$('progress').textContent='52/52';$('score').textContent=points;$('steps').textContent=game.moves.length+' 步'}
     write('run.'+slot(spec),null);
     const previous=stats.clears[k];
     if(win){
@@ -382,12 +375,20 @@
   $('undo').onclick=undo;
   $('hint').onclick=hint;
   $('auto').onclick=finish;
+  function invalidDrop(k) {
+    let reason='请移到亮起的位置。';
+    if(E.bases.includes(k))reason='回收区按同一花色从 A 开始递增。';
+    else if(E.tabs.includes(k))reason=game.state[k].length?'牌列须红黑交替、点数递减。':'空列只能接 K 或以 K 开头的牌叠。';
+    else if(k==='w'||k==='stock')reason='不能把牌移回牌库或弃牌区。';
+    marks();
+    setTip(reason+(selected?'点空白处取消选择。':''));
+  }
   function pick(k,i) {
     if(!playing||autoTimer!==null)return;
     advice=null;
     const s=game.state;
     if(k==='stock'){
-      if(!commit('.')){selected=null;marks();setTip('牌堆已经翻完。')}
+      if(!commit('.')){marks();setTip('牌堆已经翻完。')}
       return;
     }
     if(selected){
@@ -398,22 +399,21 @@
         const best=choices.find(t=>E.bases.includes(t.to)&&E.safe(s,t.card))||
           choices.find(t=>E.tabs.includes(t.to)&&s[t.to].length)||choices[0];
         if(best){commit(best.code);return}
-        selected=null;marks();setTip('这张牌暂时没有可用位置。');return;
+        marks();setTip('这张牌暂时没有可用位置。点空白处取消选择。');return;
       }
+      // Picking another starting card in the same pile changes the size of the stack.
+      if(k!==selected.k)return invalidDrop(k);
     }
-    if(!Number.isInteger(i)||i<0){
-      selected=null;marks();setTip(E.tabs.includes(k)?'空列只能放 K 或以 K 开头的牌叠。':'回收区按同一花色从 A 开始。');return;
-    }
+    if(!Number.isInteger(i)||i<0)return invalidDrop(k);
     const valid=E.options(s,k,i);
     selected={k,i};marks();
-    setTip(cardName(s[k][i])+' · '+(valid.length?'选择亮起的位置，或再点一次快捷移动。':'暂时无法移动，试试别的牌。'));
+    setTip(cardName(s[k][i])+' · '+(valid.length?'点高亮处移牌，再点本牌快捷移动。':'暂时无法移动。')+'点空白处取消。');
   }
   board.addEventListener('click',e=>{
     if(suppressClick&&e.detail)return;
     const pile=e.target.closest('[data-pile]'), b=e.target.closest('button');
     if(!pile||(!b&&!selected)){selected=advice=null;marks();setTip(defaultTip());return}
     const k=pile.dataset.pile;
-    if(k==='w'&&!b)return;
     const keyboard=e.detail===0;
     pick(k,Number(b?.dataset.at));
     if(keyboard&&playing&&!b?.isConnected){
@@ -462,10 +462,10 @@
     if(!p||p.id!==e.pointerId)return;
     if(!p.drag){clearPointer();return}
     const to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-pile]')?.dataset.pile;
-    suppressClick=true;clearPointer();selected=null;
+    suppressClick=true;clearPointer();
     const t=to&&to!=='stock'&&E.transfer(game.state,p.k,to,p.i);
     if(t)commit(t.code);
-    else{marks();setTip('这里接不上。要红黑交替、点数递减，空列用 K。')}
+    else invalidDrop(to);
   });
   window.addEventListener('pointercancel',()=>{
     clearPointer();selected=null;

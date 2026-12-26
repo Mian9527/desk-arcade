@@ -4,6 +4,7 @@ const E=Ximah, $=id=>document.getElementById(id), sheet=$('sheet');
 const KEY='ximah.match', seats=[0,1,2,3], signed=n=>n>0?'+'+n:String(n);
 const who=i=>E.names[i], lbl=E.label;
 globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:who}));
 let s=null,table=0,extras={},sound=true,fast=false,tid,screen='home',choice=-1,tip='',ctx;
 let slot=null,sort=0;
 const titles=['原序','花色','成组'];
@@ -65,11 +66,11 @@ function rulebook(r){
 }
 function guide(){
   const r=s?.r||E.rules(table,extras);
-  modal('help','上桌指南',`<p>${r.pao?'先看手牌选 0～4 个炮子，选 0 也能开局。炮子越多，胡牌时两方分差越大。':''}庄家先出，按你 → 阿槐 → 小雁 → 秦叔的方向轮转。电脑自动行动，你的摸牌也自动完成。</p>
+  modal('help','西安麻将 · 玩法',`<p>${r.pao?'先看手牌选 0～4 个炮子，选 0 也能开局。炮子越多，胡牌时两方分差越大。':''}庄家先出，按你 → 阿槐 → 小雁 → 秦叔的方向轮转。电脑自动行动，你的摸牌也自动完成。</p>
   <h3>凑齐四组和一对</h3><p>一组可以是同门连数（如二三四万）、三张一样的刻子，或四张一样的杠。将是两张一样的牌。${r.chi?'风箭牌只能凑相同，不能连。可吃上家的弃牌凑顺子。':'本桌不能吃。'} 两张相同可碰第三张，三张可杠第四张。胡优先于碰杠，最后才轮到吃。</p>
   <p>吃碰后打出一张。摸牌后可暗杠四张，或为碰过的牌补杠。杠后从牌尾补摸。最后一张仅能胡或过。</p>
-  <h3>操作</h3><p>点手牌预选，再点同一张或按「打出」。方向键选牌，回车出牌，H 提示，Esc 暂停。提示里的余量只扣除自己已知和桌上可见的牌。八局赛按累计积分排名，连庄也算一局，逐步自动保存。</p>
-  ${rulebook(r)}<footer>${button('back',s?'返回牌桌':'知道了',true)}</footer>`);
+  <h3>操作</h3><p>点手牌预选，再点同一张或按「打出」，按「取消选牌」撤销预选。方向键选牌，回车出牌，H 提示，Esc 暂停。提示里的余量只扣除自己已知和桌上可见的牌。八局赛按累计积分排名，连庄也算一局，逐步自动保存。</p>
+  ${rulebook(r)}<footer>${button('back','知道了',true)}</footer>`);
   window.ArcadeSolo?.guide?.('#sheet>h2');
 }
 function setup(){
@@ -90,8 +91,10 @@ function run(){
   sheet.close();screen='play';active(true);render();
 }
 function pause(){
-  if(screen!=='play')return;
-  modal('paused','牌局暂停',`<p>${s.r.name} · 第 ${s.round} 局　牌山余 ${E.left(s)} 张</p><footer>${button('menu','回主菜单')}${button('restart','重开')}${button('back','继续对局',true)}</footer>`);
+  if(screen==='play')showPause();
+}
+function showPause(){
+  modal('paused','牌局暂停',`<p>${s.r.name} · 第 ${s.round} 局　牌山余 ${E.left(s)} 张</p><footer>${button('leave','回主菜单')}${button('restart','重开')}${button('back','继续对局',true)}</footer>`);
 }
 function tile(t,klass=''){
   return `<span class="tile mj-stone ${klass}" title="${lbl(t)}" aria-label="${lbl(t)}">${window.MJTiles.face(lbl(t))}</span>`;
@@ -130,7 +133,7 @@ function controls(){
   const opts=E.legal(s), me=s.p[0],myTurn=s.phase==='play'&&s.turn===0;
   $('sort').textContent='理牌 · '+titles[sort];$('hint').disabled=!opts.length;
   $('say').textContent=s.phase==='pao'?'下炮子 · 双方相加计分':myTurn?'轮到你 · 选牌再点出牌':opts.length?s.note+'，请应牌':who(s.turn)+'行动中';
-  $('hand').innerHTML=hand().map(({t,j,draw})=>`<button aria-label="${lbl(t)}${draw?' 新摸':''}" data-index="${j}" ${myTurn?'':'disabled'} class="${j===choice?'chosen ':''}${draw?'draw':''}">${tile(t)}</button>`).join('');
+  $('hand').innerHTML=hand().map(({t,j,draw})=>`<button aria-label="${lbl(t)}${draw?' 新摸':''}" data-index="${j}" ${myTurn?'':'disabled'} class="${j===choice?'chosen ':''}${draw?'drawn':''}">${tile(t)}</button>`).join('');
   let msg=s.phase==='pao'?'选 0 也能开局。炮子越多，胡牌输赢分差越大。':myTurn?'点两次同一张打出，或用 ← → 和回车。':opts.length?'可选择操作，或过牌等待下一次机会。':s.events.slice(-2).join('　·　');
   if(choice>=0||me.h.length%3===1){
     const w=E.waits(E.view(s,0),me.h[choice]);
@@ -139,7 +142,7 @@ function controls(){
   }
   $('info').textContent=tip?tip+'　'+msg:msg;
   $('actions').innerHTML=opts.filter(a=>!/^d\d/.test(a)).map(a=>button(a,actionName(a),a==='win'||a==='p0'||a==='pong')).join('')+
-    (myTurn?choice>=0?button('d'+me.h[choice],actionName('d'+me.h[choice]),true):'<button disabled>请选择手牌</button>':opts.length?'':'<span class="waiting">◆　◆　◆</span>');
+    (myTurn?choice>=0?button('cancel','取消选牌')+button('d'+me.h[choice],actionName('d'+me.h[choice]),true):'<button disabled>请选择手牌</button>':opts.length?'':'<span class="waiting">◆　◆　◆</span>');
 }
 function render(){
   clearTimeout(tid);
@@ -166,13 +169,13 @@ function result(){
   const rank=seats.slice().sort((i,j)=>s.total[j]-s.total[i]);
   const leaders=rank.filter(i=>s.total[i]===s.total[rank[0]]).map(who).join('、');
   const title=details.length?details.map(w=>who(w.i)).join('、')+' · '+mode:'流局';
-  modal('result',title,`<p>第 ${s.round} 局　${details.length?(mode==='自摸'?'':who(from)+'供牌 · ')+lbl(t):'牌山已尽'}　${over?'已结束':'下局'+who(s.next)+'坐庄'}</p>
+  modal('result',title,`<p>第 ${s.round} 局　${details.length?(mode==='自摸'?'':who(from)+'供牌 · ')+lbl(t):'可摸牌已尽'}　${over?'已结束':'下局'+who(s.next)+'坐庄'}</p>
   ${details.map(w=>{
     const p=s.p[w.i],h=p.h.slice();if(mode==='自摸')h.pop();
     return `<h3>${who(w.i)} · ${w.type}　${w.base} 底分</h3><div class="reveal">${melds(p,0)}${h.sort((a,b)=>a-b).map(x=>tile(x)).join('')}${tile(t,'fresh')}</div>`;
   }).join('')}
   <h3>${over?'本场第一 · '+leaders:'本场积分'}</h3>
-  ${rank.map(i=>`<div class="line"><b>${who(i)} ${i===s.dealer?'庄':''}</b><span>${s.r.pao?s.p[i].pao+' 炮 · ':''}本局 ${signed(s.delta[i])}</span><b>累计 ${signed(s.total[i])}</b></div>`).join('')}
+  ${rank.map(i=>`<div class="line"><b>${who(i)} ${i===s.dealer?'庄':''}</b><span>${s.r.pao?s.p[i].pao+' 炮 · ':''}本局 ${signed(s.delta[i])} 分</span><b>累计 ${signed(s.total[i])} 分</b></div>`).join('')}
   ${ledger()}
   ${s.round>1?'<h3>你的历局</h3>'+s.records.map((x,j)=>`第 ${j+1} 局 ${x.mode} ${signed(x.delta[0])}　`).join(''):''}
   <footer>${button('menu','回主菜单')}${over?button('again','再来一场',true):button('next','下一局',true)}</footer>`);
@@ -188,13 +191,19 @@ function select(j){
   if(choice===j)return advance('d'+s.p[0].h[j]);
   choice=j;tip='';controls();tone('pick');
 }
-function back(){if(s)run();else home()}
+function back(){
+  if(screen==='leave')return showPause();
+  const help=screen==='help';
+  if(s)run();else home();
+  if(help)$('guide').focus({preventScroll:true});
+}
 sheet.oncancel=e=>{e.preventDefault();if(screen==='result')home();else back()};
 sheet.onclick=e=>{
   const a=e.target.closest('button')?.dataset.act;
   if(a==='menu')home();
   else if(a==='back')back();
   else if(a==='confirm'){extras=readChecks();home()}
+  else if(a==='leave')modal('leave','离开牌桌？',`<p>对局将暂停，回主菜单后可以续玩。当前预选的牌不会保留。</p><footer>${button('back','取消')}${button('menu','确认离开',true)}</footer>`);
   else if(a==='restart')modal('reset','重开整场？',`<p>当前对局和累计积分将清零，沿用当前桌规。</p><footer>${button('back','继续对局')}${button('again','确认重开',true)}</footer>`);
   else if(a==='again')newGame(s.rounds,true);
   else if(a==='next'){E.step(s,'next');save();tone('deal');enter()}
@@ -202,7 +211,10 @@ sheet.onclick=e=>{
 };
 $('actions').onclick=e=>{
   const a=e.target.closest('button')?.dataset.act;
-  if(screen==='play'&&a&&E.legal(s).includes(a))advance(a);
+  if(screen!=='play'||!a)return;
+  if(a==='cancel'){choice=-1;tip='';controls();return}
+  if(E.legal(s).includes(a))advance(a);
+  else $('info').textContent='当前不能这样操作，请按牌桌提示选择。';
 };
 $('hand').onclick=e=>{const j=e.target.closest('button')?.dataset.index;if(j!=null)select(+j)};
 $('tables').onclick=e=>{const i=e.target.closest('button')?.dataset.table;if(i!=null&&table!==+i){table=+i;extras={};home();tone('pick')}};

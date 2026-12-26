@@ -6,6 +6,12 @@
   const key=long=>'tractor-'+(duo?'pair-':'')+(long?'long':'short');
   const memory=new Map();
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
+  let viewer=0;
+  globalThis.ArcadeTable?.watch(()=>({
+    state:game?.phase==='bid'&&game.round===1?{...game,dealer:-1}:game,
+    engine:T,names:seat,me:viewer,human,scoreUnit:'级',
+    scores:i=>T.pip(game.levels[i%2])+' 级'
+  }));
   let table=2,game=null,timer=null,selected=[],paused=false,showLast=false,fast=false,rankOrder=false;
   let audio,focusId=null,proceed,handKey='',message='';
   const seat=i=>duo&&i%2===0?(i===0?'南家':'北家'):T.seats[i],team=i=>i%2?'东西':'我方';
@@ -69,7 +75,7 @@
       <div class="poster"><div><p>稻浪牌社　 /　 四人对家</p>
         <h1>升级<span>拖拉机</span></h1><small>和北家搭档，守底，抢分，冲上 A。</small></div></div>
       <section class="lobby">
-        <div class="players"><div class="eyebrow">${duo?'两人轮看 · 南北联手':'单人 · 三位电脑牌友'}</div>${btn('players',duo?'切回单人':'双人同屏')}</div>
+        <div class="players"><div class="player-mode">${duo?'两人轮看 · 南北联手':'单人 · 三位电脑牌友'}</div>${btn('players',duo?'切回单人':'双人同屏')}</div>
         <div class="tabs">${[0,2,4].map((id,i)=>btn('table'+id,'<b>'+labels[i+1]+'</b><small>'+(40*(i+1))+' 分上台</small>',decks===i+1?'chosen':'')).join('')}</div>
         <div class="modes">${T.tables.map((r,i)=>r.decks===decks?btn('table'+i,r.name,i===table?'picked':''):'').join('')}</div>
         <div class="desc">
@@ -94,10 +100,8 @@
     ${progress(s)}</div>`;
   }
   function face(c,s,mini=false){
-    const r=T.rank(c),suit=T.suit(c),red=suit===1||suit===3||r===16;
     const trump=T.lane(s,c)===4;
-    const glyph=r>14?(r===16?'★':'☆'):T.suits[suit];
-    return '<span class="face'+(red?' red':'')+(trump?' master':'')+(mini?' mini':'')+'"><b>'+T.pip(r)+'</b><i>'+glyph+'</i>'+(T.points([c])?'<em>•</em>':'')+'</span>';
+    return '<span class="face'+(trump?' master':'')+(mini?' mini':'')+'">'+window.SeatCard(T,c)+(T.points([c])?'<em>•</em>':'')+'</span>';
   }
   function minis(a,s){
     return '<div class="minis" tabindex="0" role="group" aria-label="出牌，共 '+a.length+' 张">'+T.sort(s,a).map(c=>face(c,s,true)).join('')+'</div>';
@@ -167,7 +171,10 @@
       for(let i=0;i<cards.length;i+=per){
         const row=document.createElement('div');
         row.className='fan';
-        row.innerHTML=cards.slice(i,i+per).map(c=>'<button data-card="'+c+'" aria-label="'+T.name(c)+(T.lane(s,c)===4?' 主牌':'')+'">'+face(c,s)+'</button>').join('');
+        row.innerHTML=cards.slice(i,i+per).map(c=>{
+          const master=T.lane(s,c)===4;
+          return '<button data-card="'+c+'"'+(master?' class="master"':'')+' aria-label="'+T.name(c)+(master?' 主牌':'')+'">'+face(c,s)+'</button>';
+        }).join('');
         el.append(row);
       }
     }
@@ -199,6 +206,7 @@
     const s=game;
     if(!s)return menu();
     if(s.result)return results();
+    if(human(s.turn))viewer=s.turn;
     $('#pause').hidden=paused;act(!paused);
     if(paused){
       app.innerHTML='<section class="paper pause"><p class="eyebrow">牌局暂停　·　'+labels[s.decks]+'</p><h2>第 '+s.round+' 局</h2><p>'+rule(s.table).name+' · 我方 '+T.pip(s.levels[0])+' / 东西 '+T.pip(s.levels[1])+'</p>'+btn('continue','继续牌局','gold')+btn('restart','重新开局')+btn('menu','回选桌')+'</section>';
@@ -236,7 +244,7 @@
     render();
   }
   function start(s){
-    revealed=false;game=s;table=s.table;paused=false;selected=[];showLast=false;message='';focusId=null;handKey='';
+    viewer=0;revealed=false;game=s;table=s.table;paused=false;selected=[];showLast=false;message='';focusId=null;handKey='';
     tone(330);tone(495,.16,.08);save();render();
   }
   function results(){
@@ -264,9 +272,9 @@
     if(!game||game.result||paused)return;
     paused=true;revealed=false;render();
   }
-  function panel(title,html,callback){
+  function panel(title,html,callback,confirmLabel='确认重开'){
     pause();proceed=callback;
-    modal.innerHTML='<h2 id="heading">'+title+'</h2>'+html+'<div class="actions">'+btn('close',callback?'取消':'知道了')+(callback?btn('yes','确认重开','gold'):'')+'</div>';
+    modal.innerHTML='<h2 id="heading">'+title+'</h2>'+html+'<div class="actions">'+btn('close',callback?'取消':'知道了')+(callback?btn('yes',confirmLabel,'gold'):'')+'</div>';
     modal.showModal();modal.scrollTop=0;
   }
   function help(){
@@ -320,13 +328,27 @@
     if(a==='pass')return advance(null);
     if(a.startsWith('bid'))return advance(Number(a.slice(3)));
     if(!picking())return;
-    if(a==='play'&&!T.check(game,game.hands[privateSeat()],selected))return advance(selected);
+    if(a==='play'){
+      message=T.check(game,game.hands[privateSeat()],selected);
+      if(message)return controls();
+      return advance(selected);
+    }
     if(a==='clear'||a==='hint'){
       selected=a==='clear'?[]:T.suggest(T.view(game));message='';
       tone(480);hand();controls();
     }
   }
   document.addEventListener('click',e=>{
+    // Pausing replaces #board, so the shared table exit guard is inactive.
+    if(paused&&game&&!game.result&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){
+      const back=e.target.closest('header a[href="./"]');
+      if(back){
+        e.preventDefault();
+        panel('离开牌桌？','<p>本局尚未结束，返回上一级会离开牌桌，未确认的选牌不会保留。</p>',
+          ()=>location.assign(back.href),'确认离开');
+        return;
+      }
+    }
     const b=e.target.closest('button');
     if(!b||b.disabled||(!app.contains(b)&&!modal.contains(b)&&!b.closest('header')))return;
     if(b.dataset.card!==undefined)select(Number(b.dataset.card));

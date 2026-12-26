@@ -7,7 +7,6 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'../release/public/klondike');
 const file=name=>fs.readFileSync(path.join(root,name),'utf8');
 const E=require(path.join(root,'engine.js'));
-const Art=require(path.join(root,'art.js'));
 const full={mode:'full',draw:1,id:0};
 const short={mode:'short',draw:1,id:0};
 
@@ -120,6 +119,7 @@ test('精选 80 个完整局及 24 个残局全部逐步验证解法',()=>{
       while(!E.won(g.state)){
         const h=E.hint(g);
         assert.ok(h?.proof);
+        assert.equal(E.stuck(g.state),false,`${mode} ${draw}/${id} step ${g.moves.length}`);
         assert.ok(E.play(g,h.code));
         assert.ok(g.moves.length<=180);
         if(g.moves.length%16===0)check(g.state);
@@ -141,6 +141,20 @@ test('每日固定轮换，不能篡改日期对应的翻法和牌号；随机�
   assert.equal(E.finish(s),null);
   assert.equal(E.hint(E.create({mode:'free',draw:3,id:67})),null);
 });
+test('死局排除可重发的翻一和翻三，识别只能在回收位与牌列间循环的局面',()=>{
+  for(const draw of [1,3]){
+    let s=E.deal(6,draw);
+    while(s.stock.length)s=E.move(s,'.');
+    assert.equal(E.suggest(s).length,0);
+    assert.equal(E.stuck(s),false);
+  }
+  const s=E.move(E.deal(231,3),'4c'),before=JSON.stringify(s);
+  assert.equal(E.stuck(s),true);
+  assert.equal(JSON.stringify(s),before);
+  const n=E.move(s,'c7');
+  assert.equal(E.stuck(n),true);
+  assert.equal(E.key(E.move(n,'7c')),E.key(s));
+});
 test('逐步重放进度、撤销、积分、拒绝损坏或超限的存档',()=>{
   const g=E.create(E.daily('2026-12-19'));
   for(let i=0;i<40;i++)assert.ok(E.play(g,E.hint(g).code));
@@ -161,21 +175,64 @@ test('页面入口顺序、隔离脚本、原创牌面与封面格式',()=>{
   assert.ok(html.includes('<title>纸牌接龙</title>'));
   assert.ok(html.includes('<script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>'));
   assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"[^>]*><\/script>/g)].map(m=>m[1]),
-    ['/chat.js','/solo.js','deals.js','engine.js','art.js','game.js']);
+    ['/chat.js','/solo.js','deals.js','engine.js','/gdy/rules.js','/gdy/cards.js','faces.js','game.js']);
   assert.ok(!/\son\w+=|https?:\/\//i.test(html));
   assert.ok(html.includes('href="/"'));
   const cover=file('cover.svg');
   assert.match(cover,/viewBox="0 0 1200 900"/);
   assert.doesNotMatch(cover,/<text|<image|<script/);
-  assert.equal(new Set(Array.from({length:53},(_,i)=>Art.face(i))).size,53);
+  const {Cards}=cardScripts();
+  assert.equal(new Set(Array.from({length:53},(_,i)=>Cards.legacy(i))).size,53);
   for(const name of fs.readdirSync(root))assert.match(name,/^[a-z]+\.(html|css|js|svg)$/);
+});
+function cardScripts(){
+  const ctx=vm.createContext({Klondike:E});
+  for(const name of ['../gdy/rules.js','../gdy/cards.js','faces.js'])vm.runInContext(file(name),ctx);
+  return vm.runInContext('({Cards,KlondikeFaces})',ctx);
+}
+test('全部 52 张明牌直接使用干瞪眼牌面，牌背不暴露牌值',()=>{
+  const {Cards,KlondikeFaces:F}=cardScripts();
+  const order=['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
+  for(let c=0;c<52;c++){
+    const r=['A','2','3','4','5','6','7','8','9','10','J','Q','K'][c%13];
+    const suit=Math.floor(c/13),ref=Cards.front(order.indexOf(r)*4+suit);
+    assert.ok(F.front(c).includes(ref));
+    assert.equal(F.fromLabel('♠♥♣♦'[suit]+r),F.front(c));
+    assert.ok(F.front(c,.28).includes(ref));
+    assert.ok(ref.includes('aria-label="'+['黑桃','红桃','梅花','方块'][suit]+r+'"'));
+    assert.equal(ref.includes('class="court"'),['J','Q','K'].includes(r));
+  }
+  assert.ok(F.back.includes(Cards.back));
+  assert.doesNotMatch(F.back,/avatar|data-id|<text|王|[♠♥♣♦]|gdy-face/);
+});
+test('牌库与暗牌共用蓝金牌背，翻牌后无多余牌背或隐藏正面',()=>{
+  const {$,key}=harness();
+  assert.ok(file('index.html').includes('href="/gdy/cards.css"'));
+  assert.doesNotMatch(file('faces.css'),/\.k-back::?before|repeating-linear-gradient|#cf4831|#931f20|[♠♥♣♦]/i);
+  $.full.onclick();
+  const count=()=>($.board.innerHTML.match(/<gdy-back\b/g)||[]).length;
+  assert.equal(count(),22);
+  const {back}=cardScripts().KlondikeFaces;
+  for(const el of $.board.innerHTML.matchAll(/<div class="tile covered"[^>]*>(.*?)<\/div>/g)){
+    assert.equal(el[1],back);
+  }
+  key('3');key('7');
+  assert.equal(count(),21);
+  key('u');
+  assert.equal(count(),22);
+  for(let i=0;i<24;i++)key(' ');
+  assert.equal(count(),21);
+  key(' ');
+  assert.equal(count(),22);
 });
 // Exercise event wiring in Node with isolated in-memory controls and storage.
 // No user data, browser, timers, sockets or real audio involved.
 function harness({denied=false}={}){
   class Control {
     constructor(){
-      this.children=[];this.dataset={};this.events={};this.classList={add(){},remove(){}};
+      this.children=[];this.dataset={};this.events={};
+      this.classList=new Set();
+      this.classList.remove=(...names)=>names.forEach(name=>this.classList.delete(name));
       this.style={setProperty(k,v){this[k]=v}};this.clientWidth=1240;this.clientHeight=760;
     }
     get childElementCount(){return this.children.length}
@@ -196,20 +253,22 @@ function harness({denied=false}={}){
   $.menu.parentElement=new Control();
   $.switch.children=[1,3].map(draw=>Object.assign(new Control(),{dataset:{draw}}));
   const window=new Control(),document=new Control(),data=new Map(),timers=new Map();
+  $.board.querySelectorAll=selector=>Object.values($).map(el=>el.child).filter(el=>
+    el&&selector.split(',').some(cls=>el.classList.has(cls.slice(1))));
   let timer=0;
   document.createElement=()=>new Control();
   document.getElementById=id=>{
     if(/^pile[1-7abcdw]$|^stock$/.test(id))return $[id]??=new Control();
     assert.ok($[id],'missing '+id);return $[id];
   };
-  window.Klondike=E;window.KlondikeArt=Art;
+  window.Klondike=E;
   window.ArcadeSolo={active(v){window.playing=v}};
   const localStorage={
     getItem(k){if(denied)throw Error();return data.get(k)??null},
     setItem(k,v){if(denied)throw Error();data.set(k,v)},
     removeItem(k){if(denied)throw Error();data.delete(k)}
   };
-  vm.runInNewContext(file('game.js'),{window,document,localStorage,setInterval(){},
+  vm.runInNewContext(file('game.js'),{window,document,localStorage,...cardScripts(),setInterval(){},
     setTimeout(fn){timers.set(++timer,fn);return timer},clearTimeout(k){timers.delete(k)}});
   const action=text=>{
     const b=$.actions.children.find(x=>x.textContent===text);
@@ -217,8 +276,135 @@ function harness({denied=false}={}){
   };
   const tick=()=>{const [k,fn]=timers.entries().next().value;timers.delete(k);fn()};
   const key=key=>window.events.keydown({key,target:$.board,preventDefault(){}});
-  return {$,window,document,action,tick,key,timers,data,Control};
+  const tap=(pile,at)=>$.board.events.click({detail:1,target:{closest:selector=>
+    !pile?null:selector==='button'?{dataset:{at}}:{dataset:{pile}}}});
+  return {$,window,document,action,tick,key,timers,data,Control,tap};
 }
+test('完整首局误点回收位或不匹配的明牌后保留来源与合法目标，可直接改点第七列',()=>{
+  const {$,tap,data}=harness();
+  $.full.onclick();
+  const before=data.get('klondike.v1.run.full1');
+  tap('3',2);
+  for(const [pile,at,reason] of [['a',undefined,/从 A/],['4',3,/红黑/]]){
+    tap(pile,at);
+    assert.match($.tip.textContent,reason);
+    assert.ok($.pile3.child.classList.has('mark'));
+    assert.ok($.pile7.child.classList.has('target'));
+    assert.equal(data.get('klondike.v1.run.full1'),before);
+  }
+  tap('7',6);
+  assert.deepEqual(E.decode(data.get('klondike.v1.run.full1')).moves,['37']);
+  assert.equal(Number($.score.textContent),9);
+  assert.equal($.board.querySelectorAll('.mark,.target').length,0);
+});
+test('空列误点保留整叠，点空白或 Esc 取消，重选后仍能再点快捷移牌',()=>{
+  const {$,tap,key,data}=harness();
+  $.short.onclick();
+  tap('1',1);tap('2');
+  assert.match($.tip.textContent,/空列.*K/);
+  assert.match($.tip.textContent,/取消/);
+  tap('3',0);
+  assert.deepEqual(E.decode(data.get('klondike.v1.run.short1')).moves,['13']);
+  key('u');
+  for(const cancel of [()=>tap(),()=>key('Escape')]){
+    tap('1',1);tap('2');cancel();
+    assert.equal($.board.querySelectorAll('.mark,.target').length,0);
+    assert.ok(!$.sheet.open);
+  }
+  tap('1',1);tap('1',1);
+  assert.deepEqual(E.decode(data.get('klondike.v1.run.short1')).moves,['13']);
+});
+test('拖错落点清除拖影，保留选牌并可点按合法目标完成',()=>{
+  const {$,document,window,key,data,Control}=harness();
+  $.full.onclick();
+  const b=new Control();
+  b.isConnected=true;b.dataset.at='2';b.parentElement={dataset:{pile:'3'}};
+  $.board.events.pointerdown({target:{closest:()=>b},button:0,isPrimary:true,pointerId:3,clientX:1,clientY:1});
+  $.board.events.pointermove({pointerId:3,clientX:30,clientY:9});
+  document.elementFromPoint=()=>({closest:()=>({dataset:{pile:'a'}})});
+  window.events.pointerup({pointerId:3,clientX:30,clientY:9});
+  assert.equal($.ghost.hidden,true);
+  assert.equal($.ghost.childElementCount,0);
+  assert.ok($.pile3.child.classList.has('mark'));
+  assert.ok($.pile7.child.classList.has('target'));
+  key('7');
+  assert.deepEqual(E.decode(data.get('klondike.v1.run.full1')).moves,['37']);
+});
+test('死局提示不会被点牌覆盖，不强制结束，开局无步可撤时提示重新洗牌',()=>{
+  const {$,data,key,action}=harness();
+  const g=E.create({mode:'free',draw:3,id:67});
+  data.set('klondike.v1.run.free3',E.encode(g));
+  $.switch.children[1].onclick();$.free.onclick();
+  assert.match($.tip.textContent,/死局.*重新洗牌/);
+  assert.doesNotMatch($.tip.textContent,/撤销/);
+  assert.equal($.undo.disabled,true);
+  assert.equal($.hint.disabled,true);
+  key('1');key('1');
+  assert.match($.tip.textContent,/死局/);
+  assert.ok(!$.sheet.open);
+  key(' ');
+  assert.match($.tip.textContent,/死局.*重新洗牌/);
+  $.restart.onclick();action('取消');
+  assert.match($.tip.textContent,/死局/);
+  $.menu.onclick();$.full.onclick();
+  assert.doesNotMatch($.tip.textContent,/死局/);
+  assert.ok(!data.has('klondike.v1.records'));
+});
+test('移牌陷入死局后仍能撤销，撤销后取消警示并恢复提示',()=>{
+  const {$,data,key}=harness();
+  const g=E.create({mode:'free',draw:3,id:231});
+  data.set('klondike.v1.run.free3',E.encode(g));
+  $.switch.children[1].onclick();$.free.onclick();
+  key('4');key('4');
+  assert.match($.tip.textContent,/死局.*撤销/);
+  assert.equal($.undo.disabled,false);
+  assert.equal($.hint.disabled,true);
+  key('u');
+  assert.doesNotMatch($.tip.textContent,/死局/);
+  assert.equal($.hint.disabled,false);
+  assert.equal(E.key(E.decode(data.get('klondike.v1.run.free3')).state),E.key(g.state));
+});
+function checkWonTable($) {
+  const html=$.board.innerHTML;
+  assert.deepEqual([...html.matchAll(/aria-label="回收区 ([^"]+)"/g)].map(m=>m[1]),
+    ['黑桃K','红桃K','梅花K','方块K']);
+  assert.equal((html.match(/列空位，只接 K/g)||[]).length,7);
+  assert.equal((html.match(/data-at=/g)||[]).length,4);
+  assert.equal($.progress.textContent,'52/52');
+  assert.equal($.board.querySelectorAll('.mark,.target').length,0);
+  assert.match($.tip.textContent,/全部回收/);
+  assert.doesNotMatch($.tip.textContent,/快捷移动|自动收尾|正在回收/);
+  for(const button of [$.undo,$.auto,$.hint])assert.equal(button.disabled,true);
+}
+test('完整首局逐步点按通关，结算打开前已绘制最后一张 K，再玩从初始牌阵开始',()=>{
+  const {$,tap,data,action}=harness();
+  const g=E.create(full);
+  $.full.onclick();
+  const opening=$.board.innerHTML;
+  $.sheet.showModal=()=>{checkWonTable($);$.sheet.open=true};
+  while(!E.won(g.state)){
+    const {code}=E.hint(g);
+    if(code==='.')tap('stock');
+    else{
+      const [from,to]=code;
+      tap(from,E.transfer(g.state,from,to).at);
+      tap(to,g.state[to].length-1);
+    }
+    assert.ok(E.play(g,code));
+    assert.equal($.steps.textContent,g.moves.length+' 步');
+  }
+  assert.ok($.sheet.open);
+  assert.equal($.heading.textContent,'接龙成功');
+  assert.equal($.steps.textContent,'111 步');
+  assert.equal(Number($.score.textContent),869);
+  assert.equal(JSON.parse(data.get('klondike.v1.records')).wins,1);
+  assert.ok(!data.has('klondike.v1.run.full1'));
+  action('再玩本局');
+  assert.equal($.board.innerHTML,opening);
+  assert.equal($.progress.textContent,'0/52');
+  assert.equal($.steps.textContent,'0 步');
+  assert.doesNotMatch($.tip.textContent,/全部回收/);
+});
 test('首次指引、整叠拖动、暂停、续玩、收尾与局后记录',()=>{
   const {$,window,document,action,key,timers,data,tick,Control}=harness();
   assert.equal(window.playing,false);
@@ -255,6 +441,7 @@ test('首次指引、整叠拖动、暂停、续玩、收尾与局后记录',()=
   action('继续游戏');key('a');
   for(let i=0;i<60&&timers.size;i++)tick();
   assert.equal($.heading.textContent,'接龙成功');
+  checkWonTable($);
   assert.equal(window.playing,false);
   assert.ok(!data.has('klondike.v1.run.short1'));
   assert.equal(JSON.parse(data.get('klondike.v1.records')).wins,1);
@@ -306,12 +493,10 @@ test('桌面与窄屏牌桌边界，长牌列和翻三张展开牌不越界',()=
   }
 });
 test('点按目标、快捷移动、自动提示和菜单战绩各自生效',()=>{
-  const {$,data,action}=harness();
+  const {$,data,action,tap}=harness();
   $.short.onclick();
   $.hint.onclick();
   assert.match($.tip.textContent,/参考解/);
-  const tap=(pile,at)=>$.board.events.click({detail:1,target:{closest:selector=>
-    selector==='button'?{dataset:{at}}:{dataset:{pile}}}});
   tap('w',0);tap('1',3);
   assert.deepEqual(E.decode(data.get('klondike.v1.run.short1')).moves,['w1']);
   tap('7',4);tap('7',4);

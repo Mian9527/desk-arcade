@@ -3,7 +3,8 @@
   const E=Thirteen, $=s=>document.querySelector(s);
   const app=$('#game'), sheet=$('#sheet'), pauseButton=$('#pause');
   const seats=['你','阿岚','南叔','小满'], styles=['','重头墩','守尾墩','求均衡'];
-  const parts=['头墩','中墩','尾墩'], modes={coast:'闽粤十三水',hk:'港式十三张'};
+  const {parts,num,signed,button}=ThirteenTable;
+  const modes={coast:'闽粤十三水',hk:'港式十三张'};
   const tables={off:'关闭',classic:'经典五型',full:'扩展十三型'};
   const prefix='shisanzhang.';
   let memory={}, muted=false, context, timer;
@@ -49,9 +50,6 @@
   const save=()=>storage('table',JSON.stringify(game));
   const ongoing=()=>game && game.history.length<game.limit;
   const total=()=>seats.map((_,i)=>game.history.reduce((n,d)=>n+d[i],0));
-  const num=n=>n>0?'+'+n:String(n);
-  const signed=n=>'<b class="'+(n>0?'positive':n<0?'negative':'')+'">'+num(n)+'</b>';
-  const button=(action,label,cls='',extra='')=>`<button data-act="${action}" class="${cls}" ${extra}>${label}</button>`;
   const toggle=(key,title,checked,disabled=false)=>button('toggle-'+key,title+' <b>'+(checked?'开':'关')+'</b>',checked?'lit':'',
     'aria-pressed="'+checked+'"'+(disabled?' disabled':''));
   const summary=r=>(r.mode==='hk'?'轮庄 · '+(r.edge?'食夹棍':'逐点比'):'四家互比')+' · '+
@@ -135,44 +133,17 @@
   function newGame(limit,rules) {
     game=E.start(rules,limit); save(); enter(); sound('deal');
   }
-  function card(c,action='',extra='') {
-    const s=E.suits[E.suit(c)], f=E.face(c);
-    const cls='card '+(E.suit(c)%2?'red ':'')+extra;
-    const label=['黑桃','红桃','梅花','方块'][E.suit(c)]+f;
-    const html=`<span>${f}</span><i>${s}</i><u>${s}</u>`;
-    return action?button(action,html,cls,`aria-label="${label}" aria-pressed="${picked.includes(c)}"`):
-      `<span class="${cls}" aria-label="${label}">${html}</span>`;
-  }
   function topbar() {
     const n=game.history.length+(game.phase==='play'?1:0);
     return `<div class="line ribbon"><div><strong>${modes[game.rules.mode]}</strong>　${summary(game.rules)}</div><b>第 ${n} / ${game.limit} 局</b></div>`;
   }
   function render(fresh=false) {
     const {rows,cards,rules,history}=game;
-    const pool=cards[0].filter(c=>!rows.flat().includes(c)).sort(order?E.bySuit:E.desc);
-    const {line,bad,full}=E.inspect(rows), scores=total();
-    const desc=bad.length?bad.map(i=>parts[i]+'强于'+parts[i+1]).join('，')+'，会倒水':
-      full?'顺序正确，可以亮牌':picked.length?'已选 '+picked.length+' 张，点亮起的墩放入':'先选下方手牌，再点目标墩。点已摆牌可收回。';
-    app.innerHTML=`<section class="desk ${fresh?'enter':''}">${topbar()}
-      <div class="field">
-        <aside><small>同 桌 牌 友</small>${seats.map((s,i)=>`
-          <div class="seat"><div class="seal s${i}">${s.slice(-1)}</div><div>${s}${rules.mode==='hk'&&history.length%4===i?'<em>庄</em>':''}<small>${styles[i]||'摆牌中'}</small></div>${signed(scores[i])}</div>`).join('')}
-          <p>头墩 ≤ 中墩 ≤ 尾墩<br>先稳尾，再分配头中。</p>
-        </aside>
-        <div class="lanes">${rows.map((row,i)=>{
-          const room=E.size[i]-row.length, ok=picked.length && room>=picked.length, hand=line[i];
-          const reward=hand?E.pay(i,hand.type):1;
-          return `<div class="lane ${bad.some(k=>k===i||k+1===i)?'danger':''} ${ok?'ready':''}" data-lane="${i}">
-            ${button('put-'+i,`<small>0${i+1}</small>${parts[i]}<small>${row.length} / ${E.size[i]}</small>`,'target')}
-            <div class="run">${row.map(c=>card(c,'return-'+c)).join('')}${Array.from({length:room},()=>button('put-'+i,'＋','empty','aria-label="放入'+parts[i]+'"')).join('')}</div>
-            <div class="analysis">${hand?hand.name:ok?'放入':'缺 '+room+' 张'}${reward>1?'<small>赢 '+reward+' 分</small>':''}</div>
-          </div>`;
-        }).join('')}</div>
-      </div>
-      <div class="line feedback"><span class="${bad.length?'negative':''}" role="status">${desc}</span>${possible?button('report','报到 · '+possible.name,'coral'):''}</div>
-      <div class="hand ${fresh?'dealt':''}">${pool.map(c=>card(c,'pick-'+c,picked.includes(c)?'selected':'')).join('')||'<div class="complete">◇　十三张已就位　◇</div>'}</div>
-      <div class="tools">${button('sort',order?'按点数':'按花色')}${button('undo','撤销','',''+(undo.length?'':'disabled'))}${button('reset','收回全部','',rows.flat().length?'':'disabled')}${button('hint','提示','outline')}${button('show',bad.length?'倒水亮牌':'亮牌比大小',bad.length?'coral':'gold',full?'':'disabled')}</div>
-    </section>`;
+    const {bad,full}=E.inspect(rows), scores=total();
+    const players=seats.map((name,i)=>({name,face:i,status:styles[i]||'摆牌中',score:scores[i],dealer:rules.mode==='hk'&&history.length%4===i}));
+    const tools=`${button('sort',order?'按点数':'按花色')}${button('undo','撤销','',''+(undo.length?'':'disabled'))}${button('reset','收回全部','',rows.flat().length?'':'disabled')}${button('hint','提示','outline')}${button('show',bad.length?'倒水亮牌':'亮牌比大小',bad.length?'coral':'gold',full?'':'disabled')}`;
+    const report=possible?button('report','报到 · '+possible.name,'coral'):'';
+    app.innerHTML=ThirteenTable.desk({cards:cards[0],rows,picked,order,players,bar:topbar(),tools,report,fresh});
   }
   function change(rows) {
     undo.push(game.rows);
@@ -222,29 +193,14 @@
   }
   function showResult() {
     globalThis.ArcadeShowdown?.solo(game,E,seats,{hands:game.cards,label:c=>E.suits[E.suit(c)]+E.face(c),scores:outcome.delta});
+    renderReview();
+  }
+  function renderReview() {
     view='result'; active(false); pauseButton.hidden=true;
-    const {pairs,delta,dealer,seats:all}=outcome, p=pairs[pair], totals=total();
-    const end=game.history.length===game.limit, values=end?totals:delta;
-    const best=Math.max(...values), winners=seats.filter((_,i)=>values[i]===best);
-    const title=winners.length===4?'全桌平局':winners.join('、')+(winners.length>1?'并列第一':'胜出');
-    const label=i=>seats[i]+(game.rules.mode==='hk'&&i===dealer?' · 庄':'');
-    const status=i=>all[i].report?.name || (all[i].foul?'倒水':'');
-    const lineLabel=(i,k)=>all[i].report?'报到':all[i].line[k].name;
-    const reason=q=>[q.reason,q.mult===4?'全垒打 ×4':q.mult===2?'打枪 ×2':''].filter(Boolean).join(' · ')||'逐墩计分';
-    const rowView=(i,k)=>`<div class="compare"><small>${lineLabel(i,k)}</small><div class="run">${all[i].rows[k].map(c=>card(c)).join('')}</div></div>`;
-    app.innerHTML=`<section class="result">${topbar()}
-      <div class="line win"><h2>${end&&game.limit>1?'巡航结束':'本局结算'} · ${title}</h2><span>你本局 ${signed(delta[0])} 分</span></div>
-      <div class="totals">${seats.map((s,i)=>`<div class="${values[i]===best?'first':''}"><strong>${label(i)}</strong> ${signed(delta[i])}<small>累计 ${num(totals[i])}　${status(i)}</small></div>`).join('')}</div>
-      <div class="review">
-        <div class="picks"><small>点选任意一笔复盘 · 按左方计分</small>${pairs.map((q,i)=>button('pair-'+i,`<span>${seats[q.a]} 对 ${seats[q.b]}<small>${reason(q)}</small></span>${signed(q.net)}`,i===pair?'on':'')).join('')}</div>
-        <section class="showdown enter">
-          <div class="duo"><strong>${label(p.a)}　${status(p.a)}</strong><em>对</em><strong>${label(p.b)}　${status(p.b)}</strong></div>
-          ${parts.map((part,k)=>`<div class="duo">${rowView(p.a,k)}<div>${part}<br>${p.parts?signed(p.parts[k]):'—'}</div>${rowView(p.b,k)}</div>`).join('')}
-          <div class="formula">${reason(p)}　${p.parts?'小计 '+num(p.sum)+' × '+p.mult: '固定分'} ＝ ${signed(p.net)}</div>
-        </section>
-      </div>
-      <div class="tools">${button('menu','回到菜单')}${button('log','积分记录','outline')}${end?button('again',game.limit===1?'再来一局':'再航八局','gold'):button('next','下一局','gold')}</div>
-    </section>`;
+    const end=game.history.length===game.limit;
+    const tools=`${button('menu','回到菜单')}${button('log','积分记录','outline')}${end?button('again',game.limit===1?'再来一局':'再航八局','gold'):button('next','下一局','gold')}`;
+    app.innerHTML=ThirteenTable.review({outcome,pair,names:seats,mode:game.rules.mode,bar:topbar(),tools,
+      totals:total(),end,tour:end&&game.limit>1});
   }
   function handle(action) {
     const [key,arg]=action.split('-'), i=Number(arg);
@@ -275,7 +231,7 @@
       sound(); menu(); return;
     }
     if(view==='result') {
-      if(key==='pair') { pair=i; sound(); showResult(); }
+      if(key==='pair') { pair=i; sound(); renderReview(); }
       if(key==='next') { E.next(game); save(); enter(); sound('deal'); }
       if(key==='log') dialog('log','本桌积分',`<table><thead><tr><th>局</th>${seats.map(s=>'<th>'+s+'</th>').join('')}</tr></thead>
         <tbody>${game.history.concat([total()]).map((d,j)=>'<tr><th>'+(j===game.history.length?'合计':j+1)+'</th>'+d.map(n=>'<td>'+signed(n)+'</td>').join('')+'</tr>').join('')}</tbody></table>`,button('close','返回','gold'));

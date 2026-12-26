@@ -17,6 +17,7 @@
   const pick=(a,label,on)=>'<button data-do="'+a+'" aria-pressed="'+on+'">'+label+'</button>';
   const label=s=>cities[s.city][0]+' · '+cities[s.city][s.option?4:3];
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let s,slot=null,city='z',option=false,run=0,mode='menu',selected=-1,sorted=false,quick=false,
     timer,ctx,sound=true,message='',replace=false;
   function notice(text) { $('notice').hidden=false;$('notice').textContent=text }
@@ -64,19 +65,23 @@
     window.ArcadeSolo?.active(m==='play');
     $('lobby').hidden=!!s;$('game').hidden=!s;
     $('pause').hidden=m!=='play';
-    if($('sheet').open) $('sheet').close();
+    // Reuse the pause dialog so its delayed close event cannot dismiss the new guide.
+    if(m!=='guide'&&$('sheet').open) $('sheet').close();
   }
-  function menu(){s=null;state('menu');configure()}
+  function menu(){$('tableTitle').textContent='中原麻将';s=null;state('menu');configure()}
   function sheet(m,title,html) {
     state(m);
     $('inside').innerHTML='<h2 id="heading">'+title+'</h2>'+html;
-    $('sheet').showModal();$('sheet').scrollTop=0;
+    if(!$('sheet').open) $('sheet').showModal();
+    $('sheet').scrollTop=0;
   }
+  let guideFrom;
   function guide(){
+    guideFrom=mode;
     const c=cities[s?.city??city];
     sheet('guide','玩法 · '+c[0],'<h3>先凑四组，再留一对</h3><p>四人，万筒条与七种字牌各四张，共 136 张。庄家先出，依次轮转。三张同花色连续数牌是顺子，三张相同是刻子，四张相同可开杠。字牌不能连顺。</p>'+
       '<div class="example">'+[0,1,2,12,12,12,21,22,23,31,31,31,28,28].map(t=>tile(t)).join('')+'</div>'+
-      '<p>摸牌后选一张，再点它或按「出牌」。别人打出你有两张的牌可碰，有三张可明杠。碰后直接出牌。自摸回合可暗杠或给自己的碰补杠。杠后尾补。无需报听。</p>'+
+      '<p>自动摸牌后选一张，再点它或按「出牌」。理牌可取消选择。应答时按提示碰、杠、胡或过。别人打出你有两张的牌可碰，有三张可明杠。碰后直接出牌。自摸回合可暗杠或给自己的碰补杠。杠后尾补。无需报听。</p>'+
       '<h3>'+c[1]+'</h3><p>'+c[5]+'</p><h3>本厅共用约定</h3><p>不吃、不抢杠，胡优先于碰杠，多人能胡按出牌者下家起依次询问，只胡一家。明杠由出牌人负担，补杠找原被碰者，暗杠三家各计。荒庄整局归零。七对允许四张算两对。除郑州翻混外均无混。</p>'+
       '<p>四地采用民间或活动规则选编，倍数和未详处用本厅约定。联赛八局，首局你坐庄，之后赢家坐庄，荒庄连庄。累计分最高者获胜，可并列。仅家庭娱乐。</p>'+
       '<p>← → 选牌，回车出牌，H 提示，Esc 暂停。提示按可见牌估算，未见张数含对手手牌。B 打开随手记。</p>'+button('close','知道了','gold'));
@@ -106,12 +111,13 @@
     return s.players[i].melds.map(m=>'<span class="set">'+tile(i&&!open&&m.type==='暗杠'?-1:m.t)+m.type+'</span>').join('');
   }
   function drawBoard() {
+    $('tableTitle').textContent=label(s)+' · '+(s.length===8?'联赛 '+s.round+'/8':'快速一局');
     $('rivers').innerHTML=[2,3,1,0].map(i=>{
       const p=s.players[i];
       return '<article class="seat '+(i===s.turn&&!s.end?'turn':'')+'"><div class="seatline"><b>'+names[i]+'</b>'+
         (s.dealer===i?'<em>庄</em>':'')+'<strong>'+sig(s.base[i])+'</strong>'+
         (s.city==='z'?'<small>'+s.runs[i]+'跑</small>':'')+'<small>'+p.hand.length+' 张</small></div>'+
-        (i?'<div class="backs" aria-hidden="true">'+'<i></i>'.repeat(p.hand.length)+'</div>':'')+
+        (i?'<div class="backs" aria-hidden="true">'+'<i class="mj-stone back"></i>'.repeat(p.hand.length)+'</div>':'')+
         '<div class="sets">'+melds(i)+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')+''+p.river.map((t,j)=>tile(t,s.pending?.from===i&&j===p.river.length-1?'hot':'')).join('')+'</div></article>';
     }).join('');
     document.querySelectorAll('.river').forEach(el=>{el.scrollTop=el.scrollHeight});
@@ -151,7 +157,7 @@
     sheet('result',title,(i===null?'':'<div class="example">'+melds(i,true)+s.players[i].hand.slice().sort((a,b)=>a-b).map(t=>tile(t)).join('')+'</div>')+
       '<p>'+label(s)+'　'+s.round+' / '+s.length+(r.from!==null?'　'+names[r.from]+' 放炮':'')+'</p>'+
       (final&&s.length===8?'<h3>联赛冠军 · '+leaders.map(j=>names[j]).join('、')+'</h3>':'')+
-      '<table><thead><tr><th>座位</th><th>本局</th><th>累计</th></tr></thead><tbody>'+ranks.map(j=>'<tr><td>'+names[j]+(s.city==='z'?' · '+s.runs[j]+'跑':'')+'</td><td>'+sig(r.delta[j])+'</td><td>'+sig(r.total[j])+'</td></tr>').join('')+'</tbody></table>'+
+      '<table><thead><tr><th>座位</th><th>本局（分）</th><th>累计（分）</th></tr></thead><tbody>'+ranks.map(j=>'<tr><td>'+names[j]+(s.city==='z'?' · '+s.runs[j]+'跑':'')+'</td><td>'+sig(r.delta[j])+'</td><td>'+sig(r.total[j])+'</td></tr>').join('')+'</tbody></table>'+
       r.detail.map(row=>'<p>'+row+'</p>').join('')+
       '<div class="ledger">'+r.lines.map(l=>'<div>'+l.why+'　'+names[l.a]+' → '+names[l.b]+'　'+l.n+' 分</div>').join('')+'</div>'+
       (s.city==='z'?runs():'')+'<div class="buttons">'+button(final?'again':'next',final?(s.length===8?'新联赛':'再来一局'):'下一局','gold')+button('menu','返回选桌')+'</div>');
@@ -180,8 +186,18 @@
   function command(a) {
     if(a==='guide') return guide();
     if(a==='close'){
+      if(mode==='guide'&&guideFrom==='play') return play();
+      if(mode==='guide'&&guideFrom==='paused'){
+        state('play');pause();
+        $('inside').querySelector('[data-do="guide"]').focus();
+        return;
+      }
       if(!s) return menu();
       state('play');return pause();
+    }
+    if(a==='menu'&&mode==='paused'){
+      const note=s.length===8?'当前联赛已保留，可从选桌页继续。':'快速一局不会保存，离开将结束本局。';
+      return sheet('leaving','返回选桌？','<p>'+note+'</p><div class="buttons">'+button('close','取消','gold')+button('menu','确认离开')+'</div>');
     }
     if(a==='menu') return menu();
     if(a.startsWith('run')){
@@ -222,13 +238,16 @@
   $('help').onclick=guide;$('pause').onclick=pause;
   $('sheet').addEventListener('cancel',e=>{
     e.preventDefault();
-    if(mode==='guide'||mode==='confirm') command('close');
+    if(mode==='guide'||mode==='confirm'||mode==='leaving') command('close');
   });
   window.addEventListener('keydown',e=>{
     if(mode!=='play'||e.defaultPrevented||e.isComposing||e.repeat||e.altKey||e.ctrlKey||e.metaKey||
       e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable],dialog')||document.querySelector('dialog[open]')) return;
     if(e.key==='Escape') return pause();
     if(s.turn!==0) return;
+    if(e.key==='Enter'&&selected<0&&s.phase==='turn'&&!e.target.closest?.('button,a')){
+      e.preventDefault();$('cue').textContent='请先点选手牌或用方向键选牌';return;
+    }
     if(e.code==='KeyH') return command('hint');
     if(s.phase!=='turn') return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){

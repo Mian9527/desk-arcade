@@ -2,6 +2,8 @@
 (()=>{
   const R=window.Mahjong,T=window.MJTable,{tile,avatar,esc}=window.MJTiles;
   const $=s=>document.querySelector(s),D=$('#modal'),nick=$('#nick'),btn=T.button;
+  const redIcon='<span class="redIcon" title="红中癞子">'+window.MJTiles.face('红中')+'</span>';
+  $('.redOption .redIcon').outerHTML=redIcon;
   const icon=name=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
   const read=(k,temp=false)=>{try{return (temp?sessionStorage:localStorage).getItem('mahjong-'+k)}catch{return ''}};
   const save=(k,v,temp=false)=>{try{(temp?sessionStorage:localStorage).setItem('mahjong-'+k,v)}catch{}};
@@ -104,7 +106,10 @@
   }
   function results(){
     const {game:g,host,solo,canAgain,me:my}=state;
-    globalThis.ArcadeShowdown?.solo(g,R,g.players.map(p=>p.name),{
+    globalThis.ArcadeShowdown?.solo(g,R,g.players.map((p,i)=>{
+      const status=T.seatLabel(state,i);
+      return status?p.name+' · '+status:p.name;
+    }),{
       tiles:true,me:my,title:g.reason+' · 第 '+state.handNo+' 局',scores:g.players.map(p=>p.delta),
       hands:g.players.map((p,i)=>p.hand.map(R.face).concat(g.log.filter(e=>e.hu&&e.seat===i).map(e=>e.t))),
       label:R.name
@@ -112,7 +117,8 @@
     const rows=g.players.map((p,i)=>{
       const wins=g.log.filter(e=>e.hu&&e.seat===i);
       return '<li class="'+(i===my?'mine':'')+'"><div class="line">'+avatar(p.face)+'<strong>'+esc(p.name)+'</strong><span>'+
-        (p.hu?'胡 '+p.hu+' 次':g.roundEnd[i]?.state||'未胡')+'</span><b class="'+(p.delta<0?'negative':'')+'">'+T.score(p.delta)+'</b><small>累计 '+T.score(p.total)+'</small></div>'+
+        (p.hu?'胡 '+p.hu+' 次':g.roundEnd[i]?.state||'未胡')+'</span><b class="'+(p.delta<0?'negative':'')+'">本局 '+T.score(p.delta)+' 分</b><small>累计 '+T.score(p.total)+' 分</small></div>'+
+        (T.seatLabel(state,i)?'<div class="resultControl">'+T.seatLabel(state,i)+'</div>':'')+
         '<div class="endTiles">'+T.melds(p)+p.hand.map(id=>tile(R.face(id))).join('')+(wins.length?tile(wins.at(-1).t,'final'):'')+'</div></li>';
     }).join('');
     const nav=btn('leave',solo?'返回首页':'离开房间')+(!solo&&host?btn('lobby','返回房间'):'')+
@@ -132,7 +138,7 @@
     $('#summary').hidden=!g;
     $('#auto').hidden=!playing;$('#speed').hidden=!(state?.solo&&playing);$('#history').hidden=!g;
     if(g){
-      $('#summary').innerHTML='<b>'+R.modes[g.mode]+'</b>'+(g.red?'<span class="redIcon" title="红中癞子">中</span>':'')+
+      $('#summary').innerHTML='<b>'+R.modes[g.mode]+'</b>'+(g.red?redIcon:'')+
         '<span>'+(state.solo?'单人':'房间 '+state.code)+' · 第 '+state.handNo+' 局</span>';
       $('#auto').setAttribute('aria-pressed',auto());
       $('#auto').textContent=auto()?'取消托管':'托管';
@@ -158,7 +164,7 @@
   }
   function confirmLeave(){
     if(!state?.game||state.game.phase==='end'){leave();return}
-    modal(state.solo?'结束本局？':'离开房间？','<div class="duo">'+btn('close','继续游戏')+btn('leave','确认离开','danger')+'</div>');
+    modal(state.solo?'结束本局？':'离开房间？','<p class="leaveNote">'+(state.solo?'离开后本局将结束，无法继续。':'离开后电脑将接手你的牌，无法回到本局。')+'</p><div class="duo">'+btn('close','继续游戏')+btn('leave','确认离开','danger')+'</div>');
   }
   function selectionKey(){
     return state?.game?[state.ticket,state.handNo,state.game.step].join('-'):'';
@@ -234,6 +240,7 @@
   }
   function select(ids){
     window.MJMotion.stop();
+    $('#toast').hidden=true;
     sel=ids;
     remember();T.controls(state,sel,auto());
     tone('choose');
@@ -244,12 +251,13 @@
     if(g.phase==='exchange'){
       if(sel.includes(id))return select(sel.filter(x=>x!==id));
       if(sel.length===3)return notice('已选三张，点已选牌可取消');
-      if(R.face(id)===27||sel.length&&R.suit(R.face(id))!==R.suit(R.face(sel[0])))return;
+      if(R.face(id)===27)return notice('红中不能参与换三张');
+      if(sel.length&&R.suit(R.face(id))!==R.suit(R.face(sel[0])))return notice('请选择同一花色，点已选牌可取消');
       select(sel.concat(id));
     }else if(a.legal?.includes(id)){
       if(sel[0]===id)return move('discard',{id});
       select([id]);
-    }
+    }else if(a.legal)notice(me().hu?'胡后只能打刚摸入的牌':'请先打完缺门牌');
   }
   function suggest(){
     const g=state.game,p=me();
@@ -295,9 +303,9 @@
     if(!D.open&&state?.game?.actions)confirm();
   };
   document.addEventListener('keydown',e=>{
-    if(e.isComposing||D.open||e.repeat||e.target.closest('input,#arcade-chat,button,a'))return;
+    if(e.isComposing||D.open||e.repeat||e.target.closest('input,#arcade-chat'))return;
     if(e.key==='Escape'&&state?.game&&sel.length)select([]);
-    if(e.key==='Enter'&&sel.length)confirm();
+    if(e.key==='Enter'&&sel.length&&!e.target.closest('button,a'))confirm();
   });
   window.addEventListener('pagehide',()=>{
     away=true;clearTimeout(retry);socket?.close();socket=null;

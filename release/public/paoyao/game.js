@@ -20,6 +20,10 @@
   }
   let key=read('table')==='forest'?'forest':'river',sound=read('sound')!=='off',fast=read('speed')==='fast';
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names,
+    scores:i=>s.score[i%2],scoreUnit:'分',
+    info:i=>['头游','二游','三游'][s.order.indexOf(i)]||(i===2?'搭档':'')
+  }));
   let audio,timer,s=null,screen='menu',overlay='',selected=[],sort=0,choice=-1,why='',suggestion=null,practice=false;
   const active=()=>screen==='table'&&!overlay;
   const over=state=>Math.max(...state.tally)>=state.goal;
@@ -57,7 +61,7 @@
     const on=(example?trial:selected).includes(c),p=E.points([c]);
     const label=E.ranks[r]+(r>=13?'王':'');
     return `<${tag} class="card ${red?'red':''} ${on&&click?'chosen':''}" ${click?`data-do="${example?'try':'card'}-${c}" ${!example&&s.turn!==0?'disabled':''} aria-pressed="${on}" aria-label="${suits[z]}${label}${p?' '+p+'分':''}"`:''}>
-      <b>${E.ranks[r]}</b><i>${r>=13?'王':suits[z]}</i>${p?`<small>+${p}</small>`:''}</${tag}>`;
+      ${window.SeatCard(E,c)}${p?`<small>+${p}</small>`:''}</${tag}>`;
   }
   const moveName=m=>m?m.name+(m.kind==='run'?' · '+m.length+' 连':''):'过';
   const labelCards=m=>m?m.cards.slice().sort((a,b)=>E.rank(a)-E.rank(b)).map(c=>E.ranks[E.rank(c)]).join(' '):'';
@@ -93,8 +97,8 @@
     if(!active())return;
     panel('pause','炉边歇一会',`
       <p>${E.tables[s.key].name}　·　第 ${s.history.length+1} 局　·　第 ${s.round} 轮</p>
-      <p>我方 ${s.score[0]} 分　对方 ${s.score[1]} 分</p>
-      <div class="stacks">${button('close','继续对局','primary')}${button('rules','查看玩法')}${button('restart','重开'+(s.goal===6?'长赛':'本局'))}${button('home','回到菜单')}</div>`,'close','继续');
+      <p>本局抓分　我方 ${s.score[0]} 分　对方 ${s.score[1]} 分</p>
+      <div class="stacks">${button('close','继续对局','primary')}${button('rules','查看玩法')}${button('restart','重开'+(s.goal===6?'长赛':'本局'))}${button('leave','回到菜单')}</div>`,'close','继续');
   }
   function confirmNew(goal){
     if(slots[goal]&&!over(slots[goal])){
@@ -123,8 +127,8 @@
     sync();
   }
   function teamBox(i){
-    const target=s.result?(s.result.winner===i?'本局胜方':'本局负方'):s.locked?(s.locked.winner===i?'胜局已定':'追到 25'):s.order[0]%2===i?'扛旗 90':'满 140';
-    return `<div class="team t${i}"><div>${teams[i]}<small>${target}</small></div><b>${s.score[i]}</b></div>`;
+    const target=s.result?(s.result.winner===i?'本局胜方':'本局负方'):s.locked?(s.locked.winner===i?'胜局已定':'追到 25 分'):s.order[0]%2===i?'扛旗 90 分':'满 140 分';
+    return `<div class="team t${i}"><div>${teams[i]}<small>${target}</small></div>${s.result?`<b>${s.score[i]}</b>`:''}</div>`;
   }
   function seat(p){
     const i=s.order.indexOf(p),last=s.log.findLast(e=>e.p===p&&e.round===s.round);
@@ -144,7 +148,7 @@
     const m=s.top;
     app.innerHTML=`<section class="board">
       <div class="score">${teamBox(0)}<div class="mode"><b>${E.tables[s.key].name}</b>
-      <small>${s.goal===1?'单局':'★ '+s.tally.join(' ∶ ')+' / 6'} · 第 ${s.round} 轮</small></div>${teamBox(1)}</div>
+      <small>${s.goal===1?'单局':'累计 '+s.tally.join(' ∶ ')+' 星 / 6'} · 第 ${s.round} 轮</small></div>${teamBox(1)}</div>
       <section class="felt">${seat(2)}${seat(1)}${seat(3)}
         <div class="center">
           <div class="pot">桌分 <b>${s.pot}</b>　${m?names[s.owner]+' · '+moveName(m):names[s.turn]+'领出'}</div>
@@ -180,7 +184,7 @@
     app.querySelector('[data-do="play"]').disabled=!your||!ok;
     app.querySelector('[data-do="clear"]').disabled=!selected.length;
     let msg=your?(s.top?'请压过'+moveName(s.top)+'，或过牌':'你领出 · 点牌选择，或试试提示'):'等'+names[s.turn]+'出牌';
-    if(your&&!suggestion.moves.length)msg='没有能压过的牌，请过牌';
+    if(your&&!selected.length&&!suggestion.moves.length)msg='没有能压过的牌，请过牌';
     else if(selected.length)msg=!m?'这 '+selected.length+' 张没组成牌型':!ok?moveName(m)+' · 压不过桌面':moveName(m)+' · '+selected.length+' 张'+(why?'　'+why:'');
     if(!selected.length&&why)msg=why;
     $('feedback').textContent=msg;
@@ -207,11 +211,11 @@
       <div class="eyebrow">${E.tables[s.key].name}　/　第 ${s.history.length+1} 局　${s.goal===6&&finished?' · 长赛结束':''}</div>
       <h2>${r.winner===0?'我方胜出':'对方胜出'}</h2>
       <p class="gold">${r.reason}　·　${r.grade}　${winner} +${r.award} ★</p>
-      <div class="score">${teamBox(0)}<div class="mode">本局抓分<br>星数 ${s.tally.join(' ∶ ')}</div>${teamBox(1)}</div>
+      <div class="score">${teamBox(0)}<div class="mode">本局抓分${s.goal===6?'<br>累计 '+s.tally.join(' ∶ ')+' 星':''}</div>${teamBox(1)}</div>
       <p>出完顺序　${s.order.map(p=>names[p]).join(' → ')||'尚无人出完'}</p>
       <p>败方抓 ${s.score[1-r.winner]} 分　·　${r.award===4?'零分大雪':r.award===2?'不足 25 分小雪':'已达 25 分'}</p>
       <p>未收桌分 ${s.pot}　·　剩余手牌分 ${200-s.score[0]-s.score[1]-s.pot}　·　均不计入</p>
-      <details><summary>逐轮抓分明细</summary>${banks.map(({round,take:t})=>`<span class="chip">第 ${round} 轮 · ${names[t.p]} +${t.points}</span>`).join('')||'无人抓分'}</details>
+      <details><summary>逐轮抓分明细</summary>${banks.map(({round,take:t})=>`<span class="chip">第 ${round} 轮 · ${names[t.p]} +${t.points} 分</span>`).join('')||'无人抓分'}</details>
       <div class="endbuttons">${button('home','菜单')}${button('log','牌谱')}${button('next',finished?s.goal===1?'再来一局':'再开长赛':'下一局','primary')}</div>
     </section>`;
   }
@@ -243,8 +247,7 @@
       <h3>手边操作</h3>
       <p>点牌抬起，再点撤下。理牌切换升序、降序与成组。提示可循环选牌，遇到搭档领跑会建议过牌。电脑只看自己的手牌、各家余量与桌面明牌。</p>
       <p>H 提示　P 过牌　回车出牌　Esc 暂停　B 随手记。短局和长赛在本机分别自动存档。仅供家庭娱乐。</p>
-      ${button(paused?'backpause':'close',paused?'返回暂停页':s&&!s.result?'继续对局':'知道了','primary')}
-    `,paused?'backpause':'close',paused?'返回暂停页':s&&!s.result?'继续对局':'返回');
+    `,paused?'backpause':'close','返回');
     drawTrial();
   }
   function drawTrial(){
@@ -264,6 +267,10 @@
     }
     if(cmd==='close'||cmd==='backpause'){
       practice=false;resetPanel();if(cmd==='backpause')pause();else sync();return;
+    }
+    if(cmd==='leave'&&overlay==='pause'){
+      panel('leave','离开牌桌？',`<p>本局尚未结束。回到菜单后可继续已保存的进度，当前选牌会取消。</p>${button('home','确认离开','primary')}`,'backpause','取消');
+      return;
     }
     if(cmd==='home'){menu();return}
     if(cmd==='restart'){confirmNew(s.goal);return}

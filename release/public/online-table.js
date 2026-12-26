@@ -5,22 +5,61 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
   const field=$('field'),rack=$('rack'),moves=$('moves'),prompt=$('prompt');
   const tiles=!!g.rivers,hand=g.hand||[],selected=[],buttons=[];
   const options=can?g.actions.map((a,i)=>({...a,i})):[];
+  if(tiles){
+    $('tile-settlement')?.remove();
+    if(g.phase==='end'&&g.showdown&&g.settlement){
+      const {summary,lines,rows}=g.settlement;
+      const names=text=>text.replace(/([1-4]) 号位/g,(_,seat)=>name(Number(seat)-1));
+      const section=node('section');
+      section.id='tile-settlement';
+      section.style.cssText='display:grid;gap:8px;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.5';
+      $('finish').textContent=names(g.finish);
+      if(summary)section.append(node('strong',names(summary)));
+      for(const line of lines)section.append(node('p',names(line)));
+      const table=node('table');
+      table.setAttribute('aria-label','分项计分');
+      table.style.cssText='table-layout:fixed;width:100%;text-align:center;font-variant-numeric:tabular-nums;border-spacing:0 5px';
+      const labels=node('tr'),title=node('th','项目');
+      title.style.width='35%';
+      labels.append(title,...g.scores.map((_,i)=>node('th',name(i))));
+      table.append(labels);
+      for(const {label,values} of rows){
+        const tr=node('tr'),cell=node('th',names(label));
+        cell.scope='row';
+        tr.append(cell,...values.map(v=>node('td',typeof v==='number'&&v>0?'+'+v:v)));
+        table.append(tr);
+      }
+      section.append(table);
+      $('finish').after(section);
+    }
+  }
   const plays=options.filter(a=>a.cards?.length);
   const special=options.filter(a=>!a.cards?.length);
   const multi=!!g.select||plays.some(a=>a.cards.length>1);
   const max=g.select?.max||Math.max(1,...plays.map(a=>a.cards.length));
+  // In Jinma a standing tile and a free tile may have the exact same face.
+  const locked=i=>g.lockStart!=null&&i>=g.lockStart;
+  const same=(i,j)=>i===j||tiles&&locked(i)===locked(j)&&hand[i]===hand[j];
   function face(label,interactive=false){
     const el=node(interactive?'button':'span',undefined,tiles?'tile':'playing-card');
     el.setAttribute('aria-label',label);el.title=label;
+    const holdemFace=typeof HoldemCards!=='undefined'&&HoldemCards.fromLabel(label);
     if(window.RainbowCards){
       el.className='rainbow-card';
       el.innerHTML=window.RainbowCards.fromLabel(label);
       el.title=el.firstElementChild?.getAttribute('aria-label')||label;
       el.setAttribute('aria-label',el.title);
+    }else if(holdemFace){
+      el.innerHTML=holdemFace;
     }else if(tiles){
       if(label==='背')el.classList.add('back');
       else el.innerHTML=window.MJTiles.face(label);
       if(g.wilds?.includes(label))el.classList.add('wild');
+    }else if(typeof Cards!=='undefined'&&Cards.picture(String(label).split(' 第')[0])){
+      // Finding a friend uses one face for several publicly numbered choices.
+      const [value,ordinal]=String(label).split(' 第');
+      el.innerHTML=Cards.picture(value);
+      if(ordinal)el.dataset.order=ordinal.replace(/张$/,'');
     }else{
       const suit=String(label).match(/[♠♣♦♥]/)?.[0];
       const rank=String(label).replace(/[♠♣♦♥]/g,'');
@@ -86,7 +125,14 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
   hand.forEach((label,i)=>{
     const el=face(label,true);
     buttons.push(el);
-    el.disabled=!can||!g.select&&!plays.some(a=>a.cards.includes(i)||tiles&&hand[a.cards[0]]===label);
+    const badge=locked(i)?'立':g.marks?.[i];
+    if(badge)el.dataset.order=badge;
+    if(tiles&&g.drawn===i)el.classList.add('drawn');
+    if(badge||el.classList.contains('drawn')){
+      el.title=label+' · '+(badge||'新摸');
+      el.setAttribute('aria-label',el.title);
+    }
+    el.disabled=!can||!g.select&&!plays.some(a=>a.cards.some(j=>same(i,j)));
     el.onclick=()=>{
       if(g.quickPlay){
         const choices=plays.filter(a=>a.cards.includes(i));
@@ -108,8 +154,7 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
   });
   rack.append(cards);
   function matches(){
-    return plays.filter(a=>a.cards.length===selected.length&&a.cards.every(i=>
-      selected.includes(i)||tiles&&selected.some(j=>hand[i]===hand[j])));
+    return plays.filter(a=>a.cards.length===selected.length&&a.cards.every(i=>selected.some(j=>same(i,j))));
   }
   const option=a=>button(a.label,()=>act(a.i),a.kind==='primary'?'primary':'');
   function refresh(){
@@ -136,6 +181,10 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
       prompt.textContent=match.length>1?'选择下一种颜色':match.length?'点击亮牌直接打出':'点亮牌直接出，虹牌需选色。';
       return;
     }
+    if(g.select?.min===max&&g.prompt){
+      prompt.textContent=g.prompt+' · 已选 '+selected.length+'/'+max;
+      return;
+    }
     prompt.textContent=g.prompt||(selected.length?
       match.length?match[0].label:g.select?'已选 '+selected.length+' 张':'请调整所选手牌。':
       tiles?plays.length?'点选手牌，再点打出。':'请选择应牌操作。':
@@ -150,10 +199,12 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
   $('hint').onclick=()=>{
     const tip=tips[cursor++%tips.length];
     selected.splice(0,selected.length,...(tip.cards||[]));
-    refresh();prompt.textContent='建议：'+tip.label;
+    refresh();
+    if(!(g.select?.min===max&&g.prompt))prompt.textContent='建议：'+tip.label;
     for(const b of moves.children)if(b.textContent===tip.label)b.classList.add('best');
   };
   refresh();
+  window.ArcadeTable?.network({room,g,name,$});
   if(can && g.quickPlay && g.shoutMs!==undefined){
     const call=moves.firstElementChild, end=performance.now()+g.shoutMs;
     if(call){
@@ -168,3 +219,4 @@ window.ArcadeRender=({$,node,button,g,room,can,act,submit,name,notice})=>{
     }
   }
 };
+window.ArcadeRender.stop=()=>window.ArcadeTable?.stop();

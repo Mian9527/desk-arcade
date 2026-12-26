@@ -31,7 +31,7 @@ h1{font-size:clamp(3.5rem,5.3vw,6.5rem);font-weight:900;transform:rotate(-5deg);
 h1 span{display:block;color:#ffcc65}
 .poster small{font-size:.95rem}
 .lobby{padding:clamp(1.25rem,2.6vw,3.4rem);background:linear-gradient(110deg,#d4ac5a1e,transparent),#fff3d6;display:flex;flex-direction:column;justify-content:center}
-.lobby .eyebrow{color:#97602d}
+.player-mode{font-size:.88rem;font-weight:700}
 .tabs,.launch{display:grid;gap:.6rem;grid-template-columns:repeat(3,1fr);margin:1.3rem 0}
 .tabs button{color:#28514b;background:#f6e5bc;padding:1rem .28rem;border:1px solid #dcbe86;white-space:nowrap}
 .tabs small{margin-top:.22rem}
@@ -86,7 +86,6 @@ progress{display:block;width:100%;height:.65em;accent-color:var(--gold);margin-t
 .face{display:flex;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:calc(var(--step) + 18px);height:clamp(5.2rem,10.4vh,7.8rem);padding:.26em .2em;font:700 clamp(20px,1.5vw,30px)/1.03 Georgia,serif;letter-spacing:-.06em;color:#193548;background:linear-gradient(130deg,#fffef5,#f3eccf);border:1px solid #a9a998;border-radius:.34em;box-shadow:-2px 2px 3px #0b1f2440;transition:box-shadow .14s,transform .14s}
 .face i{font:normal 1.2em/.96 Georgia,serif;letter-spacing:0}
 .face em{font-size:.84em;line-height:.75;font-style:normal;color:#bf7724;padding-left:.28em}
-.face.red{color:#c3382c}
 .face.master{border-color:#ffbb37;box-shadow:inset 0 3px #ffb636,inset 2px 0 #ffc757,-2px 2px 5px #0c231d55;background:linear-gradient(135deg,#fff9df,#ffdf94)}
 .face.mini{font-size:1.03rem;width:2.2rem;flex:none;height:3.15rem;align-items:center}
 .mini em{display:none}
@@ -212,4 +211,28 @@ dialog .actions{margin-top:1.5rem}
 @media(min-width:761px) and (max-width:1100px){
  .poster{background-size:150% auto;background-position:94% top}
  .poster:before{background:linear-gradient(0deg,#0c373b 14%,transparent 53%)}
+}
+
+/* The shared cabinet places a fixed cover over the original paper menu. */
+html[data-cabinet] body:has(.home) > header{position:relative}
+html[data-cabinet] body:has(.home) > header a{
+  display:inline-flex;align-items:center;min-height:40px;padding:0 .7em;
+  background:#083833;border:1px solid #d8b878;border-radius:12px
+}
+.home[data-launch-scene]{animation:none;border:0;box-shadow:none;background:none}
+.home[data-launch-scene] .poster{display:none}
+.lobby[data-launch-title] :is(.desc p,.desc small,.fine,.modes button:not(.picked)){color:#fff0cd}
+.lobby[data-launch-title] .modes button:not(.picked){background:#103c38}
+.lobby[data-launch-title] .launch button{min-height:50px}
+@media(min-width:761px){
+  .lobby[data-launch-title] .launch button{min-height:58px;font-size:22px;padding-inline:.3em}
+}
+
+/* The shared hand puts its border on the button and lifts it on selection. */
+#board #cards button.master[data-table-part=piece]{border-top:3px solid #f89b2e}
+@media(max-height:530px) and (orientation:landscape){
+  html[data-table-open] #board[data-table-layout=cards] .tools[data-table-part=utility]{
+    right:4%;max-height:none;overflow:visible;gap:4px
+  }
+  #board .tools[data-table-part=utility]>div{flex-direction:column;gap:4px}
 }

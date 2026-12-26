@@ -63,6 +63,14 @@ header button,header a{background:#032727de;min-height:41px;font-size:15px;paddi
 .row>*{flex:1}
 .stack,#join,#settings{display:grid;gap:16px}
 .avatar{display:block;width:100%;aspect-ratio:1;border-radius:50%;background-image:url(avatars.webp);background-size:300% 300%;flex-shrink:0}
+/* Draw the cover only once while the cabinet scene is active. */
+body:has(#home[data-launch-scene]):before{content:none}
+@media(max-width:760px) and (orientation:portrait){
+ body:not(.inside):before,#home[data-launch-scene]:before{
+  background:linear-gradient(transparent 32%,#052426 57%),url(cover.webp) 89% top/auto 56% no-repeat,#052426!important
+ }
+ html[data-cabinet] #home .welcome[data-launch-title]{margin-block:auto min(6dvh,48px)!important}
+}
 #home{flex:1;display:flex;align-items:center;padding:4vh 0 9vh max(6vw,(100vw - 1580px)/2)}
 .welcome{width:clamp(376px,29vw,467px)}
 h1{margin:0 auto 20px;width:99%;transform:rotate(-5deg);filter:drop-shadow(0 6px 8px #0b131c87)}
@@ -155,15 +163,12 @@ dialog.book,dialog.history{width:min(615px,95vw)}
 .seat.current em{border-radius:20px;background:#ffe08a;color:#4c2813;padding:2px 12px;font-weight:800;text-shadow:none;box-shadow:0 3px 6px #08241c55}
 
 .backs{display:flex;align-items:center;justify-content:center;margin-left:7px}
-.back{display:block;flex:none;height:23px;aspect-ratio:5/7;border:1px solid #ffe1a9;border-radius:4px;
- background:repeating-linear-gradient(45deg,#ffe19a33 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#ffe19a33 0 1px,transparent 1px 5px),linear-gradient(#cf4831,#931f20);
- box-shadow:inset 0 0 0 1px #9c3028,inset 0 0 0 2px #ffce855e,0 1px 2px #18080988}
+.back{display:block;flex:none;height:23px;aspect-ratio:5/7;border-radius:4px}
 .backs .back{margin-left:-8px}
 .count{margin-left:7px;font-weight:800;font-size:14px;white-space:nowrap}
 .count.one{color:#ff9977}
 #stock{position:absolute;left:5%;top:9%;display:grid;align-items:center;grid-template-columns:auto auto;gap:1px 10px;font-size:15px}
 .stockBack{height:51px;grid-row:span 2;display:grid;place-items:center;box-shadow:-1px 2px #ffedc1,-2px 4px #943e1d,-3px 6px #e9d093,-3px 9px 7px #00120d99}
-.stockBack:before{content:'♠';font:24px Georgia;color:#ffe1a2}
 .multiple{font-weight:800;color:var(--gold)}
 #center{position:absolute;top:65%;left:50%;transform:translate(-50%,-50%);width:30%;display:flex;align-items:center;flex-direction:column;gap:clamp(9px,1.7vh,18px)}
 .openTurn{display:grid;gap:7px;justify-items:center;color:#cdf4d7;line-height:1.35;text-align:center}
@@ -198,8 +203,8 @@ dialog.book,dialog.history{width:min(615px,95vw)}
 .card{
  display:block;position:relative;flex:none;width:var(--cw);aspect-ratio:5/7;min-height:0;
  padding:0;border:1px solid #c5b9a5;border-radius:calc(var(--cw)*.087);
- background:linear-gradient(120deg,#fff,#fffdf5 65%,#fff6e1);
- box-shadow:inset 0 0 0 2px #ffffffb0,0 2px #bba88b,-2px 2px 5px #022e2a42,0 7px 12px #0417142e;
+ background:var(--poker-paper);
+ box-shadow:var(--poker-lift);
  text-shadow:none
 }
 .card svg{display:block;width:100%;height:100%;fill:currentColor;stroke:none}
@@ -289,7 +294,6 @@ dialog.book,dialog.history{width:min(615px,95vw)}
  nav{gap:7px}
 }
 @media(max-width:720px),(max-aspect-ratio:4/5){
- body:not(.inside):before{background:linear-gradient(transparent 32%,#052426 57%),url(cover.webp) 84% top/auto 56% no-repeat,#052426}
  body:not(.inside):after{background:linear-gradient(#001b2450,transparent 16%)}
  header,.playing header{padding:max(10px,env(safe-area-inset-top)) 2.6vw 0;gap:4px}
  header a,header button{padding:8px;gap:5px;font-size:14px;min-height:37px}
@@ -320,7 +324,8 @@ dialog.book,dialog.history{width:min(615px,95vw)}
  #seats .right{right:2%}
  .dealer{font-size:11px}
  .seat .name{font-size:13px;line-height:1.2}
- .seat .tag{display:none}
+ #seats .tag{top:-12px;line-height:14px;padding:0 3px}
+ #seats :is(.left,.right) .tag{position:static;transform:none;white-space:normal;text-wrap:balance;align-self:center;padding:0 1px}
  .seatInfo{margin:0;max-width:100%;min-width:58px;gap:2px;padding:4px 6px;border-radius:9px}
  .seat .avatar{border-width:2px}
  .seat.current .photo .avatar{box-shadow:0 0 0 2px #bb750f,0 0 0 3px #ffea8d,0 0 15px #ffb340}
@@ -533,6 +538,7 @@ dialog>.head{position:sticky;top:0;z-index:5;background:#103a3a;padding-block:cl
 #final .reveal{text-align:left}
 .showdown{display:grid;justify-items:center;gap:6px;width:100%;container-type:inline-size;min-width:0}
 .showdown b{display:flex;align-items:center;gap:6px}
+.showdown .seatStatus{display:block;text-wrap:balance;font-size:12px;line-height:1.25;color:#ffdf99}
 .showdown .avatar{width:clamp(26px,3.5vh,42px)}
 .showdown .spread{--cw:min(81.6px,9vh,calc(96cqw / (1 + (var(--n) - 1)*.41)));--step:min(var(--cw) + 2px,(96cqw - var(--cw))/max(1,var(--n) - 1))}
 .showdown.self{grid-area:3/1/4/-1;display:flex;flex-direction:column-reverse;align-items:center;max-width:64%}
@@ -553,6 +559,7 @@ dialog>.head{position:sticky;top:0;z-index:5;background:#103a3a;padding-block:cl
  #final .outcome h2{font-size:21px}
  .showdown.self{grid-area:4/1/5/-1;max-width:95%}
  .showdown.north{grid-area:1/3/2/5}
+ #final:not(:has(.farL)) .showdown.north{grid-column:1/-1;max-width:95%}
  .showdown.farL{grid-area:1/1/2/3}
  .showdown.farR{grid-area:1/5/2/-1}
  .showdown.left{grid-area:2/1/3/4}
@@ -567,4 +574,13 @@ dialog>.head{position:sticky;top:0;z-index:5;background:#103a3a;padding-block:cl
  #final .resultName .avatar{width:24px}
  #final .report .row{margin-top:8px}
  .showdown .spread{--cw:min(8vh,calc(96cqw / (1 + (var(--n) - 1)*.41)))}
+}
+
+/* Short landscape screens still need the hand and actions in one viewport. */
+@media(min-width:721px) and (max-height:530px){
+ #play{zoom:clamp(.6,calc((100dvh - 56px)/500px),1);padding-bottom:5px;margin-bottom:3px}
+ #board{min-height:216px}
+ #stock{top:2%;left:1%}
+ #center{left:34%;top:72%}
+ #tools{gap:4px}
 }

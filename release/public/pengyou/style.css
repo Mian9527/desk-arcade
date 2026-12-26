@@ -211,3 +211,7 @@ footer{justify-content:center}
  .explain{min-height:1.6rem;padding:.12rem}
  .screen{margin-top:10vh}
 }
+
+/* 共用入口已用伪元素铺满主画，独立入口仍保留原灯景。 */
+.landing[data-launch-scene]:has(>.intro[data-launch-title]:not([hidden])){display:contents}
+.landing[data-launch-scene]:has(>.intro[data-launch-title]:not([hidden]))>.scene{display:none}

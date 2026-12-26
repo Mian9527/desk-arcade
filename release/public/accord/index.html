@@ -6,7 +6,6 @@
 <link rel="stylesheet" href="/hall-return.css">
 <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
 <script defer src="/solo.js"></script>
-<script defer src="/klondike/art.js"></script>
 <script defer src="/arcade-new.js"></script>
 <script defer src="/holdem/engine.js"></script>
 <script defer src="engine.js"></script>
@@ -34,4 +33,8 @@
 <li><strong>计分</strong>最终排序正确得 2 分，接头预测正确另得 1 分。平手顺序不限。</li>
 <li><strong>联机</strong>原标签页刷新可在 30 秒内回座。打开玩法不会暂停联机对局，超时或主动离开会结束本局。</li></ul>
 <button id="guideClose" class="primary close" autofocus>知道了</button></dialog>
+<dialog id="leavePractice" aria-labelledby="leaveTitle" aria-describedby="leaveNote">
+<h2 id="leaveTitle">离开练习？</h2><p id="leaveNote">返回人数设置后，本局进度将丢失。</p>
+<form method="dialog"><button autofocus>取消</button><button value="leave">确认离开</button></form>
+</dialog>
 <div id="toast" role="status"></div></body></html>

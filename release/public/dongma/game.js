@@ -4,6 +4,7 @@
   const $=id=>document.getElementById(id),page=$('page'),sheet=$('sheet');
   const key='dongma.table.v1';
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let saved=null,s=null,id='ice',timer,held=false,selected=-1,tip='',hintMove='',fast=false,sound=true,ctx,mode='',returnMode='';
   let order=[],audioKey='dongma.sound';
   try{
@@ -61,7 +62,7 @@
     selected=-1;hintMove='';tip='';order=s.ps[0].h.slice();
   }
   function start(game){
-    s=game;id=s.id;held=false;resetHand();save();$('stop').hidden=false;run();
+    mode='';s=game;id=s.id;held=false;resetHand();save();$('stop').hidden=false;run();
   }
   function moveLabel(a){
     const [k,t]=a.split(':');
@@ -71,7 +72,7 @@
   }
   function seat(i){
     const p=s.ps[i],turn=i===s.turn,who=['本家','下家','对家','上家'][i];
-    return '<section class="seat seat'+i+(turn?' turn':'')+'"><div class="caption"><strong>'+names[i]+'</strong><span>'+who+' '+signed(s.score[i])+'</span>'+
+    return '<section class="seat seat'+i+(turn?' turn':'')+'"><div class="caption"><strong>'+names[i]+'</strong><span>'+who+' '+signed(s.result?.total[i]??s.score[i])+' 分</span>'+
       (s.dealer===i?'<b>庄</b>':'')+(p.ready?'<b>听</b>':'')+
       (i?'<small>手牌 '+p.h.length+'</small>':'')+'</div><div class="meld">'+melds(p,!!i)+'</div><div class="river">'+(p.lastOut?.length?'<span class="seat-discard" data-front="'+i+'" aria-label="最近出牌">'+ p.lastOut.map(t=>tile(t)).join('')+'</span>':'')+''+
       p.river.map((t,j)=>tile(t,turn&&s.phase==='claim'&&j===p.river.length-1?'fresh':'')).join('')+'</div></section>';
@@ -99,7 +100,7 @@
         (s.turn===0&&s.phase==='play'&&s.draw===b&&order.lastIndexOf(b)===j?' drawn':'')+'" data-do="select-'+j+'" aria-label="'+label(b)+(ready?' 可报听':'')+'" title="'+label(b)+'"'+(enabled?'':' disabled')+'>'+face(b)+'</button>';
     }).join('');
     const plain=our&&!p.ready?'点牌选中，再点打出'+(a.some(z=>z.startsWith('ready:'))?' · 金点可报听':''):
-      p.ready&&our?'已报听 · 只能摸切或胡':a.length?'请选择行动':'等待行牌';
+      p.ready&&our?'已报听 · 只能摸切或胡':a.length&&s.phase!=='play'?names[s.turn]+(s.phase==='rob'?' 补杠 ':' 打出 ')+label(s.last)+' · 请选择行动':a.length?'请选择行动':'等待行牌';
     const r=rules[id],all=p.h.concat(exposed(p.m));
     let h=p.h;
     if(our&&(t!==undefined||p.ready))h=remove(h,p.ready?s.draw:t);
@@ -107,8 +108,8 @@
     const badges=[open(p.m)?'已开门':r.open?'待开门':'可立胡',all.some(E.terminal)?'有幺九':'缺幺九',E.colors(all)+' / '+r.suits+' 门'];
     return '<section class="rack"><div class="prompt"><span aria-live="polite">'+(tip||plain)+'</span><strong>'+line+'</strong></div>'+
       '<div class="hand">'+my+'</div><div class="controls"><div class="facts">'+badges.join(' · ')+'</div><div class="acts">'+
-      ops.map(z=>btn('move-'+z,moveLabel(z),z==='hu'||z.startsWith('ready:')?'primary':hintMove===z?'lit':'')).join('')+
-      '</div><div class="tools">'+btn('sort','理牌')+btn('hint','提示')+'</div></div></section>';
+      ops.map(z=>btn('move-'+z,moveLabel(z),z==='hu'||z.startsWith('ready:')||z.startsWith('out:')?'primary':hintMove===z?'lit':'')).join('')+
+      (our&&!p.ready&&t!==undefined?btn('clear','取消选牌'):'')+'</div><div class="tools">'+btn('sort','理牌')+btn('hint','提示')+'</div></div></section>';
   }
   function board(a){
     const r=rules[id];
@@ -128,13 +129,13 @@
   }
   function act(a){
     if(held||!s||s.result)return;
-    if(a!==undefined&&!E.legal(s,0).includes(a))return;
+    if(a!==undefined&&!E.legal(s,0).includes(a)){tip='当前不能这样出牌，请按提示操作';board(E.legal(s,0));return}
     E.advance(s,a);resetHand();save();
     tone(s.result?'hu':s.phase==='claim'?'tile':'tap');run();
   }
   function hint(){
     const v=E.view(s,0),z=E.advise(v);
-    if(!z)return;
+    if(!z){tip='请等待其他玩家行动';board(v.moves);return}
     hintMove=z;
     if(z.startsWith('ready:')||z.startsWith('out:'))selected=order.indexOf(+z.split(':')[1]);
     tip='建议'+moveLabel(z)+' · '+(z==='hu'?'本桌胡牌条件已齐':z.startsWith('ready:')?'锁牌后可见宝':z.startsWith('out:')?'兼顾搭子、花色和幺九':z==='skip'?'暂留手里搭子':'优先做成一组');
@@ -170,7 +171,7 @@
       '独等边、夹或单吊加一。'+(r.bao?'立胡加一，飘胡、摸宝或对宝加二。':'单胡幺九、海底、输家闭门、箭刻各加一。飘胡加三，手把一改加四。明杠加一，暗杠加二，箭杠再加一，旋风和喜杠各加二。'))+
       (r.bao?'三家各计，明杠和特殊杠每家另给 1 分，暗杠 2 分，流局也计。':'自摸三家给，接炮只计点炮家。')+
       '庄胡或流局连庄，闲家胡轮庄。八局总分最高者胜。地方玩法选编，尾牌和番表按本桌简化。</p>'+
-      '<p>键盘 ← → 选牌，回车出牌，H 提示，空格过，Esc 暂停。离开页面后需手动继续。</p>'+btn('back','知道了','primary'));
+      '<p>点牌选中，再点同一张或点“出”打出，点“取消选牌”撤回选择。键盘 ← → 选牌，回车出牌，H 提示，空格过，Esc 暂停。离开页面后需手动继续。</p>'+btn('back','知道了','primary'));
     window.ArcadeSolo?.guide?.('#headline');
   }
   function summary(){
@@ -186,7 +187,7 @@
         '<p>'+(fan.map(([k,n])=>k+' +'+n).join('　')||'平胡')+'　共 '+fan.reduce((n,f)=>n+f[1],0)+' 番（另算各家加番）</p>';
     }
     if(done&&s.limit>1)body+='<h3>八局冠军 · '+names.filter((_,i)=>total[i]===top).join('、')+'</h3>';
-    body+='<table><tr><th>座次</th><th>本局</th><th>累计</th></tr>'+E.seats.map(i=>'<tr><td>'+names[i]+(i===s.dealer?' · 庄':'')+'</td><td>'+signed(delta[i])+'</td><td>'+signed(total[i])+'</td></tr>').join('')+'</table>'+
+    body+='<table><tr><th>座次</th><th>本局（分）</th><th>累计（分）</th></tr>'+E.seats.map(i=>'<tr><td>'+names[i]+(i===s.dealer?' · 庄':'')+'</td><td>'+signed(delta[i])+'</td><td>'+signed(total[i])+'</td></tr>').join('')+'</table>'+
       '<p class="bill">'+bills.map(b=>names[b.i]+' → '+names[b.j]+'　'+b.why+'　'+b.n+' 分').join('<br>')+'</p>'+
       '<div class="buttons">'+btn(done?'again':'next',done?'再来一场':'下一局','primary')+btn('menu','回选桌页')+'</div>';
     modal('end',title+'　'+signed(delta[0])+' 分',body);
@@ -212,9 +213,17 @@
       case 'again':sheet.close();start(E.deal(id,s.limit));break;
       case 'pause':pause();break;
       case 'continue':close();break;
-      case 'menu':sheet.close();menu();break;
+      case 'menu':
+        if(s&&!s.result){
+          modal('leave','离开牌桌？','<p>本局将暂停，可从选桌页续玩。重新开桌会覆盖存档。</p><div class="buttons">'+btn('cancel','取消')+btn('leave','离开牌桌')+'</div>');
+          break;
+        }
+        sheet.close();menu();break;
+      case 'leave':sheet.close();menu();break;
       case 'help':help();break;
-      case 'back':if(s){held=false;pause()}else close();break;
+      case 'back':
+        if(returnMode!=='pause'){close();break}
+        held=false;pause();sheet.querySelector('[data-do="help"]')?.focus();break;
       case 'cancel':if(s){held=false;pause()}else close();break;
       case 'audio':
         sound=!sound;$('audio').textContent=sound?'音效开':'音效关';
@@ -223,7 +232,8 @@
       case 'select':select(+v);break;
       case 'hint':hint();break;
       case 'speed':fast=!fast;run();break;
-      case 'sort':order=E.sorted(order);selected=-1;tip='已按万、筒、条、字整理';board(E.legal(s,0));break;
+      case 'sort':order=E.sorted(order);selected=-1;hintMove='';tip='已按万、筒、条、字整理';board(E.legal(s,0));break;
+      case 'clear':selected=-1;tip='';hintMove='';board(E.legal(s,0));break;
       case 'move':act(v);break;
     }
   }
@@ -235,7 +245,8 @@
   });
   sheet.addEventListener('cancel',e=>{
     e.preventDefault();
-    if(mode==='help'||mode==='confirm')dispatch('back');
+    if(mode==='help')dispatch('back');
+    else if(mode==='confirm'||mode==='leave')dispatch('cancel');
     else if(mode==='pause')close();
   });
   window.addEventListener('keydown',e=>{

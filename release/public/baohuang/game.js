@@ -5,6 +5,7 @@
   const scene=$('scene'), shade=$('shade'), sheet=$('sheet');
   const key='baohuang.save.v1';
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>game);
+  globalThis.ArcadeTable?.watch(()=>({state:game,engine:E,names:E.names,info:i=>E.view(game,0).roles[i]}));
   let game,playing=false,mode='home',overlay='',timer,fast=false,sortMode=0;
   let picked=[],hint=0,notice='',ctx,sound=true,config={table:'qd',kill:5,bonus:false};
   const signed=n=>n>0?'+'+n:String(n);
@@ -50,6 +51,7 @@
     clearTimeout(timer);playing=on;
     window.ArcadeSolo?.active(on);
     $('pause').hidden=mode!=='table';
+    document.querySelector('header>a')?.classList.toggle('hallReturn',mode==='home');
   }
   function canResume() { return game && (game.phase!=='done' || game.round<game.config.rounds); }
   function home() {
@@ -87,9 +89,9 @@
   }
   function close() {
     dismiss();
+    // Keep the result behind the sheet without replaying showdown.
     if (mode==='table') refresh();
     else if (mode==='home') home();
-    else result();
   }
   function resetInput() { picked=[];hint=0;notice=''; }
   function begin(rounds) {
@@ -150,7 +152,7 @@
     } else if (v.top) {
       head=names[v.top.by]+' 出了 '+v.top.cards.length+' 张';
       body='<div class="pile">'+Object.entries(E.grouped(v.top.cards)).map(([n,num])=>
-        '<span class="mini '+(n>=16?'wild':'')+'">'+mark(+n)+'<small>×'+num+'</small></span>').join('')+'</div>';
+        '<span class="mini"><span class="played-face">'+window.SeatCard(E,+n,game)+'</span><small>'+(n==='18'?'老花':'')+'×'+num+'</small></span>').join('')+'</div>';
     } else {
       head=(game.turn===0?'请你':names[game.turn])+'领出';
       body='同点成套，大小王可加挂';
@@ -161,12 +163,13 @@
   function stack(r,count,selected,can,usable) {
     const ids=game.hands[0].filter(c=>E.rank(c,game.special)===r);
     const stamp=ids.includes(212)?'皇':!game.wf && ids.includes(208)?'侍':r===18?'侍':'';
-    const suits=r>=16?'✦':ids.slice(0,4).map(E.suit).join('');
+    const picture=ids.every(id=>E.face(id)===E.face(ids[0]))?E.face(ids[0]):mark(r);
+    const name=mark(r)+(stamp?'（'+stamp+'印）':'');
     const locked=!can || (r===3 && game.hands[0].length>1);
     return `<div class="stack ${selected?'selected':''} ${r>=16?'wild':''} ${usable?'usable':''}">
-      <button class="paper" data-do="pick:${r}" aria-label="${mark(r)} 共 ${count} 张，已选 ${selected}" ${locked?'disabled':''}>
-        <strong>${mark(r)}</strong>${stamp?'<i>'+stamp+'</i>':''}
-        <span>${suits}</span><b>${selected?selected+' / '+count:'× '+count}</b>
+      <button class="paper" data-do="pick:${r}" aria-label="${name} 共 ${count} 张，已选 ${selected}" ${locked?'disabled':''}>
+        ${Cards.picture(picture)}${stamp?'<i>'+stamp+'</i>':''}
+        <b>${selected?selected+' / '+count:'× '+count}</b>
       </button>
       <div class="tune">${button('minus:'+r,'−','',locked||!selected)}${button('plus:'+r,'＋','',locked||selected===count)}</div>
     </div>`;
@@ -239,7 +242,8 @@
     hint=0;notice='';tone('tap');draw();
   }
   function result() {
-    globalThis.ArcadeShowdown?.solo(game,E,E.names,{hands:game.hands.map((_,i)=>E.view(game,i).hand)});
+    globalThis.ArcadeShowdown?.solo(game,E,E.names,{hands:game.hands.map(hand=>hand.map(E.face)),
+      label:c=>typeof c==='string'?c:window.SeatCardLabel(E,c,game)});
     mode='result';activity(false);
     const s=game,over=s.round===s.config.rounds, champ=seats.filter(i=>s.total[i]===Math.max(...s.total));
     const side=s.unit>0?'保皇成功':s.unit<0?'革命党胜':'两派握和';
@@ -255,7 +259,7 @@
       <table><thead><tr><th>名次</th><th>牌友</th><th>身份</th><th>阵营分</th><th>闷分</th><th>本局</th><th>累计</th></tr></thead>
       <tbody>${s.order.map((i,k)=>`<tr class="${i===0?'me':''}"><td>${titles[k]}${s.traps.some(t=>t[0]===i)?'·闷':''}</td><td>${names[i]}</td><td>${badge(E.role(s,i))}</td><td>${signed(s.base[i])}</td><td>${signed(s.delta[i]-s.base[i])}</td><td>${signed(s.delta[i])}</td><td>${signed(s.total[i])}</td></tr>`).join('')}</tbody></table>
       ${!over?'<p>下局进贡　'+(debts.join('，')||'和局免贡')+'</p>':''}
-      <div class="choices">${button('home','菜单')}${button('log','牌谱')}${button(over?'again':'next',over?'再来一场':'下一局','prime')}</div>
+      <div class="choices">${button('home','返回菜单')}${button('log','牌谱')}${button(over?'again':'next',over?'再来一场':'下一局','prime')}</div>
     </article>`;
   }
   function act(raw) {

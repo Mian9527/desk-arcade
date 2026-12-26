@@ -10,6 +10,7 @@
   const signed=n=>n>0?'+'+n:String(n);
   const seed=()=>Math.floor(Math.random()*4294967296);
   globalThis.window?.ArcadeSolo?.track?.('cards',()=>s);
+  globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:names}));
   let table='heart', bonus=false, festival=false, role='random', s=null, selected=[], grouped=false;
   let timer, stopped=false, sound=true, fast=false, audio, hint=-1, notice='', page='', pending;
   const slots={};
@@ -68,11 +69,12 @@
     s=null;
     active();
     const mark=E.tables[table].mark;
+    const intro='三副牌，五个人。谁是藏在桌上的同伴？';
     app.innerHTML=`<div class="lobby">
       <section class="art"><div class="caption"><small>皖西 · 六安</small>
-      <h1>逮狗腿</h1><p>三副牌，五个人。谁是藏在桌上的同伴？</p></div></section>
+      <h1>逮狗腿</h1><p>${intro}</p></div></section>
       <section class="setup"><small>月下茶局　/　单人对四位电脑</small>
-      <h2>挑一桌坐下</h2>
+      <p class="entry-intro">皖西 · 六安　${intro}</p><h2>挑一桌坐下</h2>
       <div class="tabs">${Object.entries(E.tables).map(([k,t])=>pick(k,E.suit(t.mark)+' '+t.name,k===table)).join('')}</div>
       <p class="desc">${E.tables[table].desc}</p>
       <div class="tabs extras">${pick('bonus','主动亮腿 ×2 · '+(bonus?'开':'关'),bonus)}
@@ -108,7 +110,7 @@
   function card(c,tiny=false) {
     const r=E.rank(c), suit=E.suit(c), badge=symbol(c), red=suit==='♥'||suit==='♦'||r===14;
     const cls='card'+(red?' red':'')+(badge?' marked':'');
-    const body=`<b>${r>=13?(r===13?'小':'大'):E.ranks[r]}</b><span>${suit||'王'}</span>${badge?'<i>'+badge+'</i>':''}`;
+    const body=`${window.SeatCard(E,c)}${badge?'<i>'+badge+'</i>':''}`;
     if (tiny) return `<span class="${cls}">${body}</span>`;
     return `<button class="${cls}" data-act="card" data-id="${c}" aria-label="${badge?'身份牌 ':''}${E.label(c)}" aria-pressed="${selected.includes(c)}" ${s.phase!=='play'?'disabled':''}>${body}</button>`;
   }
@@ -210,7 +212,11 @@
   function move(action) {
     const revealed=s.revealed;
     const me=s.turn===0;
-    if (!E.act(s,action)) return;
+    if (!E.act(s,action)) {
+      $('msg').textContent=action==='pass'?'领出时不能不出，请先选牌':
+        selected.length?message():'请先选牌，再按回车出牌';
+      return;
+    }
     if (me && action!=='reveal') selected=[];
     hint=-1;
     notice='';
@@ -339,7 +345,7 @@
     if (s.turn===0) {
       if (id==='hint') {
         const choices=E.choices(E.view(s,0));
-        if (!choices.length) {notice='没有能压的牌，点「不出」';selected=[];}
+        if (!choices.length) {notice='没有能压的牌，点「不出」';}
         else {
           hint=(hint+1)%choices.length;
           selected=choices[hint].cards;

@@ -200,6 +200,8 @@ function mount(deny=false){
     getItem:k=>store.get(k)??null,
     setItem(k,v){if(deny)throw Error('disabled');store.set(k,v)}
   },setTimeout(fn){timers.set(++serial,fn);return serial},clearTimeout(id){timers.delete(id)}};
+  context.ArcadeTable={watch(read){context.table=read}};
+  context.Cards=require('./deck-fixture.cjs')('chao',context.window);
   vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/chao/game.js'),'utf8'),context);
   function click(op){
     const root=node('sheet').open?'sheet':'app';
@@ -214,7 +216,7 @@ function mount(deny=false){
       timers.delete(id);fn();
     }
   }
-  return {click,flush,flags,node,listeners,store,timers,document};
+  return {click,flush,flags,node,listeners,store,timers,document,table:context.table};
 }
 test('事件模拟：练习、切出暂停、手动恢复、重开确认、拒写降级',()=>{
   const {click,flush,flags,node,listeners,store,timers,document}=mount(true);
@@ -257,4 +259,14 @@ test('事件模拟：短局可全程提示确认直至结算，另开不串档',
   click('restart');assert.equal(state().trace.length,0);
   click('pause');click('restart');click('yes');assert.equal(state().score,0);
   assert.equal(E.decode(store.get('chao.v1.long')).region,'river');
+});
+
+test('牌桌按南北、东西显示队伍级牌，闲分单独显示',()=>{
+  const {click,table,node}=mount();
+  click('long');
+  const {state,scores,scoreUnit}=table();
+  state.levels=[11,14];
+  assert.equal(scoreUnit,'级');
+  assert.deepEqual(state.hands.map((_,i)=>scores(i)),['J 级','A 级','J 级','A 级']);
+  assert.match(node('app').innerHTML,/闲分 0 \/ 80/);
 });

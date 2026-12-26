@@ -32,11 +32,15 @@ function seatMove(g,i){
   return last?.move?'<div class="last-move spread" data-play-seat="'+i+'">'+
     last.move.cards.map((id,k)=>C.front(id,false,last.move.values[k])).join('')+'</div>':last?.pass?'<em>不出</em>':'';
 }
+const seatLabels={
+  bot:'电脑',auto:'托管',offline:'离线待回',offlineAuto:'离线 · 托管',
+  takenOver:'已离开 · 电脑接手',expired:'已超时 · 电脑接手',left:'已离席'
+};
 function renderSeat(i,where){
-  const g=state.game,p=g.players[i],user=state.users.find(u=>u.seat===i);
+  const g=state.game,p=g.players[i],mode=state.seatStates[i];
   const me=i===state.me,turn=i===g.turn;
-  const status=!user?'电脑':!user.online?'离线':user.auto?'托管':'';
-  const action=me?'':seatMove(g,i)||(turn?'<em>'+(user&&!user.online?'等候重连':'出牌中')+'</em>':'');
+  const status=seatLabels[mode];
+  const action=me?'':seatMove(g,i)||(turn?'<em>'+(mode==='offline'?'等候重连':'出牌中')+'</em>':'');
   const backs=Array.from({length:Math.min(p.count,5)},()=>'<i class="back"></i>').join('');
   const count='<span class="count '+(p.count===1?'one':'')+'">'+p.count+' 张</span>';
   return '<div class="seat '+where+(turn?' current':'')+'" data-seat="'+i+'">'+
@@ -147,7 +151,8 @@ function controls(){
   syncSelection();
   const label=$('#turn');
   let info;
-  if(auto)info='电脑托管中';
+  if(state.seatStates[g.turn]==='offline')info='等待 <b>'+person(g.turn)+'</b> 重连';
+  else if(auto)info='电脑托管中';
   else if(!turn)info='<b>'+person(g.turn)+'</b> 出牌中';
   else if(pending)info='';
   else if(!hints.length)info=g.top?'要不起':'大小王不能单出';
@@ -269,10 +274,12 @@ function resultView(){
   const positions=layout[people.length];
   const hands=['self',...positions].map((pos,j)=>{
     const i=(state.me+j)%people.length,p=g.players[i],won=g.winner===i;
+    const status=seatLabels[state.seatStates[i]];
     const cards=won?g.top.cards:p.hand;
     const faces=cards.map((id,k)=>C.front(id,false,won?g.top.values[k]:undefined)).join('');
     return '<div class="showdown '+pos+(won?' winner':'')+'" data-seat="'+i+'">'+
-      '<b>'+C.avatar(p.face)+esc(p.name)+(won?' · '+R.caption(g.top):'')+'</b>'+
+      '<b>'+C.avatar(p.face)+'<span>'+esc(p.name)+(won?' · '+R.caption(g.top):'')+
+      (status?'<small class="seatStatus">'+status+'</small>':'')+'</span></b>'+
       '<div class="spread overlap" style="--n:'+cards.length+'">'+faces+'</div></div>';
   }).join('');
   const results=people.map(p=>'<div class="resultRow '+(g.winner===p.i?'winner':'')+'"><div class="resultName">'+C.avatar(p.face)+
@@ -283,7 +290,7 @@ function resultView(){
   const next=state.solo?btn('quit','回到首页'):state.host?btn('lobby','返回房间'):btn('quit','离开房间');
   final.innerHTML='<div class="felt"></div>'+hands+'<div class="panel report"><div class="outcome">'+icon('trophy')+'<h2>'+name+'</h2></div>'+
    '<p>第 '+state.handNo+' 局 · '+g.bombs+' 炸 · 全桌 ×'+R.bombMultiplier(g.bombs)+'</p>'+
-   '<div class="resultRow headerRow"><span>玩家</span><span>剩牌</span><span>本局</span><span>累计</span></div>'+
+   '<div class="resultRow headerRow"><span>玩家</span><span>剩牌</span><span>本局分</span><span>累计分</span></div>'+
    results+'<div class="row">'+btn('history','牌记')+next+again+'</div>'+(!state.host?'<p>等待房主继续</p>':'')+'</div>';
 }
 Object.assign(ops,{

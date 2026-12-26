@@ -154,7 +154,7 @@ test('损坏、伪造或越界存档均拒绝',()=>{
 });
 
 // Minimal event harness. No network, browser, server or player storage.
-function harness(store=new Map(),blocked=false) {
+function harness(store=new Map(),blocked=false,seed) {
   const fs=require('node:fs'),vm=require('node:vm');
   const read=file=>fs.readFileSync(require.resolve('../release/public/pdk/'+file),'utf8');
   const elements={},events={},timers=new Map(),active=[];
@@ -162,6 +162,10 @@ function harness(store=new Map(),blocked=false) {
   class Element {
     dataset={};children=[];style={setProperty(){}};classList={toggle(){}};
     setAttribute(name,value) {this[name]=String(value);}
+    insertAdjacentHTML(at,html) {
+      assert.equal(at,'beforeend');
+      this.markup=(this.markup||'')+html;
+    }
     set innerHTML(html) {
       this.markup=html;
       for(const m of html.matchAll(/ id="(\w+)"/g)) elements[m[1]]=new Element();
@@ -178,8 +182,9 @@ function harness(store=new Map(),blocked=false) {
     getElementById:id=>elements[id],createElement:()=>new Element(),addEventListener:listen,
     querySelectorAll:()=>[],querySelector:()=>null
   };
-  const window={PDK:E,ArcadeSolo:{active:on=>active.push(on)},addEventListener:listen};
-  vm.runInNewContext(read('game.js'),{
+  const PDK=seed===undefined?E:{...E,start:(table,rule,limit,s=seed,shared)=>E.start(table,rule,limit,s,shared)};
+  const window={PDK,ArcadeSolo:{active:on=>active.push(on)},addEventListener:listen};
+  vm.runInNewContext(read('game.js'),{Cards:require('./deck-fixture.cjs')('pdk',window),
     window,document,
     localStorage:{
       getItem:k=>store.get(k)??null,
@@ -224,9 +229,9 @@ test('单人界面事件模拟：暂停冻结、主动恢复、理牌与提示�
   assert.equal(active.at(-1),true);
   assert.equal(ui.hand.children.length,15);
 });
-test('同屏联赛换手全遮牌，无电脑计时，重载后待确认',()=>{
+function playFourSharedTurns(seed) {
   const store=new Map();
-  const {ui,timers,active}=harness(store);
+  const {ui,timers,active}=harness(store,false,seed);
   ui.tables.onclick({target:{dataset:{table:'gate'}}});
   ui.shared.click();
   ui.tour.click();
@@ -242,12 +247,37 @@ test('同屏联赛换手全遮牌，无电脑计时，重载后待确认',()=>{
   const saved=E.decode(store.get('pdk.v1.6'));
   assert.equal(saved.shared,true);
   assert.equal(saved.rounds[0].history.length,4);
+  assert.equal(saved.rounds[0].seed,seed);
+  return {store,saved,ui};
+}
+test('同屏联赛换手全遮牌，无电脑计时，重载后待确认',()=>{
+  const {store,saved}=playFourSharedTurns(2026);
+  assert.equal(saved.rounds[0].result,null);
   const restored=harness(store);
   restored.ui.saves.onclick({target:{dataset:{slot:'6'}}});
   assert.match(restored.ui.sheet.markup,/请交给/);
   assert.equal(restored.ui.hand.children.length,0);
   restored.ui.reveal.click();
   assert.equal(restored.ui.hand.children.length,saved.rounds[0].hands[saved.rounds[0].turn].length);
+});
+test('关牌桌同屏第四步合法走完，重载显示结算且不重复计分',()=>{
+  const {store,saved,ui}=playFourSharedTurns(151);
+  const round=saved.rounds[0];
+  assert.deepEqual(round.history.map(p=>[p.seat,p.name,p.cards.length]),[
+    [0,'飞机带翅',10],[2,'过牌',0],[1,'过牌',0],[0,'顺子',6]
+  ]);
+  assert.equal(round.result.winner,0);
+  assert.deepEqual(round.result.delta,[64,-32,-32]);
+  assert.match(ui.sheet.markup,/青舟先跑完了/);
+  const restored=harness(store);
+  restored.ui.saves.onclick({target:{dataset:{slot:'6'}}});
+  assert.match(restored.ui.sheet.markup,/青舟先跑完了/);
+  assert.doesNotMatch(restored.ui.sheet.markup,/请交给/);
+  assert.equal(store.get('pdk.v1.6'),E.encode(saved));
+  restored.ui.next.click();
+  assert.match(restored.ui.sheet.markup,/请交给/);
+  assert.equal(restored.ui.hand.children.length,0);
+  assert.deepEqual(E.totals(E.decode(store.get('pdk.v1.6'))),round.result.delta);
 });
 test('联赛结算恢复后逐局核账，下一局按赢家领出，暂停重开清分',()=>{
   const series=E.start('classic',{},6,2026);
@@ -270,4 +300,26 @@ test('联赛结算恢复后逐局核账，下一局按赢家领出，暂停重�
   ui.replace.click();
   assert.equal(saved().rounds.length,1);
   assert.deepEqual(E.totals(saved()),[0,0,0]);
+});
+
+test('同屏换手与暂停返回选桌均可取消，确认后能恢复未亮出的手牌',()=>{
+  const {ui}=harness();
+  ui.shared.click();
+  ui.quick.click();
+  for(const resume of [false,true]) {
+    if(resume) {ui.reveal.click();ui.pause.click();}
+    ui.back.click();
+    assert.equal(ui.dialog.open,true);
+    ui.cancel.click();
+    assert.equal(ui.dialog.open,false);
+    assert.equal(ui.lobby.hidden,true);
+    assert.equal(ui.hand.children.length,0);
+  }
+  ui.back.click();
+  ui.leave.click();
+  assert.equal(ui.lobby.hidden,false);
+  ui.saves.onclick({target:{dataset:{slot:'1'}}});
+  assert.equal(ui.hand.children.length,0);
+  ui.reveal.click();
+  assert.equal(ui.hand.children.length,15);
 });

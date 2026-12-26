@@ -7,17 +7,27 @@
   const toast = (msg, ms) => ArcadeKit.toast(msg, ms);
   const SUITS = ['♠', '♥', '♣', '♦'];
   let state = null, selected = null, hint = null, seed = store.get('seed', 1);
-  let stats = store.get('stats', { wins: 0, bestMoves: {} });
-  ArcadeKit.deck($('#deck'));
+  const stats = store.get('stats', { wins: 0, bestMoves: {} });
+  let winCounted = false, winToastTimer, winSoundTimer;
+  const deck = document.createElement('template');
+  deck.innerHTML = Array.from({ length: 52 }, (_, id) => Cards.front(id)).join('');
 
   function showHome() {
     $('#seedInput').value = seed;
-    const b = stats.bestMoves && stats.bestMoves[seed];
+    showStats(seed);
+  }
+
+  function showStats(number) {
+    const b = stats.bestMoves?.[number];
     $('#bestline').innerHTML = '累计通关 <b>' + (stats.wins || 0) + '</b> 局' + (b ? '　本局号最佳 <b>' + b + '</b> 步' : '');
   }
 
-  function cardHtml(c, extra = '') {
-    return '<div class="card' + (extra ? ' ' + extra : '') + '">' + ArcadeKit.cardSvg(c.s * 13 + (c.r - 1)) + '</div>';
+  function cardFace(c, isSelected = false) {
+    // 干瞪眼按 3 … K、A、2 排列，每个点数内的花色顺序与空当接龙相同。
+    const rank = c.r < 3 ? c.r + 13 : c.r;
+    const card = deck.content.children[(rank - 3) * 4 + c.s].cloneNode(true);
+    if (isSelected) card.classList.add('sel');
+    return card;
   }
 
   function render() {
@@ -27,7 +37,7 @@
       const slot = document.createElement('div');
       slot.className = 'slot' + (selected && selected.type === 'col' && selected.count === 1 && !hint && !state.free[i] ? ' drop' : '') + (hint && hint.type === 'toFree' && hint.cell === i ? ' hint' : '');
       slot.dataset.free = i;
-      if (state.free[i]) slot.innerHTML = cardHtml(state.free[i], selected && selected.type === 'free' && selected.i === i ? 'sel' : '');
+      if (state.free[i]) slot.append(cardFace(state.free[i], selected?.type === 'free' && selected.i === i));
       freeBox.append(slot);
     }
     const foundBox = $('#found');
@@ -39,7 +49,7 @@
       slot.dataset.suit = SUITS[s];
       if (state.found[s] > 0) {
         const c = { r: state.found[s], s };
-        slot.innerHTML = cardHtml(c);
+        slot.append(cardFace(c));
         slot.dataset.suit = '';
       }
       foundBox.append(slot);
@@ -52,12 +62,11 @@
       el.className = 'col' + (col.length === 0 ? ' empty' : '') + (hint && hint.to === ci && ci >= 0 ? ' drop' : '');
       el.dataset.col = ci;
       col.forEach((c, idx) => {
-        const d = document.createElement('div');
         const isSel = selected && selected.type === 'col' && selected.col === ci && idx >= col.length - selected.count;
-        d.innerHTML = cardHtml(c, isSel ? 'sel' : '');
-        d.firstChild.dataset.col = ci;
-        d.firstChild.dataset.idx = idx;
-        el.append(d.firstChild);
+        const card = cardFace(c, isSel);
+        card.dataset.col = ci;
+        card.dataset.idx = idx;
+        el.append(card);
       });
       tab.append(el);
     }
@@ -66,14 +75,33 @@
     $('#progress').textContent = total + ' / 52';
     $('#moves').textContent = state.moves;
     $('#seedText').textContent = state.seed;
-    if (state.won) {
-      stats.wins = (stats.wins || 0) + 1;
-      stats.bestMoves = stats.bestMoves || {};
-      if (!stats.bestMoves[state.seed] || state.moves < stats.bestMoves[state.seed]) stats.bestMoves[state.seed] = state.moves;
-      store.set('stats', stats); showHome();
-      beep(660, 0.1); setTimeout(() => beep(880, 0.14), 110);
-      setTimeout(() => toast('🎉 通关！' + state.moves + ' 步收齐 52 张牌', 3600), 60);
+  }
+
+  function clearFeedback() {
+    clearTimeout(winToastTimer);
+    clearTimeout(winSoundTimer);
+    const el = $('#toast');
+    el.classList.remove('on');
+    el.textContent = '';
+  }
+
+  function renderMove() {
+    render();
+    if (!state.won) return;
+    // 撤销只恢复牌局，累计通关按开局次数去重，最佳步数仍可改善。
+    const { seed, moves } = state;
+    stats.bestMoves ??= {};
+    const improved = !stats.bestMoves[seed] || moves < stats.bestMoves[seed];
+    if (!winCounted || improved) {
+      if (!winCounted) stats.wins = (stats.wins || 0) + 1;
+      winCounted = true;
+      if (improved) stats.bestMoves[seed] = moves;
+      store.set('stats', stats);
+      showStats(seed);
     }
+    beep(660, 0.1);
+    winSoundTimer = setTimeout(() => beep(880, 0.14), 110);
+    winToastTimer = setTimeout(() => toast('🎉 通关！' + moves + ' 步收齐 52 张牌', 3600), 60);
   }
 
   function afterMove(ok) {
@@ -84,11 +112,13 @@
     state.history.length = historyLength;
     selected = null; hint = null;
     beep(auto ? 560 : 420, 0.045, 'triangle', 0.04);
-    render();
+    renderMove();
     return true;
   }
 
   function start(s) {
+    clearFeedback();
+    winCounted = false;
     seed = Math.max(1, Math.min(999999, Math.floor(s) || 1));
     store.set('seed', seed);
     state = Freecell.create(seed);
@@ -189,10 +219,13 @@
     }
   });
 
-  $('#seedInput').oninput = e => { seed = Number(e.target.value) || 1; };
+  $('#seedInput').oninput = e => {
+    const value = Number(e.target.value);
+    seed = value || 1;
+    showStats(value);
+  };
   $('#randomSeed').onclick = () => {
     seed = Math.floor(Math.random() * 999999) + 1;
-    $('#seedInput').value = seed;
     showHome();
   };
   $('#start').onclick = () => { beep(560, 0.05); start(seed); };
@@ -200,11 +233,12 @@
   $('#autoBtn').onclick = () => {
     if (!state || state.won) return;
     const n = Freecell.autoPlay(state);
-    if (n) { beep(560, 0.05, 'triangle', 0.04); render(); }
+    if (n) { beep(560, 0.05, 'triangle', 0.04); renderMove(); }
     else toast('现在没有可安全自动回收的牌');
   };
   $('#undo').onclick = () => {
     if (!state || !Freecell.undo(state)) return toast('没有可以撤销的步骤');
+    clearFeedback();
     selected = null; hint = null;
     beep(300, 0.04);
     render();
@@ -230,6 +264,7 @@
     render();
   };
   $('#backHome').onclick = () => {
+    clearFeedback();
     state = null; selected = null;
     $('#play').hidden = true; $('#home').hidden = false;
     showHome();

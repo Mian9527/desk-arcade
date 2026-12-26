@@ -57,7 +57,7 @@ class GdyRooms{
     }
     if(host(r)!==u)throw Error('请由房主操作');
     if(op==='lobby'&&!r.solo&&r.game?.phase==='end'){
-      r.game=null;r.handNo=0;
+      r.game=null;r.seatStates=null;r.handNo=0;
       return this.advance(r);
     }
     if(!r.game&&op==='settings'&&!r.solo){
@@ -116,6 +116,8 @@ class GdyRooms{
     });
     const dealer=prev?.winner>=0?prev.winner:r.solo?0:randomInt(n);
     r.game=Game.create(players,r.opts,dealer);
+    // Keep original seat ownership for this hand even after users are removed.
+    r.seatStates=players.map((_,i)=>i<r.humans?'player':'bot');
     r.handNo++;
     this.advance(r);
   }
@@ -150,6 +152,13 @@ class GdyRooms{
     const common={type:'room',rev:r.rev,solo:r.solo,code:r.solo?'':r.code,opts:r.opts,
       handNo:r.handNo,users,fast:r.fast,
       canAgain:r.game?.phase==='end'&&online(r).length===r.humans};
+    if(r.game){
+      common.seatStates=r.seatStates.slice();
+      for(const u of users){
+        if(!u.online)common.seatStates[u.seat]=u.auto&&playing(r)?'offlineAuto':'offline';
+        else if(u.auto&&playing(r))common.seatStates[u.seat]='auto';
+      }
+    }
     r.users.forEach((u,i)=>{
       if(!u.ws)return;
       sendRoom(u.ws,{...common,me:users[i].seat,host:u===owner,ticket:u.ticket,
@@ -196,6 +205,7 @@ class GdyRooms{
   }
   remove(r,u){
     clearTimeout(u.expire);
+    if(r.game)r.seatStates[u.seat]=!playing(r)?'left':u.ws?'takenOver':'expired';
     if(u.ws)u.ws.gdy=null;
     r.users.splice(r.users.indexOf(u),1);
     if(!r.users.length){

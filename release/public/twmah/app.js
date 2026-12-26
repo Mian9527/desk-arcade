@@ -10,6 +10,7 @@
  const button=(op,text,cls='',disabled=false)=>`<button data-op="${op}" class="${cls}" ${disabled?'disabled':''}>${text}</button>`;
  const slot={};
  globalThis.window?.ArcadeSolo?.track?.('tiles',()=>s);
+ globalThis.ArcadeTable?.watch(()=>({state:s,engine:E,names:E.names}));
  let s,rule='south',overlay='',fast=false,ordered=true,mute=false,audio,timer,pending,selected=-1,hint='',hand=[];
  function read(k){
   try{return localStorage.getItem(k)}catch{return null}

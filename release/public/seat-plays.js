@@ -4,8 +4,11 @@ window.SeatPlays=(()=>{
   const id=document.currentScript.dataset.game;
   document.documentElement.dataset.cardTable=id;
   const suits='♠♥♣♦',ranks=['','A','2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-  function label(e,c){
+  function label(e,c,state){
+    if(c==null)return '背';
     switch(id){
+      // Only the publicly called suit can identify the special guard card.
+      case 'baohuang':return c===18&&Number.isInteger(state?.called)&&state.called>=0?e.face(state.called):e.label(c);
       case 'doudizhu':return (e.rank(c)<16?suits[c%4]:'')+e.labels[e.rank(c)];
       case 'guandan':case 'tractor':return e.name(c);
       case 'zhengfen':return (c>=52?'':suits[e.suit(c)])+e.ranks[e.rank(c)];
@@ -22,11 +25,14 @@ window.SeatPlays=(()=>{
     }
   }
   window.SeatCardLabel=label;
+  window.SeatCard=(engine,c,state)=>Cards.picture(String(label(engine,c,state)));
   return (state,i,e,own=false)=>{
     const play=state?.front?.[i];
     if(!play)return '';
-    const labels=play.map(c=>String(label(e,c)));
+    const labels=play.map(c=>String(label(e,c,state)));
     const cards=labels.map(text=>{
+      const face=typeof Cards!=='undefined'&&Cards.picture(text);
+      if(face)return '<span class="front-card">'+face+'</span>';
       const suit=text.match(/[♠♥♣♦]/)?.[0]||'';
       const rank=text.replace(/[♠♥♣♦]/,'').replaceAll('&','&amp;').replaceAll('<','&lt;');
       return '<span class="front-card'+(/[♥♦]|大王|红/.test(text)?' red-suit':'')+'">'+rank+(suit?'<span>'+suit+'</span>':'')+'</span>';

@@ -5,7 +5,7 @@ const ZjhCards = (() => {
     return (cards || [null, null, null]).map(c => {
       const id = c ? c.s * 13 + (c.r === 14 ? 0 : c.r - 1) : 52;
       const label = c ? suits[c.s] + Zhajinhua.rankText(c.r) : '牌背';
-      return '<span class="pcard" role="img" aria-label="' + label + '">' + ArcadeKit.cardSvg(id) + '</span>';
+      return '<span class="pcard" role="img" aria-label="' + label + '">' + Cards.legacy(id) + '</span>';
     }).join('');
   }
 

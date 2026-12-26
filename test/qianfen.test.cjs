@@ -159,9 +159,9 @@ function controller(storage=new Map()) {
   let timer,active;
   Object.assign(doc,{getElementById:i=>elements[i],querySelector:q=>q==='header'?header:null});
   Object.assign(win,{Qianfen:E,ArcadeSolo:{active(v){active=v;}},scrollTo(){}});
-  vm.runInNewContext(src,{window:win,document:doc,localStorage,setTimeout:f=>{timer=f;},clearTimeout:()=>{timer=null;}});
+  vm.runInNewContext(src,{Cards:require('./deck-fixture.cjs')('qianfen',win),window:win,document:doc,localStorage,setTimeout:f=>{timer=f;},clearTimeout:()=>{timer=null;}});
   const click=a=>app.emit('click',{target:{closest:()=>({dataset:{a}})}});
-  return {app,win,doc,warning,click,storage,active:()=>active,tick:()=>timer?.(),waiting:()=>!!timer};
+  return {app,header,win,doc,warning,click,storage,active:()=>active,tick:()=>timer?.(),waiting:()=>!!timer};
 }
 test('单机界面逻辑：提示、聊天与输入隔离、手动恢复、重载、下一局及重开',()=>{
   let c=controller();
@@ -220,4 +220,39 @@ test('同屏交接不露手牌，存储拒写后仍能完成整局',()=>{
   assert.match(c.app.innerHTML,/获胜/);
   c.click('restart');
   assert.equal(c.app.dataset.page,'handoff');
+});
+
+test('换手及暂停离场可取消，普通牌桌仅由共享组件确认',()=>{
+  const c=controller();
+  let prompt;
+  c.doc.body={append(el){prompt=el;}};
+  c.doc.createElement=()=>({
+    cancel:{},ok:{},setAttribute(){},showModal(){this.open=true;},
+    querySelectorAll(){return [this.cancel,this.ok];},
+    close(){this.open=false;this.onclose();},remove(){prompt=null;}
+  });
+  function leave(){
+    let intercepted=false;
+    c.header.emit('click',{button:0,target:{closest:q=>q.startsWith('a[')?{}:null},preventDefault(){intercepted=true;}});
+    return intercepted;
+  }
+  c.click('people-3');c.click('new-0');
+  for(const page of ['handoff','pause']){
+    if(page==='pause') c.click('pause');
+    assert.ok(leave());
+    assert.ok(prompt.open);
+    prompt.cancel.onclick();
+    assert.equal(c.app.dataset.page,page);
+    assert.doesNotMatch(c.app.innerHTML,/data-a="pick/);
+  }
+  c.click('menu');prompt.cancel.onclick();
+  assert.equal(c.app.dataset.page,'pause');
+  c.click('resume');c.click('reveal');
+  assert.equal(leave(),false);
+  c.win.emit('keydown',{code:'KeyP',target:{},preventDefault(){}});
+  assert.match(c.app.innerHTML,/领出时不能过牌/);
+  c.click('pause');c.click('menu');prompt.ok.onclick();
+  assert.equal(c.app.dataset.page,'menu');
+  assert.match(c.app.innerHTML,/继续对局/);
+  assert.equal(leave(),false);
 });
