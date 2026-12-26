@@ -124,6 +124,15 @@ const Spy=(()=>{
     }
     return s.record;
   }
+  // Rotating a fixed UDLR order favors one axis at two of the four corners.
+  function shuffledDirs(random){
+    const dirs=['U','D','L','R'];
+    for(let j=3;j>0;j--){
+      const t=Math.floor(random()*(j+1));
+      [dirs[j],dirs[t]]=[dirs[t],dirs[j]];
+    }
+    return dirs;
+  }
   function bot(v,random=Math.random){
     const i=v.me,home=homes(v.pos.length)[i];
     const others=v.pos.filter((_,j)=>j!==i);
@@ -142,12 +151,7 @@ const Spy=(()=>{
       let action='W';
       for(const [q,path] of queue){
         if(q===goal){action=path[0]||'W';break}
-        const dirs=['U','D','L','R'];
-        for(let j=3;j>0;j--){
-          const t=Math.floor(random()*(j+1));
-          [dirs[j],dirs[t]]=[dirs[t],dirs[j]];
-        }
-        for(const a of dirs){
+        for(const a of shuffledDirs(random)){
           const r=walk(v,q,a);
           if(!seen.has(r)&&(!v.pos.includes(r)||r===goal)){
             seen.add(r);queue.push([r,path+a]);
@@ -207,8 +211,7 @@ const Spy=(()=>{
     while(plan.length<3){
       const k=plan.length,{pos,owner}=state,p=pos[i],carry=owner===i;
       const goal=carry?bases[i]:pos[owner]??24;
-      const dirs=Object.keys(delta),offset=Math.floor(random()*4);
-      const path=route(state,i,goal,carry?0:1,dirs.slice(offset).concat(dirs.slice(0,offset)));
+      const path=route(state,i,goal,carry?0:1,shuffledDirs(random));
       let a=path?.[0]||'W';
       if(!carry&&dist(p,goal)<=1){
         const rival=pos.some((q,j)=>i!==j&&dist(q,goal)<=k+1);

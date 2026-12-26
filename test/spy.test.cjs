@@ -193,10 +193,15 @@ test('高难使用门控拦截追兵，并能携密开门走捷径',()=>{
  assert.equal(block[0],'T');
  play(s,block,'ULG');
  assert.equal(s.frames[0].notes[1],'受阻');
- const a=S.start(2);a.pos=[17,48];a.owner=0;a.closed=[10];
- const escape=S.hardBot(blind(a,0),()=>0);
- assert.equal(escape,'TUU');
- play(a,escape,'WWW');assert.equal(a.pos[0],3);
+ // Both shortest routes must first open and enter the same gate.
+ for(const [roll,expected,at] of [[.75,'TUU',3],[0,'TUL',9]]){
+   const a=S.start(2);a.pos=[17,48];a.owner=0;a.closed=[10];
+   const escape=S.hardBot(blind(a,0),()=>roll);
+   assert.equal(escape,expected);
+   play(a,escape,'WWW');assert.equal(a.pos[0],at);
+   assert.deepEqual(a.frames[0].closed,[]);
+   assert.equal(a.frames[1].pos[0],10);
+ }
 });
 test('高难各座位对静止对手撤离，版本 2 记录照常恢复',()=>{
  for(const n of [2,3,4])for(let i=0;i<n;i++){
@@ -208,6 +213,21 @@ test('高难各座位对静止对手撤离，版本 2 记录照常恢复',()=>{
    }
    assert.equal(s.winner,i);assert.equal(s.record.rules,2);
    assert.deepEqual(S.restore(S.unpack(S.pack(s.record),s.record.id)),s.record);
+ }
+});
+
+test('高难从四角出发，横走和竖走两条等长路线机会相同',()=>{
+ const s=S.start(4);
+ for(let seat=0;seat<4;seat++){
+   const moves={};
+   // Cover every draw of the first four-direction shuffle exactly once.
+   for(let a=0;a<4;a++)for(let b=0;b<3;b++)for(let c=0;c<2;c++){
+     const rolls=[(a+.5)/4,(b+.5)/3,(c+.5)/2];
+     const first=S.hardBot(S.view(s,seat),()=>rolls.shift()??.5)[0];
+     moves[first]=(moves[first]||0)+1;
+   }
+   const home=s.pos[seat];
+   assert.deepEqual(moves,{[home<7?'D':'U']:12,[home%7===0?'R':'L']:12},'座位 '+(seat+1));
  }
 });
 
