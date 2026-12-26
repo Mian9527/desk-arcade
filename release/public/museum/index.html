@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061923">
+<title>闭馆疑云</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="museum">
+<header>
+  <a href="/" class="hallReturn" id="hall">‹ 返回街机厅</a>
+  <button id="menuBtn" hidden>‹ 菜单</button>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/museum-cover.webp" alt="夜色中的侦探俯身查看展柜玻璃上的痕迹">
+    <div class="menu">
+      <h1>闭馆疑云</h1>
+      <div class="plate"><span>临江艺术博物馆</span><i></i><span>单人推理</span></div>
+      <div class="caseName"><small>M–001</small>消失的银潮</div>
+      <p class="intro">闭馆十三分钟后，警报响了。<br>展柜完好，红绒上只剩一道圆痕。<br>馆内的四个人，谁动过那枚银币？</p>
+      <div class="actions">
+        <button class="primary" id="resume" hidden>继续调查</button>
+        <button class="primary" id="start">开始调查</button>
+      </div>
+      <p class="fileStatus" id="fileStatus">12 点行动力　·　不限时　·　自动存档</p>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="caseTitle"><small>M–001</small><h2>消失的银潮</h2></div>
+      <div id="meter" role="status"></div>
+      <div id="views" role="group" aria-label="调查工具"></div>
+    </div>
+    <div id="desk"></div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">闭馆疑云 · 玩法</h2>
+  <ul>
+    <li><strong>目标</strong>四人中仅一人亲手取走银币，没有同伙。查清是谁、哪一分钟取走、怎样开柜，并用已取得的证据排除其他可能。</li>
+    <li><strong>查案</strong>点地图按区域查，或按影像、记录、物证、询问、追问找资料。初步口供、回看和笔记免费。确认新调查才扣 1 或 2 点。用完 12 点仍可追加，每超出 1 点扣 5 分。</li>
+    <li><strong>核时与通行</strong>按整分钟推理，区域内操作不另计时。双向通道数字为最短分钟数，外围之间必经银厅，没有捷径。口供可能失实，工作卡可转借，设备可能有固定时差。证据册里可试调时间，不会改写原件。</li>
+    <li><strong>开柜</strong>仅能电子授权、用机械钥匙或破坏背部一次性封条检修开启。案发前后没有暴力破坏。调查范围为 19:55 封柜到 20:18 发现失窃。</li>
+    <li><strong>指认与评分</strong>人物 30、时间 20、手法 20。三项正确且所选证据能唯一证明结论，再得 30 分。满分余 2 点以上为 S，90 分起 A，75 分起 B，60 分起 C，更低或指错人为 D。最终确认才揭晓，可逐分钟回放。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
