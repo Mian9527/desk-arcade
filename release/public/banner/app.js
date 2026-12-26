@@ -66,9 +66,18 @@ function show(title,body,cls=''){
  modal.className=cls;modal.innerHTML='<div class="head"><h2>'+title+'</h2>'+button('close',icon('close'),'icon','aria-label="关闭"')+'</div>'+body;
  if(!modal.open)modal.showModal();
 }
+const bridgeRules='守到第六轮敌军行动结束。任何敌军在 B5 主城落脚即败，击破敌方统帅也要守满六轮。守城得 A，E3 前哨村从未失守则得 S。';
+function briefing(){
+ show('双桥河谷 · 六回合守桥战',
+  '<div class="dispatch"><h3>'+icon('shield')+' 守住西岸</h3><p>'+bridgeRules+'</p>'+
+  '<p>赤旗先锋正沿 G3 北桥逼近。第三轮开始，突骑、卫剑士和长弓手将从 G7 南桥切入。第二轮留意红旗。</p>'+
+  '<div class="squad">'+[0,1,1,2].map(portrait).join('')+'<b>苍蓝守军<br>300 金</b></div>'+
+  '<p>可先在空城征兵，再让统帅回防。想保村，就让卫剑士驻守 E3，长弓手在侧翼掩护。</p></div>'+
+  '<div class="row">'+button('close','返回')+button('bridge','出兵守桥','gold')+'</div>');
+}
 function handBook(){
  const troops=Object.values(R.types).map(t=>'<div class="unitRow">'+portrait(t.pic)+'<div><h4>'+t.name+' <small>'+(t.cost?t.cost+' 金':'召唤')+'　'+stats(t)+'</small></h4><p>'+t.tip+'</p></div></div>').join('');
- show('王旗战纪 · 玩法','<div class="guide"><h3 data-manual>胜利条件</h3><p>让敌人同时失去统帅和所有城堡。攻下最后一座城堡时，若敌方统帅还活着，他仍能夺城。组队局中最后存活的阵营获胜。</p>'+
+ show('王旗战纪 · 玩法','<div class="guide"><h3 data-manual>胜利条件</h3><p>单人战役 · 六回合守桥战　'+bridgeRules+'第二轮南桥升旗，第三轮敌援军抵达。</p><p>自由对战与联机　让敌人同时失去统帅和所有城堡。攻下最后一座城堡时，若敌方统帅还活着，他仍能夺城。组队局中最后存活的阵营获胜。</p>'+
  '<h3>第一回合</h3><p>点卫剑士，再点蓝色范围内的村庄，选择占领。点空城堡招兵，新兵当回合就能行动。点「结束回合」交给下一方。用右键或 Esc 撤销还没确认的行军。</p>'+
  '<h3>进攻和反击</h3><p>每支部队每回合行动一次，点所在格可原地行动。长弓手在 1–2 格内都能反击，含斜角。投石机不能反击，其余部队只能相邻反击。反击按挨打后的剩余生命计算，阵亡时无法还手。</p>'+
  '<p>每方开始行动时，各单位的基础攻击在区间内确定，直到该方结束行动。点敌军查看威胁范围，点红框目标预览本次伤害。进攻和反击各得 1 点经验，击杀得双倍。每 2 点升一级，最高 5 级，每级攻防各加 2。墓碑保留一轮。</p>'+
@@ -123,11 +132,14 @@ function lobbyView(){
    summary:[R.maps[o.map],modes[o.mode],o.gold+' 金币',o.seconds?o.seconds+' 秒':'不限时',...(o.mode==='teams'?['蓝绿同盟 · 红紫同盟']:[])]});
 }
 function finalView(g){
- const winner=g.winner,win=g.players[state.me].team===winner;
- final.innerHTML='<div class="panel report"><h2>'+(win?'凯旋':'败北')+'</h2><p>'+R.maps[g.map]+' · 第 '+g.round+' 轮</p>'+
- '<div class="score"><span>阵营</span><span>击破</span><span>占领</span><span>军费</span></div>'+
+ const winner=g.winner,win=g.players[state.me].team===winner,b=g.bridge;
+ const result=b?(win?'守桥成功 · '+b.grade:'城防失守'):(win?'凯旋':'败北');
+ const review=b?'<p>六回合守桥战 · '+(win?'B5 坚守六轮':esc(g.history[0].text))+'<br>'+
+   (b.saved?(win?'E3 前哨村全程在手':'E3 前哨村尚在'): 'E3 前哨村曾失守')+'</p>':'';
+ final.innerHTML='<div class="panel report"><h2>'+result+'</h2><p>'+R.maps[g.map]+' · 第 '+g.round+' 轮</p>'+
+ review+'<div class="score"><span>阵营</span><span>击破</span><span>占领</span><span>军费</span></div>'+
  g.players.map((p,i)=>'<div class="score '+(p.team===winner?'winner':'')+'"><b>'+teamFlag(i)+esc(p.name)+'</b><span>'+p.kills+'</span><span>'+p.captures+'</span><span>'+p.spent+'</span></div>').join('')+
- '<div class="row">'+button('record','战报')+(state.host?button('again',state.solo?'再战一局':'返回房间','gold'):button('quit','离开房间'))+'</div></div>';
+ '<div class="row">'+button('record','战报')+(b?button('quit','返回菜单')+button('again','重试战役','gold'):state.host?button('again',state.solo?'再战一局':'返回房间','gold'):button('quit','离开房间'))+'</div></div>';
 }
 function view(target){
  for(const el of [home,lobby,war,final])el.hidden=el!==target;
@@ -232,6 +244,7 @@ function record(){
  show('战报','<div class="records">'+(state.game.history.map(h=>'<p><small>第 '+h.round+' 轮</small>'+esc(h.text)+'</p>').join('')||'<p>双方正在集结。</p>')+'</div>');
 }
 const ops={
+ brief:briefing,bridge:()=>send('solo',{campaign:'bridge',name:nick.value.trim()}),
  manual:handBook,setup,solo:()=>enter('solo'),create:()=>enter('create'),joinBox:()=>joinBox(),copy:invite,start:()=>send('start'),
  quit,again:()=>send('again'),close:()=>modal.close(),record,notes:()=>notes(true),return:()=>notes(false),
  leaveConfirm:()=>show('离开战场？','<p>'+(state.solo?'本局进度不会保留。':'离席后电脑将接手军队，无法再次入座。')+'</p><div class="row">'+button('close','取消')+button('quit','离开','danger')+'</div>'),

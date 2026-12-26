@@ -208,6 +208,40 @@ function create(names,opts={}){
   world(g);
   return g;
 }
+// The expedition has its own victory clock. A fallen enemy marshal cannot
+// cancel the relief column, even if the player has already taken its fort.
+function bridgeBattle(name){
+  const g=create([name,'赤旗先锋'],{gold:300});
+  const home=at(g,1,4),village=at(g,4,2),south=at(g,6,6);
+  g.bridge={home,village,south,stage:'north',saved:true,grade:null};
+  g.owner[village]=0;
+  // Red starts along the road east of the northern crossing.
+  g.units.splice(4);g.next=5;
+  for(const [type,x,y] of [['marshal',9,2],['guard',7,2],['bow',8,1],['guard',8,3],['rider',10,2]])
+    add(g,1,type,at(g,x,y));
+  note(g,'北桥来敌！守住 B5 主城，护住 E3 前哨村');
+  return g;
+}
+function bridgeRound(g){
+  const b=g.bridge;
+  if(g.round===2){
+    b.stage='warning';
+    note(g,'斥候急报 · 下轮敌军将从 G7 南桥切入');
+  }else if(g.round===3){
+    b.stage='south';
+    // Fill the nearest free cells on the bridge and eastern bank.
+    const cells=g.tiles.map((_,p)=>p).filter(p=>p%g.w>=6&&
+      !unitAt(g,p)&&!['~','c'].includes(g.tiles[p]))
+      .sort((a,c)=>dist(g,a,b.south)-dist(g,c,b.south));
+    b.arrivals=['rider','guard','bow'].map((type,i)=>add(g,1,type,cells[i]).pos);
+    note(g,'南桥告急 · 突骑、卫剑士、长弓手抵达 G7 一带');
+  }
+}
+function finishBridge(g,won){
+  g.phase='end';g.winner=won?0:1;
+  g.bridge.grade=won?(g.bridge.saved?'S':'A'):'败北';
+  note(g,won?'六轮已过，守军解围':g.players[0].out?'守军撤退':'B5 城防被突破');
+}
 function estates(g,side){
   const castles=[],villages=[];
   g.owner.forEach((v,i)=>{if(v===side)(g.tiles[i]==='c'?castles:villages).push(i)});
@@ -325,6 +359,14 @@ function removeSide(g,s){
   note(g,colors[s]+'军退出战场');
 }
 function check(g){
+  if(g.bridge){
+    const b=g.bridge;
+    if(b.saved&&g.owner[b.village]!==0){
+      b.saved=false;note(g,'E3 前哨村失守 · 继续守城仍可获胜');
+    }
+    if(g.players[0].out||unitAt(g,b.home)?.side===1)return finishBridge(g,false);
+    return;
+  }
   for(let i=0;i<g.players.length;i++){
     if(g.players[i].out)continue;
     if(!g.units.some(u=>u.side===i&&u.type==='marshal')&&!estates(g,i).castles.length)removeSide(g,i);
@@ -346,6 +388,7 @@ function nextTurn(g){
     if(g.tiles[u.pos]==='s'||allied(g,g.turn,g.owner[u.pos]))u.hp=Math.min(100,u.hp+20);
   }
   note(g,colors[g.turn]+'军行动'+(inc?' · 税收 +'+inc:''));
+  if(g.bridge&&g.turn===0)bridgeRound(g);
 }
 function price(g,side,type){
   return type==='marshal'?Math.min(1000,types.marshal.cost+200*g.players[side].revivals):types[type].cost;
@@ -372,7 +415,8 @@ function play(g,side,cmd){
   const {kind,id,to,target}=cmd,player=g.players[side];
   if(kind==='end'){
     for(const u of g.units)if(u.side===side)u.poison=0;
-    nextTurn(g);
+    if(g.bridge&&side===1&&g.round===6)finishBridge(g,true);
+    else nextTurn(g);
     return {kind,side};
   }
   if(kind==='hire'){
@@ -421,5 +465,5 @@ function play(g,side,cmd){
   if(g.phase==='play'&&player.out)nextTurn(g);
   return ev;
 }
-return {types,terrain,maps,theme,mapHint,validMap,colors,MAX,at,xy,dist,neighbors,unitAt,allied,create,estates,cost,paths,rank,boost,defense,power,inRange,forecast,actions,price,canHire,play};
+return {types,terrain,maps,theme,mapHint,validMap,colors,MAX,at,xy,dist,neighbors,unitAt,allied,create,bridgeBattle,estates,cost,paths,rank,boost,defense,power,inRange,forecast,actions,price,canHire,play};
 });
