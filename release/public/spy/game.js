@@ -177,7 +177,6 @@
         try{
           const r=S.restore(JSON.parse(localStorage.getItem(list.value)));
           let index=0;
-      const manual=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
           body.innerHTML='<div class="floor"></div><div class="scrub"><button>上一步</button><span></span><button>下一步</button></div><div class="readout"></div>';
           const [back,next]=body.querySelectorAll('button');
           function show(){
