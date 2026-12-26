@@ -686,6 +686,25 @@ export class ClockArena{
   }
   c.globalAlpha=1;this.particles=this.particles.filter(e=>e.age<.9);
  }
+ // Draw from recorded positions, so a seek produces the same path as playback.
+ route(tape,id,frame){
+  const c=this.top;
+  c.save();c.beginPath();
+  let prev=null;
+  for(const s of tape){
+   if(s.frame<frame-45)continue;
+   if(s.frame>frame)break;
+   const a=s.bodies.find(b=>b.id===id);
+   if(a){
+    const p=this.xy(a,.12);
+    if(!prev||a.warp||E.sq(a,prev)>3.8)c.moveTo(p.x,p.y);
+    else c.lineTo(p.x,p.y);
+   }
+   prev=a;
+  }
+  c.strokeStyle='#082435';c.lineWidth=6;c.stroke();
+  c.strokeStyle='#ffeb93';c.lineWidth=3;c.stroke();c.restore();
+ }
  markers(s,me,focus){
   const c=this.top,sc=this.scale,names=[];
   const bodies=s.bodies.slice().sort((a,b)=>(a.owner===me?-1:0)-(b.owner===me?-1:0));
@@ -693,12 +712,12 @@ export class ClockArena{
    const v=this.xy(a,.86),col=E.colors[a.owner],real=a.echo<0;
    if(a.blink>0){glow(c,v.x,v.y,.83*sc,'#ffe1ac',.17*a.blink)}
    if(a.shield>0){disc(c,v.x,v.y,.845*sc,col+'2a','#cffffe',1.81)}
-   if(!real){
-    if(focus===a.id){
+   if(focus===a.id){
      c.save();c.beginPath();c.ellipse(v.x,v.y,.88*sc,.81*sc,this.clock,.01,TAU);
      c.strokeStyle='#fff5ac';c.lineWidth=2.1;c.setLineDash([sc*.35,sc*.14]);c.stroke();c.restore();
-     stroke(c,v.x,Math.max(19,v.y-sc*1.08),'分身 '+(a.echo+1),clamp(sc*.32,12,18),'#fff5ac');
+     if(!real)stroke(c,v.x,Math.max(19,v.y-sc*1.08),'分身 '+(a.echo+1),clamp(sc*.32,12,18),'#fff5ac');
     }
+   if(!real){
     if(a.hp<a.max&&s.phase==='play'&&!s.bodies.some(b=>b.echo<0&&E.sq(a,b)<1.38)){
      const width=Math.max(12,sc*.38);c.fillStyle='#060d18b3';c.fillRect(v.x-width*.5,v.y-sc*.739,width,3);
      c.fillStyle=col;c.fillRect(v.x-width*.5,v.y-sc*.739,width*a.hp/a.max,2);
