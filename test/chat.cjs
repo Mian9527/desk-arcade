@@ -49,7 +49,17 @@ test('chat script, style and public channel work on the hall and all games',asyn
   const publicOnly=['fog','relay',...cabinets.filter(id=>!online[id])];
   const games=['hall','dungeon','fog','relay',...cabinets,...multiplayer];
   for(const key of games){
-    const res=await fetch(origin+'/'+(key==='hall'?'':key+'/'));
+    const entry=origin+'/'+(key==='hall'?'':key+'/');
+    // Highrise keeps its own local menu and opens the network client on demand.
+    if(key==='highrise'){
+      const menu=await fetch(entry);
+      assert.equal(menu.status,200);
+      const local=await menu.text();
+      assert.equal(local.split('/chat.js').length,2,key);
+      assert.ok(local.includes('data-chat="public"')&&local.includes('id="multiplayer"')&&local.includes('id="join"'),key);
+      assert.ok(!local.includes('src="/online.js"'),key);
+    }
+    const res=await fetch(key==='highrise'?entry+'?online=1':entry);
     assert.equal(res.status,200);
     const html=await res.text();
     assert.equal(html.includes('data-chat="public"'),publicOnly.includes(key),key);
