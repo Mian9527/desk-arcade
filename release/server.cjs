@@ -116,9 +116,10 @@ for(const {id,title} of [...catalog,{id:"dungeon",title:"小小地下城"}]){
   if(!spec)continue;
   const url='/'+id+'/',local=assets.get(url+'index.html').buf.toString();
   if(id!=='highrise')addAsset(url+'index.html',Buffer.from(local.replace('src="/solo.js"','src="/solo.js" data-online')),'.html');
-  if(spec.kind==='shared'){
+  if(spec.kind==='shared'||spec.frameScript){
+    const bootstrap=spec.frameScript||'/online-clock.js';
     const embedded=local.replace(/<script[^>]+src="\/(?:chat|solo)\.js"[^>]*><\/script>/g,'')
-      .replace('<head>','<head><script src="/online-clock.js"></script><script defer src="/solo.js" data-shared></script>');
+      .replace('<head>','<head><script src="'+bootstrap+'"></script><script defer src="/solo.js" data-shared></script>');
     addAsset(url+'shared.html',Buffer.from(embedded),'.html');
   }
   const cover=['/art/'+id+'-cover.webp',url+'cover.webp',url+'cover.svg',url+'art/keyart.jpg'].find(p=>assets.has(p));
