@@ -1,215 +1,137 @@
 'use strict';
-
-/**
- * 青靛坊规则回归。
- * 覆盖开局、染色顺序、非法操作、交单、驻缸、胜负和电脑对局。
- */
-
-const test = require('node:test');
+const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const Indigo = require('../release/public/indigo/engine.js');
+const E = require('../release/public/indigo/engine.js');
+const {tiers, levels} = require('../release/public/indigo/levels.js');
 
-/**
- * 开一局固定种子的双人 demo，便于复现订单。
- * @returns {object} 对局状态。
- */
-function fresh() {
-  return Indigo.start({ mode: 'hotseat', seed: 7 });
-}
+test('青靛坊 · 一缸双单同时消耗两色，剩下的单只涨一次，候单不能连交', () => {
+  const s = E.start(1, levels[0]);
+  const ready = E.play(E.play(s, 2), 0);
+  const before = structuredClone(ready);
+  assert.deepEqual(ready.racks[0], [0, 2]);
+  assert.deepEqual(ready.scores, [5, 11]);
+  assert.deepEqual(ready.market.map(o => o.price), [4, 3, 2]);
+  assert.deepEqual(E.move(ready, 1).hits.map(o => o.code), [1, 7]);
+  const end = E.play(ready, 1);
+  assert.deepEqual(ready, before);
+  assert.deepEqual(end.scores, [12, 11]);
+  assert.deepEqual(end.racks[0], [1]);
+  assert.deepEqual(end.market.map(o => o.price), [2, 2, 3]);
+  assert.deepEqual(end.market.slice(0, 2).map(o => o.code), before.next.slice(0, 2));
+  assert.deepEqual(end.next.slice(-2), [1, 7]);
+  assert.equal(E.winner(end), 0);
+  assert.deepEqual(E.options(end), []);
+  assert.throws(() => E.play(end, 2));
+});
 
-/**
- * 让指定座位完成一次入缸、出缸和晾布。中间把回合交回该座位，便于单独检查颜色结果。
- * @param {object} state 对局状态。
- * @param {string} vat 染缸编号，取值 indigo、madder 或 weld。
- * @param {number} seat 座位号，只能是 0 或 1。
- * @returns {void}
- * @throws {Error} 入缸、出缸或晾布不合法时抛出。
- */
-function dyeOnce(state, vat, seat = 0) {
-  state.turn = seat;
-  Indigo.act(state, { type: 'dip', vat });
-  state.turn = seat;
-  Indigo.act(state, { type: 'lift' });
-  state.turn = seat;
-  Indigo.act(state, { type: 'dry' });
-}
+test('第二关只变对手的底布，必须改走抢单、借缸，双方分别计分', () => {
+  const a = E.start(1, levels[0]), b = E.start(2, levels[1]);
+  assert.deepEqual(a.market, b.market);
+  assert.deepEqual(a.next, b.next);
+  assert.deepEqual(a.racks[1], [1]);
+  assert.deepEqual(b.racks[1], [0]);
+  const first = E.play(b, 1);
+  assert.equal(E.choose(first), 0);
+  const last = E.play(first, 0);
+  assert.equal(E.move(last, 0).cost, 1);
+  assert.deepEqual(E.play(last, 0).scores, [12, 11]);
+});
 
-test('开局三口缸为空，双方都是素布，台面上有三张订单', () => {
-  const state = fresh();
-  assert.equal(state.turn, 0);
-  assert.deepEqual(state.scores, [0, 0]);
-  assert.equal(state.winner, null);
-  assert.equal(state.market.length, 3);
-  for (const player of state.players) {
-    assert.equal(player.color, 'plain');
-    assert.equal(player.vat, null);
+test('重复备布无效，能交单则可重选；底布按先后换色，借缸备布也送分', () => {
+  const g = {...E.start(7), racks:[[0, 1], []], last:2,
+    market:[{code:0,price:4},{code:7,price:3},{code:6,price:2}], next:[2, 4]};
+  assert.equal(E.move(g, 1), null);
+  for (const c of [1, -1, 3, 0.5, null, '0', NaN]) assert.throws(() => E.play(g, c));
+  const repeat = E.play(g, 0);
+  assert.deepEqual(repeat.racks[0], [1, 0]);
+  assert.deepEqual(repeat.scores, [4, 0]);
+  assert.equal(E.move(g, 2).drop, 0);
+  const prep = E.play(g, 2);
+  assert.deepEqual(prep.racks[0], [1, 2]);
+  assert.deepEqual(prep.scores, [0, 1]);
+  assert.deepEqual(prep.market, g.market);
+  assert.deepEqual(prep.next, g.next);
+});
+
+test('关卡按四级分组，每级 20 关，个人选缸次数随难度递增', () => {
+  assert.deepEqual(tiers.map(t => t.name), ['入门','进阶','困难','大师']);
+  assert.equal(levels.length, 80);
+  assert.equal(new Set(levels.map(l => l.name)).size, 80);
+  for (const [i, lv] of levels.entries()) {
+    assert.equal(lv.id, i + 1);
+    assert.equal(lv.tier, Math.floor(i / 20));
+    const s = E.start(1, lv);
+    assert.equal(s.limit, 3 + 2 * lv.tier);
+    assert.equal(s.level, lv.id);
+    assert.equal(s.next.length, 6);
+    assert.deepEqual(s, E.start(91, lv));
   }
-  for (const vat of Indigo.VATS) assert.equal(state.vats[vat].occupant, null);
 });
 
-test('素布入靛缸再取出，得到靛蓝', () => {
-  const state = fresh();
-  dyeOnce(state, 'indigo');
-  assert.equal(state.players[0].color, 'indigo');
-  assert.equal(state.players[0].wet, false);
-  assert.equal(state.vats.indigo.occupant, null);
-});
-
-test('出缸后布是湿的，晾干前不能交单或再入缸', () => {
-  const state = fresh();
-  state.market[0] = { id: 'wet-order', color: 'indigo', points: 1, steps: ['indigo'] };
-  state.turn = 0;
-  Indigo.act(state, { type: 'dip', vat: 'indigo' });
-  state.turn = 0;
-  Indigo.act(state, { type: 'lift' });
-  assert.equal(state.players[0].wet, true);
-  state.turn = 0;
-  assert.throws(() => Indigo.act(state, { type: 'submit', orderId: 'wet-order' }));
-  assert.throws(() => Indigo.act(state, { type: 'dip', vat: 'weld' }));
-  Indigo.act(state, { type: 'dry' });
-  assert.equal(state.players[0].wet, false);
-});
-
-test('先黄后靛得到翠绿，先靛后黄得到天青', () => {
-  const green = fresh();
-  dyeOnce(green, 'weld');
-  dyeOnce(green, 'indigo');
-  assert.equal(green.players[0].color, 'green');
-
-  const cyan = fresh();
-  dyeOnce(cyan, 'indigo');
-  dyeOnce(cyan, 'weld');
-  assert.equal(cyan.players[0].color, 'cyan');
-});
-
-test('九种染出色的色值和名称互不相同', () => {
-  const dyed = Indigo.COLORS.filter((item) => item.id !== 'plain' && item.id !== 'muddy');
-  assert.equal(dyed.length, 9);
-  assert.equal(new Set(dyed.map((item) => item.name)).size, 9);
-  assert.equal(new Set(dyed.map((item) => item.hex)).size, 9);
-  assert.equal(new Set(dyed.map((item) => item.pattern)).size, 9);
-});
-
-test('缸被占用、布已在缸中或重复染同一色时拒绝操作', () => {
-  const state = fresh();
-  Indigo.act(state, { type: 'dip', vat: 'indigo' });
-  assert.equal(state.turn, 1);
-  assert.throws(() => Indigo.act(state, { type: 'dip', vat: 'indigo' }));
-  Indigo.act(state, { type: 'dip', vat: 'weld' });
-  assert.throws(() => Indigo.act(state, { type: 'dip', vat: 'madder' }));
-  state.turn = 0;
-  Indigo.act(state, { type: 'lift' });
-  state.turn = 0;
-  Indigo.act(state, { type: 'dry' });
-  state.turn = 0;
-  Indigo.act(state, { type: 'dip', vat: 'indigo' });
-  assert.equal(state.players[0].vat, 'indigo');
-});
-
-test('已染色的布再入会染坏的缸，得到浊褐', () => {
-  const state = fresh();
-  dyeOnce(state, 'indigo');
-  state.turn = 0;
-  Indigo.act(state, { type: 'dip', vat: 'indigo' });
-  state.turn = 0;
-  Indigo.act(state, { type: 'lift' });
-  assert.equal(state.players[0].color, 'muddy');
-});
-
-test('交单按订单得分，并补上一张新订单', () => {
-  const state = fresh();
-  state.market = [
-    { id: 'a', color: 'indigo', points: 1, steps: ['indigo'] },
-    { id: 'b', color: 'green', points: 2, steps: ['weld', 'indigo'] },
-    { id: 'c', color: 'madder', points: 1, steps: ['madder'] },
-  ];
-  dyeOnce(state, 'indigo');
-  state.turn = 0;
-  const before = state.market.map((order) => order.id);
-  Indigo.act(state, { type: 'submit', orderId: 'a' });
-  assert.equal(state.scores[0], 1);
-  assert.equal(state.players[0].color, 'plain');
-  assert.equal(state.market.length, 3);
-  assert.ok(!state.market.some((order) => order.id === 'a'));
-  assert.ok(before.includes('a'));
-});
-
-test('颜色对不上的订单不能交', () => {
-  const state = fresh();
-  state.market[0] = { id: 'need-green', color: 'green', points: 2, steps: ['weld', 'indigo'] };
-  dyeOnce(state, 'indigo');
-  state.turn = 0;
-  assert.throws(() => Indigo.act(state, { type: 'submit', orderId: 'need-green' }));
-});
-
-test('驻缸只能做一次，用来继续占住染缸', () => {
-  const state = fresh();
-  Indigo.act(state, { type: 'dip', vat: 'madder' });
-  state.turn = 0;
-  Indigo.act(state, { type: 'stay' });
-  assert.equal(state.vats.madder.occupant, 0);
-  assert.equal(state.players[0].vat, 'madder');
-  state.turn = 0;
-  assert.throws(() => Indigo.act(state, { type: 'stay' }));
-  Indigo.act(state, { type: 'lift' });
-  assert.equal(state.players[0].color, 'madder');
-});
-
-test('漂洗把染过的布变回素布，素布不能漂洗', () => {
-  const state = fresh();
-  assert.throws(() => Indigo.act(state, { type: 'rinse' }));
-  dyeOnce(state, 'weld');
-  state.turn = 0;
-  Indigo.act(state, { type: 'rinse' });
-  assert.equal(state.players[0].color, 'plain');
-});
-
-test('先到 9 分获胜，结束后不能再操作', () => {
-  const state = fresh();
-  state.scores[0] = 8;
-  state.market[0] = { id: 'last', color: 'indigo', points: 1, steps: ['indigo'] };
-  dyeOnce(state, 'indigo');
-  state.turn = 0;
-  Indigo.act(state, { type: 'submit', orderId: 'last' });
-  assert.equal(state.scores[0], 9);
-  assert.equal(state.winner, 0);
-  assert.throws(() => Indigo.act(state, { type: 'rinse' }));
-});
-
-test('提示会指出湿布要先晾，以及下一缸能得到什么颜色', () => {
-  const state = fresh();
-  state.market = [
-    { id: 'g', color: 'green', points: 2, steps: ['weld', 'indigo'] },
-    { id: 'i', color: 'indigo', points: 1, steps: ['indigo'] },
-    { id: 'm', color: 'madder', points: 1, steps: ['madder'] },
-  ];
-  const opening = Indigo.advice(state);
-  assert.match(opening, /黄缸/);
-  assert.match(opening, /缃黄|翠绿/);
-  state.turn = 0;
-  Indigo.act(state, { type: 'dip', vat: 'weld' });
-  state.turn = 0;
-  Indigo.act(state, { type: 'lift' });
-  state.turn = 0;
-  assert.match(Indigo.advice(state), /晾/);
-});
-
-test('开局订单带有对应工序，错缸按钮会说明结果是浊褐', () => {
-  const state = fresh();
-  for (const order of state.market) {
-    assert.deepEqual(order.steps, Indigo.recipeOf(order.color));
-    assert.equal(order.points, Indigo.colorOf(order.color).points);
+test('十轮起局、补单和重试可重复，公开信息相同时电脑不看以后的随机数', () => {
+  for (let seed = 0; seed < 120; seed++) {
+    const start = E.start(seed);
+    assert.deepEqual(start, E.start(seed));
+    assert.ok(new Set(start.market.map(o => E.from(o.code))).size >= 2);
+    assert.ok(new Set(start.market.map(o => E.to(o.code))).size >= 2);
+    let s = start;
+    for (let k = 0; k < 20; k++) {
+      assert.equal(E.winner(s), null);
+      const depth = k % 2 === seed % 2 ? 1 : 3;
+      const c = E.choose(s, depth);
+      assert.equal(E.choose({...s, seed:seed + 537}, depth), c);
+      const m = E.move(s, c);
+      const t = E.play(s, c);
+      assert.equal(t.scores[m.i], s.scores[m.i] + m.earned);
+      assert.equal(t.scores[1-m.i], s.scores[1-m.i] + m.cost);
+      assert.ok(t.racks.every(r => r.length <= 2 && r.length === new Set(r).size));
+      assert.equal(t.next.length, 2);
+      assert.equal(new Set([...t.market.map(o => o.code), ...t.next]).size, 5);
+      assert.ok(t.market.every(o => o.price >= 2 && o.price <= 4));
+      s = t;
+    }
+    assert.equal(E.winner(s), s.scores[0] >= s.scores[1] ? 0 : 1);
+    assert.equal(E.winner({...s, scores:[13, 13]}), 0);
+    assert.equal(E.choose(s), -1);
+    assert.deepEqual(start, E.start(seed));
   }
-  assert.equal(Indigo.resultOf('indigo', ['indigo'], 'indigo'), 'muddy');
-  assert.equal(Indigo.resultOf('plain', [], 'weld'), 'weld');
 });
 
-test('电脑可以连续行动并结束一局', () => {
-  const state = Indigo.start({ mode: 'solo', seed: 19 });
-  for (let step = 0; step < 480 && state.winner === null; step++) {
-    const action = Indigo.bot(state);
-    Indigo.act(state, action);
+test('交双单后只加价一次，四分封顶，新补两单均为两分', () => {
+  const s = {...E.start(123), racks:[[0, 2], [2]],
+    market:[{code:7,price:4},{code:4,price:4},{code:1,price:3}], next:[3, 6]};
+  const t = E.play(s, 1);
+  assert.deepEqual(t.market, [{code:3,price:2},{code:4,price:4},{code:6,price:2}]);
+  assert.deepEqual(t.scores, [7, 0]);
+  assert.deepEqual(t.racks, [[1], [2]]);
+});
+
+test('十轮失利只在最近四次选择确有反胜路径时才给出改招点，覆盖换先', () => {
+  function canWin(s, human, depth) {
+    if (E.winner(s) !== null) return E.winner(s) === human;
+    const legal = s.moves % 2 === human ? E.options(s).map(m => m.c) : [E.choose(s, depth)];
+    return legal.some(c => canWin(E.play(s, c), human, depth));
   }
-  assert.notEqual(state.winner, null);
-  assert.ok(state.scores[state.winner] >= Indigo.TARGET);
+  const outcomes = new Set();
+  for (let seed = 0; seed < 60; seed++) {
+    let s = E.start(seed);
+    const human = seed % 2, depth = (seed & 2) ? 3 : 1, log = [];
+    while (E.winner(s) === null) {
+      const c = s.moves % 2 === human ? E.options(s)[0].c : E.choose(s, depth);
+      log.push({before:s, m:E.move(s, c)});
+      s = E.play(s, c);
+    }
+    if (E.winner(s) === human) continue;
+    let expected = -1;
+    for (let i = 18 + human; i >= 12 + human; i -= 2) {
+      const {before, m} = log[i];
+      if (E.options(before).some(a => a.c !== m.c && canWin(E.play(before, a.c), human, depth))) {
+        expected = i;
+        break;
+      }
+    }
+    outcomes.add(expected >= 0);
+    assert.equal(E.replayPoint(log, human, depth), expected);
+  }
+  assert.equal(outcomes.size, 2);
 });

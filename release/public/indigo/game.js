@@ -1,584 +1,481 @@
 'use strict';
 
-/**
- * 青靛坊界面。
- * 玩家控制师傅在染坊里走动，走近染缸和其他工位后交互。
- */
-(function () {
-  const home = document.getElementById('home');
-  const play = document.getElementById('play');
-  const hud = document.getElementById('hud');
-  const studio = document.getElementById('studio');
-  const guide = document.getElementById('guide');
-  const soundButton = document.getElementById('sound');
-  let mode = 'solo';
-  let state = null;
-  let soundOn = true;
-  let note = '';
-  let busy = false;
-  let built = false;
-  let lastFrame = 0;
-  let walkClock = 0;
-  let goal = null;
-  let pendingAct = false;
-  let botGoal = null;
-  let botAction = null;
-  let pendingOrder = '';
-  let scene = null;
-  let sceneReady = null;
-  const keys = new Set();
-  const pose = [
-    { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, heading: Math.PI / 2, walking: false, pace: 0 },
-    { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, heading: -Math.PI / 2, walking: false, pace: 0 },
-  ];
-  const motion = [
-    { vx: 0, vy: 0 },
-    { vx: 0, vy: 0 },
-  ];
-  const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
-  const INTERACT_KEYS = new Set(['Space', 'KeyE', 'Enter']);
+(() => {
+  const E = Indigo;
+  const {tiers, levels} = IndigoLevels;
+  const progress = IndigoLevels.progress(() => localStorage);
+  const $ = id => document.getElementById(id);
+  const all = q => [...document.querySelectorAll(q)];
+  const orders = all('.order'), vats = all('.vat');
+  const panels = [$('first'), $('second')];
+  const pattern = ['vertical', 'diamond', 'waves', 'cross', 'horizontal', 'weave', 'diagonal', 'chevron', 'dots'];
+  const hex = ['#1e4f9a', '#d23286', '#1296a8', '#6a3aa0', '#c43333', '#8a3e28', '#1c8a45', '#e07818', '#e0b000'];
+  const cloth = c => `<i class="cloth ${pattern[c]}" style="--dye:${hex[c]}" aria-hidden="true"></i>`;
+  const vatName = c => E.vats[c] + '缸', baseName = c => E.vats[c] + '底';
+  const recipe = c => E.vats[E.from(c)] + ' → ' + E.vats[E.to(c)];
+  const focus = el => el?.focus({preventScroll:true});
+  const opened = () => !!document.querySelector('dialog[open]');
+  const isFinal = () => s && E.winner(s) !== null;
+  const alone = () => mode !== 'hotseat';
+  const isBot = () => s && !isFinal() && alone() && s.moves % 2 !== left;
+  const depth = () => mode === 'apprentice' ? 1 : 3;
+  let mode, level, seed, s, side, seats, left, choice, records = [];
+  let retryAt = -1, lesson = false, returnToPicker = false, timer = 0, lockedUntil = 0, sound = true, audio;
 
-  /**
-   * 判断颜色是否需要浅色文字。
-   * @param {string} hex 六位色值。
-   * @returns {boolean} 深色底返回 true。
-   */
-  function isDark(hex) {
-    const value = hex.replace('#', '');
-    const r = parseInt(value.slice(0, 2), 16);
-    const g = parseInt(value.slice(2, 4), 16);
-    const b = parseInt(value.slice(4, 6), 16);
-    return (r * 299 + g * 587 + b * 114) / 1000 < 150;
-  }
+  // 交换先手时人物保持原位。左侧始终是本机玩家或甲方。
+  const display = pair => left ? [pair[1], pair[0]] : pair;
+  const points = pair => display(pair).join(' ∶ ');
+  const updateActivity = () => window.ArcadeSolo?.active(!!s && !isFinal());
 
-  /**
-   * 当前是否轮到电脑。
-   * @returns {boolean} 单机且轮到乙方时返回 true。
-   */
-  function botTurn() {
-    return Boolean(state && state.mode === 'solo' && state.winner === null && state.turn === 1);
-  }
-
-  /**
-   * 玩家现在能否控制当前师傅。
-   * @returns {boolean} 可以走动和交互时返回 true。
-   */
-  function canControl() {
-    return Boolean(state && !play.hidden && !guide.open && state.winner === null && !busy && !botTurn());
-  }
-
-  /**
-   * 生成一块带纹样的布。
-   * @param {string} colorId 颜色编号。
-   * @param {string} label 无障碍名称。
-   * @returns {string} 布块 HTML。
-   */
-  function clothHtml(colorId, label) {
-    const color = Indigo.colorOf(colorId);
-    const tone = isDark(color.hex) ? ' light' : '';
-    const pattern = color.pattern === 'none' ? '' : ' pattern-' + color.pattern;
-    return '<span class="cloth' + tone + pattern + '" style="background-color:' + color.hex + '" aria-hidden="true"></span><span class="sr">' + label + '</span>';
-  }
-
-  /**
-   * 读取当前按下的移动方向。
-   * @returns {{dx:number,dy:number}} 方向分量，范围 -1 到 1。
-   */
-  function moveAxis() {
-    let dx = 0;
-    let dy = 0;
-    if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
-    if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
-    if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
-    if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
-    return { dx, dy };
-  }
-
-  /**
-   * 把师傅的画面位置写回场景。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @returns {void}
-   */
-  function paintWorker(seat) {
-    if (!scene) return;
-    scene.placeWorker(seat, pose[seat]);
-  }
-
-  /**
-   * 让当前速度靠近目标速度，起步和停步都会缓一下。
-   * @param {number} current 当前速度，单位为每秒百分比。
-   * @param {number} target 目标速度，单位为每秒百分比。
-   * @param {number} dt 本帧秒数，应为非负数。
-   * @param {number} rate 靠近速度，应大于 0。
-   * @returns {number} 更新后的速度。
-   */
-  function approachSpeed(current, target, dt, rate) {
-    const blend = 1 - Math.exp(-rate * Math.max(0, dt));
-    return current + (target - current) * blend;
-  }
-
-  /**
-   * 站住时让师傅面向附近工位。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @returns {void}
-   */
-  function faceNearby(seat) {
-    const here = Yard.nearest(pose[seat]);
-    if (!here) return;
-    const dx = here.lookX - pose[seat].x;
-    const dy = here.lookY - pose[seat].y;
-    if (!dx && !dy) return;
-    pose[seat].heading = Yard.headingOf(dx, dy);
-    pose[seat].face = dx < 0 ? -1 : dx > 0 ? 1 : 0;
-  }
-
-  /**
-   * 按期望方向推动一名师傅，并更新朝向和步态。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @param {number} wishX 期望横向，范围约 -1 到 1。
-   * @param {number} wishY 期望纵向，范围约 -1 到 1。
-   * @param {number} dt 本帧秒数，应为非负数。
-   * @returns {boolean} 这一帧仍在移动时返回 true。
-   */
-  function drive(seat, wishX, wishY, dt) {
-    const body = motion[seat];
-    const length = Math.hypot(wishX, wishY);
-    const targetX = length ? (wishX / length) * Yard.SPEED : 0;
-    const targetY = length ? (wishY / length) * Yard.SPEED : 0;
-    const rate = length ? 7.5 : 9;
-    body.vx = approachSpeed(body.vx, targetX, dt, rate);
-    body.vy = approachSpeed(body.vy, targetY, dt, rate);
-    const speed = Math.hypot(body.vx, body.vy);
-    if (!length && speed < 0.6) {
-      body.vx = 0;
-      body.vy = 0;
-    }
-    const before = pose[seat];
-    const next = Yard.clamp({
-      x: before.x + body.vx * dt,
-      y: before.y + body.vy * dt,
-    });
-    if (next.x === before.x) body.vx = 0;
-    if (next.y === before.y) body.vy = 0;
-    pose[seat].x = next.x;
-    pose[seat].y = next.y;
-    const moving = Math.hypot(body.vx, body.vy) > 1.1;
-    pose[seat].walking = moving;
-    pose[seat].pace = Math.min(1, Math.hypot(body.vx, body.vy) / Yard.SPEED);
-    if (moving) {
-      pose[seat].heading = Yard.headingOf(body.vx, body.vy);
-      pose[seat].face = body.vx < -0.4 ? -1 : body.vx > 0.4 ? 1 : 0;
-    } else {
-      faceNearby(seat);
-    }
-    return moving;
-  }
-
-  /**
-   * 清掉一名师傅的走动速度。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @returns {void}
-   */
-  function stopMotion(seat) {
-    motion[seat].vx = 0;
-    motion[seat].vy = 0;
-    pose[seat].walking = false;
-    pose[seat].pace = 0;
-  }
-
-  /**
-   * 同步布、染缸占用、订单和提示。不重建走动中的人物节点。
-   * @returns {void}
-   */
-  function syncScene() {
-    if (!state || !built) return;
-    const names = state.mode === 'solo' ? ['你', '电脑'] : ['甲方', '乙方'];
-    const turnName = state.winner === null ? names[state.turn] : names[state.winner];
-    const here = canControl() ? Yard.prompt(state, pose[state.turn]) : '';
-    const hint = note || (botTurn() ? '电脑正在染坊里走动。' : (here || Indigo.advice(state)));
-    hud.innerHTML = '<strong>目标 ' + Indigo.TARGET + ' 分</strong><span>' + names[0] + ' ' + state.scores[0] + '</span><span>' + names[1] + ' ' + state.scores[1] + '</span><span>' + (state.winner === null ? '轮到' + turnName : turnName + '获胜') + '</span><p class="note" role="status">' + hint + '</p><button type="button" id="again">返回菜单</button>';
-    document.getElementById('again').onclick = showMenu;
-
-    pose.forEach(function (_body, seat) { paintWorker(seat); });
-    if (scene) scene.syncState(state);
-    const prompt = studio.querySelector('#yardPrompt');
-    if (prompt) prompt.textContent = here;
-    const result = studio.querySelector('.result');
-    if (result) {
-      if (state.winner === null) result.hidden = true;
-      else {
-        result.hidden = false;
-        result.textContent = turnName + '先到 ' + Indigo.TARGET + ' 分。';
-      }
-    }
-  }
-
-  /**
-   * 创建染坊场景。只在开局时建立一次，避免走动被重绘打断。
-   * @returns {void}
-   */
-  function buildYard() {
-    studio.innerHTML = '<div class="yard" id="stage">' +
-      '<p class="prompt" id="yardPrompt" role="status"></p>' +
-      '<div class="result" hidden></div>' +
-      '</div>' +
-      '<div class="pad" role="group" aria-label="走动和交互">' +
-      '<button type="button" data-hold="ArrowLeft" aria-label="向左走">左</button>' +
-      '<button type="button" data-hold="ArrowUp" aria-label="向上走">上</button>' +
-      '<button type="button" data-hold="ArrowDown" aria-label="向下走">下</button>' +
-      '<button type="button" data-hold="ArrowRight" aria-label="向右走">右</button>' +
-      '<button type="button" data-act="interact">交互</button>' +
-      '<button type="button" data-act="stay">驻缸</button>' +
-      '</div>';
-    built = true;
-    bindPad();
-  }
-
-  /**
-   * 绑定染坊点击、工位按钮和触控方向。
-   * @returns {void}
-   */
-  function bindPad() {
-    studio.querySelectorAll('[data-hold]').forEach(function (button) {
-      const code = button.getAttribute('data-hold');
-      /**
-       * 按下方向键对应的触控按钮。
-       * @param {PointerEvent} event 指针事件。
-       * @returns {void}
-       */
-      function down(event) {
-        event.preventDefault();
-        keys.add(code);
-        goal = null;
-        pendingAct = false;
-      }
-      /**
-       * 松开触控方向。
-       * @returns {void}
-       */
-      function up() { keys.delete(code); }
-      button.addEventListener('pointerdown', down);
-      button.addEventListener('pointerup', up);
-      button.addEventListener('pointerleave', up);
-      button.addEventListener('pointercancel', up);
-    });
-    studio.querySelector('[data-act="interact"]').onclick = function () { tryInteract(false); };
-    studio.querySelector('[data-act="stay"]').onclick = function () { tryInteract(true); };
-  }
-
-  /**
-   * 绑定三维染坊的点选。点工位会走过去，点地面会走到该处。
-   * @returns {void}
-   */
-  function bindScene() {
-    const canvas = scene.canvas;
-    canvas.addEventListener('pointerdown', function () { canvas.focus(); });
-    canvas.addEventListener('click', function (event) {
-      if (!canControl()) return;
-      const hit = scene.pick(event.clientX, event.clientY);
-      if (hit.station === 'counter') pendingOrder = '';
-      if (hit.station) approachStation(hit.station);
-      else if (hit.point) {
-        pendingOrder = '';
-        pendingAct = false;
-        goal = hit.point;
-      }
-    });
-  }
-
-  /**
-   * 等待三维场景就绪并完成首次加载。
-   * @returns {Promise<void>} 场景可用后完成。
-   */
-  function ensureScene() {
-    if (scene) return Promise.resolve();
-    if (sceneReady) return sceneReady;
-    sceneReady = new Promise(function (resolve, reject) {
-      /**
-       * 场景脚本就绪后创建染坊。
-       * @returns {void}
-       */
-      function start() {
-        if (!window.IndigoScene) return;
-        window.IndigoScene.create(studio.querySelector('#stage')).then(function (created) {
-          scene = created;
-          bindScene();
-          resolve();
-        }).catch(reject);
-      }
-      if (window.IndigoScene) start();
-      else window.addEventListener('indigo-scene-ready', start, { once: true });
-    });
-    return sceneReady;
-  }
-
-  /**
-   * 走向指定工位。已经站在旁边时直接交互。
-   * @param {string} id 工位编号。
-   * @returns {void}
-   */
-  function approachStation(id) {
-    if (!canControl()) return;
-    const spot = Yard.station(id);
-    if (Yard.distance(pose[state.turn], spot) <= Yard.reachOf(spot)) {
-      pendingAct = false;
-      tryInteract(false);
-      return;
-    }
-    pendingAct = true;
-    goal = { x: spot.x, y: spot.y };
-  }
-
-  /**
-   * 在当前站位执行交互或驻缸。
-   * @param {boolean} stay 是否驻缸。
-   * @returns {void}
-   */
-  function tryInteract(stay) {
-    if (!canControl()) return;
-    const result = Yard.interact(state, pose[state.turn], { stay: stay, orderId: pendingOrder });
-    pendingOrder = '';
-    if (!result.action) {
-      note = result.reason;
-      syncScene();
-      return;
-    }
-    note = '';
-    const seat = state.turn;
-    if (result.station) {
-      pose[seat].x = result.station.x;
-      pose[seat].y = result.station.y;
-    }
-    stopMotion(seat);
-    faceNearby(seat);
+  function effect(m) {
+    if (!sound || !window.AudioContext) return;
     try {
-      Indigo.act(state, result.action);
-      if (scene && scene.playWork) scene.playWork(seat);
-    } catch (error) {
-      note = error.message;
+      audio ??= new AudioContext();
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const t = audio.currentTime, tone = audio.createOscillator(), volume = audio.createGain();
+      const count = m?.hits.length || 0;
+      tone.type = 'sine';
+      tone.frequency.setValueAtTime(count ? 320 : 400, t);
+      tone.frequency.exponentialRampToValueAtTime([130, 720, 1040][count], t + .17);
+      volume.gain.setValueAtTime(.001, t);
+      volume.gain.linearRampToValueAtTime(.06, t + .01);
+      volume.gain.exponentialRampToValueAtTime(.0001, t + .23);
+      tone.connect(volume).connect(audio.destination);
+      tone.start(t);
+      tone.stop(t + .24);
+    } catch {
+      sound = false;
+      paintSound();
     }
-    goal = null;
-    syncScene();
-    queueBot();
   }
 
-  /**
-   * 电脑先走到目标工位，再执行动作。
-   * @returns {void}
-   */
-  function queueBot() {
-    botGoal = null;
-    botAction = null;
-    if (!botTurn()) return;
-    botAction = Indigo.bot(state);
-    const spot = Yard.stationForAction(botAction, state);
-    botGoal = { x: spot.x, y: spot.y };
-    syncScene();
+  function paintSound() {
+    $('sound').textContent = sound ? '音效开' : '音效关';
+    $('sound').setAttribute('aria-pressed', String(sound));
   }
 
-  /**
-   * 走动时刷新脚下工位提示，不重绘整块状态栏。
-   * @returns {void}
-   */
-  function refreshWalkHint() {
-    if (!canControl()) return;
-    const here = Yard.prompt(state, pose[state.turn]);
-    const prompt = studio.querySelector('#yardPrompt');
-    if (prompt && prompt.textContent !== here) prompt.textContent = here;
-    const noteNode = hud.querySelector('.note');
-    const text = note || here || Indigo.advice(state);
-    if (noteNode && noteNode.textContent !== text) noteNode.textContent = text;
+  function paintHome() {
+    const lv = progress.current();
+    $('progress').textContent = `已过 ${progress.cleared.size} / ${levels.length}`;
+    $('start').textContent = `${tiers[lv.tier].name} · 第 ${lv.id} 关`;
   }
 
-  /**
-   * 推进一帧走动。玩家用按键或点击移动，电脑走向工位。
-   * @param {number} dt 本帧秒数，应为非负数。
-   * @returns {void}
-   */
-  function tick(dt) {
-    if (!state || play.hidden) return;
-    walkClock += dt * 1000;
-    if (botTurn() && botGoal && botAction) {
-      const seat = 1;
-      const dx = botGoal.x - pose[seat].x;
-      const dy = botGoal.y - pose[seat].y;
-      const arrived = Math.hypot(dx, dy) <= 1.2;
-      drive(seat, arrived ? 0 : dx, arrived ? 0 : dy, dt);
-      paintWorker(seat);
-      if (arrived && !pose[seat].walking) {
-        const action = botAction;
-        botGoal = null;
-        botAction = null;
-        stopMotion(seat);
-        faceNearby(seat);
-        try {
-          Indigo.act(state, action);
-          if (scene && scene.playWork) scene.playWork(seat);
-        } catch (error) {
-          note = error.message;
-        }
-        syncScene();
+  function paintPicker(index) {
+    const tier = tiers[index];
+    for (const btn of $('tiers').children) {
+      const n = Number(btn.dataset.tier);
+      const done = levels.filter(lv => lv.tier === n && progress.cleared.has(lv.id)).length;
+      btn.innerHTML = `${tiers[n].name}<small>${done} / 20</small>`;
+      btn.setAttribute('aria-pressed', String(n === index));
+    }
+    const current = progress.current().id;
+    $('tierInfo').textContent = `你选 ${tier.turns} 次，水獭选 ${tier.turns - 1} 次。你先手，打平就过关。`;
+    $('levels').replaceChildren(...levels.filter(lv => lv.tier === index).map(lv => {
+      const btn = document.createElement('button'), done = progress.cleared.has(lv.id);
+      btn.dataset.level = lv.id;
+      if (lv.id === current && !done) btn.setAttribute('aria-current', 'step');
+      btn.classList.toggle('passed', done);
+      btn.innerHTML = `<b>${String(lv.id).padStart(2, '0')}</b><span>${lv.name}</span>`;
+      btn.setAttribute('aria-label', `第 ${lv.id} 关，${lv.name}${done ? '，已过关' : ''}`);
+      btn.onclick = () => launch('challenge', lv);
+      return btn;
+    }));
+    $('saved').textContent = progress.local
+      ? `已过 ${progress.cleared.size} / ${levels.length} 关　·　可任选关卡，进度保存在本机`
+      : '本机存储不可用，进度仅在当前页面保留。';
+  }
+
+  function openPicker(index) {
+    paintPicker(index);
+    $('picker').showModal();
+    $('picker').scrollTop = 0;
+    focus($('tiers').children[index]);
+  }
+
+  function describe(m, full = false) {
+    const text = m.hits.length ? m.hits.map(o => E.names[o.code]).join('＋') + ' +' + m.earned : '备' + baseName(m.c);
+    return side[m.i] + ' ' + (full ? vatName(m.c) + ' · ' : '') + text +
+      (m.cost ? '，' + side[1-m.i] + ' +1' : '') + (full && m.drop >= 0 ? '，换下' + baseName(m.drop) : '');
+  }
+
+  function paintSeats() {
+    for (let i = 0; i < 2; i++) {
+      const rack = s.racks[i], panel = seats[i].querySelector('.scoreboard');
+      seats[i].classList.toggle('current', s.moves % 2 === i && !isFinal());
+      const bases = [0, 1].map(n => rack[n] === undefined
+        ? '<span class="base empty" aria-label="空位"></span>'
+        : `<span class="base">${cloth(rack[n] * 4)}${baseName(rack[n])}</span>`).join('');
+      panel.innerHTML = `<div><b>${side[i]}</b><strong>${s.scores[i]}<small> 分</small></strong></div>
+        <p><em>底布</em>${bases}</p>`;
+      panel.title = rack.length ? '从先到后 · ' + rack.map(baseName).join('、') : '还没有底布';
+    }
+  }
+
+  function paintMarket() {
+    const step = c => ['indigo', 'madder', 'weld'][c];
+    s.market.forEach(({code, price}, i) => {
+      const el = orders[i], x = E.from(code), y = E.to(code);
+      const ready = [0, 1].filter(n => s.racks[n].includes(x));
+      const tag = ready.length === 2 ? '都能交' : ready.length ? side[ready[0]] + '可交' : '';
+      const badge = ready.length === 2 ? 'both' : ready[0] === s.moves % 2 ? 'yours' : '';
+      el.disabled = isFinal() || isBot();
+      el.classList.toggle('active', choice === code);
+      el.setAttribute('aria-pressed', String(choice === code));
+      el.setAttribute('aria-label', `${E.names[code]}，${price} 分，${baseName(x)}配${vatName(y)}${tag ? '，' + tag : ''}，查看提示`);
+      el.innerHTML = cloth(code) + `<span class="ticket">
+        <span class="ink">${E.names[code]}<b>${price}分</b></span>
+        <span class="steps"><span class="step ${step(x)}">${baseName(x)}</span><i>→</i>
+        <span class="step ${step(y)}">${vatName(y)}</span></span></span>` +
+        (tag ? `<span class="flag ${badge}">${tag}</span>` : '');
+    });
+    $('next').innerHTML = s.next.slice(0, 2).map(c => `<span class="waiting">
+      ${cloth(c)}<b>${E.names[c]}</b><small>${recipe(c)}</small></span>`).join('');
+  }
+
+  function showQueue() {
+    cancel();
+    $('queueRule').textContent = level
+      ? '空位从左到右补单，每张 2 分。交完的单按原来的左右顺序排到队尾。'
+      : '空位从左到右补单，每张 2 分。这两张之后的客单随机抽取。';
+    $('future').innerHTML = s.next.map((c, i) => `<li><small>${i + 1}</small>${cloth(c)}<b>${E.names[c]}</b>
+      <span>${baseName(E.from(c))} → ${vatName(E.to(c))}</span></li>`).join('');
+    $('lineup').showModal();
+    $('lineup').scrollTop = 0;
+  }
+
+  function paintVats() {
+    vats.forEach((el, c) => {
+      const m = E.move(s, c);
+      let text;
+      if (isFinal()) text = '已结束';
+      else if (isBot()) text = '…';
+      else if (!m) text = '已备' + baseName(c);
+      else if (m.hits.length === 2) text = '双单 +' + m.earned;
+      else if (m.hits.length) text = E.names[m.hits[0].code] + ' +' + m.earned;
+      else text = m.drop < 0 ? '备' + baseName(c) : E.vats[m.drop] + '换' + baseName(c);
+      const cost = m?.cost && !isBot() ? side[1-m.i] + ' +1' : '';
+      const dest = choice === null ? -1 : s.racks[s.moves % 2].includes(E.from(choice)) ? E.to(choice) : E.from(choice);
+      el.disabled = isBot() || !m;
+      el.classList.toggle('pair', m?.hits.length === 2 && !isBot());
+      el.classList.toggle('next', !!m && dest === c);
+      el.setAttribute('aria-label', vatName(c) + '，' + text + (cost ? '，借缸，' + cost : ''));
+      el.title = m ? describe(m, true) + ' · 留下' + m.keep.map(baseName).join('、')
+        : isFinal() ? '已结束' : '已备这种底布，能交单时才可再用';
+      el.querySelector('.mark').innerHTML = (cost ? `<b class="borrow">借缸 · ${cost}</b>` : '') +
+        `<b class="vatName">${vatName(c)}</b><span class="verb">${text}</span>`;
+    });
+  }
+
+  function prompt(i, last) {
+    if (isFinal()) return points(s.scores);
+    if (isBot()) return last ? describe(last.m) : '对方先选一缸。';
+    if (choice !== null) {
+      const x = E.from(choice), y = E.to(choice);
+      const verb = s.racks[i].includes(x) ? '有' + baseName(x) + '，点' : '先备' + baseName(x) + '，再点';
+      return verb + vatName(y) + '交「' + E.names[choice] + '」。';
+    }
+    if (level && !last) {
+      if (level.id === 1) return '落后 3 分，抢单还是留底布？';
+      if (level.id === 2) return '水獭换了底布，还走上次那手吗？';
+      return `落后 ${level.gap} 分，打平就能过关。`;
+    }
+    if (!s.racks[i].length) return '看客单左边的底色，选缸备布。';
+    return last ? describe(last.m) : '选缸染布，匹配的订单会自动交付。';
+  }
+
+  function paint() {
+    const i = s.moves % 2;
+    paintSeats();
+    paintMarket();
+    paintVats();
+    $('undo').disabled = isFinal() || !records.some(r => !alone() || r.m.i === left);
+    $('history').disabled = !records.length;
+    $('round').textContent = level ? `第 ${level.id} 关 · ${level.name}` : `第 ${Math.min(10, Math.floor(s.moves / 2) + 1)} / 10 轮`;
+    $('left').textContent = isFinal() ? '已收工' : level ? `还可选 ${Math.ceil((s.limit - s.moves) / 2)} 次` : side[0] + '先手';
+    $('whose').textContent = isFinal() ? side[E.winner(s)] + '胜' : '轮到' + side[i];
+    $('reopen').hidden = !isFinal();
+    $('hint').textContent = prompt(i, records.at(-1));
+    $('recent').textContent = records.length ? records.slice(-2).map(r => describe(r.m, true)).join('　/　') :
+      level ? `${tiers[level.tier].name} · 点布样看提示，点候单看顺序` : '两色底布可以同缸交单。每人 10 手，平分先手胜。';
+  }
+
+  function animate(m, before) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const bump = (el, scale) => el.animate([{scale:1}, {scale}, {scale:1}], {duration:385, easing:'ease-in-out'});
+    bump(vats[m.c], .94);
+    bump(seats[m.i].querySelector(m.earned ? 'strong' : '.base'), 1.18);
+    if (m.cost) bump(seats[1-m.i].querySelector('strong'), 1.25);
+    for (const o of m.hits) {
+      const el = orders[before.market.indexOf(o)];
+      el.animate([{opacity:.18, translate:'0 -14px'}, {}], {duration:440});
+      const r = el.getBoundingClientRect(), label = document.createElement('span');
+      label.className = 'float';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = E.names[o.code] + ' +' + o.price;
+      label.style.left = (r.x + r.width / 2) + 'px';
+      label.style.top = (r.y + r.height / 2) + 'px';
+      $('play').append(label);
+      const fly = label.animate([{translate:'0 6px', opacity:0}, {opacity:1, offset:.12},
+        {opacity:1, offset:.72}, {translate:'0 -2.7em', opacity:0}], {duration:850});
+      fly.onfinish = fly.oncancel = () => label.remove();
+    }
+  }
+
+  function cancel() {
+    clearTimeout(timer);
+    timer = 0;
+  }
+
+  function queue() {
+    if (timer || !isBot() || document.hidden || opened()) return;
+    timer = setTimeout(() => {
+      timer = 0;
+      if (isBot() && !document.hidden && !opened()) take(E.choose(s, depth()));
+    }, 960);
+  }
+
+  function take(c) {
+    const m = E.move(s, c);
+    if (!m) return;
+    const before = s;
+    s = E.play(s, c);
+    records.push({before, m, score:s.scores});
+    choice = null;
+    lockedUntil = alone() ? 0 : performance.now() + 260;
+    paint();
+    effect(m);
+    animate(m, before);
+    if (isFinal()) end();
+    else queue();
+  }
+
+  function tryVat(c) {
+    if (!s || isBot() || opened() || document.hidden || performance.now() < lockedUntil || isFinal()) return;
+    take(c);
+  }
+
+  function cleanFx() {
+    all('.float').forEach(e => e.remove());
+    lockedUntil = 0;
+  }
+
+  function rewind(index) {
+    cancel();
+    cleanFx();
+    s = records[index].before;
+    records.length = index;
+    choice = null;
+    paint();
+    updateActivity();
+    queue();
+  }
+
+  function undo() {
+    if (!s || opened() || isFinal() || $('undo').disabled) return;
+    const index = records.findLastIndex(r => !alone() || r.m.i === left);
+    if (index >= 0) rewind(index);
+  }
+
+  function book() {
+    cancel();
+    $('entries').innerHTML = records.map(({m, score}, i) =>
+      `<li><span>${i + 1}　${describe(m, true)}</span><b>${points(score)}</b></li>`).reverse().join('');
+    $('book').showModal();
+    $('book').scrollTop = $('entries').scrollTop = 0;
+  }
+
+  function recap(won) {
+    if (level && won) {
+      if (level.id === 1) return '先留黄底。水獭交紫棠，另外两单涨到 4 分和 3 分。<b>一口茜缸交两单，拿 7 分。</b>';
+      if (level.id === 2) return '水獭手里也有靛底，先抢品红。等它用靛缸，再借缸交紫棠。<b>送它 1 分，自己拿 4 分。</b>';
+      const route = records.filter(r => r.m.i === left).map(r => vatName(r.m.c)).join(' → ');
+      return `<b>${level.name}</b><br>${route}<br>已过 ${progress.cleared.size} / ${levels.length} 关`;
+    }
+    if (retryAt >= 0) {
+      const {m, before} = records[retryAt];
+      if (level) {
+        const step = retryAt / 2 + 1;
+        if (level.id === 1) return m.c === 1 ? '急着交品红，水獭就能交涨价的紫棠。试试先留另一种底布。' : '两匹底布都能用茜缸收尾，看看双单的分数。';
+        if (level.id === 2) return retryAt === 0 ? '水獭也有靛底。等你备好黄底，它已经抢走品红。' : '借缸会送出 1 分，交掉紫棠能拿几分？';
+        const other = E.move(before, E.choose(before));
+        let lessonText;
+        if (other.hits.length === 2) lessonText = '找找能同时交两单的缸。';
+        else if (other.cost) lessonText = '借缸送出 1 分，算上交单能赚多少？';
+        else if (!other.earned) lessonText = '先看下一张客单需要哪种底布。';
+        else if (other.earned < m.earned) lessonText = '眼前分高的单，未必值得先交。';
+        else lessonText = '看看水獭的底布，它下一手能抢哪一单？';
+        return `第 ${step} 次你选了${vatName(m.c)}。<br><b>${lessonText}</b>`;
       }
-      if (scene) scene.render(1, pose[1], dt);
-      return;
+      return `第 ${retryAt + 1} 手，你点了${vatName(m.c)}。<br>沿用本局的候单顺序和对手，<b>换一口缸还有机会反胜。</b>`;
     }
-    if (!canControl()) {
-      drive(0, 0, 0, dt);
-      drive(1, 0, 0, dt);
-      paintWorker(0);
-      paintWorker(1);
-      if (scene && state) scene.render(state.winner === null ? state.turn : 0, pose[state.winner === null ? state.turn : 0], dt);
-      return;
-    }
-    const seat = state.turn;
-    const axis = moveAxis();
-    if (axis.dx || axis.dy) {
-      goal = null;
-      pendingAct = false;
-      drive(seat, axis.dx, axis.dy, dt);
-    } else if (goal) {
-      const dx = goal.x - pose[seat].x;
-      const dy = goal.y - pose[seat].y;
-      if (Math.hypot(dx, dy) <= 1.2) {
-        goal = null;
-        drive(seat, 0, 0, dt);
-        if (pendingAct && !pose[seat].walking) {
-          pendingAct = false;
-          tryInteract(false);
-        }
-      } else {
-        drive(seat, dx, dy, dt);
-      }
-    } else {
-      drive(seat, 0, 0, dt);
-    }
-    if (seat !== 0) drive(0, 0, 0, dt);
-    if (seat !== 1) drive(1, 0, 0, dt);
-    paintWorker(0);
-    paintWorker(1);
-    refreshWalkHint();
-    if (scene) scene.render(state.turn, pose[state.winner === null ? state.turn : 0], dt);
+    const combos = records.filter(r => r.m.hits.length === 2).length;
+    const fees = records.filter(r => r.m.cost).length;
+    const best = records.reduce((r, n) => n.m.earned > r.m.earned ? n : r);
+    return `双单 ${combos} 次　·　借缸 ${fees} 次<br>` +
+      (best.m.earned ? '最高单手　' + describe(best.m) : '本局没有交付订单。');
   }
 
-  /**
-   * 动画循环。
-   * @param {number} now 当前时间戳，单位毫秒。
-   * @returns {void}
-   */
-  function frame(now) {
-    const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0);
-    lastFrame = now;
-    tick(dt);
-    requestAnimationFrame(frame);
+  function end() {
+    const w = E.winner(s), won = w === left, tie = s.scores[0] === s.scores[1];
+    const newClear = level && won && !progress.cleared.has(level.id);
+    if (level && won) progress.save(level.id, true);
+    const complete = newClear && progress.cleared.size === levels.length;
+    $('medal').replaceChildren(seats[w].querySelector('img').cloneNode());
+    $('winner').textContent = level ? complete ? '全 80 关通关' : won ? `第 ${level.id} 关通过` : '再推演一次？' : side[w] + '获胜';
+    $('finalScore').textContent = side[left] + ' ' + points(s.scores) + ' ' + side[1-left];
+    retryAt = alone() && !won ? E.replayPoint(records, left, depth()) : -1;
+    $('analysis').innerHTML = (tie ? '<b>平分，先手胜。</b><br>' : '') +
+      (lesson && won ? '<b>改招成功！</b><br>' : '') + recap(won);
+    $('replayPoint').hidden = retryAt <= 0;
+    if (retryAt > 0) $('replayPoint').textContent = level
+      ? `回到第 ${retryAt / 2 + 1} 次选缸` : `从第 ${retryAt + 1} 手重试　→`;
+    $('retry').textContent = level ? '重玩本关' : '同局重试';
+    returnToPicker = !!level && won && (level.id === levels.length || complete);
+    $('nextRound').textContent = !level ? '换先再来' : !won ? '再试一次' :
+      returnToPicker ? '返回选关' : `下一关 · ${level.id + 1}`;
+    $('retry').hidden = !!level && !won;
+    $('pickAgain').hidden = !level || returnToPicker;
+    $('result').showModal();
+    focus(retryAt > 0 ? $('replayPoint') : $('nextRound'));
+    $('result').scrollTop = 0;
+    updateActivity();
   }
 
-  /**
-   * 判断按键是否发生在对局区域内。
-   * @returns {boolean} 焦点在染坊或操作区时返回 true。
-   */
-  function playFocused() {
-    const active = document.activeElement;
-    return Boolean(active && (active.id === 'yard' || play.contains(active)));
+  function showBoard(on) {
+    $('home').hidden = $('return').hidden = on;
+    for (const el of [$('play'), $('back'), $('history'), $('undo'), document.querySelector('.brand')]) el.hidden = !on;
+    document.body.classList.toggle('inGame', on);
   }
 
-  /**
-   * 显示主菜单，并清掉走动状态。
-   * @returns {void}
-   */
-  function showMenu() {
-    keys.clear();
-    goal = null;
-    botGoal = null;
-    botAction = null;
-    busy = false;
-    state = null;
-    note = '';
-    home.hidden = false;
-    play.hidden = true;
-    window.ArcadeSolo?.active?.(false);
+  function launch(kind, lv = null, dealSeed = null, swap = 0) {
+    cancel();
+    cleanFx();
+    for (const id of ['picker', 'result', 'leave']) $(id).close();
+    mode = kind;
+    level = lv;
+    if (level) progress.save(level.id);
+    left = swap;
+    const foe = mode === 'apprentice' ? '学徒' : mode === 'master' ? '师傅' : '水獭';
+    side = display(alone() ? ['你', foe] : ['甲方', '乙方']);
+    seats = display(panels);
+    seed = dealSeed ?? (Math.random() * 4294967296 >>> 0);
+    s = E.start(seed, level);
+    choice = null;
+    records = [];
+    lesson = false;
+    retryAt = -1;
+    $('back').textContent = level ? '‹ 选关' : '‹ 菜单';
+    showBoard(true);
+    paint();
+    updateActivity();
+    focus(vats.find(b => !b.disabled) || $('rules'));
+    queue();
+    effect();
   }
 
-  /**
-   * 按当前模式开局，并把两位师傅放回起始位置。
-   * @returns {void}
-   */
-  async function startGame() {
-    state = Indigo.start({ mode: mode, seed: Date.now() % 100000 });
-    pose[0] = { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, heading: Math.PI / 2, walking: false, pace: 0 };
-    pose[1] = { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, heading: -Math.PI / 2, walking: false, pace: 0 };
-    stopMotion(0);
-    stopMotion(1);
-    note = '';
-    busy = true;
-    goal = null;
-    pendingAct = false;
-    keys.clear();
-    home.hidden = true;
-    play.hidden = false;
-    if (!built) buildYard();
-    window.ArcadeSolo?.active?.(true);
-    try {
-      await ensureScene();
-      scene.resize();
-      busy = false;
-      syncScene();
-      scene.canvas.focus();
-      queueBot();
-    } catch (error) {
-      busy = false;
-      note = '三维染坊没能打开';
-      syncScene();
-    }
+  function menu(pick = false) {
+    cancel();
+    cleanFx();
+    $('result').close();
+    $('leave').close();
+    s = null;
+    records = [];
+    showBoard(false);
+    updateActivity();
+    progress.read();
+    paintHome();
+    if (pick) {
+      focus($('selectLevel'));
+      openPicker(level.tier);
+    } else focus(level ? $('start') : document.querySelector('[data-mode="' + mode + '"]'));
   }
 
-  document.querySelectorAll('[data-mode]').forEach(function (button) {
-    button.onclick = function () {
-      mode = button.getAttribute('data-mode');
-      document.querySelectorAll('[data-mode]').forEach(function (item) {
-        item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
-      });
+  const retry = () => launch(mode, level, seed, left);
+  $('retry').onclick = retry;
+  $('nextRound').onclick = () => {
+    if (!level) launch(mode, null, null, 1 - left);
+    else if (E.winner(s) !== left) retryAt === 0 ? replay() : retry();
+    else if (returnToPicker) menu(true);
+    else launch('challenge', levels[level.id]);
+  };
+  function replay() {
+    if (retryAt < 0 || !s || !isFinal()) return;
+    const last = records[retryAt].m;
+    $('result').close();
+    rewind(retryAt);
+    lesson = true;
+    $('hint').textContent = level ? `上次选了${vatName(last.c)}，试试另一口缸。` :
+      `第 ${retryAt + 1} 手，上次选了${vatName(last.c)}。`;
+    focus(vats.find(b => !b.disabled));
+  }
+  $('replayPoint').onclick = replay;
+  $('reopen').onclick = () => $('result').showModal();
+  $('back').onclick = () => {
+    if (!records.length || isFinal()) return menu(!!level);
+    cancel();
+    $('leaveTitle').textContent = level ? '返回选关？' : '返回菜单？';
+    $('leaveText').textContent = level ? '离开后本关会重新开始，已过关记录保留。' : '本局进度会清空。';
+    $('yesLeave').textContent = level ? '返回选关' : '回菜单';
+    $('leave').showModal();
+  };
+  $('yesLeave').onclick = () => menu(!!level);
+  $('menu').onclick = () => menu();
+  $('pickAgain').onclick = () => menu(true);
+
+  for (const btn of all('[data-mode]')) btn.onclick = () => launch(btn.dataset.mode);
+  for (const btn of all('[data-close]')) btn.onclick = () => $(btn.dataset.close).close();
+  tiers.forEach((tier, i) => {
+    const btn = document.createElement('button');
+    btn.dataset.tier = i;
+    btn.onclick = () => paintPicker(i);
+    $('tiers').append(btn);
+  });
+  $('selectLevel').onclick = () => openPicker(progress.current().tier);
+  $('start').onclick = () => launch('challenge', progress.current());
+  $('queue').onclick = showQueue;
+  $('history').onclick = $('review').onclick = book;
+  $('rules').onclick = () => {
+    cancel();
+    $('guide').showModal();
+    window.ArcadeSolo?.guide('#guideTitle', '#guideClose');
+  };
+  $('undo').onclick = undo;
+  $('sound').onclick = () => {
+    sound = !sound;
+    paintSound();
+    if (sound) effect();
+  };
+  orders.forEach((el, k) => el.onclick = () => {
+    if (!s || isBot() || isFinal() || opened()) return;
+    choice = choice === s.market[k].code ? null : s.market[k].code;
+    paint();
+  });
+  vats.forEach((el, c) => el.onclick = () => tryVat(c));
+  window.addEventListener('keydown', e => {
+    if (!s || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || opened() ||
+        e.target.closest?.('#arcade-chat, input, textarea, select, [contenteditable=true]')) return;
+    if (/^Digit[123]$/.test(e.code)) tryVat(Number(e.code.slice(-1)) - 1);
+    if (e.code === 'KeyU') undo();
+  });
+  window.addEventListener('arcade-pause', cancel);
+  document.addEventListener('visibilitychange', () => document.hidden ? cancel() : queue());
+  document.addEventListener('close', queue, true);
+  window.addEventListener('pageshow', queue);
+  window.addEventListener('storage', () => {
+    if (s) return;
+    progress.read();
+    paintHome();
+    if ($('picker').open) paintPicker(Number($('tiers').querySelector('[aria-pressed=true]').dataset.tier));
+  });
+  window.ArcadeSolo?.track('board', () => {
+    if (!s) return null;
+    const m = records.at(-1)?.m;
+    return {
+      mode, level:s.level, turn:s.moves % 2, moves:s.moves, winner:E.winner(s), over:isFinal(), scores:s.scores,
+      board:[left, s.last, ...s.racks.flatMap(r => [r[0] ?? -1, r[1] ?? -1]),
+        ...s.market.flatMap(o => [o.code, o.price]), ...s.next],
+      last:m && {seat:m.i, action:'vat', piece:m.c, captures:m.hits.length}
     };
   });
-  document.getElementById('start').onclick = startGame;
-  document.getElementById('rules').onclick = function () {
-    guide.showModal();
-    window.ArcadeSolo?.guide?.('#guideTitle', '#guideClose');
-  };
-  document.getElementById('guideClose').onclick = function () { guide.close(); };
-  window.ArcadeSolo?.track?.('board', function () {
-    return state ? { scores: state.scores.slice(), turn: state.turn, over: state.winner !== null, winner: state.winner } : { scores: [0, 0], turn: 0, over: false, winner: null };
-  });
-  soundButton.onclick = function () {
-    soundOn = !soundOn;
-    soundButton.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    soundButton.textContent = soundOn ? '音效开' : '音效关';
-  };
-  window.addEventListener('keydown', function (event) {
-    if (!state || play.hidden || guide.open || !playFocused()) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (MOVE_KEYS.has(event.code)) {
-      event.preventDefault();
-      keys.add(event.code);
-      goal = null;
-      pendingAct = false;
-      return;
-    }
-    if (INTERACT_KEYS.has(event.code) && !event.repeat) {
-      event.preventDefault();
-      tryInteract(false);
-      return;
-    }
-    if (event.code === 'KeyQ' && !event.repeat) {
-      event.preventDefault();
-      tryInteract(true);
-    }
-  });
-  window.addEventListener('keyup', function (event) {
-    keys.delete(event.code);
-  });
-  window.addEventListener('blur', function () { keys.clear(); });
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) keys.clear();
-  });
-  requestAnimationFrame(frame);
+  paintHome();
 })();
