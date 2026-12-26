@@ -126,6 +126,50 @@ const EchoNet=(()=>{
    return this.blend.at(a,b,(this.cursor-a.tick)/(b.tick-a.tick));
   }
  }
- return {pack,unpack,packet,Blend,Playout};
+ function sample(tape,frame,blend){
+  const i=tape.findIndex(s=>s.frame>=frame);
+  if(i<=0)return i===0?tape[0]:tape.at(-1);
+  const a=tape[i-1],b=tape[i];
+  return blend.at(a,b,(frame-a.frame)/(b.frame-a.frame));
+ }
+ // Only pair complete rounds on the same match clock. A projectile can
+ // score after its shooter disappears, so check the preceding second too.
+ function canPair(records,m,me){
+  const old=records[m.clone-1],now=records[m.round];
+  if(!m.clone||m.clone>m.round||m.src!==4*m.clone+me||!old?.length||!now?.length)return false;
+  const map=now[0].map;
+  function complete(tape,loop){
+   const start=tape[0].tick-tape[0].frame;
+   return tape[0].frame<=2&&tape.at(-1).frame===E.LENGTH&&tape.every((s,i)=>
+    s.loop===loop&&s.map===map&&s.tick-s.frame===start&&s.players[me]?.id===me&&
+    (!i||s.frame>tape[i-1].frame&&s.frame-tape[i-1].frame<=5));
+  }
+  if(!complete(old,m.clone)||!complete(now,m.round+1)||
+   now.at(-1).tick-old.at(-1).tick!==(m.round+1-m.clone)*(E.LENGTH+E.GAP))return false;
+  let matches=0;
+  for(const s of now){
+   if(s.frame>m.frame||s.frame<m.frame-E.HZ)continue;
+   const b=s.bodies.find(v=>v.id===m.src),a=old.find(v=>v.frame===s.frame)?.bodies.find(v=>v.id===me);
+   if(!a||!b)continue;
+   if(a.owner!==me||b.owner!==me||a.echo!==-1||b.echo!==m.clone-1||a.x!==b.x||a.z!==b.z||a.gun!==b.gun)return false;
+   matches++;
+  }
+  return matches>=2;
+ }
+ function momentsFor(records,me){
+  const out=[],seen=new Set();
+  for(const [round,tape] of records.entries())for(const s of tape)for(const e of s.events){
+   if(e.owner!==me||!e.points||seen.has(e.i))continue;
+   seen.add(e.i);
+   const frame=s.frame-(s.tick-e.t),clone=e.src>=4?Math.floor(e.src/4):0;
+   const who=clone?`第 ${clone} 轮分身`:'本体';
+   const reason=e.type==='core'?'夺取核心':e.loser>=4?'打散分身':'击倒对手';
+   const m={round,frame,points:e.points,clone,src:e.src,desc:`${who}${reason} +${e.points}`};
+   m.paired=e.type==='kill'&&frame>0&&frame<=E.LENGTH&&canPair(records,m,me);
+   out.push(m);
+  }
+  return out;
+ }
+ return {pack,unpack,packet,Blend,Playout,sample,momentsFor,canPair};
 })();
 if(typeof module!=='undefined')module.exports=EchoNet;
