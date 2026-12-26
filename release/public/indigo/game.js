@@ -1,584 +1,374 @@
 'use strict';
 
-/**
- * 青靛坊界面。
- * 玩家控制师傅在染坊里走动，走近染缸和其他工位后交互。
- */
-(function () {
-  const home = document.getElementById('home');
-  const play = document.getElementById('play');
-  const hud = document.getElementById('hud');
-  const studio = document.getElementById('studio');
-  const guide = document.getElementById('guide');
-  const soundButton = document.getElementById('sound');
-  let mode = 'solo';
-  let state = null;
-  let soundOn = true;
-  let note = '';
-  let busy = false;
-  let built = false;
-  let lastFrame = 0;
-  let walkClock = 0;
-  let goal = null;
-  let pendingAct = false;
-  let botGoal = null;
-  let botAction = null;
-  let pendingOrder = '';
-  let scene = null;
-  let sceneReady = null;
-  const keys = new Set();
-  const pose = [
-    { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, heading: Math.PI / 2, walking: false, pace: 0 },
-    { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, heading: -Math.PI / 2, walking: false, pace: 0 },
-  ];
-  const motion = [
-    { vx: 0, vy: 0 },
-    { vx: 0, vy: 0 },
-  ];
-  const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
-  const INTERACT_KEYS = new Set(['Space', 'KeyE', 'Enter']);
+// 工位只负责把选择交给规则引擎。布色、占缸、可交付状态始终从同一个局面读取。
+(() => {
+  const $ = id => document.getElementById(id);
+  const home = $('home'), play = $('play'), guide = $('guide');
+  const modes = [...home.querySelectorAll('[data-mode]')];
+  const seats = [$('first'), $('second')];
+  const orders = [...$('orders').children], vats = [...$('vats').children];
+  const tools = [...play.querySelectorAll('[data-action]')];
+  const colorName = id => Indigo.colorOf(id).name;
+  const vatName = id => Indigo.VAT_NAMES[id];
+  const dialogOpen = () => Boolean(document.querySelector('dialog[open]'));
+  let mode = 'solo', game, names, marked, nextBot, confirmed;
+  let lastPress;
+  let soundOn = true, audio;
 
-  /**
-   * 判断颜色是否需要浅色文字。
-   * @param {string} hex 六位色值。
-   * @returns {boolean} 深色底返回 true。
-   */
-  function isDark(hex) {
-    const value = hex.replace('#', '');
-    const r = parseInt(value.slice(0, 2), 16);
-    const g = parseInt(value.slice(2, 4), 16);
-    const b = parseInt(value.slice(4, 6), 16);
-    return (r * 299 + g * 587 + b * 114) / 1000 < 150;
+  function computerTurn() {
+    return game && game.mode === 'solo' && game.turn === 1 && game.winner === null;
   }
 
-  /**
-   * 当前是否轮到电脑。
-   * @returns {boolean} 单机且轮到乙方时返回 true。
-   */
-  function botTurn() {
-    return Boolean(state && state.mode === 'solo' && state.winner === null && state.turn === 1);
+  function playerTurn() {
+    return game && game.winner === null && !computerTurn() && !dialogOpen() && !document.hidden;
   }
 
-  /**
-   * 玩家现在能否控制当前师傅。
-   * @returns {boolean} 可以走动和交互时返回 true。
-   */
-  function canControl() {
-    return Boolean(state && !play.hidden && !guide.open && state.winner === null && !busy && !botTurn());
-  }
-
-  /**
-   * 生成一块带纹样的布。
-   * @param {string} colorId 颜色编号。
-   * @param {string} label 无障碍名称。
-   * @returns {string} 布块 HTML。
-   */
-  function clothHtml(colorId, label) {
-    const color = Indigo.colorOf(colorId);
-    const tone = isDark(color.hex) ? ' light' : '';
-    const pattern = color.pattern === 'none' ? '' : ' pattern-' + color.pattern;
-    return '<span class="cloth' + tone + pattern + '" style="background-color:' + color.hex + '" aria-hidden="true"></span><span class="sr">' + label + '</span>';
-  }
-
-  /**
-   * 读取当前按下的移动方向。
-   * @returns {{dx:number,dy:number}} 方向分量，范围 -1 到 1。
-   */
-  function moveAxis() {
-    let dx = 0;
-    let dy = 0;
-    if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
-    if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
-    if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
-    if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
-    return { dx, dy };
-  }
-
-  /**
-   * 把师傅的画面位置写回场景。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @returns {void}
-   */
-  function paintWorker(seat) {
-    if (!scene) return;
-    scene.placeWorker(seat, pose[seat]);
-  }
-
-  /**
-   * 让当前速度靠近目标速度，起步和停步都会缓一下。
-   * @param {number} current 当前速度，单位为每秒百分比。
-   * @param {number} target 目标速度，单位为每秒百分比。
-   * @param {number} dt 本帧秒数，应为非负数。
-   * @param {number} rate 靠近速度，应大于 0。
-   * @returns {number} 更新后的速度。
-   */
-  function approachSpeed(current, target, dt, rate) {
-    const blend = 1 - Math.exp(-rate * Math.max(0, dt));
-    return current + (target - current) * blend;
-  }
-
-  /**
-   * 站住时让师傅面向附近工位。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @returns {void}
-   */
-  function faceNearby(seat) {
-    const here = Yard.nearest(pose[seat]);
-    if (!here) return;
-    const dx = here.lookX - pose[seat].x;
-    const dy = here.lookY - pose[seat].y;
-    if (!dx && !dy) return;
-    pose[seat].heading = Yard.headingOf(dx, dy);
-    pose[seat].face = dx < 0 ? -1 : dx > 0 ? 1 : 0;
-  }
-
-  /**
-   * 按期望方向推动一名师傅，并更新朝向和步态。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @param {number} wishX 期望横向，范围约 -1 到 1。
-   * @param {number} wishY 期望纵向，范围约 -1 到 1。
-   * @param {number} dt 本帧秒数，应为非负数。
-   * @returns {boolean} 这一帧仍在移动时返回 true。
-   */
-  function drive(seat, wishX, wishY, dt) {
-    const body = motion[seat];
-    const length = Math.hypot(wishX, wishY);
-    const targetX = length ? (wishX / length) * Yard.SPEED : 0;
-    const targetY = length ? (wishY / length) * Yard.SPEED : 0;
-    const rate = length ? 7.5 : 9;
-    body.vx = approachSpeed(body.vx, targetX, dt, rate);
-    body.vy = approachSpeed(body.vy, targetY, dt, rate);
-    const speed = Math.hypot(body.vx, body.vy);
-    if (!length && speed < 0.6) {
-      body.vx = 0;
-      body.vy = 0;
-    }
-    const before = pose[seat];
-    const next = Yard.clamp({
-      x: before.x + body.vx * dt,
-      y: before.y + body.vy * dt,
-    });
-    if (next.x === before.x) body.vx = 0;
-    if (next.y === before.y) body.vy = 0;
-    pose[seat].x = next.x;
-    pose[seat].y = next.y;
-    const moving = Math.hypot(body.vx, body.vy) > 1.1;
-    pose[seat].walking = moving;
-    pose[seat].pace = Math.min(1, Math.hypot(body.vx, body.vy) / Yard.SPEED);
-    if (moving) {
-      pose[seat].heading = Yard.headingOf(body.vx, body.vy);
-      pose[seat].face = body.vx < -0.4 ? -1 : body.vx > 0.4 ? 1 : 0;
-    } else {
-      faceNearby(seat);
-    }
-    return moving;
-  }
-
-  /**
-   * 清掉一名师傅的走动速度。
-   * @param {number} seat 座位号，只能是 0 或 1。
-   * @returns {void}
-   */
-  function stopMotion(seat) {
-    motion[seat].vx = 0;
-    motion[seat].vy = 0;
-    pose[seat].walking = false;
-    pose[seat].pace = 0;
-  }
-
-  /**
-   * 同步布、染缸占用、订单和提示。不重建走动中的人物节点。
-   * @returns {void}
-   */
-  function syncScene() {
-    if (!state || !built) return;
-    const names = state.mode === 'solo' ? ['你', '电脑'] : ['甲方', '乙方'];
-    const turnName = state.winner === null ? names[state.turn] : names[state.winner];
-    const here = canControl() ? Yard.prompt(state, pose[state.turn]) : '';
-    const hint = note || (botTurn() ? '电脑正在染坊里走动。' : (here || Indigo.advice(state)));
-    hud.innerHTML = '<strong>目标 ' + Indigo.TARGET + ' 分</strong><span>' + names[0] + ' ' + state.scores[0] + '</span><span>' + names[1] + ' ' + state.scores[1] + '</span><span>' + (state.winner === null ? '轮到' + turnName : turnName + '获胜') + '</span><p class="note" role="status">' + hint + '</p><button type="button" id="again">返回菜单</button>';
-    document.getElementById('again').onclick = showMenu;
-
-    pose.forEach(function (_body, seat) { paintWorker(seat); });
-    if (scene) scene.syncState(state);
-    const prompt = studio.querySelector('#yardPrompt');
-    if (prompt) prompt.textContent = here;
-    const result = studio.querySelector('.result');
-    if (result) {
-      if (state.winner === null) result.hidden = true;
-      else {
-        result.hidden = false;
-        result.textContent = turnName + '先到 ' + Indigo.TARGET + ' 分。';
-      }
-    }
-  }
-
-  /**
-   * 创建染坊场景。只在开局时建立一次，避免走动被重绘打断。
-   * @returns {void}
-   */
-  function buildYard() {
-    studio.innerHTML = '<div class="yard" id="stage">' +
-      '<p class="prompt" id="yardPrompt" role="status"></p>' +
-      '<div class="result" hidden></div>' +
-      '</div>' +
-      '<div class="pad" role="group" aria-label="走动和交互">' +
-      '<button type="button" data-hold="ArrowLeft" aria-label="向左走">左</button>' +
-      '<button type="button" data-hold="ArrowUp" aria-label="向上走">上</button>' +
-      '<button type="button" data-hold="ArrowDown" aria-label="向下走">下</button>' +
-      '<button type="button" data-hold="ArrowRight" aria-label="向右走">右</button>' +
-      '<button type="button" data-act="interact">交互</button>' +
-      '<button type="button" data-act="stay">驻缸</button>' +
-      '</div>';
-    built = true;
-    bindPad();
-  }
-
-  /**
-   * 绑定染坊点击、工位按钮和触控方向。
-   * @returns {void}
-   */
-  function bindPad() {
-    studio.querySelectorAll('[data-hold]').forEach(function (button) {
-      const code = button.getAttribute('data-hold');
-      /**
-       * 按下方向键对应的触控按钮。
-       * @param {PointerEvent} event 指针事件。
-       * @returns {void}
-       */
-      function down(event) {
-        event.preventDefault();
-        keys.add(code);
-        goal = null;
-        pendingAct = false;
-      }
-      /**
-       * 松开触控方向。
-       * @returns {void}
-       */
-      function up() { keys.delete(code); }
-      button.addEventListener('pointerdown', down);
-      button.addEventListener('pointerup', up);
-      button.addEventListener('pointerleave', up);
-      button.addEventListener('pointercancel', up);
-    });
-    studio.querySelector('[data-act="interact"]').onclick = function () { tryInteract(false); };
-    studio.querySelector('[data-act="stay"]').onclick = function () { tryInteract(true); };
-  }
-
-  /**
-   * 绑定三维染坊的点选。点工位会走过去，点地面会走到该处。
-   * @returns {void}
-   */
-  function bindScene() {
-    const canvas = scene.canvas;
-    canvas.addEventListener('pointerdown', function () { canvas.focus(); });
-    canvas.addEventListener('click', function (event) {
-      if (!canControl()) return;
-      const hit = scene.pick(event.clientX, event.clientY);
-      if (hit.station === 'counter') pendingOrder = '';
-      if (hit.station) approachStation(hit.station);
-      else if (hit.point) {
-        pendingOrder = '';
-        pendingAct = false;
-        goal = hit.point;
-      }
-    });
-  }
-
-  /**
-   * 等待三维场景就绪并完成首次加载。
-   * @returns {Promise<void>} 场景可用后完成。
-   */
-  function ensureScene() {
-    if (scene) return Promise.resolve();
-    if (sceneReady) return sceneReady;
-    sceneReady = new Promise(function (resolve, reject) {
-      /**
-       * 场景脚本就绪后创建染坊。
-       * @returns {void}
-       */
-      function start() {
-        if (!window.IndigoScene) return;
-        window.IndigoScene.create(studio.querySelector('#stage')).then(function (created) {
-          scene = created;
-          bindScene();
-          resolve();
-        }).catch(reject);
-      }
-      if (window.IndigoScene) start();
-      else window.addEventListener('indigo-scene-ready', start, { once: true });
-    });
-    return sceneReady;
-  }
-
-  /**
-   * 走向指定工位。已经站在旁边时直接交互。
-   * @param {string} id 工位编号。
-   * @returns {void}
-   */
-  function approachStation(id) {
-    if (!canControl()) return;
-    const spot = Yard.station(id);
-    if (Yard.distance(pose[state.turn], spot) <= Yard.reachOf(spot)) {
-      pendingAct = false;
-      tryInteract(false);
-      return;
-    }
-    pendingAct = true;
-    goal = { x: spot.x, y: spot.y };
-  }
-
-  /**
-   * 在当前站位执行交互或驻缸。
-   * @param {boolean} stay 是否驻缸。
-   * @returns {void}
-   */
-  function tryInteract(stay) {
-    if (!canControl()) return;
-    const result = Yard.interact(state, pose[state.turn], { stay: stay, orderId: pendingOrder });
-    pendingOrder = '';
-    if (!result.action) {
-      note = result.reason;
-      syncScene();
-      return;
-    }
-    note = '';
-    const seat = state.turn;
-    if (result.station) {
-      pose[seat].x = result.station.x;
-      pose[seat].y = result.station.y;
-    }
-    stopMotion(seat);
-    faceNearby(seat);
+  // 每次操作只触发一个短音效，静音和不支持 Web Audio 时也可以照常染布。
+  function effect(type) {
+    if (!soundOn || !window.AudioContext) return;
     try {
-      Indigo.act(state, result.action);
-      if (scene && scene.playWork) scene.playWork(seat);
-    } catch (error) {
-      note = error.message;
-    }
-    goal = null;
-    syncScene();
-    queueBot();
+      audio ||= new AudioContext();
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const time = audio.currentTime;
+      const [from, to, length] = {
+        dip:[420,105,.19], lift:[160,510,.16], dry:[340,480,.1],
+        stay:[165,90,.12], rinse:[580,130,.24], submit:[640,980,.22], select:[390,300,.08]
+      }[type];
+      const tone = audio.createOscillator(), volume = audio.createGain();
+      tone.type = type === 'stay' ? 'triangle' : 'sine';
+      tone.frequency.setValueAtTime(from,time);
+      tone.frequency.exponentialRampToValueAtTime(to,time+length);
+      volume.gain.setValueAtTime(0,time);
+      volume.gain.linearRampToValueAtTime(.065,time+.012);
+      volume.gain.exponentialRampToValueAtTime(.0001,time+length);
+      tone.connect(volume).connect(audio.destination);
+      tone.start(time);
+      tone.stop(time+length);
+    } catch { soundOn = false; paintSound(); }
   }
 
-  /**
-   * 电脑先走到目标工位，再执行动作。
-   * @returns {void}
-   */
+  function paintSound() {
+    $('sound').setAttribute('aria-pressed',String(soundOn));
+    $('sound').textContent = soundOn ? '音效开' : '音效关';
+  }
+
+  function cloth(id) {
+    const c = Indigo.colorOf(id);
+    return '<i class="cloth ' + c.pattern + '" style="--dye:' + c.hex + '" aria-hidden="true"></i>';
+  }
+
+  function detail(move) {
+    switch (move.action.type) {
+      case 'dip': return '入' + vatName(move.vat);
+      case 'stay': return '驻' + vatName(move.vat);
+      case 'lift': return '出缸得' + colorName(move.color);
+      case 'dry': return '晾干' + colorName(move.color);
+      case 'rinse': return '漂洗回素白';
+      case 'submit': return '交' + colorName(move.before) + ' +' + move.points + ' 分';
+    }
+  }
+
+  function paintSeats() {
+    game.players.forEach((p,i) => {
+      const label = p.vat ? (p.stayed ? '驻' + vatName(p.vat) : vatName(p.vat) + '内') : p.wet ? '湿布' : '干布';
+      const current = game.turn === i && game.winner === null;
+      seats[i].classList.toggle('current', current);
+      seats[i].querySelector('.scoreboard').innerHTML =
+        '<div><b>' + names[i] + '</b><strong>' + game.scores[i] + '<small> 分</small></strong></div>' +
+        '<p>' + cloth(p.color) + colorName(p.color) + ' · ' + label + '</p>';
+    });
+  }
+
+  function markedOrder() {
+    return game.market.find(o => o.id === marked[game.turn]);
+  }
+
+  function deliverable() {
+    const match = o => o && Indigo.can(game,{type:'submit',orderId:o.id});
+    return match(markedOrder()) ? markedOrder() : game.market.find(match);
+  }
+
+  function paintOrders(locked) {
+    const p = game.players[game.turn];
+    game.market.forEach((order,i) => {
+      const button = orders[i];
+      const ready = !locked && Indigo.can(game,{type:'submit',orderId:order.id});
+      const selected = order === markedOrder();
+      const steps = order.steps.map((vat,n) => {
+        const done = order.steps.slice(0,n+1).every((id,j) => p.dyes[j] === id);
+        return '<span class="step ' + vat + (done ? ' done' : '') + '">' + vatName(vat) + '</span>';
+      }).join('<i aria-hidden="true">→</i>');
+      const name = colorName(order.color);
+      const verb = ready ? '交单' : selected ? '已标记' : '标记';
+      button.disabled = locked;
+      button.dataset.id = order.id;
+      button.classList.toggle('ready',ready);
+      button.classList.toggle('marked',selected);
+      button.setAttribute('aria-label',name + '，' + order.points + ' 分，' +
+        Indigo.recipeText(order.steps) + '，' + (verb === '已标记' ? '取消标记' : verb));
+      button.title = ready ? '交付这张订单' : (selected ? '取消标记' : '标记这张订单') + '，不耗回合';
+      button.innerHTML = cloth(order.color) + '<span class="ticket">' +
+        '<span class="ink">' + name + '<b>' + order.points + '分</b></span>' +
+        '<span class="steps">' + steps + '</span></span>' +
+        (ready || selected ? '<span class="flag">' + verb + '</span>' : '');
+    });
+  }
+
+  function paintVats(locked) {
+    const p = game.players[game.turn], chosen = markedOrder();
+    vats.forEach(button => {
+      const id = button.dataset.vat;
+      const occupant = game.vats[id].occupant;
+      const {action,color,reason} = Indigo.vatChoice(game,id);
+      const own = occupant === game.turn;
+      let note;
+      if (game.winner !== null) note = '已结束';
+      else if (color) note = (own ? '出缸' : '入缸') + ' · ' + colorName(color);
+      else if (occupant !== null) note = names[occupant] + '占用';
+      else if (p.vat) note = '先出缸';
+      else if (p.color === 'muddy') note = '先漂洗';
+      else note = '先晾布';
+      const risk = action.type === 'dip' && color === 'muddy';
+      const next = !reason && chosen && (own || (chosen.steps[p.dyes.length] === id &&
+        p.dyes.every((v,n) => chosen.steps[n] === v)));
+      button.disabled = locked || Boolean(reason);
+      button.classList.toggle('risk',risk);
+      button.classList.toggle('next',Boolean(next));
+      button.title = reason || note;
+      button.setAttribute('aria-label',vatName(id) + '，' + note);
+      const tag = occupant === null ? '' : '<span class="soaking">' + cloth(game.players[occupant].color) +
+        '<b>' + names[occupant] + '</b></span>';
+      button.querySelector('.mark').innerHTML = tag + '<b class="vatName">' + vatName(id) +
+        '</b><span class="verb">' + note + '</span>';
+    });
+  }
+
+  function toolAction(type) {
+    return type === 'submit' ? {type,orderId:deliverable()?.id} : {type};
+  }
+
+  function paint() {
+    const bot = computerTurn(), locked = bot || game.winner !== null;
+    paintSeats();
+    paintOrders(locked);
+    paintVats(locked);
+    for (const button of tools) {
+      const action = toolAction(button.dataset.action);
+      const reason = Indigo.why(game,action);
+      button.disabled = locked || Boolean(reason);
+      button.title = action.type === 'submit' && !action.orderId ? '需要与订单同色的干布' : reason;
+      button.classList.toggle('primaryAction',!button.disabled && (action.type === 'dry' ||
+        action.type === 'submit' || (action.type === 'rinse' && game.players[game.turn].color === 'muddy')));
+    }
+    $('reopen').hidden = game.winner === null;
+    $('whose').textContent = game.winner !== null ? names[game.winner] + '获胜' : '轮到' + names[game.turn];
+    $('hint').textContent = game.winner !== null ? game.scores.join(' ∶ ') :
+      bot ? '电脑正在挑选工序…' : Indigo.advice(game,game.turn,marked[game.turn]);
+    const latest = game.log.slice(-2).map(m => names[m.seat] + ' · ' + detail(m));
+    $('recent').textContent = latest.join('　 /　 ') || '点布样标记订单，点染缸开始染色';
+    $('history').disabled = !game.log.length;
+  }
+
+  function cancelBot() {
+    clearTimeout(nextBot);
+    nextBot = null;
+  }
+
   function queueBot() {
-    botGoal = null;
-    botAction = null;
-    if (!botTurn()) return;
-    botAction = Indigo.bot(state);
-    const spot = Yard.stationForAction(botAction, state);
-    botGoal = { x: spot.x, y: spot.y };
-    syncScene();
+    if (!computerTurn() || nextBot || document.hidden || dialogOpen()) return;
+    nextBot = setTimeout(() => {
+      nextBot = null;
+      if (computerTurn() && !document.hidden && !dialogOpen()) playAction(Indigo.bot(game));
+    },750);
   }
 
-  /**
-   * 走动时刷新脚下工位提示，不重绘整块状态栏。
-   * @returns {void}
-   */
-  function refreshWalkHint() {
-    if (!canControl()) return;
-    const here = Yard.prompt(state, pose[state.turn]);
-    const prompt = studio.querySelector('#yardPrompt');
-    if (prompt && prompt.textContent !== here) prompt.textContent = here;
-    const noteNode = hud.querySelector('.note');
-    const text = note || here || Indigo.advice(state);
-    if (noteNode && noteNode.textContent !== text) noteNode.textContent = text;
-  }
-
-  /**
-   * 推进一帧走动。玩家用按键或点击移动，电脑走向工位。
-   * @param {number} dt 本帧秒数，应为非负数。
-   * @returns {void}
-   */
-  function tick(dt) {
-    if (!state || play.hidden) return;
-    walkClock += dt * 1000;
-    if (botTurn() && botGoal && botAction) {
-      const seat = 1;
-      const dx = botGoal.x - pose[seat].x;
-      const dy = botGoal.y - pose[seat].y;
-      const arrived = Math.hypot(dx, dy) <= 1.2;
-      drive(seat, arrived ? 0 : dx, arrived ? 0 : dy, dt);
-      paintWorker(seat);
-      if (arrived && !pose[seat].walking) {
-        const action = botAction;
-        botGoal = null;
-        botAction = null;
-        stopMotion(seat);
-        faceNearby(seat);
-        try {
-          Indigo.act(state, action);
-          if (scene && scene.playWork) scene.playWork(seat);
-        } catch (error) {
-          note = error.message;
-        }
-        syncScene();
-      }
-      if (scene) scene.render(1, pose[1], dt);
+  // 动画只解释刚完成的动作，关闭动效或切换页面也不会阻塞回合。
+  function feedback(move, orderSlot) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const who = seats[move.seat];
+    const sample = who.querySelector('.cloth');
+    if (orderSlot >= 0) {
+      orders[orderSlot].animate([{opacity:.2,transform:'translateY(-16px)'},{}],{duration:320});
+      who.querySelector('strong').animate([{scale:1},{scale:1.4,color:'#fff'},{scale:1}],{duration:500});
       return;
     }
-    if (!canControl()) {
-      drive(0, 0, 0, dt);
-      drive(1, 0, 0, dt);
-      paintWorker(0);
-      paintWorker(1);
-      if (scene && state) scene.render(state.winner === null ? state.turn : 0, pose[state.winner === null ? state.turn : 0], dt);
+    if (!move.vat) {
+      sample.animate([{scale:1.6,opacity:.3},{}],{duration:320});
       return;
     }
-    const seat = state.turn;
-    const axis = moveAxis();
-    if (axis.dx || axis.dy) {
-      goal = null;
-      pendingAct = false;
-      drive(seat, axis.dx, axis.dy, dt);
-    } else if (goal) {
-      const dx = goal.x - pose[seat].x;
-      const dy = goal.y - pose[seat].y;
-      if (Math.hypot(dx, dy) <= 1.2) {
-        goal = null;
-        drive(seat, 0, 0, dt);
-        if (pendingAct && !pose[seat].walking) {
-          pendingAct = false;
-          tryInteract(false);
-        }
-      } else {
-        drive(seat, dx, dy, dt);
-      }
-    } else {
-      drive(seat, 0, 0, dt);
+    const vat = vats.find(b => b.dataset.vat === move.vat);
+    vat.animate([{translate:'0 0'},{translate:'0 4px'},{translate:'0 0'}],{duration:230});
+    if (move.action.type === 'stay') return;
+    const tank = vat.getBoundingClientRect(), hand = sample.getBoundingClientRect();
+    const patch = sample.cloneNode();
+    patch.classList.add('transfer');
+    play.append(patch);
+    const atHand = {left:hand.left+hand.width/2+'px',top:hand.top+hand.height/2+'px',scale:.35,opacity:0};
+    const atVat = {left:tank.left+tank.width/2+'px',top:tank.top+tank.height*.27+'px',scale:.85,opacity:0};
+    const arc = {top:Math.min(hand.top,tank.top)-patch.offsetHeight*.6+'px',opacity:1,scale:1,rotate:'-12deg'};
+    const path = [atHand,arc,atVat];
+    const flight = patch.animate(move.action.type === 'dip' ? path : path.reverse(),{duration:360,easing:'ease-in-out'});
+    flight.onfinish = flight.oncancel = () => patch.remove();
+  }
+
+  function playAction(action) {
+    if (!Indigo.can(game,action)) return;
+    const index = game.market.findIndex(o => o.id === action.orderId);
+    Indigo.act(game,action);
+    if (action.type === 'submit') {
+      marked = marked.map(id => id === action.orderId ? null : id);
+      marked[game.log.at(-1).seat] = null;
     }
-    if (seat !== 0) drive(0, 0, 0, dt);
-    if (seat !== 1) drive(1, 0, 0, dt);
-    paintWorker(0);
-    paintWorker(1);
-    refreshWalkHint();
-    if (scene) scene.render(state.turn, pose[state.winner === null ? state.turn : 0], dt);
+    paint();
+    effect(action.type);
+    if (game.winner !== null) finish();
+    else queueBot();
+    feedback(game.log.at(-1),index);
   }
 
-  /**
-   * 动画循环。
-   * @param {number} now 当前时间戳，单位毫秒。
-   * @returns {void}
-   */
-  function frame(now) {
-    const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0);
-    lastFrame = now;
-    tick(dt);
-    requestAnimationFrame(frame);
+  function ask(title, text, accept, callback) {
+    $('askTitle').textContent = title;
+    $('askText').textContent = text;
+    $('accept').textContent = accept;
+    confirmed = callback;
+    $('confirm').showModal();
   }
 
-  /**
-   * 判断按键是否发生在对局区域内。
-   * @returns {boolean} 焦点在染坊或操作区时返回 true。
-   */
-  function playFocused() {
-    const active = document.activeElement;
-    return Boolean(active && (active.id === 'yard' || play.contains(active)));
+  function request(action) {
+    if (!playerTurn() || !Indigo.can(game,action)) return;
+    const p = game.players[game.turn];
+    if (action.type === 'dip' && Indigo.vatChoice(game,action.vat).color === 'muddy') {
+      ask('这一步会染浊','再入' + vatName(action.vat) + '会得到浊褐，无法交单，只能漂洗。','仍要入缸',() => playAction(action));
+    } else if (action.type === 'rinse' && p.color !== 'muddy') {
+      ask('洗回素白？','漂洗会洗掉这匹布的' + colorName(p.color) + '色，消耗一回合。','确认漂洗',() => playAction(action));
+    } else playAction(action);
   }
 
-  /**
-   * 显示主菜单，并清掉走动状态。
-   * @returns {void}
-   */
-  function showMenu() {
-    keys.clear();
-    goal = null;
-    botGoal = null;
-    botAction = null;
-    busy = false;
-    state = null;
-    note = '';
-    home.hidden = false;
-    play.hidden = true;
-    window.ArcadeSolo?.active?.(false);
+  function openBook() {
+    $('entries').innerHTML = game.log.map((m,i) => '<li><span>' + (i+1) + '　' + names[m.seat] + '　' +
+      detail(m) + '</span><b>' + m.scores.join(' ∶ ') + '</b></li>').reverse().join('');
+    $('book').showModal();
+    $('entries').scrollTop = 0;
   }
 
-  /**
-   * 按当前模式开局，并把两位师傅放回起始位置。
-   * @returns {void}
-   */
-  async function startGame() {
-    state = Indigo.start({ mode: mode, seed: Date.now() % 100000 });
-    pose[0] = { x: Yard.HOMES[0].x, y: Yard.HOMES[0].y, face: 1, heading: Math.PI / 2, walking: false, pace: 0 };
-    pose[1] = { x: Yard.HOMES[1].x, y: Yard.HOMES[1].y, face: -1, heading: -Math.PI / 2, walking: false, pace: 0 };
-    stopMotion(0);
-    stopMotion(1);
-    note = '';
-    busy = true;
-    goal = null;
-    pendingAct = false;
-    keys.clear();
-    home.hidden = true;
-    play.hidden = false;
-    if (!built) buildYard();
-    window.ArcadeSolo?.active?.(true);
-    try {
-      await ensureScene();
-      scene.resize();
-      busy = false;
-      syncScene();
-      scene.canvas.focus();
-      queueBot();
-    } catch (error) {
-      busy = false;
-      note = '三维染坊没能打开';
-      syncScene();
+  function finish() {
+    const winner = game.winner;
+    $('medal').replaceChildren(seats[winner].querySelector('img').cloneNode());
+    $('winner').textContent = names[winner] + '获胜';
+    $('finalScore').textContent = names[0] + ' ' + game.scores[0] + ' ∶ ' + game.scores[1] + ' ' + names[1];
+    $('totals').textContent = '共 ' + game.log.length + ' 手　·　' + game.discard.length + ' 份订单';
+    $('result').showModal();
+    window.ArcadeSolo?.active(false);
+  }
+
+  function showBoard(visible) {
+    home.hidden = $('return').hidden = visible;
+    play.hidden = $('history').hidden = $('back').hidden = document.querySelector('.brand').hidden = !visible;
+    document.body.classList.toggle('inGame',visible);
+    window.ArcadeSolo?.active(visible);
+  }
+
+  function start() {
+    cancelBot();
+    $('result').close();
+    game = Indigo.start({mode});
+    marked = [null,null];
+    names = mode === 'solo' ? ['你','电脑'] : ['甲方','乙方'];
+    lastPress = null;
+    showBoard(true);
+    paint();
+    effect('select');
+    vats[0].focus({preventScroll:true});
+  }
+
+  function menu() {
+    cancelBot();
+    play.querySelectorAll('.transfer').forEach(el => el.remove());
+    $('result').close();
+    showBoard(false);
+    game = null;
+    $('start').focus({preventScroll:true});
+  }
+
+  for (const b of modes) b.onclick = () => {
+    mode = b.dataset.mode;
+    for (const item of modes) {
+      item.setAttribute('aria-pressed',String(item === b));
+      item.classList.toggle('sel',item === b);
     }
-  }
+    effect('select');
+  };
+  // 防止同屏交接时一次双击让两人连续操作；电脑交还回合时首击立即生效。
+  play.addEventListener('click',event => {
+    if (mode !== 'hotseat' || !playerTurn()) return;
+    const button = event.target.closest('button');
+    if (!button || !event.detail) return;
+    if (lastPress?.button === button && event.timeStamp - lastPress.time < 260) {
+      event.stopPropagation();
+      return;
+    }
+    lastPress = {button,time:event.timeStamp};
+  },true);
+  for (const btn of vats) btn.onclick = () => request(Indigo.vatChoice(game,btn.dataset.vat).action);
+  for (const btn of tools) btn.onclick = () => request(toolAction(btn.dataset.action));
+  for (const btn of orders) btn.onclick = () => {
+    if (!playerTurn()) return;
+    const orderId = btn.dataset.id;
+    const action = {type:'submit',orderId};
+    if (Indigo.can(game,action)) request(action);
+    else {
+      marked[game.turn] = marked[game.turn] === orderId ? null : orderId;
+      paint();
+      effect('select');
+    }
+  };
 
-  document.querySelectorAll('[data-mode]').forEach(function (button) {
-    button.onclick = function () {
-      mode = button.getAttribute('data-mode');
-      document.querySelectorAll('[data-mode]').forEach(function (item) {
-        item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
-      });
-    };
-  });
-  document.getElementById('start').onclick = startGame;
-  document.getElementById('rules').onclick = function () {
+  $('start').onclick = $('replay').onclick = start;
+  $('back').onclick = () => {
+    if (!game.log.length || game.winner !== null) menu();
+    else ask('返回菜单？','当前对局会结束，未交的布和得分不会保留。','返回菜单',menu);
+  };
+  $('menu').onclick = menu;
+  $('reopen').onclick = () => $('result').showModal();
+  $('history').onclick = $('review').onclick = openBook;
+  $('closeBook').onclick = () => $('book').close();
+  $('cancel').onclick = () => $('confirm').close();
+  $('accept').onclick = () => {
+    const callback = confirmed;
+    confirmed = null;
+    $('confirm').close();
+    callback?.();
+  };
+  $('confirm').addEventListener('close',() => { confirmed = null; });
+  $('rules').onclick = () => {
     guide.showModal();
-    window.ArcadeSolo?.guide?.('#guideTitle', '#guideClose');
+    window.ArcadeSolo?.guide('#guideTitle','#guideClose');
   };
-  document.getElementById('guideClose').onclick = function () { guide.close(); };
-  window.ArcadeSolo?.track?.('board', function () {
-    return state ? { scores: state.scores.slice(), turn: state.turn, over: state.winner !== null, winner: state.winner } : { scores: [0, 0], turn: 0, over: false, winner: null };
-  });
-  soundButton.onclick = function () {
+  $('guideClose').onclick = () => guide.close();
+  $('sound').onclick = () => {
     soundOn = !soundOn;
-    soundButton.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    soundButton.textContent = soundOn ? '音效开' : '音效关';
+    paintSound();
+    if (soundOn) effect('select');
   };
-  window.addEventListener('keydown', function (event) {
-    if (!state || play.hidden || guide.open || !playFocused()) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (MOVE_KEYS.has(event.code)) {
-      event.preventDefault();
-      keys.add(event.code);
-      goal = null;
-      pendingAct = false;
-      return;
-    }
-    if (INTERACT_KEYS.has(event.code) && !event.repeat) {
-      event.preventDefault();
-      tryInteract(false);
-      return;
-    }
-    if (event.code === 'KeyQ' && !event.repeat) {
-      event.preventDefault();
-      tryInteract(true);
-    }
+
+  window.addEventListener('keydown',event => {
+    if (!playerTurn() || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest?.('#arcade-chat, input, textarea, select, [contenteditable=true]')) return;
+    const shortcut = {Digit1:vats[0],Digit2:vats[1],Digit3:vats[2],KeyD:tools[0],KeyQ:tools[1],KeyR:tools[2],KeyJ:tools[3]};
+    const button = shortcut[event.code];
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    button.click();
   });
-  window.addEventListener('keyup', function (event) {
-    keys.delete(event.code);
+  window.addEventListener('arcade-pause',cancelBot);
+  window.addEventListener('pageshow',queueBot);
+  document.addEventListener('visibilitychange',() => document.hidden ? cancelBot() : queueBot());
+  document.addEventListener('close',queueBot,true);
+  window.ArcadeSolo?.track('board',() => {
+    if (!game) return null;
+    const m = game.log.at(-1);
+    return {mode:game.mode, scores:game.scores, turn:game.turn, winner:game.winner,
+      over:game.winner !== null, moves:game.log.length,
+      last:m && {seat:m.seat,action:m.action.type,piece:m.vat,to:m.color}};
   });
-  window.addEventListener('blur', function () { keys.clear(); });
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) keys.clear();
-  });
-  requestAnimationFrame(frame);
 })();
