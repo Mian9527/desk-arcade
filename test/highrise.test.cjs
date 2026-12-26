@@ -155,3 +155,70 @@ test('电脑在同一无风开局也会选保守落点，不会每次都贴边�
  assert.ok(points.includes(10))
  assert.ok(points.some(v=>v>10))
 })
+function trap(n=1,x=-3){
+ const s=H.start(n)
+ s.wind.fill(0);s.deck.fill(0);s.deck.splice(0,3,0,3,1)
+ H.place(s,{x:-3,r:0});H.place(s,{x,r:1})
+ return s
+}
+test('无风吊车左三封死泳池，左二留四解，单人可隔离试改上一手',()=>{
+ const s=trap()
+ assert.equal(H.options(s).length,0)
+ assert.equal(H.options(trap(1,-2)).length,4)
+ H.place(s,{x:0,r:0})
+ const original=JSON.stringify(s)
+ const prior=H.retry(s,true)
+ assert.equal(prior.current,3)
+ const alternate=H.check(prior,{x:-2,r:1})
+ assert.equal(H.options({...H.retry(s),tower:[...prior.tower,alternate.block]}).length,4)
+ assert.throws(()=>H.record(prior,()=>assert.fail()))
+ assert.throws(()=>H.place(prior,{x:0,r:0}))
+ assert.equal(JSON.stringify(s),original)
+ const duel=trap(2);H.place(duel,{x:0,r:0})
+ assert.throws(()=>H.retry(duel))
+})
+test('好友房只在终局揭示封路手，放稳仍有解不误报',t=>{
+ for(const x of [-3,-2]){
+  const s=trap(2,x)
+  t.mock.method(H,'start',()=>s)
+  const room=require('../release/online-highrise.cjs').create({},2)
+  const view=()=>room.frame().view().site
+  room.frame().answer({x:0,r:0})
+  while(!s.finish){
+   for(const key of ['deck','wind','locks','review'])assert.ok(!(key in view()))
+   room.frame().answer({x:0,r:0})
+  }
+  assert.equal(view().review.length,x===-3?1:0)
+  if(x===-3)assert.deepEqual(view().review[0],{step:2,seat:1,type:3,x:-3,r:1,next:1,wind:0})
+  H.start.mock.restore()
+ }
+})
+test('压线时从第二层右缘倾倒，地基下方不动，左右镜像',()=>{
+ for(const dir of [-1,1]){
+  const s=H.start(1);s.deck.fill(0);s.wind.fill(0)
+  for(const x of [0,3,2])H.place(s,{x:x*dir,r:0})
+  const fall=H.collapse(s.last)
+  assert.equal(fall.dir,dir);assert.equal(fall.pivot,4*dir)
+  assert.equal(fall.y,-3);assert.equal(fall.mass,8)
+  assert.deepEqual(fall.pose(0,1),[0,0,0])
+  assert.equal(Math.sign(fall.pose(2,.3)[2]),dir)
+ }
+})
+test('最后一次倒楼仍能按原风向练习，回弹不穿地，结算保持锁定',()=>{
+ const s=H.start(1)
+ s.deck.fill(0);s.wind.fill(0);s.wind[23]=3
+ for(let i=0;i<23;i++)H.place(s,{x:0,r:0})
+ H.place(s,{x:6,r:0})
+ const before=JSON.stringify(s),trial=H.retry(s)
+ assert.equal(trial.gust,3)
+ assert.ok(H.check(trial,{x:-1,r:0}).points>0)
+ assert.ok(s.finish)
+ const fall=H.collapse(s.last)
+ for(let i=0;i<=115;i++){
+  const [x,y,deg]=fall.pose(23,i/100)
+  const a=deg*Math.PI/180
+  assert.ok(Number.isFinite(x)&&y+Math.abs(Math.cos(a))*1.5+Math.abs(Math.sin(a))*4<=70.5+1e-8)
+ }
+ assert.equal(JSON.stringify(s),before)
+ assert.throws(()=>H.place(s,{x:0,r:0}))
+})

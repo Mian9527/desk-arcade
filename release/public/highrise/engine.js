@@ -36,14 +36,22 @@ const Highrise=(()=>{
   return {block,weak,gap,wind,drift,reward,points:gap<=0?-15:reward}
  }
  function place(s,input){
-  if(s.finish||!input||Object.keys(input).sort().join()!=='r,x')throw Error('操作无效')
+  if(s.practice||s.finish||!input||Object.keys(input).sort().join()!=='r,x')throw Error('操作无效')
   const result=check(s,input)
+  // Only inspect the load already played. Keep the evidence private until scoring.
+  if(result.points<0&&s.tower.length&&s.last&&!options(s).length){
+   const {seat,input,block}=s.last
+   s.locks??=[]
+   s.locks.push({step:s.step,seat,type:block.type,...input,next:result.block.type,wind:result.wind})
+  }
   s.last={...result,seat:s.turn,input:{...input}}
   s.scores[s.turn]+=result.points
   s.tower.push(result.block)
   if(result.points<0){s.last.fallen=s.tower;s.tower=[]}
   s.turn=++s.step%s.scores.length
   if(s.step===24){
+   s.review=s.locks||[]
+   delete s.locks
    const high=Math.max(...s.scores)
    if(s.scores.length===1){
     s.winner=high>=320?0:null
@@ -68,12 +76,50 @@ const Highrise=(()=>{
   }
   return move
  }
+ function options(s){
+  const safe=[]
+  for(let r=0;r<4;r++)for(let x=-6;x<=6;x++)
+   if(check(s,{x,r}).points>0)safe.push({x,r})
+  return safe
+ }
+ function retry(s,previous=false){
+  const floors=s.last?.fallen,count=previous?2:1
+  if(s.scores.length!==1||!floors||floors.length<count)throw Error('只能单人倒楼后练习')
+  return {practice:true,tower:floors.slice(0,-count),current:floors.at(-count).type,gust:s.wind[s.step-count]}
+ }
+ // Rotate around the failing edge, then let individual pieces slide and hit the ground.
+ function collapse({fallen,weak}){
+  const cut=weak.floor-1,dir=weak.center<(weak.left+weak.right)/2?-1:1
+  const pivot=dir<0?weak.left:weak.right
+  let height=0,mass=0,y=0
+  const centers=fallen.map((b,i)=>{
+   if(i===cut)y=-height
+   if(i>=cut)mass+=b.m
+   height+=b.h
+   return -height+b.h/2
+  })
+  const release=.42-.12*Math.min(1,Math.abs(weak.center-pivot)/2)
+  function pose(i,time){
+   if(i<cut)return [0,0,0]
+   const b=fallen[i],dx=b.x-pivot,dy=centers[i]-y
+   const angle=dir*.54*Math.min(1,time/release)**2
+   const t=Math.max(0,time-release),spin=angle+dir*t*(1.1+4/b.m)
+   const x=dx*(Math.cos(angle)-1)-dy*Math.sin(angle)+dir*t*(5+16/b.m)
+   const drop=dx*Math.sin(angle)+dy*(Math.cos(angle)-1)+(height+10)*2.8*t*t
+   const ground=-centers[i]-(Math.abs(Math.cos(spin))*b.h+Math.abs(Math.sin(spin))*b.w)/2
+   const penetration=Math.max(0,drop-ground)
+   const bounce=Math.min(1.4,6/b.m)*Math.sin(Math.min(Math.PI,penetration*5/(height+10)))
+   return [x,Math.min(ground,drop)-bounce,spin*180/Math.PI]
+  }
+  return {dir,pivot,y,mass,pose}
+ }
  function record(s,save){
+  if(s.practice)throw Error('练习不计入记录')
   const seats=s.scores.map((_,i)=>i?'bot':'human')
   const action=s.last?{type:'place',seat:s.last.seat,input:s.last.input}:{type:'start'}
   save(action,{site:s,seats},s.finish||null)
  }
- return {start,types,place,check,bot,record}
+ return {start,types,place,check,bot,record,options,retry,collapse}
 
 })()
 if(typeof module!=='undefined')module.exports=Highrise
