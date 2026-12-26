@@ -74,3 +74,16 @@ body.spy{--scene:url(/art/spy-cover.webp);--accent:#39bba8}
 .spy #modes{grid-template-columns:1fr 1fr;gap:6px}
 .spy #modes button{font-size:14px}
 }
+
+.spy #difficulty{background:#102e3e;color:#ffda87;border:1px solid #477384;border-radius:10px;padding:10px;font:inherit}
+.spy #modes label{color:#dcfff9;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.floor .trail,.floor .switch,.floor .event{position:absolute;z-index:1;display:flex;gap:.22cqw;top:0;font:800 2.35cqw/1.2 system-ui}
+.floor .trail em{display:grid;place-items:center;width:3.55cqw;height:3.55cqw;border-radius:50%;font-style:normal;color:#062534;background:#79f1dd;box-shadow:0 1px 4px #000}
+.floor .trail .blocked,.heist .queue .blocked{background:#852936;color:#fff0dc;border-color:#ff9584}
+.floor .switch,.floor .event{padding:.26cqw .45cqw;color:#ffdd93;background:#041220f5;border-radius:.7cqw;white-space:nowrap}
+.floor .switch{top:auto;bottom:0}
+.heist .queue span{min-height:58px}
+.heist .queue small,.heist .hint{font:500 13px/1.4 system-ui}
+.heist .hint{color:#bcdbde}
+.heist .custody{color:#ffda87}
+.heist details h4{margin-top:10px}

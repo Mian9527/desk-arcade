@@ -171,3 +171,58 @@ test('单机压缩记录保留电脑实际行动，非一号玩家与中断记�
  play(a,'RRD','LLL');
  assert.equal(S.restore({...a.record,interruption:{reason:'中断',step:3}}).interruption.step,3);
 });
+
+test('本方预演逐步停步、撤回门控、忽略未公开指令',()=>{
+ const s=S.start(2);s.pos=[9,48];
+ const v={...S.view(s,0),get mine(){throw Error('不可读取计划')}};
+ const before=JSON.stringify(s);
+ const path=S.preview(v,'DTR');
+ assert.deepEqual(path.map(f=>f.pos[0]),[9,9,9]);
+ assert.deepEqual(path.map(f=>f.notes[0]),['受阻','关门','受阻']);
+ assert.deepEqual(path.at(-1).closed,[10]);
+ assert.deepEqual(S.preview(v,'D').at(-1).closed,[]);
+ assert.equal(JSON.stringify(s),before);
+ s.closed=[10];play(s,'LLL');
+ assert.deepEqual(S.preview(S.view(s,1),'UUU').map(f=>f.pos[1]),[41,34,27]);
+ assert.equal(S.preview(v,'RRD').at(-1).pos[0],11);
+});
+test('高难使用门控拦截追兵，并能携密开门走捷径',()=>{
+ const s=S.start(2);s.pos=[9,17];s.owner=0;
+ const blind=(s,i)=>({...S.view(s,i),get mine(){throw Error()},get orders(){throw Error()}});
+ const block=S.hardBot(blind(s,0));
+ assert.equal(block[0],'T');
+ play(s,block,'ULG');
+ assert.equal(s.frames[0].notes[1],'受阻');
+ const a=S.start(2);a.pos=[17,48];a.owner=0;a.closed=[10];
+ const escape=S.hardBot(blind(a,0),()=>0);
+ assert.equal(escape,'TUU');
+ play(a,escape,'WWW');assert.equal(a.pos[0],3);
+});
+test('高难各座位对静止对手撤离，版本 2 记录照常恢复',()=>{
+ for(const n of [2,3,4])for(let i=0;i<n;i++){
+   const s=S.start(n,(i+1)%n);
+   while(!s.finish){
+     const plan=S.hardBot(S.view(s,i));
+     for(const j of [s.record.me,...s.pos.map((_,k)=>k).filter(k=>k!==s.record.me)])
+       S.submit(s,j,{round:s.round,plan:j===i?plan:'WWW'});
+   }
+   assert.equal(s.winner,i);assert.equal(s.record.rules,2);
+   assert.deepEqual(S.restore(S.unpack(S.pack(s.record),s.record.id)),s.record);
+ }
+});
+
+test('四名高难从标准开局能打破对称并实际使用门控',()=>{
+ let seed=79121,wins=0,shut=0;
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ for(let j=0;j<24;j++){
+   const s=S.start(4);
+   while(!s.finish){
+     const plans=s.pos.map((_,i)=>S.hardBot(S.view(s,i),random));
+     play(s,...plans);
+     shut+=s.frames.filter(f=>f.notes.includes('关门')).length;
+   }
+   if(s.winner!=null)wins++;
+ }
+ assert.ok(wins>=12,'wins='+wins);
+ assert.ok(shut>0,'shut='+shut);
+});

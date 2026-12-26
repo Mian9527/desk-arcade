@@ -159,6 +159,66 @@ const Spy=(()=>{
     }
     return plan;
   }
-  return {publicRecord,restore,conclude,pack,unpack,bot,homes,walls,doors,start,submit,view,walk,dist};
+  // Only the local plan advances. Other agents reserve their visible squares.
+  function preview(v,plan){
+    const s={...snapshot(v),round:v.round,frames:[],record:{steps:[]}};
+    for(const a of plan){
+      step(s,s.pos.map((_,i)=>i===v.me?a:'W'),s.frames.length);
+      if(s.finish)break;
+    }
+    return s.frames;
+  }
+  // A closed door costs one extra action. A shortest route never needs
+  // to cross the same door twice, so the search only keeps the best arrival.
+  function route(v,i,goal,range,dirs=Object.keys(delta)){
+    const queue=[[v.pos[i],'']],seen=new Set();
+    while(queue.length){
+      queue.sort((a,b)=>a[1].length-b[1].length);
+      const [p,path]=queue.shift();
+      if(seen.has(p))continue;
+      seen.add(p);
+      if(dist(p,goal)<=range)return path;
+      for(const a of dirs){
+        const q=walk({closed:[]},p,a);
+        if(!seen.has(q)&&!v.pos.includes(q))queue.push([q,path+(v.closed.includes(q)?'T':'')+a]);
+      }
+    }
+    return null;
+  }
+  function hardBot(v,random=Math.random){
+    const i=v.me,bases=homes(v.pos.length);
+    let state=snapshot(v),plan='';
+    for(let k=0;k<3;k++){
+      const {pos,owner,closed}=state,p=pos[i],carry=owner===i;
+      const goal=carry?bases[i]:pos[owner]??24;
+      const dirs=Object.keys(delta),offset=Math.floor(random()*4);
+      const path=route(state,i,goal,carry?0:1,dirs.slice(offset).concat(dirs.slice(0,offset)));
+      let a=path?.[0]||'W';
+      if(!carry&&dist(p,goal)<=1){
+        const rival=pos.some((q,j)=>i!==j&&dist(q,goal)<=1);
+        a=rival&&!plan.includes('J')&&random()<.35?'J':'G';
+      }else if(k===0&&v.frames?.some(f=>f.notes[i]==='相撞')&&random()<.4){
+        a=pos.some((q,j)=>j!==i&&dist(p,q)===1)?'J':'W';
+      }else if(path&&path.length>1){
+        const gate=doors.find(d=>dist(d,p)===1&&!closed.includes(d)&&!pos.includes(d));
+        if(gate!==undefined){
+          const shut={pos,closed:[...closed,gate]};
+          const detour=route(shut,i,goal,carry?0:1);
+          // Deny a rival's direct approach only if our own route stays clear.
+          if(detour&&detour.length===path.length&&pos.some((q,j)=>{
+            if(i===j||dist(q,gate)>3)return false;
+            const target=j===owner?bases[j]:pos[owner]??24,range=j===owner?0:1;
+            const before=route(state,j,target,range),after=route(shut,j,target,range);
+            return before&&after&&after.length>before.length;
+          }))a='T';
+        }
+      }
+      plan+=a;
+      state=preview(v,plan).at(-1);
+      if(state.owner===i&&state.pos[i]===bases[i])break;
+    }
+    return plan.padEnd(3,'W');
+  }
+  return {preview,hardBot,publicRecord,restore,conclude,pack,unpack,bot,homes,walls,doors,start,submit,view,walk,dist};
 })();
 if(typeof module!=='undefined')module.exports=Spy;
