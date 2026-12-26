@@ -8,8 +8,9 @@
   d.innerHTML=`<h2 id="manual">危楼承包商 · 玩法</h2>
   <h3>交楼</h3><p>一局共吊装 24 次。单人拿到 320 分就过关。对战时轮流施工，最后总分最高者获胜，同分并列。</p>
   <h3>找落点</h3><p>点左右箭头相对楼顶移动，最多偏 6 格。每次旋转 90°，白点是模块重心。虚线框是横风吹偏后的落点，越高越轻越容易偏。按住场地可左右拖动。键盘用 ← →、↑ 和空格放置。点复位撤回调整。</p>
-  <h3>留个难题</h3><p>每层接缝都要托住上方所有重量。下方受力尺标出最危险的一层。菱形是上方合重心，金线是支撑范围。碰到边缘或越界就倒楼。试着把吊车重的一头转回来，或把广告牌竖起来，给下家留个窄顶。</p>
+  <h3>留个难题</h3><p>每层接缝都要托住上方所有重量。右上受力尺标出最危险的一层。菱形是上方合重心，金线是支撑范围。碰到边缘或越界就倒楼。试着把吊车重的一头转回来，或把广告牌竖起来，给下家留个窄顶。</p>
   <h3>算账</h3><p>放稳得 10 分，实际落点偏移每格加 2 分，转到 90° 或 270° 再加 3 分。倒楼只扣本次操作者 15 分，下一位从地基重建。好友房需 2～4 人各用自己的设备，掉线后 30 秒内可回座。</p>
+  <h3>倒楼复盘</h3><p>放置前可看放稳收益或失稳层。单人倒楼后可回退练习，改前一手再试同一块，不记分也不写回放。终局列出让下一块 52 种落法全部失稳的操作。</p>
   <button id="got">知道了</button>`
   $('got').onclick=()=>d.close()
   d.showModal();ArcadeSolo.guide('#manual',()=>d.close());d.scrollTop=0
@@ -24,10 +25,11 @@
   const anchor=trial?(built.at(-1)?.x||0):0
   const baseY=trial?Math.max(515,98+(height+2)*scale):515
   const lift=trial?Math.max(2,(baseY-height*scale-98)/scale):0
+  const a=trial?.weak||(fall&&site.last.weak)
   let y=0,joint=0
   const pieces=floors.map((b,i)=>{
    const [,w,h,,,color]=H.types[b.type],air=trial&&i===built.length
-   if(trial?.weak.floor===i+1)joint=y
+   if(a?.floor===i+1)joint=y
    y-=b.h
    const art=[
     '<path d="M1 1.5H7" stroke-dasharray=".85 .45" stroke-width="1.5" stroke="#fff0ae"/>',
@@ -38,7 +40,7 @@
     '<circle cx="2" cy="2" r="1.5" fill="#fff7cc"/><path d="M2 1V2L3 2.5" stroke="#132c48" stroke-width=".25" fill="none"/>'
    ][b.type]
    return `<g transform="translate(${b.x-(air?trial.drift:0)} ${y+b.h/2-(air?lift:0)})">
-    <g class="${fall?'crash':air&&dropping?'drop':''}" style="--dx:${(trial?.drift||0)}px;--dy:${lift}px;--spin:${(i%2?-1:1)*(26+i*5)}deg">
+    <g class="${fall?'crash':air&&dropping?'drop':''}" style="--dx:${(trial?.drift||0)}px;--dy:${lift}px">
     <g transform="rotate(${90*b.r}) translate(${-w/2} ${-h/2})">
     <rect width="${w}" height="${h}" rx=".22" fill="${color}" stroke="#162640" stroke-width=".16"/>
     <path d="M.2 .24H${w-.2}" stroke="#ffffffaa" stroke-width=".18"/>
@@ -49,7 +51,6 @@
     <path d="M0 ${b.h/2}l${trial.drift} ${lift}" stroke="white" stroke-width=".08" stroke-dasharray=".25 .25"/>
     <rect x="${trial.drift-b.w/2}" y="${lift-b.h/2}" width="${b.w}" height="${b.h}" stroke="white" stroke-dasharray=".35 .25" stroke-width=".09" fill="none"/>`:''}</g></g>`
   }).join('')
-  const a=trial?.weak
   const gust=site.gust??site.wind?.[site.step]??0
   const mini=Math.min(104/(height+1),42/reach)
   let level=0
@@ -61,10 +62,10 @@
   const windFlag=trial?`<g transform="translate(26 28)"><rect width="148" height="49" rx="12" fill="#142945"/>
    <text fill="#fff2c8" font-size="23" font-weight="bold" text-anchor="middle" x="74" y="33">${gust?(gust>0?'→':'←').repeat(Math.abs(gust))+' '+Math.abs(gust)+' 级':'无风'}</text></g>`:''
   const ruler=a?`<g transform="translate(557 52)"><rect x="-143" y="-45" width="286" height="82" rx="14" fill="#11253ef2"/>
-   <text x="0" y="-14" fill="white" font-size="21" text-anchor="middle">第 ${a.floor} 层 · 受力</text>
+   <text x="0" y="-14" fill="white" font-size="21" text-anchor="middle">第 ${a.floor} 层 · 合重心</text>
    <path d="M-116 10H116" stroke="#ff8888" stroke-width="5"/>
    <path d="M-58 10H58" opacity="${a.right>a.left?1:0}" stroke="#ffcf5c" stroke-width="10"/>
-   <path transform="translate(${Math.max(-114,Math.min(114,(a.center-(a.left+a.right)/2)*116/Math.max(.1,a.right-a.left)))} 10)" d="M0 -12L10 0 0 12 -10 0Z" fill="white" stroke="#14263a" stroke-width="2"/></g>`:''
+   <path transform="translate(${Math.max(-114,Math.min(114,(a.center-(a.left+a.right)/2)*116/Math.max(.1,a.right-a.left)))} 10)" d="M0 -12L10 0 0 12 -10 0Z" fill="${(trial||site.last).points<0?'#ff7777':'#8bffda'}" stroke="#14263a" stroke-width="2"/></g>`:''
 
   return `<svg viewBox="0 0 720 560" aria-label="吊装现场" role="img">
   <path d="M-800 512H1520V1100H-800Z" fill="#1c2c49"/>
@@ -82,27 +83,105 @@
   </g>
   <g transform="translate(${360-anchor*scale} ${baseY}) scale(${scale})">
   <rect x="-5" width="10" height="30" fill="#112138"/><path stroke="#ffc456" stroke-width=".6" stroke-dasharray=".7 .45" d="M-5 .35H5"/>
-  <g class="${trial&&!dropping&&trial.gap<.6?'sway':''}">${pieces}</g>
+  <g class="${trial&&!dropping&&trial.gap<.6?'sway':''}">${pieces}</g><g class="chips"></g>
   ${a?`<g transform="translate(0 ${joint})" stroke="#1a2135" stroke-width=".08"><path d="M${a.left} 0H${Math.max(a.left,a.right)}" stroke="#ffda50" stroke-width=".34"/><path fill="white" d="M${a.center} -.5l.4 .5-.4 .5-.4-.5Z"/></g>`:''}</g>${overview}${windFlag}${ruler}</svg>`
  }
- function stop(){clearTimeout(timer);clearTimeout(robot);keys=null}
+ let frame
+ function impact(yard,last){
+  const {pose,dir,pivot,y,mass}=H.collapse(last)
+  const blocks=yard.querySelectorAll('.crash'),chips=yard.querySelector('.chips')
+  const count=Math.min(30,6+mass)
+  chips.innerHTML=Array.from({length:count},(_,i)=>`<rect width=".22" height=".18" fill="${i%2?'#ffe3a0':'#fe8857'}"/>`).join('')
+  const start=performance.now()
+  let hit=false
+  function tick(now){
+   const t=(now-start)/1000
+   blocks.forEach((el,i)=>{
+    const [x,y,a]=pose(i,t)
+    el.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`)
+   })
+   Array.from(chips.children).forEach((el,i)=>{
+    const u=Math.max(0,t-.12-i*.005)
+    el.setAttribute('transform',`translate(${pivot+dir*(i%11-2)*u} ${Math.min(0,y-(i%7+3)*u+19*u*u)}) rotate(${i*79*u})`)
+    el.setAttribute('opacity',Math.max(0,1-u))
+   })
+   if(t>.8&&!hit){
+    hit=true
+    if(sound)ArcadeKit.beep(Math.max(42,100-mass*2),.36,'triangle',.09)
+   }
+   if(t<1.15)frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ function stop(){cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(robot);keys=null}
  function paint(root,s,can,send,again,animate=true){
   stop()
   let x=0,r=0
+  const practice=s.practice
   const last=s.last,done=!!s.finish
   root.classList.add('site')
   root.innerHTML=`<div class="ledger hud panel">${s.scores.map((v,i)=>`<b class="${!done&&i===s.turn?'lit':''}">${$('home')?(i?'电脑'+i:'我'):i+1+' 号'}　${v}</b>`).join('')}</div>
   <div class="yard"></div><div class="deck">
-  <div class="bill">${done?'已交楼':'第 '+(s.step+1)+' / 24 次'}　${s.tower.length} 层　${last?(last.seat+1)+' 号 '+(last.points<0?'倒楼 −15':'+'+last.points):s.scores.length===1?'目标 320 分':'轮流施工'}</div>
+  <div class="bill">${done?'已交楼':'第 '+(s.step+1)+' / 24 次'}　${s.tower.length} 层　${last?(last.seat+1)+' 号 '+(last.points<0?'第 '+last.weak.floor+' 层倒楼 −15':'+'+last.points):s.scores.length===1?'目标 320 分':'轮流施工'}</div>
   <strong aria-live="polite"></strong>
   <div class="crane">${done?(again?'<button>再来一局</button>':''):['←','旋转','→','复位','放置'].map((v,i)=>'<button aria-label="'+(['左移','旋转','右移','复位','放置'][i])+'">'+v+'</button>').join('')}</div></div>`
   const yard=root.querySelector('.yard'),label=root.querySelector('strong'),buttons=[...root.querySelectorAll('.crane button')]
+  const deck=root.querySelector('.deck'),bill=root.querySelector('.bill')
+  function extra(text,fn){
+   const btn=document.createElement('button')
+   btn.textContent=text;btn.className='retry';btn.onclick=fn;deck.append(btn)
+  }
+  if(!$('home'))extra(sound?'音效开':'音效关',e=>{
+   sound=!sound;e.target.textContent=sound?'音效开':'音效关'
+  })
+  if(done&&s.review){
+   const review=document.createElement('details')
+   review.innerHTML='<summary>封路复盘 · '+s.review.length+' 次</summary>'+s.review.map(m=>
+    `<p>第 ${m.step} 手 · ${m.seat+1} 号将${H.types[m.type][0]}转到 ${m.r*90}°、${offset(m.x)}。下一块${H.types[m.next][0]}（${m.wind? (m.wind>0?'→':'←')+Math.abs(m.wind)+' 级':'无风'}）52 种落法全倒。</p>`).join('')
+   if(!s.review.length)review.append('没有人封死下一手。')
+   deck.append(review)
+  }
+  function offset(v){return v?(v>0?'右移':'左移')+Math.abs(v)+' 格':'居中'}
+  if(practice){
+   extra('退出练习 · 返回原局',practice.back)
+   if(practice.switch)extra(practice.switchLabel,practice.switch)
+   buttons[4].textContent=practice.previous?'试放并继续':'试放'
+   buttons[4].setAttribute('aria-label',buttons[4].textContent)
+  }
+  function ready(){
+   if(done&&again)buttons[0].disabled=false
+   // Mount once per turn. Drag and rotation only redraw the projection.
+   if(!practice&&again&&last?.fallen&&s.scores.length===1){
+    const back=()=>paint(root,s,true,send,again,false)
+    function train(previous=false,modified=null){
+     const trial=H.retry(s,previous),original=H.retry(s)
+     if(modified)trial.tower=modified
+     const count=H.options(original).length
+     const note=previous?'改前一手 · 原局下一块 '+count+'/52 可稳':
+      '原局失稳于第 '+last.weak.floor+' 层（−15） · '+count+' → '+H.options(trial).length+'/52 可稳'
+     const mode={back,previous,note}
+     if(last.fallen.length>1){
+      mode.switchLabel=previous?'重试倒楼手':'改前一手'
+      mode.switch=()=>train(!previous)
+     }
+     paint(root,{...trial,practice:mode,scores:s.scores,step:s.step-(previous?2:1),turn:0},true,move=>{
+      const t=H.check(trial,move)
+      if(previous&&t.points>0)return train(false,[...trial.tower,t.block])
+      root.querySelector('.bill').textContent='练习 · '+(t.points>0?'放稳 +'+t.points:'第 '+t.weak.floor+' 层失稳 −15')+' · 正式得分不变'
+     },null,false)
+    }
+    extra('回退一手练习',()=>train())
+   }
+   show()
+  }
   function show(){
    const t=done?null:H.check(s,{x,r})
    yard.innerHTML=scene(s,t,false)
    if(done){label.textContent=s.finish;if(again)buttons[0].onclick=again;return}
-   const {block:b,reward}=t
-   label.textContent=H.types[b.type][0]+' '+b.m+'t　'+r*90+'°　'+(x>0?'+':'')+x+' 格　'+'放稳 +'+reward
+   const {block:b,points,weak,gap}=t
+   if(practice)bill.textContent='练习不计分 · '+practice.note
+   label.classList.toggle('danger',points<0)
+   label.textContent=H.types[b.type][0]+' '+b.m+'t　'+r*90+'°　'+(x>0?'+':'')+x+' 格　'+(points<0?'第 '+weak.floor+' 层失稳 −15':'放稳 +'+points)+' · '+(weak.left>=weak.right?'无重叠':gap===0?'压线':(gap<0?'越界 ':'余量 ')+(Math.abs(gap)<.01?'<0.01':Math.abs(gap).toFixed(2))+' 格')
    yard.onpointerdown=e=>{
     if(!can||e.button!==0)return
     yard.setPointerCapture(e.pointerId)
@@ -125,20 +204,17 @@
    })
    if(can)keys=buttons
   }
-  if(!animate||!last||matchMedia('(prefers-reduced-motion: reduce)').matches){show();return}
+  if(animate&&last&&sound)ArcadeKit.beep(last.fallen?132:440-last.block.m*12,.13,'triangle')
+  if(!animate||!last||matchMedia('(prefers-reduced-motion: reduce)').matches){ready();return}
   // Replay the actual drop from its pre-action roof, including wind displacement.
   const before={...s,tower:(last.fallen||s.tower).slice(0,-1),step:s.step-1,gust:last.wind}
   yard.innerHTML=scene(before,last,false,true)
   label.textContent=H.types[last.block.type][0]+' · 吊装中'
   buttons.forEach(b=>b.disabled=true)
-  function ready(){
-   if(done&&again)buttons[0].disabled=false
-   show()
-  }
   timer=setTimeout(()=>{
    if(!last.fallen)return ready()
    yard.innerHTML=scene(s,null,true);label.textContent='第 '+last.weak.floor+' 层失稳 · 倒楼 −15'
-   timer=setTimeout(ready,800)
+   impact(yard,last);timer=setTimeout(ready,1200)
   },460)
  }
  document.addEventListener('keydown',e=>{
@@ -173,7 +249,7 @@
   ArcadeSolo.active(true)
   ArcadeSolo.track('board',()=>({index:s.id,step:s.step,scores:s.scores,over:!!s.finish,winner:s.winner,won:s.winner===0}))
   function next(move){
-   if(move){H.place(s,move);if(sound)ArcadeKit.beep(s.last.fallen?95:440, s.last.fallen?0.32:0.07)}
+   if(move)H.place(s,move)
    H.record(s,save)
    paint($('site'),s,!s.turn,next,start)
    if(!s.finish&&s.turn)robot=setTimeout(()=>next(H.bot(s)),s.last.fallen?2250:1500)
