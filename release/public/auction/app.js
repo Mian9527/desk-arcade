@@ -11,18 +11,19 @@ function post(op,more={}){
 function home(){
   main.className='home';
   main.innerHTML='<header class="bar"><div class="back-group"><a href="/" class="hallReturn arcade-back">‹ 返回街机厅</a></div>'+tools()+'</header><section class="menu"><h1><img src="art/title.webp" alt="开仓大吉"></h1>'+
-    '<div class="gdLaunch roomPanel login">'+button('profile',face(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
+    '<div class="gdLaunch roomPanel login">'+button('profile',face(user?.face||0,user?.portrait)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
     button('solo','单人开局','gold')+'<div class="roomRow">'+button('hostNow','＋ 创建房间','btn')+
     button('joinNow','加入房间','btn')+'</div></div>'+
     '<nav>'+[['help','help','玩法'],['album','book','藏品册'],['board','trophy','排行榜']].map(([a,k,t])=>button(a,icon(k)+t,'link')).join('')+'</nav></section>';
 }
 function binding(then=''){
   if(user?.bound){
-    pop('我的名片','<div class="calling">'+face(user.face)+'<h3>'+esc(user.name)+'</h3></div><p class="hint">昵称已绑定此浏览器，完成五仓后自动记榜。</p>'+button('board','查看排行榜','btn primary wide'));
+    pop('我的名片','<div class="calling">'+face(user.face,user.portrait)+'<h3>'+esc(user.name)+'</h3></div><p class="hint">昵称已绑定此浏览器，完成五仓后自动记榜。</p>'+button('portrait','更换头像','btn wide')+button('board','查看排行榜','btn primary wide'));
     return;
   }
   afterBind=then;
-  pop('取个昵称','<div class="facepick">'+Array.from({length:9},(_,j)=>button('face',face(j),j===choice?'picked':'','aria-label="头像 '+(j+1)+'" data-v="'+j+'"')).join('')+'</div>'+
+  pop('取个昵称','<div class="calling">'+face(choice,user?.portrait)+'</div>'+button('portrait','选择头像','btn wide')+
+    '<details><summary>原版商人</summary><div class="facepick">'+Array.from({length:9},(_,j)=>button('face',face(j),'','aria-label="商人 '+(j+1)+'" data-v="'+j+'"')).join('')+'</div></details>'+
     '<input id="name" placeholder="输入昵称" maxlength="12" aria-label="昵称" autocomplete="off"><p class="hint">仅需昵称，将绑定到此浏览器。</p>'+
     button('bind','确定','btn primary wide'));
   $('#name').focus();
@@ -58,7 +59,7 @@ function album(){
 function board(msg){
   pop('捡漏榜','<div class="tabs">'+button('bsolo','单人',msg.solo?'picked':'')+button('bfriends','好友局',!msg.solo?'picked':'')+'</div>'+
     (msg.rows.length?'<div class="ranklist"><div class="row headings"><span>名次</span><span>玩家</span><span>冠军 / 场次</span><span>最高净赚</span></div>'+msg.rows.map((p,j)=>
-    '<div class="row"><b>'+(j+1)+'</b><span>'+face(p.face)+esc(p.name)+'</span><span>'+p.wins+' / '+p.games+'</span>'+delta(p.best)+'</div>').join('')+'</div>':'<p class="empty-board">还没人上榜，来拿个第一！</p>')+
+    '<div class="row"><b>'+(j+1)+'</b><span>'+face(p.face,p.portrait)+esc(p.name)+'</span><span>'+p.wins+' / '+p.games+'</span>'+delta(p.best)+'</div>').join('')+'</div>':'<p class="empty-board">还没人上榜，来拿个第一！</p>')+
     '<p class="hint">绑定昵称后完成五仓，按单局净收益排名。</p>'+(!user.bound&&inLobby()?button('profile','绑定昵称','btn sea wide'):''),'board');
 }
 function notes(on){
@@ -123,12 +124,13 @@ function connect(){
     if(socket!==ws)return;
     const m=JSON.parse(event.data);
     if(m.type==='user'){
-      const wasOnline=online;
+      const binding=online&&!user?.bound&&m.bound;
       retry=0;online=true;$('#net').hidden=true;user=m;
       store.set('link',m.key,true);
       if(m.bound)store.set('ticket',m.key);
       if(!room)home();
-      if(wasOnline){closePop();if(afterBind==='joinNow')joinBox();else if(afterBind==='hostNow')post('create');else if(afterBind==='friends')friends();else toast('昵称已绑定');afterBind='';}
+      if(!binding&&$('.calling .portrait'))$('.calling .portrait').outerHTML=face(m.face,m.portrait);
+      if(binding){closePop();if(afterBind==='joinNow')joinBox();else if(afterBind==='hostNow')post('create');else if(afterBind==='friends')friends();else toast('昵称已绑定');afterBind='';}
     }else if(m.type==='home'){
       pending='';room=null;wasAt='';closePop();home();
       if(initial){initial=false;friends();}
@@ -169,7 +171,8 @@ document.addEventListener('click',e=>{
     case 'close':closePop();break;
     case 'help':rules();break;
     case 'profile':binding();break;
-    case 'face':choice=Number(v);$('.facepick .picked')?.classList.remove('picked');b.classList.add('picked');break;
+    case 'face':choice=Number(v);post('merchant',{face:choice});b.closest('details').open=false;break;
+    case 'portrait':ArcadePortraits.pick(user?.portrait,i=>post('portrait',{portrait:i}));break;
     case 'bind':post('bind',{name:$('#name').value,face:choice});break;
     case 'hostNow':case 'joinNow':
     if(!user?.bound){binding(a);break}

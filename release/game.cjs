@@ -63,7 +63,7 @@ function clean(p){
   if(cell&&locate(x,y)!==cell){
     x=round(p.x+(cell.x-p.x)*.003);y=round(p.y+(cell.y-p.y)*.003);
   }
-  return {i:p.i,name:p.name,face:p.face,bot:p.bot,x,y,hp:p.hp,
+  return {i:p.i,name:p.name,portrait:p.portrait,face:p.face,bot:p.bot,x,y,hp:p.hp,
     kos:p.kos,loot:p.loot,shield:p.shield,heavy:p.heavy,quit:p.quit};
 }
 function knock(p,dx,dy){
@@ -210,7 +210,7 @@ class Match{
       const u=members[i];
       const face=u&&!assigned.includes(u.face)?u.face:[0,1,2,3].find(x=>!assigned.includes(x));
       assigned.push(face);
-      return {i,face,bot:!u,name:u?.name||names[face],x:c.x,y:c.y,hp:2,shield:false,heavy:false,kos:0,loot:0,quit:false,out:0};
+      return {i,face,portrait:u?.portrait,bot:!u,name:u?.name||names[face],x:c.x,y:c.y,hp:2,shield:false,heavy:false,kos:0,loot:0,quit:false,out:0};
     });
     this.habits=this.players.map(()=>null);
     this.begin();

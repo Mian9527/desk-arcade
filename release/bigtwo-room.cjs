@@ -57,7 +57,7 @@ class BigTwoRooms{
     }
     let nick=name;
     while(r.users.some(u=>u.name===nick))nick+='·';
-    const face=Number.isInteger(m.face)&&m.face>=0&&m.face<9?m.face:0;
+    const face=Number.isInteger(m.face)&&m.face>=0&&m.face<135?m.face:0;
     r.users.push({name:nick,face,ws,ticket:randomBytes(20).toString('hex')});
     ws.bigtwo=r;
     if(solo)this.start(r);

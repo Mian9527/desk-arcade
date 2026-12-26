@@ -7,7 +7,7 @@
   const save=(k,v,temp=false)=>{try{(temp?sessionStorage:localStorage).setItem('mahjong-'+k,v)}catch{}};
   const invitation=new URLSearchParams(location.search).get('room');
   let prefs={mode:read('mode')==='flow'?'flow':'battle',red:read('red')==='1'};
-  let face=Math.min(8,Math.max(0,parseInt(read('face'))||0)),fast=read('fast')==='1',sound=read('sound')!=='0';
+  let face=ArcadePortraits.valid(Number(read('face')))?Number(read('face')):0,fast=read('fast')==='1',sound=read('sound')!=='0';
   let state=null,socket,joining,away=false,retry,sel=[],pending=false,toastTimer,audio;
   const me=()=>state.game.players[state.me];
   const auto=()=>!!state.users.find(u=>u.seat===state.me)?.auto;
@@ -74,7 +74,7 @@
     home();
   }
   function chooseFace(){
-    modal('选择头像','<div class="faces">'+Array.from({length:9},(_,i)=>btn('face',avatar(i),i===face?'chosen':'','data-face="'+i+'" aria-label="头像 '+(i+1)+'"')).join('')+'</div>');
+    ArcadePortraits.pick(face,i=>{face=i;save('face',i);home()});
   }
   function joinDialog(code=''){
     ArcadeRoomEntry.join({name:nick.value,code,submit(name,value){nick.value=name;enter('join',value)}});
@@ -224,7 +224,7 @@
     const name=nick.value.trim();
     if(!name&&op!=='solo'){notice('请先输入昵称');(D.open?$('#joinNick'):nick)?.focus();return}
     save('name',name);
-    joining={op,code,name,face,...prefs,fast};
+    joining={op,code,name,face,autoFace:!read('face'),...prefs,fast};
     if(socket?.readyState===1)send(op,joining);
     else connect();
   }
@@ -269,7 +269,7 @@
     $('#audio').setAttribute('aria-pressed',sound);
   }
   const handlers={
-    mode:b=>preferences({mode:b.dataset.mode}),avatar:chooseFace,face:b=>{face=+b.dataset.face;save('face',face);D.close();home()},
+    mode:b=>preferences({mode:b.dataset.mode}),avatar:chooseFace,
     solo:()=>enter('solo'),create:()=>enter('create'),join:()=>joinDialog(),invite,
     start:()=>send('start'),again:()=>send('again'),lobby:()=>send('lobby'),leave,
     close:()=>D.close(),help:rules,

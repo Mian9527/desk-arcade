@@ -131,7 +131,7 @@ function cards(r){
  return g.players.map(p=>{
    const me=p.i===g.you;
    const state=p.quit?'已退出':!p.hp?'已淘汰':!p.bot&&!r.members[p.i].online?'重连中':g.phase==='fly'?'':p.locked?'已锁定':'瞄准中';
-   return '<div class="racer r'+p.i+(p.hp?'':' out')+(me?' self':'')+'" style="--t:'+colors[p.face]+'">'+avatar(p.face)+
+   return '<div class="racer r'+p.i+(p.hp?'':' out')+(me?' self':'')+'" style="--t:'+colors[p.face]+'">'+avatar(p.face,p.portrait)+
     '<div><strong>'+(me?'你':esc(p.name))+'</strong><div class="lifes"><b>'+(p.hp>0?'♥':'♡')+(p.hp>1?'♥':'♡')+'</b><small>'+p.kos+' 击飞</small></div><span>'+state+
      (p.shield?' '+icon('shield'):'')+(p.heavy?' '+icon('heavy'):'')+'</span></div></div>';
  }).join('');

@@ -108,3 +108,7 @@ input::placeholder{color:#91adc7}
   label:has(input[hidden]){display:none}
   #text{padding-block:4px}
 }
+
+#chatPortrait{padding:0;flex:none;width:32px;height:32px;border:1px solid #dcba76;border-radius:50%;overflow:hidden}
+#chatPortrait .roomAvatar,.chatPortrait{display:inline-block;width:100%;aspect-ratio:1;border-radius:50%}
+.chatPortrait{vertical-align:middle;margin-right:5px;width:22px}

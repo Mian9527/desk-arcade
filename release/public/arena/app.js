@@ -15,15 +15,15 @@ function home(){
  main.className='home';
  main.innerHTML='<header class="nav"><div class="left"><a href="/" class="hallReturn return">‹ 返回街机厅</a></div>'+topTools()+'</header>'+
  '<section class="launch"><h1><img src="../art/logo.webp" alt="碰碰擂台"></h1>'+heroFace()+
- '<div class="gdLaunch roomPanel login">'+button('profile',avatar(user?.face||0)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
+ '<div class="gdLaunch roomPanel login">'+button('profile',avatar(user?.face||0,user?.portrait)+'<span>'+esc(user?.bound?user.name:'绑定昵称')+'</span>','gdProfile')+
     button('solo','单人开局','gold')+'<div class="roomRow">'+button('hostNow','＋ 创建房间','btn')+
     button('joinNow','加入房间','btn')+'</div></div>'+
  '</section>';
 }
 function profile(go=false){
  wantsRoom=go;
- if(user?.bound)return pop('我的机甲','<div class="identity">'+avatar(user.face)+'<h3>'+esc(user.name)+'</h3></div><p>昵称已绑定当前浏览器</p>'+button('board','查看排行榜','btn primary wide'));
- pop('绑定昵称','<div class="identity">'+avatar(user?.face||0)+'</div><input id="name" maxlength="12" autocomplete="off" aria-label="昵称" placeholder="输入昵称"><p>只用昵称，绑定当前浏览器</p>'+button('bind','确认','btn primary wide'));
+ if(user?.bound)return pop('我的机甲','<div class="identity">'+avatar(user.face,user.portrait)+'<h3>'+esc(user.name)+'</h3></div><p>昵称已绑定当前浏览器</p>'+button('portrait','更换头像','btn wide')+button('board','查看排行榜','btn primary wide'));
+ pop('绑定昵称','<div class="identity">'+avatar(user?.face||0,user?.portrait)+'</div>'+button('portrait','选择头像','btn wide')+'<input id="name" maxlength="12" autocomplete="off" aria-label="昵称" placeholder="输入昵称"><p>只用昵称，绑定当前浏览器</p>'+button('bind','确认','btn primary wide'));
  $('#name').focus();
 }
 function joinBox(code){
@@ -41,7 +41,7 @@ function rules(){
 }
 function board(m){
  pop('街机排行榜','<div class="tabs">'+button('singleTab','单人',m.solo?'sel':'')+button('multiTab','好友对战',m.solo?'':'sel')+'</div>'+
- '<div class="leaders">'+(m.rows.length?'<div><b>#</b><span>玩家</span><small>冠军 / 场次</small><strong>最高分</strong></div>'+m.rows.map((p,i)=>'<div><b>'+(i+1)+'</b><span>'+avatar(p.face)+esc(p.name)+'</span><small>'+p.wins+' / '+p.games+'</small><strong>'+p.best+'</strong></div>').join(''):'<p>还没有人上榜</p>')+'</div>'+
+ '<div class="leaders">'+(m.rows.length?'<div><b>#</b><span>玩家</span><small>冠军 / 场次</small><strong>最高分</strong></div>'+m.rows.map((p,i)=>'<div><b>'+(i+1)+'</b><span>'+avatar(p.face,p.portrait)+esc(p.name)+'</span><small>'+p.wins+' / '+p.games+'</small><strong>'+p.best+'</strong></div>').join(''):'<p>还没有人上榜</p>')+'</div>'+
  '<p>击飞 120 分，拾取 20 分，剩余每条命 50 分。前三名另加 300、140、60 分。绑定昵称后记榜。</p>','board');
 }
 function inviteLink(){
@@ -61,9 +61,9 @@ function result(r){
  const g=r.game,me=g.players[g.you],rank=g.ranked.find(x=>x.i===g.you)?.place||4;
  const pts=me.kos*120+me.loot*20+me.hp*50+[0,300,140,60,0][rank];
  main.className='waiting';
- main.innerHTML='<section class="panel finish" style="--t:'+colors[me.face]+'"><div class="medal">'+avatar(me.face)+'<div><h2>'+(rank===1?'擂台霸主':'第 '+rank+' 名')+'</h2><strong>'+pts+' 分</strong></div></div>'+
+ main.innerHTML='<section class="panel finish" style="--t:'+colors[me.face]+'"><div class="medal">'+avatar(me.face,me.portrait)+'<div><h2>'+(rank===1?'擂台霸主':'第 '+rank+' 名')+'</h2><strong>'+pts+' 分</strong></div></div>'+
  '<div class="places">'+g.ranked.map(({i,place})=>{
-   const p=g.players[i];return '<div class="'+(g.you===i?'self':'')+'"><b>'+place+'</b>'+avatar(p.face)+'<strong>'+(i===g.you?'你':esc(p.name))+'</strong><span>'+p.kos+' 击飞</span><span>'+p.loot+' 拾取</span><b>♥ '+p.hp+'</b></div>';
+   const p=g.players[i];return '<div class="'+(g.you===i?'self':'')+'"><b>'+place+'</b>'+avatar(p.face,p.portrait)+'<strong>'+(i===g.you?'你':esc(p.name))+'</strong><span>'+p.kos+' 击飞</span><span>'+p.loot+' 拾取</span><b>♥ '+p.hp+'</b></div>';
  }).join('')+'</div><div class="finaltools">'+button('board',icon('trophy')+'排行榜','flat')+button('history',icon('book')+'击飞记录','flat')+'</div>'+
  '<div class="entry">'+button('leave','返回首页','btn dim')+button('again',r.members[g.you].again?'等待队友':'再来一局','btn primary',r.members[g.you].again?'disabled':'')+'</div></section>';
 }
@@ -100,6 +100,7 @@ function connect(){
     const binding=online&&!user?.bound&&m.bound;user=m;online=true;nextAttempt=0;$('#connection').hidden=true;
     store.set('link',m.key,true);if(m.bound)store.set('ticket',m.key);
     if(!room)home();
+    if(!binding&&$('.identity .pilot'))$('.identity .pilot').outerHTML=avatar(m.face,m.portrait);
     if(binding){closePop();if(wantsRoom==='joinNow')joinBox();else if(wantsRoom==='hostNow')post('create');else if(wantsRoom)friends();else toast('昵称已绑定');wantsRoom=false;}
   }
   if(m.type==='home'){
@@ -145,6 +146,7 @@ document.addEventListener('click',e=>{
  }
  chime('tap');
  switch(a){
+  case 'portrait':ArcadePortraits.pick(user?.portrait,i=>post('portrait',{portrait:i}));break;
   case 'face':post('face',{face:+b.dataset.v});break;
   case 'profile':profile();break;
   case 'effects':

@@ -81,6 +81,7 @@ class ChatHub{
     const alias=clean(m.name).normalize('NFKC').replace(/[<>\p{Cf}]/gu,'').trim();
     const name=c.name||Array.from(alias).slice(0,12).join('')||c.guest;
     const event={event:'message',channel:m.channel,room:isRoom?c.code:'',name,text,time:now,game:ws.service};
+    if(Number.isInteger(m.portrait)&&m.portrait>=0&&m.portrait<135)event.portrait=m.portrait;
     for(const client of this.clients){
       if(!client.arcadeChat||client.readyState!==1)continue;
       if(isRoom&&(client.service!==ws.service||seat(client,this.services).room!==c.room))continue;

@@ -37,7 +37,7 @@ const sprite=(file,index)=>{
   const grid=file==='loot'?4:3;
   return '<i aria-hidden="true" class="sprite '+file+' row'+Math.floor(index/grid)+' col'+(index%grid)+'" style="background-position:'+((index%grid)*100/(grid-1))+'% '+(Math.floor(index/grid)*100/(grid-1))+'%"></i>';
 };
-const face=n=>'<span class="portrait">'+sprite('faces',n)+'</span>';
+const face=(n,portrait)=>globalThis.ArcadePortraits?.valid(portrait)?ArcadePortraits.html(portrait,'portrait'):'<span class="portrait">'+sprite('faces',n)+'</span>';
 const store={
   read(k,def,tab=false){try{return JSON.parse((tab?sessionStorage:localStorage).getItem((k==='memo'?'crate-':'arcade2.auction.')+k))??def;}catch{return def;}},
   set(k,v,tab=false){try{(tab?sessionStorage:localStorage).setItem((k==='memo'?'crate-':'arcade2.auction.')+k,JSON.stringify(v));return true;}catch{return false;}}

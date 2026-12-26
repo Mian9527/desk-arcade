@@ -8,7 +8,7 @@ const Cards=(()=>{
    'M0-48L38 0 0 48-38 0Z'
   ];
   const icons=['♠','♥','♣','♦'];
-  const avatar=i=>'<span aria-hidden="true" class="avatar" style="background-position:'+(i%3*50)+'% '+(Math.floor(i/3)*50)+'%"></span>';
+  const courtAvatar=i=>'<span aria-hidden="true" class="avatar" style="background-position:'+(i%3*50)+'% '+(Math.floor(i/3)*50)+'%"></span>';
   const ink=(id)=>id%2?'red':'black';
   function suit(id,x,y,scale,down=false){
     return '<path transform="translate('+x+' '+y+') scale('+scale+' '+(down?-scale:scale)+')" d="'+paths[id%4]+'"/>';
@@ -38,7 +38,7 @@ const Cards=(()=>{
       center=crown+'<circle cx="50" cy="69" r="29.2" fill="#f6c467" stroke="#ad7334" stroke-width="2"/>'+crest;
       center+='<circle cx="50" cy="69" r="27.2" fill="#fff1c9"/>';
       return '<svg viewBox="0 0 100 140" aria-hidden="true">'+index+opp+center+'</svg>'+
-        '<span class="court">'+avatar(joker?(id===52?4:0):pic)+'</span>';
+        '<span class="court">'+courtAvatar(joker?(id===52?4:0):pic)+'</span>';
     }
     return '<svg viewBox="0 0 100 140" aria-hidden="true">'+index+opp+pips(id,r===15?2:r)+'</svg>';
   }
@@ -58,5 +58,6 @@ const Cards=(()=>{
     return '<span class="mini '+ink(face)+'">'+c+'</span>';
   }
   const mini=m=>m.cards.map((id,i)=>small(id,m.values[i])).join('');
+  const avatar=i=>globalThis.ArcadePortraits?.html(i)??courtAvatar(i);
   return {front,small,mini,avatar};
 })();

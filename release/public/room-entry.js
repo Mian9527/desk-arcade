@@ -55,10 +55,12 @@ window.ArcadeRoomEntry = (() => {
   function avatar(i) {
     const el=document.createElement('span');
     el.className='roomAvatar';
+    if(window.ArcadePortraits){el.style.cssText=ArcadePortraits.style(i);return el}
     el.style.backgroundPosition=(i%3*50)+'% '+(Math.floor(i/3)*50)+'%';
     return el;
   }
   function facePicker(button) {
+    if(window.ArcadePortraits)return ArcadePortraits.bind(button);
     let face=0;
     try {face=Number(localStorage.getItem('arcade-online-face'))} catch {}
     if(!Number.isInteger(face)||face<0||face>8)face=0;

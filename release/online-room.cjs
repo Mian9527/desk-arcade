@@ -189,7 +189,7 @@ class OnlineRooms{
     }
     this.rooms.delete(ws);
     ws.cabinet=r;
-    const face=Number.isInteger(m.face)&&m.face>=0&&m.face<9?m.face:r.users.length%9;
+    const face=Number.isInteger(m.face)&&m.face>=0&&m.face<135?m.face:r.users.length%9;
     r.users.push({ws,seat:r.users.length,name,face,auto:false,ticket:randomBytes(20).toString('hex')});
     this.advance(r);
   }

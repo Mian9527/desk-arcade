@@ -79,7 +79,7 @@ class Match{
   constructor(members,solo=false,rng=random){
     if(!members.length||members.length>4)throw Error('人数不合适');
     this.rng=rng;this.solo=solo;this.sites=plan(rng);this.history=[];this.round=0;
-    this.players=members.map(a=>({name:a.name,face:a.face,bot:false}));
+    this.players=members.map(a=>({name:a.name,portrait:a.portrait,face:a.face,bot:false}));
     for(const [name,face,open,limit] of shuffle(rng,AI).sort((a,b)=>Number(members.some(p=>p.face===a[1]))-Number(members.some(p=>p.face===b[1])))){
       if(this.players.length===4)break;
       if(!members.some(p=>p.name===name))this.players.push({bot:true,name,face,open,limit});
@@ -214,7 +214,7 @@ class Match{
     const o=self.order;
     const revealed=['sale','settle','end'].includes(this.phase);
     const players=this.players.map(p=>{
-      const info={i:p.i,name:p.name,face:p.face,bot:p.bot,quit:p.quit,cash:p.cash,won:p.won,guessed:p.guessed};
+      const info={i:p.i,name:p.name,portrait:p.portrait,face:p.face,bot:p.bot,quit:p.quit,cash:p.cash,won:p.won,guessed:p.guessed};
       if(this.phase!=='bid'||p===self)info.bid=p.bid;
       if(revealed||p===self){info.raise=p.raise;info.guess=p.guess;}
       if(revealed)info.delta=p.delta;

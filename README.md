@@ -184,6 +184,8 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 
 所有游戏按[干瞪眼](release/public/gdy/app.js)的流程区分建房和加入。单机、同屏入口及原有存档独立保留。
 
+玩家头像库共有 15 套、135 张，各游戏均可切换所有主题，点击头像即选用。联机入口点击昵称旁的头像，单机可在聊天输入框旁选择。《碰碰擂台》和《开仓大吉》从昵称名片进入，头像与机甲或商人分开保存。《摸鱼小岛》保留原有机制。编号 0 至 134 按主题及从左到右、从上到下的顺序排列，每套使用一张 `release/public/art/avatars-序号.webp`。
+
 通用联机页沿用干瞪眼的建房面板。玩家选择头像、输入昵称后直接创建房间。等待区顶部显示房号和「复制邀请」，中间按游戏人数上限排列座位，区分房主、已就位、重连中、空位和电脑补位。下方显示当前规则。只有房主能调整牌桌设置和开局，其他玩家看到「等待房主开局」。不足两人时显示「等待牌友」，有人离线时显示「等待重连」。
 
 接入时由游戏在服务端声明 `max`、可选的 `options` 和 `seats(opts, n)`。通用页按声明生成设置项，按游戏保存偏好。建房发送 `opts`，房主在等待区通过 `settings` 修改，服务端校验后同步到全房间。没有可调规则时隐藏设置按钮。
@@ -660,7 +662,7 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 - release/public/fog 与 release/public/relay 分别存放两款单人文字冒险。后者复用前者的逐句排版、舞台、存档管理与界面脚本，本地部署时请一起保留两个目录。
 - release/chat.cjs 负责全局频道和房间校验，release/public/chat.js 和 chat.css 提供共用聊天窗。
 
-- release/public/mahjong 包含麻将桌、牌面和胡牌判定，头像来自 release/public/gdy/avatars.webp。release/mahjong-game.cjs 处理换牌、定缺、碰杠胡与计分，release/mahjong-room.cjs 管理座位、房间设置、断线回座和托管。对局与积分只保存在服务内存中。
+- release/public/mahjong 包含麻将桌、牌面和胡牌判定，玩家头像取自公共头像库。release/mahjong-game.cjs 处理换牌、定缺、碰杠胡与计分，release/mahjong-room.cjs 管理座位、房间设置、断线回座和托管。对局与积分只保存在服务内存中。
 - release/public/gdy 存放牌桌、头像与共用牌型规则，release/gdy-game.cjs 负责洗牌、发牌、计分和电脑决策，release/gdy-room.cjs 负责房间、托管、聊天和回座。对局与积分只保存在服务内存中。
 - release/public/puffer 为牌桌界面，release/puffer-room.cjs 负责房间和计时，release/puffer-game.cjs 负责发牌、判定和电脑决策。release/puffer-deck.cjs 与 release/puffer-extra.json 一起构成服务端题库，部署时两者都要保留。对局仅保存在服务内存中。电脑在出题时根据答案生成带偏差的估计值，再根据估计值和上家报数行动。
 - release/public/echo 包含分身录制、战斗、3D 模型、场地及回放界面。release/echo-room.cjs 负责房间、掉线接管和联机判定。单人和联机共用 engine.js，每秒 30 步。net.js 负责编解码和移动插值。联机战斗每秒最多同步 30 次，准备和轮间倒带期间每秒约 10 次。服务器决定刷新位置、拾取者、伤害和计分，浏览器只补画短暂延迟的移动。

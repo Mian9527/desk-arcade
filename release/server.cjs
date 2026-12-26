@@ -136,7 +136,9 @@ for(const id of Object.keys(services)){
   for(const page of ['index','online','shared']){
     const url='/'+id+'/'+page+'.html',file=assets.get(url);
     if(!file)continue;
-    const html=file.buf.toString();
+    const portraits=id!=='island'&&page!=='shared'
+      ? '<link rel="stylesheet" href="/portraits.css"><script src="/portraits.js"></script>' : '';
+    const html=file.buf.toString().replace('<head>','<head>'+portraits);
     const title=catalog.find(item=>item.id===id)?.title||html.match(/<title>([^<·]+)/)?.[1].trim();
     const launch=page==='index'&&id!=='island';
     const cover=['/art/'+id+'-cover.webp','/'+id+'/cover.webp','/'+id+'/cover.svg','/'+id+'/art/keyart.jpg',

@@ -13,12 +13,14 @@ class Accounts{
       CREATE TABLE IF NOT EXISTS merchants(id INTEGER PRIMARY KEY, name TEXT NOT NULL, canon TEXT UNIQUE NOT NULL, ticket TEXT UNIQUE NOT NULL, face INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS results(game TEXT NOT NULL, id INTEGER NOT NULL REFERENCES merchants(id), clock INTEGER NOT NULL, solo INTEGER NOT NULL, cash INTEGER NOT NULL, place INTEGER NOT NULL, lots INTEGER NOT NULL, PRIMARY KEY(game,id));
       CREATE INDEX IF NOT EXISTS scores ON results(solo,cash DESC);`);
-    this.account=db.prepare('SELECT id,name,face FROM merchants WHERE ticket=?');
+    db.exec('CREATE TABLE IF NOT EXISTS merchants_portraits(id INTEGER PRIMARY KEY REFERENCES merchants(id), portrait INTEGER NOT NULL)');
+    this.savePortrait=db.prepare('INSERT OR REPLACE INTO merchants_portraits VALUES(?,?)');
+    this.account=db.prepare('SELECT id,name,face,portrait FROM merchants LEFT JOIN merchants_portraits USING(id) WHERE ticket=?');
     this.busy=db.prepare('SELECT 1 FROM merchants WHERE canon=?');
     this.add=db.prepare('INSERT INTO merchants (name,canon,ticket,face) VALUES(?,?,?,?)');
     this.record=db.prepare('INSERT OR IGNORE INTO results VALUES(?,?,?,?,?,?,?)');
-    this.leaderboard=db.prepare(`SELECT m.name,m.face,MAX(r.cash)-${START} AS best,COUNT(*) AS games,SUM(r.place=1) AS wins
-      FROM merchants m JOIN results r ON m.id=r.id WHERE r.solo=?
+    this.leaderboard=db.prepare(`SELECT m.name,m.face,p.portrait,MAX(r.cash)-${START} AS best,COUNT(*) AS games,SUM(r.place=1) AS wins
+      FROM merchants m LEFT JOIN merchants_portraits p ON p.id=m.id JOIN results r ON m.id=r.id WHERE r.solo=?
       GROUP BY m.id ORDER BY best DESC, wins DESC, m.id LIMIT 15`);
   }
   create(name,face){
@@ -64,7 +66,7 @@ class Tables{
       const old=person.ws;old.user=null;old.close(4001,'another tab');
     }
     this.users.set(person.key,person);person.ws=ws;person.offline=0;ws.user=person;
-    send(ws,{type:'user',name:person.name,face:person.face,bound:!!person.id,key:person.key});
+    send(ws,{type:'user',name:person.name,face:person.face,portrait:person.portrait,bound:!!person.id,key:person.key});
     if(person.room)this.sync(person.room);else send(ws,{type:'home'});
     this.onActivity?.();
   }
@@ -72,8 +74,12 @@ class Tables{
     check(!user.room&&!user.id,'请先返回大厅');
     check(Number.isInteger(face)&&face>=0&&face<9,'请选择头像');
     const account=this.accounts.create(name,face);
+    if(user.portrait!=null){
+      this.accounts.savePortrait.run(account.id,user.portrait);
+      account.portrait=user.portrait;
+    }
     this.users.delete(user.key);Object.assign(user,account);this.users.set(user.key,user);
-    send(user.ws,{type:'user',name:user.name,face:user.face,bound:true,key:user.key});
+    send(user.ws,{type:'user',name:user.name,face:user.face,portrait:user.portrait,bound:true,key:user.key});
   }
   open(user,solo){
     check(!user.room,'你已在房间里');
@@ -139,7 +145,7 @@ class Tables{
     for(const [i,u] of room.members.entries()){
       if(u.room!==room||!u.ws||(only&&only!==u))continue;
       const packet={type:'room',host:u===room.host,code:room.solo?'':room.code,time:Date.now(),
-        members:room.members.map(p=>({name:p.name,face:p.face,online:p.room===room&&!!p.ws,again:p.room===room&&!!p.again,host:p===room.host})),
+        members:room.members.map(p=>({name:p.name,face:p.face,portrait:p.portrait,online:p.room===room&&!!p.ws,again:p.room===room&&!!p.again,host:p===room.host})),
         you:i,game:room.game?.view(i)||null};
       send(u.ws,packet);
     }
@@ -151,6 +157,17 @@ class Tables{
     const u=ws.user;
     check(u&&u.ws===ws,'请重新连接');
     const r=u.room;
+    if(m.op==='merchant'){
+      check(!r&&!u.id&&Number.isInteger(m.face)&&m.face>=0&&m.face<9,'请选择商人');
+      u.face=m.face;u.portrait=null;
+      return send(ws,{type:'user',name:u.name,face:u.face,portrait:null,bound:false,key:u.key});
+    }
+    if(m.op==='portrait'){
+      check(!r&&Number.isInteger(m.portrait)&&m.portrait>=0&&m.portrait<135,'请在开局前选择头像');
+      if(u.id)this.accounts.savePortrait.run(u.id,m.portrait);
+      u.portrait=m.portrait;
+      return send(ws,{type:'user',name:u.name,face:u.face,portrait:u.portrait,bound:!!u.id,key:u.key});
+    }
     if(m.op==='bind')return this.bind(u,m.name,m.face);
     if(m.op==='board')return send(ws,{type:'board',solo:!!m.solo,rows:this.accounts.leaderboard.all(Number(!!m.solo))});
     if(m.op==='solo'||m.op==='create')return this.open(u,m.op==='solo');
