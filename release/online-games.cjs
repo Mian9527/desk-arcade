@@ -2,6 +2,7 @@
 // Shared by the hall generator and the server. Each entry is a playable rules
 // adapter, not a second catalog entry. Keep the engine imports lazy.
 const games={
+  flood:require('./online-flood.cjs'),
   spy:require('./online-spy.cjs'),
   captain:require('./online-captain.cjs'),
   highrise:require('./online-highrise.cjs'),
