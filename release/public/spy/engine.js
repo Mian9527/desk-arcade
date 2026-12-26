@@ -185,33 +185,45 @@ const Spy=(()=>{
     }
     return null;
   }
+  function shouldClose(state,i,goal,path){
+    const {pos,closed,owner}=state;
+    const gate=doors.find(d=>dist(d,pos[i])===1&&!closed.includes(d)&&!pos.includes(d));
+    if(gate===undefined)return false;
+    const shut={pos,closed:[...closed,gate]};
+    // A flank can seal the carrier's shortcut even one move from grab range.
+    // Don't spend that last move on a distant rival or block our own approach.
+    if(path.length===1&&(owner<0||i===owner||dist(pos[owner],gate)!==1))return false;
+    if(route(shut,i,goal,i===owner?0:1)?.length!==path.length)return false;
+    return pos.some((q,j)=>{
+      if(i===j||dist(q,gate)>3||path.length===1&&j!==owner)return false;
+      const target=j===owner?homes(pos.length)[j]:pos[owner]??24,range=j===owner?0:1;
+      const before=route(state,j,target,range),after=route(shut,j,target,range);
+      return before&&after&&after.length>before.length;
+    });
+  }
   function hardBot(v,random=Math.random){
     const i=v.me,bases=homes(v.pos.length);
     let state=snapshot(v),plan='';
-    for(let k=0;k<3;k++){
-      const {pos,owner,closed}=state,p=pos[i],carry=owner===i;
+    while(plan.length<3){
+      const k=plan.length,{pos,owner}=state,p=pos[i],carry=owner===i;
       const goal=carry?bases[i]:pos[owner]??24;
       const dirs=Object.keys(delta),offset=Math.floor(random()*4);
       const path=route(state,i,goal,carry?0:1,dirs.slice(offset).concat(dirs.slice(0,offset)));
       let a=path?.[0]||'W';
       if(!carry&&dist(p,goal)<=1){
-        const rival=pos.some((q,j)=>i!==j&&dist(q,goal)<=1);
-        a=rival&&!plan.includes('J')&&random()<.35?'J':'G';
+        const rival=pos.some((q,j)=>i!==j&&dist(q,goal)<=k+1);
+        const contact=pos.some((q,j)=>i!==j&&dist(q,goal)<=1&&dist(q,p)===1);
+        a='G';
+        if(k<2&&rival){
+          // Across the file a pulse cannot reach. Vary the number of grabs
+          // to retry ties or defend a success without retreating in lockstep.
+          if(contact&&!plan.includes('J')&&random()<.35)a='J';
+          else if(!contact)a='G'.repeat(1+Math.floor(random()*(3-k)));
+        }
+      }else if(path&&shouldClose(state,i,goal,path)){
+        a='T';
       }else if(k===0&&v.frames?.some(f=>f.notes[i]==='相撞')&&random()<.4){
         a=pos.some((q,j)=>j!==i&&dist(p,q)===1)?'J':'W';
-      }else if(path&&path.length>1){
-        const gate=doors.find(d=>dist(d,p)===1&&!closed.includes(d)&&!pos.includes(d));
-        if(gate!==undefined){
-          const shut={pos,closed:[...closed,gate]};
-          const detour=route(shut,i,goal,carry?0:1);
-          // Deny a rival's direct approach only if our own route stays clear.
-          if(detour&&detour.length===path.length&&pos.some((q,j)=>{
-            if(i===j||dist(q,gate)>3)return false;
-            const target=j===owner?bases[j]:pos[owner]??24,range=j===owner?0:1;
-            const before=route(state,j,target,range),after=route(shut,j,target,range);
-            return before&&after&&after.length>before.length;
-          }))a='T';
-        }
       }
       plan+=a;
       state=preview(v,plan).at(-1);

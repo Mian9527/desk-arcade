@@ -226,3 +226,67 @@ test('四名高难从标准开局能打破对称并实际使用门控',()=>{
  assert.ok(wins>=12,'wins='+wins);
  assert.ok(shut>0,'shut='+shut);
 });
+
+for(const n of [2,3])test(`${n} 人局从正常开局侧翼截门，封住携密者的捷径后夺回文件`,()=>{
+ const s=S.start(n);
+ if(n===2){
+   play(s,'RRR','UUU');play(s,'DDG','UUU');play(s,'URW','LLL');
+ }else{
+   play(s,'DDG','WWW','WWW');play(s,'DDD','WWW','WWW');play(s,'RWW','WWW','WWW');
+ }
+ assert.equal(s.owner,0);
+ assert.deepEqual(s.pos,n===2?[11,3]:[39,45,27]);
+ // Decide before even generating the carrier's orders.
+ const block=S.hardBot(S.view(s,1),()=>.75);
+ assert.equal(block,'TRG');
+ const run=S.hardBot(S.view(s,0),()=>.75);
+ assert.equal(run[0],'L');
+ play(s,...(n===2?[run,block]:[run,block,S.hardBot(S.view(s,2),()=>.75)]));
+ assert.deepEqual(s.frames[0].notes.slice(0,2),['受阻','关门']);
+ assert.equal(s.owner,1);
+});
+
+test('同在门旁但闸门不在撤离路线上时不浪费一步关门',()=>{
+ const s=S.start(2);s.pos=[9,3];s.owner=0;
+ assert.notEqual(S.hardBot(S.view(s,1),()=>.75)[0],'T');
+});
+
+test('双人单机全程由高难电脑预先编排，持密后能关门挡住从中央追来的玩家',()=>{
+ const s=S.start(2,0);
+ const turn=human=>play(s,human,S.hardBot(S.view(s,1),()=>.75));
+ turn('RRR');turn('DDW');
+ assert.deepEqual(s.pos,[17,25]);
+ assert.equal(s.owner,1);
+ turn('DRR');
+ assert.deepEqual(s.frames[2].notes,['受阻','关门']);
+ assert.deepEqual(s.closed,[26]);
+ turn('TRR');
+ assert.equal(s.frames[0].notes[0],'开门');
+ assert.equal(s.winner,1);
+ assert.deepEqual(S.restore(s.record),s.record);
+});
+
+test('中央争抢时不对隔两格的对手空放干扰，并有再次夺取的计划',()=>{
+ const s=S.start(3);
+ play(s,'DDG','UUG','LLG');
+ const options=Array.from({length:20},(_,j)=>S.hardBot(S.view(s,0),()=>j/20));
+ assert.ok(!options.some(plan=>plan.startsWith('J')));
+ const retry=options.find(plan=>plan.startsWith('GG'));
+ assert.ok(retry);
+ play(s,retry,'GDD','GRR');
+ assert.equal(s.frames[0].notes[0],'争抢失败');
+ assert.equal(s.frames[1].notes[0],'得手');
+});
+
+test('双人和三人全高难能打破同步争抢，避免在门口反复折返',()=>{
+ for(const n of [2,3]){
+   let seed=20261226,draws=0;
+   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   for(let game=0;game<100;game++){
+     const s=S.start(n);
+     while(!s.finish)play(s,...s.pos.map((_,i)=>S.hardBot(S.view(s,i),random)));
+     if(s.winner==null)draws++;
+   }
+   assert.ok(draws<5,`${n} 人局平局 ${draws}/100`);
+ }
+});
