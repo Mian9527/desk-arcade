@@ -18,12 +18,21 @@ test('守桥 · 第二轮挂旗，第三轮绕开堵桥部队，仅增援一次�
  assert.equal(R.unitAt(g,84).side,0);
  assert.equal(new Set(g.units.map(u=>u.pos)).size,n+3);
  assert.ok(g.units.slice(n).every(u=>u.side===1&&u.pos%13>=6&&R.dist(g,u.pos,84)<=2));
+ assert.ok(g.bridge.arrivals.every(p=>p%g.w>g.bridge.south%g.w),'堵桥后援军须在东岸落脚');
  while(g.ply<12)end(g);
  assert.equal(g.phase,'play');
  assert.equal(g.turn,1);
  end(g);
  assert.deepEqual([g.round,g.ply,g.phase,g.winner,g.bridge.grade,g.units.length],[6,12,'end',0,'S',n+3]);
  assert.throws(()=>end(g));
+});
+test('守桥 · 预警的南桥空置时突骑上桥，后队从东岸跟进，不空降河心圣坛',()=>{
+ const g=start();
+ for(let i=0;i<4;i++)end(g);
+ const [rider,...column]=g.bridge.arrivals;
+ assert.equal(rider,g.bridge.south);
+ assert.equal(R.unitAt(g,rider).type,'rider');
+ assert.ok(column.every(p=>p%g.w>rider%g.w&&R.dist(g,p,rider)<=2));
 });
 test('守桥 · 先夺敌城并击破敌帅也不能提前获胜，南桥援军仍会入场',()=>{
  const g=start();

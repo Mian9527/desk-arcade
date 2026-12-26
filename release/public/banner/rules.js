@@ -230,7 +230,7 @@ function bridgeRound(g){
   }else if(g.round===3){
     b.stage='south';
     // Fill the nearest free cells on the bridge and eastern bank.
-    const cells=g.tiles.map((_,p)=>p).filter(p=>p%g.w>=6&&
+    const cells=g.tiles.map((_,p)=>p).filter(p=>(p===b.south||p%g.w>b.south%g.w)&&
       !unitAt(g,p)&&!['~','c'].includes(g.tiles[p]))
       .sort((a,c)=>dist(g,a,b.south)-dist(g,c,b.south));
     b.arrivals=['rider','guard','bow'].map((type,i)=>add(g,1,type,cells[i]).pos);
