@@ -10,7 +10,6 @@ body.indigo {
 body.indigo::before, body.indigo::after { content: none }
 .indigo button { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 .indigo button:disabled { cursor: default; opacity: 1 }
-.indigo .vat:disabled:not(:has(.soaking)) img { filter: brightness(.84) drop-shadow(0 .25em .19em #12050091) }
 .indigo header { height: var(--bar); padding-block: 0; max-width: 1800px }
 .indigo header nav { margin-left: auto; flex-wrap: nowrap }
 .indigo header button, .sheet button {
@@ -26,10 +25,36 @@ body.indigo::before, body.indigo::after { content: none }
 .indigo header button:enabled:hover, .sheet button:not(.primary):hover { background: #22515a }
 .indigo header button:disabled { color:#c8d2d1 }
 #home .tagline { font-size: clamp(14px, 1vw, 17px); text-align: center; color: #f8efd9; text-wrap: balance }
-#home .seg button { min-height: 46px }
-#home .seg button.sel { background: #275854; color: #ffe29f; border-color: #edc078 }
-#home .seg .sel::before { content: '✓'; margin-right: .4em }
-#home #start { min-height: 50px }
+
+#home h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font: bold 21px/1.3 var(--brush);
+  white-space: nowrap;
+}
+#home h2::before, #home h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#ffe4a375);
+}
+#home h2::after { transform: rotate(180deg) }
+#progress { color: #c5e1d8; font: 600 13px system-ui,sans-serif }
+.trial { display: flex; gap: 10px }
+.trial button {
+  flex: 1;
+  min-height: 48px;
+  padding: 8px 3px;
+  background: #194749;
+  border: 1px solid #f7c67591;
+  border-radius: 10px;
+  color: var(--paper);
+  font: 700 16px/1.4 system-ui,sans-serif;
+}
+.trial #start { flex: 2; padding-inline: 6px }
+.trial button:hover, .sheet button.primary:hover { filter: brightness(1.15) }
 #home .cover { position: fixed; inset: 0; object-position: 65% center; height: 100%; border: none; border-radius: 0; z-index: -1 }
 body.indigo:has(#home:not([hidden])) main { padding: 0 }
 .indigo #home { padding: 0; min-height: calc(100svh - var(--bar)) }
@@ -130,11 +155,11 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
 .scoreboard {
   position: relative;
   z-index: 1;
-  min-width: 75%;
+  min-width: 88%;
   margin-bottom: 2%;
   border: 2px solid #986437;
   border-radius: .55em;
-  padding: .3em 1.1em .65em;
+  padding: .28em .58em .52em;
   background: linear-gradient(120deg,#12344c,#0d212e 80%);
   box-shadow: inset 0 0 0 3px #191e21,inset 0 0 0 4px #dcad6966,0 6px 12px #180c0690;
   white-space: nowrap;
@@ -148,8 +173,11 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
 .scoreboard div > b { font-size: 1.16em }
 .scoreboard strong { font: bold 1.55em/1.3 Georgia,serif; color: var(--gold) }
 .scoreboard small { font: bold .52em/1 system-ui,sans-serif }
-.scoreboard p { display: flex; align-items: center; justify-content: center; gap: .5em; font-size: .88em; color: #fff6dc }
-.scoreboard .cloth { width: 1.2em; height: 1.35em; border: 1px solid #fff8; border-radius: .14em; font-size: .9em }
+.scoreboard p { display: flex; align-items: center; justify-content: center; gap: .43em; margin-top: .08em; font-size: .88em; color: var(--gold) }
+.scoreboard p em { font-size:.92em; font-style:normal; color:#e4c79f }
+.base { padding:.04em .22em; display:inline-flex; align-items:center; gap:.23em; justify-content:center; color:#fff8e7; font-weight:bold; font-size:.97em }
+.base.empty { height:1.44em; width:1.3em; border:1px dashed #f8e4c487; border-radius:.2em }
+#play .scoreboard .base .cloth { width:1.1em; height:1.25em; border:1px solid #ffffff9d }
 
 /* 每块样布的扎染花纹都对应引擎里的一种布色。 */
 .cloth {
@@ -169,18 +197,6 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
     linear-gradient(90deg,#0002,#fff2 10%,#0001 22%,#fff1 38%,#0002 70%,#fff1 86%,#0002),
     linear-gradient(0deg,#1b080329,transparent 70%,#0003);
 }
-.cloth.transfer {
-  position:fixed;
-  width:2.4em;
-  height:3em;
-  translate:-50% -50%;
-  z-index:5;
-  pointer-events:none;
-  border:1px solid #fff9;
-  border-bottom:2px dashed #fff9;
-  border-radius:.15em;
-  box-shadow:0 .3em .45em #230d0977;
-}
 .vertical { --motif: repeating-linear-gradient(90deg,#e5f7ff8a 0 .08em,transparent .08em .28em,#fff9 .28em .44em, transparent .44em 1.22em) }
 .horizontal { --motif: repeating-linear-gradient(0deg,#ffe0cf99 0 .2em,transparent .2em .36em,#fff7 .36em .45em,transparent .45em 1.05em) }
 .dots { --motif: radial-gradient(#fff6d9 16%,transparent 19%),radial-gradient(circle at 0 0,#fff6d9 14%,transparent 16%); --grain: .95em .95em }
@@ -190,7 +206,6 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
 .diamond { --motif: repeating-linear-gradient(45deg,#fff9 0 .12em,transparent .12em .9em),repeating-linear-gradient(-45deg,#fff8 0 .12em,transparent .12em .9em) }
 .chevron { --motif: linear-gradient(35deg,transparent 41%,#fff9 42% 55%,transparent 56%),linear-gradient(-35deg,transparent 41%,#fff9 42% 55%,transparent 56%); --grain: 1.4em 1em; background-position: 0 0,.7em 0 }
 .weave { --motif: repeating-linear-gradient(90deg,#ffe0ae73 0 .32em,transparent .32em .66em),repeating-linear-gradient(0deg,#ffc3956b 0 .25em,transparent .25em .82em) }
-.blot { --motif: radial-gradient(ellipse at 35% 55%,#271710b8 0 22%,transparent 30%); --grain: .7em 1em }
 
 .rack {
   grid-column: 2;
@@ -279,12 +294,11 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
 }
 .ink { font: bold 1.4em/1.18 var(--brush); display: flex; align-items: center; gap: .45em; white-space: nowrap }
 .ink b { border: 1px solid #a53523; border-radius: .2em; padding: .11em .3em; font: 700 .57em/1.2 system-ui,sans-serif; color: #982e20; transform: rotate(-5deg) }
-.steps { display: flex; justify-content: center; align-items: center; gap: .38em; font-size: .86em; font-weight: 700; margin-top: .23em; line-height: 1.5; white-space:nowrap }
+.steps { display: flex; justify-content: center; align-items: center; gap: .38em; font-size: .96em; font-weight: 700; margin-top: .23em; line-height: 1.5; white-space:nowrap }
 .steps i { font-style: normal; color: #76542a }
 .step.indigo { color: #114577 }
 .step.madder { color: #982518 }
 .step.weld { color: #845009 }
-.step.done { text-decoration: underline .14em #468154; text-underline-offset: .16em }
 .order .flag {
   position: absolute;
   top: 18%;
@@ -293,14 +307,15 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   border-radius: .3em;
   padding: .16em .7em;
   color: white;
-  background: #082431eb;
+  background: #142126dd;
   border: 1px solid #ffe19b;
-  font-size: .85em;
+  font-size: .75em;
   font-weight: 700;
   white-space: nowrap;
 }
-.order.ready .flag { background: linear-gradient(#fff1ac,#f8b54b); color: #39200c; font-size: 1.13em; box-shadow: 0 3px 8px #3a1407b3 }
-.order.ready,.order.marked { outline: 3px solid #ffe99c; box-shadow: 0 0 1em #ffe392 }
+.order .flag.both { background:#812a1df0 }
+.order .flag.yours { background:#123744ef }
+.order.active { outline: 3px solid #ffe99c; box-shadow: 0 0 1em #ffe392 }
 #play .turn {
   grid-area: 2 / 2;
   display: flex;
@@ -310,7 +325,7 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   gap: .7em;
   margin: auto;
   width: fit-content;
-  max-width: 100%;
+  max-width: 99%;
   padding: .62em 1.15em;
   border-radius: 2em;
   border: 1px solid #edc182;
@@ -318,13 +333,13 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   background: linear-gradient(120deg,#173a3a,#071f29f5);
   font-size: .98em;
   line-height: 1.45;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 #whose { color: #ffdb82; font-size: 1.12em; white-space: nowrap }
 #hint { border-left: 1px solid #ecd1aa66; padding-left: .75em; text-align: left }
 #play #reopen { color:var(--gold); background:none; border:none; text-decoration:underline; text-underline-offset:.2em; min-height:40px }
 
-/* 染缸整幅可点，木牌随状态显示当前动作与预计布色。 */
+/* 染缸整幅可点，木牌随状态显示备布、交单或借缸提示。 */
 #vats {
   grid-area: 3 / 1 / 4 / 4;
   display: flex;
@@ -373,8 +388,8 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
 }
 .verb {
   top: 77%;
-  padding: .4em 1.2em;
-  min-width: 65%;
+  padding: .4em .59em;
+  min-width: 71%;
   font-size: 1em;
   line-height: 1.32;
   font-weight: 800;
@@ -388,61 +403,28 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   background: linear-gradient(#38251e,#241713);
   box-shadow: 0 .22em .36em #210b06a1;
   border-color: #b58459;
-  color: #eed9bb;
+  color: #d4bea2;
 }
-.vat.risk .verb { background: #632a1f; color: #ffdeae; border-color: #f79a60 }
 .vat.next img { filter: drop-shadow(0 0 .36em #ffecab) drop-shadow(0 0 .5em #ffb221) }
-.soaking {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  top: 7%;
-  left: 35%;
-  width: 30%;
-  height: 39%;
-  transform: rotate(4deg);
-  box-shadow: .14em .19em .3em #130d08b0;
-}
-.soaking .cloth { position:absolute; inset:0; border-radius: 5px; border: 1px solid #fff8; border-bottom: .14em dashed #fff9 }
-.soaking b { position:relative; font-size:.85em; line-height: 1.4; background: #21170de6; color:white; border-radius:.25em; padding:.08em .55em }
-.toolsRow {
-  grid-area: 4 / 1 / 5 / 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.15em;
-}
-#play .toolsRow button {
-  display: flex;
-  align-items:center;
-  justify-content:center;
-  gap: .48em;
-  height: clamp(48px,6.3svh,84px);
-  min-width: 8em;
-  padding: .42em 1em;
-  font-weight: 800;
-  letter-spacing: .05em;
-  border-radius: .55em;
-  color: #fff1cc;
-  background: linear-gradient(#24555b,#16313a);
-  border: 1px solid #ffdc95;
-  box-shadow: inset 0 0 0 3px #10232a99, 0 .17em #291207, 0 .25em .5em #200b02aa;
-}
-.toolsRow svg { width:1.45em; height:1.45em; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
-#play .toolsRow button:disabled {
-  background: #281815ba;
-  color:#bfa893;
-  border-color:#986e4f;
-  box-shadow: inset 0 2px 6px #190905b3;
-}
-#play .toolsRow .primaryAction {
-  background: linear-gradient(#ffefae,#f9a937);
-  color: #432306;
-  box-shadow: inset 0 0 0 .12em #a05c217d,0 .13em #88400c,0 0 .8em #ffba448c;
-}
-.recent { grid-area: 5 / 1 / 6 / 4; font-size:.85em; line-height:1.5; color:#f9e6c7; text-shadow:0 1px 4px #170a04 }
+#play .vat.pair .verb { background:linear-gradient(#fffcda,#ffca58 77%); color:#6a2007; box-shadow:inset 0 0 0 2px #b86d24,0 0 1.3em #ffe0849e }
+#play .vat:disabled img { filter:brightness(.76) }
+.borrow { position:absolute; top:16%; left:50%; transform:translate(-50%); border:1px solid #ffc088; border-radius:.45em; background:#662617f0; color:#ffedc1; line-height:1.35; font-size:.84em; font-weight:700; white-space:nowrap; box-shadow:0 2px 7px #130900a6; padding:.2em .6em }
+.queue { background: none; border: 0; border-radius: 10px; padding: 0; margin: auto; min-height: 44px; width: fit-content; max-width: 100%; grid-area:4/1/5/4; display:flex; align-items:center; gap:.95em; justify-content:center; text-shadow:0 .1em .2em #381604 }
+.queue > span:not(#next) { font-weight:700; font-size:1.01em; color:#ffdf99 }
+#next { display:flex; align-items:center; gap:1em }
+#next>.waiting { display:flex; align-items:center; gap:.5em; border:1px solid #bd884b; border-radius:.54em; background:#200f09c9; color:#fae7c6; box-shadow:inset 0 0 0 3px #331911b5,0 .18em .37em #15050059; padding:.39em .81em }
+.waiting .cloth { width:1.52em; height:1.9em; border:1px solid #f8d7a8b3; border-radius:.13em }
+.waiting b { font-size:1em }
+.waiting small { color:#ffe0ac; font-size:.9em }
+.recent { grid-area: 5 / 1 / 6 / 4; align-self:center; margin-inline: 60px; text-wrap:balance; padding-inline:.25em; font-size:.87em; line-height:1.5; color:#f9e6c7; text-shadow:0 1px 4px #170a04 }
+#play .turn #reopen { font-size:1em; padding:0; cursor:pointer }
+#hint { font-variant-numeric:tabular-nums }
+
+#play .queue:hover .waiting { border-color: #ffe8b2; background-color: #482615 }
 
 .sheet {
+  margin: auto;
+  overscroll-behavior: contain;
   color: var(--paper);
   width: min(430px,92vw);
   max-height: 90dvh;
@@ -456,21 +438,78 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
 .sheet::backdrop { background:#061318ac; backdrop-filter:blur(5px) }
 .sheet h2 { font: bold 32px/1.32 var(--brush); color: var(--gold) }
 .sheet p { line-height:1.8; margin:16px auto 22px; text-wrap:balance }
-.sheet > div:has(button) { display:flex; gap:12px }
+.sheet > :is(.sheetHead, .resultBtns), #leave > div { display:flex; gap:12px }
 .sheet button { flex:1 }
 .indigo .sheet button.primary { background:linear-gradient(#ffdf96,#f2ab44); color:#38210b; border-color:#ffe6b1 }
-#medal img { width: 128px; height:122px; object-fit:cover; object-position:top; border-bottom:1px solid #dda959 }
-#finalScore { font-size:24px; font-weight:bold; margin:6px 0 }
-#totals { margin-bottom:24px }
-.indigo #review { border:0; background:none; margin-top:14px; color:#ffdfa1; text-decoration:underline; text-underline-offset:4px }
+#medal img { width: 102px; height:106px; object-fit:cover; object-position:top; border-bottom:1px solid #dda959 }
+#finalScore { font-size:22px; font-weight:bold; margin:6px 0 }
 #entries { margin:16px 0; padding:0; list-style:none; max-height:52dvh; overflow:auto; overscroll-behavior:contain; font-size:15px; scrollbar-color:#a2b2a9 #133139 }
-#entries li { display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #ffffff21; text-align:left }
+#entries li { display:flex; font-size:14px; gap:10px; justify-content:space-between; padding:8px; border-bottom:1px solid #ffffff21; text-align:left }
 #entries b { flex:none; color:var(--gold) }
-#closeBook { width:100% }
+.sheet>section { line-height:1.65 }
+#book>button { min-height:52px; width:100%; font-size:17px }
+#result h2 { margin-top:3px }
+#analysis { margin:8px 0 18px; text-wrap:pretty }
+#analysis b { color:var(--gold) }
+#result footer { display:flex; justify-content:space-evenly; gap:9px; margin-top:10px }
+#result footer button { padding:4px 6px; background:none; border:none; text-decoration:underline; text-underline-offset:4px; color:#ffe09e }
+.float { position:fixed; pointer-events:none; transform:translate(-50%,-100%); padding:.15em .65em; border-radius:.4em; white-space:nowrap; color:#3e2208; font:bold clamp(16px,1.5vw,28px)/1.6 var(--brush); background:#ffdc8b; box-shadow:0 4px 12px #200c07ab; z-index:4 }
+.indigo #result #replayPoint { display:block; width:100%; margin:0 0 13px; background:#23615f; border:1px solid #ffde92; color:#fff3d6 }
+
+/* 选关与候单 */
+.sheet .sheetHead { align-items: center; justify-content: space-between; margin-bottom: 14px }
+.sheet .sheetHead h2 { margin: 0 }
+.sheet .dismiss { flex: 0 0 44px; height: 44px; border-radius: 50%; padding: 0; font: 24px/1 system-ui }
+#picker { width: min(684px, 95vw); max-width: none; padding: 22px 27px; scrollbar-color: #7aa79b #0d2c34 }
+#tiers, #levels { display: grid; gap: 10px }
+#tiers { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+#tiers button { background: #061e29b8; color: #e4eddc; font-size: 17px; padding: 9px 0 }
+#tiers button[aria-pressed="true"] {
+  border-color: #ffe2a2;
+  background: linear-gradient(#fff1bb, #f1b352);
+  color: #50280a;
+  box-shadow: inset 0 0 0 2px #ffe3a984, 0 2px #854c20;
+}
+#tiers small { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums }
+#tierInfo, #saved { font-size: 14px; margin: 13px auto; line-height: 1.6; color: #e4ddc7 }
+#saved { margin-bottom: 0; color: #b1d8d1 }
+#levels { grid-template-columns: repeat(5,minmax(0,1fr)) }
+#levels button {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  padding: 10px 0;
+  min-height: 64px;
+  border-color: #9aa98563;
+  background: linear-gradient(145deg,#1c4650,#0b262e);
+  font: 500 14px/1.4 system-ui,"Microsoft YaHei",sans-serif;
+  color: #f5ead3;
+}
+#levels b { font: bold 23px/1.2 Georgia,serif; color: #f7da98 }
+#levels button.passed { background: #155046; border-color: #54ad8d }
+#levels .passed b { color: #adf7d8 }
+#levels .passed::after { content: '✓'; position: absolute; top: 1px; right: 6px; font-weight: 800; color: #8feac1 }
+#levels [aria-current] { outline: 2px solid #f7ce79; outline-offset: -2px; background: #66431d }
+#levels button:hover, #levels button:focus-visible { background: #275760; border-color: #ffda98 }
+.indigo :is(#picker, #result, #lineup) button:focus-visible { outline: 3px solid #9dfbf5; outline-offset: 2px }
+#queueRule { font-size: 15px; margin: 8px 0 12px; text-align: left }
+#future { padding: 0; margin: 0 0 16px; list-style: none }
+#future li {
+  display: flex;
+  align-items: center;
+  gap: .72em;
+  padding: .5em .3em;
+  border-bottom: 1px solid #ffe59330;
+}
+#future li span { margin-inline-start: auto }
+#future li b { color: var(--gold) }
+#future .cloth { width: 1.65em; height: 2em; border: 1px solid #fff9; border-radius: 4px }
+#lineup .primary { width: 100% }
+
 @media (hover:hover) {
   #play .order:enabled:hover { transform:translateY(-4px); filter:drop-shadow(0 6px 12px #ffd364bd) }
   #play .vat:enabled:hover { transform:translateY(-4px); filter:brightness(1.09) }
-  #play .toolsRow button:enabled:hover { filter:brightness(1.15) }
 }
 @media (prefers-reduced-motion:no-preference) {
   #play button { transition: transform .15s, filter .18s }
@@ -483,22 +522,21 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   .vat { width: min(26vw,37svh) }
   .vatName { font-size:1.48em }
   #play .turn { border-radius:.85em; padding: .55em .77em; font-size:.96em }
-  #play .toolsRow button { min-width: 7em }
 }
 @media(max-width: 760px), (max-aspect-ratio: 9/10) {
   .indigo header { padding: 0 12px; height:60px; gap: 8px }
   .indigo header nav { gap: 6px }
-  .indigo header button { padding:6px 11px; font-size:14px; min-width:44px }
+  .indigo header button { padding:6px 9px; font-size:14px; min-width:44px }
   .indigo .brand { display:none }
   .indigo #home { min-height: calc(100svh - 60px) }
   .indigo #play {
     font-size:clamp(14px,3.7vw,19px);
     width:min(96%,610px);
-    height:calc(100svh - 60px - max(56px,env(safe-area-inset-bottom)));
+    height:calc(100svh - 60px);
     min-height: 452px;
     max-height: 1010px;
     grid-template-columns: repeat(2, minmax(0,1fr));
-    grid-template-rows: 16fr 33fr 11fr 24fr 11fr 5fr;
+    grid-template-rows: 15fr 31fr 11fr 24fr 10fr minmax(61px, 9fr);
     column-gap:2%;
   }
   .artisan { grid-row:1; display:flex; flex-direction:row; align-items:center; justify-content:center; margin:0 .1em }
@@ -512,52 +550,71 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
     z-index: 2;
   }
   #second img { left:auto; right:-3% }
-  .scoreboard { width:100%; margin:0; padding: .4em .46em .5em 29%; min-width:0 }
-  #second .scoreboard { padding: .4em 29% .5em .46em }
+  .scoreboard { width:100%; margin:0; padding: .4em .28em .42em 28%; min-width:0 }
+  #second .scoreboard { padding: .4em 28% .42em .28em }
   .scoreboard div { justify-content: center; gap:.65em }
   .scoreboard div>b { font-size:1.06em }
   .scoreboard strong { font-size:1.35em }
-  .scoreboard p { gap:.3em; font-size:.87em }
-  .scoreboard .cloth { width:.85em; height:1.2em }
+  .scoreboard p { gap:.2em; font-size:.92em }
+  .scoreboard p em { display:none }
+  .scoreboard .base { gap:.19em; padding:.06em .1em; font-size:1.01em }
   .rack { grid-area:2/1/3/3; width:100%; padding-top:.22em }
   .rack h2 { margin-bottom:.48em; font-size:1.1em }
   .rack h2 span { font-size:.84em }
   #orders { padding:.62em 1% .35em; gap:3% }
   .ink { font-size:1.35em; gap:.32em }
   .ink b { font-size:.64em }
-  .steps { gap:.22em; font-size:.93em }
+  .steps { gap:.22em; font-size:.90em }
   .ticket { min-height:40%; padding: .36em .12em .47em }
-  .order .flag { font-size:.85em }
-  #play .turn { grid-area:3/1/4/3; font-size:1em; padding:.53em .86em; width:98%; gap:.6em }
+  .order .flag { font-size:.8em; padding:.15em .37em }
+  #play .turn { grid-area:3/1/4/3; font-size:.98em; padding:.44em .64em; width:98%; gap:.6em }
   #hint { padding-left:.6em; line-height:1.4 }
   #vats { grid-area:4/1/5/3; gap:1%; padding-bottom:1.1em }
   .vat { width:min(32.5%,23svh) }
   .vatName { font-size:1.27em; top:49% }
-  .verb { top:85%; padding:.42em .15em; min-width:94%; font-size:.91em; line-height:1.24 }
-  .soaking { width:40%; left:30%; height:42%; top:4% }
-  .soaking b { font-size:.84em; padding:0 .2em }
-  .toolsRow { grid-area:5/1/6/3; gap:1.5% }
-  #play .toolsRow button { min-width:0; width:23.5%; min-height:46px; padding:.36em .1em; height:3.2em; gap:.2em }
-  .toolsRow svg { width:1.28em; height:1.28em }
-  .recent { grid-area:6/1/7/3; font-size:.89em; align-self:center }
-  .indigo #home .seg button { font-size:15px }
+  .verb { top:83%; padding:.4em .08em; min-width:96%; font-size:.95em; line-height:1.24 }
+  .borrow { padding:.14em .45em; font-size:.8em; top:12% }
+  .queue { grid-area:5/1/6/3; gap:.5em }
+  #next { gap:.5em }
+  #next>.waiting { gap:.27em; padding:.4em .52em }
+  .waiting .cloth { width:1.23em; height:1.6em }
+  .recent { grid-area:6/1/7/3; font-size:.87em; line-height:1.4; margin-inline: 44px }
+  .indigo.inGame header { padding-inline:8px }
+  .trial button { font-size:15px; min-height:46px }
+  #home h2 { font-size:18px }
+  #picker { padding: 16px }
+  #tiers, #levels { gap: 7px }
+  #levels { grid-template-columns: repeat(4,minmax(0,1fr)) }
+  #levels button { padding: 6px 0; font-size: 13px; min-height: 57px }
+  #levels b { font-size: 20px }
+  #tiers button { font-size: 15px; padding: 6px 0 }
+  #tierInfo, #saved { font-size: 13px }
+  #result footer { gap:2px }
+  #result footer button { padding: 3px; font-size:14px; white-space:nowrap }
   .sheet { padding:20px }
   .sheet h2 { font-size:26px }
   .sheet button { padding:8px }
 }
 @media(max-width: 365px) {
-  .indigo header button { padding:6px 8px; font-size:13px }
+  .indigo header button { padding:5px 6px; font-size:13px }
   .indigo #play { font-size:13px }
   .steps { font-size:12px }
   .scoreboard p { font-size:12px }
-  .scoreboard .cloth { width:.74em; height:1em }
+  .scoreboard .base { font-size:.94em }
+  #next > .waiting { padding-inline:.26em }
+  #next, .queue { gap:.25em }
+  #levels button { font-size: 12px }
+  #levels .passed::after { right:3px }
+  #picker { padding: 12px; max-height:96dvh }
+  #tiers, #levels { gap: 6px }
+  #saved { font-size: 12px }
   .scoreboard { padding-left:25% }
   #second .scoreboard { padding-right:25% }
   .artisan img { width:32% }
   .verb { font-size:12px }
 }
 @media (max-height:655px) and (orientation:portrait) {
-  .indigo #play { font-size:13px; grid-template-rows:16fr 32fr 12fr 23fr 12fr 5fr }
+  .indigo #play { font-size:13px; grid-template-rows:15fr 31fr 11fr 24fr 10fr minmax(61px, 9fr) }
   .rack h2 { margin-bottom:.3em }
   .ticket { padding:.24em .1em .35em }
   .vat { width:min(31.5%,19svh) }
@@ -566,7 +623,7 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   .recent { font-size:12px }
 }
 @media (max-height: 630px) and (orientation: landscape) {
-  .indigo header { height:54px }
+  .indigo header { height:54px; padding-inline:9px }
   .indigo .brand { display:none }
   .indigo #play {
     width:min(97vw,1100px);
@@ -583,7 +640,7 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   .indigo #second { grid-column:3 }
   .indigo .artisan img { width:96%; height:70%; inset:auto auto 24%; z-index:auto }
   .indigo #second img { right:auto }
-  .indigo #play .scoreboard { width:auto; min-width:94%; padding:.3em .57em; margin:0 }
+  .indigo #play .scoreboard { width:auto; min-width:94%; padding:.26em .3em .32em; margin:0 }
   .indigo .scoreboard div { justify-content:space-around }
   .indigo .scoreboard strong { font-size:1.24em }
   .indigo .scoreboard p { font-size:.9em }
@@ -593,14 +650,40 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   .ticket { padding:.2em .1em .35em }
   .ticket .ink { font-size:1.25em }
   .ticket .steps { font-size:.89em; gap:.23em }
-  #play .turn { grid-area:2/2; font-size:.92em; padding:.43em .7em; width:96% }
+  #play .turn { grid-area:2/2; font-size:.92em; padding:.33em .6em; width:96% }
   #vats { grid-area:3/1/4/4; padding:0; gap:5% }
   .vat { width:min(23vw,max(32svh,154px)) }
   .vatName { font-size:1.33em; top:48% }
-  .vat .verb { padding:.27em .7em; min-width:76%; top:79%; font-size:.95em }
-  .toolsRow { grid-area:4/1/5/4; gap:1em }
-  #play .toolsRow button { height:44px; min-height:44px; width:7em; gap:.36em }
-  .recent { grid-area:5/1/6/4 }
+  .vat .verb { padding:.27em .7em; min-width:80%; top:79%; font-size:.95em }
+  .recent { grid-area:5/1/6/4; margin-inline: 52px }
+  #home .trial { gap:5px }
+  .trial button { font-size:14px; min-height:42px; padding:6px 2px }
+  .scoreboard p em { display:none }
+  .queue { grid-area:4/1/5/4; gap:.6em }
+  #next { gap:.5em }
+  #next>.waiting { padding:.3em .6em }
+  .order .flag { font-size:.74em; top:14%; padding:.12em .38em }
+
+  #medal { display:none }
+  #home h2 { font-size:16px }
+  .indigo.inGame header button { font-size:13px; padding-inline:8px }
+  #picker { padding: 12px 18px; max-height:96dvh }
+  .sheet .sheetHead { margin-bottom:6px }
+  .sheet .sheetHead h2 { font-size:23px }
+  #tiers, #levels { gap:6px }
+  #tiers button { font-size:15px; padding:3px 1px }
+  #tiers small { display:inline; font-size:12px; margin-left:5px }
+  #levels { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  #levels button { display:flex; gap:6px; align-items:center; padding:3px 0; font-size:12px; min-height:44px }
+  #levels b { font-size:16px }
+  #levels .passed::after { font-size:10px; right:3px }
+  #tierInfo, #saved { margin-top:6px; margin-bottom:6px; font-size:13px }
+  #result { padding:16px 22px; max-height:96dvh }
+  #lineup { width:min(600px,96vw); max-width:none; max-height:96dvh; padding:10px 18px }
+  #queueRule { margin:5px 0; font-size:14px; line-height:1.45 }
+  #future { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; margin-bottom:10px }
+  #future li { font-size:14px; padding:.36em .2em }
+  #future .cloth { height:1.72em }
 }
 @media (max-height: 525px) and (orientation: landscape) {
   .indigo.inGame header { height: 48px }
@@ -618,15 +701,44 @@ body.indigo:has(#home:not([hidden])) main { padding: 0 }
   .ticket .ink { font-size:1.2em }
   .ticket .steps { margin-top:.09em }
   .vat { width:min(22vw,37svh) }
-  .toolsRow { gap:.65em }
-  #play .toolsRow button { width:6.4em }
   .recent { display:none }
+  .indigo #play .scoreboard { padding:.14em .32em }
+  .indigo header nav { gap:5px }
+  .indigo.inGame header button { font-size:13px; min-width:39px; padding-inline:6px }
+  .indigo #play .order .flag { display:none }
+  #play .turn { font-size:.91em; line-height:1.2 }
+  #next>.waiting { height:34px }
+
+  #home .tagline { display:none }
+  #play .queue { min-height:38px }
+  #picker { padding-block:8px }
+  #levels, #tiers { gap:4px }
+  #levels button { min-height:42px }
+  #tierInfo { position:absolute; top:13px; left:142px; right:62px }
+  #tiers { margin-bottom:6px }
+  #result { width:min(520px,95vw); padding:12px 18px }
+  #result h2, #result #finalScore { margin:0; line-height:1.35; font-size:22px }
+  #analysis { font-size:14px; line-height:1.45; margin:6px 0 10px }
+  #result footer { margin-top:4px }
+  .indigo #result #replayPoint { margin-bottom:7px }
 }
 @media (max-height:360px) and (orientation:landscape) {
+  #saved { display:none }
+  #levels button { min-height:40px }
   .indigo #play { grid-template-rows:32fr 14fr 35fr 19fr }
   .indigo #play .scoreboard { padding:.15em .35em }
   #play .turn { padding:.3em .45em }
   .ticket { padding:.12em .06em .25em }
   .vat { width:min(22vw,35svh) }
-  .vat .verb { top:77%; padding:.22em .5em }
+  .vat .verb { top:76%; padding:.22em .5em }
+}
+@media(max-width:340px) {
+  #play .vat .borrow { font-size:10px; padding:.14em .18em }
+  #play .turn { line-height:1.26 }
+}
+@media(max-width:660px) and (orientation:landscape) {
+  .indigo #play .rack h2 { left:22%; font-size:11px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .indigo button { transition:none }
 }

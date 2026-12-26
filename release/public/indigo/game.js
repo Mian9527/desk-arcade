@@ -1,374 +1,481 @@
 'use strict';
 
-// 工位只负责把选择交给规则引擎。布色、占缸、可交付状态始终从同一个局面读取。
 (() => {
+  const E = Indigo;
+  const {tiers, levels} = IndigoLevels;
+  const progress = IndigoLevels.progress(() => localStorage);
   const $ = id => document.getElementById(id);
-  const home = $('home'), play = $('play'), guide = $('guide');
-  const modes = [...home.querySelectorAll('[data-mode]')];
-  const seats = [$('first'), $('second')];
-  const orders = [...$('orders').children], vats = [...$('vats').children];
-  const tools = [...play.querySelectorAll('[data-action]')];
-  const colorName = id => Indigo.colorOf(id).name;
-  const vatName = id => Indigo.VAT_NAMES[id];
-  const dialogOpen = () => Boolean(document.querySelector('dialog[open]'));
-  let mode = 'solo', game, names, marked, nextBot, confirmed;
-  let lastPress;
-  let soundOn = true, audio;
+  const all = q => [...document.querySelectorAll(q)];
+  const orders = all('.order'), vats = all('.vat');
+  const panels = [$('first'), $('second')];
+  const pattern = ['vertical', 'diamond', 'waves', 'cross', 'horizontal', 'weave', 'diagonal', 'chevron', 'dots'];
+  const hex = ['#1e4f9a', '#d23286', '#1296a8', '#6a3aa0', '#c43333', '#8a3e28', '#1c8a45', '#e07818', '#e0b000'];
+  const cloth = c => `<i class="cloth ${pattern[c]}" style="--dye:${hex[c]}" aria-hidden="true"></i>`;
+  const vatName = c => E.vats[c] + '缸', baseName = c => E.vats[c] + '底';
+  const recipe = c => E.vats[E.from(c)] + ' → ' + E.vats[E.to(c)];
+  const focus = el => el?.focus({preventScroll:true});
+  const opened = () => !!document.querySelector('dialog[open]');
+  const isFinal = () => s && E.winner(s) !== null;
+  const alone = () => mode !== 'hotseat';
+  const isBot = () => s && !isFinal() && alone() && s.moves % 2 !== left;
+  const depth = () => mode === 'apprentice' ? 1 : 3;
+  let mode, level, seed, s, side, seats, left, choice, records = [];
+  let retryAt = -1, lesson = false, returnToPicker = false, timer = 0, lockedUntil = 0, sound = true, audio;
 
-  function computerTurn() {
-    return game && game.mode === 'solo' && game.turn === 1 && game.winner === null;
-  }
+  // 交换先手时人物保持原位。左侧始终是本机玩家或甲方。
+  const display = pair => left ? [pair[1], pair[0]] : pair;
+  const points = pair => display(pair).join(' ∶ ');
+  const updateActivity = () => window.ArcadeSolo?.active(!!s && !isFinal());
 
-  function playerTurn() {
-    return game && game.winner === null && !computerTurn() && !dialogOpen() && !document.hidden;
-  }
-
-  // 每次操作只触发一个短音效，静音和不支持 Web Audio 时也可以照常染布。
-  function effect(type) {
-    if (!soundOn || !window.AudioContext) return;
+  function effect(m) {
+    if (!sound || !window.AudioContext) return;
     try {
-      audio ||= new AudioContext();
+      audio ??= new AudioContext();
       if (audio.state === 'suspended') audio.resume().catch(() => {});
-      const time = audio.currentTime;
-      const [from, to, length] = {
-        dip:[420,105,.19], lift:[160,510,.16], dry:[340,480,.1],
-        stay:[165,90,.12], rinse:[580,130,.24], submit:[640,980,.22], select:[390,300,.08]
-      }[type];
-      const tone = audio.createOscillator(), volume = audio.createGain();
-      tone.type = type === 'stay' ? 'triangle' : 'sine';
-      tone.frequency.setValueAtTime(from,time);
-      tone.frequency.exponentialRampToValueAtTime(to,time+length);
-      volume.gain.setValueAtTime(0,time);
-      volume.gain.linearRampToValueAtTime(.065,time+.012);
-      volume.gain.exponentialRampToValueAtTime(.0001,time+length);
+      const t = audio.currentTime, tone = audio.createOscillator(), volume = audio.createGain();
+      const count = m?.hits.length || 0;
+      tone.type = 'sine';
+      tone.frequency.setValueAtTime(count ? 320 : 400, t);
+      tone.frequency.exponentialRampToValueAtTime([130, 720, 1040][count], t + .17);
+      volume.gain.setValueAtTime(.001, t);
+      volume.gain.linearRampToValueAtTime(.06, t + .01);
+      volume.gain.exponentialRampToValueAtTime(.0001, t + .23);
       tone.connect(volume).connect(audio.destination);
-      tone.start(time);
-      tone.stop(time+length);
-    } catch { soundOn = false; paintSound(); }
+      tone.start(t);
+      tone.stop(t + .24);
+    } catch {
+      sound = false;
+      paintSound();
+    }
   }
 
   function paintSound() {
-    $('sound').setAttribute('aria-pressed',String(soundOn));
-    $('sound').textContent = soundOn ? '音效开' : '音效关';
+    $('sound').textContent = sound ? '音效开' : '音效关';
+    $('sound').setAttribute('aria-pressed', String(sound));
   }
 
-  function cloth(id) {
-    const c = Indigo.colorOf(id);
-    return '<i class="cloth ' + c.pattern + '" style="--dye:' + c.hex + '" aria-hidden="true"></i>';
+  function paintHome() {
+    const lv = progress.current();
+    $('progress').textContent = `已过 ${progress.cleared.size} / ${levels.length}`;
+    $('start').textContent = `${tiers[lv.tier].name} · 第 ${lv.id} 关`;
   }
 
-  function detail(move) {
-    switch (move.action.type) {
-      case 'dip': return '入' + vatName(move.vat);
-      case 'stay': return '驻' + vatName(move.vat);
-      case 'lift': return '出缸得' + colorName(move.color);
-      case 'dry': return '晾干' + colorName(move.color);
-      case 'rinse': return '漂洗回素白';
-      case 'submit': return '交' + colorName(move.before) + ' +' + move.points + ' 分';
+  function paintPicker(index) {
+    const tier = tiers[index];
+    for (const btn of $('tiers').children) {
+      const n = Number(btn.dataset.tier);
+      const done = levels.filter(lv => lv.tier === n && progress.cleared.has(lv.id)).length;
+      btn.innerHTML = `${tiers[n].name}<small>${done} / 20</small>`;
+      btn.setAttribute('aria-pressed', String(n === index));
     }
+    const current = progress.current().id;
+    $('tierInfo').textContent = `你选 ${tier.turns} 次，水獭选 ${tier.turns - 1} 次。你先手，打平就过关。`;
+    $('levels').replaceChildren(...levels.filter(lv => lv.tier === index).map(lv => {
+      const btn = document.createElement('button'), done = progress.cleared.has(lv.id);
+      btn.dataset.level = lv.id;
+      if (lv.id === current && !done) btn.setAttribute('aria-current', 'step');
+      btn.classList.toggle('passed', done);
+      btn.innerHTML = `<b>${String(lv.id).padStart(2, '0')}</b><span>${lv.name}</span>`;
+      btn.setAttribute('aria-label', `第 ${lv.id} 关，${lv.name}${done ? '，已过关' : ''}`);
+      btn.onclick = () => launch('challenge', lv);
+      return btn;
+    }));
+    $('saved').textContent = progress.local
+      ? `已过 ${progress.cleared.size} / ${levels.length} 关　·　可任选关卡，进度保存在本机`
+      : '本机存储不可用，进度仅在当前页面保留。';
+  }
+
+  function openPicker(index) {
+    paintPicker(index);
+    $('picker').showModal();
+    $('picker').scrollTop = 0;
+    focus($('tiers').children[index]);
+  }
+
+  function describe(m, full = false) {
+    const text = m.hits.length ? m.hits.map(o => E.names[o.code]).join('＋') + ' +' + m.earned : '备' + baseName(m.c);
+    return side[m.i] + ' ' + (full ? vatName(m.c) + ' · ' : '') + text +
+      (m.cost ? '，' + side[1-m.i] + ' +1' : '') + (full && m.drop >= 0 ? '，换下' + baseName(m.drop) : '');
   }
 
   function paintSeats() {
-    game.players.forEach((p,i) => {
-      const label = p.vat ? (p.stayed ? '驻' + vatName(p.vat) : vatName(p.vat) + '内') : p.wet ? '湿布' : '干布';
-      const current = game.turn === i && game.winner === null;
-      seats[i].classList.toggle('current', current);
-      seats[i].querySelector('.scoreboard').innerHTML =
-        '<div><b>' + names[i] + '</b><strong>' + game.scores[i] + '<small> 分</small></strong></div>' +
-        '<p>' + cloth(p.color) + colorName(p.color) + ' · ' + label + '</p>';
+    for (let i = 0; i < 2; i++) {
+      const rack = s.racks[i], panel = seats[i].querySelector('.scoreboard');
+      seats[i].classList.toggle('current', s.moves % 2 === i && !isFinal());
+      const bases = [0, 1].map(n => rack[n] === undefined
+        ? '<span class="base empty" aria-label="空位"></span>'
+        : `<span class="base">${cloth(rack[n] * 4)}${baseName(rack[n])}</span>`).join('');
+      panel.innerHTML = `<div><b>${side[i]}</b><strong>${s.scores[i]}<small> 分</small></strong></div>
+        <p><em>底布</em>${bases}</p>`;
+      panel.title = rack.length ? '从先到后 · ' + rack.map(baseName).join('、') : '还没有底布';
+    }
+  }
+
+  function paintMarket() {
+    const step = c => ['indigo', 'madder', 'weld'][c];
+    s.market.forEach(({code, price}, i) => {
+      const el = orders[i], x = E.from(code), y = E.to(code);
+      const ready = [0, 1].filter(n => s.racks[n].includes(x));
+      const tag = ready.length === 2 ? '都能交' : ready.length ? side[ready[0]] + '可交' : '';
+      const badge = ready.length === 2 ? 'both' : ready[0] === s.moves % 2 ? 'yours' : '';
+      el.disabled = isFinal() || isBot();
+      el.classList.toggle('active', choice === code);
+      el.setAttribute('aria-pressed', String(choice === code));
+      el.setAttribute('aria-label', `${E.names[code]}，${price} 分，${baseName(x)}配${vatName(y)}${tag ? '，' + tag : ''}，查看提示`);
+      el.innerHTML = cloth(code) + `<span class="ticket">
+        <span class="ink">${E.names[code]}<b>${price}分</b></span>
+        <span class="steps"><span class="step ${step(x)}">${baseName(x)}</span><i>→</i>
+        <span class="step ${step(y)}">${vatName(y)}</span></span></span>` +
+        (tag ? `<span class="flag ${badge}">${tag}</span>` : '');
+    });
+    $('next').innerHTML = s.next.slice(0, 2).map(c => `<span class="waiting">
+      ${cloth(c)}<b>${E.names[c]}</b><small>${recipe(c)}</small></span>`).join('');
+  }
+
+  function showQueue() {
+    cancel();
+    $('queueRule').textContent = level
+      ? '空位从左到右补单，每张 2 分。交完的单按原来的左右顺序排到队尾。'
+      : '空位从左到右补单，每张 2 分。这两张之后的客单随机抽取。';
+    $('future').innerHTML = s.next.map((c, i) => `<li><small>${i + 1}</small>${cloth(c)}<b>${E.names[c]}</b>
+      <span>${baseName(E.from(c))} → ${vatName(E.to(c))}</span></li>`).join('');
+    $('lineup').showModal();
+    $('lineup').scrollTop = 0;
+  }
+
+  function paintVats() {
+    vats.forEach((el, c) => {
+      const m = E.move(s, c);
+      let text;
+      if (isFinal()) text = '已结束';
+      else if (isBot()) text = '…';
+      else if (!m) text = '已备' + baseName(c);
+      else if (m.hits.length === 2) text = '双单 +' + m.earned;
+      else if (m.hits.length) text = E.names[m.hits[0].code] + ' +' + m.earned;
+      else text = m.drop < 0 ? '备' + baseName(c) : E.vats[m.drop] + '换' + baseName(c);
+      const cost = m?.cost && !isBot() ? side[1-m.i] + ' +1' : '';
+      const dest = choice === null ? -1 : s.racks[s.moves % 2].includes(E.from(choice)) ? E.to(choice) : E.from(choice);
+      el.disabled = isBot() || !m;
+      el.classList.toggle('pair', m?.hits.length === 2 && !isBot());
+      el.classList.toggle('next', !!m && dest === c);
+      el.setAttribute('aria-label', vatName(c) + '，' + text + (cost ? '，借缸，' + cost : ''));
+      el.title = m ? describe(m, true) + ' · 留下' + m.keep.map(baseName).join('、')
+        : isFinal() ? '已结束' : '已备这种底布，能交单时才可再用';
+      el.querySelector('.mark').innerHTML = (cost ? `<b class="borrow">借缸 · ${cost}</b>` : '') +
+        `<b class="vatName">${vatName(c)}</b><span class="verb">${text}</span>`;
     });
   }
 
-  function markedOrder() {
-    return game.market.find(o => o.id === marked[game.turn]);
-  }
-
-  function deliverable() {
-    const match = o => o && Indigo.can(game,{type:'submit',orderId:o.id});
-    return match(markedOrder()) ? markedOrder() : game.market.find(match);
-  }
-
-  function paintOrders(locked) {
-    const p = game.players[game.turn];
-    game.market.forEach((order,i) => {
-      const button = orders[i];
-      const ready = !locked && Indigo.can(game,{type:'submit',orderId:order.id});
-      const selected = order === markedOrder();
-      const steps = order.steps.map((vat,n) => {
-        const done = order.steps.slice(0,n+1).every((id,j) => p.dyes[j] === id);
-        return '<span class="step ' + vat + (done ? ' done' : '') + '">' + vatName(vat) + '</span>';
-      }).join('<i aria-hidden="true">→</i>');
-      const name = colorName(order.color);
-      const verb = ready ? '交单' : selected ? '已标记' : '标记';
-      button.disabled = locked;
-      button.dataset.id = order.id;
-      button.classList.toggle('ready',ready);
-      button.classList.toggle('marked',selected);
-      button.setAttribute('aria-label',name + '，' + order.points + ' 分，' +
-        Indigo.recipeText(order.steps) + '，' + (verb === '已标记' ? '取消标记' : verb));
-      button.title = ready ? '交付这张订单' : (selected ? '取消标记' : '标记这张订单') + '，不耗回合';
-      button.innerHTML = cloth(order.color) + '<span class="ticket">' +
-        '<span class="ink">' + name + '<b>' + order.points + '分</b></span>' +
-        '<span class="steps">' + steps + '</span></span>' +
-        (ready || selected ? '<span class="flag">' + verb + '</span>' : '');
-    });
-  }
-
-  function paintVats(locked) {
-    const p = game.players[game.turn], chosen = markedOrder();
-    vats.forEach(button => {
-      const id = button.dataset.vat;
-      const occupant = game.vats[id].occupant;
-      const {action,color,reason} = Indigo.vatChoice(game,id);
-      const own = occupant === game.turn;
-      let note;
-      if (game.winner !== null) note = '已结束';
-      else if (color) note = (own ? '出缸' : '入缸') + ' · ' + colorName(color);
-      else if (occupant !== null) note = names[occupant] + '占用';
-      else if (p.vat) note = '先出缸';
-      else if (p.color === 'muddy') note = '先漂洗';
-      else note = '先晾布';
-      const risk = action.type === 'dip' && color === 'muddy';
-      const next = !reason && chosen && (own || (chosen.steps[p.dyes.length] === id &&
-        p.dyes.every((v,n) => chosen.steps[n] === v)));
-      button.disabled = locked || Boolean(reason);
-      button.classList.toggle('risk',risk);
-      button.classList.toggle('next',Boolean(next));
-      button.title = reason || note;
-      button.setAttribute('aria-label',vatName(id) + '，' + note);
-      const tag = occupant === null ? '' : '<span class="soaking">' + cloth(game.players[occupant].color) +
-        '<b>' + names[occupant] + '</b></span>';
-      button.querySelector('.mark').innerHTML = tag + '<b class="vatName">' + vatName(id) +
-        '</b><span class="verb">' + note + '</span>';
-    });
-  }
-
-  function toolAction(type) {
-    return type === 'submit' ? {type,orderId:deliverable()?.id} : {type};
+  function prompt(i, last) {
+    if (isFinal()) return points(s.scores);
+    if (isBot()) return last ? describe(last.m) : '对方先选一缸。';
+    if (choice !== null) {
+      const x = E.from(choice), y = E.to(choice);
+      const verb = s.racks[i].includes(x) ? '有' + baseName(x) + '，点' : '先备' + baseName(x) + '，再点';
+      return verb + vatName(y) + '交「' + E.names[choice] + '」。';
+    }
+    if (level && !last) {
+      if (level.id === 1) return '落后 3 分，抢单还是留底布？';
+      if (level.id === 2) return '水獭换了底布，还走上次那手吗？';
+      return `落后 ${level.gap} 分，打平就能过关。`;
+    }
+    if (!s.racks[i].length) return '看客单左边的底色，选缸备布。';
+    return last ? describe(last.m) : '选缸染布，匹配的订单会自动交付。';
   }
 
   function paint() {
-    const bot = computerTurn(), locked = bot || game.winner !== null;
+    const i = s.moves % 2;
     paintSeats();
-    paintOrders(locked);
-    paintVats(locked);
-    for (const button of tools) {
-      const action = toolAction(button.dataset.action);
-      const reason = Indigo.why(game,action);
-      button.disabled = locked || Boolean(reason);
-      button.title = action.type === 'submit' && !action.orderId ? '需要与订单同色的干布' : reason;
-      button.classList.toggle('primaryAction',!button.disabled && (action.type === 'dry' ||
-        action.type === 'submit' || (action.type === 'rinse' && game.players[game.turn].color === 'muddy')));
-    }
-    $('reopen').hidden = game.winner === null;
-    $('whose').textContent = game.winner !== null ? names[game.winner] + '获胜' : '轮到' + names[game.turn];
-    $('hint').textContent = game.winner !== null ? game.scores.join(' ∶ ') :
-      bot ? '电脑正在挑选工序…' : Indigo.advice(game,game.turn,marked[game.turn]);
-    const latest = game.log.slice(-2).map(m => names[m.seat] + ' · ' + detail(m));
-    $('recent').textContent = latest.join('　 /　 ') || '点布样标记订单，点染缸开始染色';
-    $('history').disabled = !game.log.length;
+    paintMarket();
+    paintVats();
+    $('undo').disabled = isFinal() || !records.some(r => !alone() || r.m.i === left);
+    $('history').disabled = !records.length;
+    $('round').textContent = level ? `第 ${level.id} 关 · ${level.name}` : `第 ${Math.min(10, Math.floor(s.moves / 2) + 1)} / 10 轮`;
+    $('left').textContent = isFinal() ? '已收工' : level ? `还可选 ${Math.ceil((s.limit - s.moves) / 2)} 次` : side[0] + '先手';
+    $('whose').textContent = isFinal() ? side[E.winner(s)] + '胜' : '轮到' + side[i];
+    $('reopen').hidden = !isFinal();
+    $('hint').textContent = prompt(i, records.at(-1));
+    $('recent').textContent = records.length ? records.slice(-2).map(r => describe(r.m, true)).join('　/　') :
+      level ? `${tiers[level.tier].name} · 点布样看提示，点候单看顺序` : '两色底布可以同缸交单。每人 10 手，平分先手胜。';
   }
 
-  function cancelBot() {
-    clearTimeout(nextBot);
-    nextBot = null;
-  }
-
-  function queueBot() {
-    if (!computerTurn() || nextBot || document.hidden || dialogOpen()) return;
-    nextBot = setTimeout(() => {
-      nextBot = null;
-      if (computerTurn() && !document.hidden && !dialogOpen()) playAction(Indigo.bot(game));
-    },750);
-  }
-
-  // 动画只解释刚完成的动作，关闭动效或切换页面也不会阻塞回合。
-  function feedback(move, orderSlot) {
+  function animate(m, before) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const who = seats[move.seat];
-    const sample = who.querySelector('.cloth');
-    if (orderSlot >= 0) {
-      orders[orderSlot].animate([{opacity:.2,transform:'translateY(-16px)'},{}],{duration:320});
-      who.querySelector('strong').animate([{scale:1},{scale:1.4,color:'#fff'},{scale:1}],{duration:500});
-      return;
+    const bump = (el, scale) => el.animate([{scale:1}, {scale}, {scale:1}], {duration:385, easing:'ease-in-out'});
+    bump(vats[m.c], .94);
+    bump(seats[m.i].querySelector(m.earned ? 'strong' : '.base'), 1.18);
+    if (m.cost) bump(seats[1-m.i].querySelector('strong'), 1.25);
+    for (const o of m.hits) {
+      const el = orders[before.market.indexOf(o)];
+      el.animate([{opacity:.18, translate:'0 -14px'}, {}], {duration:440});
+      const r = el.getBoundingClientRect(), label = document.createElement('span');
+      label.className = 'float';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = E.names[o.code] + ' +' + o.price;
+      label.style.left = (r.x + r.width / 2) + 'px';
+      label.style.top = (r.y + r.height / 2) + 'px';
+      $('play').append(label);
+      const fly = label.animate([{translate:'0 6px', opacity:0}, {opacity:1, offset:.12},
+        {opacity:1, offset:.72}, {translate:'0 -2.7em', opacity:0}], {duration:850});
+      fly.onfinish = fly.oncancel = () => label.remove();
     }
-    if (!move.vat) {
-      sample.animate([{scale:1.6,opacity:.3},{}],{duration:320});
-      return;
-    }
-    const vat = vats.find(b => b.dataset.vat === move.vat);
-    vat.animate([{translate:'0 0'},{translate:'0 4px'},{translate:'0 0'}],{duration:230});
-    if (move.action.type === 'stay') return;
-    const tank = vat.getBoundingClientRect(), hand = sample.getBoundingClientRect();
-    const patch = sample.cloneNode();
-    patch.classList.add('transfer');
-    play.append(patch);
-    const atHand = {left:hand.left+hand.width/2+'px',top:hand.top+hand.height/2+'px',scale:.35,opacity:0};
-    const atVat = {left:tank.left+tank.width/2+'px',top:tank.top+tank.height*.27+'px',scale:.85,opacity:0};
-    const arc = {top:Math.min(hand.top,tank.top)-patch.offsetHeight*.6+'px',opacity:1,scale:1,rotate:'-12deg'};
-    const path = [atHand,arc,atVat];
-    const flight = patch.animate(move.action.type === 'dip' ? path : path.reverse(),{duration:360,easing:'ease-in-out'});
-    flight.onfinish = flight.oncancel = () => patch.remove();
   }
 
-  function playAction(action) {
-    if (!Indigo.can(game,action)) return;
-    const index = game.market.findIndex(o => o.id === action.orderId);
-    Indigo.act(game,action);
-    if (action.type === 'submit') {
-      marked = marked.map(id => id === action.orderId ? null : id);
-      marked[game.log.at(-1).seat] = null;
-    }
+  function cancel() {
+    clearTimeout(timer);
+    timer = 0;
+  }
+
+  function queue() {
+    if (timer || !isBot() || document.hidden || opened()) return;
+    timer = setTimeout(() => {
+      timer = 0;
+      if (isBot() && !document.hidden && !opened()) take(E.choose(s, depth()));
+    }, 960);
+  }
+
+  function take(c) {
+    const m = E.move(s, c);
+    if (!m) return;
+    const before = s;
+    s = E.play(s, c);
+    records.push({before, m, score:s.scores});
+    choice = null;
+    lockedUntil = alone() ? 0 : performance.now() + 260;
     paint();
-    effect(action.type);
-    if (game.winner !== null) finish();
-    else queueBot();
-    feedback(game.log.at(-1),index);
+    effect(m);
+    animate(m, before);
+    if (isFinal()) end();
+    else queue();
   }
 
-  function ask(title, text, accept, callback) {
-    $('askTitle').textContent = title;
-    $('askText').textContent = text;
-    $('accept').textContent = accept;
-    confirmed = callback;
-    $('confirm').showModal();
+  function tryVat(c) {
+    if (!s || isBot() || opened() || document.hidden || performance.now() < lockedUntil || isFinal()) return;
+    take(c);
   }
 
-  function request(action) {
-    if (!playerTurn() || !Indigo.can(game,action)) return;
-    const p = game.players[game.turn];
-    if (action.type === 'dip' && Indigo.vatChoice(game,action.vat).color === 'muddy') {
-      ask('这一步会染浊','再入' + vatName(action.vat) + '会得到浊褐，无法交单，只能漂洗。','仍要入缸',() => playAction(action));
-    } else if (action.type === 'rinse' && p.color !== 'muddy') {
-      ask('洗回素白？','漂洗会洗掉这匹布的' + colorName(p.color) + '色，消耗一回合。','确认漂洗',() => playAction(action));
-    } else playAction(action);
+  function cleanFx() {
+    all('.float').forEach(e => e.remove());
+    lockedUntil = 0;
   }
 
-  function openBook() {
-    $('entries').innerHTML = game.log.map((m,i) => '<li><span>' + (i+1) + '　' + names[m.seat] + '　' +
-      detail(m) + '</span><b>' + m.scores.join(' ∶ ') + '</b></li>').reverse().join('');
+  function rewind(index) {
+    cancel();
+    cleanFx();
+    s = records[index].before;
+    records.length = index;
+    choice = null;
+    paint();
+    updateActivity();
+    queue();
+  }
+
+  function undo() {
+    if (!s || opened() || isFinal() || $('undo').disabled) return;
+    const index = records.findLastIndex(r => !alone() || r.m.i === left);
+    if (index >= 0) rewind(index);
+  }
+
+  function book() {
+    cancel();
+    $('entries').innerHTML = records.map(({m, score}, i) =>
+      `<li><span>${i + 1}　${describe(m, true)}</span><b>${points(score)}</b></li>`).reverse().join('');
     $('book').showModal();
-    $('entries').scrollTop = 0;
+    $('book').scrollTop = $('entries').scrollTop = 0;
   }
 
-  function finish() {
-    const winner = game.winner;
-    $('medal').replaceChildren(seats[winner].querySelector('img').cloneNode());
-    $('winner').textContent = names[winner] + '获胜';
-    $('finalScore').textContent = names[0] + ' ' + game.scores[0] + ' ∶ ' + game.scores[1] + ' ' + names[1];
-    $('totals').textContent = '共 ' + game.log.length + ' 手　·　' + game.discard.length + ' 份订单';
+  function recap(won) {
+    if (level && won) {
+      if (level.id === 1) return '先留黄底。水獭交紫棠，另外两单涨到 4 分和 3 分。<b>一口茜缸交两单，拿 7 分。</b>';
+      if (level.id === 2) return '水獭手里也有靛底，先抢品红。等它用靛缸，再借缸交紫棠。<b>送它 1 分，自己拿 4 分。</b>';
+      const route = records.filter(r => r.m.i === left).map(r => vatName(r.m.c)).join(' → ');
+      return `<b>${level.name}</b><br>${route}<br>已过 ${progress.cleared.size} / ${levels.length} 关`;
+    }
+    if (retryAt >= 0) {
+      const {m, before} = records[retryAt];
+      if (level) {
+        const step = retryAt / 2 + 1;
+        if (level.id === 1) return m.c === 1 ? '急着交品红，水獭就能交涨价的紫棠。试试先留另一种底布。' : '两匹底布都能用茜缸收尾，看看双单的分数。';
+        if (level.id === 2) return retryAt === 0 ? '水獭也有靛底。等你备好黄底，它已经抢走品红。' : '借缸会送出 1 分，交掉紫棠能拿几分？';
+        const other = E.move(before, E.choose(before));
+        let lessonText;
+        if (other.hits.length === 2) lessonText = '找找能同时交两单的缸。';
+        else if (other.cost) lessonText = '借缸送出 1 分，算上交单能赚多少？';
+        else if (!other.earned) lessonText = '先看下一张客单需要哪种底布。';
+        else if (other.earned < m.earned) lessonText = '眼前分高的单，未必值得先交。';
+        else lessonText = '看看水獭的底布，它下一手能抢哪一单？';
+        return `第 ${step} 次你选了${vatName(m.c)}。<br><b>${lessonText}</b>`;
+      }
+      return `第 ${retryAt + 1} 手，你点了${vatName(m.c)}。<br>沿用本局的候单顺序和对手，<b>换一口缸还有机会反胜。</b>`;
+    }
+    const combos = records.filter(r => r.m.hits.length === 2).length;
+    const fees = records.filter(r => r.m.cost).length;
+    const best = records.reduce((r, n) => n.m.earned > r.m.earned ? n : r);
+    return `双单 ${combos} 次　·　借缸 ${fees} 次<br>` +
+      (best.m.earned ? '最高单手　' + describe(best.m) : '本局没有交付订单。');
+  }
+
+  function end() {
+    const w = E.winner(s), won = w === left, tie = s.scores[0] === s.scores[1];
+    const newClear = level && won && !progress.cleared.has(level.id);
+    if (level && won) progress.save(level.id, true);
+    const complete = newClear && progress.cleared.size === levels.length;
+    $('medal').replaceChildren(seats[w].querySelector('img').cloneNode());
+    $('winner').textContent = level ? complete ? '全 80 关通关' : won ? `第 ${level.id} 关通过` : '再推演一次？' : side[w] + '获胜';
+    $('finalScore').textContent = side[left] + ' ' + points(s.scores) + ' ' + side[1-left];
+    retryAt = alone() && !won ? E.replayPoint(records, left, depth()) : -1;
+    $('analysis').innerHTML = (tie ? '<b>平分，先手胜。</b><br>' : '') +
+      (lesson && won ? '<b>改招成功！</b><br>' : '') + recap(won);
+    $('replayPoint').hidden = retryAt <= 0;
+    if (retryAt > 0) $('replayPoint').textContent = level
+      ? `回到第 ${retryAt / 2 + 1} 次选缸` : `从第 ${retryAt + 1} 手重试　→`;
+    $('retry').textContent = level ? '重玩本关' : '同局重试';
+    returnToPicker = !!level && won && (level.id === levels.length || complete);
+    $('nextRound').textContent = !level ? '换先再来' : !won ? '再试一次' :
+      returnToPicker ? '返回选关' : `下一关 · ${level.id + 1}`;
+    $('retry').hidden = !!level && !won;
+    $('pickAgain').hidden = !level || returnToPicker;
     $('result').showModal();
-    window.ArcadeSolo?.active(false);
+    focus(retryAt > 0 ? $('replayPoint') : $('nextRound'));
+    $('result').scrollTop = 0;
+    updateActivity();
   }
 
-  function showBoard(visible) {
-    home.hidden = $('return').hidden = visible;
-    play.hidden = $('history').hidden = $('back').hidden = document.querySelector('.brand').hidden = !visible;
-    document.body.classList.toggle('inGame',visible);
-    window.ArcadeSolo?.active(visible);
+  function showBoard(on) {
+    $('home').hidden = $('return').hidden = on;
+    for (const el of [$('play'), $('back'), $('history'), $('undo'), document.querySelector('.brand')]) el.hidden = !on;
+    document.body.classList.toggle('inGame', on);
   }
 
-  function start() {
-    cancelBot();
-    $('result').close();
-    game = Indigo.start({mode});
-    marked = [null,null];
-    names = mode === 'solo' ? ['你','电脑'] : ['甲方','乙方'];
-    lastPress = null;
+  function launch(kind, lv = null, dealSeed = null, swap = 0) {
+    cancel();
+    cleanFx();
+    for (const id of ['picker', 'result', 'leave']) $(id).close();
+    mode = kind;
+    level = lv;
+    if (level) progress.save(level.id);
+    left = swap;
+    const foe = mode === 'apprentice' ? '学徒' : mode === 'master' ? '师傅' : '水獭';
+    side = display(alone() ? ['你', foe] : ['甲方', '乙方']);
+    seats = display(panels);
+    seed = dealSeed ?? (Math.random() * 4294967296 >>> 0);
+    s = E.start(seed, level);
+    choice = null;
+    records = [];
+    lesson = false;
+    retryAt = -1;
+    $('back').textContent = level ? '‹ 选关' : '‹ 菜单';
     showBoard(true);
     paint();
-    effect('select');
-    vats[0].focus({preventScroll:true});
+    updateActivity();
+    focus(vats.find(b => !b.disabled) || $('rules'));
+    queue();
+    effect();
   }
 
-  function menu() {
-    cancelBot();
-    play.querySelectorAll('.transfer').forEach(el => el.remove());
+  function menu(pick = false) {
+    cancel();
+    cleanFx();
     $('result').close();
+    $('leave').close();
+    s = null;
+    records = [];
     showBoard(false);
-    game = null;
-    $('start').focus({preventScroll:true});
+    updateActivity();
+    progress.read();
+    paintHome();
+    if (pick) {
+      focus($('selectLevel'));
+      openPicker(level.tier);
+    } else focus(level ? $('start') : document.querySelector('[data-mode="' + mode + '"]'));
   }
 
-  for (const b of modes) b.onclick = () => {
-    mode = b.dataset.mode;
-    for (const item of modes) {
-      item.setAttribute('aria-pressed',String(item === b));
-      item.classList.toggle('sel',item === b);
-    }
-    effect('select');
+  const retry = () => launch(mode, level, seed, left);
+  $('retry').onclick = retry;
+  $('nextRound').onclick = () => {
+    if (!level) launch(mode, null, null, 1 - left);
+    else if (E.winner(s) !== left) retryAt === 0 ? replay() : retry();
+    else if (returnToPicker) menu(true);
+    else launch('challenge', levels[level.id]);
   };
-  // 防止同屏交接时一次双击让两人连续操作；电脑交还回合时首击立即生效。
-  play.addEventListener('click',event => {
-    if (mode !== 'hotseat' || !playerTurn()) return;
-    const button = event.target.closest('button');
-    if (!button || !event.detail) return;
-    if (lastPress?.button === button && event.timeStamp - lastPress.time < 260) {
-      event.stopPropagation();
-      return;
-    }
-    lastPress = {button,time:event.timeStamp};
-  },true);
-  for (const btn of vats) btn.onclick = () => request(Indigo.vatChoice(game,btn.dataset.vat).action);
-  for (const btn of tools) btn.onclick = () => request(toolAction(btn.dataset.action));
-  for (const btn of orders) btn.onclick = () => {
-    if (!playerTurn()) return;
-    const orderId = btn.dataset.id;
-    const action = {type:'submit',orderId};
-    if (Indigo.can(game,action)) request(action);
-    else {
-      marked[game.turn] = marked[game.turn] === orderId ? null : orderId;
-      paint();
-      effect('select');
-    }
-  };
-
-  $('start').onclick = $('replay').onclick = start;
-  $('back').onclick = () => {
-    if (!game.log.length || game.winner !== null) menu();
-    else ask('返回菜单？','当前对局会结束，未交的布和得分不会保留。','返回菜单',menu);
-  };
-  $('menu').onclick = menu;
+  function replay() {
+    if (retryAt < 0 || !s || !isFinal()) return;
+    const last = records[retryAt].m;
+    $('result').close();
+    rewind(retryAt);
+    lesson = true;
+    $('hint').textContent = level ? `上次选了${vatName(last.c)}，试试另一口缸。` :
+      `第 ${retryAt + 1} 手，上次选了${vatName(last.c)}。`;
+    focus(vats.find(b => !b.disabled));
+  }
+  $('replayPoint').onclick = replay;
   $('reopen').onclick = () => $('result').showModal();
-  $('history').onclick = $('review').onclick = openBook;
-  $('closeBook').onclick = () => $('book').close();
-  $('cancel').onclick = () => $('confirm').close();
-  $('accept').onclick = () => {
-    const callback = confirmed;
-    confirmed = null;
-    $('confirm').close();
-    callback?.();
+  $('back').onclick = () => {
+    if (!records.length || isFinal()) return menu(!!level);
+    cancel();
+    $('leaveTitle').textContent = level ? '返回选关？' : '返回菜单？';
+    $('leaveText').textContent = level ? '离开后本关会重新开始，已过关记录保留。' : '本局进度会清空。';
+    $('yesLeave').textContent = level ? '返回选关' : '回菜单';
+    $('leave').showModal();
   };
-  $('confirm').addEventListener('close',() => { confirmed = null; });
-  $('rules').onclick = () => {
-    guide.showModal();
-    window.ArcadeSolo?.guide('#guideTitle','#guideClose');
-  };
-  $('guideClose').onclick = () => guide.close();
-  $('sound').onclick = () => {
-    soundOn = !soundOn;
-    paintSound();
-    if (soundOn) effect('select');
-  };
+  $('yesLeave').onclick = () => menu(!!level);
+  $('menu').onclick = () => menu();
+  $('pickAgain').onclick = () => menu(true);
 
-  window.addEventListener('keydown',event => {
-    if (!playerTurn() || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target.closest?.('#arcade-chat, input, textarea, select, [contenteditable=true]')) return;
-    const shortcut = {Digit1:vats[0],Digit2:vats[1],Digit3:vats[2],KeyD:tools[0],KeyQ:tools[1],KeyR:tools[2],KeyJ:tools[3]};
-    const button = shortcut[event.code];
-    if (!button || button.disabled) return;
-    event.preventDefault();
-    button.click();
+  for (const btn of all('[data-mode]')) btn.onclick = () => launch(btn.dataset.mode);
+  for (const btn of all('[data-close]')) btn.onclick = () => $(btn.dataset.close).close();
+  tiers.forEach((tier, i) => {
+    const btn = document.createElement('button');
+    btn.dataset.tier = i;
+    btn.onclick = () => paintPicker(i);
+    $('tiers').append(btn);
   });
-  window.addEventListener('arcade-pause',cancelBot);
-  window.addEventListener('pageshow',queueBot);
-  document.addEventListener('visibilitychange',() => document.hidden ? cancelBot() : queueBot());
-  document.addEventListener('close',queueBot,true);
-  window.ArcadeSolo?.track('board',() => {
-    if (!game) return null;
-    const m = game.log.at(-1);
-    return {mode:game.mode, scores:game.scores, turn:game.turn, winner:game.winner,
-      over:game.winner !== null, moves:game.log.length,
-      last:m && {seat:m.seat,action:m.action.type,piece:m.vat,to:m.color}};
+  $('selectLevel').onclick = () => openPicker(progress.current().tier);
+  $('start').onclick = () => launch('challenge', progress.current());
+  $('queue').onclick = showQueue;
+  $('history').onclick = $('review').onclick = book;
+  $('rules').onclick = () => {
+    cancel();
+    $('guide').showModal();
+    window.ArcadeSolo?.guide('#guideTitle', '#guideClose');
+  };
+  $('undo').onclick = undo;
+  $('sound').onclick = () => {
+    sound = !sound;
+    paintSound();
+    if (sound) effect();
+  };
+  orders.forEach((el, k) => el.onclick = () => {
+    if (!s || isBot() || isFinal() || opened()) return;
+    choice = choice === s.market[k].code ? null : s.market[k].code;
+    paint();
   });
+  vats.forEach((el, c) => el.onclick = () => tryVat(c));
+  window.addEventListener('keydown', e => {
+    if (!s || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || opened() ||
+        e.target.closest?.('#arcade-chat, input, textarea, select, [contenteditable=true]')) return;
+    if (/^Digit[123]$/.test(e.code)) tryVat(Number(e.code.slice(-1)) - 1);
+    if (e.code === 'KeyU') undo();
+  });
+  window.addEventListener('arcade-pause', cancel);
+  document.addEventListener('visibilitychange', () => document.hidden ? cancel() : queue());
+  document.addEventListener('close', queue, true);
+  window.addEventListener('pageshow', queue);
+  window.addEventListener('storage', () => {
+    if (s) return;
+    progress.read();
+    paintHome();
+    if ($('picker').open) paintPicker(Number($('tiers').querySelector('[aria-pressed=true]').dataset.tier));
+  });
+  window.ArcadeSolo?.track('board', () => {
+    if (!s) return null;
+    const m = records.at(-1)?.m;
+    return {
+      mode, level:s.level, turn:s.moves % 2, moves:s.moves, winner:E.winner(s), over:isFinal(), scores:s.scores,
+      board:[left, s.last, ...s.racks.flatMap(r => [r[0] ?? -1, r[1] ?? -1]),
+        ...s.market.flatMap(o => [o.code, o.price]), ...s.next],
+      last:m && {seat:m.i, action:'vat', piece:m.c, captures:m.hits.length}
+    };
+  });
+  paintHome();
 })();
