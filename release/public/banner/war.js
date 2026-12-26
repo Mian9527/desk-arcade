@@ -165,6 +165,16 @@ function orderView(g,v){
  return (choices.length?'<p>点亮框目标'+suggestions+'</p>':'')+
    '<div class="actions">'+here.reverse().map(actButton).join('')+back+'</div>';
 }
+function mission(g){
+ const panel=$('#mission'),b=g.bridge;
+ panel.hidden=!b;
+ if(!b)return;
+ const news=b.stage==='north'?'G3 北桥 · 先锋逼近':b.stage==='warning'?'G7 南桥 · 下轮敌援抵达':'南桥援军已到 · 严防突骑';
+ panel.innerHTML='<div class="head"><b>'+icon('shield')+' 战地任务</b><strong>'+g.round+' / 6 轮</strong></div>'+
+  '<div class="march">'+Array.from({length:6},(_,i)=>'<i class="'+(i<g.round-1?'held':i===g.round-1?'now':'')+'"></i>').join('')+'</div>'+
+  '<div>B5 主城 · 敌军落脚即败</div><div>额外 · E3 前哨村'+(b.saved?'未失守':'曾失守')+'</div>'+
+  '<div class="dispatchLine">'+icon('flag')+news+'</div>';
+}
 function updateHud(){
  const {game:g,users,me}=state;
  const myTurn=commandable(),v=viewState,auto=users.find(u=>u.seat===me)?.auto;
@@ -204,7 +214,16 @@ function grid(g,fresh){
  }
  g.tiles.forEach((k,p)=>{
    const u=R.unitAt(g,p),o=g.owner[p],b=squares.children[p];
-   const label=position(g,p)+' '+(o>=0?R.colors[o]:'')+R.terrain[k][0]+(u?' '+R.colors[u.side]+R.types[u.type].name+' '+u.hp+'血':'');
+   let marker='';
+   if(g.bridge){
+     const {home,village,stage,south,saved,arrivals}=g.bridge;
+     marker=p===home?'B5 主城':p===village?(saved?'E3 前哨':'曾失守'):
+       p===south&&stage==='warning'?'援军预警':'';
+     if(marker)b.dataset.mark=marker;else delete b.dataset.mark;
+     b.classList.toggle('signal',p===south&&stage==='warning');
+     b.classList.toggle('landing',g.round===3&&g.turn===0&&arrivals?.includes(p));
+   }
+   const label=position(g,p)+' '+(o>=0?R.colors[o]:'')+R.terrain[k][0]+(u?' '+R.colors[u.side]+R.types[u.type].name+' '+u.hp+'血':'')+(marker?' '+marker:'');
    if(b.ariaLabel!==label)b.ariaLabel=label;
  });
 }
@@ -227,11 +246,17 @@ function redrawRoom(prev,m){
  }
  const key=g.map+'|'+g.w+'|'+g.tiles.join('');
  if(key!==baseId){baseId=key;baseMap=A.ground(g)}
- grid(g,fresh);updateLineup();updateHud();
+ grid(g,fresh);mission(g);updateLineup();updateHud();
  if(fresh||prev?.game?.ply!==g.ply){
    const el=$('#turnNotice');
    el.textContent=commandable()?'第 '+g.round+' 轮 · 我方行动':g.players[g.turn].name+' 行动';
-   el.hidden=false;clearTimeout(turnTimer);turnTimer=setTimeout(()=>el.hidden=true,1150);
+   const signal=g.bridge&&commandable()&&(g.round===2||g.round===3);
+   if(signal){
+     el.textContent=g.round===2?'斥候急报 · 下轮南桥来敌':'南桥告急 · 赤旗援军抵达';
+     follow(g.bridge.south);
+   }
+   el.classList.toggle('urgent',!!signal);
+   el.hidden=false;clearTimeout(turnTimer);turnTimer=setTimeout(()=>el.hidden=true,signal?2300:1150);
    if(commandable())tone('turn');
  }
  if(m.ev&&changed){

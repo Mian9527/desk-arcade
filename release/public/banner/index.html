@@ -46,6 +46,7 @@
 </button>
 <input id="nick" placeholder="输入昵称" aria-label="昵称" autocomplete="off" maxlength="10">
 <button class="gold" data-do="solo"><i data-icon="sword"></i>单人出征</button>
+<button data-do="brief" class="campaign"><i data-icon="shield"></i><span><small>单人战役 · 双桥河谷</small>六回合守桥战</span><b>›</b></button>
 <div class="row"><button data-do="create"><i data-icon="flag"></i>创建房间</button><button data-do="joinBox"><i data-icon="enter"></i>加入房间</button></div>
 </div>
 </div>
@@ -62,6 +63,7 @@
 </div>
 <aside id="hud" class="panel">
   <div id="status"></div>
+  <div id="mission" hidden aria-live="polite"></div>
   <div id="orders"></div>
   <div id="tools"></div>
   <button id="record" data-do="record"></button>

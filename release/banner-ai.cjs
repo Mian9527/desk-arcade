@@ -44,7 +44,30 @@ function distances(g,u,targets){
 }
 // Evaluate complete move + action pairs, leaving paths and damage to the same
 // rule functions used to validate human orders. Computer never receives extra gold.
+function assault(g){
+  const {home,village,saved}=g.bridge;
+  let best=-Infinity,order={kind:'end'};
+  for(const u of g.units){
+    if(u.side!==1||u.done)continue;
+    const goal=saved&&u.type==='guard'&&R.dist(g,u.pos,village)<=5?village:home;
+    const route=distances(g,u,[goal]);
+    for(const [to] of R.paths(g,u)){
+      for(const a of R.actions(g,u,to)){
+        let score=-route[to]*11+R.defense(g,u,to)*.35;
+        if(to===home)score+=1000;
+        if(a.kind==='take'&&to===village)score+=180;
+        if(a.kind==='attack'){
+          const v=R.unitAt(g,a.target),{hit,back}=R.forecast(g,u,to,v);
+          score+=35+hit-back+(hit===v.hp?70:0)+(v.pos===home?90:0);
+        }
+        if(score>best){best=score;order={...a,id:u.id,to}}
+      }
+    }
+  }
+  return order;
+}
 function choose(g,random=Math.random){
+  if(g.bridge&&g.turn===1)return assault(g);
   const side=g.turn,army=g.units.filter(u=>u.side===side);
   const {castles}=R.estates(g,side);
   const enemies=g.units.filter(u=>!R.allied(g,side,u.side));
