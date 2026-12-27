@@ -1,0 +1,67 @@
+.museum-room #roomCover{object-position:68% 44%}
+.museum-room #entry.roomPanel,.museum-room #lobby.roomPanel{
+  background:linear-gradient(145deg,#0e303cf7,#041824fa);border:1px solid #deb270;border-radius:13px;
+  box-shadow:inset 0 0 0 5px #051822,inset 0 0 0 6px #b58b5373,0 24px 80px #0007}
+.museum-room #entry h1{font:900 clamp(36px,3.5vw,60px)/1.24 KaiTi,STKaiti,serif;letter-spacing:.1em;color:#ffe3a3}
+.museum-room #entry h1::after{content:'临江艺术博物馆　·　1–4 人推理';display:block;margin-top:12px;color:#b0d3dc;font:500 14px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:.1em}
+.museum-room #guide{width:min(92vw,690px);max-height:86dvh;overflow:auto}
+.museum-room #guide li{line-height:1.68}
+.museum-room #guide strong{margin-right:.6em}
+.museum-room #caseDesk,.museum-room #investigators,.museum-room #stage,.museum-room #players,.museum-room .heading,
+.museum-room.case-active:not(.case-closed) #panel,.museum-room.case-active #menu{display:none}
+.museum-room.case-active{height:100dvh;min-height:0;display:flex;flex-direction:column;background:#03141d}
+.museum-room.case-active>header{padding:6px 2vw;min-height:54px;max-width:none;width:100%;height:auto;flex:none;gap:10px;border-bottom:1px solid #d4ad6055;color:#f3dcac}
+.museum-room.case-active header strong{font-size:16px}
+.museum-room.case-active #roomNumber{font-size:14px}
+.museum-room.case-active #back,.museum-room.case-active nav button{color:#f9ebcb;background:#112d36;border:1px solid #8b805f}
+.museum-room:is(.case-active,.case-interrupted) #back{display:inline-flex;align-items:center;justify-content:center;
+  border-radius:9px;padding:6px 12px;min-height:44px;min-width:50px}
+.museum-room.case-active nav button{min-height:44px}
+.museum-room.case-active #investigators{display:flex;justify-content:center;gap:6px;flex:1;min-width:0}
+#investigators span{background:#153343;color:#b6d3dc;font-size:14px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:5px 12px;border-radius:5px;max-width:20ch}
+#investigators .self{background:#554120;color:#ffe19f}
+.museum-room.case-active main{display:block;flex:1;min-height:0;padding:0;width:100%;max-width:none;margin:0}
+.museum-room.case-active #match{display:flex;align-items:stretch;flex-direction:column;gap:0;width:100%;height:100%;max-width:none;padding:0;min-height:0;margin:0}
+.museum-room.case-active #caseDesk,.museum-room.case-active iframe{display:block;width:100%;border:0;flex:1;min-height:0;height:100%;background:#03141d}
+.museum-room.case-closed #panel{flex:none;min-height:0;padding:7px 12px;max-width:none;max-height:none;border-radius:0;background:#0d2732;color:#ffe0a3;border:0}
+.museum-room.case-closed #result{display:flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0;flex-wrap:wrap}
+.museum-room.case-closed #result button{width:auto;font-size:15px;padding:8px 15px;min-height:44px}
+.museum-room.case-closed #result #again{color:#2d1c0d;background:linear-gradient(#ffe29b,#cc9043);border-color:#f2c77b}
+.museum-room.case-closed #result button:not(.gold){color:#f5e7c9;background:#143946;border-color:#668388}
+.museum-room.case-closed #result button:hover:enabled{background:#ffdb8b;color:#231701;border-color:#e7ad45}
+.museum-room.case-closed #finish,.museum-room.case-closed #wait:empty{display:none}
+.museum-room.case-closed #wait{color:#f3ddb7}
+.museum-room.case-interrupted #match{display:block;max-width:510px}
+.museum-room.case-interrupted #menu,.museum-room.case-interrupted #again{display:none}
+.museum-room.case-interrupted #panel{padding:24px;border-radius:12px;border:1px solid #b28951;
+  color:#d9e8e8;background:linear-gradient(140deg,#113745,#051b25);box-shadow:0 10px 45px #0005}
+.museum-room.case-interrupted #result{padding-top:0;border:0}
+.museum-room.case-interrupted #finish{color:#ffdb91;font-size:1.2em}
+.museum-room.case-interrupted #wait{color:#b1d0da}
+.museum-room.case-interrupted #result button{color:#f2e5c8;background:#143946;border-color:#56828a}
+.museum-room.case-interrupted #result #lounge{color:#36200b;background:#ffd784}
+@media(max-width:850px){
+  .museum-room.case-active>header{flex-wrap:wrap;gap:5px;padding:3px 2vw}
+  .museum-room.case-active #investigators{order:4;flex-basis:100%;max-width:96vw}
+  #investigators span{font-size:12px;padding:3px 5px}
+  .museum-room.case-active #back{font-size:13px}
+  .museum-room.case-active #roomNumber{font-size:12px}
+  .museum-room.case-closed #result button{font-size:14px;padding:6px}
+}
+@media(max-width:500px){
+  .museum-room.case-active header strong{font-size:0;letter-spacing:0}
+  .museum-room.case-active #roomNumber{margin:0}
+}
+@media(max-height:480px){
+  .museum-room.case-active #investigators{display:none}
+  .museum-room.case-active>header{min-height:42px}
+}
+@media(max-width:900px) and (orientation:portrait){
+  body.museum-room:has(#entry:not([hidden])){background:linear-gradient(#051726,#092634 67%,#041823)}
+  .museum-room #gate:has(#entry:not([hidden])){display:flex;align-items:center;flex-direction:column;
+    justify-content:flex-start;min-height:0;padding-bottom:24px}
+  .museum-room #gate:has(#entry:not([hidden])) #roomCover{position:relative;inset:auto;z-index:0;flex:none;
+    width:100vw;height:auto;max-height:39dvh;aspect-ratio:1.52;object-position:79% 42%;
+    mask-image:linear-gradient(#000 82%,transparent)}
+  .museum-room #entry.roomPanel{position:relative;z-index:1;margin:-12px auto 0}
+}

@@ -199,7 +199,7 @@ blockquote{font:500 1.2em/1.85 var(--serif);margin:10px 0 0;color:var(--ivory)}
 .pin{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:6%;border-radius:50%;box-shadow:0 3px 6px #000;aspect-ratio:1}
 .pin .photo{width:100%;border:2px solid #ffcf82;border-radius:50%}
 .scrub{display:flex;align-items:center;gap:8px}
-.scrub input{flex:1;width:100%;min-width:0;cursor:pointer;min-height:44px}
+.scrub input{margin:0;flex:1;width:100%;min-width:0;cursor:pointer;min-height:44px}
 #locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #locations>span{display:grid;grid-template-columns:42px 1fr;align-items:center;column-gap:8px;font-size:.8em;color:var(--muted)}
 #locations b{color:var(--ivory);font-size:1.1em}
@@ -341,3 +341,93 @@ blockquote{font:500 1.2em/1.85 var(--serif);margin:10px 0 0;color:var(--ivory)}
   .museum #home .caseName{margin-top:0;font-size:18px}
   .museum #home .intro,.museum #home .plate{display:none}
 }
+/* Case drawer and northern annex. */
+.museum #home .casePick{display:flex;gap:10px;align-items:center;color:var(--brass);white-space:nowrap}
+.museum .casePick small{font-size:14px;color:var(--brass)}
+.museum #home .casePick select,.museum .travelTools select{
+  flex:1;min-width:0;min-height:46px;padding:7px 9px;background:#071e28;color:#ffefc2;border:1px solid #b59055;
+  font:600 17px/1.55 "Microsoft YaHei",sans-serif;border-radius:6px;cursor:pointer}
+.museum #home #intro{line-height:1.8;min-height:3.6em}
+.museum #play .annex .legend{left:74%;top:4%;font-size:.82em}
+.annex .compass{display:none}
+.annex .loc5{left:17%;top:19%;--w:23cqw;--h:14cqw;--dy:-2cqw}
+.annex .way5{left:33%;top:18%}
+.annex .spur{position:absolute;left:7%;top:4%;width:20%;height:22%;border:2px solid #d7a95d;
+  border-radius:15% 15% 7% 7%;box-shadow:inset 0 0 0 3px #40220f,inset 0 0 0 4px #eed5969c,inset 0 -9px 14px #020e13,0 5px 9px #0009;
+  background:radial-gradient(ellipse at 50% 14%,#ffd37677,transparent 44%),
+    linear-gradient(90deg,#856237 6%,#241f18 9% 11%,#be8b48 12% 13%,transparent 15% 85%,#be8b48 87% 88%,#241f18 89% 91%,#856237 94%),
+    repeating-linear-gradient(90deg,#122d36 0 9%,#846134 9% 10%)}
+.annex .spur:before{content:'';position:absolute;width:50%;aspect-ratio:1;left:25%;top:6%;border-radius:50%;
+  box-shadow:0 0 0 1px #110f09,0 3px 4px #030607,0 0 9px #e6a14f85;
+  background:radial-gradient(closest-side,#fff6c5 8%,#8b5624 14%,#efbf63 22%,#413223 27%,transparent 29% 59%,
+    #291b0f 61%,#e9be73 65%,#644121 70%,#11252a 79%,#996325 82%,#eec588 90%,#422918 96%,#e0b965),
+    repeating-conic-gradient(from 10deg,#1b2b29 0 27deg,#e7bc71 28deg 36deg,#47352b 37deg 45deg)}
+.annex .spur:after{content:'';position:absolute;left:100%;top:56%;width:78%;height:14%;border-block:2px solid #c28c48;
+  background:repeating-linear-gradient(90deg,#47250e 0 10%,#563616 11% 13%);box-shadow:0 4px 6px #000b}
+.museum .peopleTools,.travelTools{display:flex;gap:8px;margin:16px 0}
+.museum #sheet .peopleTools button{padding:5px 6px;flex:1}
+.museum #sheet button[aria-pressed=true]{background:#593e1e;color:#ffdb91;border-color:#d4b17b}
+.travelTools label{flex:1;display:grid;gap:4px}
+.museum .travelTools select{width:100%;font-size:16px;font-weight:500}
+#testMinute{margin:0;display:block;width:100%;min-height:44px;accent-color:var(--brass)}
+#depart,.museum #sheet #arrival{color:var(--brass)}
+.museum #play button[data-action^="star"]{color:#eab867}
+#teamBar{display:flex;align-items:center;gap:8px 1em;flex-wrap:wrap;color:var(--muted);font-size:.88em}
+#teamBar b{color:var(--brass)}
+.museum #teamBar button{margin-left:auto;color:var(--ice);padding:0 8px;background:#102d3a;border-color:#43717d;min-height:38px}
+#sharedPosts{display:grid;gap:6px}
+#sharedPosts article{padding:9px}
+.investigator .museum header{display:none}
+.investigator .museum #play{gap:9px}
+.investigator .museum #play .hud{padding-block:7px}
+.investigator .museum main{padding:6px 0 18px}
+.investigator .museum #play .plan{width:min(100%,max(410px,calc((100dvh - 489px)*1.333)))}
+@media(max-width:880px){
+  .museum #play .blueprint>.line{gap:0}
+  .museum #play .blueprint>.line button{padding:4px 6px}
+  .museum #play .annex .legend{font-size:11px}
+  .museum #play .annex .legend small{display:none}
+  .museum #play .annex .loc5{top:18%}
+  .museum .replay .annex .loc5{top:23%!important}
+  .museum .annex .way5{left:32%;top:17%}
+  .museum #play .caseTitle h2{font-size:clamp(16px,4vw,23px)}
+  .investigator .museum #play .plan{width:100%}
+  .museum #teamBar{font-size:13px}
+  .museum #play .blueprint>.line>div{display:flex;justify-content:space-between;flex:1;max-width:270px;min-width:195px}
+}
+@media(max-width:540px){
+  .museum .annex .spur{left:6%;width:21%}
+  .museum #play .annex .loc5{left:16%}
+  .museum #play .annex .way5{top:15%}
+  .museum #play .blueprint>.line>div{max-width:none}
+  .museum #play .annex .loc1{left:51%}
+  .museum #play .caseTitle h2{letter-spacing:.02em}
+  .museum .lead strong{white-space:nowrap}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .museum #home .casePick select{font-size:15px;min-height:39px}
+  .museum #home #fileStatus{display:none}
+  .museum #home .actions{gap:8px}
+  .museum #home .actions .primary{padding:8px 12px}
+}
+.agreement .compareVotes{display:grid;gap:4px;margin:0}
+.agreement .compareVotes>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:1em;
+  padding:13px 0;border-bottom:1px solid var(--fine)}
+.agreement .compareVotes dt{color:var(--muted)}
+.agreement .compareVotes dd{margin:0;overflow-wrap:anywhere}
+.agreement .compareVotes .different{color:var(--brass)}
+.agreement .compareVotes .same{color:var(--ice)}
+.agreement .voteEvidence{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.agreement article p{color:var(--ivory);margin:.6em 0}
+.museum #play .agreement .voteEvidence button{min-width:44px;background:#0d333d;border-color:#38676e}
+.museum #play .agreement .voteEvidence button:hover{background:#19505b}
+@media(max-width:540px){
+  .museum #play .agreement article .line{flex-wrap:wrap;gap:4px}
+  .agreement .compareVotes>div{gap:.55em}
+}
+.museum .finalTools{flex-wrap:wrap}
+.caseAudit details{border-top:1px solid var(--fine)}
+.caseAudit summary{cursor:pointer;color:var(--ivory);min-height:44px;padding:10px 0;line-height:1.6}
+.caseAudit summary small{float:right;margin-left:6px;color:var(--ice)}
+.caseAudit b,.museum #sheet .caseAudit .original p{color:var(--brass)}
+.caseAudit details[open]{display:flow-root}

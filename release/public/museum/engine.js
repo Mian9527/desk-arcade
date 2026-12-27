@@ -1,14 +1,14 @@
 'use strict';
 // Times are whole minutes relative to 20:00. Keep unrevealed records out of the UI and saved game.
 (function(root,factory){
-  if(typeof module==='object'&&module.exports)module.exports=factory();
-  else root.MuseumEngine=factory();
-})(globalThis,()=>{
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./cases.js'));
+  else root.MuseumEngine=factory(root.MuseumCases);
+})(globalThis,buildCase=>{
   const names=['顾遥','唐昊','陆川','沈宁'];
   const jobs=['文物修复师','展览助理','签约摄影师','安防主管'];
   const bios=['32 岁。负责保养展品，正与馆方协商修复事故赔偿。','27 岁。负责布展和印刷，最近多次向同事借钱。','36 岁。曾因私售未公开的展品照片受到警告。','41 岁。持有维护权限，已经递交辞呈。'];
   const methods=['电子授权','机械钥匙','检修开启'];
-  const rooms=['银厅','北大厅','东修复室','西摄影棚','地下设备室'];
+  const rooms=['银厅','北大厅','东修复室','西摄影棚','地下设备室','典藏库'];
   const distances=[0,2,4,3,5];
   const time=n=>n<0?'19:'+String(60+n).padStart(2,'0'):'20:'+String(n).padStart(2,'0');
   const groups={
@@ -25,17 +25,42 @@
       return {id,label,room:sites[g]?.[i]??-1,cost:['B5','C1','C3'].includes(id)?2:1,needs:gates[id]||[]};
     }));
   }
-  function create(){
+  const files=[
+    {id:'silver',title:'消失的银潮',theme:'校准时钟',intro:'闭馆后，古银币不翼而飞。两台设备记录的是同一分钟吗？'},
+    {id:'badge',title:'雾蓝通行证',theme:'辨认持卡人',intro:'夜场只放行过一张卡。胸针失踪后，两个人都说自己没拿过它。'},
+    {id:'spare',title:'第三把钥匙',theme:'还原往返',intro:'馆藏金印失窃，三把钥匙却都在原位。谁有时间走完借还的路？'},
+    {id:'night',title:'夜班档案',theme:'动态案件',intro:'每次从新生成的失窃案开始。人员、路线、证物和作案条件随案变化。'}
+  ];
+  const modes={relaxed:6,normal:4,expert:2};
+  function create(id='silver',seed=1,mode='normal'){
+    if(id===0)id='silver';
+    if(!files.some(f=>f.id===id)||!Object.hasOwn(modes,mode)||typeof mode!=='string'||
+      !Number.isSafeInteger(seed)||seed<1||seed>0xffffffff)throw Error('案卷编号无效');
     const statements=['20:08 到 20:16 我都在东修复室，没去过银厅。','闭馆后我在北大厅整理宣传册，没去过东修复室。','我在西摄影棚调试设备，有人能证明。','我去地下设备室检查故障，起初以为又是误报。'];
     const people=names.map((name,i)=>({name,job:jobs[i],bio:bios[i],say:statements[i]}));
     const s={title:'消失的银潮',people,items:catalogue(),points:12,log:[],result:null};
-    silver(s);
+    s.id=id;
+    if(id==='silver'){
+      Object.assign(s,{budget:12,travel:distances,span:[-5,18],start:-5,mode:'normal'});
+      silver(s);
+    }else{
+      s.seed=id==='night'?seed:1;
+      s.mode=id==='night'?mode:'normal';
+      buildCase(s,{rooms,time,methods,names,at,add:writer(s)});
+      const plans=routes(s);
+      const [only,...rest]=solve(s,s.items.map(i=>i.id));
+      if(!only||rest.length||Object.keys(only).some(k=>only[k]!==s.truth[k])||plans.length<2)
+        throw Error('案卷未通过校验');
+      s.points=s.budget=plans[0].cost+modes[s.mode];
+      if(!hasIndependentRoutes(plans,s.budget))throw Error('预算内缺少独立的取证路线');
+    }
     return s;
   }
   function view(s){
     const {title,people,points,log,result}=s;
     const items=s.items.map(({id,label,room,cost,needs})=>({id,label,room,cost,needs,locked:!!needs.length&&!needs.some(k=>log.some(l=>l.id===k))}));
-    return {title,people,points,items,log,result,brief:s.brief,object:s.object,number:s.number,alarm:s.alarm};
+    return {id:s.id,title,people,points,items,log,result,travel:s.travel,span:s.span,budget:s.budget,mode:s.mode,
+      start:s.start,rule:s.rule,opening:s.opening,brief:s.brief,object:s.object,number:s.number,alarm:s.alarm};
   }
 
   function inspect(s,id,extra){
@@ -100,30 +125,136 @@
     add('E4','中央队列回执与银币离柜时唯一一次重量骤降绑定。标准接收时间 20:13，传输恰好用了 1 分钟。',[13],{when:13-1});
   }
 
-  function solve(s,ids){
-    const facts=s.items.filter(i=>ids.includes(i.id)).flatMap(i=>i.facts);
-    const answers=[], methodsLeft=[0,1,2].filter(h=>facts.every(f=>
-      (f.how===undefined||f.how===h)&&f.exclude!==h));
-    const observations=facts.filter(f=>f.at).map(f=>f.at);
-    const clock=facts.find(f=>f.offset!==undefined);
-    const film=facts.find(f=>f.film!==undefined);
-    if(clock&&film)facts.push({when:film.film-clock.offset});
-    for(let t=-5;t<=18;t++){
-      if(facts.some(f=>f.when!==undefined&&f.when!==t||
-          f.window&&(t<f.window[0]||t>f.window[1])||
-          f.only&&t>=f.only[0]&&t<=f.only[1]&&t!==f.only[2]))continue;
-      for(let who=0;who<4;who++){
-        if(observations.some(([p,r,a,b])=>p===who&&t>a-distances[r]&&t<b+distances[r]))continue;
-        for(const how of methodsLeft)answers.push({who,when:t,how});
+  function distance(travel,r,k){
+    if(r===k)return 0;
+    if((r===5&&k===1)||(r===1&&k===5))return travel[5]-travel[1];
+    return travel[r]+travel[k];
+  }
+
+  // A contradiction can require two exhibits. Never treat one half of a
+  // calibration, a custody chain or a key journey as the whole observation.
+  function constraints(s,ids){
+    const rules=[],facts=[];
+    s.items.forEach((item,i)=>{
+      if(!ids||ids.includes(item.id))for(const fact of item.facts)facts.push({...fact,bit:1<<i});
+    });
+    const add=(mask,reject)=>rules.push({mask,reject});
+    const incompatible=([,r,a,b],room,t)=>{
+      const d=distance(s.travel,r,room);
+      return t>a-d&&t<b+d;
+    };
+    for(const f of facts){
+      const bit=f.bit;
+      if(f.how!==undefined)add(bit,(p,t,h)=>h!==f.how);
+      if(f.exclude!==undefined)add(bit,(p,t,h)=>h===f.exclude);
+      if(f.when!==undefined)add(bit,(p,t)=>t!==f.when);
+      if(f.window)add(bit,(p,t)=>t<f.window[0]||t>f.window[1]);
+      if(f.only)add(bit,(p,t)=>t>=f.only[0]&&t<=f.only[1]&&t!==f.only[2]);
+      if(f.at)add(bit,(p,t)=>p===f.at[0]&&incompatible(f.at,0,t));
+      if(f.film!==undefined)for(const g of facts)if(g.offset!==undefined)
+        add(bit|g.bit,(p,t)=>t!==f.film-g.offset);
+      if(f.received!==undefined)for(const g of facts)if(g.delay!==undefined)
+        add(bit|g.bit,(p,t)=>t!==f.received-g.delay);
+      if(f.pass)for(const g of facts)if(g.custody)
+        add(bit|g.bit,p=>!g.custody[f.pass].includes(p));
+      if(f.key){
+        const [take,back]=f.key;
+        add(bit,(p,t,h)=>h===1&&(t<take+s.travel[5]||t>back-s.travel[5]));
+        for(const g of facts)if(g.at&&(incompatible(g.at,5,take)||incompatible(g.at,5,back)))
+          add(bit|g.bit,(p,t,h)=>h===1&&p===g.at[0]);
       }
     }
+    return rules;
+  }
+  function candidates(s,visit){
+    for(let t=s.span[0];t<=s.span[1];t++)for(let p=0;p<4;p++)for(let h=0;h<3;h++)visit(p,t,h);
+  }
+  function solve(s,ids){
+    const rules=constraints(s,ids),answers=[];
+    candidates(s,(who,when,how)=>{
+      if(!rules.some(r=>r.reject(who,when,how)))answers.push({who,when,how});
+    });
     return answers;
+  }
+
+  // Compute the antichain of feasible proofs. Each alternate answer must
+  // be refuted by at least one mask. Expand follow-up prerequisites first.
+  const cache=new WeakMap();
+  function minimal(masks){
+    const out=[];
+    for(const m of [...new Set(masks)].sort((a,b)=>a-b)){
+      if(!out.some(k=>(k&m)===k))out.push(m);
+    }
+    return out;
+  }
+  function routes(s){
+    if(cache.has(s))return cache.get(s);
+    const requirements=new Map(),rules=constraints(s);
+    for(const rule of rules){
+      let variants=[rule.mask];
+      s.items.forEach(({needs},i)=>{
+        if(needs.length&&(rule.mask&(1<<i)))variants=variants.flatMap(m=>
+          needs.map(key=>m|(1<<s.items.findIndex(x=>x.id===key))));
+      });
+      rule.variants=variants;
+    }
+    let possible=0;
+    candidates(s,(p,t,h)=>{
+      const hits=[];
+      for(const r of rules)if(r.reject(p,t,h))hits.push(...r.variants);
+      if(!hits.length)possible++;
+      else requirements.set(hits.join(','),hits);
+    });
+    if(possible!==1)throw Error('案卷不具备唯一解');
+    let paths=[0];
+    for(const clause of [...requirements.values()].sort((a,b)=>a.length-b.length)){
+      const next=[];
+      for(const m of paths){
+        if(clause.some(k=>(m&k)===k))next.push(m);
+        else for(const k of clause)next.push(m|k);
+      }
+      if(next.length!==paths.length)paths=minimal(next);
+      else paths=next;
+    }
+    const result=minimal(paths).map(mask=>{
+      const items=s.items.filter((item,i)=>mask&(1<<i));
+      return {ids:items.map(x=>x.id),cost:items.reduce((n,x)=>n+x.cost,0)};
+    }).sort((a,b)=>a.cost-b.cost);
+    cache.set(s,result);
+    return result;
+  }
+  function hasIndependentRoutes(plans,budget){
+    const eligible=plans.filter(plan=>plan.cost<=budget);
+    return eligible.some((a,i)=>eligible.some((b,j)=>j>i&&b.ids.every(id=>!a.ids.includes(id))));
+  }
+  function remaining(s){
+    const have=new Set(s.log.map(l=>l.id));
+    let best={cost:Infinity};
+    for(const plan of routes(s)){
+      const ids=plan.ids.filter(id=>!have.has(id));
+      const cost=ids.reduce((n,id)=>n+s.items.find(x=>x.id===id).cost,0);
+      if(cost<best.cost)best={ids,cost,example:plan.ids};
+    }
+    return best;
+  }
+  function hint(s,level){
+    if(!Number.isInteger(level)||level<1||level>3||s.result)throw Error('提示不可用');
+    const {ids,cost}=remaining(s);
+    if(!cost)return '已归档的材料足够推理。请把能共同排除其他可能的原件列入指认。';
+    const i=s.items.find(i=>ids.includes(i.id)&&(!i.needs.length||i.needs.some(k=>s.log.some(l=>l.id===k))));
+    const topic=i.facts.some(f=>f.at)?'比对本人被拍到的地点与最短通行时间，去程、返程都要算。':
+      i.facts.some(f=>f.pass||f.custody)?'分开核对用过的通行卡和可能拿到这张卡的人。':
+      i.facts.some(f=>f.key)?'一次借还要走完整个来回，别只算到银厅的一程。':
+      i.facts.some(f=>f.how!==undefined||f.exclude!==undefined)?'核实三种开柜方式各自会留下什么记录。':
+      '把设备记录换成标准时间。发现、接收警报和取走展品可能在不同分钟。';
+    return level===1?topic:level===2?topic+' 可再查'+({A:'影像',B:'记录',C:'物证',D:'询问',E:'追问'})[i.id[0]]+'。':
+      '可以先查「'+i.id+' '+i.label+'」，消耗 '+i.cost+' 点。沿当前最省的路线还需 '+cost+' 点（含这次）。';
   }
 
   function validate(s,r){
     const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
     if(s.result||!r||typeof r!=='object'||Object.keys(r).length!==4||
-       !integer(r.who,0,3)||!integer(r.when,-5,18)||!integer(r.how,0,2)||
+       !integer(r.who,0,3)||!integer(r.when,...s.span)||!integer(r.how,0,2)||
        !Array.isArray(r.cite)||r.cite.length>s.log.length||new Set(r.cite).size!==r.cite.length||
        !r.cite.every(id=>s.log.some(x=>x.id===id)))throw Error('请核对指认内容和已归档的证据');
     return {who:r.who,when:r.when,how:r.how,cite:[...r.cite]};
@@ -138,18 +269,28 @@
     const score=Math.max(0,parts.reduce((a,b)=>a+b)-cost);
     const rank=!matches[0]?'D':score===100&&s.points>=2?'S':score>=90?'A':score>=75?'B':score>=60?'C':'D';
     const gaps=['who','when','how'].map((k,i)=>possible.some(x=>x[k]!==s.truth[k])?['作案者','时间','手法'][i]:null).filter(Boolean);
-    s.result={truth:s.truth,report,score,cost,rank,parts,gaps,events:s.events,explain:s.explain,
-      paths:s.paths,all:s.items.map(({id,label,text})=>({id,label,text}))};
+    // Only reveal a competing reconstruction after locking the report.
+    const mismatch=x=>['who','when','how'].filter(k=>x[k]!==s.truth[k]).length;
+    const others=possible.filter(mismatch).sort((x,y)=>mismatch(x)-mismatch(y)||
+      Math.abs(x.when-s.truth.when)-Math.abs(y.when-s.truth.when));
+    const plan=remaining(s);
+    const audit={count:possible.length,counterexample:others[0]||null,extra:plan.cost,example:[...plan.example]};
+    s.result={truth:s.truth,report,score,cost,rank,parts,gaps,audit,events:s.events,explain:s.explain,
+      after:s.after||s.events[0][2]+s.events[3][2],paths:s.paths,all:s.items.map(({id,label,text})=>({id,label,text}))};
     return s.result;
   }
 
 
   function save(s){
-    return {version:1,ids:s.log.map(x=>x.id),report:s.result?.report??null};
+    const data={version:1,ids:s.log.map(x=>x.id),report:s.result?.report??null};
+    if(s.id!=='silver')Object.assign(data,{version:2,id:s.id,seed:s.seed,mode:s.mode});
+    return data;
   }
   function restore(record){
-    const s=create();
-    if(record?.version!==1||!Array.isArray(record.ids)||record.ids.length>s.items.length)throw Error('案卷存档无效');
+    if(![1,2].includes(record?.version)||!Array.isArray(record.ids)||record.ids.length>24)throw Error('案卷存档无效');
+    if(record.version===2&&(!['badge','spare','night'].includes(record.id)||!Number.isSafeInteger(record.seed)||
+      !Object.hasOwn(modes,record.mode)))throw Error('案卷存档无效');
+    const s=record.version===1?create():create(record.id,record.seed,record.mode);
     for(const id of record.ids){
       const cost=s.items.find(i=>i.id===id)?.cost;
       inspect(s,id,Math.max(0,cost-Math.max(0,s.points)));
@@ -166,5 +307,5 @@
     return {room:null,from,to,progress:(t-start)/(end-start)};
   }
 
-  return {create,view,inspect,solve,close,time,methods,rooms,distances,save,restore,position};
+  return {files,create,view,inspect,solve,close,validate,time,methods,rooms,distances,distance,save,restore,position,routes,hasIndependentRoutes,remaining,hint};
 });

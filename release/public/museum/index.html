@@ -12,6 +12,7 @@
 <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
 <script defer src="/solo.js"></script>
 <script defer src="/arcade-new.js"></script>
+<script defer src="cases.js"></script>
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
 </head>
@@ -27,8 +28,11 @@
     <div class="menu">
       <h1>闭馆疑云</h1>
       <div class="plate"><span>临江艺术博物馆</span><i></i><span>单人推理</span></div>
-      <div class="caseName"><small>M–001</small>消失的银潮</div>
-      <p class="intro">闭馆十三分钟后，警报响了。<br>展柜完好，红绒上只剩一道圆痕。<br>馆内的四个人，谁动过那枚银币？</p>
+      <label class="casePick"><small>选择案卷</small><select id="casePicker" aria-label="选择案卷"></select></label>
+      <label class="casePick" id="modeRow" hidden><small>新案预算</small><select id="difficulty" aria-label="新案预算">
+        <option value="normal">普通 · 余量 4 点</option><option value="relaxed">宽松 · 余量 6 点</option><option value="expert">严谨 · 余量 2 点</option>
+      </select></label>
+      <p id="intro" class="intro">闭馆十三分钟后，警报响了。<br>展柜完好，红绒上只剩一道圆痕。<br>馆内的四个人，谁动过那枚银币？</p>
       <div class="actions">
         <button class="primary" id="resume" hidden>继续调查</button>
         <button class="primary" id="start">开始调查</button>
@@ -38,21 +42,23 @@
   </section>
   <section id="play" hidden>
     <div class="hud panel">
-      <div class="caseTitle"><small>M–001</small><h2>消失的银潮</h2></div>
+      <div class="caseTitle"><small id="number">M–001</small><h2 id="caseTitle">消失的银潮</h2></div>
       <div id="meter" role="status"></div>
       <div id="views" role="group" aria-label="调查工具"></div>
     </div>
+    <div id="teamBar" hidden></div>
     <div id="desk"></div>
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle">闭馆疑云 · 玩法</h2>
   <ul>
-    <li><strong>目标</strong>四人中仅一人亲手取走银币，没有同伙。查清是谁、哪一分钟取走、怎样开柜，并用已取得的证据排除其他可能。</li>
-    <li><strong>查案</strong>点地图按区域查，或按影像、记录、物证、询问、追问找资料。初步口供、回看和笔记免费。确认新调查才扣 1 或 2 点。用完 12 点仍可追加，每超出 1 点扣 5 分。</li>
-    <li><strong>核时与通行</strong>按整分钟推理，区域内操作不另计时。双向通道数字为最短分钟数，外围之间必经银厅，没有捷径。口供可能失实，工作卡可转借，设备可能有固定时差。证据册里可试调时间，不会改写原件。</li>
-    <li><strong>开柜</strong>仅能电子授权、用机械钥匙或破坏背部一次性封条检修开启。案发前后没有暴力破坏。调查范围为 19:55 封柜到 20:18 发现失窃。</li>
-    <li><strong>指认与评分</strong>人物 30、时间 20、手法 20。三项正确且所选证据能唯一证明结论，再得 30 分。满分余 2 点以上为 S，90 分起 A，75 分起 B，60 分起 C，更低或指错人为 D。最终确认才揭晓，可逐分钟回放。</li>
+    <li><strong>目标</strong>四人中只有一人亲自开柜取走展品。选一份案卷，找出作案者、实际取走的分钟和手法，勾选足以排除其他可能的证据。</li>
+    <li><strong>调查</strong>点地图筛选材料，点人物看免费口供。新调查花 1 或 2 点，回看和提示免费。首案 12 点，其余按最低破案成本增加余量。点数不足时可追加，每多用 1 点扣 5 分。</li>
+    <li><strong>通行与时钟</strong>地图数字是双向最短分钟，等于路程也算可达。典藏库只连北大厅，其余区域之间必经银厅。区域内操作不另计时。口供可能失实。只有银厅画面可能有固定时差，证据册可试算，原件保留。</li>
+    <li><strong>开柜</strong>展柜仅开过一次，只能电子授权、用机械钥匙或破坏一次性封条检修开启。各案特殊条件见「案情与规则」。</li>
+    <li><strong>整理</strong>点「推演台」估算路程，拖动滑块试排时间。证据册可以标星、固定对照、记笔记。单人各案分别自动保存，夜班档案每次新开换案。</li>
+    <li><strong>指认与评分</strong>人物 30、时间 20、手法 20。三项正确且所选证据能唯一证明结论，再得 30 分。满分且至少余 2 点为 S，90 分起 A，75 分起 B，60 分起 C，更低或指错人为 D。最终确认才揭晓，可逐分钟回放。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

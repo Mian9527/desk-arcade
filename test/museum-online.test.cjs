@@ -1,0 +1,144 @@
+'use strict';
+const assert=require('node:assert/strict'),test=require('node:test');
+const {OnlineRooms}=require('../release/online-room.cjs');
+const games=require('../release/online-games.cjs');
+const E=require('../release/public/museum/engine.js');
+const socket=()=>({service:'museum',readyState:1,bufferedAmount:0,send(data){this.last=JSON.parse(data)}});
+function setup(t,n=2,caseId='silver'){
+  assert.ok(games.museum,'需要合作房间');
+  const rooms=new OnlineRooms('museum',games.museum),u=Array.from({length:n},socket);
+  t.after(()=>rooms.close());
+  const op=(i,op,extra={})=>rooms.message(u[i],{op,rev:u[i].last?.rev,...extra});
+  op(0,'create',{name:'馆长',opts:{caseId}});
+  const code=u[0].last.code;
+  for(let i=1;i<n;i++)op(i,'join',{name:'调查员'+i,code});
+  const get=i=>u[i].last.game.inquiry;
+  const act=(i,action,fields={},rev=u[i].last.rev)=>op(i,'answer',{rev,data:{round:get(i).round,version:get(i).version,action,...fields}});
+  return {u,rooms,op,code,get,act};
+}
+test('二至四人独立调查，共享行动力，阻止越权、重复与过期操作',t=>{
+  for(let n=1;n<=4;n++){
+    const {rooms,u,op,act,get,code}=setup(t,n,'night');
+    if(n===1){assert.throws(()=>op(0,'start'));continue}
+    assert.throws(()=>op(1,'settings',{opts:{caseId:'silver'}}));
+    assert.throws(()=>op(0,'settings',{opts:{caseId:'invalid'}}));
+    if(n===4)assert.throws(()=>rooms.message(socket(),{op:'join',code,name:'第五人'}));
+    assert.throws(()=>op(1,'start'));
+    op(0,'start');
+    assert.throws(()=>rooms.message(socket(),{op:'join',code,name:'中途加入'}));
+    const before=get(0).view,rev=u[1].last.rev;
+    assert.doesNotMatch(JSON.stringify(get(0)),/"(truth|seed|facts|paths|explain|events|custody|after|routes)"/);
+    assert.throws(()=>act(0,'buy',{id:'E2',extra:0}));
+    assert.throws(()=>act(0,'buy',{id:'A1',extra:0,seat:1}));
+    assert.throws(()=>act(0,'buy',{id:'A1',round:0,extra:0}));
+    assert.throws(()=>act(0,'buy',{id:'A1',version:99,extra:0}));
+    assert.throws(()=>act(0,'buy',{id:'A1',extra:2}));
+    act(0,'suggest',{id:'A1'});
+    assert.equal(get(1).suggestions[0],'A1');
+    act(1,'buy',{id:'A1',extra:0},rev);
+    assert.equal(get(0).suggestions[0],null);
+    assert.throws(()=>act(0,'buy',{id:'A1',extra:0}));
+    assert.throws(()=>act(1,'buy',{id:'A2',extra:0},rev));
+    assert.equal(get(0).view.points,before.points-1);
+    assert.deepEqual(get(n-1).view,get(0).view);
+    assert.throws(()=>act(1,'post',{id:'A2'}));
+    act(1,'post',{id:'A1'});
+    assert.equal(get(0).pins[1],'A1');
+    act(1,'hint',{level:2});
+    assert.ok(get(1).tip&&!get(0).tip);
+  }
+});
+test('独立指认，全部提交才显示分歧，同意同一份报告才结案和再开',t=>{
+  for(let count=2;count<=4;count++){
+    const {op,act,get,u}=setup(t,count,'spare');
+    op(0,'start');
+    const s=E.create('spare'),ids=E.routes(s)[0].ids;
+    const report={...s.truth,cite:ids};
+    assert.throws(()=>act(0,'ballot',{report}));
+    ids.forEach((id,i)=>act(i%count,'buy',{id,extra:0}));
+    act(0,'ballot',{report});
+    assert.deepEqual(get(0).mine,report);
+    assert.equal(get(1).mine,null);
+    assert.equal(get(1).reports,null);
+    assert.doesNotMatch(JSON.stringify(get(1)),/"who"|"cite"|"how"|"when"/);
+    assert.throws(()=>act(0,'endorse',{index:0}));
+    for(let i=1;i<count;i++)act(i,'ballot',{report:{...report,who:0}});
+    assert.equal(get(0).reports.length,count);
+    act(1,'endorse',{index:1});
+    act(0,'withdraw');
+    assert.deepEqual(get(0).endorsements,Array(count).fill(null));
+    assert.equal(get(0).reports,null);
+    act(0,'ballot',{report});
+    assert.throws(()=>act(0,'endorse',{index:count}));
+    act(1,'endorse',{index:1});
+    for(let i=0;i<count;i++)if(i!==1)act(i,'endorse',{index:0});
+    assert.equal(u[0].last.game.phase,'play');
+    act(1,'endorse',{index:0});
+    assert.ok(u.every(x=>x.last.game.phase==='end'));
+    assert.equal(get(1).view.result.score,100);
+    assert.equal(get(1).view.result.paths.length,4);
+    assert.throws(()=>act(1,'buy',{id:'C4',extra:0}));
+    const prior=get(1).match;
+    op(0,'again');
+    assert.notEqual(get(0).match,prior);
+    assert.equal(get(0).view.log.length,0);
+    assert.deepEqual(get(1).voted,Array(count).fill(false));
+  }
+});
+test('掉线冻结、原座位恢复、旧连接失效、离开不公开未结真相并回收',t=>{
+  const {u,rooms,op,act,get,code}=setup(t,3);
+  op(0,'start');
+  act(2,'buy',{id:'B3',extra:0});
+  act(1,'ballot',{report:{who:2,when:3,how:1,cite:['B3']}});
+  const ticket=u[1].last.ticket,old=u[1];
+  rooms.logout(old);
+  assert.throws(()=>act(2,'buy',{id:'B5',extra:0}),/重连/);
+  u[1]=socket();op(1,'resume',{ticket});
+  assert.equal(get(1).mine.who,2);
+  assert.deepEqual(get(0).view.log.map(x=>x.id),['B3']);
+  const replaced=u[1];u[1]=socket();op(1,'resume',{ticket});
+  assert.equal(replaced.last.type,'gone');
+  assert.equal(replaced.cabinet,null);
+  act(0,'buy',{id:'B5',extra:0});
+  assert.equal(get(1).mine,null);
+  op(0,'leave');
+  assert.equal(u[1].last.game.phase,'end');
+  assert.equal(u[1].last.host,true);
+  assert.equal(get(1).view.result,null);
+  op(1,'lobby');op(1,'leave');op(2,'leave');
+  assert.equal(rooms.rooms.has(code),false);
+  const late=socket();rooms.message(late,{op:'resume',ticket});assert.equal(late.last.type,'gone');
+});
+
+test('房主掉线保留座位 30 秒，过期票据失效且未结案不显示答案',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const {rooms,op,u,get,code}=setup(t,2,'badge');
+  op(0,'start');
+  const ticket=u[0].last.ticket;
+  rooms.logout(u[0]);
+  t.mock.timers.tick(29999);
+  assert.equal(u[1].last.users.length,2);
+  assert.equal(u[1].last.game.phase,'play');
+  t.mock.timers.tick(1);
+  assert.equal(u[1].last.users.length,1);
+  assert.equal(u[1].last.host,true);
+  assert.equal(u[1].last.game.phase,'end');
+  assert.equal(get(1).view.result,null);
+  const gone=socket();rooms.message(gone,{op:'resume',ticket});
+  assert.equal(gone.last.type,'gone');
+  op(1,'leave');assert.equal(rooms.rooms.has(code),false);
+});
+test('新证据入卷后不能重用旧意见或完成过期确认',t=>{
+  const {op,act,get}=setup(t);
+  op(0,'start');
+  const report={who:1,when:6,how:0,cite:[]};
+  for(let n=0;n<2;n++)act(n,'ballot',{report});
+  const {round,version}=get(0);
+  act(1,'endorse',{index:0});
+  act(0,'buy',{id:'C2',extra:0});
+  assert.ok(get(1).voted.every(v=>!v));
+  assert.ok(get(1).endorsements.every(v=>v===null));
+  assert.throws(()=>act(0,'endorse',{index:0,version,round}));
+  assert.throws(()=>act(1,'ballot',{report,round,version}));
+  assert.equal(get(1).view.result,null);
+});
