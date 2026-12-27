@@ -1,0 +1,84 @@
+body.reef{--accent:#10a3af;--scene:url('/art/reef-cover.webp')}
+.reef:has(#play:not([hidden])){background:radial-gradient(ellipse at 30% 0,#1b777e,#033553 53%,#05172e)}
+.reef:has(#play:not([hidden]))::before{background:repeating-linear-gradient(117deg,transparent 0 9%,#69f7ed24 10%,transparent 16%);filter:blur(12px)}
+.reef #home #levels{display:grid;grid-template-columns:1fr 1fr}
+#record{font-size:14px;color:#c4f8f5;text-shadow:0 2px 5px black}
+.reef main{padding-bottom:20px}
+.sea{display:grid;grid-template-columns:minmax(0,1fr) minmax(355px,35%);align-items:center;gap:clamp(12px,2vw,32px)}
+#board{position:relative;display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,85dvh);aspect-ratio:5/4;margin:auto;gap:1%;padding:1.6%;border:2px solid #8ce7e299;border-radius:5%;box-shadow:0 18px 60px #04111e77,inset 0 0 18px #46ffff55;background:radial-gradient(ellipse at 10% 10%,#4dc6bb,#17768d 42%,#074669 80%);isolation:isolate}
+#board:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 17% 14% at center,transparent 91%,#acffff30 96%,transparent) 20% 10%/37% 40%,radial-gradient(circle,#aeffff99 1px,transparent 2px) 0 0/41px 57px,radial-gradient(circle,#c9ffff52 2px,transparent 3px) 0 0/71px 69px;animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{background-position:50% 60%,0 -57px,0 -69px}}
+#board button{position:relative;padding:0;border-radius:24%;border:1px solid #b6f6ff4d;background:linear-gradient(145deg,#5effea25,#01224556);box-shadow:inset 1px 2px 3px #8bffef40,0 3px 0 #02344855;touch-action:manipulation}
+#board button.rich{background:radial-gradient(ellipse at 50% 70%,#f2d8839e,#768a735e 70%);border-color:#ffd572aa}
+#board button:is(.selected,:focus-visible){outline:3px solid #ffdf87;outline-offset:-3px;background-color:#b77a3966}
+#board button.change{box-shadow:inset 0 0 0 3px #78ffe8}
+#board button.bleach{background-color:#68516a}
+#board svg:not([width]){position:absolute;inset:6%;width:88%;height:88%;filter:drop-shadow(0 3px 2px #08263970)}
+#board small,#board i{position:absolute;left:7%;top:4%;line-height:1.1;color:#edffff;text-shadow:0 1px 3px #032330;font-size:clamp(10px,1vw,15px)}
+#board i{left:auto;right:6%;color:#ffda76;font-size:clamp(15px,1.6vw,26px);font-style:normal}
+.log{display:grid;gap:clamp(10px,2vh,24px);padding:clamp(14px,2vw,32px);border-radius:26px;background:linear-gradient(160deg,#0b4054ee,#041e34f0);border:1px solid #70e6de66;box-shadow:0 15px 35px #04111e55}
+#forecast{font-size:clamp(20px,1.7vw,28px);font-weight:bold;letter-spacing:.05em;color:#9dfbed}
+#timeline,#tools,.controls{display:flex;gap:5px;text-align:center}
+#timeline span{flex:1;background:#021d3166;border-radius:8px;font-size:22px;color:#c9eff1}
+#timeline small{display:block;font-size:12px;margin-bottom:4px}
+#timeline .past{opacity:.42}
+#timeline .now{color:#ffdc83;box-shadow:inset 0 0 0 1px currentColor}
+#goal{color:#ffe8ab;font-weight:bold}
+#tools button{flex:1;display:grid;justify-items:center;padding:6px 0;border-radius:14px;background:#123e51;border:1px solid #8edbdb55;font-size:14px}
+#tools svg{width:clamp(40px,4vw,72px)}
+.log button[aria-pressed=true]{color:#ffde92!important;border-color:#ffdc86!important;background:#64482699!important}
+#hint{min-height:3.1em;color:#bce1ec}
+#report{border-top:1px dashed #ffffff45;padding-top:12px}
+.controls button{flex:1;padding:10px 2px;min-height:44px}
+.controls #go{flex:1.65;padding-inline:2px}
+#sheet{width:min(360px,92vw);text-align:center}
+#sheet p{margin:16px 0}
+@media(hover:hover){#board button:hover,#tools button:enabled:hover{border-color:#fff;background-color:#89fff933}}
+@media(max-width:779px),(max-height:610px){
+ .reef header{padding:8px 3%;gap:4px}
+ .reef header button{padding:7px 9px;font-size:13px;min-height:38px}
+ .reef main{padding-inline:10px}
+ .reef #play{gap:8px}
+ .reef #play .hud{font-size:13px;gap:3px;padding:7px 10px}
+ #name{display:block;font-size:16px}
+ .sea{gap:9px}
+ .log{padding:12px;gap:8px;border-radius:16px;font-size:14px}
+ #forecast{font-size:16px}
+ #timeline span{font-size:17px}
+ #timeline small{margin-bottom:1px}
+ #hint{min-height:2.9em}
+ #tools button{display:flex;align-items:center;justify-content:center;font-size:12px;min-height:44px}
+ #tools svg{width:32px}
+ #report{padding-top:5px}
+ .reef #home #levels button{font-size:14px;padding-block:9px}
+}
+@media(max-width:779px) and (orientation:portrait),(max-width:639px){
+ .sea{display:flex;flex-direction:column}
+ #board,.log{width:min(100%,470px)}
+ .reef #home{gap:10px}
+ .reef #home .menu{gap:10px}
+ .reef #home .cover{max-height:26dvh;object-position:70% 40%}
+}
+@media(orientation:landscape) and (max-height:610px) and (min-width:640px){
+ .sea{grid-template-columns:1fr minmax(314px,44%)}
+ #board{width:min(100%,calc(125dvh - 155px))}
+ .log{gap:4px;padding:8px;font-size:13px}
+ .controls button,.controls #go{min-height:36px;padding:6px 0}
+ #hint{min-height:1.55em}
+ .reef #home{grid-template-columns:1fr 1fr;gap:12px}
+ .reef #home .menu{gap:5px}
+ .reef #home #levels{grid-template-columns:repeat(2,1fr);gap:2px}
+ .reef #home #levels button{padding-block:4px}
+ .reef #home .tagline{display:none}
+ .reef #home .actions .primary{padding-block:8px}
+}
+@media(prefers-reduced-motion:reduce){#board:before{animation:none}}
+/* Keep the turtle above the chapter picker on tall screens. */
+@media(orientation:portrait) and (max-width:760px){
+ html[data-cabinet=reef] #home[data-launch-scene]::before{
+   background:linear-gradient(transparent 27%,#032339 58%),var(--cabinet-art) 69% top / auto 57dvh no-repeat,#032339!important
+ }
+ html[data-cabinet=reef] #home [data-launch-title]:not([hidden]){
+   margin-block:auto 0!important;max-height:calc(100dvh - 90px)!important;gap:9px!important
+ }
+}

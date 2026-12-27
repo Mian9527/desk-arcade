@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>月背着陆</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="lander">
+<header>
+<a class="hallReturn" id="hall" href="/">‹ 返回街机厅</a>
+<button class="btn" id="back" hidden>‹ 返回上一级</button>
+<nav><button id="guideBtn">玩法</button><button id="sound">音效开</button></nav>
+</header>
+<main>
+<section id="home">
+<img class="cover" src="/art/lander-cover.webp" alt="白兔宇航员驾驶着陆艇，反推接近月面平台">
+<div class="menu">
+<p class="eyebrow">单人驾驶 · 月面勘探队</p>
+<h1>月背着陆</h1>
+<div class="col" id="intro">
+<p class="tagline">最后五十米，靠反推刹住惯性。让两只脚架稳稳落在灯带之间。</p>
+<div class="actions"><button id="begin" class="primary">开始训练</button><button class="choice" id="choose">选择任务</button></div>
+<p class="bestline" id="best"></p>
+</div>
+<div id="missions" hidden></div>
+</div>
+</section>
+<section id="play" hidden>
+<div class="hud panel">
+<div><b class="gold" id="title"></b>　<span id="clock"></span></div>
+<div class="row"><button id="pause">暂停</button><button id="retry">重开</button><button id="menu">任务</button></div>
+</div>
+<div id="flight">
+<canvas id="sky" aria-label="月面地形及飞行轨迹，仪表数据见下方"></canvas>
+<div id="info"><span>距台 <b></b></span><span>横速 <b></b><small></small></span><span>落速 <b></b><small></small></span><span>倾角 <b></b><small></small></span><span>燃料 <b></b></span></div>
+<div id="brief" hidden><h2></h2><p></p><div class="row"><button class="primary" id="again"></button><button id="next">下一关</button></div></div>
+</div>
+<div id="hint" role="status"></div>
+<div id="keys">
+<button data-key="-1">◀ 左倾<small>A / ←</small></button>
+<button data-key="0">主推进<small>空格 / ↑</small></button>
+<button data-key="1">右倾 ▶<small>D / →</small></button>
+<button id="coast">滑行<small>Enter</small></button>
+</div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">月背着陆 · 玩法</h2>
+<ul>
+<li><strong>目标</strong>两只脚都要落在亮台内。碰到山坡、飞出航区，或接地时横速、落速、倾角任一绝对值超限都会失败。速度单位为米／秒，落速为负表示上升。</li>
+<li><strong>第一关</strong>按住主推进或空格直到触地。训练艇推力较弱，刚好能刹住。之后先点滑行或按回车，再点火。</li>
+<li><strong>转向</strong>按住左倾或右倾会同时点火。向右漂就向左倾，反之亦然。松开自动回正，惯性仍在。保持主推进时可以叠加方向键，松开方向键就恢复直推。</li>
+<li><strong>仪表</strong>距台为相对台面的高度。虚线和准星预测现在断推后的轨迹及落点，实线是飞过的路线。燃料按可点火秒数显示，耗尽后只能滑行。</li>
+<li><strong>得分</strong>成功得 500 分。靠近中心最多加 200 分，落速低、余油多各最多加 150 分。本机保存每关最高分。按 P 暂停或继续。</li>
+</ul>
+<button class="primary close" id="guideClose">知道了</button>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128">
+<defs>
+<linearGradient id="silk" x2=".8" y2="1"><stop stop-color="#ff563e"/><stop offset="1" stop-color="#970622"/></linearGradient>
+<g id="bud" fill="#ffedb9"><path d="M0 -12Q-18 -32 0 -51Q18 -32 0 -12Z"/><path fill="#cb1421" d="M0 -25L-4 -34L0 -43L4 -34Z"/><path d="M13 -23Q11 -42 21 -48Q27 -34 13 -23Z"/></g>
+</defs>
+<circle r="62" fill="#fdcf7a"/><circle r="59" fill="url(#silk)"/><circle r="55" stroke="#ffd990" fill="none"/>
+<use href="#bud"/><use href="#bud" transform="rotate(45)"/><use href="#bud" transform="rotate(90)"/><use href="#bud" transform="rotate(135)"/><use href="#bud" transform="rotate(180)"/><use href="#bud" transform="rotate(225)"/><use href="#bud" transform="rotate(270)"/><use href="#bud" transform="rotate(315)"/>
+<circle r="7" fill="#ffe09e"/><circle r="3" fill="#aa1320"/>
+</svg>

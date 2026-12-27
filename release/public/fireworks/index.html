@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>花火剧场</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/hall-return.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="stage.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="fireworks">
+<header>
+<a id="hall" class="hallReturn" href="/">‹ 返回街机厅</a>
+<button class="btn" id="back" hidden>‹ 返回上一级</button>
+<nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+<section id="home">
+  <img class="cover" src="/art/fireworks-cover.webp" alt="金色垂柳和红蓝烟花同时照亮河港">
+  <div class="menu">
+    <p class="eyebrow">午夜港湾 · 单人编排</p>
+    <h1>花火剧场</h1>
+    <p class="tagline">让金柳与星环，在你选定的那一秒照亮海面。</p>
+    <label for="level" id="records"></label>
+    <select id="level"></select>
+    <div class="actions"><button class="primary" id="start">开始编排</button><button class="choice" id="free">自由创作 · 本机存稿</button></div>
+  </div>
+</section>
+<section id="play" hidden>
+  <div class="hud panel"><strong id="title"></strong><span id="progress"></span><button class="btn" id="reset">重开</button></div>
+  <div class="desk">
+    <div class="theatre">
+      <canvas id="stage" width="1200" height="600" aria-label="港湾舞台，左起五个方位，绽放位置与时间详见时间轴"></canvas>
+      <div class="bar"><output id="clock"></output><input type="range" min="0" step="0.1" aria-label="拖动预演" id="seek"></div>
+      <div class="bar"><button id="preview">预演</button><button id="replay">从头复看</button><button id="show" class="primary">正式演出</button></div>
+      <div class="axes"><b>发射</b><div><span>0</span><span>2</span><span>4</span><span>6</span><span>8 秒</span></div><b>绽放</b></div>
+      <div id="tracks"></div>
+    </div>
+    <aside>
+      <div id="brief"><h3>本幕委托</h3><p id="hint"></p><div id="goals"></div></div>
+      <div id="tools" hidden><button id="add">加一束</button><button id="remove">删此束</button><button id="save">保存作品</button></div>
+      <h3 id="selected"></h3>
+      <div id="edit"></div>
+      <div class="bar"><button id="early">提前 0.5 秒</button><button id="late">推迟 0.5 秒</button></div>
+      <p id="math" aria-live="polite"></p>
+    </aside>
+  </div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">花火剧场 · 玩法</h2>
+  <ul>
+    <li><strong>目标</strong>每行委托指定一束花的绽放时刻、方位、高度、颜色和花型。同一秒的花要一起开。十二幕均可直接选。</li>
+    <li><strong>时间轴</strong>点编号选束，拖动该行滑块调整发射时间，或用方向键每次移动 0.1 秒。发射范围为 0 到 8 秒。低、中、高分别飞行 0.5、1、1.5 秒。想在 2 秒开出中层星环，就在 1 秒发射。</li>
+    <li><strong>排练</strong>点委托查看对应时刻，拖舞台下的滑块逐帧看。预演可暂停、复看，改动或拖动会退出正式演出。</li>
+    <li><strong>结算</strong>正式演出结束时，按完全符合的束数占比四舍五入计分，每束只计一次。满分 100 过关，保留本机各幕最高分。</li>
+    <li><strong>自由创作</strong>可编排 1 至 12 束，不计分。点保存作品覆盖本机上一份自由稿，重开只重置工作台。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="result" aria-labelledby="verdict">
+  <h2 id="verdict"></h2><p id="report"></p>
+  <div class="row"><button class="primary" id="again">再来一局</button><button id="resume">继续调整</button><button id="review">复看</button><button id="next">下一幕</button><button id="menu">返回菜单</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,5 +1,13 @@
 # 摸鱼街机厅发布说明
 
+## 十款原创单机游戏
+
+大厅新增 10 款原创单机游戏，共 144 个关卡、订单与任务。可从「新上架」进入，关卡可以自由选择。
+
+- 在[陶轮物语](docs/games/pottery.md)塑形上釉，在[窗花小铺](docs/games/papercut.md)折剪窗花，在[花火剧场](docs/games/fireworks.md)编排演出。三款都可以自由创作。
+- [月背着陆](docs/games/lander.md)考验反推时机，[牧羊犬小队](docs/games/sheep.md)靠跑位驱赶羊群，[绝壁攀登](docs/games/ascent.md)要分配手脚支点和耐力。
+- 在[偏旁工坊](docs/games/glyph.md)拆字补句，在[风筝解线师](docs/games/rigging.md)改挂线轴，在[珊瑚潮汐](docs/games/reef.md)预演潮水与生态变化，在[发条远行](docs/games/clockbot.md)单步调试机器人程序。
+
 ## 闭馆疑云 · 夜班档案与合作调查
 
 [闭馆疑云](docs/games/museum.md) 新增《雾蓝通行证》《第三把钥匙》和可重复抽取的夜班档案。单人各案分开续查，保留原《消失的银潮》存档。可在推演台试算路线，在证据册标星、对照，按需查看提示。2～4 人合作时共享调查记录与行动力，分别提交判断，核对分歧后共同结案。

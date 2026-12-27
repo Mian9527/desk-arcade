@@ -163,6 +163,16 @@ const entries=[
   ['bigtwo','大老二','港式扑克','粤语牌桌','table','regional','cards','dle big two 香港 锄大D 锄大地 粤语 联机 多人 黑桃2'],
   ['flood','洪峰之前','救援策略','开闸救援','strategy','original'],
   ['museum','闭馆疑云','合作推理','调查失窃案','puzzle','original'],
+  ['pottery','陶轮物语','拉坯塑形','指尖制陶','sim','original'],
+  ['lander','月背着陆','航天驾驶','反推软着陆','action','original'],
+  ['papercut','窗花小铺','折纸镂刻','折剪成花','puzzle','original'],
+  ['glyph','偏旁工坊','汉字拆合','拆字成句','puzzle','original'],
+  ['sheep','牧羊犬小队','群体驱赶','赶羊入圈','action','original'],
+  ['fireworks','花火剧场','烟花编排','点亮夜空','sim','original'],
+  ['reef','珊瑚潮汐','生态演化','育礁迎潮','strategy','original'],
+  ['rigging','风筝解线师','绳网解谜','移桩解线','puzzle','original'],
+  ['ascent','绝壁攀登','四肢攀岩','换手登顶','sport','original'],
+  ['clockbot','发条远行','程序规划','编程探路','strategy','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));
