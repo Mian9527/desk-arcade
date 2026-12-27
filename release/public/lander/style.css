@@ -55,3 +55,17 @@ body:has(#play:not([hidden])) main{max-width:1560px;padding:0 3% 8px}
   #home .tagline,#home .bestline{display:none}
   #missions{max-height:48dvh}
 }
+/* 让驾驶舱、两侧支架和着陆平台一起留在菜单上方。 */
+@media(orientation:portrait) and (max-width:760px){
+  html[data-cabinet=lander] #home[data-launch-scene]::before{
+    --art-height:clamp(56.3dvw,52dvh,111dvw);
+    --art-top:46px;
+    --art-end:calc(var(--art-top) + var(--art-height));
+    background:linear-gradient(#081327 var(--art-top),transparent calc(var(--art-top) + 18px),transparent calc(var(--art-end) - 72px),#081327 var(--art-end)),
+      var(--cabinet-art) 83% var(--art-top)/auto var(--art-height) no-repeat,#081327!important
+  }
+  html[data-cabinet=lander] #home .menu[data-launch-title]{
+    inset-block:auto max(38px,env(safe-area-inset-bottom))!important;
+    max-height:56dvh!important;gap:12px!important
+  }
+}

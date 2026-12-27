@@ -61,10 +61,18 @@ body.glyph{--accent:#266459;--scene:url("/art/glyph-cover.webp");--brush:"STKait
  #frames{gap:10px}
  #line{font-size:3vw}
  .tools button{min-width:0;padding:7px 14px}
-}/* 竖屏把印坊留在上半页，选关面板仍可单独滚动。 */
+}
+/* 给两枚木字留下完整的左右边缘。 */
 @media(orientation:portrait) and (max-width:760px){
- .glyph #home[data-launch-scene]::before{
-   background:linear-gradient(#05192080,transparent 12%,transparent 50%,#071f21 66%),var(--cabinet-art) 76% top/auto 66dvh no-repeat,#071f21!important
- }
- .glyph #home .menu[data-launch-title]{inset-block:auto 28px!important}
+  html[data-cabinet=glyph] #home[data-launch-scene]::before{
+    --art-height:clamp(56.3dvw,46dvh,86dvw);
+    --art-top:72px;
+    --art-end:calc(var(--art-top) + var(--art-height));
+    background:linear-gradient(#201b19 var(--art-top),transparent calc(var(--art-top) + 18px),transparent calc(var(--art-end) - 72px),#201b19 var(--art-end)),
+      var(--cabinet-art) 94% var(--art-top)/auto var(--art-height) no-repeat,#201b19!important
+  }
+  html[data-cabinet=glyph] #home .menu[data-launch-title]{
+    inset-block:auto max(38px,env(safe-area-inset-bottom))!important;
+    max-height:56dvh!important;gap:12px!important
+  }
 }

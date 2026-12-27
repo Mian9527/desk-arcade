@@ -49,7 +49,17 @@
  #controls{gap:4px;padding:5px 10px}
  #wall{min-height:254px}
 }
-@media(max-width:660px) and (orientation:portrait){
- body.ascent #home[data-launch-scene]::before{background-position:center,78% center!important}
- body.ascent #home .cover{object-position:78% center}
+/* 右侧金色抓点靠近上沿，避开顶部的音效与玩法。 */
+@media(orientation:portrait) and (max-width:760px){
+  html[data-cabinet=ascent] #home[data-launch-scene]::before{
+    --art-height:clamp(56.3dvw,52dvh,115dvw);
+    --art-top:59px;
+    --art-end:calc(var(--art-top) + var(--art-height));
+    background:linear-gradient(#102536 var(--art-top),transparent calc(var(--art-top) + 18px),transparent calc(var(--art-end) - 72px),#102536 var(--art-end)),
+      var(--cabinet-art) 100% var(--art-top)/auto var(--art-height) no-repeat,#102536!important
+  }
+  html[data-cabinet=ascent] #home .menu[data-launch-title]{
+    inset-block:auto max(38px,env(safe-area-inset-bottom))!important;
+    max-height:56dvh!important;gap:12px!important
+  }
 }

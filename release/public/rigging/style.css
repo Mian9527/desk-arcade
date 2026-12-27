@@ -44,3 +44,21 @@ body.rigging{--accent:#277c80;--scene:url(/art/rigging-cover.webp)}
  #tools button{padding:7px}
  #note{font-size:13px}
 }
+/* 同时保留红蓝双筝、交线与右侧手中的线轴。 */
+@media(orientation:portrait) and (max-width:760px){
+  html[data-cabinet=rigging] #home[data-launch-scene]::before{
+    --art-height:clamp(56.3dvw,44dvh,88dvw);
+    --art-top:62px;
+    --art-end:calc(var(--art-top) + var(--art-height));
+    background:linear-gradient(#112a39 var(--art-top),transparent calc(var(--art-top) + 18px),transparent calc(var(--art-end) - 72px),#112a39 var(--art-end)),
+      var(--cabinet-art) 87% var(--art-top)/auto var(--art-height) no-repeat,#112a39!important
+  }
+  html[data-cabinet=rigging] #home .menu[data-launch-title]{
+    inset-block:auto max(38px,env(safe-area-inset-bottom))!important;
+    max-height:56dvh!important;gap:12px!important
+  }
+}
+@media(orientation:landscape) and (max-height:430px){
+  #home .tagline{display:none}
+  #home .menu .actions .primary{padding-block:10px}
+}

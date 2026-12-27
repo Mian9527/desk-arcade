@@ -25,11 +25,14 @@
   }
   function home(){
     stop();ArcadeSolo.active(false);select()
-    $('play').hidden=true;$('home').hidden=false;$('start').focus()
+    $('play').hidden=$('returnHome').hidden=true
+    $('home').hidden=document.querySelector('.hallReturn').hidden=false
+    $('start').focus()
   }
   function start(){
     s=R.start(id);row=6;undo=[];drag=null;phase='shape'
-    $('home').hidden=true;$('play').hidden=false
+    $('home').hidden=document.querySelector('.hallReturn').hidden=true
+    $('play').hidden=$('returnHome').hidden=false
     ArcadeSolo.active(true);render();spin();canvas.focus({preventScroll:true});window.scrollTo(0,0)
   }
   function stop(){cancelAnimationFrame(frame);frame=0;drag=null}
@@ -146,7 +149,7 @@
   $('start').onclick=$('retry').onclick=start
   $('restart').onclick=()=>{$('break').close();start()}
   $('exit').onclick=()=>{$('break').close();home()}
-  $('menu').onclick=home
+  $('returnHome').onclick=$('menu').onclick=home
   function audio(){ $('soundBtn').textContent=sound?'音效开':'音效关' }
   $('soundBtn').onclick=()=>{sound=!sound;db.set('sound',sound);audio();tone()}
   ArcadeSolo.track('board',()=>s&&({

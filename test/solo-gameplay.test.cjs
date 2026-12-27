@@ -141,6 +141,26 @@ test('陶轮物语结算后停止上报，重试后恢复',()=>{
   p.node('go').click();p.node('colors').firstChild.click();p.node('go').click();
   assert.match(outcome('pottery',p.sample(),true),/^失败/);
 });
+test('陶轮物语局内一级返回只到主菜单，试釉可继续塑形，暂停也可回菜单',()=>{
+  const p=play('pottery','Pottery');
+  const hall=p.node('.hallReturn'),back=p.node('returnHome');
+  assert.equal(hall.hidden,true);
+  assert.equal(back.hidden,false);
+  p.node('go').click();
+  assert.equal(p.node('back').hidden,false);
+  p.node('back').click();
+  assert.equal(p.node('shape').hidden,false);
+  assert.equal(hall.hidden,true);
+  back.click();
+  assert.equal(p.active(),false);
+  assert.equal(p.node('home').hidden,false);
+  assert.equal(hall.hidden,false);
+  assert.equal(back.hidden,true);
+  p.node('start').click();p.node('pause').click();p.node('exit').click();
+  assert.equal(p.node('home').hidden,false);
+  assert.equal(hall.hidden,false);
+  assert.equal(back.hidden,true);
+});
 test('风筝解线师结算记录最后挂钩，忽略损坏的旧成绩',()=>{
   const p=play('rigging','Rigging',{best0:'bad'});
   const hooks=p.node('pins').children;
