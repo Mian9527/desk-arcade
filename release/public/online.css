@@ -487,7 +487,17 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/zipai-cover.webp"],
   [src="/art/paohuzi-cover.webp"],
   [src="/art/zhajinhua-cover.webp"],
-  [src="/art/douniu-cover.webp"]
+  [src="/art/douniu-cover.webp"],
+  [src="/twentyfour/cover.webp"],
+  [src="/fiftyone/cover.webp"],
+  [src="/shangyou/cover.webp"],
+  [src="/zhengfen/cover.webp"],
+  [src="/qianfen/cover.webp"],
+  [src="/zhaojia/cover.webp"],
+  [src="/shisanzhang/cover.webp"],
+  [src="/paoyao/cover.webp"],
+  [src="/wakeng/cover.webp"],
+  [src="/sandayi/cover.webp"]
  )){
   padding-bottom:8px;min-height:calc(100svh - 61px);
   & > #roomCover{
@@ -605,7 +615,17 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/zipai-cover.webp"],
   [src="/art/paohuzi-cover.webp"],
   [src="/art/zhajinhua-cover.webp"],
-  [src="/art/douniu-cover.webp"]
+  [src="/art/douniu-cover.webp"],
+  [src="/twentyfour/cover.webp"],
+  [src="/fiftyone/cover.webp"],
+  [src="/shangyou/cover.webp"],
+  [src="/zhengfen/cover.webp"],
+  [src="/qianfen/cover.webp"],
+  [src="/zhaojia/cover.webp"],
+  [src="/shisanzhang/cover.webp"],
+  [src="/paoyao/cover.webp"],
+  [src="/wakeng/cover.webp"],
+  [src="/sandayi/cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
