@@ -307,7 +307,10 @@ body:has(#gate:not([hidden])){isolation:isolate;background:#042221}
 /* Keep the illustrated tile and the opening choices visible together. */
 #gate:not([hidden]):has(> #entry:not([hidden])):has(> #roomCover:is(
  [src="/hebei/cover.webp"],
- [src="/qilu/cover.webp"]
+ [src="/qilu/cover.webp"],
+ [src="/jinma/cover.webp"],
+ [src="/zhongyuan/cover.webp"],
+ [src="/hainan/cover.webp"]
 )){
  @media (max-width:880px) and (orientation:portrait){
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:3dvh;
