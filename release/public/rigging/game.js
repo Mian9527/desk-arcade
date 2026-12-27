@@ -189,7 +189,7 @@
     if($('play').hidden||document.querySelector('dialog[open]')||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||drag||
       e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable]'))return;
     if(e.key==='Escape'){
-      if(picked<0)return sheet();
+      if(picked<0){e.preventDefault();return sheet()}
       const h=s.p[picked];resetSelection();draw();pins()[h].focus();
     }
     if(e.key.toLowerCase()==='z')$('undo').click();

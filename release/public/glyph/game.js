@@ -181,7 +181,9 @@
   text('soundBtn',sound?'音效开':'音效关');
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&s&&!document.querySelector('dialog[open]')&&!e.repeat&&!e.isComposing&&
-      !e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable]'))sheet();
+      !e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable]')){
+      e.preventDefault();sheet();
+    }
   });
   ArcadeSolo.track('puzzle',()=>s&&({
     level:s.id+1,moves,errors:s.errors,hints:s.hints,won:s.won,score:G.score(s),

@@ -111,7 +111,7 @@
   document.addEventListener('keydown',e=>{
     if($('play').hidden||document.querySelector('dialog[open]')||drag||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||
       e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable]'))return
-    if(e.key==='Escape'&&!s.fired){$('pause').click();return}
+    if(e.key==='Escape'&&!s.fired){e.preventDefault();$('pause').click();return}
     if(phase!=='shape'||!e.key.startsWith('Arrow'))return
     e.preventDefault()
     const sign=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1

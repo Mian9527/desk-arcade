@@ -90,7 +90,10 @@ function play(id,globalName,saved={}){
       for(const job of [...intervals.values()])if(job.ms<=ms)job.fn();
     },
     key(key,code,target='play'){
-      dispatch({type:'keydown',key,code,target:node(target),preventDefault(){},stopImmediatePropagation(){this.stopped=true}});
+      const event={type:'keydown',key,code,target:node(target),defaultPrevented:false,
+        preventDefault(){this.defaultPrevented=true},stopImmediatePropagation(){this.stopped=true}};
+      dispatch(event);
+      return event.defaultPrevented;
     },
     settled(expected){
       assert.equal(active(),false,'结算时须先上报终局，再离开对局');
@@ -206,4 +209,16 @@ for(const [id,name,key,code,field] of [
   const before=p.node(field).textContent;
   p.key(key,code,'arcade-chat');p.tick();p.tick();
   assert.equal(p.node(field).textContent,before);
+});
+
+for(const [id,name,panel,target] of [
+  ['glyph','Glyph','sheet','print'],
+  ['pottery','Pottery','break','wheel'],
+  ['rigging','Rigging','sheet','pins']
+])test(id+' 首次 Esc 打开暂停且阻止同次取消，再按 Esc 交给弹窗默认关闭',()=>{
+  const p=play(id,name);
+  const prevented=p.key('Escape','Escape',target);
+  assert.equal(p.node(panel).open,true);
+  assert.equal(prevented,true,'打开暂停框时须拦截本次 Escape');
+  assert.equal(p.key('Escape','Escape',panel),false,'保留原生弹窗的 Esc 关闭');
 });

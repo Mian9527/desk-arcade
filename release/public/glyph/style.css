@@ -76,3 +76,16 @@ body.glyph{--accent:#266459;--scene:url("/art/glyph-cover.webp");--brush:"STKait
     max-height:56dvh!important;gap:12px!important
   }
 }
+/* 横屏将两枚活字留在右侧，菜单与画面分开对齐。 */
+@media(orientation:landscape) and (max-height:560px){
+  html[data-cabinet=glyph] #home[data-launch-scene]::before{
+    --edge:max(0px,calc(50dvh - 23dvw));
+    background:linear-gradient(#181915 var(--edge),transparent calc(var(--edge) + 16px),transparent calc(100% - var(--edge) - 16px),#181915 calc(100% - var(--edge))),
+      linear-gradient(90deg,#07191b max(18dvw,100dvw - 178dvh),transparent 55%),
+      var(--cabinet-art) right center/min(82dvw,178dvh) auto no-repeat,#181915!important
+  }
+  html[data-cabinet=glyph] #home .menu[data-launch-title]{
+    inset-inline-start:4dvw!important;width:min(41dvw,376px)!important
+  }
+  #home #levels{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+}
