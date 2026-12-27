@@ -318,7 +318,19 @@ body:has(#gate:not([hidden])){isolation:isolate;background:#042221}
  [src="/yunma/cover.webp"],
  [src="/guima/cover.webp"],
  [src="/ganma/cover.webp"],
- [src="/fuma/cover.webp"]
+ [src="/fuma/cover.webp"],
+ [src="/dongma/cover.webp"],
+ [src="/tianma/cover.webp"],
+ [src="/beima/cover.webp"],
+ [src="/shangma/cover.webp"],
+ [src="/nanjing/cover.webp"],
+ [src="/hangma/cover.webp"],
+ [src="/wuhan/cover.webp"],
+ [src="/changma/cover.webp"],
+ [src="/twmah/cover.webp"],
+ [src="/hkmah/cover.webp"],
+ [src="/guangma/cover.webp"],
+ [src="/mcr/cover.webp"]
 )){
  @media (orientation:landscape) and (min-height:561px){
   & > #roomCover[src="/guima/cover.webp"]{
@@ -326,6 +338,20 @@ body:has(#gate:not([hidden])){isolation:isolate;background:#042221}
    mask-image:linear-gradient(90deg,transparent,#000 23%)
   }
   & > #roomCover[src="/fuma/cover.webp"]{object-position:63% 85%}
+  & > #roomCover:is(
+   [src="/dongma/cover.webp"],
+   [src="/tianma/cover.webp"],
+   [src="/beima/cover.webp"],
+   [src="/shangma/cover.webp"],
+   [src="/hangma/cover.webp"],
+   [src="/wuhan/cover.webp"],
+   [src="/changma/cover.webp"],
+   [src="/twmah/cover.webp"],
+   [src="/guangma/cover.webp"]
+  ){
+   width:min(86vw,133.334dvh);left:auto;object-position:right center;
+   mask-image:linear-gradient(90deg,transparent,#000 23%)
+  }
  }
  @media (max-width:880px) and (orientation:portrait){
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:3dvh;

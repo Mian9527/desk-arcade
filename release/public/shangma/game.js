@@ -50,7 +50,7 @@
   }
   function home(){
     sheet.close();g=null;playing=false;active(false);
-    stage.innerHTML=`<section class="welcome"><div class="art"><img src="cover.webp" alt="浦江夜色与上海牌桌"></div>
+    stage.innerHTML=`<section class="welcome"><div class="art"><img src="cover.webp" alt="浦江夜色下，牌手在南风牌旁敲桌"></div>
       <div class="intro"><div class="kicker">海 上 夜 局　 ◆　 四 人 桌</div>
       <h1>上海麻将</h1><p>一人对三家电脑　·　家庭娱乐积分</p>
       <div class="tabs">${Object.entries(modes).map(([m,text])=>btn(m,text,m===mode?'chosen':'')).join('')}</div>

@@ -40,11 +40,23 @@ html:is(
   [data-cabinet=yunma],
   [data-cabinet=guima],
   [data-cabinet=ganma],
-  [data-cabinet=fuma]
+  [data-cabinet=fuma],
+  [data-cabinet=dongma],
+  [data-cabinet=tianma],
+  [data-cabinet=beima],
+  [data-cabinet=shangma],
+  [data-cabinet=nanjing],
+  [data-cabinet=hangma],
+  [data-cabinet=wuhan],
+  [data-cabinet=changma],
+  [data-cabinet=twmah],
+  [data-cabinet=hkmah],
+  [data-cabinet=guangma],
+  [data-cabinet=mcr]
 ){
   & [data-launch-scene]:has(>[data-launch-title]:not([hidden])){
     /* The original poster stays in the layout behind the full-screen painting. */
-    & > :is(.poster,.art,.scene,.painting):not([data-launch-title]):not(:has(button,input,select,a)){
+    & > :is(.poster,.art,.scene,.painting,.hero):not([data-launch-title]):not(:has(button,input,select,a)){
       opacity:0;pointer-events:none
     }
   }
@@ -78,6 +90,21 @@ html:is([data-cabinet=hefei],[data-cabinet=fuma]) [data-launch-scene]:has(>[data
     background:linear-gradient(90deg,#042221 14%,transparent 34%),#042221 var(--cabinet-art) right bottom/min(86vw,155dvh) auto no-repeat!important
   }
   html[data-cabinet=fuma] [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{background-position:center,63% 85%!important}
+  html:is(
+    [data-cabinet=dongma],
+    [data-cabinet=tianma],
+    [data-cabinet=beima],
+    [data-cabinet=shangma],
+    [data-cabinet=hangma],
+    [data-cabinet=wuhan],
+    [data-cabinet=changma],
+    [data-cabinet=twmah],
+    [data-cabinet=guangma]
+  ) [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+    --tile-width:min(86vw,133.334dvh);
+    background:linear-gradient(90deg,#042221 calc(100vw - var(--tile-width)),transparent calc(100vw - var(--tile-width)*.77)),
+      #042221 var(--cabinet-art) right center/auto 100% no-repeat!important
+  }
 }
 html[data-cabinet] [data-launch-title]::before{
   content:attr(data-launch-title)!important;display:block!important;position:static!important;
