@@ -124,7 +124,8 @@ html[data-cabinet] [data-launch-title] h1{
          [data-cabinet=arena],
          [data-cabinet=auction],
          [data-cabinet=spider],
-         [data-cabinet=freecell])
+         [data-cabinet=freecell],
+         [data-cabinet=bigtwo])
  [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
   --art-h:min(27dvh,62vw);
   --art-gap:clamp(56px,8dvh,72px);
