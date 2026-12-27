@@ -203,6 +203,13 @@ img.picture{width:100%;height:100%;object-fit:cover;display:block}
 .game[data-poker-art] .picture{object-position:83% 42%}
 .game.guandan .picture,.game.holdem .picture{object-position:96% 42%}
 .game.shuangkou .picture,.game.daban .picture,.game.pengyou .picture,.game.paoyao .picture,.game.wsk .picture,.game.shisanzhang .picture,.game.chao .picture,.game.tractor .picture,.game.shangyou .picture,.game.zhaojia .picture{object-position:100% 42%}
+.game.tractor .picture{object-position:72% 50%}
+.game.chudi .picture{object-position:100% 50%}
+@media(max-width:1099px){
+ .game.chudi{background:linear-gradient(#fdbf89,#ffdfb6 18%,#95859a 35%,#625442 55%,#352a37)}
+ .game.chudi .picture{width:calc(100% - 26px);mask-image:linear-gradient(90deg,#000 91%,transparent)}
+}
+.game.wsk .picture{object-fit:contain;object-position:50% 58%;background:linear-gradient(#251c25,#875639 58%,#342528)}
 .game[data-poker-art] h2{transform:none}
 .game[data-poker-art] h2 img{width:56cqw;transform:rotate(-4deg)}
 .game span{font-size:clamp(12px,5.2cqw,17px);gap:.42em;margin-top:1.25cqw}
