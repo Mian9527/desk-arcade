@@ -28,8 +28,8 @@ const Yard = (function () {
     { id: 'indigo', kind: 'vat', vat: 'indigo', x: 35, y: 81, name: '靛缸', lookX: 35, lookY: 70.5 },
     { id: 'madder', kind: 'vat', vat: 'madder', x: 50, y: 81, name: '茜缸', lookX: 50, lookY: 70.5 },
     { id: 'weld', kind: 'vat', vat: 'weld', x: 65, y: 81, name: '黄缸', lookX: 65, lookY: 70.5 },
-    { id: 'dry', kind: 'dry', x: 82, y: 84, name: '晾架', lookX: 74, lookY: 66 },
-    { id: 'counter', kind: 'counter', x: 80, y: 86, name: '柜台', lookX: 84, lookY: 78 },
+    { id: 'dry', kind: 'dry', x: 71, y: 82, name: '晾架', lookX: 74, lookY: 66 },
+    { id: 'counter', kind: 'counter', x: 80, y: 88, name: '柜台', lookX: 84, lookY: 78 },
   ];
   /**
    * 场景障碍。圆用半径，盒子用半宽半深，单位都是米。
@@ -305,8 +305,9 @@ const Yard = (function () {
    * @returns {string} 中文短提示。
    */
   function prompt(state, point) {
-    const here = nearest(point);
+    const { station: here, reason } = interact(state, point);
     if (!here) return '';
+    if (reason) return reason;
     const player = state.players[state.turn];
     if (here.kind === 'vat') {
       if (player.vat === here.vat) return player.stayed ? '空格出缸' : '空格出缸，Q 驻缸';

@@ -1,7 +1,7 @@
 'use strict';
 const {roomFace}=require('./online-utils.cjs');
-const {sendSharedFrame}=require('./transport.cjs');
-const {randomInt}=require('node:crypto');
+const {sendSharedFrame,sendRoom}=require('./transport.cjs');
+const {randomInt,randomUUID}=require('node:crypto');
 const C=require('./public/cart/engine.js');
 const send=(ws,msg)=>{if(ws.readyState===1)ws.send(JSON.stringify(msg))};
 const clean=value=>Array.from(String(value??'').normalize('NFKC').replace(/[\p{Cc}\p{Cf}<>]/gu,'').trim()).slice(0,10).join('');
@@ -21,13 +21,30 @@ class CartRooms{
  message(ws,msg){
   let r=ws.cart;
   if(!msg||typeof msg.op!=='string')return;
-  if(msg.op==='leave'){this.logout(ws);return}
+  if(msg.op==='leave'){this.logout(ws,true);return}
   if(!r&&msg.op==='state'&&typeof msg.active==='boolean'){
     if(msg.active)this.rooms.set(ws,{solo:true,game:{phase:'play'}});
     else this.rooms.delete(ws);
     this.onActivity();return;
   }
   if(!r){
+   if(msg.op==='resume'){
+    r=this.rooms.get(String(msg.code));
+    const i=r?.clients.findIndex(c=>typeof msg.ticket==='string'&&c.ticket===msg.ticket);
+    if(i==null||i<0)throw Error('座位已失效，请重新加入');
+    const old=r.clients[i];
+    clearTimeout(old.expiry);
+    old.cart=null;
+    Object.assign(ws,{cart:r,nick:old.nick,face:old.face,seat:old.seat,ticket:randomUUID()});
+    r.clients[i]=ws;this.rooms.delete(ws);
+    old.close?.(4001);
+    if(r.game){
+     r.game.cars[ws.seat].control={steer:0};
+     sendRoom(ws,{type:'seat',code:r.code,ticket:ws.ticket});
+     this.syncPause(r);this.frame(r);
+    }else this.lobby(r);
+    this.onActivity();return;
+   }
    if(!['create','join'].includes(msg.op))return;
    const name=clean(msg.name);
    if(!name)throw Error('先填一个昵称');
@@ -41,11 +58,11 @@ class CartRooms{
     if(r.clients.length>=8)throw Error('房间已经坐满了');
     if(r.clients.some(c=>c.nick===name))throw Error('房间里有同名同事，换个昵称试试');
    }
-   this.rooms.delete(ws);ws.nick=name;ws.face=roomFace(msg.face,r.clients.length);ws.cart=r;r.clients.push(ws);
+   this.rooms.delete(ws);ws.ticket=randomUUID();ws.nick=name;ws.face=roomFace(msg.face,r.clients.length);ws.cart=r;r.clients.push(ws);
    this.lobby(r);this.onActivity();return;
   }
   if(msg.op==='control'){
-   if(r.game&&r.game.phase!=='end')C.input(r.game,ws.seat,msg.cmd);
+   if(r.pausedAt==null&&r.game&&r.game.phase!=='end')C.input(r.game,ws.seat,msg.cmd);
    return;
   }
   if(r.clients[0]!==ws)return;
@@ -56,6 +73,7 @@ class CartRooms{
   if(r.game)return;
   if(msg.op==='map'){r.map=this.map(msg.map);this.lobby(r);return}
   if(msg.op==='start'){
+    if(r.clients.some(c=>c.expiry))throw Error('请等待车手重新连接');
     if(r.clients.length<2)throw Error('还差一名同事');
     const names=r.clients.map((c,i)=>{c.seat=i;return c.nick});
     r.game=C.make(randomInt(1,0x100000000),r.map,names);r.turn++;
@@ -67,20 +85,38 @@ class CartRooms{
  map(id){return Number.isInteger(id)&&C.maps[id]?id:0}
  lobby(r){
   const names=r.clients.map(c=>c.nick);
-  r.clients.forEach((c,me)=>send(c,{type:'lobby',code:r.code,names,faces:r.clients.map(c=>c.face),me,map:r.map}));
+  r.clients.forEach((c,me)=>sendRoom(c,{type:'lobby',ticket:c.ticket,code:r.code,names,faces:r.clients.map(c=>c.face),me,map:r.map}));
  }
  frame(r){sendSharedFrame(r,C.view(r.game))}
  step(r){
-  const g=r.game;if(!g||g.phase==='end')return;
+  const g=r.game;if(r.pausedAt!=null||!g||g.phase==='end')return;
   const target=Math.min(g.tick+6,Math.floor((performance.now()-r.started)/1000/C.DT)),before=g.tick;
   while(g.tick<target&&g.phase!=='end')C.step(g);
   if(g.phase==='end'){
    clearInterval(r.timer);r.timer=null;this.frame(r);this.onActivity();
   }else if((g.tick>>1)!==(before>>1))this.frame(r);
  }
- logout(ws){
+ syncPause(r){
+  if(!r.game||r.game.phase==='end')return;
+  const paused=r.clients.some(c=>c.expiry);
+  if(paused){
+   r.pausedAt??=performance.now();
+   for(const car of r.game.cars)if(!car.bot)car.control={steer:0};
+  }else if(r.pausedAt!=null){
+   r.started+=performance.now()-r.pausedAt;r.pausedAt=null;
+  }
+  for(const c of r.clients)send(c,{type:'pause',paused});
+ }
+ logout(ws,leave=false){
   if(this.rooms.delete(ws)){this.onActivity();return}
   const r=ws.cart;if(!r)return;
+  if(!leave){
+   const held={cart:r,nick:ws.nick,face:ws.face,seat:ws.seat,ticket:ws.ticket};
+   ws.cart=null;r.clients[r.clients.indexOf(ws)]=held;
+   held.expiry=setTimeout(()=>this.logout(held,true),30000);
+   held.expiry.unref?.();
+   this.syncPause(r);this.onActivity();return;
+  }
   ws.cart=null;r.clients.splice(r.clients.indexOf(ws),1);
   if(!r.clients.length){
    clearInterval(r.timer);this.rooms.delete(r.code);
@@ -90,13 +126,16 @@ class CartRooms{
     // Keep the old seat numbers until the next round. An AI fills the vacancy.
     const a=r.game.cars[ws.seat];
     a.bot=true;a.control={steer:0};a.think=0;a.top=41;
-    this.frame(r);
+    this.syncPause(r);this.frame(r);
    }
   }
   this.onActivity();
  }
  close(){
-  for(const room of this.rooms.values())clearInterval(room.timer);
+  for(const room of this.rooms.values()){
+   clearInterval(room.timer);
+   for(const c of room.clients||[])clearTimeout(c.expiry);
+  }
   this.rooms.clear();
  }
 }

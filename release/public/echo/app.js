@@ -158,21 +158,49 @@ function recordProgress(){
  if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.players.map(p=>({hp:p.hp,score:p.score,kills:p.kills}))}});
 }
 setInterval(recordProgress,2000);
-function disconnect(){
+const seatKey='echo-seat';
+let seat=null,retry=0,deadline=0,waiting=false;
+function saveSeat(value){
+ seat=value;
+ try{if(value)sessionStorage.setItem(seatKey,JSON.stringify(value));else sessionStorage.removeItem(seatKey)}catch{}
+}
+function restore(){
+ if(!seat||Date.now()>=deadline){stop();notice('未能恢复座位，请重新进入房间');return}
+ roomCode=seat.code;
+ if(!state)modal('正在恢复座位','connecting','<div class="sub">正在重新连接房间…</div>');
+ socket({op:'resume',code:seat.code,ticket:seat.ticket,wire:2});
+}
+function disconnect(leave=true){
+ clearTimeout(retry);
+ if(leave){
+  if(roomCode)send({op:'leave'});
+  saveSeat(null);waiting=false;deadline=0;
+ }
  if(!ws)return;
  const prev=ws;ws=null;
  prev.onclose=prev.onmessage=prev.onerror=prev.onopen=null;prev.close();
 }
 
 function socket(enter){
- disconnect();
+ disconnect(enter.op!=='resume');
  const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/echo/play');
  window.ArcadeChat?.attach(s);
  s.onopen=()=>{if(ws===s)send(enter)};
  s.onmessage=e=>{
   if(ws!==s)return;
   const msg=JSON.parse(e.data);
+  if(msg.type==='ticket'){
+   deadline=0;saveSeat({code:msg.code,ticket:msg.ticket});return;
+  }
+  if(msg.type==='waiting'){
+   const was=waiting;
+   waiting=msg.waiting;keys.clear();pointer.active=false;chosen=-1;
+   if(waiting){clearTimeout(noticeTimer);show($('#toast'),'对战暂停，等待断线玩家回座（最多 30 秒）')}
+   else if(was)notice('对战继续');
+   return;
+  }
   if(msg.type==='error'){
+   if(enter.op==='resume'&&deadline){stop();notice(msg.message);return}
    if(panel==='connecting')online(enter.code);notice(msg.message);return;
   }
   if(msg.type==='lobby'){lobby(msg);return}
@@ -189,6 +217,12 @@ function socket(enter){
  s.onclose=()=>{
   if(ws!==s)return;ws=null;
   if(enter.op==='state')return;
+  if(seat){
+   waiting=true;keys.clear();pointer.active=false;chosen=-1;
+   deadline||=Date.now()+30000;
+   notice('连接中断，正在恢复座位');
+   retry=setTimeout(restore,650);return;
+  }
   stop();notice('联机已断开，请重新进入房间');
  };
 }
@@ -308,6 +342,7 @@ let scores=[],focusEvent=null;
 let drawn=null,prev=null,lastSend=0,chosen=-1,serial=0,precount=0,records=[],viewing=false,playing=false,chapter=0,cursor=0,rate=1;
 const held=(a,b)=>Number(keys.has(a)||keys.has(b));
 function control(action=''){
+ if(waiting)return;
  if(!state||ended||viewing||!pad.hidden&&action)return;
  const a=state.bodies.find(v=>v.id===me);
  const cmd={x:held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),z:held('KeyS','ArrowDown')-held('KeyW','ArrowUp'),
@@ -490,6 +525,7 @@ function nextScore(){
 
 function finish(){
  if(ended)return;
+ if(!game)saveSeat(null);
  ended=true;scores=momentsFor(records);cancelAnimationFrame(raf);cancelInput();
  if(game){recordProgress();send({op:'state',active:false});disconnect()}
  if(state.winner===me)[523,659,784,1047].forEach((h,i)=>tone(h,.32,i*.127));
@@ -648,9 +684,13 @@ document.addEventListener('visibilitychange',()=>{
   if(viewing)play(false);
  }else last=performance.now();
 });
-window.addEventListener('pagehide',disconnect);
-window.addEventListener('pageshow',e=>{if(e.persisted)stop()});
+window.addEventListener('pagehide',()=>disconnect(false));
+window.addEventListener('pageshow',e=>{if(e.persisted){if(seat){deadline=Date.now()+30000;restore()}else stop()}});
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
 setup();soundUI();
 const query=new URLSearchParams(location.search).get('room');
-if(/^\d{4}$/.test(query||'')){online(query);history.replaceState(null,'',location.pathname)}
+if(/^\d{4}$/.test(query||'')){saveSeat(null);online(query);history.replaceState(null,'',location.pathname)}
+else{
+ try{seat=JSON.parse(sessionStorage.getItem(seatKey))}catch{}
+ if(seat?.ticket&&seat.code){deadline=Date.now()+30000;restore()}
+}

@@ -84,12 +84,12 @@ test('room host migration, rematch rotation, AI takeover and teardown',t=>{
  const r=s.rooms.get(code);
  s.message(b,{op:'start'});assert.equal(r.game,null);
  s.message(a,{op:'start'});assert.equal(actor(r.game).id,0);
- s.logout(a);assert.equal(r.game.actors[0].seat,-1);assert.equal(r.clients[0],b);
+ s.message(a,{op:'leave'});assert.equal(r.game.actors[0].seat,-1);assert.equal(r.clients[0],b);
  r.started-=91000;for(let i=0;i<460;i++)s.step(r);
  assert.equal(b.last.view.round,'end');assert.equal(r.timer,null);assert.equal(b.last.host,true);
  s.message(b,{op:'again'});assert.equal(r.game,null);assert.equal(r.chief,c);
  s.message(b,{op:'start'});assert.equal(actor(r.game,1).id,0);assert.equal(b.last.turn,2);
- s.logout(b);assert.equal(actor(r.game,0).seat,-1);s.logout(c);assert.equal(s.rooms.size,0);
+ s.message(b,{op:'leave'});assert.equal(actor(r.game,0).seat,-1);s.message(c,{op:'leave'});assert.equal(s.rooms.size,0);
 });
 
 test('office sweep is limited to the supervisor, marks recent evidence but never an idle employee or someone behind a partition',()=>{
@@ -166,4 +166,29 @@ test('a final direct check in a room broadcasts the result before the next timer
  service.step(room);assert.equal(ends,1);
  service.message(a,{op:'again'});assert.equal(a.events.at(-1).type,'lobby');
  service.message(a,{op:'start'});assert.equal(room.turn,2);assert.equal(b.events.at(-1).view.id,0);
+});
+test('office reserves a disconnected seat, freezes inputs and rejects stale tickets',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const s=new OfficeRooms();t.after(()=>s.close());
+ const peer=()=>({readyState:1,send(x){this.last=JSON.parse(x)},close(){this.readyState=3}});
+ const a=peer(),b=peer(),c=peer(),d=peer();
+ s.message(a,{op:'create',name:'A'});const r=a.office,{code}=r;
+ s.message(b,{op:'join',name:'B',code});const {ticket}=b.last;
+ assert.ok(ticket&&ticket!==a.last.ticket);
+ s.message(a,{op:'start'});const id=b.last.view.id;
+ s.message(a,{op:'control',cmd:{type:'axis',x:1,y:0}});
+ s.logout(b);r.started-=1000;s.step(r);
+ assert.equal(r.game.tick,0);assert.equal(actor(r.game).moveX,0);
+ s.message(a,{op:'control',cmd:{type:'scan'}});assert.equal(r.game.scanCd,0);
+ assert.throws(()=>s.message(c,{op:'join',code,name:'B'}));
+ assert.throws(()=>s.message(c,{op:'resume',code,ticket:'bad'}));
+ t.mock.timers.tick(29999);
+ s.message(c,{op:'resume',code,ticket});assert.equal(c.last.view.id,id);
+ assert.throws(()=>s.message(d,{op:'resume',code,ticket}));
+ s.step(r);assert.ok(r.game.tick>0);
+ s.message(d,{op:'resume',code,ticket:c.ticket});assert.equal(c.office,null);assert.equal(c.readyState,3);
+ const expired=d.ticket;s.logout(d);t.mock.timers.tick(30000);
+ assert.throws(()=>s.message(peer(),{op:'resume',code,ticket:expired}));
+ assert.equal(actor(r.game,1).seat,-1);
+ s.message(a,{op:'leave'});assert.equal(s.rooms.size,0);
 });

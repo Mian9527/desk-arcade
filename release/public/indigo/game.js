@@ -186,6 +186,20 @@
     pose[seat].pace = 0;
   }
 
+  // 到位时消除惯性，确保本帧只在指定工位结算一次。
+  function walkTo(seat, target, dt) {
+    const worker = pose[seat];
+    if (Yard.distance(worker, target) > 1.2) {
+      drive(seat, target.x - worker.x, target.y - worker.y, dt);
+      return false;
+    }
+    worker.x = target.x;
+    worker.y = target.y;
+    stopMotion(seat);
+    faceNearby(seat);
+    return true;
+  }
+
   /**
    * 同步布、染缸占用、订单和提示。不重建走动中的人物节点。
    * @returns {void}
@@ -196,7 +210,12 @@
     const turnName = state.winner === null ? names[state.turn] : names[state.winner];
     const here = canControl() ? Yard.prompt(state, pose[state.turn]) : '';
     const hint = note || (botTurn() ? '电脑正在染坊里走动。' : (here || Indigo.advice(state)));
-    hud.innerHTML = '<strong>目标 ' + Indigo.TARGET + ' 分</strong><span>' + names[0] + ' ' + state.scores[0] + '</span><span>' + names[1] + ' ' + state.scores[1] + '</span><span>' + (state.winner === null ? '轮到' + turnName : turnName + '获胜') + '</span><p class="note" role="status">' + hint + '</p><button type="button" id="again">返回菜单</button>';
+    hud.innerHTML = '<strong>目标 ' + Indigo.TARGET + ' 分</strong><span>' + names[0] + ' ' + state.scores[0] + '</span><span>' + names[1] + ' ' + state.scores[1] + '</span><span>' + (state.winner === null ? '轮到' + turnName : turnName + '获胜') + '</span><p class="note" role="status">' + hint + '</p><button type="button" id="again">返回菜单</button>' +
+      '<div class="market" role="group" aria-label="公开订单">' + state.market.map(function (order) {
+        const color = Indigo.colorOf(order.color);
+        return '<span style="--dye:' + color.hex + '"><b>' + color.name + ' · ' + order.points + ' 分</b> ' +
+          Indigo.recipeText(order.steps) + '</span>';
+      }).join('') + '</div>';
     document.getElementById('again').onclick = showMenu;
 
     pose.forEach(function (_body, seat) { paintWorker(seat); });
@@ -279,6 +298,7 @@
       if (hit.station === 'counter') pendingOrder = '';
       if (hit.station) approachStation(hit.station);
       else if (hit.point) {
+        note = '';
         pendingOrder = '';
         pendingAct = false;
         goal = hit.point;
@@ -320,7 +340,9 @@
   function approachStation(id) {
     if (!canControl()) return;
     const spot = Yard.station(id);
-    if (Yard.distance(pose[state.turn], spot) <= Yard.reachOf(spot)) {
+    note = '';
+    if (Yard.nearest(pose[state.turn])?.id === id) {
+      goal = null;
       pendingAct = false;
       tryInteract(false);
       return;
@@ -400,17 +422,12 @@
     walkClock += dt * 1000;
     if (botTurn() && botGoal && botAction) {
       const seat = 1;
-      const dx = botGoal.x - pose[seat].x;
-      const dy = botGoal.y - pose[seat].y;
-      const arrived = Math.hypot(dx, dy) <= 1.2;
-      drive(seat, arrived ? 0 : dx, arrived ? 0 : dy, dt);
+      const arrived = walkTo(seat, botGoal, dt);
       paintWorker(seat);
-      if (arrived && !pose[seat].walking) {
+      if (arrived) {
         const action = botAction;
         botGoal = null;
         botAction = null;
-        stopMotion(seat);
-        faceNearby(seat);
         try {
           Indigo.act(state, action);
           if (scene && scene.playWork) scene.playWork(seat);
@@ -435,19 +452,15 @@
     if (axis.dx || axis.dy) {
       goal = null;
       pendingAct = false;
+      note = '';
       drive(seat, axis.dx, axis.dy, dt);
     } else if (goal) {
-      const dx = goal.x - pose[seat].x;
-      const dy = goal.y - pose[seat].y;
-      if (Math.hypot(dx, dy) <= 1.2) {
+      if (walkTo(seat, goal, dt)) {
         goal = null;
-        drive(seat, 0, 0, dt);
-        if (pendingAct && !pose[seat].walking) {
+        if (pendingAct) {
           pendingAct = false;
           tryInteract(false);
         }
-      } else {
-        drive(seat, dx, dy, dt);
       }
     } else {
       drive(seat, 0, 0, dt);

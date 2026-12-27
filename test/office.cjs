@@ -21,7 +21,7 @@ async function peer(t){
 test('8 office clients share a room, private roles and actions survive a host disconnect',async t=>{
  const players=await Promise.all(Array.from({length:9},()=>peer(t)));
  const [a,b]=players;
- a.send('create',{name:'熊经理',face:5});const {code}=await a.wait('lobby');
+ a.send('create',{name:'熊经理',face:5});const {code,ticket:hostTicket}=await a.wait('lobby');
  assert.match(code,/^\d{4}$/);
  const link=await fetch(origin+'/?room='+code);assert.equal(link.url,origin+'/office/?room='+code);
  a.send('start');await a.wait('error',v=>v.message.includes('还差'));
@@ -53,7 +53,11 @@ test('8 office clients share a room, private roles and actions survive a host di
  await b.wait('frame',f=>f.view.people[0].y<before.y-.42);
  b.send('control',{cmd:{type:'axis',x:0,y:0}});
  a.ws.close();await once(a.ws,'close');
+ await b.wait('frame',f=>f.paused);
+ extra.send('resume',{code,ticket:hostTicket});
+ await extra.wait('frame',f=>f.host&&!f.paused&&f.view.id===frames[0].view.id);
+ extra.send('leave');
  await b.wait('frame',f=>f.host===true);
- b.ws.close();await once(b.ws,'close');
+ b.send('leave');b.ws.close();await once(b.ws,'close');
  await players[2].wait('frame',f=>f.host===true&&f.view.auto);
 });

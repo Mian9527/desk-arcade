@@ -1,6 +1,6 @@
 'use strict';
 const {roomFace}=require('./online-utils.cjs');
-const {randomInt}=require('node:crypto');
+const {randomInt,randomUUID}=require('node:crypto');
 const E=require('./public/echo/engine.js');
 const Net=require('./public/echo/net.js');
 const send=(ws,msg)=>{if(ws.readyState===1)ws.send(JSON.stringify(msg))};
@@ -21,11 +21,22 @@ class EchoRooms{
  message(ws,msg){
   let r=ws.echo;
   if(!msg||typeof msg.op!=='string')return;
-  if(msg.op==='leave'){this.logout(ws);return}
+  if(msg.op==='leave'){this.logout(ws,true);return}
   if(!r&&msg.op==='state'&&typeof msg.active==='boolean'){
     if(msg.active)this.rooms.set(ws,{solo:true,game:{phase:'play'}});
     else this.rooms.delete(ws);
     this.onActivity();return;
+  }
+  if(!r&&msg.op==='resume'){
+   r=this.rooms.get(String(msg.code));
+   const i=r?.clients?.findIndex(c=>c.ticket&&c.ticket===msg.ticket),old=r?.clients?.[i];
+   if(!old||!r.game||r.game.phase==='end'||old.until<=Date.now())throw Error('回座凭据无效或已过期');
+   clearTimeout(old.expiry);old.echo=null;
+   this.rooms.delete(ws);
+   Object.assign(ws,{echo:r,nick:old.nick,face:old.face,seat:old.seat,compact:msg.wire===2,preview:-1});
+   r.clients[i]=ws;
+   old.close?.();
+   this.issue(ws);this.sync(r);this.onActivity();return;
   }
   if(!r){
    if(!['create','join'].includes(msg.op))return;
@@ -45,7 +56,7 @@ class EchoRooms{
    this.lobby(r);this.onActivity();return;
   }
   if(msg.op==='control'){
-   if(r.game&&r.game.phase!=='end'){
+   if(!r.waiting&&r.game&&r.game.phase!=='end'){
     E.input(r.game,ws.seat,msg.cmd);
    }
    return;
@@ -60,7 +71,7 @@ class EchoRooms{
   if(msg.op==='size'){r.size=msg.size===4?4:0;this.lobby(r);return}
   if(msg.op==='start'){
     if(r.clients.length<2)throw Error('还差一名同事');
-    const names=r.clients.map((c,i)=>{c.seat=i;return c.nick});
+    const names=r.clients.map((c,i)=>{c.seat=i;this.issue(c);return c.nick});
     r.game=E.make(randomInt(1,0x100000000),r.map,names,r.size,1);r.turn++;
     r.started=performance.now();this.frame(r);this.onActivity();
     this.schedule(r);
@@ -110,11 +121,40 @@ class EchoRooms{
   if(g.tick!==before&&(g.phase==='play'||phase!==g.phase||Math.floor(g.tick/3)!==Math.floor(before/3)))this.frame(r);
   this.schedule(r);
  }
- logout(ws){
+ issue(ws){
+  ws.ticket=randomUUID();
+  send(ws,{type:'ticket',code:ws.echo.code,ticket:ws.ticket});
+ }
+ sync(r){
+  const waiting=r.clients.some(c=>c.until);
+  for(const p of r.game.players)if(!p.bot)p.input={x:0,z:0,manual:false,angle:0,dash:false,back:false};
+  if(waiting)clearTimeout(r.timer);
+  else if(r.waiting){
+   r.started=performance.now()-r.game.tick*1000/E.HZ;
+   this.schedule(r);
+  }
+  r.waiting=waiting;
+  this.frame(r);
+  for(const c of r.clients)send(c,{type:'waiting',waiting});
+ }
+ logout(ws,leave=false){
   if(this.rooms.delete(ws)){this.onActivity();return}
   const r=ws.echo;if(!r)return;
-  ws.echo=null;r.clients.splice(r.clients.indexOf(ws),1);
-  if(!r.clients.length){
+  if(!leave&&r.game&&r.game.phase!=='end'){
+   ws.echo=null;
+   ws.until=Date.now()+30000;
+   ws.expiry=setTimeout(()=>this.remove(r,ws),30000);
+   ws.expiry.unref();
+   this.sync(r);this.onActivity();return;
+  }
+  ws.echo=null;
+  this.remove(r,ws);
+ }
+ remove(r,ws){
+  if(!r.clients.includes(ws))return;
+  r.clients.splice(r.clients.indexOf(ws),1);
+  if(!r.clients.length||(!ws.until&&r.clients.every(c=>c.until))){
+   for(const c of r.clients)clearTimeout(c.expiry);
    clearTimeout(r.timer);this.rooms.delete(r.code);
   }else{
    if(!r.game)this.lobby(r);
@@ -123,13 +163,16 @@ class EchoRooms{
     const a=r.game.players[ws.seat];
     a.bot=true;a.ai.next=0;a.ai.goal=null;
     a.input={x:0,z:0,manual:false,angle:0,dash:false,back:false};
-    this.frame(r);
+    if(r.waiting)this.sync(r);else this.frame(r);
    }
   }
   this.onActivity();
  }
  close(){
-  for(const room of this.rooms.values())clearTimeout(room.timer);
+  for(const room of this.rooms.values()){
+   clearTimeout(room.timer);
+   for(const c of room.clients||[])clearTimeout(c.expiry);
+  }
   this.rooms.clear();
  }
 }

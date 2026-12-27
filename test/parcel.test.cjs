@@ -2,6 +2,40 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const P=require('../release/public/parcel/engine.js');
+test('怪物快递 · 断线暂停、原席恢复、过期接管与离房回收',t=>{
+ const rooms=new (require('../release/parcel-room.cjs').ParcelRooms)();
+ t.after(()=>rooms.close());
+ t.mock.timers.enable({apis:['setTimeout']});
+ const peer=()=>({readyState:1,protocol:'arcade.v2',send(data){const m=JSON.parse(data);if(m.ticket)this.key=m.ticket;if(m.type==='frame')this.last=m}});
+ const a=peer(),b=peer(),c=peer(),d=peer();
+ rooms.message(a,{op:'create',name:'甲'});
+ const r=a.parcel,code=r.code;
+ rooms.message(b,{op:'join',name:'乙',code});
+ rooms.message(a,{op:'start'});
+ const bind=(ws,key)=>rooms.message(ws,{op:'bind',code,ticket:key});
+ b.readyState=3;rooms.logout(b);
+ r.started-=1000;rooms.step(r);
+ assert.equal(r.game.tick,0);
+ assert.throws(()=>rooms.message(a,{op:'control',cmd:{op:'build',slot:7,type:0}}),/暂停/);
+ assert.throws(()=>bind(c,'bad'),/失效/);
+ t.mock.timers.tick(29999);bind(c,b.key);
+ assert.equal(c.last.me,1);assert.ok(c.last.snap);assert.equal(r.game.players[1].bot,false);
+ assert.throws(()=>bind(d,b.key),/失效/);
+ bind(d,c.key);rooms.logout(c);assert.equal(r.clients[1],d);
+ a.readyState=3;rooms.logout(a);t.mock.timers.tick(30000);
+ assert.equal(d.last.host,true);assert.equal(r.game.players[0].bot,true);
+ assert.throws(()=>bind(peer(),a.key),/失效/);
+ rooms.message(d,{op:'leave'});assert.equal(rooms.rooms.size,0);
+ const x=peer(),y=peer();
+ rooms.message(x,{op:'create',name:'甲'});
+ const room=x.parcel;
+ rooms.message(y,{op:'join',code:room.code,name:'乙'});
+ rooms.message(x,{op:'start'});
+ x.readyState=3;rooms.logout(x);t.mock.timers.tick(1000);
+ y.readyState=3;rooms.logout(y);t.mock.timers.tick(29000);
+ assert.equal(room.clients.length,1);assert.ok(room.pausedAt!=null);
+ t.mock.timers.tick(1000);assert.equal(rooms.rooms.size,0);
+});
 const pair=()=>P.make(9143891,0,['甲','乙']);
 const advance=(g,n)=>{for(let i=0;i<n;i++)P.step(g);return g};
 const post=(g,i,type,to)=>P.issue(g,i,{op:'post',type,to});
@@ -198,7 +232,7 @@ test('怪物快递 · 超时比生命、伤害、投入和消灭，完全相同�
  }
  const before=P.view(g);advance(g,12);assert.deepEqual(P.view(g),before);
 });
-test('怪物快递 · 断线玩家交给机器人，视图不带未来波次明细和 AI 决策',()=>{
+test('怪物快递 · 离席玩家交给机器人，视图不带未来波次明细和 AI 决策',()=>{
  const g=P.make(132,1,['人','乙','丙'],0,1);assert.equal(g.players.length,3);
  g.players[2].bot=true;advance(g,400);
  assert.ok(g.players[2].towers.filter(Boolean).length>1);

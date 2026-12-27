@@ -7,6 +7,7 @@
   const toast = (msg, ms) => ArcadeKit.toast(msg, ms);
   const BASE_SPEED = [175, 135, 102];
   let wrap = false, speedIdx = 1, best = store.get('best', 0);
+  let bestAtStart = best;
   let state = null, playing = false, paused = false, acc = 0, last = 0, raf = 0;
 
   const canvas = $('#canvas'), ctx = canvas.getContext('2d');
@@ -93,12 +94,11 @@
 
   function startGame() {
     state = Snake.create(GRID, GRID, wrap);
-    playing = true; paused = false; acc = 0;
+    bestAtStart = best;
+    playing = true; paused = false;
     $('#home').hidden = true; $('#play').hidden = false;
-    hideOverlay();
+    begin();
     syncHud(); draw();
-    last = performance.now();
-    if (!raf) raf = requestAnimationFrame(loop);
     window.ArcadeSolo?.active(true);
   }
 
@@ -113,12 +113,8 @@
 
   function endGame() {
     playing = false;
-    if (state.score > best) {
-      best = state.score; store.set('best', best); showHome();
-      showOverlay('🎉 新纪录！', '得分 ' + state.score + '，长度 ' + state.snake.length, '再来一局');
-    } else {
-      showOverlay('游戏结束', '得分 ' + state.score + '，长度 ' + state.snake.length, '再来一局');
-    }
+    const title = state.score > bestAtStart ? '🎉 新纪录！' : '游戏结束';
+    showOverlay(title, '得分 ' + state.score + '，长度 ' + state.snake.length, '再来一局');
     syncHud();
     beep(180, 0.2, 'sawtooth', 0.06);
   }

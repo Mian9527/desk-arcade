@@ -20,7 +20,7 @@ async function peer(t){
 }
 
 
-test('四位真人入场、房主权限、服务器核算、满员限制与掉线接管',async t=>{
+test('四位真人入场、房主权限、服务器核算、满员限制与主动离席接管',async t=>{
  const users=await Promise.all(Array.from({length:5},()=>peer(t)));
  const [a,b,c,d,extra]=users;
  a.send('create',{name:'邮差甲',map:1});const {code}=await a.wait('lobby');
@@ -57,7 +57,7 @@ test('四位真人入场、房主权限、服务器核算、满员限制与掉�
  c.send('control',{cmd:{op:'build',type:2,slot:0}});
  c.send('control',{cmd:{op:'build',type:3,slot:3}});
  await c.wait('frame',f=>f.view.players[2].cash===25);
- a.ws.close();await once(a.ws,'close');
+ a.send('leave');a.ws.close();await once(a.ws,'close');
  const migrated=await b.wait('frame',f=>f.host&&f.view.players[0].bot);
  assert.equal(migrated.me,1);assert.equal(migrated.view.players[1].name,'快递员1');
  await d.wait('frame',f=>f.view.phase==='play',18000);

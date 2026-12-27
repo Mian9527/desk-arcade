@@ -285,7 +285,8 @@
     $('setup').hidden=!summary.length;
     if(!room.host)$('roomSettings').close();
     $('start').disabled=!room.ready||!room.host;
-    const labels=window.ArcadeRender?.lobbyLabels||{};
+    const labels=slug==='rally'?{wait:'等待车手'}:window.ArcadeRender?.lobbyLabels||{};
+    if(slug==='rally')$('setup').textContent='赛道设置';
     $('start').textContent=room.ready?(labels.start||'开始游戏'):room.users.length<(info.min??2)?(labels.wait||window.ArcadeRender?.waitingLabel||'等待牌友'):'等待重连';
     $('ready').hidden=room.host;$('ready').textContent=labels.guest||'等待房主开局';
   }
