@@ -65,7 +65,7 @@
     clearTimeout(timer);s=null;closeLayer();window.ArcadeSolo?.active(false);
     const t=E.tables[mode];
     $('main').innerHTML=`<section class="home">
-      <div class="scene"><img src="cover.webp" alt="雪后胡同里，京巴举起北风"><div class="brand"><small>胡同雪景　·　四人桌</small>
+      <div class="scene"><img src="cover.webp" alt="京巴在雪后胡同的牌桌边望向北风牌"><div class="brand"><small>胡同雪景　·　四人桌</small>
       <h1>北京麻将</h1><p>一人对三家电脑<span>家庭娱乐积分</span></p></div></div>
       <div class="lobby">
       <div class="rules">${E.tables.map((r,i)=>button('mode'+i,`<small>${r.tag}</small>${r.name}`,mode===i?'chosen':'')).join('')}</div>

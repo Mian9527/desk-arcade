@@ -304,6 +304,71 @@ body:has(#gate:not([hidden])){isolation:isolate;background:#042221}
 #roomCover{object-fit:cover;object-position:63% center}
 #gate:before{content:"";background:linear-gradient(90deg,#011719a8,transparent 75%)}
 #roomCover{z-index:-2}
+/* Keep the illustrated tile and the opening choices visible together. */
+#gate:not([hidden]):has(> #entry:not([hidden])):has(> #roomCover:is(
+ [src="/hebei/cover.webp"],
+ [src="/qilu/cover.webp"],
+ [src="/jinma/cover.webp"],
+ [src="/zhongyuan/cover.webp"],
+ [src="/hainan/cover.webp"],
+ [src="/guangxi/cover.webp"],
+ [src="/hefei/cover.webp"],
+ [src="/northwest/cover.webp"],
+ [src="/ximah/cover.webp"],
+ [src="/yunma/cover.webp"],
+ [src="/guima/cover.webp"],
+ [src="/ganma/cover.webp"],
+ [src="/fuma/cover.webp"],
+ [src="/dongma/cover.webp"],
+ [src="/tianma/cover.webp"],
+ [src="/beima/cover.webp"],
+ [src="/shangma/cover.webp"],
+ [src="/nanjing/cover.webp"],
+ [src="/hangma/cover.webp"],
+ [src="/wuhan/cover.webp"],
+ [src="/changma/cover.webp"],
+ [src="/twmah/cover.webp"],
+ [src="/hkmah/cover.webp"],
+ [src="/guangma/cover.webp"],
+ [src="/mcr/cover.webp"]
+)){
+ @media (orientation:landscape) and (min-height:561px){
+  & > #roomCover[src="/guima/cover.webp"]{
+   width:min(86vw,155dvh);left:auto;object-position:right bottom;
+   mask-image:linear-gradient(90deg,transparent,#000 23%)
+  }
+  & > #roomCover[src="/fuma/cover.webp"]{object-position:63% 85%}
+  & > #roomCover:is(
+   [src="/dongma/cover.webp"],
+   [src="/tianma/cover.webp"],
+   [src="/beima/cover.webp"],
+   [src="/shangma/cover.webp"],
+   [src="/hangma/cover.webp"],
+   [src="/wuhan/cover.webp"],
+   [src="/changma/cover.webp"],
+   [src="/twmah/cover.webp"],
+   [src="/guangma/cover.webp"]
+  ){
+   width:min(86vw,133.334dvh);left:auto;object-position:right center;
+   mask-image:linear-gradient(90deg,transparent,#000 23%)
+  }
+ }
+ @media (max-width:880px) and (orientation:portrait){
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:3dvh;
+  & > #roomCover{
+   position:relative;inset:auto;z-index:0;flex:none;width:100vw;height:auto;max-height:43dvh;
+   aspect-ratio:4/3;object-position:70% center;mask-image:linear-gradient(#000 88%,transparent)
+  }
+  & > #entry{margin:0 auto}
+ }
+ @media (orientation:landscape) and (max-height:560px){
+  & > #roomCover{
+   width:min(74vw,133.334dvh);left:auto;object-position:right center;
+   mask-image:linear-gradient(90deg,transparent,#000 23%)
+  }
+  & > #entry{margin-left:3vw;width:min(376px,max(310px,41vw))}
+ }
+}
 #gate:has(#lobby:not([hidden])) #roomCover{filter:blur(13px);transform:scale(1.05)}
 #gate:has(#lobby:not([hidden])):before{background:radial-gradient(ellipse,#0d3f36a6,#021c1dde 87%)}
 body:has(#gate:not([hidden])) header{max-width:none;padding-inline:3.2vw;color:#fff2d0;text-shadow:0 1px 5px #021818}

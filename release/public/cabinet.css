@@ -26,6 +26,86 @@ html[data-cabinet] [data-launch-title]:not([hidden]){
   font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif!important;text-align:left!important;
   scrollbar-width:thin;scrollbar-color:#65988c transparent;overscroll-behavior:contain;
 }
+/* Keep the tile and the choices visible on the local rules screen too. */
+html:is(
+  [data-cabinet=hebei],
+  [data-cabinet=qilu],
+  [data-cabinet=jinma],
+  [data-cabinet=zhongyuan],
+  [data-cabinet=hainan],
+  [data-cabinet=guangxi],
+  [data-cabinet=hefei],
+  [data-cabinet=northwest],
+  [data-cabinet=ximah],
+  [data-cabinet=yunma],
+  [data-cabinet=guima],
+  [data-cabinet=ganma],
+  [data-cabinet=fuma],
+  [data-cabinet=dongma],
+  [data-cabinet=tianma],
+  [data-cabinet=beima],
+  [data-cabinet=shangma],
+  [data-cabinet=nanjing],
+  [data-cabinet=hangma],
+  [data-cabinet=wuhan],
+  [data-cabinet=changma],
+  [data-cabinet=twmah],
+  [data-cabinet=hkmah],
+  [data-cabinet=guangma],
+  [data-cabinet=mcr]
+){
+  & [data-launch-scene]:has(>[data-launch-title]:not([hidden])){
+    /* The original poster stays in the layout behind the full-screen painting. */
+    & > :is(.poster,.art,.scene,.painting,.hero):not([data-launch-title]):not(:has(button,input,select,a)){
+      opacity:0;pointer-events:none
+    }
+  }
+  @media (max-width:880px) and (orientation:portrait){
+    --tile-top:clamp(56px,7.5dvh,82px);
+    --tile-height:min(75vw,33dvh);
+    & [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+      background:#042221 var(--cabinet-art) center var(--tile-top)/auto var(--tile-height) no-repeat!important
+    }
+    & [data-launch-scene]>[data-launch-title]:not([hidden]){
+      --tile-start:calc(var(--tile-top) + var(--tile-height) + 5px);
+      inset:var(--tile-start) auto 12px max(16px,(100vw - 460px)/2)!important;
+      width:min(460px,100vw - 32px)!important;max-height:calc(100dvh - var(--tile-start) - 12px)!important
+    }
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    --launch-left:3vw;--launch-width:min(376px,max(310px,41vw));
+    & [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+      --tile-width:min(74vw,133.334dvh);
+      background:linear-gradient(90deg,#042221 calc(100vw - var(--tile-width)),transparent calc(100vw - var(--tile-width)*.77)),
+        #042221 var(--cabinet-art) right center/var(--tile-width) auto no-repeat!important
+    }
+  }
+}
+html:is([data-cabinet=hefei],[data-cabinet=fuma]) [data-launch-scene]:has(>[data-launch-title]:not([hidden])){
+  /* A translated parent would clip the fixed cover and start buttons. */
+  animation:none!important
+}
+@media (orientation:landscape) and (min-height:561px){
+  html[data-cabinet=guima] [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+    background:linear-gradient(90deg,#042221 14%,transparent 34%),#042221 var(--cabinet-art) right bottom/min(86vw,155dvh) auto no-repeat!important
+  }
+  html[data-cabinet=fuma] [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{background-position:center,63% 85%!important}
+  html:is(
+    [data-cabinet=dongma],
+    [data-cabinet=tianma],
+    [data-cabinet=beima],
+    [data-cabinet=shangma],
+    [data-cabinet=hangma],
+    [data-cabinet=wuhan],
+    [data-cabinet=changma],
+    [data-cabinet=twmah],
+    [data-cabinet=guangma]
+  ) [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+    --tile-width:min(86vw,133.334dvh);
+    background:linear-gradient(90deg,#042221 calc(100vw - var(--tile-width)),transparent calc(100vw - var(--tile-width)*.77)),
+      #042221 var(--cabinet-art) right center/auto 100% no-repeat!important
+  }
+}
 html[data-cabinet] [data-launch-title]::before{
   content:attr(data-launch-title)!important;display:block!important;position:static!important;
   font:900 clamp(32px,3vw,48px)/1.2 KaiTi,STKaiti,serif!important;color:#ffe29c!important;
