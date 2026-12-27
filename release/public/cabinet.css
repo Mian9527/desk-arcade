@@ -104,3 +104,23 @@ html[data-cabinet] [data-launch-title] h1{
   position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;
   width:1px!important;height:1px!important;padding:0!important;margin:0!important;
 }
+/* 有独立开始菜单的旧作，仅在封面和初始菜单同时可见时分开布局。 */
+@media(max-width:700px) and (orientation:portrait){
+ html:is([data-cabinet=minesweeper],[data-cabinet=sokoban],[data-cabinet=merge],
+         [data-cabinet=pingpong],[data-cabinet=huarong],[data-cabinet=highrise])
+ #home[data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
+  --art-h:min(27dvh,62vw);
+  --art-gap:clamp(56px,8dvh,72px);
+  &::before{
+   background:linear-gradient(#072429,transparent 6%,transparent 94%,#062426) 50% var(--art-gap)/100% var(--art-h) no-repeat,
+              var(--cabinet-art) 68% var(--art-gap)/auto var(--art-h) no-repeat,
+              linear-gradient(#09252a,#032120)!important
+  }
+  & > [data-launch-title]:not([hidden]){
+   inset:calc(var(--art-gap) + var(--art-h) + 4px) auto 12px var(--launch-left)!important;
+   max-height:calc(100dvh - var(--art-gap) - var(--art-h) - 16px)!important;
+   margin-top:0!important;padding:12px 16px!important;gap:8px!important;
+   &::before{font-size:29px!important;margin-bottom:4px!important}
+  }
+ }
+}

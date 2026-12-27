@@ -574,7 +574,9 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
    position:relative;inset:auto;z-index:0;flex:none;width:100vw;height:auto;max-height:45dvh;
    aspect-ratio:1.18;object-position:71% 46%;mask-image:linear-gradient(#000 82%,transparent)
   }
-  & > #roomCover:is([src="/art/matchthree-cover.webp"],[src="/art/baseball-cover.webp"],[src="/art/tennis-cover.webp"]){
+  & > #roomCover:is([src="/art/matchthree-cover.webp"],[src="/art/baseball-cover.webp"],[src="/art/tennis-cover.webp"],
+                  [src="/art/domino-cover.webp"],[src="/art/fifteen-cover.webp"],[src="/art/gomoku-cover.webp"],
+                  [src="/art/tavli-cover.webp"],[src="/art/fourline-cover.webp"]){
    aspect-ratio:1.61;object-position:100% 50%
   }
   & > #entry{position:relative;margin:-8px auto 0}
