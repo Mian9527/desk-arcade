@@ -264,3 +264,17 @@ html[data-cabinet=pegs] body[data-page=home] main[data-launch-scene]:has(> #home
   position:static;box-shadow:0 4px #902d24
  }
 }
+
+/* 保留静态单人菜单的浅色按钮。仅调整未选、可操作项继承的浅色文字。 */
+[data-launch-scene]:not([hidden]) > [data-launch-title]:not([hidden]){
+ html[data-cabinet=glide] & .modes button:enabled[aria-pressed=false],
+ html[data-cabinet=junqi] & #modes button:enabled[aria-pressed=false],
+ html[data-cabinet=delta] & button:enabled:is(#long,#stories),
+ html[data-cabinet=sushi] & button.book:enabled[data-do=book],
+ html[data-cabinet=angler] & button:enabled[data-do=season],
+ html[data-cabinet=xiangqi] & button:enabled:is(#pair,#puzzle,#trail),
+ html[data-cabinet=twentyfour] & button:enabled:not(.picked):is([data-act^="rule-"],[data-act^="pace-"],[data-act=race],[data-act=table]){
+  color:#0b2325
+ }
+ html[data-cabinet=twentyfour] & button.link:enabled[data-act=custom]{color:#9ce6d9}
+}
