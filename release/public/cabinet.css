@@ -106,26 +106,39 @@ html[data-cabinet] [data-launch-title] h1{
 }
 /* 有独立开始菜单的旧作，仅在封面和初始菜单同时可见时分开布局。 */
 @media(max-width:700px) and (orientation:portrait){
- html:is([data-cabinet=minesweeper],
-         [data-cabinet=sokoban],
-         [data-cabinet=merge],
-         [data-cabinet=pingpong],
-         [data-cabinet=huarong],
-         [data-cabinet=highrise],
-         [data-cabinet=fog],
-         [data-cabinet=gdy],
-         [data-cabinet=banner],
-         [data-cabinet=puffer],
-         [data-cabinet=echo],
-         [data-cabinet=parcel],
-         [data-cabinet=cart],
-         [data-cabinet=office],
-         [data-cabinet=tanks],
-         [data-cabinet=arena],
-         [data-cabinet=auction],
-         [data-cabinet=spider],
-         [data-cabinet=freecell],
-         [data-cabinet=bigtwo])
+ html:is([data-cabinet=minesweeper],[data-cabinet=sokoban],[data-cabinet=merge],[data-cabinet=pingpong],
+         [data-cabinet=huarong],[data-cabinet=highrise],[data-cabinet=fog],[data-cabinet=gdy],
+         [data-cabinet=banner],[data-cabinet=puffer],[data-cabinet=echo],[data-cabinet=parcel],
+         [data-cabinet=cart],[data-cabinet=office],[data-cabinet=tanks],[data-cabinet=arena],
+         [data-cabinet=auction],[data-cabinet=spider],[data-cabinet=freecell],[data-cabinet=bigtwo],
+         [data-cabinet=orbit],[data-cabinet=glide],[data-cabinet=ricochet],[data-cabinet=harvest],
+         [data-cabinet=convoy],[data-cabinet=beacon],[data-cabinet=prism],[data-cabinet=sushi],
+         [data-cabinet=abyss],[data-cabinet=brass],[data-cabinet=dice],[data-cabinet=shadow],
+         [data-cabinet=grapple],[data-cabinet=rally],[data-cabinet=angler],[data-cabinet=delta],
+         [data-cabinet=mill],[data-cabinet=elixir],[data-cabinet=twins],[data-cabinet=curling],
+         [data-cabinet=sail],[data-cabinet=colony],[data-cabinet=club],[data-cabinet=cadence],
+         [data-cabinet=bazaar],[data-cabinet=signal],[data-cabinet=safari],[data-cabinet=fable],
+         [data-cabinet=stack],[data-cabinet=xiangqi],[data-cabinet=weiqi],[data-cabinet=shogi],
+         [data-cabinet=gomoku],[data-cabinet=oware],[data-cabinet=ur],[data-cabinet=pegs],
+         [data-cabinet=hanoi],[data-cabinet=dots],[data-cabinet=klondike],[data-cabinet=hearts],
+         [data-cabinet=cribbage],[data-cabinet=pool],[data-cabinet=tenpin],[data-cabinet=golf],
+         [data-cabinet=baseball],[data-cabinet=volley],[data-cabinet=tennis],[data-cabinet=hoops],
+         [data-cabinet=slalom],[data-cabinet=boxing],[data-cabinet=canopy],[data-cabinet=lantern],
+         [data-cabinet=cavern],[data-cabinet=cascade],[data-cabinet=nonogram],[data-cabinet=latin],
+         [data-cabinet=knight],[data-cabinet=nim],[data-cabinet=domino],[data-cabinet=gin],
+         [data-cabinet=whist],[data-cabinet=eights],[data-cabinet=holdem],[data-cabinet=anqi],
+         [data-cabinet=feiqi],[data-cabinet=douqi],[data-cabinet=junqi],[data-cabinet=sihuse],
+         [data-cabinet=tianjiu],[data-cabinet=dazi],[data-cabinet=zipai],[data-cabinet=paohuzi],
+         [data-cabinet=twentyfour],[data-cabinet=fiftyone],[data-cabinet=shangyou],[data-cabinet=zhengfen],
+         [data-cabinet=qianfen],[data-cabinet=zhaojia],[data-cabinet=shisanzhang],[data-cabinet=paoyao],
+         [data-cabinet=wakeng],[data-cabinet=sandayi],[data-cabinet=wsk],[data-cabinet=redten],
+         [data-cabinet=pengyou],[data-cabinet=chao],[data-cabinet=gongzhu],[data-cabinet=chudi],
+         [data-cabinet=daban],[data-cabinet=dgg],[data-cabinet=baohuang],[data-cabinet=gouji],
+         [data-cabinet=shuangkou],[data-cabinet=pdk],[data-cabinet=tractor],[data-cabinet=guandan],
+         [data-cabinet=doudizhu],[data-cabinet=matchthree],[data-cabinet=reversi],[data-cabinet=fourline],
+         [data-cabinet=zhajinhua],[data-cabinet=douniu],[data-cabinet=snake],[data-cabinet=rainbow],
+         [data-cabinet=hexland],[data-cabinet=planes],[data-cabinet=accord],[data-cabinet=probe],
+         [data-cabinet=colorcode],[data-cabinet=captain],[data-cabinet=spy],[data-cabinet=pawpark])
  [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
   --art-h:min(27dvh,62vw);
   --art-gap:clamp(56px,8dvh,72px);
@@ -148,10 +161,23 @@ html[data-cabinet] [data-launch-title] h1{
   background-image:none
  }
 }
-/* 短横屏留出顶部工具栏和右侧主画；仅影响这五个首屏。 */
+/* 短横屏留出顶部工具栏和右侧主画；仅限相应的初始菜单。 */
 @media(orientation:landscape) and (max-height:560px) and (max-width:1130px){
- html:is([data-cabinet=puffer],[data-cabinet=cart],[data-cabinet=gdy],[data-cabinet=echo],[data-cabinet=freecell])
- #home[data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
+ html:is([data-cabinet=puffer],[data-cabinet=cart],[data-cabinet=gdy],[data-cabinet=echo],
+         [data-cabinet=freecell],[data-cabinet=harvest],[data-cabinet=abyss],[data-cabinet=brass],
+         [data-cabinet=dice],[data-cabinet=shadow],[data-cabinet=rally],[data-cabinet=angler],
+         [data-cabinet=twins],[data-cabinet=curling],[data-cabinet=club],[data-cabinet=gomoku],
+         [data-cabinet=pegs],[data-cabinet=hanoi],[data-cabinet=hearts],[data-cabinet=baseball],
+         [data-cabinet=lantern],[data-cabinet=knight],[data-cabinet=domino],[data-cabinet=gin],
+         [data-cabinet=whist],[data-cabinet=eights],[data-cabinet=holdem],[data-cabinet=tianjiu],
+         [data-cabinet=dazi],[data-cabinet=twentyfour],[data-cabinet=fiftyone],[data-cabinet=zhengfen],
+         [data-cabinet=qianfen],[data-cabinet=zhaojia],[data-cabinet=shisanzhang],[data-cabinet=paoyao],
+         [data-cabinet=wsk],[data-cabinet=pengyou],[data-cabinet=chao],[data-cabinet=gongzhu],
+         [data-cabinet=chudi],[data-cabinet=daban],[data-cabinet=dgg],[data-cabinet=gouji],
+         [data-cabinet=shuangkou],[data-cabinet=tractor],[data-cabinet=guandan],[data-cabinet=doudizhu],
+         [data-cabinet=matchthree],[data-cabinet=reversi],[data-cabinet=fourline],[data-cabinet=douniu],
+         [data-cabinet=accord],[data-cabinet=colorcode])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
   --launch-width:min(calc(100vw - 32px),clamp(320px,45vw,376px));
   --launch-left:clamp(10px,2.5vw,28px);
   --art-width:min(148dvh,calc(100vw - var(--launch-left) - var(--launch-width) + 6vw));
@@ -180,4 +206,21 @@ html[data-cabinet] [data-launch-title] h1{
    var(--cabinet-art) 100% 50%/var(--art-width) auto no-repeat,
    #061d29!important
  }
+}
+
+/* 单人入口的装饰图或过渡动画会盖住固定封面，保留原菜单与顶栏的更高层级。 */
+@media(max-width:700px) and (orientation:portrait), (orientation:landscape) and (max-height:560px) and (max-width:1130px){
+ html:is([data-cabinet=knight],[data-cabinet=eights],[data-cabinet=tianjiu],[data-cabinet=paohuzi],
+         [data-cabinet=zhaojia],[data-cabinet=shisanzhang],[data-cabinet=chao],[data-cabinet=gongzhu],
+         [data-cabinet=dgg],[data-cabinet=guandan],[data-cabinet=zhengfen],[data-cabinet=chudi],
+         [data-cabinet=tractor])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){animation:none!important}
+ html:is([data-cabinet=angler],[data-cabinet=ur],[data-cabinet=golf],[data-cabinet=baseball],
+         [data-cabinet=volley],[data-cabinet=hoops],[data-cabinet=lantern],[data-cabinet=feiqi],
+         [data-cabinet=tianjiu],[data-cabinet=paohuzi],[data-cabinet=zhengfen],[data-cabinet=zhaojia],
+         [data-cabinet=sandayi],[data-cabinet=pengyou],[data-cabinet=chao],[data-cabinet=gongzhu],
+         [data-cabinet=chudi],[data-cabinet=dgg],[data-cabinet=pdk],[data-cabinet=tractor],
+         [data-cabinet=guandan],[data-cabinet=hearts],[data-cabinet=tenpin],[data-cabinet=shisanzhang],
+         [data-cabinet=eights])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
 }
