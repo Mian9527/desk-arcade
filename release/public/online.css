@@ -460,7 +460,15 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/morris-cover.webp"],
   [src="/art/oware-cover.webp"],
   [src="/art/tavli-cover.webp"],
-  [src="/art/ur-cover.webp"]
+  [src="/art/ur-cover.webp"],
+  [src="/art/anqi-cover.webp"],
+  [src="/art/feiqi-cover.webp"],
+  [src="/art/douqi-cover.webp"],
+  [src="/art/junqi-cover.webp"],
+  [src="/art/reversi-cover.webp"],
+  [src="/art/fourline-cover.webp"],
+  [src="/art/knight-cover.webp"],
+  [src="/art/tiaoqi-cover.webp"]
  )){
   padding-bottom:8px;min-height:calc(100svh - 61px);
   & > #roomCover{
@@ -551,7 +559,15 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/morris-cover.webp"],
   [src="/art/oware-cover.webp"],
   [src="/art/tavli-cover.webp"],
-  [src="/art/ur-cover.webp"]
+  [src="/art/ur-cover.webp"],
+  [src="/art/anqi-cover.webp"],
+  [src="/art/feiqi-cover.webp"],
+  [src="/art/douqi-cover.webp"],
+  [src="/art/junqi-cover.webp"],
+  [src="/art/knight-cover.webp"],
+  [src="/art/tiaoqi-cover.webp"],
+  [src="/art/reversi-cover.webp"],
+  [src="/art/fourline-cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
