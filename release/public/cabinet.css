@@ -164,7 +164,8 @@ html[data-cabinet] [data-launch-title] h1{
 /* 短横屏留出顶部工具栏和右侧主画；仅限相应的初始菜单。 */
 @media(orientation:landscape) and (max-height:560px) and (max-width:1130px){
  html:is([data-cabinet=puffer],[data-cabinet=cart],[data-cabinet=gdy],[data-cabinet=echo],
-         [data-cabinet=freecell],[data-cabinet=fable],[data-cabinet=harvest],[data-cabinet=abyss],[data-cabinet=brass],
+         [data-cabinet=fable],[data-cabinet=hoops],[data-cabinet=douqi],[data-cabinet=redten],
+         [data-cabinet=freecell],[data-cabinet=harvest],[data-cabinet=abyss],[data-cabinet=brass],
          [data-cabinet=dice],[data-cabinet=shadow],[data-cabinet=rally],[data-cabinet=angler],
          [data-cabinet=twins],[data-cabinet=curling],[data-cabinet=club],[data-cabinet=gomoku],
          [data-cabinet=pegs],[data-cabinet=hanoi],[data-cabinet=hearts],[data-cabinet=baseball],
@@ -246,7 +247,7 @@ html[data-cabinet] [data-launch-title] h1{
    #061d29!important
  }
 }
-html:is([data-cabinet=holdem],[data-cabinet=nonogram],[data-cabinet=sushi])
+html:is([data-cabinet=holdem],[data-cabinet=nonogram],[data-cabinet=sushi],[data-cabinet=cascade])
  [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
 
 /* 孔明棋首页的演示盘全部禁用。选局、对局、回放、暂停不受影响。 */
