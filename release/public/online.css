@@ -433,7 +433,16 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/planes-cover.webp"],
   [src="/art/probe-cover.webp"],
   [src="/art/colorcode-cover.webp"],
-  [src="/art/captain-cover.webp"]
+  [src="/art/captain-cover.webp"],
+  [src="/art/darts-cover.webp"],
+  [src="/art/pool-cover.webp"],
+  [src="/art/golf-cover.webp"],
+  [src="/art/baseball-cover.webp"],
+  [src="/art/volley-cover.webp"],
+  [src="/art/tennis-cover.webp"],
+  [src="/art/hoops-cover.webp"],
+  [src="/art/slalom-cover.webp"],
+  [src="/art/boxing-cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
