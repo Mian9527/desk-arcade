@@ -224,3 +224,27 @@ html[data-cabinet] [data-launch-title] h1{
          [data-cabinet=eights])
  [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
 }
+
+/* 桌面单人菜单的过渡动画会改变固定定位的参照框，部分独立插图也会叠在主画上。 */
+@media(min-width:900px) and (min-height:561px){
+ html:is([data-cabinet=eights],[data-cabinet=shisanzhang],[data-cabinet=zhaojia],[data-cabinet=chao])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){animation:none!important}
+ html:is([data-cabinet=eights],[data-cabinet=shisanzhang],[data-cabinet=zhaojia],[data-cabinet=chao],
+         [data-cabinet=gongzhu],[data-cabinet=tenpin],[data-cabinet=golf],[data-cabinet=baseball],
+         [data-cabinet=volley],[data-cabinet=hoops],[data-cabinet=feiqi],[data-cabinet=paohuzi],
+         [data-cabinet=zhengfen],[data-cabinet=sandayi],[data-cabinet=chudi],[data-cabinet=dgg],
+         [data-cabinet=tractor],[data-cabinet=guandan])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
+ html:is([data-cabinet=wsk],[data-cabinet=tractor])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{
+  --art-width:min(75vw,calc(111vw - var(--launch-left) - var(--launch-width)));
+  --art-height:calc(var(--art-width)*941/1672);
+  background:
+   linear-gradient(90deg,#061d29,transparent 14%) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   linear-gradient(#061d29,transparent 5%,transparent 95%,#061d29) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   var(--cabinet-art) 100% 50%/var(--art-width) auto no-repeat,
+   #061d29!important
+ }
+}
+html:is([data-cabinet=holdem],[data-cabinet=nonogram])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
