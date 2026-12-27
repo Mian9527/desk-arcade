@@ -450,7 +450,17 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/domino-cover.webp"],
   [src="/art/nonogram-cover.webp"],
   [src="/art/fifteen-cover.webp"],
-  [src="/art/latin-cover.webp"]
+  [src="/art/latin-cover.webp"],
+  [src="/art/xiangqi-cover.webp"],
+  [src="/art/weiqi-cover.webp"],
+  [src="/art/chess-cover.webp"],
+  [src="/art/shogi-cover.webp"],
+  [src="/art/draughts-cover.webp"],
+  [src="/art/gomoku-cover.webp"],
+  [src="/art/morris-cover.webp"],
+  [src="/art/oware-cover.webp"],
+  [src="/art/tavli-cover.webp"],
+  [src="/art/ur-cover.webp"]
  )){
   padding-bottom:8px;min-height:calc(100svh - 61px);
   & > #roomCover{
@@ -531,7 +541,17 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/domino-cover.webp"],
   [src="/art/nonogram-cover.webp"],
   [src="/art/fifteen-cover.webp"],
-  [src="/art/latin-cover.webp"]
+  [src="/art/latin-cover.webp"],
+  [src="/art/xiangqi-cover.webp"],
+  [src="/art/weiqi-cover.webp"],
+  [src="/art/chess-cover.webp"],
+  [src="/art/shogi-cover.webp"],
+  [src="/art/draughts-cover.webp"],
+  [src="/art/gomoku-cover.webp"],
+  [src="/art/morris-cover.webp"],
+  [src="/art/oware-cover.webp"],
+  [src="/art/tavli-cover.webp"],
+  [src="/art/ur-cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
