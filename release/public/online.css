@@ -413,7 +413,19 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/club-cover.webp"],
   [src="/art/safari-cover.webp"],
   [src="/art/elixir-cover.webp"],
-  [src="/art/grapple-cover.webp"]
+  [src="/art/grapple-cover.webp"],
+  [src="/art/prism-cover.webp"],
+  [src="/art/delta-cover.webp"],
+  [src="/art/twins-cover.webp"],
+  [src="/art/dice-cover.webp"],
+  [src="/art/bazaar-cover.webp"],
+  [src="/art/signal-cover.webp"],
+  [src="/art/fable-cover.webp"],
+  [src="/art/stack-cover.webp"],
+  [src="/art/canopy-cover.webp"],
+  [src="/art/lantern-cover.webp"],
+  [src="/art/cavern-cover.webp"],
+  [src="/art/cascade-cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
