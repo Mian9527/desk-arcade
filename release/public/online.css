@@ -425,7 +425,10 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/canopy-cover.webp"],
   [src="/art/lantern-cover.webp"],
   [src="/art/cavern-cover.webp"],
-  [src="/art/cascade-cover.webp"]
+  [src="/art/cascade-cover.webp"],
+  [src="/art/matchthree-cover.webp"],
+  [src="/art/snake-cover.webp"],
+  [src="/art/spy-cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
