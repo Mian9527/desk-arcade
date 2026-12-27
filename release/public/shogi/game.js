@@ -153,7 +153,7 @@
     const body=[el('h3','选择对手'),row,desc,el('h3','你的方位'),seat,'没有计时限制。每手自动保存，可暂停后离开。'];
     const begin=()=>start(new E.Match(mode,side));
     if(saved)body.push(el('p','新开完整对局会替换已有的 '+saved.moves.length+' 手棋谱。','example'));
-    modal('完整对局',body,[['返回',menu],[saved?'替换并开局':'开始对局',begin,'primary']],menu);
+    modal('完整对局',body,[['返回',menu],[saved?'替换并开局':'开始对局',begin,'primary begin']],menu);
   }
   $('learn').onclick=$('guide').onclick=help;
   $('short').onclick=levelSelect;$('long').onclick=setup;$('resume').onclick=()=>start(saved);
@@ -176,10 +176,23 @@
     draw();
     if(game.computer)compute(false);
   }
+  function askLeave(leave){
+    const cancel=phase==='pause'?pauseView:phase==='review'?()=>review(step):play;
+    const impact=game.lesson?'离开后本题需从头开始。':
+      leave===menu?'返回菜单后可继续本局。':'离开当前页面后只能从本机已保存的棋谱继续。';
+    phaseTo('hold');
+    modal('离开棋局？',[impact],[['取消',cancel],['确认离开',leave]],cancel);
+  }
+  const parentLink=document.querySelector('header a');
+  parentLink.addEventListener('click',e=>{
+    if(!game||game.end||inArchive||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    askLeave(()=>location.assign(parentLink.href));
+  });
   function pauseView(){
     phaseTo('pause');
     modal('棋局暂停',[game.lesson?game.lesson.name+' · 离开后本题从头开始。':'已走 '+game.moves.length+' 手，返回菜单后可继续。'],
-      [['主菜单',menu],['继续对局',play,'primary']],play,true);
+      [['主菜单',()=>askLeave(menu)],['继续对局',play,'primary']],play,true);
   }
   function pause(){
     if(phase==='play'||phase==='promote')pauseView();

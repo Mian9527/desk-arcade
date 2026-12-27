@@ -149,3 +149,10 @@ footer{font-size:.83rem;color:#cbe0e4;margin-top:1.25rem}
 }
 
 .river:has(>.seat-discard){min-height:var(--front-height,4em)}
+
+/* 公共入口已绘制整幅封面和面板标题。 */
+.lobby[data-launch-scene]{background:none}
+body:has(.lobby[data-launch-scene]) header strong{display:none}
+@media(min-width:761px){
+ .intro .start button{min-height:58px;font-size:max(22px,1.12rem)}
+}

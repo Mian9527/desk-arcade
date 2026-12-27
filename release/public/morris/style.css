@@ -108,7 +108,7 @@ dialog::backdrop{background:#031016b8;backdrop-filter:blur(5px)}
   .brand:before,.brand:after,.caption{display:none}
   main{min-height:auto;display:flex;flex-direction:column;gap:31px;padding:.25em 0 85px}
   #field{width:var(--size)}
-  #panel{width:min(94vw,640px);padding:19px}
+  #panel{width:min(calc(100% - 32px),640px);padding:19px}
   body[data-page=home] #field{width:min(73vw,36dvh)}
   body[data-page=home] .coord{display:none}
   body[data-page=setup] #field,body[data-page=list] #field{display:none}
@@ -159,3 +159,18 @@ dialog::backdrop{background:#031016b8;backdrop-filter:blur(5px)}
   .row button{padding-inline:.1em;min-height:34px}
 }
 @media (prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+
+#exit{width:min(440px,calc(100% - 32px));text-align:center}
+#confirmLeave{color:#ffccac;border-color:#d49573}
+@media (min-width:901px){
+  #panel [data-act=begin],#panel .stack button.gold{min-height:58px;font-size:22px}
+  #panel .stack button.gold span{font-size:inherit}
+}
+@media (max-width:900px) and (orientation:portrait),(max-width:559px){
+  html[data-preview=morris] #panel[data-launch-title]{position:relative!important;inset:auto!important}
+  html[data-preview=morris] #field{width:min(62vw,27dvh)}
+}
+@media (min-width:761px) and (max-width:899px) and (orientation:landscape){
+  html[data-preview=morris] main{padding-left:calc(var(--launch-left) + var(--launch-width) + 2vw)}
+  html[data-preview=morris] #field{max-width:100%}
+}

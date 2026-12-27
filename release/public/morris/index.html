@@ -13,9 +13,9 @@
 </head>
 <body>
 <header>
-  <a href="/">‹　回街机厅</a>
+  <a href="/" id="parent">‹　回街机厅</a>
   <div class="brand">九子棋</div>
-  <nav><button id="sound" type="button">音效开</button><button id="guide" type="button">规则</button></nav>
+  <nav><button id="sound" type="button">音效开</button><button id="guide" type="button">玩法</button></nav>
 </header>
 <main>
   <section id="field" aria-label="棋盘">
@@ -40,6 +40,12 @@
   <p><strong>读盘</strong>　棋子下的青弧表示可移。金环为选中，青光为空位，红环为可提，蓝环为建议。金线标出新磨，青色虚线预览成磨。空位上的浅金虚圈是上手起点，红色虚圈是被提位置。</p>
   <p><strong>操作</strong>　棋位从左至右 A 至 G，从下至上 1 至 7。方向键移焦，回车落子。按 H 查看建议，再按回车可采纳。Z 悔棋，Esc 取消选择或暂停，B 随手记。</p>
   <button id="closebook" class="gold">返回</button>
+</dialog>
+<dialog id="exit" aria-labelledby="exitTitle">
+  <h2 id="exitTitle">离开当前棋局？</h2>
+  <p id="exitText"></p>
+  <button id="stay" class="gold" autofocus>取消</button>
+  <button id="confirmLeave">确认离开</button>
 </dialog>
 </body>
 </html>

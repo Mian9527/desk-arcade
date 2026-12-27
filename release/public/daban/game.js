@@ -261,9 +261,9 @@ function advance(){
  }
 }
 function result(returning=false){
- if(!returning)globalThis.ArcadeShowdown?.solo(g,E,name);
  const {points,unit,fold,split}=g.result,final=session.limit===session.games.length;
  const totals=totalsBySeat();
+ if(!returning)globalThis.ArcadeShowdown?.solo(g,E,name,session.limit>1?{totals}:undefined);
  const solo=g.team.length===1, order=g.finish.map(name).join(' › ');
  const title=fold?'交枪收局':unit===0?'双方和局':unit>0?'大A方胜':'打方胜';
  const reason=fold?'被迫双红桃交枪，主家 −4，其余各 +1':solo?

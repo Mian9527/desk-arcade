@@ -164,3 +164,7 @@ h2{font-size:1.82rem}
   .players div{padding:.35em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(min-width:761px) and (min-height:550px){
+  #normal,#sheet:has(.group) #buttons>.primary{min-height:58px;font-size:22px;padding-block:10px}
+}

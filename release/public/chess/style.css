@@ -63,12 +63,15 @@ p{color:#c3d6ca;font-size:.92rem;line-height:1.7;margin:.5em 0 1.1em}
 .segment button,#review button,#actions button,#answers button{flex:1;padding:.65em .2em}
 .segment button[aria-pressed=true],#history button.here,.grid button.current{background:#386958;border-color:#edce89;color:#ffe1a6}
 .full{width:100%;padding:.85em}
+@media(min-width:761px){
+ #menu [data-act="go"]{min-height:58px;font-size:22px;padding:12px}
+}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em;margin:.9em 0}
 .grid button{padding:.6em .2em}
 .grid small{display:block;margin-top:.25em}
 #storage:not(:empty){display:block;margin-top:.7em;color:#ffcd83}
 .score,.bottom{border-top:1px solid var(--border);padding-top:.81em}
-.bottom button,#pause,.back{border:none;background:none;color:#e2ce9d;font-size:.9em;padding:.5em .2em}
+.bottom button,#pause{border:none;background:none;color:#e2ce9d;font-size:.9em;padding:.5em .2em}
 #history{height:clamp(105px,22dvh,330px);margin:.7rem 0;overflow:auto;display:grid;grid-template-columns:2.5em 1fr 1fr;align-content:start;align-items:center;gap:.2em;font-family:Georgia,serif;scrollbar-color:#54766b transparent}
 #history button{padding:.35em .2em;background:#00141145;border-color:transparent}
 #history p{grid-column:1/-1;font-family:sans-serif}

@@ -448,3 +448,20 @@ test('双陆棋 · 常速和快走途中暂停再恢复，走法与局分保持�
   }
   assert.deepEqual(normal.save('match'),quick.save('match'));
 });
+test('双陆棋 · 局内玩法关闭后继续，返回上一级可取消且保留同屏棋局',()=>{
+  const {$,groups,active,save}=controller();
+  groups['[data-level]'][3].click();
+  groups['[data-mode]'][0].click();
+  const before=save('sprint');
+  $('#help').click();
+  assert.ok(!active());
+  $('#responses').children[0].click();
+  assert.ok(active());
+  let blocked=false;
+  $('#parent').onclick({preventDefault(){blocked=true;}});
+  assert.ok(blocked&&!active());
+  assert.match($('#notice p').textContent,/进度/);
+  $('#responses').children[0].click();
+  assert.ok(active());
+  assert.deepEqual(save('sprint'),before);
+});

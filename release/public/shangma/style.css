@@ -147,3 +147,12 @@ dialog .foot{position:sticky;bottom:0;background:#0e2848}
  .welcome{grid-template-columns:48% 1fr}
  .art{order:2}
 }
+
+/* The shared launch scene already paints the full cover. */
+.welcome[data-launch-scene]{display:contents}
+.welcome[data-launch-scene]>.art{display:none}
+@media(min-width:761px) and (min-height:600px){
+ html[data-cabinet=shangma] .intro[data-launch-title] .starts button:not([hidden]){
+   min-height:58px!important;font-size:22px!important
+ }
+}

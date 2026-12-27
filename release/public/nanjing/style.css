@@ -139,3 +139,6 @@ dialog .foot{position:sticky;bottom:0;background:#0d343b}
  .commands{min-height:3.5rem;padding:.13em 0}
  .rack{--w:3.12rem}
 }
+@media(min-width:761px){
+ .starts button{min-height:58px;font-size:22px;padding:8px 4px}
+}

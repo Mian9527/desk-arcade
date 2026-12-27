@@ -70,6 +70,9 @@ dialog::backdrop{background:#041222ba;backdrop-filter:blur(6px)}
 table{width:100%;font-size:14px;text-align:center;border-collapse:collapse;margin:12px 0}
 td,th{padding:7px 1px;border-bottom:1px solid var(--edge)}
 th{color:var(--sub);font-weight:400}
+@media(min-width:761px) and (min-height:541px){
+  #menu .primary{min-height:58px;font-size:22px}
+}
 @media(min-width:901px) and (max-height:815px){
   header{height:56px}main{padding:10px 0;min-height:calc(100dvh - 56px)}
   aside{padding:17px 22px}.setting{margin:7px 0}h1{font-size:36px}

@@ -238,3 +238,8 @@ dialog .text{overflow:auto;overscroll-behavior:contain;line-height:1.8;padding-r
  .command{flex-direction:row;align-items:center;min-height:3.15rem;text-align:left;padding:.2rem .65rem}
  .actions button{padding:.55rem .85rem}
 }
+
+body.lobby:has([data-launch-scene] > [data-launch-title]:not([hidden]))::before{content:none}
+@media(min-width:861px){
+ .hero .start button{flex:1;min-height:58px;font-size:22px;padding:10px 6px}
+}

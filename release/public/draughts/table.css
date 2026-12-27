@@ -106,6 +106,7 @@ p{line-height:1.72}
 .tracks{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}
 .tracks small{display:block;font-weight:400}
 .explain{margin-top:.55rem}
+.turn .move-error{color:#92211b;font-weight:700}
 .turn p,.log b{overflow-wrap:anywhere}
 .log{display:grid;gap:.3rem;font:1rem/1.5 Georgia,serif;overflow-wrap:anywhere;margin-top:.6rem}
 .log span{display:grid;grid-template-columns:2rem 1fr;gap:.45rem}
@@ -124,7 +125,7 @@ p{line-height:1.72}
   .brand{display:none}
   main{display:flex;flex-direction:column;justify-content:flex-start;padding:.9rem 0;min-height:0}
   .stage{width:var(--board)}
-  .paper{width:min(95vw,30rem);padding:1.2rem 1.35rem}
+  .paper{width:min(calc(100% - 32px),30rem);padding:1.2rem 1.35rem}
   .hero,.ribbon{display:none}
   h1{font-size:1.72rem;margin:0 0 .3rem}
   h2{font-size:1.36rem}
@@ -171,3 +172,24 @@ p{line-height:1.72}
 @media(max-height:580px) and (orientation:landscape) and (min-width:621px){
   main{padding-right:55px;grid-template-columns:var(--board) minmax(0,min(calc(100vw - var(--board) - var(--gap) - 70px),28rem))}
 }
+
+#panel .primary{background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e);color:#57320f;border-color:#ffeaab;border-radius:12px;box-shadow:0 3px #ad571d}
+#panel .primary small{color:inherit}
+@media(min-width:761px) and (min-height:651px){
+  #panel .primary{min-height:58px;font-size:22px}
+}
+@media(max-width:760px){
+  html[data-preview=draughts] .stage{display:none}
+  main:has(#panel:not(.playing) .titlebar) .stage{width:min(100% - 32px,39dvh)}
+  #panel[data-launch-title]:not([hidden]){max-width:calc(100% - 32px)!important}
+}
+@media(min-width:761px) and (max-width:1100px){
+  html[data-preview=draughts] main{display:flex;justify-content:flex-end;padding-right:50px}
+  html[data-preview=draughts] .stage{width:min(var(--board),calc(100% - var(--launch-left) - var(--launch-width) - 20px))}
+}
+#panel[data-launch-title]{--dim:#e2ebd9;--ruby:#ffdb89}
+#panel[data-launch-title] .link{color:#ffe19a}
+#panel[data-launch-title] :is(.btn,.route):not(.primary):not([aria-pressed=true]){
+  color:#fff4d2;background:linear-gradient(#286556,#13473f);border-color:#7aa28b;border-radius:12px
+}
+#panel[data-launch-title] .turn{--dim:#603d26;--ruby:#98231c;color:var(--ink)}

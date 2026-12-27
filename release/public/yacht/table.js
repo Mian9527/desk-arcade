@@ -199,6 +199,11 @@ const yachtTable=(()=>{
     const upper=Yacht.upper(card)
     return '上区 '+upper+' / 63　'+(upper>=63?'已奖励 +35':'满额奖励 +35')
   }
+  function rollLabel(rolls,allHeld){
+    if(!rolls)return '掷骰'
+    if(rolls===3)return '已掷三次'
+    return allHeld?'全保留 · 点骰取消':'重掷 · 余 '+(3-rolls)+' 次'
+  }
   function drawMine(root,p,move,name,enabled,sound){
     const {dice,held,card,rolls,round,pick,finish}=p
     const locked=pick!==null||!enabled
@@ -238,7 +243,8 @@ const yachtTable=(()=>{
       b.dataset.value=v
       cube(b,v,!held[i]&&fresh&&effects())
     })
-    button('wheel','roll',!rolls?'掷骰':rolls===3?'已掷三次':'重掷 · 余 '+(3-rolls)+' 次',locked||rolls===3||held.every(Boolean),()=>move({roll:true}))
+    const allHeld=held.every(Boolean)
+    button('wheel','roll',rollLabel(rolls,allHeld&&!locked),locked||rolls===3||allHeld,()=>move({roll:true}))
     let chosen=pick
     const lock=button('wheel','lock',finish?'已结算':locked?'已锁分 · 等待揭晓':'选一项计分',true,()=>move({pick:chosen}))
     const scores=Yacht.points(dice)

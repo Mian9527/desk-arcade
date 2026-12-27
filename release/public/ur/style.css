@@ -250,3 +250,10 @@ small{display:block;font:400 .84rem/1.6 "Microsoft YaHei","PingFang SC",sans-ser
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* The shared cabinet supplies the full-screen cover. */
+#home[data-launch-scene]:has(>[data-launch-title]:not([hidden])) .hero{display:none}
+@media(min-width:1001px){
+  .entries button,#continue button,#panel .choices :is([data-do="seven"],[data-do^="new-"]){min-height:58px;font-size:max(22px,1.18rem)}
+  .entries button:has(img){font-size:max(22px,1.4rem)}
+}

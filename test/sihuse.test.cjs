@@ -193,7 +193,21 @@ test('命令行模拟事件，拒写仍能开局、暂停、恢复与回到茶�
     assert.equal(active.at(-1),false);
     click('close');assert.equal(active.at(-1),true);
   }
+  click('hint');
+  const board=nodes.table.innerHTML;
+  assert.match(board,/aria-pressed="true"/);
   click('pause');click('menu');
+  assert.match(nodes.shade.innerHTML,/本页.*继续八局赛/);
+  assert.equal(nodes.table.inert,true);
+  assert.equal(active.at(-1),false);
+  click('close');
+  assert.match(nodes.shade.innerHTML,/继续游戏/);
+  assert.equal(nodes.table.inert,true);
+  click('close');
+  assert.equal(nodes.table.innerHTML,board);
+  assert.equal(active.at(-1),true);
+  click('pause');click('menu');click('leave');
+  assert.equal(nodes.shade.hidden,true);
   assert.match(nodes.table.innerHTML,/继续八局赛/);
   assert.equal(active.at(-1),false);
   click('resume8');assert.equal(active.at(-1),true);

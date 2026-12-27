@@ -6,7 +6,7 @@
   const key='nanjing.game.v1', audioKey='nanjing.sound';
   globalThis.window?.ArcadeSolo?.track?.('tiles',()=>state);
   globalThis.ArcadeTable?.watch(()=>({state:state,engine:G,names:who,label:t=>G.names[t]}));
-  let state=null, mode='south', bonus=false, active=false, timer, screen='menu', selected=-1, tip='', ordered=true, fast=false, audio, muted=false;
+  let state=null, mode='south', bonus=false, active=false, timer, screen='menu', selected=-1, tip='', ordered=false, fast=false, audio, muted=false;
   function read(k){try{return localStorage.getItem(k)}catch{warn();return null}}
   function warn(){ $('notice').textContent='本机存储不可用，请在本页继续。刷新可能丢失进度。' }
   function write(k,v){try{localStorage.setItem(k,v)}catch{warn()}}
@@ -90,7 +90,7 @@
     <p>明杠由原供牌者付 6，暗杠、同花四张分别各家付 3、6。连续四家打同牌，首家各付 6；一人打尽四张同牌也各付 6。荒庄保留这些分。园子按可用余额依次支付，归零后可再得分，局末两家归零结束，十四花整铲收齐余分。</p>
     <h3>本作约定</h3>
     <p>长桌限八局。庄家胡、大胡或荒庄连庄，否则顺次轮庄。可选比下胡，连庄、花杠、罚分、杠开或包牌后下一局全部翻倍，不叠加。总分最高者胜，可并列。提示的余张包括对手暗牌，仅为上限。</p>
-    <p>← → 选牌，回车出牌，H 提示，空格过，Esc 暂停，B 随手记。暂停后须手动继续。每步存本机。</p>`,btn('close',screen==='play'?'继续游戏':'知道了','gold'));
+    <p>← → 选牌，回车出牌，H 提示，空格过，Esc 暂停，B 随手记。暂停后须手动继续。每步存本机。</p>`,btn('close','知道了','gold'));
     window.ArcadeSolo?.guide?.('#heading');
   }
   function pause(){
@@ -100,7 +100,7 @@
   }
   function reset(length){
     const seed=crypto.getRandomValues(new Uint32Array(1))[0]||1;
-    state=G.newGame(mode,length,seed,bonus);ordered=true;
+    state=G.newGame(mode,length,seed,bonus);ordered=false;
     save();tone(520);tone(790,.16,.1);run();
   }
   function run(){
@@ -127,8 +127,11 @@
       tone(/^d\d/.test(a)?420:720,.065);tone(280,.06,.04);board();schedule();
     }
   }
+  function meldName(p,m){
+    return m.type==='dark'&&p!==state.players[0]&&!state.end?'暗杠':labels[m.type]+name(m.t);
+  }
   function melds(p){
-    return p.melds.map(m=>`<span class="meld" title="${m.from<0?'自有':who[m.from]+'供牌'}">${labels[m.type]}${name(m.t)}</span>`).join('');
+    return p.melds.map(m=>`<span class="meld" title="${m.from<0?'自有':who[m.from]+'供牌'}">${meldName(p,m)}</span>`).join('');
   }
   function risks(i){
     const p=state.players[i],l=G.liability(p);
@@ -147,7 +150,7 @@
   function details(){
     open('明牌簿',G.seats.map(i=>{
       const p=state.players[i];
-      return `<h3>${who[i]} · 硬花 ${p.flowers.length}</h3><p>${p.flowers.map(name).join(' ')||'暂无花牌'}　${risks(i)}</p><p>${p.melds.map(m=>labels[m.type]+name(m.t)+(m.from<0?'':'（'+who[m.from]+'）')).join('　')}</p><div class="river">${p.river.map(t=>tile(t)).join('')}</div>`;
+      return `<h3>${who[i]} · 硬花 ${p.flowers.length}</h3><p>${p.flowers.map(name).join(' ')||'暂无花牌'}　${risks(i)}</p><p>${p.melds.map(m=>meldName(p,m)+(m.from<0?'':'（'+who[m.from]+'）')).join('　')}</p><div class="river">${p.river.map(t=>tile(t)).join('')}</div>`;
     }).join('')+'<h3>即时计分</h3>'+ledger(),btn('close','继续游戏','gold'));
   }
   function hand(){const h=state.players[0].hand;return ordered?G.sorted(h):h}
@@ -175,7 +178,7 @@
       <div class="felt"><div class="opponents">${[3,2,1].map(seat).join('')}</div>
       <div class="center"><div class="wall"><small>余 牌</small><strong>${s.wall.length}</strong></div>
       <div class="focus">${focus?tile(focus.t)+'<b>'+who[focus.from]+(q?.rob?' 补杠':' 打出')+'<br>'+name(focus.t)+'</b>':'<b>秦 淮 初 灯</b>'}</div>
-      <div class="news">${s.log.slice(0,3).map(x=>'<div>'+who[x.seat]+'　'+x.msg+'</div>').join('')}</div></div>
+      <div class="news">${s.log.slice(0,3).map(x=>'<div>'+who[x.seat]+'　'+(x.seat!==0&&x.msg.startsWith('暗杠')?'暗杠':x.msg)+'</div>').join('')}</div></div>
       ${seat(0)}</div>
       <div class="commands"><div role="status"><b>${line}</b><small>${tip?tip+' · ':''}${info}</small></div>
       <div class="buttons">${btn('sort',ordered?'摸牌靠右':'理牌')}${btn('hint','提示','',!mine)}${act}${choosing?btn('discard','打出','gold',selected<0):''}</div></div>
@@ -216,7 +219,12 @@
   function respond(a){
     if(a==='sound'){muted=!muted;unlock();tone();soundText();write(audioKey,muted?'off':'on');return}
     if(a==='help'){help();return}
-    if(a==='home'){modal.close();menu();return}
+    if(a==='home'&&screen==='play'){
+      open('回菜单？','<p>本局尚未结束。离开后可从已保存的牌局继续。</p>',
+        btn('close','取消')+btn('leave','确认离开','gold'));
+      return;
+    }
+    if(a==='home'||a==='leave'){modal.close();menu();return}
     if(a==='close'){modal.close();if(screen==='play'){play(true);schedule()}return}
     if(a==='pause'){pause();return}
     if(a==='restart'||a.startsWith('start')){
@@ -258,7 +266,10 @@
     if(e.target.closest?.('button,a')&&['Enter',' '].includes(e.key))return;
     if(e.code==='KeyH')respond('hint');
     else if(e.code==='Space'&&G.actions(state).includes('pass'))step('pass');
-    else if(e.key==='Enter'&&selected>=0)respond('discard');
+    else if(e.key==='Enter'&&state.phase==='play'){
+      if(selected>=0)respond('discard');
+      else {tip='请先选牌';board()}
+    }
     else if(state.phase==='play'&&['ArrowLeft','ArrowRight'].includes(e.key)){
       const n=hand().length;
       selected=selected<0?(e.key==='ArrowRight'?0:n-1):(selected+n+(e.key==='ArrowRight'?1:-1))%n;

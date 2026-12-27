@@ -166,7 +166,23 @@
     };
   });
   document.querySelectorAll('[data-size]').forEach(el=>{el.onclick=()=>start(Number(el.dataset.size),side);});
-  $('home').onclick=menu;
+  function confirmLeave(leave) {
+    const impact=training()?'离开后需要重新挑战本题。':
+      !$('notice').hidden?'本机存储不可用，离开页面会丢失当前进度。':'已保存的棋谱可从「续局与复盘」继续。';
+    popup('离开当前对局？',['本局尚未结束。'+impact],[
+      ['取消',close,'primary'],['确认离开',leave]
+    ]);
+  }
+  function returnToMenu() {
+    if (over()||won) menu();
+    else confirmLeave(menu);
+  }
+  $('home').onclick=returnToMenu;
+  $('back').onclick=e=>{
+    if (!g||over()||won||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+    e.preventDefault();
+    confirmLeave(()=>location.assign($('back').href));
+  };
   $('saved').onclick=()=>{
     const slots=E.sizes.map(loadGame).filter(Boolean);
     popup('续局与复盘',[slots.length?'每种路数保留最近一盘，进入后可逐手复盘。':'暂无本机棋谱。选择一种路数开局后会自动保存。'],[
@@ -247,7 +263,7 @@
       title='已暂停';
       text='棋盘已收起，回来后可接着下。';
       act('继续',unpause,'primary full');
-      act('返回主菜单',menu,'full');
+      act('返回主菜单',returnToMenu,'full');
       guide='';
     } else if (looking()) {
       title=frame===0?'开局':g.moves[frame-1]===E.RESUME?'恢复对弈':colors[turnCount(g,frame)%2?1:2]+' · '+E.coordinate(g.n,g.moves[frame-1]);

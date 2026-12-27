@@ -9,6 +9,9 @@ function page(id, state) {
   const root = '../release/public/' + id + '/';
   const nodes = {}, listeners = {};
   const document = {
+    querySelector(selector) {
+      return selector === 'header a' ? this.getElementById('backLink') : null;
+    },
     getElementById(key) {
       return nodes[key] ??= {innerHTML:'', classList:{toggle(){}}, setAttribute(){}, addEventListener(){}, querySelector(){return null}, querySelectorAll(){return []},
         contains(){return true}, showModal(){this.open=true}, close(){this.open=false}};
@@ -94,6 +97,12 @@ for(const id of ['rainbow','hexland']) test(id+'使用统一封面菜单、对�
   assert.match(nodes.app.innerHTML,/class="hud panel"/);
   assert.match(nodes.app.innerHTML,/data-act="menu"/);
   click('menu');
+  if (id === 'rainbow') {
+    assert.equal(nodes.sheet.open,true);
+    assert.match(nodes.sheet.innerHTML,/data-act="leave"/);
+    assert.match(nodes.app.innerHTML,/class="hud panel"/);
+    click('leave');
+  }
   assert.match(nodes.app.innerHTML,/id="home"/);
 });
 test('虹彩整副牌具有主标记、双角标、可读名称及统一牌背',()=>{

@@ -97,3 +97,7 @@ body.rainbow{--accent:#44448e;--scene:url("/art/rainbow-cover.webp");--card:clam
  .rainbow .desk .pilot{width:36px}
  .rainbow #play .desk{gap:4px}
 }
+
+/* The cabinet supplies the single full-screen cover on the solo setup page. */
+body.rainbow:has(#home[data-launch-scene])::before,
+.rainbow #home[data-launch-scene] > .cover{display:none}

@@ -224,7 +224,7 @@ test('围棋 · 禁用存储仍可完成触屏习题、同屏数子和当页续�
   a.click('停一手');a.click('停一手');
   a.tap(200,200);
   assert.match(a.ids.count.textContent,/标记死子 1/);
-  a.ids.home.onclick();a.ids.saved.onclick();
+  a.ids.home.onclick();a.click('确认离开');a.ids.saved.onclick();
   a.click('十九路长局 · 同屏双人 · 3 手 · 续局');
   a.click('继续对弈');a.click('停一手');a.click('停一手');a.click('确认结算');
   assert.match(a.ids.status.textContent,/黑胜/);
@@ -250,4 +250,30 @@ test('围棋 · 执白开局，方向键和回车可落子，聊天输入与 B �
   a.s.document.visibilitychange();
   assert.equal(a.job(),null);
   assert.equal(a.active(),false);
+});
+
+test('围棋 · 取消离场保留暂停和棋谱，返回上一级须确认，终局可直接退出',()=>{
+  const a=sandbox();
+  a.mode(0);a.start(0);a.click('停一手');
+  const saved=a.data.get('weiqi.board9');
+  a.ids.pause.onclick();a.click('返回主菜单');
+  assert.equal(a.ids.modal.open,true);
+  a.click('取消');
+  assert.equal(a.ids.status.textContent,'已暂停');
+  assert.equal(a.data.get('weiqi.board9'),saved);
+  a.click('继续');
+  let prevented=false;
+  a.ids.back.href='./';
+  a.s.location={assign:url=>{a.destination=url;}};
+  a.ids.back.onclick({preventDefault(){prevented=true;}});
+  assert.ok(prevented);
+  assert.equal(a.destination,undefined);
+  a.ids.modal.cancel({preventDefault(){}});
+  a.click('停一手');a.click('确认结算');
+  a.ids.home.onclick();
+  assert.equal(a.ids.menu.hidden,false);
+  assert.equal(a.ids.modal.open,false);
+  a.start(1);a.ids.back.onclick({preventDefault(){}});
+  a.click('确认离开');
+  assert.equal(a.destination,'./');
 });

@@ -182,6 +182,12 @@ function modal(type){
   dialog=type;
   let html='';
   if(type==='pause')html=`<h2>茶歇片刻</h2><p>${presets[m.mode].name} · ${round()}</p><div class="actions">${b('close','继续游戏','primary')}${b('restart','重新开桌')}${b('menu','回到菜单')}</div>`;
+  if(type==='leave'||type==='back'){
+    if(sheet.open)sheet.close();
+    const impact=notice?'存档写入失败，离开本页可能丢失当前进度。':'当前牌局将暂停，可从单人菜单继续对局。';
+    html='<h2>离开未结束的牌局？</h2><p>'+impact+'</p><div class="actions">'+
+      b('close','取消','primary')+b(type==='back'?'exit':'leave',type==='back'?'确认离开':'确认回到菜单','danger')+'</div>';
+  }
   if(type==='help')html=help();
   if(type==='log')html='<ol>'+m.s.log.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
   if(type==='confirm')html='<h2>重新开桌？</h2><p>新牌局会替换当前存档，包括联赛累计积分。</p><div class="actions">'+b('confirm','确认开桌','primary')+b('close','取消')+'</div>';
@@ -196,7 +202,10 @@ function modal(type){
   sheet.scrollTop=0;state();
 }
 function close(){
-  if(screen==='play'&&dialog!=='pause'){modal('pause');return}
+  if(screen==='play'&&dialog!=='pause'){
+    if(dialog==='leave'||dialog==='back')sheet.close();
+    modal('pause');return;
+  }
   sheet.close();dialog='';if(screen==='play')render();else state();
 }
 function pause(){
@@ -211,6 +220,11 @@ function request(id,n){
   else fresh(id,n);
 }
 function action(e){
+  if(screen==='play'&&e.target.closest('header a')){
+    e.preventDefault();
+    if(!sheet.open||dialog==='pause')modal('back');
+    return;
+  }
   const button=e.target.closest('button[data-do]');
   if(!button||button.disabled||sheet.open&&!sheet.contains(button))return;
   const {do:op,v}=button.dataset;
@@ -225,7 +239,9 @@ function action(e){
     case 'confirm':fresh(...pending);break;
     case 'mode':mode=v;menu();break;
     case 'resume':mode=m.mode;selected=-1;tip='';render();break;
-    case 'menu':sheet.close();menu();break;
+    case 'menu':if(screen==='play')modal('leave');else menu();break;
+    case 'leave':sheet.close();menu();break;
+    case 'exit':location.assign($('header a').href);break;
     case 'next':if(E.advance(m)){persist();render()}break;
     case 'log':case 'help':case 'pause':modal(op);break;
     case 'close':close();break;

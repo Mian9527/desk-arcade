@@ -80,6 +80,11 @@ h3{color:var(--gold);margin:.8em 0 .25em;font-size:1em}
 #rules p{margin:.4em 0;line-height:1.75}
 #responses{margin-top:1em;gap:.5em;flex-wrap:wrap}
 #responses button{flex:auto}
+#rules[data-manual-panel] ~ #responses{display:none}
+@media(min-width:761px) and (min-height:501px){
+ #menu .mode,#resume{min-height:58px}
+ #menu .mode b,#resume{font-size:22px}
+}
 @media(hover:hover){
  button:hover:enabled,a:hover{box-shadow:inset 0 0 0 2px #e5c38c95;filter:brightness(1.15)}
 }

@@ -226,7 +226,7 @@ test('静态入口、共享脚本顺序、资源和交互目标完整',()=>{
   const read=file=>fs.readFileSync(path.join(dir,file),'utf8');
   const html=read('index.html'),js=read('game.js');
   assert.match(html,/<title>非洲播棋<\/title>/);
-  assert.match(html,/<a href="\/">/);
+  assert.match(html,/<a id="parentLink" href="\/">/);
   assert.doesNotMatch(html,/\son\w+=|<script(?! defer src=)|https?:/i);
   assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]),['/chat.js','/solo.js','engine.js','game.js']);
   for(const match of js.matchAll(/\$\('([a-z]+)'\)/g)) assert.ok((html+js).includes('id="'+match[1]+'"'),match[1]);
@@ -366,7 +366,7 @@ test('重复数字只预览，空坑清掉旧选择，回车尊重焦点，聊�
   click('commit');
   click('undo');
   assert.equal(ui.timers.size,0);
-  click('menu');click('lessons');click('list',0);
+  click('menu');click('choices',1);click('lessons');click('list',0);
   key('4');key('2');key('Enter');
   assert.deepEqual(read().lesson.moves,[]);
   assert.ok(el.commit.disabled);
@@ -460,7 +460,7 @@ test('残局按局面提示，推荐只预览，错过机会后可撤回并重�
 
 test('杯赛首手前可改选，轮到电脑时刷新只应手一次，恢复后能看到上手说明',()=>{
   const ui=controls();
-  ui.click('cup');ui.click('paths',0);ui.click('menu');ui.click('cup');
+  ui.click('cup');ui.click('paths',0);ui.click('menu');ui.click('choices',1);ui.click('cup');
   assert.equal(ui.el.choices.children[1].textContent,'改选对手');
   ui.click('choices',1);ui.click('paths',1);
   assert.equal(ui.read().cup.index,1);
@@ -533,4 +533,28 @@ test('资格赛只剩最后一站且差 3 分时，选路前告知唯一晋级�
   click('cup');
   assert.match(el.details.innerHTML,/只有战胜猎手才能晋级/);
   assert.equal(el.paths.children.length,2);
+});
+
+test('未完局离场可取消，暂停与复盘保持原位置，同屏保留手顺',()=>{
+  const {click,el,levels,read,key}=controls();
+  click(levels[3]);click('quick');key('1');key('Enter');click('commit');
+  const saved=read();
+  click('menu');
+  assert.equal(el.heading.textContent,'离开当前对局？');
+  click('choices',0);
+  assert.equal(el.dialog.open,false);
+  click('pause');click('choices',1);
+  assert.equal(el.heading.textContent,'离开当前对局？');
+  el.dialog.oncancel({preventDefault(){}});
+  assert.equal(el.heading.textContent,'棋局暂停');
+  click('choices',0);click('review');click('prev');
+  let prevented=false;
+  el.parentLink.onclick({preventDefault(){prevented=true}});
+  assert.ok(prevented);
+  click('choices',0);
+  assert.equal(el.replay.hidden,false);
+  assert.equal(el.slider.value,0);
+  click('back');click('menu');click('choices',1);
+  assert.equal(el.home.hidden,false);
+  assert.deepEqual(read(),saved);
 });

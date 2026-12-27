@@ -151,9 +151,18 @@ test('菜单、人机停表、同屏续局、拒写提示与实走攻穴',()=>{
   window.blur();assert.ok(!active&&!scheduled);
   ui.resume.onclick();assert.ok(active&&scheduled);
   window['arcade-pause']();assert.ok(!active&&!scheduled);
-  ui.leave.onclick();ui.mode.children[1].onclick();ui.format.children[1].onclick();
+  ui.leave.onclick();assert.ok(ui.sheet.open&&ui.home.hidden);
+  ui.actions.children[0].onclick();assert.ok(!ui.sheet.open&&!ui.veil.hidden&&!scheduled);
+  ui.leave.onclick();ui.actions.children[1].onclick();assert.ok(!ui.home.hidden);
+  ui.mode.children[1].onclick();ui.format.children[1].onclick();
   ui.start.onclick();click(48);click(41);assert.ok(!scheduled);
-  ui.back.onclick();ui.saves.children[1].children[1].onclick();
+  let blocked=false;
+  ui.parentLink.onclick({preventDefault(){blocked=true}});
+  assert.ok(blocked&&ui.sheet.open&&!active);
+  ui.actions.children[0].onclick();ui.resume.onclick();
+  assert.ok(active);assert.equal(ui.log.children.length,1);
+  ui.back.onclick();assert.ok(ui.sheet.open&&!active);
+  ui.actions.children[1].onclick();ui.saves.children[1].children[1].onclick();
   assert.ok(active);assert.equal(ui.log.children.length,1);
   ui.undo.onclick();assert.equal(ui.log.children.length,0);
   // Red wolf runs up the middle, blue tiger shuttles.

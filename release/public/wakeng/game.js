@@ -224,15 +224,16 @@ function log(){
   open('log','本局牌谱','<p>'+rule().desc+'</p>'+contract+(moves||'<p>尚未行动</p>'),button('back','继续游戏','primary'));
 }
 function settlement(){
-  globalThis.ArcadeShowdown?.solo(game(),W,names());
   const s=game(),total=W.totals(match),done=complete(match),soloWin=s.winner===s.owner;
+  const series=match.rounds>1;
+  globalThis.ArcadeShowdown?.solo(s,W,names(),series?{totals:total}:{});
   const title=match.shared?(soloWin?'坑主独胜':'联手获胜'):s.delta[0]>0?'你赢了！':'惜败一局';
   const leaders=names().filter((_,i)=>total[i]===Math.max(...total)).join('、');
   const formula=s.bid+' 分'+(rule().flower?' + '+s.flowers+' 花':rule().bomb?' × '+2**s.bombs+'（'+s.bombs+' 炸）':'');
   open('end',title,'<p>'+names()[s.winner]+' 首先出完 · '+actionText(s.events.at(-1),true)+'</p>'+
     '<p>坑牌　'+cardsText(s.pit)+'<br>'+formula+' = 每份 '+W.unit(s)+' 分</p>'+
-    '<table><thead><tr><th>座位</th><th>余牌</th><th>本局</th><th>累计</th></tr></thead><tbody>'+
-    seats.map(i=>'<tr><td>'+names()[i]+' · '+role(i)+'</td><td>'+s.hands[i].length+'</td><td class="gold">'+points(s.delta[i])+'</td><td>'+points(total[i])+'</td></tr>').join('')+
+    '<table><thead><tr><th>座位</th><th>余牌</th><th>本局</th>'+(series?'<th>累计</th>':'')+'</tr></thead><tbody>'+
+    seats.map(i=>'<tr><td>'+names()[i]+' · '+role(i)+'</td><td>'+s.hands[i].length+'</td><td class="gold">'+points(s.delta[i])+'</td>'+(series?'<td>'+points(total[i])+'</td>':'')+'</tr>').join('')+
     '</tbody></table><p>坑主计两份，联手各一份。</p>'+
     (match.rounds===6?'<h3>'+(done?'六局夺魁　'+leaders:'第 '+match.games.length+' / 6 局　领先 · '+leaders)+'</h3>':'')+
     '<details><summary>查看余牌与本局牌谱</summary>'+s.hands.map((h,i)=>'<p>'+names()[i]+'　'+(cardsText(h)||'已出完')+'</p>').join('')+

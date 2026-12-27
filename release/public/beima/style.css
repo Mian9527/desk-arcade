@@ -179,3 +179,13 @@ th{background:#ffffff0c}
 .middle{display:grid;grid-template-columns:1fr 2fr 1fr}
 .middle .own{grid-area:1/2}
 @media(max-width:750px){.middle{grid-template-columns:1fr}.middle .own{grid-area:2/1}}
+
+/* The cabinet paints the full cover. Keep the standalone poster as fallback. */
+.solo-info,.home[data-launch-scene]>.scene{display:none}
+.home[data-launch-scene]{animation:none;border:0;background:none;box-shadow:none}
+.lobby[data-launch-title] .solo-info{display:inline}
+.lobby[data-launch-title] .row button{border-radius:12px;padding-inline:.65em}
+.lobby[data-launch-title] .row button:not(.main){background:linear-gradient(#24594c,#103a34);color:#fff4d6}
+@media(min-width:761px){
+  .lobby[data-launch-title] .row :is(.main,.accent){flex:1 0 40%;min-height:58px;font-size:22px;padding-block:8px}
+}

@@ -214,6 +214,7 @@
   }
 
   function render() {
+    $('feedback').textContent = '';
     const legal = E.legal(s);
     const count = s.hands[1].length;
     $('pause').hidden = !!s.result;
@@ -237,7 +238,13 @@
     if (s.turn || !t) return;
     const moves = E.legal(s).filter(m=>m.slice(1)===t);
     if (moves.length===1) return move(moves[0]);
-    if (!moves.length) return;
+    if (!moves.length) {
+      const feedback = $('feedback');
+      feedback.textContent = '这张牌接不上，请按桌面提示操作。';
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 1800);
+      return;
+    }
     selected = selected === t ? '' : t;
     play('choose');
     render();
@@ -265,7 +272,9 @@
       <p>${s.mode==='single'?'回主菜单将结束本盘。':failed?'本赛仅在本页暂存。':'进度已保存在本机。'}</p>`,
       btn('play','继续对局','hot') + btn('rules','玩法教学') + btn('restart','重新开始') + btn('menu','主菜单'));
   }
+  let fromPause = false, feedbackTimer;
   function rules() {
+    fromPause = panel.open && panel.dataset.kind === 'paused';
     modal('rules','玩法教学',`
       <div class="demo">${tile('24','flat')}${tile('46','flat latest')}${tile('60','flat')}</div>
       <p>相邻数字要相同。上图左端是 2，右端是 0。空白算 0，只接空白。对子也照常接，不分叉。</p>
@@ -279,14 +288,36 @@
     window.ArcadeSolo?.guide?.('#heading');
   }
 
+  const parent = document.querySelector('header a');
+  function askLeave(kind) {
+    const impact = s.mode === 'single' ? '离开后本盘结束，无法继续。'
+      : failed ? '进度仅在本页保留，离开页面可能丢失进度。' : '进度已保存在本机，可继续积分赛。';
+    modal(kind,kind === 'exit' ? '返回上一级？' : '回主菜单？',impact,
+      btn('back','取消','hot') + btn(kind,'确认离开','danger'));
+  }
+  parent.addEventListener('click', e => {
+    if (!s || s.result || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    askLeave('exit');
+  });
+
   function action(key, t) {
     if (key==='sound') {
       sound=!sound; write('sound',sound?'on':'off'); updateAudio(); play('choose'); return;
     }
     if (key==='rules') return rules();
     if (key==='pause') return pause();
-    if (key==='menu') { dismiss(); return home(); }
-    if (key==='back') { dismiss(); return pause(); }
+    if (key==='menu' && s && !s.result) return askLeave('leave');
+    if (key==='exit') return location.assign(parent.href);
+    if (key==='leave' || key==='menu') { dismiss(); return home(); }
+    if (key==='back') {
+      const kind = panel.dataset.kind;
+      dismiss();
+      if (kind==='exit' || (kind==='rules' && !fromPause)) return activity();
+      pause();
+      if (panel.open) panel.querySelector('[data-do="'+(kind==='rules'?'rules':kind==='leave'?'menu':'restart')+'"]').focus();
+      return;
+    }
     if (key==='play') { dismiss(); return activity(); }
     if (key==='restart' || (key==='league' && saved)) {
       const league = !s || s.mode==='league';

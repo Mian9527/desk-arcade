@@ -161,7 +161,13 @@ test('纯 Node 模拟控件：拒写仍能开局、落子、手动恢复和悔�
   el.undo.click();assert.match(el.turn.textContent,/朱砂/);
   el.hint.click();assert.match(el.guidance.textContent,/建议/);
   events['arcade-pause']();assert.equal(active.at(-1),false);
-  el.buttons.children[2].click();assert.equal(el.menu.hidden,false);
+  el.buttons.children[2].click();assert.equal(el.title.textContent,'离开棋局');
+  el.buttons.children[0].click();assert.equal(el.title.textContent,'棋局暂停');
+  el.buttons.children[0].click();assert.equal(el.cancel.disabled,false);
+  el.home.click();assert.equal(active.at(-1),false);
+  el.buttons.children[0].click();assert.equal(active.at(-1),true);
+  assert.equal(el.cancel.disabled,false);
+  el.home.click();el.buttons.children[1].click();assert.equal(el.menu.hidden,false);
   el.resume.click();assert.equal(active.at(-1),true);
   notes=true;events['arcade-pause']();
   assert.ok(!el.sheet.open&&!el.rest.hidden&&!active.at(-1));

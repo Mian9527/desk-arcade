@@ -176,6 +176,28 @@
  function pause(){
   if(s&&!overlay&&!s.result){overlay='pause';paint()}
  }
+ // Pause and history replace the table, so the shared table guard is inactive.
+ function confirmExit(exit){
+  if(document.querySelector('#arc-table-leave'))return;
+  const dialog=document.createElement('dialog');
+  dialog.id='arc-table-leave';
+  dialog.setAttribute('aria-labelledby','tw-leave-title');
+  dialog.innerHTML='<h2 id="tw-leave-title">离开牌桌？</h2><p>本局尚未结束，确定离开当前牌桌吗？</p>'+
+   '<div><button type="button" autofocus>取消</button><button type="button">确认离开</button></div>';
+  const [cancel,leave]=dialog.querySelectorAll('button');
+  cancel.onclick=()=>dialog.close();
+  leave.onclick=()=>{dialog.close();exit()};
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+ }
+ window.addEventListener('click',e=>{
+  if(!overlay||!s||s.result||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  const link=e.target.closest?.('#bar a[href="./"]');
+  if(!link||link.hasAttribute('download')||link.target&&link.target!=='_self')return;
+  e.preventDefault();
+  confirmExit(()=>location.assign(link.href));
+ });
  function act(id){
   const [op,x]=id.split(':'),n=Number(x);
   switch(op){
@@ -186,7 +208,10 @@
      pending=n;confirm.returnValue='no';confirm.showModal();return;
     }
     return begin(n);
-   case 'home':s=null;overlay='';break;
+   case 'home':{
+    const home=()=>{s=null;overlay='';paint()};
+    return overlay&&!s.result?confirmExit(home):home();
+   }
    case 'continue':overlay='';break;
    case 'again':return begin(s.limit);
    case 'next':E.next(s);return advance();

@@ -240,3 +240,18 @@ test('Node 事件替身：手动恢复、输入保护、完成首关和分步回
   click('advance');
   assert.match(get('mode').textContent,/第 2 关/);
 });
+
+test('矮横屏仅左移二十四点封面旁的可见登录菜单',()=>{
+  const css=fs.readFileSync(path.join(__dirname,'../release/public/online.css'),'utf8');
+  const scope='body[data-table-entry] #gate > #roomCover[src="/twentyfour/cover.webp"] + #entry.roomPanel.login:not([hidden])';
+  const start=css.indexOf(scope);
+  assert.notEqual(start,-1);
+  const rules=css.slice(css.lastIndexOf('@media',start),start);
+  const panel=css.slice(start,css.indexOf('}',start));
+  assert.match(panel,/margin-left:\s*136px/);
+  assert.match(panel,/width:\s*min\(376px,\s*44vw\)/);
+  assert.match(rules,/min-width:\s*761px/);
+  assert.match(rules,/max-width:\s*880px/);
+  assert.match(rules,/max-height:\s*430px/);
+  assert.match(rules,/orientation:\s*landscape/);
+});

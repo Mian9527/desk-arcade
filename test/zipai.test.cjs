@@ -223,7 +223,16 @@ test('Node 事件桩验证拒写、手动恢复、菜单、随手记键与暂停
  assert.equal(element('panel').open,true);
  click('panel','continue');assert.equal(reports.at(-1),true);
  click('game','move','0');handlers.windowblur();assert.equal(tasks.size,0);
- click('panel','menu');assert.equal(reports.at(-1),false);
+ click('panel','menu');
+ assert.match(element('panel').innerHTML,/确认离开/);
+ click('panel','dismiss');assert.match(element('panel').innerHTML,/牌局暂停/);
+ click('panel','menu');click('panel','leave');assert.equal(reports.at(-1),false);
  assert.match(element('game').innerHTML,/继续联赛/);
  click('game','resume');assert.equal(reports.at(-1),true);
+ let blocked=false;
+ handlers.headerclick({target:{closest:q=>q==='a[href]'?{}:null},preventDefault(){blocked=true}});
+ assert.ok(blocked);assert.equal(tasks.size,0);
+ assert.match(element('panel').innerHTML,/确认离开/);
+ handlers.panelcancel({preventDefault(){}});
+ assert.equal(reports.at(-1),true);assert.equal(element('panel').open,false);
 });

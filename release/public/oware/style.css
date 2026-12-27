@@ -32,6 +32,7 @@ strong,h2{color:var(--gold)}
 #seats button:hover{color:white}
 .wide{display:block;width:100%;margin-bottom:.75em}
 #quick{font-size:1.23em;padding:.67em;letter-spacing:.12em}
+@media(min-width:761px){#home #quick{min-height:58px;font-size:22px;padding-block:10px}}
 #quick::after{content:" ›";float:right;margin-right:.33em}
 #quick::before{content:"";float:left;width:1em;height:1em}
 .modes button{flex:1;display:flex;gap:.75em;align-items:center;justify-content:center;font-size:1.02em;padding:1em .25em;font-weight:bold}

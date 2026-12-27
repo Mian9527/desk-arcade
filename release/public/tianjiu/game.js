@@ -224,9 +224,19 @@
    game=E.start(config);
    paired=false;save();chime([220,330,440]);enter();
  }
+ function confirmLeave(toEntry){
+   if(screen==='menu'||finished())return false;
+   pause();
+   const target=toEntry?'返回上一级':'返回菜单';
+   const impact=toEntry?'将离开当前牌局，未保存的进度会丢失。':'当前牌局会暂停，可从菜单继续。新开局会覆盖原进度。';
+   modal(target+'？','<p>'+impact+'</p>',btn('close','取消')+btn(toEntry?'leaveEntry':'leaveMenu','确认返回','gold'));
+   return true;
+ }
  function dispatch(action,value){
    if(panel.open){
      if(action==='close')panel.close();
+     if(action==='leaveMenu'){panel.close();menu();}
+     if(action==='leaveEntry'){panel.close();window.location.assign($('header a').href);}
      if(action==='confirm'){panel.close();begin();}
      return;
    }
@@ -250,7 +260,7 @@
      case 'resume':
        config={rule:game.rule,humans:game.humans,limit:game.limit};enter();return;
      case 'reveal':case 'unpause':run();return;
-     case 'menu':menu();return;
+     case 'menu':if(!confirmLeave(false))menu();return;
      case 'pause':pause();return;
      case 'skip':enter();return;
    }
@@ -280,6 +290,10 @@
    rack();
  }
  document.addEventListener('click',e=>{
+   if(e.target.closest('header a[href]')?.href&&confirmLeave(true)){
+     e.preventDefault();
+     return;
+   }
    const b=e.target.closest('button[data-do]');
    if(b&&!b.disabled)dispatch(b.dataset.do,b.dataset.value);
  });

@@ -196,3 +196,10 @@ body[data-screen=play] main{padding:0 3vw 1.4em;align-items:start}
  #rack .actions button{min-width:auto;font-size:13px;padding:7px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* The cabinet supplies the full-screen artwork and fixed settings panel. */
+html[data-cabinet=tianjiu] .welcome[data-launch-scene]{animation:none}
+html[data-cabinet=tianjiu] .welcome[data-launch-scene]>.poster{display:none}
+@media(min-width:761px) and (min-height:540px){
+ html[data-cabinet=tianjiu] .setup[data-launch-title] .starts button[data-do=start]{min-height:58px;font-size:22px;padding-block:8px}
+}

@@ -29,6 +29,9 @@ main{width:min(91%,76rem);min-height:calc(100svh - 4.1rem);margin:auto;display:g
 .options{padding:2.25em 1.6em;display:grid;gap:1em;align-content:center}
 .options h2{font-size:1.82em}
 .options .gold{padding:.86em}
+@media(min-width:761px) and (min-height:541px){
+ .options button[data-op="start:1"]{height:58px;font-size:22px;padding-block:0}
+}
 .regions,.long{display:grid;gap:.38rem;grid-template-columns:1fr 1fr}
 .regions{grid-template-columns:1fr 1fr 1.32fr}
 .regions button{padding:.8em .08em}
@@ -124,5 +127,6 @@ main{padding-bottom:3px}
 }
 
 #guide{padding-block-start:0}
+body dialog#arc-table-leave{max-width:calc(100vw - 32px)}
 #guide>form{position:sticky;top:0;z-index:5;justify-content:space-between;background:#123f40;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
 #guide>form button{flex:none;font-size:clamp(14px,1em,20px)}

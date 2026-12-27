@@ -216,7 +216,7 @@
     if(layer||!isPlay())return;
     dialog('pause','已暂停','<p>'+U.modes[g.mode]+' · '+U.names[g.side]+(g.phase==='move'?'已经掷出 '+dice()+' 点。':'待掷骰。')+' 每一步都会自动记录。</p>'+
       choices(button('resume','继续对局','gold')+button('rules','玩法')+button('report','战报'))+
-      choices(button('home','保存并返回主菜单')+button('restart','重新开始')));
+      choices(button('leave','保存并返回主菜单')+button('restart','重新开始')));
   }
   function schedule(){
     if(layer||!isPlay())return;
@@ -260,7 +260,8 @@
   }
   function rules(){
     const route=g&&g.phase!=='camp'?'<p><b>'+U.routes[g.route][0]+'</b>　'+U.routes[g.route][1]+'</p>':'';
-    dialog('rules','如何赢下乌尔王棋',
+    const paused=layer==='pause';
+    dialog(paused?'rulesPause':'rules','如何赢下乌尔王棋',
       '<p>本作采用二十格竞走的休闲规则。贝母走下排，青金走上排。先让己方全部棋子出场者获胜。</p>'+
       '<div class="slate"><div>① 从「入」向左走 1–4，转入中排。</div><div>② 共道 5–12 向右，与对手争道。</div><div>③ 从 12 转回己方 13、14，向左到 15 出场。</div></div>'+
       '<p><b>四枚二值骰</b>　每枚各有一半机会亮蓝尖，合计 0–4 点。每次用全部点数走一子。掷到 0 或无路时停步换手，有路必须走。</p>'+
@@ -268,7 +269,7 @@
       '<p><b>花格连掷</b>　落在 4、8、14 再掷一次，可换子走。超过 15 就不能走该子。例：营中掷出 4，直达第 4 格，立即连掷。</p>'+
       '<p><b>操作</b>　点「掷骰」后点发光的目的格。键盘用空格掷骰或执行唯一走法，数字选步，H 提示，Esc 暂停。概率条亮边表示当前一掷可走的点数。</p>'+
       '<p><b>双河远征</b>　五局三胜，双方轮换先手。每站开局选一种共同规则，棋子从三枚渐增至七枚。单局与远征各留一份进度。</p>'+
-      route+choices(button(g?'resume':'home',g?'返回':'知道了','gold')));
+      route+choices(button(paused?'backPause':g?'resume':'home',g?'返回':'知道了','gold')));
     window.ArcadeSolo?.guide?.('#caption');
   }
   function report(end=false){
@@ -295,6 +296,21 @@
     if(key==='sound'){
       sound=!sound;write('sound',sound?'on':'off');soundLabel();unlock();play([440,660]);return;
     }
+    if(key==='backPause'){
+      close();pause();
+      // The guide's native dialog finishes restoring focus after its close click.
+      const trigger=$('panel').querySelector('[data-do="rules"]');
+      if(trigger)requestAnimationFrame(()=>trigger.focus({preventScroll:true}));
+      return;
+    }
+    if(key==='leave'||key==='exit'){
+      const menu=key==='leave';
+      const message=$('warning').hidden?'本局已自动保存，可在单人设置页继续。':
+        menu?'进度仅在当前页面保留。':'浏览器无法保存，离开此页将丢失本局进度。';
+      return dialog(key,'离开当前对局？','<p>'+message+'</p>'+
+        choices(button(menu?'backPause':'resume','取消','gold')+button(menu?'home':'confirmExit',menu?'返回主菜单':'返回上一级')));
+    }
+    if(key==='confirmExit')return location.assign(document.querySelector('.back').href);
     if(key==='home')return home();
     if(key==='rules')return rules();
     if(key==='record')return record();
@@ -326,17 +342,25 @@
     }
     if(layer||!isPlay()||ai()||busy)return;
     if(key==='roll')return roll();
-    if(g.phase!=='move')return;
+    if(g.phase!=='move'){
+      if(key==='hint'||key.startsWith('move'))$('guide').textContent='请先掷骰，再选择落点。';
+      return;
+    }
     if(key==='hint'){hint=U.rank(g,2)[0];paint();return}
     if(key==='wind')return commit(32);
     if(key==='pass')return commit(31);
     if(key.startsWith('move')){
       const m=U.moves(g)[Number(key.slice(4))];
       if(m)commit(16+m.from);
+      else $('guide').textContent='没有第 '+(Number(key.slice(4))+1)+' 个走法，请选发光的落点。';
     }
   }
   for(const node of [$('page'),$('panel')])node.addEventListener('click',e=>{
-    const el=e.target.closest('button[data-do]');
+    const el=e.target.closest('button[data-do],a[data-do]');
+    if(el?.dataset.do==='exit'){
+      if(!isPlay()||layer)return;
+      e.preventDefault();
+    }
     if(el&&!el.disabled)dispatch(el.dataset.do);
   });
   window.addEventListener('keydown',e=>{
@@ -347,6 +371,7 @@
       if(layer==='end'||layer==='camp')return;
       e.preventDefault();
       if(!layer)pause();
+      else if(layer==='rulesPause'||layer==='leave')dispatch('backPause');
       else if(g)resume();
       else home();
       return;

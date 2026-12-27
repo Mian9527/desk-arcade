@@ -1,5 +1,7 @@
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px}
-.boardShell{position:relative;width:min(94vw,600px)}
+.boardShell{position:relative;width:min(100%,600px)}
+#leave .row{margin-top:18px;justify-content:center}
+@media (max-width:760px){.fourline #play{margin-inline:4px}}
 #board{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(4px,1vw,8px);padding:clamp(6px,1.4vw,12px);background:#0e3550;border:1px solid #ffffff2e;border-radius:20px;box-shadow:var(--shadow);user-select:none;touch-action:manipulation}
 .cell{aspect-ratio:1;position:relative;border-radius:50%;background:#081f2f;box-shadow:inset 0 3px 6px #00000088;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cell:hover{background:#0c2a3e}

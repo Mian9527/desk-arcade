@@ -155,12 +155,22 @@
   popup.addEventListener('cancel',e=>{
     e.preventDefault();const kind=modal;
     popup.close();modal='';
-    if(g&&paused)(kind==='pause'||kind==='decline')?resume():pause();
+    if(g&&paused)kind==='reset'?pause():resume();
   });
   $('#help').onclick=()=>{
     freeze();
-    ask('rules','','',[[g&&paused?'返回暂停页':'知道了',()=>{if(g&&paused)pause();}]]);
+    ask('rules','','',[['知道了',()=>{if(g&&paused)resume();}]]);
     window.ArcadeSolo?.guide?.('#rules h2',()=>$('#responses button').click());
+  };
+  const parentLink=$('#parent');
+  parentLink.onclick=e=>{
+    if(!g||complete(g))return;
+    e.preventDefault();
+    freeze();
+    const detail=$('#warning').hidden?'将离开当前棋局，稍后可从本机进度继续。':'本机进度可能未保存，离开将丢失未保存的走法。';
+    ask('leave','返回上一级？',detail,[
+      ['取消',resume],['确认离开',()=>location.assign(parentLink.href)]
+    ]);
   };
   $('#pause').onclick=pause;
   $('#back').onclick=resume;

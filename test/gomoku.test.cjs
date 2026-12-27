@@ -267,11 +267,11 @@ test('模拟控制器落子、暂停中断电脑、悔棋、重开、聊天暂�
   els.reset.click();modal(1);tick();assert.equal(profile().match.moves.length,0);
   window.emit('arcade-pause');assert.equal(playing(),false);
   modal(0);document.hidden=true;document.emit('visibilitychange');assert.equal(playing(),false);
-  document.hidden=false;modal(2);els.challenge.click();modal(0);
+  document.hidden=false;modal(2);modal(1);els.challenge.click();modal(0);
   els.hint.click();assert.equal(profile().run.ink,2);
-  els.home.click();els.challenge.click();
+  els.home.click();modal(1);els.challenge.click();
   assert.equal(profile().run.hint,40);assert.ok(els.hint.disabled);
-  window.emit('keydown',{key:'Enter'});els.home.click();tick();
+  window.emit('keydown',{key:'Enter'});els.home.click();modal(1);tick();
   assert.equal(profile().run.hint,undefined);
   assert.deepEqual(profile().run.match.moves,[40]);
   els.challenge.click();tick();
@@ -300,4 +300,24 @@ test('禁写时仍可解题和复盘，保留选色与键盘控制',()=>{
   window.emit('keydown',{key:'ArrowRight'});window.emit('keydown',{key:'ArrowRight'});
   window.emit('keydown',{key:'Enter'});
   assert.match(els.recent.textContent,/白 I8/);
+});
+
+test('未结束离场可取消，暂停、复盘步数与待落子均保留',()=>{
+  const {els,window,playing,profile,tick,modal}=harness();
+  els.short.click();
+  window.emit('keydown',{key:'Enter'});
+  els.home.click();tick();
+  assert.equal(els.heading.textContent,'回棋室？');
+  assert.deepEqual(profile().match.moves,[40]);
+  modal(0);tick();assert.equal(profile().match.moves.length,2);
+  els.review.click();els.first.click();els.home.click();
+  window.emit('keydown',{key:'Escape'});
+  assert.equal(els.replay.hidden,false);
+  assert.match(els.count.textContent,/已落 0 手/);
+  els.leave.click();els.pause.click();modal(2);modal(0);
+  assert.equal(els.heading.textContent,'棋局暂停');
+  assert.equal(playing(),false);
+  modal(2);modal(1);assert.equal(els.menu.hidden,false);
+  els.resume.click();assert.equal(playing(),true);
+  assert.equal(profile().match.moves.length,2);
 });

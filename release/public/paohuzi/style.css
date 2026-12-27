@@ -190,3 +190,8 @@ summary{cursor:pointer}
 
 #sheet{padding-block-start:0}
 #sheet>.between:first-child{position:sticky;top:0;z-index:5;background:#173c3e;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+
+.home[data-launch-scene]>.poster{display:none}
+@media(min-width:761px){
+ .home[data-launch-scene]>.lobby .run button{min-height:58px;font-size:22px;padding-inline:.4rem}
+}

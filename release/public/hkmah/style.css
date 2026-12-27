@@ -33,6 +33,7 @@ h1{font:900 clamp(56px,7.5vw,15vh)/1.22 var(--serif);color:var(--pale);margin:.2
 .setup{border-block:1px solid var(--line);padding:.65em 0;font-size:.95em;margin-bottom:1.4em}
 select{padding:.46em .6em;border-radius:8px;background:#0b373b;border:1px solid var(--line);margin-left:.4em}
 .modes button{font-weight:bold;min-height:3em}
+@media(min-width:761px) and (min-height:601px){#home .modes button{font-size:22px;min-height:58px}}
 #resume{width:100%;margin-top:1em;color:var(--gold)}
 .foot{margin-top:1.6em;letter-spacing:.07em}
 #game{width:min(96vw,151vh,1950px);margin:auto;padding-bottom:4em}

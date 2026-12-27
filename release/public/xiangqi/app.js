@@ -56,11 +56,11 @@
     const fn=onDismiss;onDismiss=null;modal.close();fn?.();
   }
   $('close').onclick=dismiss;
-  modal.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+  modal.addEventListener('cancel',e=>{if(!e.defaultPrevented){e.preventDefault();dismiss()}});
   function help(){
     const playing=current==='playing';
     if(playing)suspend();
-    dialog('棋规与操作',playing?pausePanel:null);
+    dialog('棋规与操作',playing?run:null);
     $('content').append($('rules').content.cloneNode(true));
     button('知道了',dismiss,'primary');
   }
@@ -80,7 +80,7 @@
     if(!data.slots[mode])return fn();
     dialog('另开一局',cancel);
     element('p','将替换「'+modeTitle(data.slots[mode])+'」的未完棋谱。已解题目和已过关卡会保留。');
-    button('确认重开',fn,'primary');button('返回',dismiss);
+    button('确认重开',fn,'primary start');button('返回',dismiss);
   }
   function offer(mode){
     const slot=data.slots[mode];
@@ -105,13 +105,13 @@
     group('电脑棋力',levels,'level',[0,1,2],()=>{sub.textContent=describe[config.level]});
     const sub=element('small',describe[1]);
     group('执子',['执红先行','执黑后行'],'human',[1,-1]);
-    button('开始对弈',()=>confirmNew('solo',()=>begin(X.create('solo',0,config.level,config.human)),solo),'primary');
+    button('开始对弈',()=>confirmNew('solo',()=>begin(X.create('solo',0,config.level,config.human)),solo),'primary start');
   }
   $('solo').onclick=solo;
   $('pair').onclick=()=>{
     if(!data.slots.pair)return begin(X.create('pair'));
     dialog('同屏双人');offer('pair');
-    button('另开一局',()=>confirmNew('pair',()=>begin(X.create('pair')),$('pair').onclick));
+    button('另开一局',()=>confirmNew('pair',()=>begin(X.create('pair')),$('pair').onclick),'primary start');
   };
   function puzzles(){
     dialog('残局七题');
@@ -155,9 +155,11 @@
   function pausePanel(){
     dialog('已暂停',run);
     element('p',modeTitle(g)+'　·　第 '+g.log.length+' 手');
-    button('继续对弈',run,'primary');button('棋规与操作',()=>{help();onDismiss=pausePanel});
+    button('继续对弈',run,'primary');
+    const rules=button('棋规与操作',()=>{help();onDismiss=()=>pausePanel().rules.focus()});
     button(sound?'关闭音效':'开启音效',()=>{$('sound').click();pausePanel()});
-    button('返回菜单',home);
+    const leave=button('返回菜单',()=>confirmLeave(home,()=>pausePanel().leave.focus()));
+    return {rules,leave};
   }
   function pause(){
     if(current!=='playing')return;
@@ -171,11 +173,26 @@
     if(current!=='playing')return;
     suspend();$('table').inert=true;document.querySelector('.top').inert=true;$('curtain').hidden=false;
   }
-  $('continue').onclick=run;$('leave').onclick=home;
+  $('continue').onclick=run;$('leave').onclick=()=>confirmLeave(home);
   window.addEventListener('arcade-pause',autoPause);
   window.addEventListener('blur',autoPause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
-  $('exit').onclick=home;
+  function confirmLeave(leave,cancel){
+    if(!g||g.result)return leave();
+    if(current==='playing'){suspend();cancel=run}
+    dialog('离开对局？',cancel);
+    element('p',document.querySelector('.notice').textContent
+      ?'离开后可能无法恢复这盘棋。':'本局尚未结束，可从象棋菜单续弈。');
+    button('取消',dismiss,'primary');
+    button('确认离开',leave);
+  }
+  $('exit').onclick=()=>confirmLeave(home);
+  const parentLink=document.querySelector('.top a');
+  parentLink.onclick=e=>{
+    if(!g||g.result)return;
+    e.preventDefault();
+    confirmLeave(()=>location.assign(parentLink.href));
+  };
   function restart(){begin(X.create(g.mode,g.index,g.level,g.human))}
   $('restart').onclick=()=>{
     suspend();confirmNew(g.mode,restart,run);

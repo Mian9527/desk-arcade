@@ -198,14 +198,14 @@
         '<div class="label">选择阵营</div>'+tabs('human',[[1,'象牙先手'],[2,'铸铜后手']]) :
         '<p>象牙先行，两人共用棋盘。每次成磨，先提子再换手。</p>')+
         '<p>'+(open?'开局会替换未完的'+title(last)+'。':'布子抢交点，移子造双磨。')+'</p>'+
-        action('begin',open?'替换并开局':'开始对局','gold')+action('home','返回');
+        action('begin',open?'替换并开局':'开始对局','gold');
     } else if (page === 'list') {
       html = heading('已破 '+stars+' / '+best.length,'破阵挑战')+'<p>执象牙先行，限手达成目标。各关独立存档。</p><div class="levels">'+
         E.puzzles.map((p,i)=>{
           const saved = slots.get(i);
           const status = saved && !saved.states.at(-1).result ? '续局' : best[i] ? '已破 · '+best[i]+' 手' : p.limit+' 手';
           return action('p'+i,'<span><b>0'+(i+1)+'</b>'+p.name+'</span><small>'+status+'</small>');
-        }).join('')+'</div>'+action('home','主菜单');
+        }).join('')+'</div>';
     } else if (page === 'play') html = playPanel(s);
     else if (page === 'paused') html = heading(title(game),'棋局暂停')+'<p>第 '+(s.ply+1)+' 手 · '+sides[s.turn]+phases[E.phase(s)]+'</p>'+action('continue','继续对局','gold')+action('leave',game.id<0?'主菜单':'选关');
     else if (page === 'restart') html = heading(title(game),'重新开局？')+'<p>当前棋谱将被替换，已获纪录保留。</p>'+action('again','确认重开','gold')+action('continue','取消');
@@ -286,7 +286,7 @@
     else if (mode === 'drop') tip = '这里已有棋子，请点空位。';
     else if (s.board[i]===s.turn) {
       if (moves.some(([from]) => from === i)) selected = selected === i ? -1 : i;
-      else { selected = -1; tip = '这枚棋子没有出路，请选另一枚。'; }
+      else tip = '这枚棋子没有出路，请选另一枚。';
     } else tip = selected<0 ? '先点选自己的棋子。':'只能走到青光标出的空点。';
     render();
   }
@@ -316,6 +316,37 @@
   function pause() {
     if (page === 'play') change('paused');
   }
+  const exit = $('exit'), parentLink = $('parent');
+  let resumeOnCancel, toEntry;
+  function requestLeave(entry) {
+    resumeOnCancel = page === 'play';
+    toEntry = entry;
+    pause();
+    $('exitText').textContent = '棋局将中断并返回'+(entry?'游戏入口':game.id<0?'主菜单':'选关页')+
+      '。未保存的进度可能丢失。';
+    exit.showModal();
+  }
+  function stay() {
+    exit.close();
+    if (resumeOnCancel) change('play');
+  }
+  $('stay').addEventListener('click',stay);
+  exit.addEventListener('cancel',e=>{e.preventDefault();stay();});
+  $('confirmLeave').addEventListener('click',()=>{
+    exit.close();
+    if (toEntry) window.location.assign(parentLink.href);
+    else change(game.id<0?'home':'list');
+  });
+  parentLink.addEventListener('click',e=>{
+    if (page === 'setup' || page === 'list') {
+      e.preventDefault();
+      change('home');
+      window.scrollTo(0,0);
+    } else if (page !== 'home' && !state().result) {
+      e.preventDefault();
+      requestLeave(true);
+    }
+  });
   function dispatch(k,keyboard=false) {
     if (book.open) return;
     if (k === 'home') return change('home');
@@ -346,7 +377,7 @@
     if (k === 'restart') return change('restart');
     if (k === 'again') return start(game.id,game.human,game.level);
     if (k === 'hint') return suggest(keyboard);
-    if (k === 'leave') return change(game.id<0?'home':'list');
+    if (k === 'leave') return !state().result ? requestLeave(false) : change(game.id<0?'home':'list');
     if (k === 'undo' && page === 'play' && E.undo(game)) {
       snapshot();
       chime([262,196]);
@@ -390,7 +421,7 @@
     chime([330,494]);
   });
   window.addEventListener('keydown',e=>{
-    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || book.open ||
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || exit.open || book.open ||
       e.target.closest?.('#arcade-chat,input,select,textarea,dialog,[contenteditable=true]')) return;
     if (page === 'review' && ['ArrowRight','ArrowLeft','Escape'].includes(e.key)) {
       e.preventDefault();
