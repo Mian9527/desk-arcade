@@ -141,7 +141,7 @@ main:has(#mahjongBar:not([hidden]))>#arcade-chat[data-dock]{grid-row:2/5}
 .office .picture{background-image:url(thumbs/office.webp?v=2e1f9a390d122212);background-position:74% 51%}
 .office h2 img{width:min(69cqw,417px);margin-bottom:2cqw;transform:rotate(-3deg)}
 .dungeon{--accent:#ffcf6b}
-.dungeon .picture{background-image:url(thumbs/dungeon.webp?v=d765442fb6156aa3);background-position:75% 44%}
+.dungeon .picture{background-image:url(thumbs/dungeon.webp?v=8e855f97cabc33c8);background-position:75% 44%}
 .dungeon h2 img{width:min(56cqw,442px);margin-bottom:2cqw;transform:rotate(-2deg)}
 .tanks{--accent:#ffcd6d}
 .tanks .picture{background-image:url(thumbs/tanks.webp?v=b9fcdd8803b36bce);background-position:66% 52%}
