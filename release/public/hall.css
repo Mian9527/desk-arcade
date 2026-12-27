@@ -150,7 +150,7 @@ main:has(#mahjongBar:not([hidden]))>#arcade-chat[data-dock]{grid-row:2/5}
 .arena .picture{background-image:url(thumbs/arena.webp?v=2156b74ceb685307);background-position:78% 40%}
 .auction .picture{background-image:url(thumbs/auction.webp?v=62598833b6e98550);background-position:68% 34%}
 .island{--accent:#77f3c9}
-.island .picture{background-image:url(thumbs/island.webp?v=574e9bfecf92ed86);background-position:80% 46%}
+.island .picture{background-image:url(thumbs/island.webp?v=fdff096c8e56fcf4);background-position:80% 46%}
 .tag{align-self:flex-start;color:#fff;font-size:clamp(13px,1vw,17px);font-weight:bold;border-radius:9px;background:#060c22b3;backdrop-filter:blur(10px);border:1px solid #e4f4ff36;padding:.48em .9em;letter-spacing:.05em}
 .foot{align-items:flex-end;gap:8px;position:relative}
 h2{font-size:10cqw;line-height:1;letter-spacing:.09em;font-family:STKaiti,KaiTi,serif;color:#ffefbf;text-shadow:0 3px 7px #010f22}
