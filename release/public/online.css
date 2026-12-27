@@ -480,7 +480,14 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/gin-cover.webp"],
   [src="/art/whist-cover.webp"],
   [src="/art/eights-cover.webp"],
-  [src="/holdem/cover.webp"]
+  [src="/holdem/cover.webp"],
+  [src="/art/sihuse-cover.webp"],
+  [src="/art/tianjiu-cover.webp"],
+  [src="/art/dazi-cover.webp"],
+  [src="/art/zipai-cover.webp"],
+  [src="/art/paohuzi-cover.webp"],
+  [src="/art/zhajinhua-cover.webp"],
+  [src="/art/douniu-cover.webp"]
  )){
   padding-bottom:8px;min-height:calc(100svh - 61px);
   & > #roomCover{
@@ -591,7 +598,14 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/gin-cover.webp"],
   [src="/art/whist-cover.webp"],
   [src="/art/eights-cover.webp"],
-  [src="/holdem/cover.webp"]
+  [src="/holdem/cover.webp"],
+  [src="/art/sihuse-cover.webp"],
+  [src="/art/tianjiu-cover.webp"],
+  [src="/art/dazi-cover.webp"],
+  [src="/art/zipai-cover.webp"],
+  [src="/art/paohuzi-cover.webp"],
+  [src="/art/zhajinhua-cover.webp"],
+  [src="/art/douniu-cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
