@@ -441,7 +441,16 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/sushi-cover.webp"],
   [src="/art/tennis-cover.webp"],
   [src="/art/twins-cover.webp"],
-  [src="/art/volley-cover.webp"]
+  [src="/art/volley-cover.webp"],
+  [src="/art/tangram-cover.webp"],
+  [src="/art/pegs-cover.webp"],
+  [src="/art/hanoi-cover.webp"],
+  [src="/art/dots-cover.webp"],
+  [src="/art/nim-cover.webp"],
+  [src="/art/domino-cover.webp"],
+  [src="/art/nonogram-cover.webp"],
+  [src="/art/fifteen-cover.webp"],
+  [src="/art/latin-cover.webp"]
  )){
   padding-bottom:8px;min-height:calc(100svh - 61px);
   & > #roomCover{
@@ -513,7 +522,16 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/tennis-cover.webp"],
   [src="/art/hoops-cover.webp"],
   [src="/art/slalom-cover.webp"],
-  [src="/art/boxing-cover.webp"]
+  [src="/art/boxing-cover.webp"],
+  [src="/art/tangram-cover.webp"],
+  [src="/art/pegs-cover.webp"],
+  [src="/art/hanoi-cover.webp"],
+  [src="/art/dots-cover.webp"],
+  [src="/art/nim-cover.webp"],
+  [src="/art/domino-cover.webp"],
+  [src="/art/nonogram-cover.webp"],
+  [src="/art/fifteen-cover.webp"],
+  [src="/art/latin-cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
