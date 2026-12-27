@@ -141,3 +141,42 @@ html[data-cabinet] [data-launch-title] h1{
   }
  }
 }
+/* 工位躲猫猫的原有装饰层会叠在窄屏主画上。 */
+@media(max-width:700px) and (orientation:portrait){
+ html[data-cabinet=office] #home[data-launch-scene]:not([hidden]):has(> .menu[data-launch-title]:not([hidden])) > .art{
+  background-image:none
+ }
+}
+/* 短横屏留出顶部工具栏和右侧主画；仅影响这五个首屏。 */
+@media(orientation:landscape) and (max-height:560px) and (max-width:1130px){
+ html:is([data-cabinet=puffer],[data-cabinet=cart],[data-cabinet=gdy],[data-cabinet=echo],[data-cabinet=freecell])
+ #home[data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
+  --launch-width:min(calc(100vw - 32px),clamp(320px,45vw,376px));
+  --launch-left:clamp(10px,2.5vw,28px);
+  --art-width:min(148dvh,calc(100vw - var(--launch-left) - var(--launch-width) + 6vw));
+  --art-height:calc(var(--art-width)*941/1672);
+  &::before{
+   background:
+    linear-gradient(90deg,#061d29,transparent 14%) 100% 57%/var(--art-width) var(--art-height) no-repeat,
+    linear-gradient(#061d29,transparent 5%,transparent 95%,#061d29) 100% 57%/var(--art-width) var(--art-height) no-repeat,
+    var(--cabinet-art) 100% 57%/var(--art-width) auto no-repeat,
+    #061d29!important
+  }
+  & > [data-launch-title]:not([hidden]){
+   gap:6px!important;padding:12px 14px!important;
+   &::before{font-size:28px!important;margin-bottom:5px!important}
+  }
+ }
+}
+/* 时间分身有两个相隔较远的角色，桌面端让整个追逐路线露出。 */
+@media(min-width:900px) and (min-height:561px){
+ html[data-cabinet=echo] #home[data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{
+  --art-width:calc(107vw - var(--launch-left) - var(--launch-width));
+  --art-height:calc(var(--art-width)*941/1672);
+  background:
+   linear-gradient(90deg,#061d29,transparent 14%) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   linear-gradient(#061d29,transparent 8%,transparent 92%,#061d29) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   var(--cabinet-art) 100% 50%/var(--art-width) auto no-repeat,
+   #061d29!important
+ }
+}
