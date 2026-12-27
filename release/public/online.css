@@ -497,7 +497,15 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/shisanzhang/cover.webp"],
   [src="/paoyao/cover.webp"],
   [src="/wakeng/cover.webp"],
-  [src="/sandayi/cover.webp"]
+  [src="/sandayi/cover.webp"],
+  [src="/wsk/cover.webp"],
+  [src="/redten/cover.webp"],
+  [src="/pengyou/cover.webp"],
+  [src="/chao/cover.webp"],
+  [src="/gongzhu/cover.webp"],
+  [src="/chudi/cover.webp"],
+  [src="/daban/cover.webp"],
+  [src="/dgg/cover.webp"]
  )){
   padding-bottom:8px;min-height:calc(100svh - 61px);
   & > #roomCover{
@@ -625,7 +633,15 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/shisanzhang/cover.webp"],
   [src="/paoyao/cover.webp"],
   [src="/wakeng/cover.webp"],
-  [src="/sandayi/cover.webp"]
+  [src="/sandayi/cover.webp"],
+  [src="/wsk/cover.webp"],
+  [src="/redten/cover.webp"],
+  [src="/pengyou/cover.webp"],
+  [src="/chao/cover.webp"],
+  [src="/gongzhu/cover.webp"],
+  [src="/chudi/cover.webp"],
+  [src="/daban/cover.webp"],
+  [src="/dgg/cover.webp"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
