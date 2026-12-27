@@ -114,43 +114,43 @@ main:has(#mahjongBar:not([hidden]))>#arcade-chat[data-dock]{grid-row:2/5}
  #mahjongBar button{padding:7px 10px}
 }
 .relay{--accent:#ff917b}
-.relay .picture{background-image:url(thumbs/relay.webp?v=a0155125d032c25b);background-position:84% 12%}
+.relay .picture{background-image:url(thumbs/relay.webp?v=69b0e83684f3526a);background-position:84% 12%}
 .relay h2{color:#fff4ee;font:950 13cqw/1.16 "Microsoft YaHei",sans-serif;letter-spacing:.025em;white-space:nowrap;transform:skewX(-8deg);text-shadow:0 2px 0 #6b2525,0 4px 12px #04091a;-webkit-text-stroke:.025em}
 .fog{--accent:#ffcc8a}
-.fog .picture{background-image:url(thumbs/fog.webp?v=0a2bd5dd5beefe3e);background-position:64% 43%}
+.fog .picture{background-image:url(thumbs/fog.webp?v=9a8a9df9729a0b0c);background-position:64% 43%}
 .fog h2 img{width:64cqw;filter:drop-shadow(0 2px 4px #071421)}
 .gdy{--accent:#ffdb70}
-.gdy .picture{background-image:url(thumbs/gdy.webp?v=3ae1b0b624c42eff);background-position:76% 42%}
+.gdy .picture{background-image:url(thumbs/gdy.webp?v=e458e731bb1fbbb0);background-position:76% 42%}
 .gdy h2 img{width:56cqw;transform:rotate(-4deg)}
 .banner{--accent:#ffdc8b}
-.banner .picture{background-image:url(thumbs/banner.webp?v=0fc4a9a5e21789c9);background-position:74% 40%}
+.banner .picture{background-image:url(thumbs/banner.webp?v=ce05320bd487af79);background-position:74% 40%}
 .banner h2 img{width:66cqw;transform:rotate(-3deg)}
 .puffer{--accent:#ffce50}
-.puffer .picture{background-image:url(thumbs/puffer.webp?v=5aa76a5e372917dd);background-position:79% 44%}
+.puffer .picture{background-image:url(thumbs/puffer.webp?v=3863f32083859ef7);background-position:79% 44%}
 .puffer h2 img{width:65cqw;margin-left:-1cqw;transform:rotate(-4deg)}
 .echo{--accent:#62eaff}
-.echo .picture{background-image:url(thumbs/echo.webp?v=d38884f5e88213b9);background-position:71% 43%}
+.echo .picture{background-image:url(thumbs/echo.webp?v=27119f9197119319);background-position:71% 43%}
 .echo h2 img{width:min(64cqw,384px);margin:0 0 1cqw -1.3cqw;transform:rotate(-3deg)}
 .parcel{--accent:#ffdc58}
-.parcel .picture{background-image:url(thumbs/parcel.webp?v=b12a9b2c61c57bd4);background-position:77% 42%}
+.parcel .picture{background-image:url(thumbs/parcel.webp?v=fb8c85f0b909858f);background-position:77% 42%}
 .parcel h2 img{width:min(71cqw,390px);margin:0 0 1.7cqw -1cqw;transform:rotate(-3deg)}
 .cart{--accent:#ffdf55}
-.cart .picture{background-image:url(thumbs/cart.webp?v=18fba839d93ced3f);background-position:76% 47%}
+.cart .picture{background-image:url(thumbs/cart.webp?v=436e37be280f357a);background-position:76% 47%}
 .cart h2 img{width:min(72cqw,448px);margin-bottom:1.5cqw;transform:rotate(-3deg)}
 .office{--accent:#7be8c7}
-.office .picture{background-image:url(thumbs/office.webp?v=1dcd7e077e69cab8);background-position:74% 51%}
+.office .picture{background-image:url(thumbs/office.webp?v=2e1f9a390d122212);background-position:74% 51%}
 .office h2 img{width:min(69cqw,417px);margin-bottom:2cqw;transform:rotate(-3deg)}
 .dungeon{--accent:#ffcf6b}
-.dungeon .picture{background-image:url(thumbs/dungeon.webp?v=bee1ec4b8717c177);background-position:75% 44%}
+.dungeon .picture{background-image:url(thumbs/dungeon.webp?v=8e855f97cabc33c8);background-position:75% 44%}
 .dungeon h2 img{width:min(56cqw,442px);margin-bottom:2cqw;transform:rotate(-2deg)}
 .tanks{--accent:#ffcd6d}
-.tanks .picture{background-image:url(thumbs/tanks.webp?v=d2f3fcd17fed981a);background-position:66% 52%}
+.tanks .picture{background-image:url(thumbs/tanks.webp?v=b9fcdd8803b36bce);background-position:66% 52%}
 .tanks h2 img{width:min(56cqw,435px);margin-bottom:2cqw;transform:rotate(-3deg)}
 .arena{--accent:#65f9ff}
-.arena .picture{background-image:url(thumbs/arena.webp?v=79d6511444cbd067);background-position:78% 40%}
-.auction .picture{background-image:url(thumbs/auction.webp?v=bf7d8270d543ba15);background-position:68% 34%}
+.arena .picture{background-image:url(thumbs/arena.webp?v=2156b74ceb685307);background-position:78% 40%}
+.auction .picture{background-image:url(thumbs/auction.webp?v=62598833b6e98550);background-position:68% 34%}
 .island{--accent:#77f3c9}
-.island .picture{background-image:url(thumbs/island.webp?v=fad1d11d663022a5);background-position:80% 46%}
+.island .picture{background-image:url(thumbs/island.webp?v=fdff096c8e56fcf4);background-position:80% 46%}
 .tag{align-self:flex-start;color:#fff;font-size:clamp(13px,1vw,17px);font-weight:bold;border-radius:9px;background:#060c22b3;backdrop-filter:blur(10px);border:1px solid #e4f4ff36;padding:.48em .9em;letter-spacing:.05em}
 .foot{align-items:flex-end;gap:8px;position:relative}
 h2{font-size:10cqw;line-height:1;letter-spacing:.09em;font-family:STKaiti,KaiTi,serif;color:#ffefbf;text-shadow:0 3px 7px #010f22}
@@ -174,7 +174,8 @@ img.picture{width:100%;height:100%;object-fit:cover;display:block}
 .game .foot h2 img{object-fit:contain;object-position:left bottom;max-height:18cqw;max-width:65cqw;margin-bottom:1cqw}
 .game[data-illustrated] .picture{object-position:89% 40%}
 .game.eights .picture{object-position:72% 43%}
-.game.latin .picture,.game.baseball .picture{object-position:61% 50%}
+.game.latin .picture{object-position:61% 50%}
+.game.baseball .picture,.game.tennis .picture{object-position:100% 50%}
 .game[data-illustrated] h2{color:#fff0ba;text-shadow:0 2px #9c461e,0 4px #211424,0 5px 9px #070d21;transform:skew(-6deg) rotate(-2deg)}
 .game[data-poker-art] .picture{object-position:83% 42%}
 .game.guandan .picture,.game.holdem .picture{object-position:96% 42%}
