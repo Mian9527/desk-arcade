@@ -106,9 +106,24 @@ html[data-cabinet] [data-launch-title] h1{
 }
 /* 有独立开始菜单的旧作，仅在封面和初始菜单同时可见时分开布局。 */
 @media(max-width:700px) and (orientation:portrait){
- html:is([data-cabinet=minesweeper],[data-cabinet=sokoban],[data-cabinet=merge],
-         [data-cabinet=pingpong],[data-cabinet=huarong],[data-cabinet=highrise])
- #home[data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
+ html:is([data-cabinet=minesweeper],
+         [data-cabinet=sokoban],
+         [data-cabinet=merge],
+         [data-cabinet=pingpong],
+         [data-cabinet=huarong],
+         [data-cabinet=highrise],
+         [data-cabinet=fog],
+         [data-cabinet=gdy],
+         [data-cabinet=banner],
+         [data-cabinet=puffer],
+         [data-cabinet=echo],
+         [data-cabinet=parcel],
+         [data-cabinet=cart],
+         [data-cabinet=office],
+         [data-cabinet=tanks],
+         [data-cabinet=arena],
+         [data-cabinet=auction])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
   --art-h:min(27dvh,62vw);
   --art-gap:clamp(56px,8dvh,72px);
   &::before{

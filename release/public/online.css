@@ -468,7 +468,8 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/reversi-cover.webp"],
   [src="/art/fourline-cover.webp"],
   [src="/art/knight-cover.webp"],
-  [src="/art/tiaoqi-cover.webp"]
+  [src="/art/tiaoqi-cover.webp"],
+  [src="/dungeon/art/keyart.jpg"]
  )){
   padding-bottom:8px;min-height:calc(100svh - 61px);
   & > #roomCover{
@@ -567,7 +568,8 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   [src="/art/knight-cover.webp"],
   [src="/art/tiaoqi-cover.webp"],
   [src="/art/reversi-cover.webp"],
-  [src="/art/fourline-cover.webp"]
+  [src="/art/fourline-cover.webp"],
+  [src="/dungeon/art/keyart.jpg"]
  )){
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:3dvh;
   & > #roomCover{
