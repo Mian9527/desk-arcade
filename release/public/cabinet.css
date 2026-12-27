@@ -231,7 +231,8 @@ html[data-cabinet] [data-launch-title] h1{
  html:is([data-cabinet=eights],[data-cabinet=shisanzhang],[data-cabinet=zhaojia],[data-cabinet=chao])
  [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){animation:none!important}
  html:is([data-cabinet=eights],[data-cabinet=shisanzhang],[data-cabinet=zhaojia],[data-cabinet=chao],
-         [data-cabinet=gongzhu],[data-cabinet=tenpin],[data-cabinet=golf],[data-cabinet=baseball],
+         [data-cabinet=gongzhu],[data-cabinet=hearts],[data-cabinet=lantern],[data-cabinet=pengyou],
+         [data-cabinet=tenpin],[data-cabinet=golf],[data-cabinet=baseball],
          [data-cabinet=volley],[data-cabinet=hoops],[data-cabinet=feiqi],[data-cabinet=paohuzi],
          [data-cabinet=zhengfen],[data-cabinet=sandayi],[data-cabinet=chudi],[data-cabinet=dgg],
          [data-cabinet=tractor],[data-cabinet=guandan])
@@ -247,7 +248,8 @@ html[data-cabinet] [data-launch-title] h1{
    #061d29!important
  }
 }
-html:is([data-cabinet=holdem],[data-cabinet=nonogram],[data-cabinet=sushi],[data-cabinet=cascade])
+html:is([data-cabinet=holdem],[data-cabinet=nonogram],[data-cabinet=sushi],[data-cabinet=cascade],
+        [data-cabinet=knight],[data-cabinet=gouji])
  [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
 
 /* 孔明棋首页的演示盘全部禁用。选局、对局、回放、暂停不受影响。 */
@@ -277,4 +279,17 @@ html[data-cabinet=pegs] body[data-page=home] main[data-launch-scene]:has(> #home
   color:#0b2325
  }
  html[data-cabinet=twentyfour] & button.link:enabled[data-act=custom]{color:#9ce6d9}
+}
+
+/* 锄大地单人首屏为右上聊天按钮留出飞牌右缘。 */
+@media(max-width:700px) and (orientation:portrait){
+ html[data-cabinet=chudi] [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{
+  --art-width:min(calc(100vw - 22px),calc(var(--art-h)*1672/941));
+  --art-height:calc(var(--art-width)*941/1672);
+  background:
+   linear-gradient(90deg,transparent 93%,#062426) left 0 top var(--art-gap)/var(--art-width) var(--art-height) no-repeat,
+   linear-gradient(#072429,transparent 6%,transparent 94%,#062426) left 0 top var(--art-gap)/var(--art-width) var(--art-height) no-repeat,
+   var(--cabinet-art) left 0 top var(--art-gap)/var(--art-width) auto no-repeat,
+   #062426!important
+ }
 }
