@@ -310,8 +310,23 @@ body:has(#gate:not([hidden])){isolation:isolate;background:#042221}
  [src="/qilu/cover.webp"],
  [src="/jinma/cover.webp"],
  [src="/zhongyuan/cover.webp"],
- [src="/hainan/cover.webp"]
+ [src="/hainan/cover.webp"],
+ [src="/guangxi/cover.webp"],
+ [src="/hefei/cover.webp"],
+ [src="/northwest/cover.webp"],
+ [src="/ximah/cover.webp"],
+ [src="/yunma/cover.webp"],
+ [src="/guima/cover.webp"],
+ [src="/ganma/cover.webp"],
+ [src="/fuma/cover.webp"]
 )){
+ @media (orientation:landscape) and (min-height:561px){
+  & > #roomCover[src="/guima/cover.webp"]{
+   width:min(86vw,155dvh);left:auto;object-position:right bottom;
+   mask-image:linear-gradient(90deg,transparent,#000 23%)
+  }
+  & > #roomCover[src="/fuma/cover.webp"]{object-position:63% 85%}
+ }
  @media (max-width:880px) and (orientation:portrait){
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:3dvh;
   & > #roomCover{
