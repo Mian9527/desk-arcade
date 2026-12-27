@@ -388,6 +388,77 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
 
 .seat-plays .spread .rainbow-card{width:clamp(67.2px,8.4vw,134.4px)}
 
+/* 仅在小横屏初始选项中为已核验的主画让出右侧。 */
+@media(max-width:880px) and (orientation:landscape){
+ #gate:not([hidden]):has(> #entry:not([hidden])):has(> #roomCover:is(
+  [src="/art/glide-cover.webp"],
+  [src="/art/harvest-cover.webp"],
+  [src="/art/switchyard-cover.webp"],
+  [src="/art/tenpin-cover.webp"],
+  [src="/art/abyss-cover.webp"],
+  [src="/art/angler-cover.webp"],
+  [src="/art/baseball-cover.webp"],
+  [src="/art/boxing-cover.webp"],
+  [src="/art/brass-cover.webp"],
+  [src="/art/cadence-cover.webp"],
+  [src="/art/canopy-cover.webp"],
+  [src="/art/captain-cover.webp"],
+  [src="/art/cascade-cover.webp"],
+  [src="/art/cavern-cover.webp"],
+  [src="/art/club-cover.webp"],
+  [src="/art/colony-cover.webp"],
+  [src="/art/colorcode-cover.webp"],
+  [src="/art/convoy-cover.webp"],
+  [src="/art/curling-cover.webp"],
+  [src="/art/darts-cover.webp"],
+  [src="/art/delta-cover.webp"],
+  [src="/art/dice-cover.webp"],
+  [src="/art/fable-cover.webp"],
+  [src="/art/flood-cover.webp"],
+  [src="/art/golf-cover.webp"],
+  [src="/art/grapple-cover.webp"],
+  [src="/art/hexland-cover.webp"],
+  [src="/art/hoops-cover.webp"],
+  [src="/art/lantern-cover.webp"],
+  [src="/art/matchthree-cover.webp"],
+  [src="/art/mill-cover.webp"],
+  [src="/art/museum-cover.webp"],
+  [src="/art/orbit-cover.webp"],
+  [src="/art/planes-cover.webp"],
+  [src="/art/pool-cover.webp"],
+  [src="/art/prism-cover.webp"],
+  [src="/art/probe-cover.webp"],
+  [src="/art/rally-cover.webp"],
+  [src="/art/ricochet-cover.webp"],
+  [src="/art/safari-cover.webp"],
+  [src="/art/sail-cover.webp"],
+  [src="/art/shadow-cover.webp"],
+  [src="/art/signal-cover.webp"],
+  [src="/art/slalom-cover.webp"],
+  [src="/art/snake-cover.webp"],
+  [src="/art/spy-cover.webp"],
+  [src="/art/stack-cover.webp"],
+  [src="/art/sushi-cover.webp"],
+  [src="/art/tennis-cover.webp"],
+  [src="/art/twins-cover.webp"],
+  [src="/art/volley-cover.webp"]
+ )){
+  padding-bottom:8px;min-height:calc(100svh - 61px);
+  & > #roomCover{
+   left:auto;width:84vw;object-position:72% 50%;
+   mask-image:linear-gradient(90deg,transparent,#000 15%)
+  }
+  & > #entry.roomPanel.login{
+   margin:0 auto 0 0;width:min(100%,clamp(284px,40vw,342px));gap:8px;padding:12px 14px
+  }
+  &:has(> #roomCover[src="/art/flood-cover.webp"]) > #entry.roomPanel.login{
+   padding-block:8px;gap:4px;
+   & h1{font-size:27px}
+   & a.gold{min-height:44px;padding-block:8px}
+   & .row button{min-height:44px}
+  }
+ }
+}
 /* 仅在竖屏初始选项中把已核对的主画放到按钮上方。 */
 @media(max-width:880px) and (orientation:portrait){
  #gate:not([hidden]):has(> #entry:not([hidden])):has(> #roomCover:is(
@@ -448,6 +519,9 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   & > #roomCover{
    position:relative;inset:auto;z-index:0;flex:none;width:100vw;height:auto;max-height:45dvh;
    aspect-ratio:1.18;object-position:71% 46%;mask-image:linear-gradient(#000 82%,transparent)
+  }
+  & > #roomCover:is([src="/art/matchthree-cover.webp"],[src="/art/baseball-cover.webp"],[src="/art/tennis-cover.webp"]){
+   aspect-ratio:1.61;object-position:100% 50%
   }
   & > #entry{position:relative;margin:-8px auto 0}
  }

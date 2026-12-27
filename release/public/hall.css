@@ -174,7 +174,8 @@ img.picture{width:100%;height:100%;object-fit:cover;display:block}
 .game .foot h2 img{object-fit:contain;object-position:left bottom;max-height:18cqw;max-width:65cqw;margin-bottom:1cqw}
 .game[data-illustrated] .picture{object-position:89% 40%}
 .game.eights .picture{object-position:72% 43%}
-.game.latin .picture,.game.baseball .picture{object-position:61% 50%}
+.game.latin .picture{object-position:61% 50%}
+.game.baseball .picture,.game.tennis .picture{object-position:100% 50%}
 .game[data-illustrated] h2{color:#fff0ba;text-shadow:0 2px #9c461e,0 4px #211424,0 5px 9px #070d21;transform:skew(-6deg) rotate(-2deg)}
 .game[data-poker-art] .picture{object-position:83% 42%}
 .game.guandan .picture,.game.holdem .picture{object-position:96% 42%}
