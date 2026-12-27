@@ -440,3 +440,24 @@ dialog>header{position:sticky;top:0;z-index:5;background:#0d473f;padding-block:c
 #felt:has(#actions button:not([hidden])) .last-discard.south{bottom:calc(var(--bottom) + 10dvh)}
 .last-discard.west,.last-discard.east{top:var(--center);transform:translateY(-50%)}
 .last-discard.west{left:21%}.last-discard.east{right:21%}
+/* Keep the opening illustration clear of the entry card on narrow screens. */
+@media (orientation:portrait) and (max-width:880px){
+ html[data-cabinet=mahjong] #home[data-launch-scene]::before{
+  --cover-height:min(75vw,42dvh);
+  background:linear-gradient(to bottom,transparent 86%,#082826) center 44px/100% var(--cover-height) no-repeat,
+   var(--cabinet-art) center 44px/auto var(--cover-height) no-repeat,#082826!important;
+ }
+ html[data-cabinet=mahjong] #home[data-launch-scene]>.launch[data-launch-title]:not([hidden]){
+  inset-block:calc(44px + min(70vw,38dvh)) 14px!important;
+  max-height:calc(100dvh - 58px - min(70vw,38dvh))!important;
+ }
+}
+@media (orientation:landscape) and (max-height:540px){
+ html[data-cabinet=mahjong] #home[data-launch-scene]>.launch[data-launch-title]:not([hidden]){
+  font-size:14px!important;inset-block:46px 8px!important;max-height:calc(100dvh - 54px)!important;
+ }
+ html[data-cabinet=mahjong] #home[data-launch-scene]>.launch[data-launch-title]::before{
+  font-size:25px!important;margin-bottom:7px!important;
+ }
+ html[data-cabinet=mahjong] #home[data-launch-scene] #solo{margin-block:.55em}
+}

@@ -96,7 +96,7 @@ button:focus-visible,.game:focus-visible{outline:3px solid #74f8e4;outline-offse
 .game:after{background:linear-gradient(4deg,#010817eb 1%,#020a2061 33%,transparent 60%),linear-gradient(110deg,#03102a69,transparent 52%)}
 .game:hover:before,.game:focus-visible:before{border-color:var(--accent)}.game:hover .picture{transform:scale(1.045)}.game:hover{box-shadow:0 10px 50px #09183285}
 .mahjong{--accent:#ffde77}
-.mahjong .picture{background-image:url(thumbs/mahjong.webp?v=8ed79da07e92231b);background-position:85% 40%}
+.mahjong .picture{background-image:url(thumbs/mahjong.webp?v=e1f8bb78ac98f622);background-position:85% 40%}
 .mahjong h2 img{width:66cqw;transform:rotate(-4deg)}
 .game.hub h2,.slot[data-family=tiles] .game h2{font:950 11cqw/1.2 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.02em;color:#fff2b5;transform:skew(-6deg);text-shadow:0 2px #873815,0 4px #56210b,0 5px 9px #071223}
 .game.hub h2{font-size:14cqw}
