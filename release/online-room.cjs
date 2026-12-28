@@ -1,7 +1,8 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 // One service per cabinet. Local runs are keyed by socket, network rooms by
 // their four-digit code. They share presence but never share a save or a seat.
-const {randomBytes,randomInt}=require('node:crypto');
+const {randomBytes}=require('node:crypto');
 const {sendRoom}=require('./transport.cjs');
 const send=(ws,msg)=>{if(ws?.readyState===1)ws.send(JSON.stringify(msg))};
 const {target:chooseTarget}=require('./online-host.cjs');
@@ -76,14 +77,6 @@ class OnlineRooms{
     this.rooms=new Map();
     this.busy=code=>this.rooms.has(code);
     this.onActivity=()=>{};
-  }
-  code(){
-    const first=randomInt(9000);
-    for(let i=0;i<9000;i++){
-      const code=String(1000+(first+i)%9000);
-      if(!this.busy(code))return code;
-    }
-    throw Error('房间已满');
   }
   message(ws,m){
     if(!m||typeof m.op!=='string')return;
@@ -221,7 +214,7 @@ class OnlineRooms{
       if(r.users.length>=(this.spec.modeSeats?.[r.opts.mode]??this.spec.max))throw Error('房间已满');
       if(r.users.some(u=>u.name===name))throw Error('昵称重复，请换一个');
     }else{
-      r={code:this.code(),game:null,users:[],rev:0,opts:settings(this.spec,m.opts)};
+      r={code:roomCode(this),game:null,users:[],rev:0,opts:settings(this.spec,m.opts)};
       this.rooms.set(r.code,r);
     }
     this.rooms.delete(ws);

@@ -6,7 +6,7 @@ let initial=!!invite;
 const inLobby=()=>!room||!room.game;
 function post(op,more={}){
   if(!online||ws?.readyState!==1){toast('连接还没准备好，请稍候');return false;}
-  ws.send(JSON.stringify({op,...more}));return true;
+  ArcadeRoom.send(ws,{op,...more});return true;
 }
 function home(){
   main.className='home';
@@ -116,12 +116,12 @@ function render(m){
 }
 function connect(){
   if(duplicate)return;
-  const socket=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/auction/play');
+  const socket=ws=ArcadeRoom.open();
   window.ArcadeChat?.attach(socket);
-  socket.onopen=()=>socket.send(JSON.stringify({op:'hello',key:store.read('link','',true)||store.read('ticket','')}));
+  socket.onopen=()=>ArcadeRoom.send(socket,{op:'hello',key:store.read('link','',true)||store.read('ticket','')});
   socket.onmessage=event=>{
     if(socket!==ws)return;
-    const m=JSON.parse(event.data);
+    const m=ArcadeRoom.read(event);
     if(m.type==='user'){
       const wasOnline=online;
       retry=0;online=true;$('#net').hidden=true;user=m;
@@ -131,6 +131,7 @@ function connect(){
       if(wasOnline){closePop();if(afterBind==='joinNow')joinBox();else if(afterBind==='hostNow')post('create');else if(afterBind==='friends')friends();else toast('昵称已绑定');afterBind='';}
     }else if(m.type==='home'){
       pending='';room=null;wasAt='';closePop();home();
+      if(m.reason)toast(m.reason);
       if(initial){initial=false;friends();}
     }else if(m.type==='room'){pending='';initial=false;render(m);}
     else if(m.type==='board')board(m);

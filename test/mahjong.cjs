@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {once}=require('node:events');
 const {setTimeout:delay}=require('node:timers/promises');
-const WS=require('../release/vendor/ws');
+const WS=require('./protocol-peer.cjs');
 const R=require('../release/public/mahjong/rules.js');
 const origin=require('./test-origin.cjs');
 async function open(t){

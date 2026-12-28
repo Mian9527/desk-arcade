@@ -502,10 +502,10 @@ function playerList(id,table=false){
     set textContent(value){this.children=[];this.text=value},get textContent(){return this.text},
     append(...items){this.children.push(...items)},replaceChildren(...items){this.children=items}});
   let ws;
-  require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../release/public/online.js'),'utf8'),{
+  require('node:vm').runInNewContext(['room-protocol','online'].map(name=>require('node:fs').readFileSync(require.resolve('../release/public/'+name+'.js'),'utf8')).join('\n'),{
     window:{ArcadeTable:table?{network(){}}:undefined,ArcadeRoomEntry:{decorate(){},facePicker(){},take(){},valid(){},nickname(){}},addEventListener(){}},
     document:{createElement:node,querySelector(){},getElementById:k=>elements[k]??=node()},
-    WebSocket:class{constructor(){ws=this}},location:{pathname:'/'+id+'/'},history:{replaceState(){}},URLSearchParams,clearTimeout
+    WebSocket:class{constructor(){ws=this}},location:{origin:'http://example.test',pathname:'/'+id+'/'},history:{replaceState(){}},URLSearchParams,clearTimeout
   });
   const receive=packet=>ws.onmessage({data:JSON.stringify(packet)});
   const {kind,cooperative,max}=games[id];

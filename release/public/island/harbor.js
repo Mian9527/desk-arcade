@@ -112,12 +112,12 @@ export class Harbor {
   }
   send(m){
     if(this.ws?.readyState!==1)return false;
-    this.ws.send(JSON.stringify(m));return true;
+    ArcadeRoom.send(this.ws,m);return true;
   }
   ensure(){
     if(this.ws?.readyState===1||this.ws?.readyState===0||!this.wanted)return;
     clearTimeout(this.retry);
-    const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/island/play');
+    const ws=ArcadeRoom.open();
     window.ArcadeChat?.attach(ws);
     this.ws=ws;ws.binaryType='arraybuffer';
     ws.onopen=()=>{if(this.ws===ws&&this.wanted)this.send({op:'bind',...this.wanted});};
@@ -125,7 +125,7 @@ export class Harbor {
       if(ws!==this.ws)return;
       if(e.data instanceof ArrayBuffer){
         if(this.ready&&this.started&&this.room?.state==='racing')this.game.receive(e.data);
-      }else this.handle(JSON.parse(e.data));
+      }else this.handle(ArcadeRoom.read(e));
     };
     ws.onclose=e=>{
       if(ws!==this.ws)return;
@@ -263,7 +263,7 @@ export class Harbor {
         else if(this.started&&['waiting','over'].includes(m.state))this.waiting();
         break;
       }
-      case 'left':this.endRoom();this.showLobby();break;
+      case 'left':this.endRoom();this.showLobby();if(m.reason)this.notify(m.reason);break;
       case 'records':this.records(m);break;
       case 'error':this.notify(m.message);break;
     }

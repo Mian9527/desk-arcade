@@ -194,22 +194,23 @@
      if(!['input','ping'].includes(op))message('正在重连，请稍候');
      return false;
    }
-   ws.send(JSON.stringify({op,...data}));return true;
+   ArcadeRoom.send(ws,{op,...data});return true;
  }
  function connect(){
    if(disconnected||ws&&ws.readyState<2)return;
    clearTimeout(connectId);
-   const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/tanks/play');
+   const s=ws=ArcadeRoom.open();
    window.ArcadeChat?.attach(s);
    s.onopen=()=>send('hello',{key:ticket});
    s.onmessage=e=>{
      if(ws!==s)return;
-     const m=JSON.parse(e.data);
+     const m=ArcadeRoom.read(e);
      switch(m.type){
        case 'user':
          online=true;$('#connection').hidden=true;ticket=m.key;set(key+'id',ticket,true);break;
        case 'home':
          room=frame=null;match=endMatch='';resetControls();close();show('home');sending=false;
+         if(m.reason)message(m.reason);
          if(once&&/^\d{4}$/.test(code))joining('join');once=false;
          if(location.search)history.replaceState(null,'',location.pathname);
          break;

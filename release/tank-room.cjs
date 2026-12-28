@@ -1,6 +1,7 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 const {roomFace}=require('./online-utils.cjs');
-const {randomInt,randomBytes}=require('node:crypto');
+const {randomBytes}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
 const Game=require('./tank-game.cjs'),W=require('./public/tanks/world.js');
 const check=(x,msg)=>{if(!x)throw Error(msg)};
@@ -24,7 +25,7 @@ class TankRooms{
     this.previous=performance.now();this.bank=0;this.lastSweep=0;
     this.timer=setInterval(()=>this.advance(),13);this.timer.unref();
   }
-  sendHome(u){send(u.ws,{type:'home'})}
+  sendHome(u,reason){send(u.ws,{type:'home',reason})}
   hello(ws,key){
     check(!ws.user,'已经连接');
     let u=typeof key==='string'&&this.users.get(key);
@@ -45,8 +46,7 @@ class TankRooms{
   create(u,solo,m){
     check(!u.room,'请先离开当前房间');check(this.rooms.size<128,'房间已满');
     const opts=options(m);u.name=nickname(m.name);u.face=roomFace(m.face);
-    let code;
-    do{code=String(randomInt(1000,10000))}while(this.rooms.has(code)||this.busy(code));
+    const code=roomCode(this);
     const room={code,host:u,members:[u,null,null,null],solo,opts,game:null,match:0,updated:Date.now()};
     this.rooms.set(code,room);u.room=room;
     if(solo)return this.start(u);
@@ -80,10 +80,10 @@ class TankRooms{
     }
     this.onActivity();
   }
-  leave(u){
+  leave(u,reason){
     const r=u.room;if(!r)return this.sendHome(u);
     const i=r.members.indexOf(u);r.members[i]=null;
-    u.room=null;u.move=Game.input();this.sendHome(u);
+    u.room=null;u.move=Game.input();this.sendHome(u,reason);
     if(r.game){const p=r.game.players[i];p.bot=true;p.offline=false}
     if(!r.members.some(Boolean))this.rooms.delete(r.code);
     else{

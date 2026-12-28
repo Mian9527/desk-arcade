@@ -69,7 +69,7 @@
    '<p class="keys"><kbd>WASD</kbd>移动 <kbd>空格</kbd>行动 <kbd>Esc</kbd>菜单 <kbd>B</kbd>随手记</p>'+
    '<div class="row">'+ask('staff','扮演员工','gold')+ask('chief','扮演主管','teal')+'</div>'+ask('home','知道了','cream manualDone'),'home');
  }
- function send(data){if(ws?.readyState===1)ws.send(JSON.stringify(data))}
+ function send(data){if(ws?.readyState===1)ArcadeRoom.send(ws,data)}
  function input(cmd){
   if(!state||state.round!=='play'||state.people[state.id].caught)return;
   if(game)O.input(game,0,cmd);else send({op:'control',cmd});
@@ -179,7 +179,7 @@ function room(code='',preferred){
   const r=lobby;
   host=r.me===0;started=false;game=state=null;play.hidden=true;home.hidden=false;
   popup('lobby','房间 '+r.code,ArcadeLobby.render({code:r.code,host,me:r.me,max:8,key:'act',leave:'home',
-   users:r.names.map((name,i)=>({name,face:r.faces?.[i],role:i===r.chief?'主管':'员工'})),
+   users:r.names.map((name,i)=>({name,online:r.online?.[i],face:r.faces?.[i],role:i===r.chief?'主管':'员工'})),
    fields:{chief:['主管',r.chief,r.names,false]},summary:['每人 '+O.taskCount(r.names.length-1)+' 个任务'],
    apply:v=>send({op:'chief',index:+v.chief})})+'<div id="problem" role="alert"></div>');
  }
@@ -214,7 +214,7 @@ function room(code='',preferred){
   if(mode==='load')socket({op:'resume',code:seat.code,ticket:seat.ticket});
  }
  function socket(request){
-  const conn=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/office/play');
+  const conn=ws=ArcadeRoom.open();
   window.ArcadeChat?.attach(conn);
   conn.onopen=()=>{if(ws===conn)send(request)};
   conn.onclose=()=>{
@@ -230,7 +230,7 @@ function room(code='',preferred){
   };
   conn.onmessage=e=>{
    if(conn!==ws)return;
-   const data=JSON.parse(e.data);
+   const data=ArcadeRoom.read(e);
    if(data.type==='removed'){stop();popup('error','已离开房间','<p>'+escape(data.message)+'</p>','home');return}
    if(data.type==='error'){
     if(mode==='room'){ws=null;conn.close();for(const el of $$('#dialog .row button'))el.disabled=false}

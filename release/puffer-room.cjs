@@ -1,6 +1,7 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 const {roomFace}=require('./online-utils.cjs');
-const {randomInt,randomUUID}=require('node:crypto');
+const {randomUUID}=require('node:crypto');
 const Game=require('./puffer-game.cjs');
 const bots=['红钳','泡泡','老船长','阿虾','海胆','浪花','墨鱼丸','海星','大帆','小鲨'];
 function nickname(name){
@@ -13,14 +14,6 @@ class PufferRooms{
     this.tickets=new Map();
     this.busy=code=>this.rooms.has(code);
     this.onActivity=()=>{};
-  }
-  code(){
-    const start=randomInt(9000);
-    for(let i=0;i<9000;i++){
-      const code=String(1000+(i+start)%9000);
-      if(!this.busy(code))return code;
-    }
-    throw Error('房间已满');
   }
   message(ws,m){
     if(!m||typeof m.op!=='string')return;
@@ -64,7 +57,7 @@ class PufferRooms{
       }else{
         const solo=op==='solo';
         const size=Number.isInteger(m.size)&&m.size>=2&&m.size<=10?m.size:4;
-        r={code:solo?ws:this.code(),solo,clients:[],game:null,recent:[],advanced:m.advanced===true,
+        r={code:solo?ws:roomCode(this),solo,clients:[],game:null,recent:[],advanced:m.advanced===true,
           rounds:Game.roundCount(m.rounds),
           size:solo?size:0,rev:0};
         this.rooms.set(r.code,r);

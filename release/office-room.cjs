@@ -1,4 +1,5 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 const {roomFace}=require('./online-utils.cjs');
 const {randomInt,randomUUID}=require('node:crypto');
 const O=require('./public/office/logic.js');
@@ -8,14 +9,6 @@ class OfficeRooms{
  constructor(){
   this.rooms=new Map();this.onActivity=()=>{};
   this.busy=code=>this.rooms.has(code);
- }
- code(){
-  const start=randomInt(9000);
-  for(let i=0;i<9000;i++){
-   const code=String(1000+((start+i)%9000));
-   if(!this.busy(code))return code;
-  }
-  throw Error('房间已满');
  }
  message(ws,msg){
   let r=ws.office;
@@ -43,7 +36,7 @@ class OfficeRooms{
    const name=clean(msg.name);
    if(!name)throw Error('先填一个昵称');
    if(msg.op==='create'){
-    r={code:this.code(),clients:[],game:null,chief:ws,turn:0};
+    r={code:roomCode(this),clients:[],game:null,chief:ws,turn:0};
     this.rooms.set(r.code,r);
    }else{
     r=this.rooms.get(String(msg.code));
@@ -127,7 +120,7 @@ class OfficeRooms{
    if(r.chief===ws)r.chief=held;
    held.expiry=setTimeout(()=>this.logout(held,true),30000);
    held.expiry.unref?.();
-   if(r.game)this.sync(r);
+   if(r.game)this.sync(r);else this.lobby(r);
    this.onActivity();return;
   }
   ws.office=null;r.clients.splice(r.clients.indexOf(ws),1);

@@ -48,7 +48,7 @@
   }
   function send(op,fields={}){
     if(socket?.readyState!==1){notice('正在重新连接…');return false}
-    socket.send(JSON.stringify({op,rev:room?.rev,...fields}));return true;
+    window.ArcadeRoom.send(socket,{op,rev:room?.rev,...fields});return true;
   }
   function enter(op,code){
     if(pending||room||seat)return;
@@ -443,14 +443,14 @@
   function connect(){
     if(away||socket&&socket.readyState<2)return;
     clearTimeout(retry);
-    const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+base+'play','arcade.v2');
+    const ws=socket=window.ArcadeRoom.open();
     window.ArcadeChat?.attach(ws);
     ws.onopen=()=>{
       if(socket!==ws)return;
       send('info');
       if(seat)send('resume',{ticket:seat.ticket});
     };
-    ws.onmessage=e=>{if(socket===ws)receive(JSON.parse(e.data))};
+    ws.onmessage=e=>{if(socket===ws)receive(window.ArcadeRoom.read(e))};
     ws.onclose=()=>{
       if(socket!==ws||away)return;
       window.ArcadeRender?.stop?.();

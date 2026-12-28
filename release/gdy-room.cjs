@@ -1,4 +1,5 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 const {sendRoom}=require('./transport.cjs');
 const {randomInt,randomBytes}=require('node:crypto');
 const Game=require('./gdy-game.cjs');
@@ -20,14 +21,6 @@ class GdyRooms{
     this.rooms=new Map();
     this.busy=code=>this.rooms.has(code);
     this.onActivity=()=>{};
-  }
-  code(){
-    const start=randomInt(9000);
-    for(let i=0;i<9000;i++){
-      const code=String(1000+(start+i)%9000);
-      if(!this.busy(code))return code;
-    }
-    throw Error('房间已满');
   }
   message(ws,m){
     if(!m||typeof m.op!=='string')return;
@@ -85,7 +78,7 @@ class GdyRooms{
       if(r.users.some(u=>u.name===name))throw Error('昵称重复了，换一个试试');
       if(r.opts.fill&&r.opts.fill<=r.users.length)r.opts.fill=0;
     }else{
-      r={code:solo?'solo-'+token():this.code(),solo,users:[],rev:0,game:null,handNo:0,
+      r={code:solo?'solo-'+token():roomCode(this),solo,users:[],rev:0,game:null,handNo:0,
          fast:solo&&m.fast===true,opts:settings(m)};
       this.rooms.set(r.code,r);
     }

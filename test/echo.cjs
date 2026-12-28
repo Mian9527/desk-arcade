@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{once}=require('node:events');
-const WS=require('../release/vendor/ws'),Net=require('../release/public/echo/net.js');
+const WS=require('./protocol-peer.cjs'),Net=require('../release/public/echo/net.js');
 const origin=require('./test-origin.cjs');
 async function peer(t){
  const ws=new WS(origin.replace('http:','ws:')+'/echo/play',{origin});

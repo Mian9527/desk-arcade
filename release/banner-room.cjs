@@ -1,4 +1,5 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 const {roomFace}=require('./online-utils.cjs');
 const {sendRoom}=require('./transport.cjs');
 const {randomInt,randomBytes}=require('node:crypto');
@@ -19,14 +20,6 @@ class BannerRooms{
     this.rooms=new Map();
     this.busy=k=>this.rooms.has(k);
     this.onActivity=()=>{};
-  }
-  code(){
-    const n=randomInt(9000);
-    for(let i=0;i<9000;i++){
-      const key=String(1000+(i+n)%9000);
-      if(!this.busy(key))return key;
-    }
-    throw Error('房间已满');
   }
   message(ws,m){
     if(!m||typeof m.op!=='string')return;
@@ -95,7 +88,7 @@ class BannerRooms{
       if(r.users.some(u=>u.name===name))throw Error('昵称重复，换一个试试');
       if(r.users.length>=seats[r.opts.mode])r.opts.mode=r.users.length===2?'tri':'free';
     }else{
-      r={code:solo?'solo-'+token():this.code(),users:[],opts:settings(m),solo,game:null,rev:0,due:0};
+      r={code:solo?'solo-'+token():roomCode(this),users:[],opts:settings(m),solo,game:null,rev:0,due:0};
       this.rooms.set(r.code,r);
     }
     const u={name,ws,face:roomFace(m.face,r.users.length),seat:null,ticket:token(),sent:[],missed:0,auto:false};

@@ -1,4 +1,5 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 const {roomFace}=require('./online-utils.cjs');
 const {sendSharedFrame,sendRoom}=require('./transport.cjs');
 const {randomInt,randomUUID}=require('node:crypto');
@@ -9,14 +10,6 @@ class CartRooms{
  constructor(){
   this.rooms=new Map();this.onActivity=()=>{};
   this.busy=code=>this.rooms.has(code);
- }
- code(){
-  const start=randomInt(9000);
-  for(let i=0;i<9000;i++){
-   const code=String(1000+((start+i)%9000));
-   if(!this.busy(code))return code;
-  }
-  throw Error('房间已满');
  }
  message(ws,msg){
   let r=ws.cart;
@@ -49,7 +42,7 @@ class CartRooms{
    const name=clean(msg.name);
    if(!name)throw Error('先填一个昵称');
    if(msg.op==='create'){
-    r={code:this.code(),clients:[],game:null,map:this.map(msg.map),turn:0};
+    r={code:roomCode(this),clients:[],game:null,map:this.map(msg.map),turn:0};
     this.rooms.set(r.code,r);
    }else{
     r=this.rooms.get(String(msg.code));
@@ -115,7 +108,8 @@ class CartRooms{
    ws.cart=null;r.clients[r.clients.indexOf(ws)]=held;
    held.expiry=setTimeout(()=>this.logout(held,true),30000);
    held.expiry.unref?.();
-   this.syncPause(r);this.onActivity();return;
+   if(r.game)this.syncPause(r);else this.lobby(r);
+   this.onActivity();return;
   }
   ws.cart=null;r.clients.splice(r.clients.indexOf(ws),1);
   if(!r.clients.length){

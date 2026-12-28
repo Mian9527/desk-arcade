@@ -173,11 +173,11 @@ window.addEventListener('pagehide',()=>{away=true;connected=false;ws?.close();if
 window.addEventListener('pageshow',e=>{if(e.persisted){away=false;connect()}});
 function connect(){
   if(away||ws?.readyState===0||ws?.readyState===1)return;
-  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/puffer/play');
+  ws=ArcadeRoom.open();
   window.ArcadeChat?.attach(ws);
   ws.onopen=()=>{
     connected=!ticket;
-    if(ticket)ws.send(JSON.stringify({op:'resume',ticket}));
+    if(ticket)ArcadeRoom.send(ws,{op:'resume',ticket});
   };
   ws.onclose=e=>{
     if(e.target!==ws)return;
@@ -187,7 +187,7 @@ function connect(){
   };
   ws.onmessage=e=>{
     if(e.target!==ws)return;
-    const msg=JSON.parse(e.data);
+    const msg=ArcadeRoom.read(e);
     if(msg.type==='expired'){
       connected=true;rememberSeat();reset();toast(msg.reason||'原座位已失效，请重新加入房间');return;
     }
@@ -211,7 +211,7 @@ function connect(){
 }
 function send(op,data={}){
   if(!connected||ws.readyState!==1)return toast('正在连接牌桌，请稍后重试');
-  ws.send(JSON.stringify({op,rev:state?.rev,...data}));
+  ArcadeRoom.send(ws,{op,rev:state?.rev,...data});
   return true;
 }
 ArcadeLobby.identity();

@@ -2,36 +2,7 @@
 const host=require('./online-host.cjs');
 const {randomInt}=require('node:crypto');
 
-// A room is an object held by the game, never a number supplied by a chat client.
-function seat(ws,services){
-  const key=ws.service;
-  let name='',room=null,native=false;
-  if(ws.cabinet){
-    const r=ws.cabinet,u=r.users.find(user=>user.ws===ws);
-    if(u&&services[key]?.rooms.get(r.code)===r){room=r;name=u.name}
-  }else if(key==='island'){
-    const id=ws.player?.id;
-    if(id!=null&&services.island.users.get(id)===ws){
-      name=ws.player.name;
-      const r=services.island.seat.get(id),p=r?.players.get(id);
-      if(p&&!p.left&&!p.departed)room=r;
-    }
-  }else if(key==='arena'||key==='auction'||key==='tanks'){
-    const u=ws.user;
-    if(u?.ws===ws){
-      if(u.id||key==='tanks')name=u.name;
-      if(u.room?.members.includes(u))room=u.room;
-    }
-  }else if(key==='bigtwo'||key==='banner'||key==='gdy'||key==='mahjong'){
-    const r=ws[key],u=r?.users.find(user=>user.ws===ws);
-    if(u){room=r;name=u.name;native=key!=='mahjong'&&key!=='bigtwo'}
-  }else if(['cart','echo','office','parcel','puffer'].includes(key)){
-    const r=ws[key];
-    if(r?.clients.includes(ws)){name=ws.nick;room=r;native=key==='puffer'}
-  }
-  if(room?.solo)room=null;
-  return {room,native:!!room&&native,name:name||'',code:String(room?.code??room?.id??'')};
-}
+const {seat}=require('./online-seats.cjs');
 
 function clean(text){
   if(typeof text!=='string')return '';

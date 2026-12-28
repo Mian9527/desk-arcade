@@ -6,7 +6,7 @@ const getGame=()=>room?.game;
 const now=()=>Date.now()+offset;
 function post(op,body={}){
  if(!online||ws.readyState!==1){toast('连接中，请稍候');return false;}
- ws.send(JSON.stringify({op,...body}));return true;
+ ArcadeRoom.send(ws,{op,...body});return true;
 }
 function heroFace(){
  return '<div class="pick">'+titles.map((v,i)=>button('face',avatar(i)+'<b>'+v+'</b>',user?.face===i?'chosen':'','style="--t:'+colors[i]+'" aria-pressed="'+(user?.face===i)+'" data-v="'+i+'"')).join('')+'</div>';
@@ -90,12 +90,12 @@ function displayed(r){
 }
 function connect(){
  if(duplicate)return;
- const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/arena/play');
+ const s=ws=ArcadeRoom.open();
  window.ArcadeChat?.attach(s);
- s.onopen=()=>s.send(JSON.stringify({op:'hello',link:store.read('link','',true),key:store.read('ticket','')}));
+ s.onopen=()=>ArcadeRoom.send(s,{op:'hello',link:store.read('link','',true),key:store.read('ticket','')});
  s.onmessage=evt=>{
   if(ws!==s)return;
-  const m=JSON.parse(evt.data);
+  const m=ArcadeRoom.read(evt);
   if(m.type==='user'){
     const binding=online&&!user?.bound&&m.bound;user=m;online=true;nextAttempt=0;$('#connection').hidden=true;
     store.set('link',m.link,true);if(m.bound)store.set('ticket',m.key);
@@ -104,6 +104,7 @@ function connect(){
   }
   if(m.type==='home'){
     cancelAim();dismissGear();closePop();room=null;pending=false;home();
+    if(m.reason)toast(m.reason);
     if(firstInvite){firstInvite=false;friends();}
   }
   if(m.type==='room'){firstInvite=false;displayed(m);}

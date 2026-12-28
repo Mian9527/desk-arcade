@@ -133,7 +133,7 @@ function online(code='',preferred){
 function lobby(r){
  roundOff();map=r.map;setup();host=r.me===0;turn=0;roomCode=r.code;
  modal('房间 '+r.code,'lobby',ArcadeLobby.render({code:r.code,host,me:r.me,key:'act',leave:'home',
-   users:r.names.map((name,i)=>({name,face:r.faces?.[i]})),fill:r.size,
+   users:r.names.map((name,i)=>({name,online:r.online?.[i],face:r.faces?.[i]})),fill:r.size,
    fields:{map:['地图',map,E.maps.map(m=>m.name)],size:['联机桌人数',r.size,{0:'仅真人',4:'电脑补至 4 人'}]},
    apply:v=>{
      if(+v.map!==r.map)send({op:'map',map:+v.map});
@@ -153,7 +153,7 @@ async function invite(){
   $('#invite').value=url;$('#invite').select();notice('按 Ctrl + C 复制链接');
  }
 }
-function send(msg){if(ws?.readyState===1)ws.send(JSON.stringify(msg))}
+function send(msg){if(ws?.readyState===1)ArcadeRoom.send(ws,msg)}
 function recordProgress(){
  if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.players.map(p=>({hp:p.hp,score:p.score,kills:p.kills}))}});
 }
@@ -183,12 +183,12 @@ function disconnect(leave=true){
 
 function socket(enter){
  disconnect(enter.op!=='resume');
- const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/echo/play');
+ const s=ws=ArcadeRoom.open();
  window.ArcadeChat?.attach(s);
  s.onopen=()=>{if(ws===s)send(enter)};
  s.onmessage=e=>{
   if(ws!==s)return;
-  const msg=JSON.parse(e.data);
+  const msg=ArcadeRoom.read(e);
   if(msg.type==='ticket'){
    deadline=0;saveSeat({code:msg.code,ticket:msg.ticket});return;
   }

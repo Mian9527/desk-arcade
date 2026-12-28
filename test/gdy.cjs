@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {once}=require('node:events');
 const {setTimeout:delay}=require('node:timers/promises');
-const WS=require('../release/vendor/ws');
+const WS=require('./protocol-peer.cjs');
 const R=require('../release/public/gdy/rules.js');
 const ip=process.env.AUCTION_VERIFY_IP,port=Number(process.env.HALL_TEST_PORT||18001);
 if(!require('node:net').isIPv4(ip)||![18001,18002].includes(port))throw Error('Use an isolated test server with AUCTION_VERIFY_IP');

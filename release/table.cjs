@@ -1,6 +1,7 @@
 'use strict';
+const {roomCode}=require('./online-seats.cjs');
 const {DatabaseSync}=require('node:sqlite');
-const {createHash,randomBytes,randomInt,randomUUID}=require('node:crypto');
+const {createHash,randomBytes,randomUUID}=require('node:crypto');
 const {Match}=require('./game.cjs');
 const secret=()=>randomBytes(24).toString('base64url');
 const hash=k=>createHash('sha256').update(k).digest('hex');
@@ -81,8 +82,7 @@ class Tables{
     check(!user.room,'你已在房间里');
     check(user.id||solo,'先绑定昵称');
     check(this.rooms.size<160,'房间已满，请稍后再来');
-    let code;
-    do{code=String(randomInt(1000,10000));}while(this.codeTaken?.(code)??this.rooms.has(code));
+    const code=roomCode(this);
     const room={code,solo,host:user,members:[user],updated:Date.now(),game:null};
     user.room=room;user.left=false;this.rooms.set(code,room);
     if(solo)this.start(user);else this.sync(room);
@@ -118,11 +118,11 @@ class Tables{
     r.game=null;
     if(!r.members.includes(r.host))r.host=r.members[0];
   }
-  leave(user){
+  leave(user,reason){
     const r=user.room;if(!r)return;
     const i=r.members.indexOf(user);
     user.room=null;user.again=false;user.left=true;
-    send(user.ws,{type:'home'});
+    send(user.ws,{type:'home',reason});
     if(!r.game)r.members.splice(i,1);
     else r.game.quit(i);
     const rest=r.members.filter(p=>p.room===r);

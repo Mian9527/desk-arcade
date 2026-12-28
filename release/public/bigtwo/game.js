@@ -74,7 +74,7 @@ $('#rules').onclick=()=>panel(`<h2>港式大老二</h2>
 function send(op,data={}){
   if(ws?.readyState!==1)return tip('连接恢复后再试');
   if(['play','start','lobby','join','solo','create'].includes(op))busy(true);
-  ws.send(JSON.stringify({op,rev:room?.rev,...data}));
+  ArcadeRoom.send(ws,{op,rev:room?.rev,...data});
 }
 function busy(value){
   app.inert=value;
@@ -88,7 +88,7 @@ function reset(){
 }
 function connect(){
   clearTimeout(retry);
-  ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/bigtwo/play','arcade.v2');
+  ws=ArcadeRoom.open();
   window.ArcadeChat?.attach(ws);
   let restoring=false;
   ws.onopen=()=>{
@@ -97,7 +97,7 @@ function connect(){
     if(ticket){restoring=true;send('resume',{ticket})}
   };
   ws.onmessage=e=>{
-    const m=JSON.parse(e.data);
+    const m=ArcadeRoom.read(e);
     if(m.type==='error'){busy(false);return tip(m.message)}
     if(m.type==='gone'){restoring=false;reset();return tip(m.reason)}
     if(m.type!=='room')return;

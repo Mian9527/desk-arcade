@@ -255,7 +255,7 @@ function receive(m){
 function connect(){
   if(away||socket?.readyState===0||socket?.readyState===1)return;
   clearTimeout(retry);
-  const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/gdy/play','arcade.v2');
+  const ws=socket=ArcadeRoom.open();
   window.ArcadeChat?.attach(ws);
   ws.onopen=()=>{
     if(ws!==socket)return;
@@ -270,11 +270,11 @@ function connect(){
       $('#linkState').hidden=false;retry=setTimeout(connect,1200);
     }else if(joining){joining=null;notice('连接失败，请稍后重试')}
   };
-  ws.onmessage=e=>{if(ws===socket)receive(JSON.parse(e.data))};
+  ws.onmessage=e=>{if(ws===socket)receive(ArcadeRoom.read(e))};
 }
 function send(op,fields={}){
   if(socket?.readyState!==1){notice('正在重新连接…');connect();return false}
-  socket.send(JSON.stringify({op,rev:state?.rev,...fields}));
+  ArcadeRoom.send(socket,{op,rev:state?.rev,...fields});
   return true;
 }
 function enter(op,code){

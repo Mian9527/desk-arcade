@@ -12,7 +12,7 @@ const compression={
 
 function sendRoom(ws,packet){
   if(ws?.readyState!==1)return;
-  if(ws.protocol==='arcade.v2'&&ws.sentTicket===packet.ticket){
+  if((ws.protocol==='arcade.v2'||ws.protocol==='arcade.v3')&&ws.sentTicket===packet.ticket){
     // Reconnecting opens a new socket, so it receives the ticket again.
     const {ticket,...state}=packet;
     ws.send(JSON.stringify(state));
@@ -28,7 +28,7 @@ function sendSharedFrame(room,view){
   const bodies=new Map();
   for(const ws of room.clients){
     if(ws.readyState!==1||ws.bufferedAmount>135000&&view.phase!=='end')continue;
-    const compact=ws.protocol==='arcade.v2';
+    const compact=(ws.protocol==='arcade.v2'||ws.protocol==='arcade.v3');
     const last=compact?room.sentEvents.get(ws)||0:-1;
     if(!bodies.has(last)){
       const body=compact?'"snap":'+JSON.stringify(pack(view,last)):'"view":'+JSON.stringify(view);

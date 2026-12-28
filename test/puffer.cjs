@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {once}=require('node:events');
-const WS=require('../release/vendor/ws');
+const WS=require('./protocol-peer.cjs');
 const ip=process.env.AUCTION_VERIFY_IP;
 const port=Number(process.env.HALL_TEST_PORT||18001);
 if(!ip||![18001,18002].includes(port))throw Error('Use an isolated server with AUCTION_VERIFY_IP');

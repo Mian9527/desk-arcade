@@ -8,25 +8,12 @@ function target(m,code,rev,players,host){
   if(p&&p!==host&&p.name===m.name)return p;
 }
 
-// Adapt the original seat stores without exposing account IDs or resume tokens.
+const {occupants,phase:roomPhase}=require('./online-seats.cjs');
 function members(ws,r,svc){
-  if(!r||r.solo||ws.cabinet||r.game?.phase==='end'||r.state==='over')return [];
-  const list=[];
-  function add(user,socket,name){
-    if(socket!==ws)list.push({user,socket,name,online:socket?.readyState===1,seat:list.length});
-  }
-  if(r.users){
-    if(r.users.find(u=>u.ws)?.ws===ws)for(const u of r.users)add(u,u.ws,u.name);
-  }else if(r.members){
-    if(r.host===ws.user&&r.host?.ws===ws)
-      for(const u of r.members)if(u?.room===r)add(u,u.ws,u.name);
-  }else if(ws.service==='island'){
-    if(r.host===ws.player.id)for(const p of r.players.values())
-      if(!p.left&&!p.departed)add(p,svc.users.get(p.id),p.name);
-  }else if(r.clients?.[0]===ws){
-    for(const u of r.clients)add(u,u,u.nick);
-  }
-  return list;
+  if(!r||r.solo||ws.cabinet||roomPhase(r)==='end')return [];
+  const list=occupants(r,svc);
+  if(!list.some(p=>p.socket===ws&&p.host))return [];
+  return list.filter(p=>p.socket!==ws).map((p,i)=>({...p,seat:i}));
 }
 function refresh(ws,next,svc,send){
   const c=ws.arcadeChat,prev=c.roster,r=next.room;
@@ -45,12 +32,18 @@ function kick(ws,m,svc){
   const {roster,code}=ws.arcadeChat;
   const entry=roster&&target(m,code,roster.version,roster.entries);
   if(!entry)return false;
-  const {user,socket}=entry,r=roster.room,key=ws.service;
+  return remove(ws,svc,roster.room,entry);
+}
+function remove(ws,svc,r,entry){
+  const {user,socket}=entry,key=ws.service;
   const reason='房主已将你移出房间';
   let type='removed';
   if(r.users){svc.remove(r,user);type='gone'}
-  else if(r.members)svc.leave(user);
-  else if(key==='island')svc.leave(user.id);
+  else if(r.members||key==='island'){
+    // These engines already acknowledge departure. Only old clients need a second notice.
+    svc.leave(key==='island'?user.id:user,reason);
+    if(socket?.protocol==='arcade.v3')return true;
+  }
   else if(key==='puffer'){svc.remove(user);type='expired'}
   else if(key==='cart'||key==='office'){
     clearTimeout(user.expiry);svc.logout(user,true);
@@ -61,4 +54,4 @@ function kick(ws,m,svc){
   if(socket?.readyState===1)socket.send(JSON.stringify({type,reason,message:reason}));
   return true;
 }
-module.exports={target,refresh,kick};
+module.exports={target,refresh,kick,remove};

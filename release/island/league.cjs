@@ -1,4 +1,5 @@
 'use strict';
+const {roomCode}=require('../online-seats.cjs');
 const {randomInt,randomUUID}=require('node:crypto');
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
@@ -115,8 +116,7 @@ class League{
   create(ws,msg){
     if(this.seat.has(ws.player.id))return error(ws,'你已经加入了一场比赛');
     if(this.rooms.size>=60)return error(ws,'暂时没有空闲房间');
-    let id;
-    do{id=String(randomInt(1000,10000));}while(this.codeTaken?.(id)??this.rooms.has(id));
+    const id=roomCode(this);
     const r={id,host:ws.player.id,site:[0,1,2].includes(msg.site)?msg.site:0,
       duration:[90,180].includes(msg.duration)?msg.duration:90,state:'waiting',
       rulesVersion:this.scoring.version,players:new Map(),created:this.now(),starts:0,ends:0,lastSent:0};
@@ -131,10 +131,10 @@ class League{
     const p={...ws.player,...blank(),left:false,offline:0};
     r.players.set(p.id,p);this.seat.set(p.id,r);this.broadcast(r);this.lobby();
   }
-  leave(id){
+  leave(id,reason){
     const r=this.seat.get(id);if(!r)return;
     const p=r.players.get(id);this.seat.delete(id);
-    send(this.users.get(id),{type:'left'});
+    send(this.users.get(id),{type:'left',reason});
     if(r.state==='racing'){
       p.left=true;p.sim=null;p.place=0;
     }else if(r.state==='over')p.departed=true;

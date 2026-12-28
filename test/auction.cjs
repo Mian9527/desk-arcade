@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const Ws=require('../release/vendor/ws');
+const Ws=require('./protocol-peer.cjs');
 const {once}=require('node:events');
 const origin=require('./test-origin.cjs');
 const stamp=Date.now().toString(36);

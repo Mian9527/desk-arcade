@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const WS=require('../release/vendor/ws'),{once}=require('node:events');
+const WS=require('./protocol-peer.cjs'),{once}=require('node:events');
 const url=require('./test-origin.cjs');
 async function join(t,key){
  const ws=new WS(url.replace('http:','ws:')+'/tanks/play',{origin:url});

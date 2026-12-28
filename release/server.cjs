@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const {createHash}=require('node:crypto');
 const {compression,encode,selectEncoding}=require('./transport.cjs');
 const {WebSocketServer}=require('./vendor/ws');
+const protocol=require('./online-protocol.cjs');
 const {ChatHub}=require('./chat.cjs');
 const {Tables}=require('./table.cjs');
 const port=Number(process.argv[3]??8000);
@@ -255,10 +256,8 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   res.writeHead(200);res.end(req.method==='HEAD'?undefined:body);
 });
 let journal;
-const routes=new Map([['/mahjong/play','mahjong'],['/gdy/play','gdy'],['/banner/play','banner'],['/puffer/play','puffer'],['/play','auction'],['/auction/play','auction'],['/island/play','island'],['/arena/play','arena'],['/tanks/play','tanks'],['/dungeon/play','dungeon'],['/office/play','office'],['/cart/play','cart'],['/parcel/play','parcel'],['/echo/play','echo']]);
-routes.set('/relay/play','relay');
-routes.set('/fog/play','fog');
-for(const name of cabinets)routes.set('/'+name+'/play',name);
+const routes=new Map(Object.keys(services).map(id=>['/'+id+'/play',id]));
+routes.set('/play','auction');
 routes.set('/chat','hall');
 httpServer.on('upgrade',(req,socket,head)=>{
   const name=routes.get(req.url);
@@ -269,6 +268,8 @@ httpServer.on('upgrade',(req,socket,head)=>{
 });
 live.on('connection',ws=>{
   const league=services[ws.service],island=ws.service==='island';
+  const unified=league&&ws.protocol==='arcade.v3';
+  if(unified)protocol.attach(ws,services);
   if(league)journal?.observe(ws,league);
   ws.ok=true;let messages=0,bytes=0,authAttempts=0,epoch=Date.now();
   ws.on('pong',()=>{
@@ -282,7 +283,7 @@ live.on('connection',ws=>{
     if(++messages>(island?420:70)||bytes>(island?1500000:65536)||(!island&&buf.length>4096))return ws.close(1008,'limit');
     try{
       const msg=JSON.parse(buf.toString('utf8'));
-      if(msg?.op==='chat:watch'||msg?.op==='chat:send'||(msg?.op==='kick'&&!ws.cabinet)){
+      if(msg?.op==='chat:watch'||msg?.op==='chat:send'||(msg?.op==='kick'&&!ws.cabinet&&!unified)){
         chat.message(ws,msg);
         if(msg.op==='chat:watch'&&ws.service==='hall'&&msg.presence===true&&!ws.presence){
           ws.presence=true;sendPresence(ws,presence(activity()));
@@ -290,12 +291,13 @@ live.on('connection',ws=>{
         return;
       }
       if(!league)return;
-      if(msg?.op==='bind'&&++authAttempts>5)return;
+      if((msg?.op==='bind'||island&&msg?.op==='resume')&&++authAttempts>5)return;
       if(msg?.op==='journal'){
         journal?.sample(league.rooms.get(ws),msg.data);
         return;
       }
-      league.message(ws,msg);
+      if(unified)protocol.dispatch(ws,services,msg);
+      else league.message(ws,msg);
       if(ws.arcadeChat&&msg?.op!=='input'&&msg?.op!=='control')chat.sync(ws);
     }catch(err){
       const expose=err.constructor===Error&&!err.code;

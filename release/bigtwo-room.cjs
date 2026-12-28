@@ -1,5 +1,6 @@
 'use strict';
-const {randomBytes,randomInt}=require('node:crypto');
+const {roomCode}=require('./online-seats.cjs');
+const {randomBytes}=require('node:crypto');
 const {sendRoom}=require('./transport.cjs');
 const E=require('./public/chudi/engine.js');
 const host=r=>r.users.find(u=>u.ws);
@@ -9,14 +10,6 @@ class BigTwoRooms{
   rooms=new Map();
   busy=code=>this.rooms.has(code);
   onActivity=()=>{};
-  code(){
-    const start=randomInt(9000);
-    for(let n=0;n<9000;n++){
-      const code=String(1000+(start+n)%9000);
-      if(!this.busy(code))return code;
-    }
-    throw Error('暂无空房');
-  }
   message(ws,m){
     if(!m||typeof m.op!=='string')return;
     const {op}=m,r=ws.bigtwo;
@@ -52,7 +45,7 @@ class BigTwoRooms{
       if(r.game)throw Error('请等房主返回房间');
       if(r.users.length>=4)throw Error('四席已满');
     }else{
-      r={code:this.code(),solo,users:[],game:null,rev:0};
+      r={code:roomCode(this),solo,users:[],game:null,rev:0};
       this.rooms.set(r.code,r);
     }
     let nick=name;
