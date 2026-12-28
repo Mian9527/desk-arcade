@@ -73,6 +73,10 @@ def common_files():
                 or (path.name not in ('LICENSE', 'THREE-LICENSE') and path.suffix not in EXTENSIONS)):
             raise ValueError(f'Unexpected release file: {rel}')
         yield rel.as_posix(), path.read_bytes()
+    demo = ROOT / 'standalone' / 'practice'
+    for name in ('index.html', 'game.css', 'guide.css', 'game.mjs', 'rules.mjs',
+                 'art/home.png', 'art/draft.png', 'art/show.png', 'art/river.png', 'art/court.png'):
+        yield 'practice/' + name, (demo / name).read_bytes()
 
 
 def cloud_files(archive, staging):

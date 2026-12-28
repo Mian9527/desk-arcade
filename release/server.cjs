@@ -108,6 +108,14 @@ function loadAssets(dir,prefix){
   }
 }
 loadAssets(root,'/');
+// Standalone demo, outside the cabinet registry. Only expose browser assets.
+const practice=path.join(__dirname,'practice');
+const practiceRoot=fs.existsSync(practice)?practice:path.resolve(__dirname,'../standalone/practice');
+if(fs.existsSync(path.join(practiceRoot,'index.html'))){
+  for(const name of ['index.html','game.css','guide.css','game.mjs','rules.mjs','art/home.png','art/draft.png','art/show.png','art/river.png','art/court.png']){
+    addAsset('/practice/'+name,fs.readFileSync(path.join(practiceRoot,name)),name.endsWith('.mjs')?'.js':path.extname(name));
+  }
+}
 // Keep local pages and their saves independent. Invitation URLs load only
 // the network client and the public renderer for the selected game.
 const roomPage=assets.get('/online.html').buf.toString();

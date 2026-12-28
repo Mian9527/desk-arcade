@@ -1,0 +1,77 @@
+*{box-sizing:border-box}
+:root{--ink:#240e2e;--lime:#dbff32;--gold:#ffcf39;--paper:#fff3db}
+body{margin:0;background:radial-gradient(#21072877 1.6px,transparent 2px) 0 0/9px 9px,radial-gradient(ellipse at 50% 28%,#792886,#341041 62%,#140c22) fixed;color:var(--paper);font:800 clamp(16px,1.2vw,24px)/1.45 system-ui,"Microsoft YaHei",sans-serif;text-align:center;min-height:100dvh}
+button,summary{cursor:pointer}
+button,article{border:3px solid var(--ink);background:var(--paper);color:var(--ink);padding:.5em 1em;border-radius:12px;box-shadow:0 5px var(--ink);font:inherit;min-height:44px}
+button:enabled:hover,button:focus-visible{background:var(--lime);outline:3px solid white}
+button:active{box-shadow:none}
+button:disabled{opacity:.68;cursor:default}
+nav,footer,.moves,.meters{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px 0}
+nav{justify-content:flex-end}
+nav button:first-child{margin-right:auto}
+main{width:min(94%,1220px);margin:auto;padding-bottom:18px}
+h1,h2,p{margin:.45em auto}
+h1{background:var(--gold);color:var(--ink);font-size:clamp(26px,4vw,62px);width:fit-content;padding:0 .6em;transform:skew(-9deg,-1deg);border:4px solid var(--ink);box-shadow:6px 6px #ff6d25;line-height:1.4}
+h2{font-size:1.22em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;margin:1.3em auto;max-width:min(100%,115vh)}
+article{margin:8px 0}
+article p{font-size:.85em}
+.card{padding:0 0 1em;overflow:hidden;font-size:1.28em;border:5px solid var(--ink);box-shadow:0 7px var(--ink),0 0 0 3px white}
+.card.chosen{background:var(--gold);box-shadow:0 0 0 6px var(--lime),0 0 38px #ffe449}
+.card b{display:block;font-size:3.8em;padding:.25em 0;background:repeating-conic-gradient(#ffc631 0 10deg,#ff9731 10deg 20deg);margin-bottom:.22em}
+.card:nth-child(2) b{background:repeating-conic-gradient(#ac70ff 0 10deg,#9151ed 10deg 20deg)}
+.card:nth-child(3) b{background:repeating-conic-gradient(#bcea41 0 10deg,#daf558 10deg 20deg)}
+small{display:block;font-size:.68em;margin:.28em .3em}
+.portrait{width:100%;aspect-ratio:1.13;background:url(art/draft.png) 3% 33%/354% auto;margin-bottom:.4em}
+.p1{background-position:50% 39%}.p2{background-position:97% 33%}
+.primary,.gold{background:var(--gold);font-size:1.25em;transform:skew(-6deg)}
+.primary{background:var(--lime);padding:.6em 2.5em;margin:8px}
+.meters{justify-content:space-between}
+.meters section{width:48%;text-align:left}
+.meters section+section{text-align:right}
+.meters div{background:var(--ink);border:3px solid var(--paper);transform:skew(-12deg)}
+.meters i{display:block;background:var(--lime);height:15px}
+.meters section+section i{margin-left:auto;background:#ff3264}
+.court{isolation:isolate;position:relative;width:100%;height:clamp(220px,37vh,520px);overflow:hidden;border:4px solid var(--ink);box-shadow:0 0 0 3px var(--paper);border-radius:14px;background:url(art/court.png) center/cover}
+.court .portrait,.rooster{position:absolute;width:min(34%,36vh);top:8%;left:3%;border:5px solid var(--paper);box-shadow:7px 7px var(--ink);transform:rotate(-4deg)}
+.rooster{left:auto;right:3%;aspect-ratio:1.13;transform:rotate(4deg);background:url(art/show.png) 100% 33%/355% auto}
+.court strong,.court aside{position:absolute;left:50%;top:10%;transform:translateX(-50%) rotate(-7deg);font-size:clamp(40px,5vw,88px);color:var(--gold);text-shadow:4px 4px var(--ink)}
+.court aside{top:auto;bottom:4%;font-size:1em;transform:translateX(-50%);white-space:nowrap;background:var(--ink);padding:.2em .9em;border-radius:20px}
+.ball{position:absolute;left:58%;top:53%;font-size:2.2em;animation:shoot .45s ease-out}
+@keyframes shoot{from{left:23%;top:40%;transform:rotate(-360deg)}50%{top:73%}}
+.moves button{width:30%;font-size:1.16em}
+details{margin:1em auto}summary{padding:12px}
+dialog{text-align:left}h3{color:#ffda87}
+@media(max-width:700px){
+.grid{grid-template-columns:1fr;gap:12px;margin:18px auto}
+.card,article:has(.portrait){padding:0;text-align:left;display:grid;grid-template-columns:34% 1fr;align-items:end;column-gap:10px;font-size:18px;overflow:hidden}
+.card b,.portrait{margin:0;grid-row:1/3;text-align:center;font-size:2.6em}
+small,.grid p{align-self:start;margin:4px 0;font-size:14px}
+nav,.moves{gap:5px}button{padding:.35em .55em}
+.moves button{width:32%;font-size:15px;padding:.5em 0}
+.moves small{font-size:12px}
+.meters{font-size:13px}.court aside{font-size:14px}
+h2{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.ball{animation:none}}
+
+
+main:has(.poster){width:100%;min-height:100dvh;display:grid;align-content:center;padding:0}
+.poster{width:min(100%,calc((100dvh - 92px)*1.777));position:relative;margin:auto}
+.poster img{width:100%;display:block}
+.hot{position:absolute;transform:skew(-10deg,-3deg);background:transparent;color:transparent;font-size:0;box-shadow:none;border:0;min-height:0}
+.hot:enabled:hover,.hot:focus-visible{background:#ffef7f24;outline:4px solid white;box-shadow:0 0 24px #fff}
+.play{inset:64% 65% 22% 5%}.book{inset:81% 81% 10% 6%}.help{inset:80% 65% 11% 21%}
+.spot{margin:auto;position:relative;width:min(100%,108vh)}
+.spot img{width:100%;display:block;cursor:crosshair}
+.spot button,.spot button:enabled:hover{position:absolute;inset:26% 28% 53% 17%;border:0;background:none;box-shadow:none;outline:none;cursor:crosshair}
+.spot button:focus-visible{outline:2px dashed var(--paper)}
+.bonus{color:var(--lime)}
+@media(max-width:700px){
+.poster{width:100%}
+.poster img{clip-path:inset(0 0 39% 0);margin-bottom:-20%}
+.hot{position:static;transform:none;font-size:18px;color:var(--ink);background:var(--paper);min-height:48px;margin:6px;padding:6px 25px}
+.hot:enabled:hover,.hot:focus-visible{background:var(--gold)}
+.play{display:block;background:var(--lime);width:78%;margin:24px auto 8px}
+.court .portrait,.rooster{top:28%}
+}
