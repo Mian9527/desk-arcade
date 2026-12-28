@@ -1,0 +1,8 @@
+:host{position:fixed;z-index:2147483000;inset:42% max(6px,env(safe-area-inset-right)) auto auto;font:600 15px/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:#fff3ce;background:#233449;border:1px solid #d5b377;border-radius:12px;min-height:44px;padding:8px 14px;overflow-wrap:anywhere}
+:host>button{box-shadow:0 3px 12px #0004;font-size:14px;width:54px;padding:6px}
+button:hover,button:focus-visible{background:#395471}
+dialog{width:min(320px,75vw);max-height:70dvh;border:1px solid #d5b377;border-radius:18px;padding:20px;color:#fff3ce;background:#142239}
+dialog::backdrop{background:#060d19aa}
+h2{font-size:19px;text-align:center;overflow-wrap:anywhere;margin:0 0 16px}
+section{display:grid;gap:8px}

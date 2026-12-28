@@ -4,6 +4,7 @@
 const {randomBytes,randomInt}=require('node:crypto');
 const {sendRoom}=require('./transport.cjs');
 const send=(ws,msg)=>{if(ws?.readyState===1)ws.send(JSON.stringify(msg))};
+const {target:chooseTarget}=require('./online-host.cjs');
 const owner=r=>r.users.find(u=>u.ws);
 const nickname=s=>typeof s==='string'?Array.from(s.normalize('NFKC')
   .replace(/[\p{Cc}\p{Cf}<>]/gu,'').trim()).slice(0,10).join(''):'';
@@ -171,6 +172,14 @@ class OnlineRooms{
       this.end(r,u.seat,'认输');return;
     }
     if(u!==owner(r))throw Error('请由房主操作');
+    if(op==='kick'){
+      const revision=r.game?.seatRevs?.[u.seat]??r.rev;
+      const target=chooseTarget(m,r.code,revision,r.users,u);
+      if(!target)
+        throw Error('座位已变化，请重新选择');
+      if(r.game&&!playable(r))throw Error('请先返回房间');
+      return this.remove(r,target,true);
+    }
     if(op==='settings'&&!r.game){
       const next=settings(spec,m.opts,r.opts);
       if(spec.modeSeats&&r.users.length>spec.modeSeats[next.mode])throw Error('当前人数超过所选桌规上限');
@@ -364,16 +373,24 @@ class OnlineRooms{
     u.expire=setTimeout(()=>this.remove(r,u),30000).unref();
     this.schedule(r);this.sync(r);this.onActivity();
   }
-  remove(r,u){
+  remove(r,u,kicked=false){
     clearTimeout(u.expire);
-    if(u.ws){u.ws.cabinet=null;send(u.ws,{type:'gone',reason:''})}
+    if(u.ws){u.ws.cabinet=null;send(u.ws,{type:'gone',reason:kicked?'房主已将你移出房间':''})}
     r.users.splice(r.users.indexOf(u),1);
     if(!r.users.length){
       clearTimeout(r.timer);this.rooms.delete(r.code);this.onActivity();
     }else if(!r.game){
       r.users.forEach((v,i)=>v.seat=i);
       this.advance(r);
-    }else if(playable(r)&&!r.game.driver.nextBot&&(r.game.turn===-1||this.spec.kind==='turnGuess'))this.end(r,u.seat,'已离开');
+    }else if(kicked&&this.id==='yacht'){
+      // Keep the original seat numbers and reconnect tickets for the survivors.
+      r.humans=r.users.length;
+      r.game.driver.drop(u.seat);
+      r.game.step++;
+      if(this.recordSteps)r.game.lastAction={type:'kick',seat:u.seat};
+      frame(r.game);
+      this.advance(r);
+    }else if(playable(r)&&!r.game.driver.nextBot&&(r.game.turn===-1||this.spec.kind==='turnGuess'))this.end(r,u.seat,kicked?'已被房主移出':'已离开');
     else{this.schedule(r);this.sync(r);this.onActivity()}
   }
   close(){

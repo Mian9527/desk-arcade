@@ -231,6 +231,7 @@ function room(code='',preferred){
   conn.onmessage=e=>{
    if(conn!==ws)return;
    const data=JSON.parse(e.data);
+   if(data.type==='removed'){stop();popup('error','已离开房间','<p>'+escape(data.message)+'</p>','home');return}
    if(data.type==='error'){
     if(mode==='room'){ws=null;conn.close();for(const el of $$('#dialog .row button'))el.disabled=false}
     error(data.message);

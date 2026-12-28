@@ -107,11 +107,11 @@ const yachtTable=(()=>{
     return finish
   }
   const rivalStops=new WeakMap()
-  function draw(root,p,move,names,enabled=true,sound=audio){
+  function draw(root,p,move,names,enabled=true,sound=audio,session={}){
     if(!root.firstChild){
       root.innerHTML='<div class="personal"></div><div class="opponents"></div>'
     }
-    root.dataset.count=names.length
+    root.dataset.count=p.opponents.length+1
     const mine=root.firstChild,others=root.lastChild
     const {opponents,...own}=p
     // A rival's roll must not reset a tentative score, keyboard focus or animation.
@@ -130,7 +130,7 @@ const yachtTable=(()=>{
       const holds=other.held.join(',')
       if(!el.firstChild){
         el.className='yachtDesk rival'
-        el.innerHTML='<div class="wake"></div><div class="cup"></div><div class="progress"></div><div class="logbook"></div><div class="bonus"></div>'
+        el.innerHTML='<button type="button" class="wake" aria-haspopup="dialog"></button><div class="cup"></div><div class="progress"></div><div class="logbook"></div><div class="bonus"></div>'
       }
       const cup=el.querySelector('.cup')
       if(rolled||el.dataset.holds!==holds){
@@ -170,7 +170,10 @@ const yachtTable=(()=>{
       const last=document.createElement('small')
       last.textContent=p.last[other.seat]||''
       who.append(last)
-      el.querySelector('.wake').replaceChildren(who)
+      const inspect=el.querySelector('.wake')
+      inspect.replaceChildren(who)
+      inspect.setAttribute('aria-label',name+' · 查看面板')
+      inspect.onclick=()=>showSheet(other.seat)
       el.querySelector('.progress').textContent=p.finish?'已结算':other.locked?'已锁分':other.rolls?'已掷 '+other.rolls+' / 3 次':'等待掷骰'
       const book=el.querySelector('.logbook')
       if(!book.children.length){
@@ -185,6 +188,82 @@ const yachtTable=(()=>{
       })
       el.querySelector('.bonus').textContent=bonus(other.card)
     })
+    syncSheet(root,p,names,session)
+  }
+  let sheet,reopen,current,viewSeat
+  function syncSheet(root,p,names,session){
+    current={root,p,names,...session}
+    if(p.ranking&&!reopen){
+      reopen=document.createElement('button')
+      reopen.className='yachtResults'
+      reopen.textContent=p.ranking.length===1?'查看成绩':'查看排名'
+      reopen.onclick=()=>showSheet(null)
+      root.before(reopen)
+      showSheet(null)
+    }else if(!p.ranking&&reopen){
+      reopen.remove()
+      reopen=null
+      sheet.close()
+    }else if(sheet?.open)showSheet(viewSeat)
+  }
+  function showSheet(seat){
+    const {root,p,names,room,confirmKick}=current
+    if(!sheet){
+      sheet=document.createElement('dialog')
+      sheet.className='yachtSheet'
+      sheet.setAttribute('aria-labelledby','yachtTitle')
+      sheet.innerHTML='<header><h2 id="yachtTitle"></h2><button aria-label="关闭" autofocus>×</button></header><div class="yachtRows"></div><footer><button>关闭</button><button></button></footer>'
+      document.body.append(sheet)
+      sheet.querySelector('header button').onclick=sheet.querySelector('footer button').onclick=()=>sheet.close()
+    }
+    if(sheet.open&&viewSeat!==seat)sheet.close()
+    viewSeat=seat
+    const title=sheet.querySelector('h2'),body=sheet.querySelector('.yachtRows')
+    const action=sheet.querySelector('footer button:last-child')
+    body.replaceChildren()
+    action.hidden=true
+    action.onclick=null
+    if(seat===null){
+      const solo=p.ranking.length===1
+      title.textContent=solo?'挑战成绩':'本局排名'
+      for(const {seat,rank,score} of p.ranking){
+        const row=document.createElement('div')
+        row.className='yachtRank'
+        if(seat===p.me)row.classList.add('self')
+        if(rank===1)row.classList.add('first')
+        const place=document.createElement('strong'),points=document.createElement('b'),name=document.createElement('span')
+        const tied=p.ranking.filter(r=>r.rank===rank).length>1
+        place.textContent=solo?'总分':(tied?'并列':'')+'第 '+rank+' 名'
+        const player=room?.users.find(u=>u.seat===seat)
+        name.textContent=solo?'':player?player.name+(seat===p.me?'（我）':''):names[seat]
+        points.textContent=score+' 分'
+        row.append(place,name,points)
+        body.append(row)
+      }
+      if(solo)body.append(document.getElementById('best').textContent)
+      const again=document.getElementById('again')
+      if(again&&!again.hidden&&!again.disabled){
+        action.hidden=false
+        action.textContent='再来一局'
+        action.onclick=()=>{sheet.close();again.click()}
+      }
+    }else{
+      const index=p.opponents.findIndex(o=>o.seat===seat)
+      if(index<0)return sheet.close()
+      const rival=root.lastChild.children[index]
+      title.textContent=names[seat]+' · '+p.scores[seat]+' 分'
+      body.className='yachtRows rival'
+      for(const selector of ['.progress','.logbook','.bonus'])body.append(rival.querySelector(selector).cloneNode(true))
+      const player=room?.users.find(u=>u.seat===seat)
+      if(player&&room.host&&room.game.phase!=='end'){
+        action.hidden=false
+        action.textContent='移出房间'
+        action.onclick=()=>{sheet.close();confirmKick(player)}
+      }
+    }
+    if(seat===null)body.className='yachtRows'
+    action.classList.toggle('removePlayer',seat!==null)
+    if(!sheet.open)sheet.showModal()
   }
   function emptyCup(cup){
     for(let i=0;i<5;i++){
@@ -291,7 +370,7 @@ const yachtTable=(()=>{
       ;(target?.disabled?el.querySelector('button:enabled'):target)?.focus({preventScroll:true})
     }
   }
-  window.ArcadeRender=({$,room,g,can,name,submit})=>{
+  window.ArcadeRender=({$,room,g,can,name,submit,confirmKick})=>{
     $('console').hidden=true
     $('match').classList.add('yachtMatch')
     $('panel').hidden=g.phase!=='end'
@@ -301,7 +380,13 @@ const yachtTable=(()=>{
       root.id='deck'
       $('surface').append(root)
     }
-    draw(root,g.yacht,data=>submit('answer',{data}),g.scores.map((_,i)=>i===room.me?'我':name(i)+(room.users.find(u=>u.seat===i)?.online?'':' · 离线')),can)
+    draw(root,g.yacht,data=>submit('answer',{data}),g.scores.map((_,i)=>i===room.me?'我':name(i)+(room.users.find(u=>u.seat===i)?.online?'':' · 离线')),can,audio,{room,confirmKick})
+  }
+  window.ArcadeRender.stop=()=>{
+    sheet?.close()
+    reopen?.remove()
+    reopen=null
+    current=null
   }
   return draw
 })()

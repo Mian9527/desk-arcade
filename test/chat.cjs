@@ -27,7 +27,7 @@ async function connect(t,game,name=''){
     assert.fail('Missing '+type+' from '+game+', got '+events.map(m=>m.event||m.type).join(','));
   }
   const chat=(event,filter=()=>true)=>wait('arcadeChat',m=>m.event===event&&filter(m));
-  send('chat:watch');
+  send('chat:watch',{manage:true});
   assert.equal((await chat('state')).room,'');
   if(['arena','auction','tanks'].includes(game)){
     send('hello');await wait('user');
@@ -141,4 +141,23 @@ for(const key of multiplayer)test('chat '+key+' uses the actual seat, isolates r
   assert.ok(!b.events.some(e=>e.text==='退房后'));
   assert.ok(!a.events.some(e=>e.text==='已经离开'));
   a.send('leave');c.send('leave');
+});
+
+for(const key of multiplayer)test('kick '+key+' validates host and clears membership',async t=>{
+  const [a,b]=await Promise.all(['甲','乙'].map(ch=>connect(t,key,'移'+run+ch)));
+  a.send('create',{name:a.name,site:1,duration:90});
+  const {room:code}=await a.chat('state',m=>!!m.room);
+  b.send('join',{code,id:code,name:b.name});
+  await b.chat('state',m=>m.room===code);
+  const roster=await a.chat('roster',m=>m.players.length===1);
+  assert.equal(roster.players[0].name,b.name);
+  const req={code,seat:0,name:b.name,rev:roster.version};
+  b.send('kick',req);
+  await b.chat('error');
+  a.send('kick',{...req,code:'wrong'});
+  await a.chat('error');
+  a.send('kick',req);
+  await b.chat('state',m=>!m.room);
+  await a.chat('roster',m=>!m.players.length);
+  a.send('leave');
 });

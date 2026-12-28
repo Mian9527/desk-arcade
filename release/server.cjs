@@ -282,7 +282,7 @@ live.on('connection',ws=>{
     if(++messages>(island?420:70)||bytes>(island?1500000:65536)||(!island&&buf.length>4096))return ws.close(1008,'limit');
     try{
       const msg=JSON.parse(buf.toString('utf8'));
-      if(msg?.op==='chat:watch'||msg?.op==='chat:send'){
+      if(msg?.op==='chat:watch'||msg?.op==='chat:send'||(msg?.op==='kick'&&!ws.cabinet)){
         chat.message(ws,msg);
         if(msg.op==='chat:watch'&&ws.service==='hall'&&msg.presence===true&&!ws.presence){
           ws.presence=true;sendPresence(ws,presence(activity()));
@@ -336,7 +336,10 @@ function publishPresence(){
 function reportActivity(){
   const games=activity(),sum=k=>Object.values(games).reduce((a,g)=>a+g[k],0);
   const report=JSON.stringify({pid:process.pid,ip,port,version,online:sum('online'),rooms:sum('rooms'),active:sum('active'),games});
-  if(report===lastService)return;
+  if(report===lastService){
+    for(const ws of live.clients)if(ws.arcadeChat?.manage&&!ws.cabinet)chat.sync(ws);
+    return;
+  }
   presenceTimer??=setTimeout(publishPresence,350).unref();
   for(const ws of live.clients)if(ws.arcadeChat)chat.sync(ws);
   try{fs.writeFileSync(path.join(data,'service.json'),report);lastService=report;}
@@ -351,6 +354,7 @@ httpServer.listen({host:ip,port,exclusive:true},()=>{
     journal?.scan(name,svc);reportActivity();
   };
   setInterval(()=>{
+    for(const ws of live.clients)if(ws.arcadeChat?.manage&&!ws.cabinet)chat.sync(ws);
     for(const [name,svc] of Object.entries(services))if(svc.rooms.size)journal?.scan(name,svc);
   },2000).unref();
   reportActivity();console.log('摸鱼街机厅  '+origin+'/');

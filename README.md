@@ -38,7 +38,7 @@
 
 ### 经典棋牌
 
-[快艇骰子](docs/games/yacht.md) · 单人冲击最佳。人机和 2～4 人好友对战各自掷骰，实时查看对手点数和保留标记，重掷时仅未保留的骰子滚动，全员锁分后揭晓。
+[快艇骰子](docs/games/yacht.md) · 单人冲击最佳。人机和 2～4 人好友对战各自掷骰，实时查看对手点数和保留标记，重掷时仅未保留的骰子滚动，全员锁分后揭晓。可查看对手计分板和最终排名，房主移出玩家后至少两人可续局。
 
 [中国象棋](docs/games/xiangqi.md) · [围棋](docs/games/weiqi.md) · [国际象棋](docs/games/chess.md) · [将棋](docs/games/shogi.md) · [西洋跳棋](docs/games/draughts.md) · [五子棋](docs/games/gomoku.md) · [九子棋](docs/games/morris.md) · [非洲播棋](docs/games/oware.md) · [双陆棋](docs/games/tavli.md) · [乌尔王棋](docs/games/ur.md) · [纸牌接龙](docs/games/klondike.md) · [红心避分](docs/games/hearts.md) · [克里比奇](docs/games/cribbage.md) · [双六接龙](docs/games/domino.md) · [金拉米](docs/games/gin.md) · [惠斯特](docs/games/whist.md) · [疯狂八点](docs/games/eights.md) · [黑白棋](docs/games/reversi.md) · [四子连线](docs/games/fourline.md) · [蜘蛛纸牌](docs/games/spider.md) · [空当接龙](docs/games/freecell.md) · [炸金花](docs/games/zhajinhua.md) · [斗牛](docs/games/douniu.md)
 
@@ -179,6 +179,12 @@ node --no-warnings release/server.cjs 192.168.1.20 8000
 仅在本机游玩可指定 `127.0.0.1`。没有可用的局域网 IPv4 时会自动使用此地址。访问启动地址下的 `/health` 可以查看版本和各游戏在线状态。多人游戏依赖 Node.js 和 WebSocket，请在可信局域网中使用，防火墙仅对需要的网络开放服务端口。
 
 ## 联机统一实现
+
+**房主移出玩家**　所有联机游戏都支持。等待时点玩家旁的「移出」，对局中从房间菜单选择「移出玩家」。使用独立房间界面的游戏在屏幕边缘提供「移出玩家」。选中在线或暂时断线的玩家，核对昵称后点「确认移出」。仅当前房主可操作，不能移出自己或电脑。
+
+移出后立即释放原玩家的回座资格。等待时可重新凭房号加入，开局后不能补入。对局按各游戏的离席规则由电脑接管、其余玩家继续或提前结束。《快艇骰子》也可从对手面板移出，剩余至少两人时保留进度继续，只有一人时提前结束，不排名。被移出者不参与排名。
+
+所有房间共用 `kick` 指令，服务端核对房主、房号、版本、座位和昵称。独立协议通过适配层读取本游戏的成员关系并调用原有退场逻辑。新增联机游戏须验证越权、过期确认、移出后回座失败及剩余玩家的对局状态。
 
 所有游戏按[干瞪眼](release/public/gdy/app.js)的流程区分建房和加入。单机、同屏入口及原有存档独立保留。
 

@@ -484,3 +484,6 @@ body:has(#gate:not([hidden])) header :is(button,a){background:#032727de;border:1
   margin-left:16vw;
  }
 }
+
+#chairs .kickSeat{min-height:40px;min-width:44px;padding:6px 12px;font-size:15px;color:#ffcfbc;border:1px solid #fc916480;background:#702a2466}
+#dialog #buttons button{overflow-wrap:anywhere}

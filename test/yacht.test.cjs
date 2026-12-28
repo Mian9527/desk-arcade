@@ -177,3 +177,79 @@ test('大骰盘每枚活动骰都能跨越中线到达两侧和上下边缘，�
     }
   }
 })
+test('十二轮后按总分排序，同分同名次，跳过被并列占据的名次',()=>{
+  let face=1
+  const game=Y.create(4,()=>face)
+  for(let pick=0;pick<12;pick++){
+    for(const [i,v] of [2,5,5,1].entries()){
+      face=v
+      game.frame().answer({roll:true},i)
+      game.frame().answer({pick},i)
+    }
+  }
+  assert.deepEqual(game.frame().view(3).yacht.ranking,[
+    {seat:1,score:125,rank:1},{seat:2,score:125,rank:1},
+    {seat:0,score:80,rank:3},{seat:3,score:65,rank:4}
+  ])
+})
+function friends(t,count){
+  const {OnlineRooms}=require('../release/online-room.cjs')
+  const rooms=new OnlineRooms('yacht',require('../release/online-yacht.cjs'))
+  t.after(()=>rooms.close())
+  const clients=Array.from({length:count},()=>({readyState:1,send(s){this.last=JSON.parse(s)}}))
+  const send=(ws,op,fields={})=>rooms.message(ws,{op,rev:ws.last?.rev,...fields})
+  send(clients[0],'create',{name:'甲'})
+  const {code}=clients[0].last
+  clients.slice(1).forEach((c,i)=>send(c,'join',{code,name:'乙丙丁'[i]}))
+  const kick=(seat,name,extra={})=>send(clients[0],'kick',{seat,name,code,...extra})
+  return {clients,send,kick,code,rooms}
+}
+test('房主踢人校验房号、版本、目标，移除后不能凭旧票据回座',t=>{
+  const {clients:[a,b,c],send,kick,code}=friends(t,3)
+  const {ticket}=b.last
+  assert.throws(()=>send(b,'kick',{code,seat:2,name:'丙'}))
+  assert.throws(()=>kick(0,'甲'))
+  assert.throws(()=>kick(1,'丙'))
+  assert.throws(()=>kick(1,'乙',{code:'xxxx'}))
+  const {rev}=a.last
+  kick(1,'乙')
+  assert.equal(b.last.type,'gone')
+  assert.match(b.last.reason,/房主/)
+  assert.equal(c.last.me,1)
+  assert.throws(()=>kick(1,'丙',{rev}))
+  send(b,'resume',{ticket})
+  assert.equal(b.last.type,'gone')
+  assert.equal(a.last.users.length,2)
+})
+test('局中移除离线玩家，剩余玩家保留进度，同步揭晓，下一轮和再开正常',t=>{
+  const {clients:[a,b,c,d],send,kick,rooms}=friends(t,4)
+  send(a,'start')
+  const play=(ws,data)=>send(ws,'answer',{data})
+  for(const ws of [a,b,c,d])play(ws,{roll:true})
+  play(d,{hold:1})
+  const dice=d.last.game.yacht.dice
+  rooms.logout(b)
+  kick(1,'乙')
+  assert.equal(d.last.me,3)
+  assert.deepEqual(d.last.game.yacht.dice,dice)
+  assert.equal(d.last.game.yacht.held[1],true)
+  assert.deepEqual(a.last.game.yacht.opponents.map(x=>x.seat),[2,3])
+  play(a,{pick:0})
+  play(d,{pick:0})
+  kick(2,'丙')
+  assert.equal(d.last.game.round,2)
+  for(let pick=1;pick<12;pick++)for(const ws of [a,d]){
+    play(ws,{roll:true})
+    play(ws,{pick})
+  }
+  assert.deepEqual(a.last.game.yacht.ranking.map(x=>x.seat).sort(),[0,3])
+  assert.deepEqual(a.last.game.yacht.ranking,d.last.game.yacht.ranking)
+  send(a,'again')
+  assert.equal(d.last.game.round,1)
+  assert.equal(d.last.me,1)
+  kick(1,'丁')
+  assert.equal(a.last.game.phase,'end')
+  assert.equal(a.last.game.yacht.ranking,null)
+  send(a,'lobby')
+  assert.equal(a.last.users.length,1)
+})

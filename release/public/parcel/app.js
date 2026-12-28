@@ -163,6 +163,7 @@ function socket(enter){
   if(msg.ticket){
    roomCode=msg.code;saveSeat({code:roomCode,ticket:msg.ticket});retryUntil=0;
   }
+  if(msg.type==='removed'){stop();notice(msg.message);return}
   if(msg.type==='error'){
    if(panel==='connecting'&&enter.op==='bind'){stop();notice(msg.message);return}
    if(panel==='connecting')online(enter.code);notice(msg.message);return;

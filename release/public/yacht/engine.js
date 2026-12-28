@@ -13,10 +13,12 @@ const Yacht=(()=>{
   const total=card=>sum(card)+(upper(card)>=63?35:0)
   function create(n,die=()=>1+Math.floor(Math.random()*6)){
     if(!Number.isInteger(n)||n<1||n>4)throw Error('人数错误')
-    let round=1,finish,winners=[]
+    let round=1,finish,winners=[],ranking=null
+    const removed=new Set()
     const players=Array.from({length:n},()=>({card:Array(12).fill(null)}))
+    const active=()=>players.filter((_,i)=>!removed.has(i))
     function deal(){
-      for(const p of players){
+      for(const p of active()){
         Object.assign(p,{dice:[],held:Array(5).fill(false),rolls:0,pick:null})
         if(n===1)throwDice(p)
       }
@@ -28,7 +30,7 @@ const Yacht=(()=>{
     deal()
     function answer(data,i){
       const p=players[i]
-      if(!p||finish||p.pick!==null||!data||Object.keys(data).length!==1)throw Error('操作无效')
+      if(!p||removed.has(i)||finish||p.pick!==null||!data||Object.keys(data).length!==1)throw Error('操作无效')
       const {hold,roll,pick}=data
       if(p.rolls>0&&p.rolls<3&&Number.isInteger(hold)&&hold>=0&&hold<5){
         p.held[hold]=!p.held[hold]
@@ -36,28 +38,46 @@ const Yacht=(()=>{
         throwDice(p)
       }else if(p.rolls>0&&Number.isInteger(pick)&&p.card[pick]===null){
         p.pick=pick
-        if(players.some(x=>x.pick===null))return
-        for(const x of players){
-          x.card[x.pick]=points(x.dice)[x.pick]
-          x.last=x.pick
-        }
-        if(round<12){round++;deal();return}
-        const scores=players.map(x=>total(x.card))
-        winners=scores.flatMap((v,k)=>v===Math.max(...scores)?[k]:[])
-        finish=winners.map(k=>k+1+' 号位').join('、')+(winners.length>1?'并列第一':'获胜')+' · '+Math.max(...scores)+' 分'
+        settle()
       }else throw Error('请重新选择')
+    }
+    function drop(seat){
+      if(finish||!players[seat]||removed.has(seat))throw Error('座位无效')
+      removed.add(seat)
+      if(active().length<2)finish='仅剩一人，本局提前结束'
+      else settle()
+    }
+    function settle(){
+      const remaining=active()
+      if(remaining.some(x=>x.pick===null))return
+      for(const x of remaining){
+        x.card[x.pick]=points(x.dice)[x.pick]
+        x.last=x.pick
+      }
+      if(round<12){round++;deal();return}
+      ranking=standings()
+      winners=ranking.filter(row=>row.rank===1).map(row=>row.seat)
+      finish=winners.map(k=>k+1+' 号位').join('、')+(winners.length>1?'并列第一':'获胜')+' · '+ranking[0].score+' 分'
+    }
+    function standings(){
+      const rows=players.flatMap((p,seat)=>removed.has(seat)?[]:[{seat,score:total(p.card)}])
+      rows.sort((a,b)=>b.score-a.score)
+      rows.forEach((row,i)=>{
+        row.rank=i&&rows[i-1].score===row.score?rows[i-1].rank:i+1
+      })
+      return rows
     }
     function frame(){
       const scores=players.map(x=>total(x.card))
       return {turn:-1,independent:round,notifyPeers:true,round,answer,finish,scores,status:'第 '+round+' / 12 轮',
         winner:winners.length===1?winners[0]:-1,
-        view:i=>({yacht:{...players[i],round,finish,winners,scores,me:i,
-          opponents:players.flatMap((p,seat)=>seat===i?[]:[{
+        view:i=>({yacht:{...players[i],round,finish,winners,scores,me:i,ranking,
+          opponents:players.flatMap((p,seat)=>seat===i||removed.has(seat)?[]:[{
             seat,dice:p.dice,held:p.held,rolls:p.rolls,card:p.card,locked:p.pick!==null
           }]),
           last:players.map(x=>x.last==null?null:labels[x.last]+' +'+x.card[x.last])}})}
     }
-    return {frame}
+    return {frame,drop}
   }
   function botStep(game){
     const state=()=>game.frame().view(1).yacht

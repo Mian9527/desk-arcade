@@ -277,6 +277,7 @@
     if(hall&&m.event==='activity'){
       window.dispatchEvent(new CustomEvent('arcade-activity',{detail:m.games}));return;
     }
+    if(m.event==='roster')return roster(m);
     if(m.event==='state'){
       if(globalOnly)m={...m,room:'',native:false};
       const changed=info.room!==m.room||info.native!==m.native;
@@ -315,13 +316,55 @@
     const protocol=location.protocol==='https:'?'wss:':'ws:';
     attach(new WebSocket(protocol+'//'+location.host+'/chat'),true);
   }
+  // Dedicated games reuse the live game connection, including while chat is hidden.
+  let management;
+  function roster(m){
+    management?.dispose();
+    management=null;
+    if(!m?.players.length)return;
+    const box=document.createElement('div');
+    box.id='room-host';
+    const ui=box.attachShadow({mode:'open'});
+    ui.innerHTML='<link rel="stylesheet" href="/room-host.css"><button>移出玩家</button>'+
+      '<dialog aria-label="移出玩家"><h2></h2><section></section></dialog>';
+    const dialog=ui.querySelector('dialog'),actions=ui.querySelector('section');
+    function option(text,action){
+      const b=document.createElement('button');
+      b.textContent=text;b.onclick=action;actions.append(b);
+    }
+    function show(player){
+      ui.querySelector('h2').textContent=player?'确定将「'+player.name+'」移出房间？':'移出玩家';
+      actions.replaceChildren();
+      option('返回',()=>player?show():dialog.close());
+      if(player)option('确认移出',()=>{
+        dialog.close();
+        if(socket?.readyState===1)socket.send(JSON.stringify({
+          op:'kick',code:m.code,rev:m.version,seat:player.seat,name:player.name
+        }));
+      });
+      else for(const p of m.players)option(p.name+(p.online?'':' · 离线'),()=>show(p));
+      if(!dialog.open)dialog.showModal();
+      actions.firstChild.focus();
+    }
+    ui.querySelector('button').onclick=()=>show();
+    for(const event of ['keydown','keyup','pointerdown','click'])box.addEventListener(event,e=>e.stopPropagation());
+    function mount(){
+      const parent=document.querySelector('dialog:modal')||document.body;
+      if(box.parentNode!==parent){dialog.close();parent.append(box)}
+    }
+    const observer=new MutationObserver(mount);
+    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+    mount();
+    management={dispose(){observer.disconnect();dialog.close();box.remove()}};
+  }
   function attach(ws,own=false){
+    roster();
     clearTimeout(retry);
     const prev=socket;
     if(standalone)prev?.close();
     socket=ws;standalone=own;ready=false;waiting=null;buttons();
     ws.addEventListener('open',()=>{
-      if(ws===socket)ws.send(JSON.stringify({op:'chat:watch',presence:!!hall}));
+      if(ws===socket)ws.send(JSON.stringify({op:'chat:watch',presence:!!hall,manage:!own&&!globalOnly}));
     });
     ws.addEventListener('message',e=>{
       if(typeof e.data!=='string')return;
@@ -337,13 +380,16 @@
       if(info.native&&ws===socket&&waiting?.channel==='room'&&e.data.startsWith('{"type":"error",')){
         waiting=null;buttons();return;
       }
+      if(ws===socket&&e.data.startsWith('{"type":"removed",')&&['arena','auction','tanks','island'].includes(location.pathname.split('/')[1])){
+        error(JSON.parse(e.data).message);return;
+      }
       if(!e.data.startsWith('{"type":"arcadeChat",'))return;
       e.stopImmediatePropagation();
       if(ws===socket)receive(JSON.parse(e.data));
     });
     ws.addEventListener('close',()=>{
       if(ws!==socket)return;
-      socket=null;ready=false;waiting=null;buttons();
+      roster();socket=null;ready=false;waiting=null;buttons();
       if(hall)window.dispatchEvent(new Event('arcade-disconnected'));
       if(info.room){root.activeElement?.blur();channel='public';info={};
         channels.room.length=0;unread.room=0;drafts.room='';dock();display()}

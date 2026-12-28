@@ -1,0 +1,62 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {OnlineRooms}=require('../release/online-room.cjs');
+const games=require('../release/online-games.cjs');
+function table(t,id){
+  const svc=new OnlineRooms(id,games[id]);
+  t.after(()=>svc.close());
+  const player=()=>({readyState:1,send(raw){this.last=JSON.parse(raw)}});
+  const a=player(),b=player();
+  const send=(who,op,data={})=>svc.message(who,{op,...data});
+  send(a,'create',{name:'甲'});
+  const code=a.last.code;
+  send(b,'join',{code,name:'乙'});
+  const kick=()=>({code,rev:a.last.rev,seat:1,name:'乙'});
+  return {svc,a,b,send,kick,code,player};
+}
+for(const id of Object.keys(games))test(id+' 只有当前房主可移出同房真人，旧确认和旧票据失效',t=>{
+  const {a,b,send,kick,code}=table(t,id);
+  const request=kick(),ticket=b.last.ticket;
+  assert.throws(()=>send(b,'kick',{...request,seat:0,name:'甲'}));
+  assert.throws(()=>send(a,'kick',{...request,seat:0,name:'甲'}));
+  assert.throws(()=>send(a,'kick',{...request,code:'invalid'}));
+  assert.throws(()=>send(a,'kick',{...request,name:'其他人'}));
+  send(a,'kick',request);
+  assert.equal(b.last.type,'gone');
+  assert.equal(a.last.users.length,1);
+  send(b,'resume',{ticket});
+  assert.equal(b.last.type,'gone');
+  send(b,'join',{code,name:'乙'});
+  assert.throws(()=>send(a,'kick',request));
+  assert.equal(a.last.users.length,2);
+});
+
+test('独立房间只能由当前房主移出，重连、换人后旧名单失效',t=>{
+  const {ChatHub}=require('../release/chat.cjs');
+  const gdy=new (require('../release/gdy-room.cjs').GdyRooms)();
+  t.after(()=>gdy.close());
+  const peer=()=>({service:'gdy',readyState:1,bufferedAmount:0,events:[],send(s){this.events.push(JSON.parse(s))}});
+  const a=peer(),b=peer(),c=peer(),hub=new ChatHub({gdy},[a,b,c]);
+  for(const ws of [a,b,c])hub.message(ws,{op:'chat:watch',manage:true});
+  gdy.message(a,{op:'create',name:'甲'});
+  const code=a.gdy.code;
+  gdy.message(b,{op:'join',code,name:'乙'});
+  const list=who=>{hub.sync(who);return who.events.findLast(e=>e.event==='roster')};
+  const {version,players}=list(a);
+  assert.equal(players[0].name,'乙');
+  const req={op:'kick',code,rev:version,seat:0,name:'乙'};
+  hub.message(b,req);
+  assert.ok(b.gdy);
+  const ticket=b.events.find(e=>e.ticket).ticket;
+  gdy.logout(b);
+  hub.message(a,req);
+  assert.equal(list(a).players[0].online,false);
+  hub.message(a,{...req,rev:list(a).version});
+  gdy.message(c,{op:'resume',ticket});
+  assert.equal(c.events.at(-1).type,'gone');
+  gdy.message(c,{op:'join',code,name:'乙'});
+  hub.message(a,req);
+  assert.equal(c.gdy,a.gdy);
+  gdy.logout(a);
+  assert.equal(list(c).players[0].name,'甲');
+});

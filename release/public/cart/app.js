@@ -178,6 +178,7 @@ function socket(enter){
    else if(state)notice('比赛继续');
    return;
   }
+  if(msg.type==='removed'){stop();notice(msg.message);return}
   if(msg.type==='error'){
    if(enter.op==='resume'&&panel==='connecting'){stop();notice(msg.message);return}
    if(panel==='connecting')online(enter.code);notice(msg.message);return;

@@ -148,6 +148,12 @@
     const playing=room.game?.phase==='play';
     const choices=[['查看玩法',help]];
     if(playing&&info.kind!=='turnGuess'&&room.count===2&&!info.cooperative)choices.push(['认输并结束本局',()=>modal('确认认输？','本局将对所有玩家结束。',[['确认认输',()=>send('resign'),'danger']])]);
+    if(playing&&room.host&&room.users.length>1){
+      choices.push(['移出玩家',()=>{
+        const targets=room.users.filter(u=>u.seat!==room.me);
+        modal('移出玩家','',targets.map(u=>[u.name+(u.online?'':' · 离线'),()=>confirmKick(u)]));
+      }]);
+    }
     choices.push(['离开房间',leave,'danger']);
     modal('房间 '+room.code,playing?
       (info.kind==='captain'?'离开后对局继续，存活的舰由电脑接手。':room.game.turn===-1||info.kind==='turnGuess'?'离开后本局结束。':'离开后由电脑接手，不能再次入座。'):'离开后将释放你的座位。',choices);
@@ -261,6 +267,18 @@
     try{localStorage.setItem('arcade-options:'+slug,JSON.stringify(prefs))}catch{}
     $('roomSettings').close();
   };
+  function confirmKick(u){
+    if(!room?.host||!u||u.seat===room.me||room.game?.phase==='end')return;
+    if(!room.users.some(v=>v.seat===u.seat&&v.name===u.name))return notice('座位已变化，请重新选择');
+    const {code,rev}=room;
+    const impact=!room.game?'':slug==='yacht'?
+      (room.users.length===2?'仅剩一人，本局将提前结束。':'其余玩家将继续本局。'):
+      (slug==='captain'||slug==='spy'?'移出后按离席规则处理。':
+        room.game.turn===-1||info.kind==='turnGuess'?'本局将结束。':'该座位将由电脑接手。');
+    modal('移出玩家','确定将「'+u.name+'」移出房间？'+impact,[
+      ['确认移出',()=>send('kick',{code,rev,seat:u.seat,name:u.name}),'danger']
+    ]);
+  }
   function chair(i){
     const u=user(i),bot=!u&&i<room.count&&(!!info.modeSeats||room.opts.fill||room.count===info.max&&info.max>2);
     const el=node('div',undefined,u?'chair':'chair empty');
@@ -271,6 +289,11 @@
       el.append(icon);
     }
     el.append(node('b',u?.name||(bot?'电脑补位':'空位')),node('small',!u?'':!u.online?'重连中':u.host?'房主':i===room.me?'我':'已就位'));
+    if(room.host&&u&&i!==room.me){
+      const remove=button('移出',()=>confirmKick(u),'kickSeat');
+      remove.setAttribute('aria-label','移出 '+u.name);
+      el.append(remove);
+    }
     return el;
   }
   function lobby(){
@@ -360,7 +383,7 @@
       input.oninput();label.append(display,input);return label;
     }));
     if(g.board?.kind==='flight')flight(g,can,changed);
-    else window.ArcadeRender?.({$,node,button,g,room,can,changed,prev,act,submit,name,notice,send});
+    else window.ArcadeRender?.({$,node,button,g,room,can,changed,prev,act,submit,name,notice,send,confirmKick});
     window.ArcadeShowdown?.online(room,name);
 
   }

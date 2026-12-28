@@ -1,4 +1,5 @@
 'use strict';
+const host=require('./online-host.cjs');
 const {randomInt}=require('node:crypto');
 
 // A room is an object held by the game, never a number supplied by a chat client.
@@ -51,6 +52,7 @@ class ChatHub{
     const c=ws.arcadeChat;
     if(!c)return;
     const next=seat(ws,this.services);
+    if(c.manage)host.refresh(ws,next,this.services[ws.service],send);
     if(c.room===next.room&&c.name===next.name&&c.native===next.native)return;
     Object.assign(c,next);
     send(ws,{event:'state',room:c.code,native:c.native,name:c.name,guest:c.guest});
@@ -58,7 +60,7 @@ class ChatHub{
   message(ws,m){
     if(m.op==='chat:watch'){
       if(!ws.arcadeChat){
-        ws.arcadeChat={guest:'游客'+this.counter,times:[]};
+        ws.arcadeChat={guest:'游客'+this.counter,times:[],manage:m.manage===true};
         this.counter=this.counter===9999?1000:this.counter+1;
         this.sync(ws);
       }
@@ -68,6 +70,11 @@ class ChatHub{
     if(!c)return;
     this.sync(ws);
     const error=message=>send(ws,{event:'error',message});
+    if(m.op==='kick'){
+      if(!host.kick(ws,m,this.services[ws.service]))return error('房主或座位已变化，请重新选择');
+      for(const peer of this.clients)if(peer.service===ws.service)this.sync(peer);
+      return;
+    }
     const isRoom=m.channel==='room';
     if(!isRoom&&m.channel!=='public')return error('请先选择聊天频道');
     if(isRoom&&(!c.room||m.room!==c.code||c.native))return error('房间已变化，请重新确认发送对象');

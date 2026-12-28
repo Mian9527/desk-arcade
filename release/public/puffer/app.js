@@ -189,7 +189,7 @@ function connect(){
     if(e.target!==ws)return;
     const msg=JSON.parse(e.data);
     if(msg.type==='expired'){
-      connected=true;rememberSeat();reset();toast('原座位已失效，请重新加入房间');return;
+      connected=true;rememberSeat();reset();toast(msg.reason||'原座位已失效，请重新加入房间');return;
     }
     if(msg.type==='error')return toast(msg.message);
     if(msg.type==='chat')return receiveChat(msg);

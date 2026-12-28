@@ -114,3 +114,39 @@ main:has(#play #deck:not([data-count="1"])){max-width:1880px}
  .rival .cup button[aria-pressed=true]{transform:translateY(-3px);outline:2px solid #ffcc52}
  .rival .cup button[aria-pressed=true]::after{content:"✓";display:grid;place-items:center;right:-2px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:#ffcc52;color:#3e2a08;font:900 10px/1 system-ui}
 }
+
+.yachtSheet button,.yachtResults{
+  min-height:44px;min-width:44px;padding:8px 14px;border:1px solid #ffffff42;border-radius:12px;
+  background:#ffffff0e;color:#fff4dc;font:inherit;font-weight:700;cursor:pointer
+}
+.yachtSheet .removePlayer{color:#ffc1ab;background:#81332452;border-color:#fc916480}
+#deck .opponents .rival button.wake{
+  width:100%;min-height:44px;align-items:center;gap:2px 10px;border:0;border-radius:10px;
+  background:transparent;padding:2px;cursor:pointer
+}
+#deck .opponents .rival button.wake:hover{background:#ffffff12}
+.rival button.wake::after{content:"面板 ›";font-size:13px;color:#ffe4a3;white-space:nowrap}
+.yachtResults{display:block;margin:0 auto 12px}
+dialog.yachtSheet{
+  box-sizing:border-box;width:min(92vw,450px);max-height:90dvh;margin:auto;padding:0;
+  color:#e7f8f6;background:linear-gradient(150deg,#123f49,#081d29);border:1px solid #caab6d;
+  border-radius:20px;box-shadow:0 22px 70px #00131dd9;font-variant-numeric:tabular-nums
+}
+.yachtSheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.yachtSheet::backdrop{background:#00141dcc;backdrop-filter:blur(4px)}
+.yachtSheet header,.yachtSheet footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:12px 16px}
+.yachtSheet h2{margin:0;color:#ffdc94;font-size:21px;overflow-wrap:anywhere}
+.yachtSheet header button{flex:none;font-size:22px;padding:0}
+.yachtSheet footer button{flex:1}
+.yachtSheet footer button:last-child:not(.removePlayer),.yachtResults{color:#07332e;background:#82ecd5}
+.yachtSheet button[hidden]{display:none}
+.yachtRows{padding:4px 16px;overflow:auto;overscroll-behavior:contain;background:transparent;text-align:center}
+.yachtRows .logbook{grid-template-columns:repeat(2,minmax(0,1fr))}
+.yachtRows .bonus{justify-content:center}
+.yachtRank{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;text-align:left;padding:14px 10px;background:#ffffff0a;border:1px solid transparent;border-radius:12px}
+.yachtRank+.yachtRank{margin-top:6px}
+.yachtRank span{overflow-wrap:anywhere}
+.yachtRank strong{font-size:14px;color:#b9d5dc;min-width:5em}
+.yachtRank.first strong,.yachtRank.first b{color:#ffdc94}
+.yachtRank.self{background:#3ab69e2b;border-color:#7fe6cf}
+@media(max-width:420px){.yachtRank{gap:5px;font-size:14px}.yachtRank strong{font-size:12px}}
