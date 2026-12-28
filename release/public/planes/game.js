@@ -29,7 +29,14 @@
     const notes=side===1?null:game.notes
     boards[side](fleet,shots,last,notes,side===1?!game:active,active&&game.turn!==0)
   }
-  function setup(){
+  let record
+  function save(action){
+    record(action,{seats:['human','bot'],manual,dir,mine,enemy,shots:game?.shots,turn:game?.turn,
+      deadline:game?.deadline,notes:game?[...game.notes]:[],winner:game?.winner},
+      game?.winner!=null?'击毁全部机头':null)
+  }
+  function setup(type='deploy',input){
+    save({type,seat:0,input})
     paint(1,mine)
     $('status').textContent='已布阵 '+mine.length+' / 3'
     $('our').textContent=mine.length===3?'准备就绪':'选择机头位置'
@@ -50,11 +57,11 @@
       mine.push(p)
     }
     beep(520)
-    setup()
+    setup('place',i)
   }
-  $('rotate').onclick=()=>{dir=(dir+1)%4;setup()}
-  $('clear').onclick=()=>{mine=[];setup()}
-  $('shuffle').onclick=()=>{mine=Planes.random();setup()}
+  $('rotate').onclick=()=>{dir=(dir+1)%4;setup('rotate')}
+  $('clear').onclick=()=>{mine=[];setup('clear')}
+  $('shuffle').onclick=()=>{mine=Planes.random();setup('shuffle')}
   let ticker
   function stopTimers(){
     clearTimeout(timer)
@@ -70,7 +77,9 @@
     mine=manual?[]:Planes.random()
     $('home').hidden=$('target').hidden=$('again').hidden=$('legend').hidden=true
     $('play').hidden=$('setup').hidden=false
-    setup()
+    enemy=null
+    record=MatchSteps.local('planes','bot')
+    setup('start')
     window.scrollTo(0,0)
   }
   $('start').onclick=$('again').onclick=begin
@@ -84,6 +93,7 @@
   $('fight').onclick=()=>{
     enemy=Planes.random()
     game=Planes.start(mine,enemy)
+    save({type:'fight',seat:0})
     window.ArcadeSolo?.active(true)
     $('setup').hidden=true
     $('target').hidden=$('legend').hidden=false
@@ -110,6 +120,7 @@
   }
   function showShot(side,i,r,random=false){
     if(!r)return false
+    save({type:random?'timeout':'fire',seat:side,input:i,result:r})
     if(!side)lastShot=i
     const over=game.winner!==null
     const shots=game.shots[side]
@@ -163,7 +174,7 @@
     if(!game||game.turn!==0)return
     if(Date.now()>=game.deadline)return tick()
     if(marking){
-      if(game.toggleMark(i,ink))paint(0,[],game.shots[0],lastShot)
+      if(game.toggleMark(i,ink)){save({type:'mark',seat:0,input:[i,ink]});paint(0,[],game.shots[0],lastShot)}
       return
     }
     showShot(0,i,game.fire(0,i))

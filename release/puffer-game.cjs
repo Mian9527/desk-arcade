@@ -1,10 +1,14 @@
 'use strict';
 const deck=require('./puffer-deck.cjs');
 const LIMIT=99999999, ROUNDS=8, MAX_ROUNDS=30;
-const topics=new Map();
+const records=[],sourced=[],regular=[],scenarios=[];
 for(const card of deck){
-  if(!topics.has(card.category))topics.set(card.category,[]);
-  topics.get(card.category).push(card);
+  if(card.scenario)scenarios.push(card);
+  else if(card.source?.includes('guinnessworldrecords.com'))records.push(card);
+  else {
+    if(card.source)sourced.push(card);
+    regular.push(card);
+  }
 }
 function draw(pool){
   const i=Math.floor(Math.random()*pool.length);
@@ -14,19 +18,24 @@ function draw(pool){
   return card;
 }
 function deal(rounds,recent){
-  const excluded=new Set(recent),special=[],other=[];
-  // One random prompt per topic. Reserve one curiosity per round before drawing the rest.
-  for(const cards of topics.values()){
-    const candidates=excluded.size?cards.filter(c=>!excluded.has(c.question)):cards;
-    if(!candidates.length)continue;
-    const card=candidates[Math.floor(Math.random()*candidates.length)];
-    (card.featured?special:other).push(card);
+  const used=new Set(recent),families=new Set(),pool=[];
+  function take(cards,featured=false){
+    const available=c=>!used.has(c.question)&&(!c.family||!families.has(c.family));
+    let card;
+    for(let i=0;i<16;i++){
+      const candidate=cards[Math.floor(Math.random()*cards.length)];
+      if(available(candidate)){card=candidate;break}
+    }
+    card??=cards.find(available);
+    if(!card)throw Error('可用题目不足');
+    used.add(card.question);
+    if(card.family)families.add(card.family);
+    return {...card,featured};
   }
-  if(special.length<rounds||special.length+other.length<3*rounds)throw Error('可用题目不足');
-  const reserved=Array.from({length:rounds},()=>draw(special));
-  const free=other.concat(special),pool=[];
-  for(const card of reserved){
-    const hand=[card,draw(free),draw(free)];
+  // Categories are display hints only. Keep one sourced curiosity per hand.
+  for(let i=0;i<rounds;i++){
+    const hand=[take(Math.random()<1/3?records:sourced,true)];
+    while(hand.length<3)hand.push(take(Math.random()<0.4?scenarios:regular));
     while(hand.length)pool.push(draw(hand));
   }
   return pool;

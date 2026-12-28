@@ -27,10 +27,12 @@
   function report(index,shots){
     return index>=0?coord(index)+' '+labels[shots[index]]:''
   }
-  function render({$,node,button,g,room,can,submit,notice}){
+  function render({$,node,button,g,room,can,submit,notice,send}){
     clearInterval(ticker)
     const b=g.board,ended=g.phase==='end',placing=!b.outgoing,editing=placing&&!b.mine&&!ended
     load(b.id+':'+room.me)
+    if(window.seatScreen&&!b.mine)local.draft=[]
+    if(b.marks)local.marks=b.marks
     const field=$('field'),tools=node('div',undefined,'planeTools'),maps=node('div',undefined,'planeMaps')
     field.hidden=false
     field.className='airspace'
@@ -85,9 +87,7 @@
       const enemy=map('敌方空域',(b.randomSide===room.me?'随机 ':'')+report(b.last,b.outgoing),i=>{
         if(ended||b.outgoing[i])return
         if(local.marking){
-          Planes.editMark(notes,i,local.ink??0)
-          local.marks=[...notes]
-          update()
+          send('mark',{id:b.id,index:i,color:local.ink??0})
         }else if(can)submit('answer',{data:i})
       })
       map('我方空域',(b.randomSide===1-room.me?'随机 ':'')+report(b.received,b.incoming),()=>{})(b.mine,b.incoming,b.received,null,false)

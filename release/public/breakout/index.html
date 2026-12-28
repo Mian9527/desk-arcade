@@ -8,17 +8,17 @@
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/arcade-new.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/hall-return.css">
 <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
 <script defer src="/solo.js"></script>
 <script defer src="/arcade-new.js"></script>
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
-<link rel="stylesheet" href="/hall-return.css">
 </head>
 <body class="breakout">
 <header>
   <a href="/" class="hallReturn">‹ 返回街机厅</a>
-  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+  <nav><button id="guideBtn">玩法</button><button id="fxBtn" aria-pressed="true">特效开</button><button id="soundBtn">音效开</button></nav>
 </header>
 <main>
   <section id="home">
@@ -42,6 +42,7 @@
         <div class="stat"><small>关卡</small><b id="level">1 / 4</b></div>
         <div class="stat"><small>最高分</small><b id="best">0</b></div>
       </div>
+      <div id="effects" class="effects" aria-live="polite"></div>
       <div class="row">
         <button id="pause">暂停</button>
         <button id="restart">重开</button>
@@ -58,16 +59,16 @@
         </div>
       </div>
     </div>
-    <p class="muted tips">鼠标 / 手指移动挡板 · ← → 或 A D 也可控制 · 空格发射或暂停 · 接住掉落道具获得加宽、减速或加命</p>
+    <p class="muted tips">鼠标 / 手指移动挡板 · ← → 或 A D 也可控制 · 空格发射 / 释放磁力球或暂停 · 接住道具获得宽挡、磁力、火球、激光、三球、护盾或狂暴</p>
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle">打砖块 · 玩法</h2>
   <ul>
     <li><strong>反弹角度</strong>小球碰到挡板的不同位置会改变反弹角度，挡板边缘反弹更斜。</li>
-    <li><strong>砖块与连击</strong>砖块颜色代表耐久：黄色 1 下、橙色 2 下、紫色 3 下。连续击碎砖块会有连击加分。</li>
-    <li><strong>生命与过关</strong>小球落到底部会失去一条命，三条命用完游戏结束；清空全部砖块进入下一关，共 4 关。</li>
-    <li><strong>道具</strong>击碎砖块有概率掉落道具：宽挡板、减速球、额外生命，用挡板接住即可生效。</li>
+    <li><strong>砖块与连击</strong>普通砖颜色代表耐久：黄色 1 下、橙色 2 下、紫色 3 下。红色炸弹砖会炸伤相邻砖，灰色钢砖不可击碎，金星奖励砖必定掉道具，绿色箭头砖会移动。连续击碎砖块会有连击加分。</li>
+    <li><strong>生命与过关</strong>小球落到底部会失去一条命，三条命用完游戏结束；清空可破坏砖块进入下一关，共 6 关。钢砖不计入清关数量。</li>
+    <li><strong>道具</strong>击碎砖块有机会掉落宽挡、慢速、磁力、火球穿透、激光、三球、底线护盾、狂暴双倍分或额外生命。磁力球粘住后，移动挡板并按空格或点球台释放。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

@@ -161,6 +161,14 @@ for(const id of Object.keys(services)){
     addAsset(url,Buffer.from(html.replace('</head>',script+'</head>')),'.html');
   }
 }
+// The historical viewer boots the original renderer with a local, receive-only socket.
+for(const name of Object.keys(services)){
+  const prefix='/'+name+'/';
+  const page=assets.get(prefix+'online.html')||assets.get(prefix+'index.html');
+  const html=page.buf.toString().replace(/<head\b[^>]*>/i,'$&<script src="/seat-screen.js"></script>')
+    .replace(/<script[^>]*src="\/chat.js"[^>]*><\/script>/g,'');
+  addAsset(prefix+'seat-replay.html',Buffer.from(html),'.html');
+}
 const relayBook=require('./public/relay/book.js');
 const gameAssets=[
   '/solo.js',
@@ -184,6 +192,7 @@ for(const [name,file] of [...assets].sort(([a],[b])=>a<b?-1:a>b?1:0))content.upd
 for(const name of ['server.cjs','cabinets.cjs','transport.cjs','origin.cjs','mahjong-room.cjs','mahjong-game.cjs','gdy-room.cjs','gdy-game.cjs','banner-room.cjs','banner-ai.cjs','puffer-deck.cjs','puffer-extra.json','puffer-game.cjs','puffer-room.cjs','echo-room.cjs','parcel-room.cjs','cart-room.cjs','office-room.cjs','tank-game.cjs','tank-room.cjs','table.cjs','game.cjs','strategy.cjs','island/league.cjs','island/profile.cjs','island/race.wasm','auction/game.cjs','auction/table.cjs'])content.update(fs.readFileSync(path.join(__dirname,name)));
 content.update(fs.readFileSync(path.join(__dirname,'journal.cjs')));
 content.update(fs.readFileSync(path.join(__dirname,'admin.cjs')));
+content.update(fs.readFileSync(path.join(__dirname,'seat-replay.cjs')));
 for(const name of fs.readdirSync(__dirname).filter(n=>/^online-[a-z-]+\.cjs$/.test(n)).sort())
   content.update(fs.readFileSync(path.join(__dirname,name)));
 const version=content.digest('hex').slice(0,12);
@@ -198,8 +207,11 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   if(req.headers.host!==host||!allowed(req.socket.remoteAddress))return reject(403);
   const pathname=req.url.split('?')[0];
   if(pathname==='/admin/api')return admin(req,res,journal);
-  const adminPage=['/admin','/admin/','/admin.js','/admin.css'].includes(pathname);
-  if(!adminPage&&gate&&!gate.authorized(req))return gate.login(req,res);
+  const adminPage=['/admin','/admin/','/admin.js','/admin.css','/seat-player.js'].includes(pathname);
+  if(!adminPage&&gate&&!gate.authorized(req)){
+    const renderer=assets.has(pathname)&&(!pathname.endsWith('.html')||/\/(seat-replay|shared)\.html$/.test(pathname));
+    if(!renderer||!admin.canRender?.(req))return gate.login(req,res);
+  }
   if(req.method!=='GET'&&req.method!=='HEAD')return reject(405);
   if(pathname==='/admin')return redirect('/admin/');
   if(pathname==='/health'){
@@ -230,7 +242,8 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   const etag=encoding?file.etag.slice(0,-1)+'-'+encoding+'"':file.etag;
   res.setHeader('Content-Type',mime[file.ext]);
   res.setHeader('Cache-Control',immutable?'private, max-age=31536000, immutable':'private, no-cache');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+socketOrigin+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(resource.endsWith('/shared.html')?"'self'":"'none'")+"; form-action 'self'");
+  const replay=resource.endsWith('/seat-replay.html');
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+(replay?'':socketOrigin)+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(replay||resource.endsWith('/shared.html')?"'self'":"'none'")+"; form-action 'self'");
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
@@ -256,7 +269,7 @@ httpServer.on('upgrade',(req,socket,head)=>{
 });
 live.on('connection',ws=>{
   const league=services[ws.service],island=ws.service==='island';
-  if(['pawpark','highrise'].includes(ws.service)&&league)journal?.observe(ws,league);
+  if(league)journal?.observe(ws,league);
   ws.ok=true;let messages=0,bytes=0,authAttempts=0,epoch=Date.now();
   ws.on('pong',()=>{
     if(!ws.ok&&league)journal?.heartbeat(ws,league,performance.now()-ws.pingAt);

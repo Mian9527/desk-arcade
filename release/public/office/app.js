@@ -508,5 +508,10 @@ function room(code='',preferred){
  window.addEventListener('pagehide',()=>{if(ws)stop(true)});
  const code=new URLSearchParams(location.search).get('room');
  if(/^\d{4}$/.test(code||'')){room(code);history.replaceState(null,'',location.pathname)}
+ else if(window.seatScreen){
+  room();
+  $('#nameInput').value='回放';
+  connect('create');
+ }
  else if(savedSeat()?.ticket)restore();
 })();

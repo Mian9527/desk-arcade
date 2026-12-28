@@ -90,6 +90,17 @@ export class Harbor {
   }
   begin(){
     this.started=true;
+    if(window.seatScreen){
+      this.connected=this.ready=true;
+      window.seatScreen.island=m=>{
+        if(m.type==='islandFrame')this.game.receive(fromBase64(m.bytes).buffer);
+        else{
+          this.player=m.players.find(p=>p.id===m.viewer);
+          this.handle(m);
+        }
+      };
+      return;
+    }
     if(this.room){this.enterRoom();return;}
     if(this.failure){this.login(this.failure);return;}
     if(this.requested)this.contest();

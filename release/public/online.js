@@ -287,7 +287,7 @@
     $('start').disabled=!room.ready||!room.host;
     const labels=slug==='rally'?{wait:'等待车手'}:window.ArcadeRender?.lobbyLabels||{};
     if(slug==='rally')$('setup').textContent='赛道设置';
-    $('start').textContent=room.ready?(labels.start||'开始游戏'):room.users.length<(info.min??2)?(labels.wait||window.ArcadeRender?.waitingLabel||'等待牌友'):'等待重连';
+    $('start').textContent=room.ready?(labels.start||'开始游戏'):room.users.length<(info.min??2)?(labels.wait||window.ArcadeRender?.waitingLabel||({planes:'等待对手',probe:'等待探索者',accord:'等待特工',colorcode:'等待玩家',yacht:'等待玩家'})[slug]||'等待牌友'):'等待重连';
     $('ready').hidden=room.host;$('ready').textContent=labels.guest||'等待房主开局';
   }
   function submit(op,data){
@@ -412,7 +412,7 @@
     $('roomNumber').textContent=matchCaption(info,m);
     $('gate').hidden=$('lobby').hidden=!!m.game;
     $('match').hidden=!m.game;
-    if(!prev)history.replaceState(null,'',base+'?room='+m.code);
+    if(!prev&&!window.seatScreen)history.replaceState(null,'',base+'?room='+m.code);
     if(!m.game)window.ArcadeShowdown?.close();
     if(m.game)draw(prev);
     else{window.ArcadeRender?.stop?.();document.title=gameTitle;lobby()}

@@ -646,5 +646,6 @@ window.addEventListener('pagehide',()=>{disconnect()});
 window.addEventListener('pageshow',e=>{if(e.persisted){roundOff();turn=0;dismiss();restoreSeat()}});
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
 setup();soundUI();
+if(window.seatScreen)socket({});
 const query=new URLSearchParams(location.search).get('room');
 if(/^\d{4}$/.test(query||'')){saveSeat(null);online(query);history.replaceState(null,'',location.pathname)}else restoreSeat()

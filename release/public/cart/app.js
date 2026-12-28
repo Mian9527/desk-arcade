@@ -480,6 +480,7 @@ field.addEventListener('webglcontextlost',e=>{
 all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 $('#bomb .token').innerHTML=token('bomb');
 setup();soundUI();
+if(window.seatScreen)socket({});
 const code=new URLSearchParams(location.search).get('room');
 if(/^\d{4}$/.test(code||'')){saveSeat(null);online(code);history.replaceState(null,'',location.pathname)}
 else restoreSeat();

@@ -2,6 +2,8 @@
 const $=s=>document.querySelector(s);
 const login=$('#login'),settings=$('#settings'),records=$('#records'),filter=$('#filter'),dialog=$('dialog');
 let token,user,initial,query,cursors,expiry,request=0;
+const player=createSeatPlayer(api);
+dialog.addEventListener('close',()=>player.close());
 function show(panel,message=''){
   for(const el of [login,settings,records])el.hidden=el!==panel;
   $('nav').hidden=panel===login;
@@ -27,7 +29,7 @@ async function api(action,args={}){
     const data=await response.json();
     if(seq!==request)return;
     if(!response.ok){
-      if(response.status===401&&action==='history')return reset('登录已失效，请重新登录');
+      if(response.status===401&&['history','replay'].includes(action))return reset('登录已失效，请重新登录');
       throw Error(data.error||({400:'请检查账号及新密码，密码须与原密码不同',401:'账号或密码错误',
         403:'请在服务所在电脑或公网 HTTPS 地址登录',429:'尝试次数过多，请稍后再试',503:'对局日志不可用'})[response.status]||'请求失败');
     }
@@ -90,7 +92,7 @@ async function list(pages,params){
   const list=$('#list');
   list.replaceChildren(row(['游戏','开局时间','模式 / 房号','状态','结果','']));
   for(const r of data.rows)list.append(row([r.title,time(r.start),r.mode+(r.room?' · '+r.room:''),
-    r.status,r.result||'—','›'],r));
+    r.status,r.result||'—',r.replay==null?'›':'▶'],r));
   if(!data.rows.length)list.append(node('p','暂无符合条件的对局'));
   $('#page').textContent='第 '+pages.length+' 页';
   $('#prev').disabled=pages.length===1;
@@ -128,6 +130,10 @@ async function details(r,before=0){
   const data=await api('history',{query:{id:r.id,before}});
   if(!data)return;
   if(!before){
+    player.close();
+    $('#watch').hidden=r.replay==null;
+    $('#watch').textContent=r.replay===0?'回放已记录片段':'回放对局';
+    $('#watch').onclick=()=>player.open(r.id);
     $('h2').textContent=r.title+' · '+r.status;
     $('#summary').textContent=[r.result,r.mode,r.room&&'房号 '+r.room,r.hand&&'第 '+r.hand+' 局',
       time(r.start)+' 至 '+time(r.last),'版本 '+r.version].filter(Boolean).join('　');

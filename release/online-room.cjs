@@ -129,6 +129,13 @@ class OnlineRooms{
       }
       return;
     }
+    if(op==='mark'&&spec.kind==='planes'&&playable(r)){
+      if(m.rev!==r.rev||m.id!==r.game.frame.view(u.seat).board.id)throw Error('对局已变化');
+      r.game.driver.mark(u.seat,m.index,m.color);
+      r.game.lastAction={type:'mark',seat:u.seat,input:[m.index,m.color]};
+      this.sync(r,u.seat);
+      return this.onActivity();
+    }
     if(op==='auto'&&spec.kind!=='turnGuess'&&playable(r)&&r.game.frame.turn!==-1){
       u.auto=m.on===true;
       this.schedule(r);this.sync(r);if(this.recordSteps)this.onActivity();return;
@@ -141,14 +148,22 @@ class OnlineRooms{
       const privateMove=r.game.frame.independent;
       const round=r.game.round;
       act(r.game,u.seat,m);
-      if(this.recordSteps)r.game.lastAction={type:op,seat:u.seat,input:m.data};
+      if(this.recordSteps){
+        // All five adapters accept primitive values, arrays or a small fixed object.
+        const data=m.data;
+        const input=spec.kind==='turnGuess'?data.balls:spec.kind==='yacht'?
+          {roll:data.roll,hold:data.hold,pick:data.pick}:data;
+        r.game.lastAction={type:op,seat:u.seat,input};
+      }
       if(['captain','spy'].includes(spec.kind)&&playable(r)&&round===r.game.round)return this.sync(r);
       // A private edit must not invalidate another seat's in-flight action.
       // Stage changes and the winning submission still advance the whole room.
       if(privateMove&&playable(r)&&r.game.frame.independent===privateMove){
         const revisions=r.game.seatRevs??=Array(r.count).fill(r.rev);
         revisions[u.seat]=++r.rev;
-        return this.sync(r,r.game.frame.notifyPeers?undefined:u.seat);
+        this.sync(r,r.game.frame.notifyPeers?undefined:u.seat);
+        if(this.recordSteps)this.onActivity();
+        return;
       }
       return this.advance(r);
     }

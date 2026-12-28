@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
   const $=id=>document.getElementById(id);
-  let socket,sample,sound=true;
+  let socket,sample,record,round,sound=true;
   window.ArcadeSolo?.track?.('puzzle',()=>sample);
   $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'音效开':'音效关'};
   $('rules').onclick=()=>{$('guide').showModal();ArcadeSolo.guide('#guideTitle','#guideClose')};
@@ -14,6 +14,7 @@
   $('menu').onclick=menu;
   $('start').onclick=()=>{
     $('start').disabled=true;$('error').textContent='';
+    round=null;
     const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/colorcode/play');
     const send=data=>ws.send(JSON.stringify({op:'local',...data}));
     const choice=name=>document.querySelector('input[name="'+name+'"]:checked').value;
@@ -24,6 +25,15 @@
       const {type,game:g,message}=JSON.parse(e.data);
       if(type==='error')$('error').textContent=message;
       if(type!=='local')return;
+      const {revision,...state}=g;
+      if(round!==g.round){
+        round=g.round;
+        record=MatchSteps.local('colorcode',g.points.length===1?'solo':'local');
+        record({type:'start'},{...state,seats:g.points.map(()=>'human')});
+      }else{
+        const last=g.history.at(-1);
+        record({type:'guess',seat:last.player??0,input:last.balls},state,g.finish);
+      }
       sample={round:g.round,moves:g.history.length,score:Math.max(...g.points)};
       $('home').hidden=true;$('play').hidden=false;ArcadeSolo.active(!g.finish);
       $('turn').textContent='第 '+g.round+' 局 · '+(g.finish||(g.points.length===1?'单人挑战':(g.player+1)+' 号猜'));

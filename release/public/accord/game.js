@@ -38,7 +38,7 @@
   }
   $('start').onclick=$('again').onclick=()=>{
     clearTimeout(timer)
-    game=accordDeal(count,n=>Math.floor(Math.random()*n))
+    game=MatchSteps.watch(accordDeal(count,n=>Math.floor(Math.random()*n)),'accord',count)
     bots=accordBots()
     $('home').hidden=true
     $('play').hidden=false

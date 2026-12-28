@@ -28,12 +28,13 @@
   function pump(){
    if(!s.loaded||session!==s||s.busy)return;
    s.busy=true;
-   const deadline=performance.now()+12;
+   const now=window.seatScreen?.realTime||(()=>performance.now());
+   const deadline=now()+12;
    while(s.time<s.target){
     const next=s.queue[s.cursor],at=Math.min(next?.[0]??s.target,s.time+4);
     const data=next?.[0]===at?s.queue[s.cursor++][1]:[];
     s.time=el.contentWindow.sharedStep(at,data);
-    if(performance.now()>deadline)break;
+    if(now()>deadline)break;
    }
    if(s.cursor===s.queue.length){s.queue=[];s.cursor=0}
    s.busy=false;
@@ -61,7 +62,10 @@
  render.stop=stop;
  render.receive=m=>{
   const s=session;if(!s)return;
-  if(m.type==='replay'){s.queue=m.history;s.target=m.tick}
+  if(m.type==='replay'){
+   s.queue=window.seatScreen?m.history.filter(([tick])=>tick>s.time):m.history;
+   s.cursor=0;s.target=m.tick;
+  }
   else{
    s.target=m.batch[0];
    if(m.batch[1].length)s.queue.push(m.batch);

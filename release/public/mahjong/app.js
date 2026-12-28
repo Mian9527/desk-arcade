@@ -315,6 +315,6 @@
   });
   nick.value=read('name')||'';
   render();soundView();
-  if(read('ticket',true))connect();
+  if(window.seatScreen||read('ticket',true))connect();
   else if(invitation&&/^\d{4}$/.test(invitation))joinDialog(invitation);
 })();

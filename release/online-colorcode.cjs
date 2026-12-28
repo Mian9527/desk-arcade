@@ -24,7 +24,7 @@ function puzzle({limit,repeat},solution){
     else if(history.length===limit)finish='次数用完';
     return exact===4;
   }
-  return {history,guess,state:()=>({history,revision,finish,limit,repeat,solution:finish?secret:undefined})};
+  return {history,guess,archiveAnswer:()=>secret.slice(),state:()=>({history,revision,finish,limit,repeat,solution:finish?secret:undefined})};
 }
 function localGame(opts,n,solution){
   if(!Number.isInteger(n)||n<1||n>4)throw Error('仅支持 1 至 4 人');
@@ -32,6 +32,7 @@ function localGame(opts,n,solution){
   let round=1,game=puzzle(opts,solution);
   const current=()=> (round-1+game.history.length)%n;
   return {
+    archiveAnswer:()=>game.archiveAnswer(),
     state:()=>({...game.state(),round,points,player:current()}),
     guess(balls,key){
       const seat=current();
@@ -51,6 +52,7 @@ module.exports={
     if(!Number.isInteger(n)||n<2||n>4)throw Error('需要 2 至 4 人');
     const match=localGame(opts,n,solution);
     return {
+      archiveAnswer:match.archiveAnswer,
       nextRound(){match.again();return this},
       frame(){
         const {history,revision,solution,finish,round,player,points}=match.state();

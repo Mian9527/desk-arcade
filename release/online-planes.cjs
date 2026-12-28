@@ -7,6 +7,7 @@ module.exports={
   create(){
     const P=require('./public/planes/engine.js')
     const id=randomUUID(),fleets=[null,null],last=[-1,-1]
+    const notes=[new Map(),new Map()]
     let battle,randomSide=null
     function timeout(){
       const shot=battle.expire()
@@ -26,7 +27,12 @@ module.exports={
       randomSide=null
       last[seat]=i
     }
-    return {frame(){
+    return {
+      mark(seat,index,color){
+        if(!battle||battle.winner!==null||battle.shots[seat][index]||!P.editMark(notes[seat],index,color))
+          throw Error('标记无效')
+      },
+      frame(){
       const winner=battle?.winner??null
       return {
         turn:battle?battle.turn:-1,
@@ -43,7 +49,7 @@ module.exports={
         },
         view(me){
           const them=1-me
-          return {board:{id,kind:'planes',mine:fleets[me],enemy:battle&&this.finish?fleets[them]:null,
+          return {board:{id,kind:'planes',marks:[...notes[me]],mine:fleets[me],enemy:battle&&this.finish?fleets[them]:null,
             ms:battle&&!this.finish?Math.max(0,battle.deadline-Date.now()):undefined,
             randomSide,
             outgoing:battle?.shots[me],incoming:battle?.shots[them],last:last[me],received:last[them]}}

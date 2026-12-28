@@ -86,7 +86,8 @@ function history(db,q,active){
     const result=local||e.event==='result'?outcome(b.game,d,local):'';
     const status=result?'已结算':active.has(b.session)?'进行中':
       ({left:'已离开',shutdown:'服务停止',replaced:'已重开'})[e.event]||'无结算';
-    return {seq:b.seq,id:b.session,title:titles[b.game]||b.game,version:b.version,
+    const replay=db.prepare('SELECT complete FROM replay_index WHERE session=?').get(b.session);
+    return {seq:b.seq,id:b.session,title:titles[b.game]||b.game,version:b.version,replay:replay?.complete,
       start:b.event==='start'?b.at:null,last:e.at,room:start.room,hand:start.handNo,
       mode:local?'本地上报':start.solo?'单人':b.event==='start'?'联机':'未知',status,result};
   })};
@@ -105,7 +106,13 @@ function createAdmin(data,origin,ip){
     if(!account)return password==='admin';
     return timingSafeEqual(await derive(password,account.salt,64),Buffer.from(account.hash,'hex'));
   }
-  return async function handle(req,res,journal){
+  // A separate capability grants static renderer files only, never game sockets or admin queries.
+  handle.canRender=req=>{
+    const value=/(?:^|;\s*)__Host-arcade-view=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1];
+    return !!value&&[...sessions.values()].some(s=>s.viewer===value&&s.until>Date.now());
+  };
+  return handle;
+  async function handle(req,res,journal){
     function send(status,body={}){
       res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
       res.end(JSON.stringify(body));
@@ -157,8 +164,16 @@ function createAdmin(data,origin,ip){
         return send(200,{token:key,initial:!account});
       }
       if(!session||!account)return send(401);
-      if(action!=='history')return send(400);
+      if(!['history','replay'].includes(action))return send(400);
       if(!journal)return send(503);
+      if(action==='replay'){
+        const data=journal.replay(body);
+        if(data&&external&&body.seat===undefined){
+          session.viewer??=random();
+          res.setHeader('Set-Cookie','__Host-arcade-view='+session.viewer+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=1800');
+        }
+        return data?send(200,data):send(404);
+      }
       return send(200,journal.history(new URLSearchParams(body.query)));
     }catch{return send(500)}
   };

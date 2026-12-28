@@ -65,7 +65,7 @@ const update=mountProbeChart($('chart'),{
   }
 })
 function begin(){
-  game=Probe.session(level)
+  game=MatchSteps.probe(Probe.session(level),level)
   game.nextLabel=level===Probe.levels.length-1?'返回第一关':'下一关'
   $('title').textContent=Probe.tiers[Math.floor(level/20)]+' · 第 '+(level%20+1)+' 图'
   screen(true)

@@ -35,6 +35,6 @@
     ArcadeSolo.active(!p.finish)
     yachtTable($('deck'),p,move,bot?['我','电脑']:['总分'],!p.finish,sound)
   }
-  $('again').onclick=()=>{clearTimeout(timer);timer=null;game=Yacht.create(bot?2:1);render()}
+  $('again').onclick=()=>{clearTimeout(timer);timer=null;game=MatchSteps.watch(Yacht.create(bot?2:1),'yacht',bot?2:1,MatchSteps.local('yacht',bot?'bot':'solo'));render()}
   $('again').click()
 })()

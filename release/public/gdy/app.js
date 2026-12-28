@@ -344,6 +344,6 @@ window.addEventListener('pageshow',e=>{
 function boot(){
   audioIcon();homeView();screen(home);
   $('#phrases').innerHTML=['快出牌呀','干瞪眼了','好牌！','留我一手','再来一局'].map(s=>btn('say',s)).join('');
-  if(storedTicket())connect();
+  if(window.seatScreen||storedTicket())connect();
   else if(/^\d{4}$/.test(intent))joinBox(intent);
 }
