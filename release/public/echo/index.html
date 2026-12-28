@@ -59,7 +59,11 @@
   </div>
  </header>
  <div id="stage">
+  <div id="original" hidden><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas>
+   <strong id="originLabel"></strong></div>
+  <div id="current">
   <canvas id="back"></canvas><canvas id="floor"></canvas><canvas id="models"></canvas><canvas id="fx"></canvas>
+  <strong id="echoLabel" hidden></strong></div>
   <div id="banner" hidden><strong id="bannerTitle"></strong><div id="hint"></div></div>
   <div id="buffs" hidden></div>
   <div id="combatMsg" hidden></div><div id="feed"></div>
@@ -81,6 +85,7 @@
   </div>
   <span id="playtime"></span>
   <button class="navbtn" data-act="rate" id="rate">1×</button>
+  <button class="navbtn" id="compare" data-act="compare" hidden>看它从哪来</button>
   <button class="navbtn" id="nextScore" data-act="nextScore" title="跳到下一次得分前 1 秒"><i data-icon="speed"></i>下个得分</button>
   <button class="navbtn" data-act="result">返回结算</button>
  </footer>

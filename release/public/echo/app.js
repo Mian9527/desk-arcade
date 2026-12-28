@@ -296,7 +296,7 @@ function hud(s){
  if(!banner.hidden){
   const wait=Math.min(3,Math.ceil(s.countdown/E.HZ));
   put($('#bannerTitle'),prep?`${E.maps[map].name}　${wait}`:`第 ${n} 轮　·　${wait}`);
-  put($('#hint'),prep?'WASD 移动，抢占金色核心':'上轮 +'+player.delta+' 分　·　'+(n-1)+' 个分身将与你并肩作战');
+  put($('#hint'),prep?'WASD 移动，抢占金色核心':'上轮 +'+player.delta+' 分　·　'+['沿另一侧包抄，让分身守住原路','分身会照旧开火，本体去抢核心','朝路口提前开火，下轮多一道封锁','跟着分身的火力冲过掩体','让分身掩护，本体绕开交火区'][n-2]);
  }
  let hint='';
  if(!viewing&&s.phase==='play'){
@@ -339,7 +339,7 @@ function tips(b){
 
 
 const keys=new Set(),pointer={active:false,x:0,y:0};
-let scores=[],focusEvent=null;
+let scores=[],focusEvent=null,selected=null;
 let drawn=null,prev=null,lastSend=0,chosen=-1,serial=0,precount=0,records=[],viewing=false,playing=false,chapter=0,cursor=0,rate=1;
 const held=(a,b)=>Number(keys.has(a)||keys.has(b));
 function control(action=''){
@@ -370,6 +370,7 @@ function command(action,i){
  control(action);
 }
 function roundOff(){
+ if(pair)setPair(null);selected=null;
  cancelAnimationFrame(raf);clearTimeout(noticeTimer);$('#toast').hidden=tip.hidden=true;
  pipe.reset();drawn=null;keys.clear();pointer.active=false;records=[];scores=[];focusEvent=null;prev=state=game=null;
  paused=ended=viewing=playing=false;rest=serial=precount=0;chosen=-1;
@@ -427,7 +428,7 @@ function receive(s){
  }
  if(s.phase==='play'||s.phase==='end'){
   const tape=records[s.loop-1],ls=tape.at(-1);
-  if(!ls||s.frame>=ls.frame+2||s.phase==='end'||s.events.some(e=>e.points&&e.t>ls.tick))tape.push(s);
+  if(!ls||s.frame%2===0||s.frame>=ls.frame+2||s.phase==='end'||s.events.some(e=>e.points&&e.t>ls.tick))tape.push(s);
  }
  // The arena animates at display rate, while scores and the clock follow
  // the server even when a background tab is throttled to a single repaint.
@@ -451,7 +452,7 @@ function frame(now){
   if(playing&&pad.hidden){
    cursor+=dt*E.HZ*rate;
    if(cursor>=E.LENGTH){
-    if(chapter<E.LOOPS-1&&records[chapter+1].length){
+    if(!pair&&chapter<E.LOOPS-1&&records[chapter+1].length){
      chapter++;cursor-=E.LENGTH;scene.reset();chapterUI();
     }else{cursor=E.LENGTH;play(false)}
    }
@@ -499,35 +500,39 @@ function notes(showPad){
 
 
 
-// Extract a single highlight per scored event. The event window overlaps
-// multiple frames, and WebSocket frames need not land on an even tick.
-function momentsFor(tapes){
- const out=[],seen=new Set();
- for(const [round,tape] of tapes.entries())for(const s of tape){
-  for(const e of s.events)if(e.owner===me&&e.points&&!seen.has(e.i)){
-   seen.add(e.i);
-   const frame=E.clamp(s.frame-(s.tick-e.t),0,E.LENGTH);
-   const clone=e.src>=4?Math.floor(e.src/4):0;
-   const who=clone?`第 ${clone} 轮分身`:'本体';
-   const desc=e.type==='core'?'夺取核心':e.loser>=4?'打散分身':'击倒对手';
-   out.push({round,frame,points:e.points,clone,src:e.src,desc:`${who}${desc} +${e.points}`});
-  }
+const original=$('#original'),compare=$('#compare'),originBlend=new Net.Blend();
+let originScene,pair=null;
+function setPair(m){
+ pair=m;
+ stage.classList.toggle('paired',!!pair);
+ original.hidden=$('#echoLabel').hidden=!pair;
+ put(compare,pair?'退出对照':'看它从哪来');
+ scene?.resize();
+ if(pair){
+  originScene??=new ClockArena(...original.querySelectorAll('canvas'));
+  originScene.prepare(state.map);
+  scene.reset();
  }
- return out;
+}
+function togglePair(){
+ if(!viewing||!pair&&!selected?.paired)return;
+ setPair(pair?null:selected);
+ playback(.016);
+ last=performance.now();
 }
 function highlight(i){
  const m=scores[i];if(!m)return;
- openChapter(m.round,Math.max(0,m.frame-E.HZ));focusEvent=m;
+ openChapter(m.round,Math.max(0,m.frame-E.HZ),m);
 }
 function nextScore(){
- let i=scores.findIndex(m=>m.round>chapter||m.round===chapter&&m.frame>Math.max(cursor+1,focusEvent?.frame??-1));
+ let i=scores.findIndex(m=>m.round>chapter||m.round===chapter&&m.frame>Math.max(cursor+1,selected?.frame??-1));
  highlight(Math.max(0,i));
 }
 
 function finish(){
  if(ended)return;
  if(!game)saveSeat(null);
- ended=true;scores=momentsFor(records);cancelAnimationFrame(raf);cancelInput();
+ ended=true;scores=Net.momentsFor(records,me);cancelAnimationFrame(raf);cancelInput();
  if(game){recordProgress();send({op:'state',active:false});disconnect()}
  if(state.winner===me)[523,659,784,1047].forEach((h,i)=>tone(h,.32,i*.127));
  else tone(330,.6,0,242);
@@ -535,11 +540,12 @@ function finish(){
 }
 function results(){
  cancelAnimationFrame(raf);
+ if(pair)setPair(null);selected=null;
  if(viewing){viewing=false;scene.reset();draw(.016)}
  playing=false;controls.hidden=false;replay.hidden=true;hud(state);
  const p=state.players[me],w=state.winner;
  const title=w===me?'时间主宰':p.rank===1?'并列第一':`第 ${p.rank} 名`;
- const best=scores.reduce((i,s,j)=>s.clone&&(i<0||s.points>=scores[i].points)?j:i,-1);
+ const best=scores.reduce((i,s,j)=>s.clone&&(i<0||Number(s.paired)*10+s.points>=Number(scores[i].paired)*10+scores[i].points)?j:i,-1);
  const order=[...state.players].sort((a,b)=>a.rank-b.rank);
  const rows=order.map(v=>`<div class="${v.id===me?'mine':''}"><b>${v.rank}</b><span>${label(v)}</span><strong>${v.kills}</strong><strong>${v.cores}</strong><strong>${v.erased}</strong><b>${v.score}</b></div>`).join('');
  modal(title,'finish',`<div class="stack">
@@ -554,29 +560,39 @@ function results(){
 function play(running){
  playing=running;html($('#toggle'),icon(playing?'pause':'play'));
 }
-function chapterUI(){
- focusEvent=null;$('#nextScore').hidden=!scores.length;
+function chapterUI(moment=null){
+ if(pair)setPair(null);
+ selected=focusEvent=moment;
+ compare.hidden=!moment?.paired;
+ $('#nextScore').hidden=!scores.length;
  html($('#moments'),scores.map((m,i)=>m.round!==chapter?'':`<button class="${m.clone?'fromEcho':''}" style="left:${100*m.frame/E.LENGTH}%" data-act="highlight" data-i="${i}" title="${(m.frame/E.HZ).toFixed(1)} 秒 · ${m.desc}" aria-label="${m.desc}"></button>`).join(''));
  html($('#chapters'),records.map((r,i)=>`<button data-act="chapter" data-i="${i}" title="第 ${i+1} 轮" class="${chapter===i?'on':''}" ${r.length?'':'disabled'}>${i+1}</button>`).join(''));
  put($('#rate'),rate+'×');
 }
-function openChapter(i,at=0){
+function openChapter(i,at=0,moment=null){
  if(!ended||!records[i]?.length)return;
  cancelAnimationFrame(raf);dismiss();viewing=true;chapter=i;cursor=at;scene.reset();
  controls.hidden=true;replay.hidden=false;seek.max=E.LENGTH;
- play(true);chapterUI();playback(.016);last=performance.now();
+ play(true);chapterUI(moment);playback(.016);last=performance.now();
  raf=requestAnimationFrame(frame);
 }
 function playback(dt){
  const tape=records[chapter];if(!tape.length)return;
- const i=tape.findIndex(s=>s.frame>=cursor),b=i<0?tape.at(-1):tape[i],a=i<1?null:tape[i-1];
- const s=blend.at(a,b,a?E.clamp((cursor-a.frame)/(b.frame-a.frame),0,1):1);
+ const s=Net.sample(tape,cursor,blend);
  seek.value=Math.round(cursor);put($('#playtime'),`${(cursor/E.HZ).toFixed(1)} / 10.0 s`);
- hud(s);scene.draw(s,me,dt,null,focusEvent?.src);
+ hud(s);scene.draw(s,me,dt,null,pair?.src??focusEvent?.src);
+ if(pair){
+  const source=records[pair.clone-1],past=Net.sample(source,cursor,originBlend);
+  originScene.draw(past,me,dt,null,me);
+  originScene.route(source,me,cursor);scene.route(tape,pair.src,cursor);
+  const clock=(cursor/E.HZ).toFixed(1)+' 秒';
+  put($('#originLabel'),'第 '+pair.clone+' 轮 · 本体　'+clock+'\n'+(past.bodies.some(a=>a.id===me)?'金线标出刚走过的路线':'本体暂离战场'));
+  put($('#echoLabel'),'第 '+(chapter+1)+' 轮 · 分身　'+clock+'\n'+(pair.frame/E.HZ).toFixed(1)+' 秒　'+pair.desc+(s.bodies.some(a=>a.id===pair.src)?'':'\n分身暂离战场'));
+ }
 }
 function scrub(t){
  if(!viewing)return;
- play(false);focusEvent=null;cursor=E.clamp(t,0,E.LENGTH);scene.reset();playback(.016);
+ play(false);focusEvent=null;cursor=E.clamp(t,0,E.LENGTH);scene.reset();if(pair)originScene.reset();playback(.016);
 }
 seek.addEventListener('input',()=>scrub(+seek.value));
 
@@ -607,6 +623,7 @@ function click(op,i){
   case 'resume':resume();break;
   case 'result':results();break;
   case 'highlight':if(!viewing)rate=.5;highlight(i);break;
+  case 'compare':togglePair();break;
   case 'nextScore':nextScore();break;
   case 'replay':rate=1;openChapter(records.findLastIndex(r=>r.length));break;
   case 'chapter':openChapter(i);break;
@@ -675,7 +692,7 @@ document.addEventListener('keyup',e=>{if(keys.delete(e.code))control()});
 $('textarea').oninput=e=>set('hall-notes',e.target.value);
 window.addEventListener('blur',cancelInput);
 window.addEventListener('resize',()=>{
- if(!state)return;scene.resize();tip.hidden=true;
+ if(!state)return;scene.resize();if(pair)originScene.resize();tip.hidden=true;
  if(viewing)playback(.016);else draw(.016);
 });
 document.addEventListener('visibilitychange',()=>{

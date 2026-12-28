@@ -271,3 +271,5 @@ p{font-size:14px;color:#b1c7e9;text-align:center;margin:17px auto;line-height:1.
 
 #modal section.rulebook{padding-block-start:0}
 #modal section>header{position:sticky;top:0;z-index:5;background:#12214a;padding-block:clamp(8px,1.2vh,14px);border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+
+.pilot.customPilot{border-radius:50%;filter:none}

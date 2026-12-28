@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>牧羊犬小队</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="sheep">
+<header>
+  <a href="/" class="hallReturn" id="back">‹ 返回街机厅</a>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+<section id="home">
+  <img class="cover" src="/art/sheep-cover.webp" alt="系红领巾的牧羊犬在木门前引导羊群">
+  <div class="menu">
+    <p class="eyebrow">原创馆 · 单人动作</p>
+    <h1>牧羊犬小队</h1>
+    <p class="tagline">绕到羊群后面，带它们穿过木门回家。</p>
+    <div class="seg" id="levels" role="group" aria-label="牧场"></div>
+    <div class="bestline" id="bestline"></div>
+    <div class="actions"><button class="primary" id="start">出发放牧</button></div>
+  </div>
+</section>
+<section hidden id="play">
+  <div class="hud panel">
+    <b id="name"></b><strong id="count"></strong><span id="clock"></span>
+    <button class="btn" id="pause">暂停</button>
+  </div>
+  <canvas width="1920" height="1080" tabindex="0" aria-label="放牧场，用方向键或点按控制牧羊犬"></canvas>
+  <div class="controls">
+    <button id="call">吹哨</button><button id="bark">吠叫</button>
+    <span id="tip"></span>
+  </div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">牧羊犬小队 · 玩法</h2>
+  <ul>
+    <li><strong>把羊都赶回家</strong>你控制红领巾牧羊犬。站到羊群背后朝箭头跑，羊靠近门口后会自己找路。穿门后就安全了。</li>
+    <li><strong>调整跑位</strong>点按牧场指定目标，按住拖动可连续引路，也可以按方向键或 WASD。靠得越近，羊跑得越快。黑脸羊更敏感。草垛会挡路，需要绕行。</li>
+    <li><strong>吹哨 Q · 吠叫 E</strong>吹哨让附近的羊向犬与羊圈之间聚拢 3 秒，犬会减速。吠叫让近处的羊向四周冲刺。两种口令相互打断，按钮倒数结束后可再用。</li>
+    <li><strong>争取三星</strong>在牧场标注的时间内完成得三星，用时不超过两倍得二星，之后完成得一星。没有超时失败，每关只保存最快用时。按 P 暂停。按 B 打开随手记会停表，Esc 返回后重新指定方向。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="sheet" aria-labelledby="heading">
+  <h2 id="heading"></h2><p id="result"></p>
+  <button class="primary" id="proceed"></button>
+  <button class="btn" id="restart">重开本局</button>
+  <button class="btn" id="menu">返回菜单</button>
+</dialog>
+<div id="toast" role="status"></div>
+</body></html>

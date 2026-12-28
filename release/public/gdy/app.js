@@ -29,7 +29,8 @@ const read=(key,session=false)=>{try{return (session?sessionStorage:localStorage
 const save=(key,value,session=false)=>{try{(session?sessionStorage:localStorage).setItem('gdy-'+key,value)}catch{}};
 let state=null,socket,joining,away=false,retry,pending=false;
 let audio,toastId,sound=read('sound')!=='off',fast=read('fast')==='yes';
-let face=Math.min(8,Math.max(0,Number.parseInt(read('face'),10)||0));
+let face=Number(read('face'));
+if(!ArcadePortraits.valid(face))face=0;
 let prefs={...R.rules(),size:4,fill:0};
 try{
   const s=JSON.parse(read('options'));
@@ -86,7 +87,7 @@ function homeView(){
   $('#prefs').title='牌桌设置';
 }
 function avatars(){
-  dialog('选择头像','<div id="avatars">'+Array.from({length:9},(_,i)=>btn('pickFace',C.avatar(i),face===i?'chosen':'','data-face="'+i+'" aria-label="头像 '+(i+1)+'"')).join('')+'</div>');
+  ArcadePortraits.pick(face,i=>{face=i;save('face',i);homeView()});
 }
 function setup(){
   const o=state?.opts||prefs;
@@ -299,7 +300,6 @@ function menu(){
 }
 const ops={
   close:()=>modal.close(),help:manual,avatar:avatars,setup,joinBox:()=>joinBox(),
-  pickFace:b=>{face=+b.dataset.face;save('face',face);modal.close();homeView()},
   solo:()=>enter('solo'),create:()=>enter('create'),invite,start:()=>send('start'),again:()=>send('again'),
   lobby:()=>send('lobby'),quit,chat:()=>state?.solo?$('#chat h3 button')?.click():toggleChat($('#chat').hidden),
   say:b=>send('chat',{text:b.textContent}),

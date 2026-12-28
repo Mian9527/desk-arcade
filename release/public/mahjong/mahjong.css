@@ -444,10 +444,6 @@ dialog>header{position:sticky;top:0;z-index:5;background:#0d473f;padding-block:c
 .piece.dim{cursor:not-allowed}
 body:has(#home[data-launch-scene]):before{background:none}
 @media(max-width:760px) and (orientation:portrait){
- #home[data-launch-scene]:has(>[data-launch-title]:not([hidden])):before{
-  background:linear-gradient(transparent 35%,#082826 58%),var(--cabinet-art) 78% top/auto 58dvh no-repeat!important
- }
- html[data-cabinet] #home [data-launch-title]:not([hidden]){margin-block:auto 0!important}
  .line{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
  .line strong,.line span{max-width:none}
  .line b,.line small{grid-column:4;text-align:right}
@@ -481,3 +477,25 @@ body:has(#home[data-launch-scene]):before{background:none}
 .actingBot,.resultControl{color:#ffe8a3;font-size:.85em}
 .player>small:has(.seatControl){text-align:center}
 .south .player>small:has(.seatControl){line-height:1.2}
+
+/* Keep the opening illustration clear of the entry card on narrow screens. */
+@media (orientation:portrait) and (max-width:880px){
+ html[data-cabinet=mahjong] #home[data-launch-scene]::before{
+  --cover-height:min(75vw,42dvh);
+  background:linear-gradient(to bottom,transparent 86%,#082826) center 44px/100% var(--cover-height) no-repeat,
+   var(--cabinet-art) center 44px/auto var(--cover-height) no-repeat,#082826!important;
+ }
+ html[data-cabinet=mahjong] #home[data-launch-scene]>.launch[data-launch-title]:not([hidden]){
+  inset-block:calc(44px + min(70vw,38dvh)) 14px!important;
+  max-height:calc(100dvh - 58px - min(70vw,38dvh))!important;
+ }
+}
+@media (orientation:landscape) and (max-height:540px){
+ html[data-cabinet=mahjong] #home[data-launch-scene]>.launch[data-launch-title]:not([hidden]){
+  font-size:14px!important;inset-block:46px 8px!important;max-height:calc(100dvh - 54px)!important;
+ }
+ html[data-cabinet=mahjong] #home[data-launch-scene]>.launch[data-launch-title]::before{
+  font-size:25px!important;margin-bottom:7px!important;
+ }
+ html[data-cabinet=mahjong] #home[data-launch-scene] #solo{margin-block:.55em}
+}

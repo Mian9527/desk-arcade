@@ -159,8 +159,20 @@ const entries=[
   ['pawpark','汪汪骰乐园','宠物骰子','斑纹游园','table','original'],
   ['yacht','快艇骰子','五骰计分','同步掷骰','table','classic',null,'游艇骰子 潜艇骰子 Yacht Dice'],
   ['highrise','危楼承包商','建筑博弈','吊装高楼','strategy','original'],
-  ['indigo','青靛坊','染坊工序','抢缸交单','strategy','original',null,'靛缸次第 染坊 蓝染'],
+  ['indigo','青靛坊','染坊对弈','一缸双单','strategy','original',null,'靛缸次第 染坊 蓝染 单人挑战 一缸双单'],
   ['bigtwo','大老二','港式扑克','粤语牌桌','table','regional','cards','dle big two 香港 锄大D 锄大地 粤语 联机 多人 黑桃2'],
+  ['flood','洪峰之前','救援策略','开闸救援','strategy','original'],
+  ['museum','闭馆疑云','合作推理','调查失窃案','puzzle','original'],
+  ['pottery','陶轮物语','拉坯塑形','指尖制陶','sim','original'],
+  ['lander','月背着陆','航天驾驶','反推软着陆','action','original'],
+  ['papercut','窗花小铺','折纸镂刻','折剪成花','puzzle','original'],
+  ['glyph','偏旁工坊','汉字拆合','拆字成句','puzzle','original'],
+  ['sheep','牧羊犬小队','群体驱赶','赶羊入圈','action','original'],
+  ['fireworks','花火剧场','烟花编排','点亮夜空','sim','original'],
+  ['reef','珊瑚潮汐','生态演化','育礁迎潮','strategy','original'],
+  ['rigging','风筝解线师','绳网解谜','移桩解线','puzzle','original'],
+  ['ascent','绝壁攀登','四肢攀岩','换手登顶','sport','original'],
+  ['clockbot','发条远行','程序规划','编程探路','strategy','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));

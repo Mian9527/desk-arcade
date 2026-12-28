@@ -166,7 +166,7 @@ window.MJTiles=(()=>{
   [...'梅兰竹菊'].forEach((name,i)=>faces.set(name,illustrated(name,'#20457b',gentlemen[i])));
   const tile=(t,extra='')=>'<span class="tile '+extra+'" data-face="'+t+'" role="img" aria-label="'+R.name(t)+'" title="'+R.name(t)+'">'+images[t]+'</span>';
   const back='<span class="tile back"></span>';
-  const avatar=i=>'<span class="avatar" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%"></span>';
+  const avatar=i=>globalThis.ArcadePortraits?.html(i)??'<span class="avatar" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%"></span>';
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
   const face=name=>faces.get(name)??esc(name);
   return {tile,back,avatar,esc,face};

@@ -1,0 +1,15 @@
+#portraitLibrary{color-scheme:dark;position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(448px,94vw,78dvh);min-width:min(308px,94vw);height:fit-content;max-height:94dvh;overflow:auto;padding:clamp(12px,2.6vh,24px);border:1px solid #ab8c55;border-radius:22px;background:linear-gradient(145deg,#17384a,#0b1929);color:#fff7db;font:16px/1.3 system-ui,sans-serif;box-shadow:0 18px 70px #0008;text-align:left}
+#portraitLibrary::backdrop{background:#040b17a8}
+#portraitLibrary :is(button,select){box-sizing:border-box;position:static;min-width:0;min-height:0;width:auto;height:auto;aspect-ratio:auto;padding:0;margin:0;border:1px solid #ffffff24;border-radius:12px;background:#ffffff0c;color:inherit;font:inherit;cursor:pointer;box-shadow:none;transform:none;letter-spacing:normal}
+#portraitLibrary :is(button,select):focus-visible{outline:3px solid #7ce6fa;outline-offset:1px}
+#portraitLibrary .portraitTitle,#portraitLibrary .portraitNav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#portraitLibrary .portraitTitle strong{font-size:21px}
+#portraitLibrary small{color:#b4cbd5}
+#portraitLibrary .portraitTitle button{margin-left:auto}
+#portraitLibrary :is(.portraitNav,.portraitTitle) button{display:grid;place-content:center;flex:none;width:40px;height:40px;font-size:26px}
+#portraitLibrary select{flex:1;text-align:center;height:40px;background:#203f51;padding:0 6px}
+#portraitLibrary .portraitGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#portraitLibrary .portraitGrid button{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px;padding:6px 2px;font-size:clamp(12px,1.7vh,14px);white-space:nowrap}
+#portraitLibrary .portraitThumb{display:block;width:min(85%,11dvh);aspect-ratio:1;border-radius:50%}
+#portraitLibrary button:hover{background:#ffffff20}
+#portraitLibrary button[aria-pressed=true]{border-color:#ffd67b;background:#ffc65c24;color:#ffd67b;box-shadow:inset 0 0 0 1px #ffd67b}

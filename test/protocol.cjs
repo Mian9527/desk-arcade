@@ -203,3 +203,68 @@ for(const id of ['office','cart','parcel'])test(id+' 等待区离线标记和开
   c.send('leave');await c.next('gone');
   a.send('leave');await a.next('gone');
 });
+
+for(const id of ['arena','auction'])test(id+' 统一协议保留名片头像、角色选择和回座凭据',async t=>{
+  const a=await peer(t,id);
+  a.send('hello');const guest=await a.next('user');await a.next('gone');
+  a.send('portrait',{portrait:134});
+  assert.equal((await a.next('user')).portrait,134);
+  const face=id==='auction'?8:2;
+  if(id==='auction'){
+    a.send('merchant',{face:9});await a.next('error');
+    a.send('merchant',{face});
+    const merchant=await a.next('user');
+    assert.equal(merchant.face,face);
+    assert.equal(merchant.portrait,null);
+    a.send('portrait',{portrait:134});
+    assert.equal((await a.next('user')).face,face);
+  }
+  a.send('bind',{name:'像'+run,face});
+  const bound=await a.next('user',m=>m.bound);
+  assert.equal(bound.portrait,134);
+  assert.equal(bound.face,face);
+  if(id==='arena')assert.ok(bound.key&&bound.link&&bound.key!==bound.link&&guest.link!==bound.link);
+  a.send('portrait',{portrait:135});await a.next('error');
+  a.send('portrait',{portrait:0});
+  const changed=await a.next('user');
+  assert.equal(changed.portrait,0);
+  assert.ok(changed.key===bound.key&&changed.link===bound.link);
+  a.send('create');
+  const room=await a.next('room');
+  assert.equal(room.members[room.me].portrait,0);
+  assert.equal(room.members[room.me].face,face);
+  a.send('portrait',{portrait:1});await a.next('error');
+  if(id==='arena'){
+    const profile=await peer(t,id);
+    profile.send('hello',{key:bound.key});
+    assert.equal((await profile.next('user')).portrait,0);
+    await profile.next('gone');
+    assert.equal(profile.queued('room'),0);
+  }
+  const b=await peer(t,id);
+  b.send('resume',{ticket:bound.link||bound.key});
+  assert.equal((await b.next('user')).portrait,0);
+  assert.equal((await b.next('room')).code,room.code);
+  b.send('leave');await b.next('gone');
+});
+
+test('王旗统一协议只在单人守桥战役使用固定设置',async t=>{
+  const a=await peer(t,'banner');
+  const {command}=require('../release/public/room-protocol.js');
+  const opts={name:'领主',campaign:'bridge',gold:1200,mode:'teams'};
+  const solo=command('banner',{op:'solo',...opts});
+  a.send(solo.op,solo);
+  const battle=await a.next('room');
+  assert.equal(battle.phase,'play');
+  assert.equal(battle.code,'');
+  assert.ok(battle.game.bridge);
+  assert.equal(battle.opts.gold,300);
+  a.send('leave');await a.next('gone');
+  const create=command('banner',{op:'create',...opts});
+  a.send(create.op,create);
+  const lobby=await a.next('room');
+  assert.match(lobby.code,/^\d{4}$/);
+  assert.equal(lobby.opts.gold,1200);
+  assert.equal(lobby.opts.campaign,undefined);
+  a.send('leave');await a.next('gone');
+});

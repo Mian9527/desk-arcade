@@ -39,11 +39,9 @@ body.highrise{--scene:url(/art/highrise-cover.webp);--accent:#39bba8}
 .films input{width:100%;min-height:44px}
 .films select{max-width:70%}
 #field.site .yard svg{height:44dvh}
-@keyframes tip{30%{transform:rotate(8deg)}100%{transform:translateY(140px) rotate(var(--spin));opacity:0}}
 @keyframes rock{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
 @keyframes hoist{0%{transform:translate(0,0)}85%{transform:translate(var(--dx),var(--dy))}94%{transform:translate(var(--dx),calc(var(--dy) - .22px))}100%{transform:translate(var(--dx),var(--dy))}}
 @media(prefers-reduced-motion:no-preference){
- .site .crash{animation:tip .78s ease-in both}
  .site .sway{animation:rock .65s ease-in-out infinite alternate}
  .site .drop{animation:hoist .45s ease-in both}
 }
@@ -65,3 +63,5 @@ body.highrise{--scene:url(/art/highrise-cover.webp);--accent:#39bba8}
 .highrise:has(#play:not([hidden]))::before{display:none}
 .highrise #site{width:min(100%,1050px)}
 .site .crane button:last-child{min-width:clamp(76px,12vw,190px)}
+.site .retry,.site summary{margin:10px 5px 0;background:#163751;color:#ffdc95;border:1px solid #ffffff38;padding:10px 16px;min-height:44px;border-radius:12px;cursor:pointer}
+.site details p{margin:8px auto;line-height:1.6}

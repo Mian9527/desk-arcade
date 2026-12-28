@@ -40,6 +40,86 @@ html[data-cabinet] [data-launch-title]:not([hidden]){
   font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif!important;text-align:left!important;
   scrollbar-width:thin;scrollbar-color:#65988c transparent;overscroll-behavior:contain;
 }
+/* Keep the tile and the choices visible on the local rules screen too. */
+html:is(
+  [data-cabinet=hebei],
+  [data-cabinet=qilu],
+  [data-cabinet=jinma],
+  [data-cabinet=zhongyuan],
+  [data-cabinet=hainan],
+  [data-cabinet=guangxi],
+  [data-cabinet=hefei],
+  [data-cabinet=northwest],
+  [data-cabinet=ximah],
+  [data-cabinet=yunma],
+  [data-cabinet=guima],
+  [data-cabinet=ganma],
+  [data-cabinet=fuma],
+  [data-cabinet=dongma],
+  [data-cabinet=tianma],
+  [data-cabinet=beima],
+  [data-cabinet=shangma],
+  [data-cabinet=nanjing],
+  [data-cabinet=hangma],
+  [data-cabinet=wuhan],
+  [data-cabinet=changma],
+  [data-cabinet=twmah],
+  [data-cabinet=hkmah],
+  [data-cabinet=guangma],
+  [data-cabinet=mcr]
+){
+  & [data-launch-scene]:has(>[data-launch-title]:not([hidden])){
+    /* The original poster stays in the layout behind the full-screen painting. */
+    & > :is(.poster,.art,.scene,.painting,.hero):not([data-launch-title]):not(:has(button,input,select,a)){
+      opacity:0;pointer-events:none
+    }
+  }
+  @media (max-width:880px) and (orientation:portrait){
+    --tile-top:clamp(56px,7.5dvh,82px);
+    --tile-height:min(75vw,33dvh);
+    & [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+      background:#042221 var(--cabinet-art) center var(--tile-top)/auto var(--tile-height) no-repeat!important
+    }
+    & [data-launch-scene]>[data-launch-title]:not([hidden]){
+      --tile-start:calc(var(--tile-top) + var(--tile-height) + 5px);
+      inset:var(--tile-start) auto 12px max(16px,(100vw - 460px)/2)!important;
+      width:min(460px,100vw - 32px)!important;max-height:calc(100dvh - var(--tile-start) - 12px)!important
+    }
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    --launch-left:3vw;--launch-width:min(376px,max(310px,41vw));
+    & [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+      --tile-width:min(74vw,133.334dvh);
+      background:linear-gradient(90deg,#042221 calc(100vw - var(--tile-width)),transparent calc(100vw - var(--tile-width)*.77)),
+        #042221 var(--cabinet-art) right center/var(--tile-width) auto no-repeat!important
+    }
+  }
+}
+html:is([data-cabinet=hefei],[data-cabinet=fuma]) [data-launch-scene]:has(>[data-launch-title]:not([hidden])){
+  /* A translated parent would clip the fixed cover and start buttons. */
+  animation:none!important
+}
+@media (orientation:landscape) and (min-height:561px){
+  html[data-cabinet=guima] [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+    background:linear-gradient(90deg,#042221 14%,transparent 34%),#042221 var(--cabinet-art) right bottom/min(86vw,155dvh) auto no-repeat!important
+  }
+  html[data-cabinet=fuma] [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{background-position:center,63% 85%!important}
+  html:is(
+    [data-cabinet=dongma],
+    [data-cabinet=tianma],
+    [data-cabinet=beima],
+    [data-cabinet=shangma],
+    [data-cabinet=hangma],
+    [data-cabinet=wuhan],
+    [data-cabinet=changma],
+    [data-cabinet=twmah],
+    [data-cabinet=guangma]
+  ) [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+    --tile-width:min(86vw,133.334dvh);
+    background:linear-gradient(90deg,#042221 calc(100vw - var(--tile-width)),transparent calc(100vw - var(--tile-width)*.77)),
+      #042221 var(--cabinet-art) right center/auto 100% no-repeat!important
+  }
+}
 html[data-cabinet] [data-launch-title]::before{
   content:attr(data-launch-title)!important;display:block!important;position:static!important;
   font:900 clamp(32px,3vw,48px)/1.2 KaiTi,STKaiti,serif!important;color:#ffe29c!important;
@@ -117,4 +197,193 @@ html[data-cabinet=redten] .lodge .launch{flex-wrap:wrap;padding:10px 0}
 html[data-cabinet] [data-launch-title] h1{
   position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;
   width:1px!important;height:1px!important;padding:0!important;margin:0!important;
+}
+/* 有独立开始菜单的旧作，仅在封面和初始菜单同时可见时分开布局。 */
+@media(max-width:700px) and (orientation:portrait){
+ html:is([data-cabinet=minesweeper],[data-cabinet=sokoban],[data-cabinet=merge],[data-cabinet=pingpong],
+         [data-cabinet=huarong],[data-cabinet=highrise],[data-cabinet=fog],[data-cabinet=gdy],
+         [data-cabinet=banner],[data-cabinet=puffer],[data-cabinet=echo],[data-cabinet=parcel],
+         [data-cabinet=cart],[data-cabinet=office],[data-cabinet=tanks],[data-cabinet=arena],
+         [data-cabinet=auction],[data-cabinet=spider],[data-cabinet=freecell],[data-cabinet=bigtwo],
+         [data-cabinet=orbit],[data-cabinet=glide],[data-cabinet=ricochet],[data-cabinet=harvest],
+         [data-cabinet=convoy],[data-cabinet=beacon],[data-cabinet=prism],[data-cabinet=sushi],
+         [data-cabinet=abyss],[data-cabinet=brass],[data-cabinet=dice],[data-cabinet=shadow],
+         [data-cabinet=grapple],[data-cabinet=rally],[data-cabinet=angler],[data-cabinet=delta],
+         [data-cabinet=mill],[data-cabinet=elixir],[data-cabinet=twins],[data-cabinet=curling],
+         [data-cabinet=sail],[data-cabinet=colony],[data-cabinet=club],[data-cabinet=cadence],
+         [data-cabinet=bazaar],[data-cabinet=signal],[data-cabinet=safari],[data-cabinet=fable],
+         [data-cabinet=stack],[data-cabinet=xiangqi],[data-cabinet=weiqi],[data-cabinet=shogi],
+         [data-cabinet=gomoku],[data-cabinet=oware],[data-cabinet=ur],[data-cabinet=pegs],
+         [data-cabinet=hanoi],[data-cabinet=dots],[data-cabinet=klondike],[data-cabinet=hearts],
+         [data-cabinet=cribbage],[data-cabinet=pool],[data-cabinet=tenpin],[data-cabinet=golf],
+         [data-cabinet=baseball],[data-cabinet=volley],[data-cabinet=tennis],[data-cabinet=hoops],
+         [data-cabinet=slalom],[data-cabinet=boxing],[data-cabinet=canopy],[data-cabinet=lantern],
+         [data-cabinet=cavern],[data-cabinet=cascade],[data-cabinet=nonogram],[data-cabinet=latin],
+         [data-cabinet=knight],[data-cabinet=nim],[data-cabinet=domino],[data-cabinet=gin],
+         [data-cabinet=whist],[data-cabinet=eights],[data-cabinet=holdem],[data-cabinet=anqi],
+         [data-cabinet=feiqi],[data-cabinet=douqi],[data-cabinet=junqi],[data-cabinet=sihuse],
+         [data-cabinet=tianjiu],[data-cabinet=dazi],[data-cabinet=zipai],[data-cabinet=paohuzi],
+         [data-cabinet=twentyfour],[data-cabinet=fiftyone],[data-cabinet=shangyou],[data-cabinet=zhengfen],
+         [data-cabinet=qianfen],[data-cabinet=zhaojia],[data-cabinet=shisanzhang],[data-cabinet=paoyao],
+         [data-cabinet=wakeng],[data-cabinet=sandayi],[data-cabinet=wsk],[data-cabinet=redten],
+         [data-cabinet=pengyou],[data-cabinet=chao],[data-cabinet=gongzhu],[data-cabinet=chudi],
+         [data-cabinet=daban],[data-cabinet=dgg],[data-cabinet=baohuang],[data-cabinet=gouji],
+         [data-cabinet=shuangkou],[data-cabinet=pdk],[data-cabinet=tractor],[data-cabinet=guandan],
+         [data-cabinet=doudizhu],[data-cabinet=matchthree],[data-cabinet=reversi],[data-cabinet=fourline],
+         [data-cabinet=zhajinhua],[data-cabinet=douniu],[data-cabinet=snake],[data-cabinet=rainbow],
+         [data-cabinet=hexland],[data-cabinet=planes],[data-cabinet=accord],[data-cabinet=probe],
+         [data-cabinet=colorcode],[data-cabinet=captain],[data-cabinet=spy],[data-cabinet=pawpark])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
+  --art-h:min(27dvh,62vw);
+  --art-gap:clamp(56px,8dvh,72px);
+  &::before{
+   background:linear-gradient(#072429,transparent 6%,transparent 94%,#062426) 50% var(--art-gap)/100% var(--art-h) no-repeat,
+              var(--cabinet-art) 68% var(--art-gap)/auto var(--art-h) no-repeat,
+              linear-gradient(#09252a,#032120)!important
+  }
+  & > [data-launch-title]:not([hidden]){
+   inset:calc(var(--art-gap) + var(--art-h) + 4px) auto 12px var(--launch-left)!important;
+   max-height:calc(100dvh - var(--art-gap) - var(--art-h) - 16px)!important;
+   margin-top:0!important;padding:12px 16px!important;gap:8px!important;
+   &::before{font-size:29px!important;margin-bottom:4px!important}
+  }
+ }
+}
+/* 工位躲猫猫的原有装饰层会叠在窄屏主画上。 */
+@media(max-width:700px) and (orientation:portrait){
+ html[data-cabinet=office] #home[data-launch-scene]:not([hidden]):has(> .menu[data-launch-title]:not([hidden])) > .art{
+  background-image:none
+ }
+}
+/* 短横屏留出顶部工具栏和右侧主画；仅限相应的初始菜单。 */
+@media(orientation:landscape) and (max-height:560px) and (max-width:1130px){
+ html:is([data-cabinet=puffer],[data-cabinet=cart],[data-cabinet=gdy],[data-cabinet=echo],
+         [data-cabinet=fable],[data-cabinet=hoops],[data-cabinet=douqi],[data-cabinet=redten],
+         [data-cabinet=freecell],[data-cabinet=harvest],[data-cabinet=abyss],[data-cabinet=brass],
+         [data-cabinet=dice],[data-cabinet=shadow],[data-cabinet=rally],[data-cabinet=angler],
+         [data-cabinet=twins],[data-cabinet=curling],[data-cabinet=club],[data-cabinet=gomoku],
+         [data-cabinet=pegs],[data-cabinet=hanoi],[data-cabinet=hearts],[data-cabinet=baseball],
+         [data-cabinet=lantern],[data-cabinet=knight],[data-cabinet=domino],[data-cabinet=gin],
+         [data-cabinet=whist],[data-cabinet=eights],[data-cabinet=holdem],[data-cabinet=tianjiu],
+         [data-cabinet=dazi],[data-cabinet=twentyfour],[data-cabinet=fiftyone],[data-cabinet=zhengfen],
+         [data-cabinet=qianfen],[data-cabinet=zhaojia],[data-cabinet=shisanzhang],[data-cabinet=paoyao],
+         [data-cabinet=wsk],[data-cabinet=pengyou],[data-cabinet=chao],[data-cabinet=gongzhu],
+         [data-cabinet=chudi],[data-cabinet=daban],[data-cabinet=dgg],[data-cabinet=gouji],
+         [data-cabinet=shuangkou],[data-cabinet=tractor],[data-cabinet=guandan],[data-cabinet=doudizhu],
+         [data-cabinet=matchthree],[data-cabinet=reversi],[data-cabinet=fourline],[data-cabinet=douniu],
+         [data-cabinet=accord],[data-cabinet=colorcode])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){
+  --launch-width:min(calc(100vw - 32px),clamp(320px,45vw,376px));
+  --launch-left:clamp(10px,2.5vw,28px);
+  --art-width:min(148dvh,calc(100vw - var(--launch-left) - var(--launch-width) + 6vw));
+  --art-height:calc(var(--art-width)*941/1672);
+  &::before{
+   background:
+    linear-gradient(90deg,#061d29,transparent 14%) 100% 57%/var(--art-width) var(--art-height) no-repeat,
+    linear-gradient(#061d29,transparent 5%,transparent 95%,#061d29) 100% 57%/var(--art-width) var(--art-height) no-repeat,
+    var(--cabinet-art) 100% 57%/var(--art-width) auto no-repeat,
+    #061d29!important
+  }
+  & > [data-launch-title]:not([hidden]){
+   gap:6px!important;padding:12px 14px!important;
+   &::before{font-size:28px!important;margin-bottom:5px!important}
+  }
+ }
+}
+/* 时间分身有两个相隔较远的角色，桌面端让整个追逐路线露出。 */
+@media(min-width:900px) and (min-height:561px){
+ html[data-cabinet=echo] #home[data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{
+  --art-width:calc(107vw - var(--launch-left) - var(--launch-width));
+  --art-height:calc(var(--art-width)*941/1672);
+  background:
+   linear-gradient(90deg,#061d29,transparent 14%) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   linear-gradient(#061d29,transparent 8%,transparent 92%,#061d29) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   var(--cabinet-art) 100% 50%/var(--art-width) auto no-repeat,
+   #061d29!important
+ }
+}
+
+/* 单人入口的装饰图或过渡动画会盖住固定封面，保留原菜单与顶栏的更高层级。 */
+@media(max-width:700px) and (orientation:portrait), (orientation:landscape) and (max-height:560px) and (max-width:1130px){
+ html:is([data-cabinet=knight],[data-cabinet=eights],[data-cabinet=tianjiu],[data-cabinet=paohuzi],
+         [data-cabinet=zhaojia],[data-cabinet=shisanzhang],[data-cabinet=chao],[data-cabinet=gongzhu],
+         [data-cabinet=dgg],[data-cabinet=guandan],[data-cabinet=zhengfen],[data-cabinet=chudi],
+         [data-cabinet=tractor])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){animation:none!important}
+ html:is([data-cabinet=angler],[data-cabinet=ur],[data-cabinet=golf],[data-cabinet=baseball],
+         [data-cabinet=volley],[data-cabinet=hoops],[data-cabinet=lantern],[data-cabinet=feiqi],
+         [data-cabinet=tianjiu],[data-cabinet=paohuzi],[data-cabinet=zhengfen],[data-cabinet=zhaojia],
+         [data-cabinet=sandayi],[data-cabinet=pengyou],[data-cabinet=chao],[data-cabinet=gongzhu],
+         [data-cabinet=chudi],[data-cabinet=dgg],[data-cabinet=pdk],[data-cabinet=tractor],
+         [data-cabinet=guandan],[data-cabinet=hearts],[data-cabinet=tenpin],[data-cabinet=shisanzhang],
+         [data-cabinet=eights])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
+}
+
+/* 桌面单人菜单的过渡动画会改变固定定位的参照框，部分独立插图也会叠在主画上。 */
+@media(min-width:900px) and (min-height:561px){
+ html:is([data-cabinet=eights],[data-cabinet=shisanzhang],[data-cabinet=zhaojia],[data-cabinet=chao])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden])){animation:none!important}
+ html:is([data-cabinet=eights],[data-cabinet=shisanzhang],[data-cabinet=zhaojia],[data-cabinet=chao],
+         [data-cabinet=gongzhu],[data-cabinet=hearts],[data-cabinet=lantern],[data-cabinet=pengyou],
+         [data-cabinet=tenpin],[data-cabinet=golf],[data-cabinet=baseball],
+         [data-cabinet=volley],[data-cabinet=hoops],[data-cabinet=feiqi],[data-cabinet=paohuzi],
+         [data-cabinet=zhengfen],[data-cabinet=sandayi],[data-cabinet=chudi],[data-cabinet=dgg],
+         [data-cabinet=tractor],[data-cabinet=guandan])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
+ html:is([data-cabinet=wsk],[data-cabinet=tractor])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{
+  --art-width:min(75vw,calc(111vw - var(--launch-left) - var(--launch-width)));
+  --art-height:calc(var(--art-width)*941/1672);
+  background:
+   linear-gradient(90deg,#061d29,transparent 14%) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   linear-gradient(#061d29,transparent 5%,transparent 95%,#061d29) 100% 50%/var(--art-width) var(--art-height) no-repeat,
+   var(--cabinet-art) 100% 50%/var(--art-width) auto no-repeat,
+   #061d29!important
+ }
+}
+html:is([data-cabinet=holdem],[data-cabinet=nonogram],[data-cabinet=sushi],[data-cabinet=cascade],
+        [data-cabinet=knight],[data-cabinet=gouji])
+ [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{z-index:2!important}
+
+/* 孔明棋首页的演示盘全部禁用。选局、对局、回放、暂停不受影响。 */
+html[data-cabinet=pegs] body[data-page=home] main[data-launch-scene]:has(> #home[data-launch-title]:not([hidden])):has(> #table #board button:disabled):not(:has(> #table #board button:enabled))::before{
+ z-index:2!important
+}
+@media(orientation:landscape) and (max-height:600px){
+ html[data-cabinet=cadence] #menu[data-launch-scene]:not([hidden]) > .hero[data-launch-title]:not([hidden]) .row:has(.kicker){
+  position:static
+ }
+}
+@media(orientation:landscape) and (min-width:620px) and (max-height:540px){
+ html[data-cabinet=feiqi] #menu[data-launch-scene]:not([hidden]) > .settings[data-launch-title]:not([hidden]) #start{
+  position:static;box-shadow:0 4px #902d24
+ }
+}
+
+/* 保留静态单人菜单的浅色按钮。仅调整未选、可操作项继承的浅色文字。 */
+[data-launch-scene]:not([hidden]) > [data-launch-title]:not([hidden]){
+ html[data-cabinet=glide] & .modes button:enabled[aria-pressed=false],
+ html[data-cabinet=junqi] & #modes button:enabled[aria-pressed=false],
+ html[data-cabinet=delta] & button:enabled:is(#long,#stories),
+ html[data-cabinet=sushi] & button.book:enabled[data-do=book],
+ html[data-cabinet=angler] & button:enabled[data-do=season],
+ html[data-cabinet=xiangqi] & button:enabled:is(#pair,#puzzle,#trail),
+ html[data-cabinet=twentyfour] & button:enabled:not(.picked):is([data-act^="rule-"],[data-act^="pace-"],[data-act=race],[data-act=table]){
+  color:#0b2325
+ }
+ html[data-cabinet=twentyfour] & button.link:enabled[data-act=custom]{color:#9ce6d9}
+}
+
+/* 锄大地单人首屏为右上聊天按钮留出飞牌右缘。 */
+@media(max-width:700px) and (orientation:portrait){
+ html[data-cabinet=chudi] [data-launch-scene]:not([hidden]):has(> [data-launch-title]:not([hidden]))::before{
+  --art-width:min(calc(100vw - 22px),calc(var(--art-h)*1672/941));
+  --art-height:calc(var(--art-width)*941/1672);
+  background:
+   linear-gradient(90deg,transparent 93%,#062426) left 0 top var(--art-gap)/var(--art-width) var(--art-height) no-repeat,
+   linear-gradient(#072429,transparent 6%,transparent 94%,#062426) left 0 top var(--art-gap)/var(--art-width) var(--art-height) no-repeat,
+   var(--cabinet-art) left 0 top var(--art-gap)/var(--art-width) auto no-repeat,
+   #062426!important
+ }
 }

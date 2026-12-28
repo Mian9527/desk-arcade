@@ -6,7 +6,7 @@ let room,ws,retry,away=false,bySuit=false,toast,ctx,source;
 const modes={brief:'精简',all:'完整',off:'关闭'};
 let mode=['all','off'].includes(localStorage.bigtwoSound)?localStorage.bigtwoSound:'brief';
 let face=Number(localStorage.bigtwoFace)||0;
-if(!Number.isInteger(face)||face<0||face>8)face=0;
+if(!ArcadePortraits.valid(face))face=0;
 const announce=createAnnouncer();
 const sound=$('#sound');
 function unlock(){
@@ -44,10 +44,6 @@ $('#panel').onclick=e=>{
   if(b.dataset.mode){
     mode=localStorage.bigtwoSound=b.dataset.mode;
     cue++;source?.stop();label();unlock();
-  }else if(b.dataset.face){
-    face=Number(b.dataset.face);
-    localStorage.bigtwoFace=face;
-    $('#portrait').innerHTML=Cards.avatar(face);
   }else return;
   $('#panel').close();
 };
@@ -271,8 +267,9 @@ $('#roomBar').onclick=app.onclick=e=>{
   }
   const op=b.dataset.op;
   if(!room){
-    if(op==='avatar')return panel('<h2>选择头像</h2><div class="avatars">'+
-      Array.from({length:9},(_,i)=>`<button data-face="${i}" aria-label="头像 ${i+1}" aria-pressed="${i===face}">${Cards.avatar(i)}</button>`).join('')+'</div>');
+    if(op==='avatar')return ArcadePortraits.pick(face,i=>{
+      face=i;localStorage.bigtwoFace=i;$('#portrait').innerHTML=Cards.avatar(i);
+    });
     if(op==='joinBox')return joinBox();
     const name=$('#nick').value.trim();
     localStorage.bigtwoNick=name;

@@ -9,7 +9,7 @@ const Cards=(()=>{
   ];
   const icons=['♠','♥','♣','♦'];
   const portrait=(i,tag)=>'<'+tag+' aria-hidden="true" class="avatar" style="background-position:'+(i%3*50)+'% '+(Math.floor(i/3)*50)+'%"></'+tag+'>';
-  const avatar=i=>portrait(i,'span');
+  const avatar=i=>globalThis.ArcadePortraits?.html(i)??portrait(i,'span');
   const ink=(id)=>id%2?'red':'black';
   function suit(id,x,y,scale,down=false){
     return '<path transform="translate('+x+' '+y+') scale('+scale+' '+(down?-scale:scale)+')" d="'+paths[id%4]+'"/>';

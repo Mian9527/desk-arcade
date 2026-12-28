@@ -1,0 +1,75 @@
+#route{font:inherit;color:#fff3ce;background:#092333eb;border:1px solid #bc9f6c;border-radius:12px;padding:12px}
+#record{color:#ffda97}
+.ascent :focus-visible{outline:3px solid #7efff0;outline-offset:2px}
+.ascent:has(#play:not([hidden])) main{max-width:1420px;padding:0 14px}
+#play{gap:10px}
+#play .hud{gap:6px;padding:8px 14px}
+#name{color:#ffda87}
+#cliff{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,370px);border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#163642,#081d2b);border:1px solid #568197;box-shadow:0 20px 42px #0005}
+#wall{width:100%;height:min(78dvh,calc(100dvh - 180px),900px);min-height:480px;align-self:stretch;touch-action:manipulation;cursor:pointer}
+#controls{display:grid;align-content:center;gap:20px;padding:22px}
+#controls>div{display:flex;gap:6px;align-items:center}
+#controls button{flex:1;white-space:nowrap;padding:10px 2px;font-size:16px;min-height:46px;font-weight:bold}
+#controls button:not(.primary){background:#235062;border:1px solid #558193;border-radius:11px}
+#controls button[aria-pressed=true]{background:#aef3df;color:#0c3344;border-color:white}
+#controls button:disabled{opacity:.45;cursor:default}
+#controls button:hover:enabled{filter:brightness(1.15)}
+#controls #grip{flex:1.8}
+#controls #grip.danger{background:#ff937e}
+.gauge{justify-content:space-between}
+#bar{accent-color:#65efcd;width:63%}
+#hint{margin:0;min-height:4.7em;color:#ffdf99;white-space:pre-line}
+#controls small{color:#b4c9d6}
+#result{width:min(380px,92vw);text-align:center;color:white;background:#0d2938;border:1px solid #7394a4;border-radius:20px;padding:24px}
+#result::backdrop{background:#021321aa;backdrop-filter:blur(4px)}
+#result h2{color:#ffda87}
+#result button{width:100%;margin-top:9px}
+@media(max-width:760px),(max-height:640px){
+ .ascent:has(#play:not([hidden])) main{padding:0 6px}
+ .ascent header{padding:6px 8px}
+ #play .hud{padding:4px 8px;font-size:13px}
+ #play{gap:4px}
+ #controls{padding:10px;gap:8px}
+ #controls button{min-height:44px;font-size:14px;padding:6px 1px}
+ #controls small{display:none}
+ #hint{font-size:14px;min-height:3.2em}
+ #cliff{grid-template-columns:1fr 280px}
+ #wall{height:calc(100dvh - 122px);min-height:260px}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #cliff{grid-template-columns:100%}
+ #wall{height:min(calc(100dvh - 382px),117vw);min-height:290px}
+ #controls{gap:6px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #home{display:grid;grid-template-columns:1fr 1fr;max-width:none}
+ #home .menu{gap:4px}
+ #home .tagline,#home label{display:none}
+ #home h1{font-size:32px}
+ #controls{gap:4px;padding:5px 10px}
+ #wall{min-height:254px}
+}
+/* 右侧金色抓点靠近上沿，避开顶部的音效与玩法。 */
+@media(orientation:portrait) and (max-width:760px){
+  html[data-cabinet=ascent] #home[data-launch-scene]::before{
+    --art-height:clamp(56.3dvw,52dvh,115dvw);
+    --art-top:59px;
+    --art-end:calc(var(--art-top) + var(--art-height));
+    background:linear-gradient(#102536 var(--art-top),transparent calc(var(--art-top) + 18px),transparent calc(var(--art-end) - 72px),#102536 var(--art-end)),
+      var(--cabinet-art) 100% var(--art-top)/auto var(--art-height) no-repeat,#102536!important
+  }
+  html[data-cabinet=ascent] #home .menu[data-launch-title]{
+    inset-block:auto max(38px,env(safe-area-inset-bottom))!important;
+    max-height:56dvh!important;gap:12px!important
+  }
+}
+/* 矮横屏露出图片上沿的金色握点，顶栏按钮放在左侧菜单上方。 */
+@media(orientation:landscape) and (max-height:560px){
+  html[data-cabinet=ascent] #home[data-launch-scene]::before{
+    background-position:center,right top!important
+  }
+  body.ascent:has(#home:not([hidden])) header{
+    justify-content:flex-start;
+    padding:max(14px,env(safe-area-inset-top)) 4dvw 4px
+  }
+}

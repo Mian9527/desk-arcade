@@ -76,6 +76,7 @@ let panel='',scene=null,game=null,state=null,me=0,ws=null,host=false,turn=0;
 let paused=false,last=0,rest=0,shown=0,rendered=null,logs=[],raf=0,resultSaved=false,record=false;
 let latest=0,frames=0,frameCost=0,prevCount='',roomCode='';
 const keys=new Set();
+let review,segments=[];
 function modal(title,name,content,close='home',wide=false){
  panel=name;home.inert=true;race.inert=true;veil.hidden=false;dialog.dataset.screen=name;dialog.className=wide?'wide':'';
  dialog.innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${close?`<button class="glass square" aria-label="关闭" data-act="${close}">${icon('close')}</button>`:''}</div>${content}`;
@@ -192,6 +193,7 @@ function socket(enter){
    if(!begin(null,msg.view))return;
   }
   state=msg.view;latest=performance.now();
+  review.observe(state);
   if(state.phase==='end')finish();
  };
  s.onclose=e=>{
@@ -220,6 +222,7 @@ function enter(op,code){
  socket({op,name,face:ArcadeLobby.face(),code,map});
 }
 function roundOff(){
+ review=null;segments=[];
  cancelAnimationFrame(raf);raf=0;keys.clear();game=state=rendered=null;paused=false;
  home.hidden=false;race.hidden=true;last=rest=0;
 }
@@ -234,6 +237,7 @@ function single(){
  if(begin(g,g))socket({op:'state',active:true});
 }
 function begin(local,snap){
+ review=cartReview(C.course(map),me);segments=[];
  paused=false;game=local;state=snap;resultSaved=record=false;shown=0;
  logs=[];prevCount='';rendered=null;keys.clear();race.hidden=false;home.hidden=true;dismiss();
  html($('#log'),'');show($('#count'),'');show($('#signal'),'');show($('#hint'),'');
@@ -276,6 +280,26 @@ function notes(on){
  if(on){$('textarea').value=get('hall-notes');$('textarea').focus()}
  else $('textarea').blur();
 }
+const signed=v=>(v>=.005?'+':'')+(Math.abs(v)<.005?0:v).toFixed(2)+' s';
+function comparison(){
+ segments=review.rows();
+ const [a,b]=review.counts;
+ return `<section class="splits"><header><strong>两圈分段</strong><span>受击　${a.hits} / ${b.hits}</span><span>捷径　${a.cuts} / ${b.cuts}</span><small>首圈 / 次圈</small></header>
+ ${segments.length?`<div class="sectors">${segments.map(({start,end,loss},i)=>`<button data-act="sector" data-index="${i}" aria-pressed="false">
+ <small>${!i&&loss>=.005?'最亏 · ':''}${Math.round(start)}–${Math.round(end)} m</small><b class="${loss>=.005?'slow':''}">${signed(loss)}</b></button>`).join('')}</div>
+ <div id="trace">点选路段查看走线 · 仅比较两圈都跑完的共同路段</div>`:'两圈尚无完整的共同路段'}</section>`;
+}
+function sector(el){
+ const {laps,bend,start,end}=segments[+el.dataset.index];
+ for(const btn of all('.sectors button'))btn.setAttribute('aria-pressed',btn===el);
+ const paths=laps.map(({line},i)=>`<polyline stroke="${i?'#56f6ef':'#ffce65'}" stroke-dasharray="${i?'6 4':'none'}" points="${line.map((x,j)=>j*10+','+(42+x*5).toFixed(1)).join(' ')}"/>`).join('');
+ const x=600*(bend-start)/(end-start);
+ $('#trace').innerHTML=`<div class="lines"><span>左<br>右</span><svg viewBox="0 0 600 84" role="img" aria-label="横向为行进距离，上左下右，虚线为第二圈">
+ <path d="M0 42H600" stroke="#536c85" stroke-dasharray="4 8"/>${bend===null?'':`<path d="M${x} 0v84" stroke="#fff8"/>`}${paths}</svg></div>
+ ${laps.map(({time,speed,times},i)=>`<p><b>${i?'次圈 ┄':'首圈 ━'}　${time.toFixed(2)} s</b>　${bend===null?'段首':'入弯 '+Math.round(bend)+' m'} · ${Math.round(speed)} km/h　松手 ${times.length?times.map(t=>'+'+t.toFixed(2)+' s').join('、'):'—'}</p>`).join('')}
+ <small>从左向右行驶 · 松手时间从段首算起 · 分岔区间已排除</small>`;
+ $('#trace').scrollIntoView({block:'nearest'});
+}
 function finish(){
  if(!state||state.phase!=='end')return;
  cancelAnimationFrame(raf);raf=0;keys.clear();
@@ -289,8 +313,9 @@ function finish(){
   for(let i=0;i<4;i++)tone([523,659,784,1046][i],.34,i*.12);
  }
  const list=[...state.cars].sort((a,b)=>a.rank-b.rank);
- modal(c.rank===1?'冠军冲线！':`第 ${c.rank} 名`,'result',`<div class="stack">
+ modal(c.rank===1&&c.finish?'冠军冲线！':`第 ${c.rank} 名`,'result',`<div class="stack">
  <div class="record">${c.finish?clock(c.finish):'未冲线'} ${record?' · 个人最佳':''}</div>
+ ${comparison()}
  <div class="scoreboard">${list.map(a=>`<div class="line ${a.id===me?'me':''}"><span class="num">${a.rank}</span>${dot(a.id)}<b>${escape(a.name)}${a.id===me&&!game?'（我）':''}</b><time>${a.finish?clock(a.finish):'差 '+Math.ceil(C.course(map).total-a.s)+' m'}</time></div>`).join('')}</div>
  <div class="row">${[['漂移加速',c.stats.drifts],['命中对手',c.stats.hits],['抢入捷径',c.stats.cuts]].map(([k,v])=>`<div class="stat"><b>${v}</b>${k}</div>`).join('')}</div>
  <div class="row"><button class="soft" data-act="home">${game?'返回车库':'退出房间'}</button>${game?'<button class="blue action" data-act="another">下一赛道</button><button class="start action" data-act="solo">再跑一局</button>':host?'<button class="start action" data-act="again">返回房间</button>':'<span class="sub">等待房主返回房间</span>'}</div>
@@ -352,6 +377,12 @@ function messages(s,events){
 }
 function hud(s,events){
  const c=s.cars[me],tr=C.course(s.map),left=tr.total-c.s,lap=c.s>=tr.L?2:1,t=s.time;
+ const {delta,gain,turn}=review;
+ show($('#split'),lap===1?'':delta===null?'分岔 · 汇合后对时':'对首圈　'+signed(delta));
+ $('#split').classList.toggle('slow',delta>=.005);
+ show($('#pass'),!c.finish&&gain?'超越 +'+gain:'');
+ show($('#bend'),turn&&!keys.has('KeyR')?(turn<0?'‹‹ 左弯':'右弯 ››'):'');
+ $('#bend').dataset.side=String(turn);
  put($('#place'),c.rank);put($('#lap'),`第 ${lap} / 2 圈`);put($('#timer'),clock(c.finish||t));put($('#speed'),Math.round(c.v*3.6));
  const grade=c.drift>=.96?3:c.drift>=.65?2:c.drift>=.32?1:0;
  const meter=$('#meter');
@@ -410,7 +441,7 @@ function frame(now){
  if(!paused&&pad.hidden){
   if(game){
    rest+=dt;
-   while(rest>=C.DT&&game.phase!=='end'){C.step(game);rest-=C.DT}
+   while(rest>=C.DT&&game.phase!=='end'){C.step(game);review.observe(game);rest-=C.DT}
   }
   const events=state.events.filter(e=>e.id>shown);
   if(events.length)shown=events.at(-1).id;
@@ -431,6 +462,7 @@ function frame(now){
 }
 
 const actions={
+ sector,
  prev:()=>{map=(map+2)%3;setup()},next:()=>{map=(map+1)%3;setup()},level:()=>{level=(level+1)%3;setup()},
  home:stop,solo:single,online:()=>online(),create:()=>enter('create'),join:()=>joinBox(),
  map:el=>send({op:'map',map:Number(el.dataset.index)}),copy:invite,start:()=>send({op:'start'}),
@@ -467,7 +499,11 @@ document.addEventListener('keydown',e=>{
   if(state.phase==='play')control(e.code==='KeyE'?{use:true}:{trap:true});
  }else control();
 });
-document.addEventListener('keyup',e=>{if(keys.delete(e.code)&&state&&!panel)control()});
+document.addEventListener('keyup',e=>{
+ if(!keys.delete(e.code)||!state||panel)return;
+ if(e.code==='Space')review.release(state.cars[me],state.time);
+ control();
+});
 function blur(){keys.clear();control();if(game&&!panel&&pad.hidden)pause()}
 $('textarea').oninput=()=>set('hall-notes',$('textarea').value);
 window.addEventListener('blur',blur);

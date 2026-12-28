@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>陶轮物语</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="wheel.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="pottery">
+<header><a href="/" class="hallReturn">‹ 返回街机厅</a><button class="btn" id="returnHome" hidden>‹ 返回上一级</button><nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav></header>
+<main>
+<section id="home">
+<img class="cover" src="/art/pottery-cover.webp" alt="陶艺师在竹窗前用双手修整陶瓶">
+<div class="menu">
+<p class="eyebrow">竹间窑 · 单人手作</p>
+<h1>陶轮物语</h1>
+<p class="tagline">指尖推收一捧泥，留住窑火里的颜色。</p>
+<div id="orders" role="group" aria-label="选择器型"></div>
+<div class="actions"><button class="primary" id="start">开始拉坯</button><button class="btn" id="shelf"></button></div>
+</div>
+</section>
+<section id="play" hidden>
+<div class="hud panel"><h2 class="orderTitle" id="title"></h2><b id="score"></b><button class="btn" id="pause">暂停</button></div>
+<div class="studio">
+<div class="scene"><canvas id="wheel" width="960" height="960" tabindex="0" aria-label="陶轮，上下选层，左右推收"></canvas></div>
+<div id="bench">
+<p class="eyebrow" id="stage"></p>
+<p id="tip"></p>
+<div id="shape">
+<div class="line"><button class="btn" id="up">上层</button><b id="reading" aria-live="polite"></b><button class="btn" id="down">下层</button></div>
+<div class="line"><button class="btn" id="minus">收窄 −</button><button class="btn" id="plus">放宽 ＋</button><button class="btn" id="undo">撤销</button></div>
+</div>
+<div id="colors" hidden></div>
+<div class="line"><button id="back" class="btn" hidden>继续塑形</button><button id="go" class="primary">修整口沿</button></div>
+<div id="again" class="line" hidden><button class="btn" id="retry">再来一局</button><button class="btn" id="menu">返回菜单</button></div>
+</div>
+</div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">陶轮物语 · 玩法</h2>
+<ul>
+<li><strong>接单</strong>金色虚线是目标，白线标记当前层。首单在第 7 层按三次「放宽」就能对齐。</li>
+<li><strong>拉坯</strong>贴着器壁拖动，向外拉宽、向内收窄。点按选层，再用按钮微调。上下键选层，左右键每次调整 8，按住 Shift 改为 1。相邻两层也会跟着动。</li>
+<li><strong>修口与上釉</strong>修平毛边，再点选釉色预览。入窑前随时可以继续塑形。出窑后不可修改。</li>
+<li><strong>交付</strong>比较 13 层半径，满分 100 减去平均绝对偏差的 2 倍和最大绝对偏差的 0.7 倍，四舍五入，最低 0 分。达到订单分数即入藏，釉色不计分。</li>
+<li><strong>图鉴</strong>每单保存本机最高分作品，同分留最新。自由拉坯不限形状，只留最近一件。</li>
+</ul><button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="break" aria-label="暂停"><h2>陶轮已停</h2><form method="dialog"><button class="primary" autofocus>继续拉坯</button><button class="btn" id="restart">重开本局</button><button class="btn" id="exit">返回菜单</button></form></dialog>
+<dialog id="gallery" aria-label="收藏图鉴"><h2>竹间窑 · 收藏图鉴</h2><div id="pieces"></div><form method="dialog"><button class="primary">返回上一级</button></form></dialog>
+<div id="toast" role="status"></div>
+</body></html>

@@ -53,7 +53,7 @@
   function menu(){
     play(false);screen='menu';$('pause').hidden=$('home').hidden=true;
     scene.innerHTML=`<section class="welcome">
-      <div class="art"><img src="cover.webp" alt="秦淮河灯船旁，梅花鹿举起四条"></div>
+      <div class="art"><img src="cover.webp" alt="秦淮河灯船旁，紫衣女子举起四条"></div>
       <div class="intro">
       <div class="kicker">金 陵 夜 泊　◆　四 人 花 麻 将</div>
       <h1>南京麻将</h1>

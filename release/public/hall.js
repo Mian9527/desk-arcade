@@ -30,6 +30,18 @@ const ids=new Set(Object.keys(initial));
 const categoryName={story:'剧情 推理 故事 阅读',table:'棋牌 桌游',sport:'体育 运动 竞速',puzzle:'益智 解谜',sim:'模拟 养成 经营',action:'街机 动作',strategy:'战棋 策略'};
 const familyName={cards:'扑克 纸牌',tiles:'麻将',tokens:'字牌 骨牌',boards:'棋类 棋盘'};
 const aliases={
+ pottery:'tlwy 陶艺 拉坯 塑形 窑烧',
+ lander:'ybzl 登月 航天 飞船 月球 反推',
+ papercut:'chxp 剪纸 折叠 对称 窗花',
+ glyph:'ppgf 汉字 文字 活字 偏旁 造字',
+ sheep:'myqxd 牧羊犬 赶羊 牧场 羊群',
+ fireworks:'hhjc 焰火 烟火 烟花 时间轴 编排',
+ reef:'shcx 珊瑚礁 共生 生态 潮水 海底',
+ rigging:'fzjxs 风筝 绳子 解绳 交叉 连线',
+ ascent:'jbpd 攀岩 抱石 四肢 岩点 登山',
+ clockbot:'ftyx 编程 指令 循环 机器人 函数',
+ museum:'bgyy 侦探 博物馆 银潮 雾蓝通行证 第三把钥匙 夜班档案 悬疑 破案 证据 调查 推理 合作',
+ flood:'hfzq 白鹭镇 合作 洪水 分洪 东闸 救援 防汛',
  spy:'tbtg 特工 夺密 撤离 同步策略',
  captain:'mwjz 潜艇 鱼雷 声呐 海战',
  highrise:'wlcbs 承包商 危楼 堆叠 高楼 吊车',
@@ -94,7 +106,7 @@ function within({id,series,family,online}){
  if(view==='regional')return !!family;
  return true;
 }
-const newest=["bigtwo","indigo","highrise","pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
+const newest=["pottery","lander","papercut","glyph","sheep","fireworks","reef","rigging","ascent","clockbot","museum","flood","bigtwo","indigo","highrise","pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
 const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
 function rank(row){
  if(inTiles())return tileOrder.indexOf(row.id);

@@ -92,7 +92,7 @@ function activity(){
   return games;
 }
 const mime={'.wav':'audio/wav','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
-  '.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.glb':'model/gltf-binary','.hdr':'application/octet-stream'};
+  '.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png'};
 const assets=new Map();
 function addAsset(pathName,buf,ext){
   const etag='"'+createHash('sha256').update(buf).digest('hex').slice(0,24)+'"';
@@ -117,9 +117,10 @@ for(const {id,title,category} of [...catalog,{id:"dungeon",title:"小小地下�
   if(!spec)continue;
   const url='/'+id+'/',local=assets.get(url+'index.html').buf.toString();
   if(id!=='highrise')addAsset(url+'index.html',Buffer.from(local.replace('src="/solo.js"','src="/solo.js" data-online')),'.html');
-  if(spec.kind==='shared'){
+  if(spec.kind==='shared'||spec.frameScript){
+    const bootstrap=spec.frameScript||'/online-clock.js';
     const embedded=local.replace(/<script[^>]+src="\/(?:chat|solo)\.js"[^>]*><\/script>/g,'')
-      .replace('<head>','<head><script src="/online-clock.js"></script><script defer src="/solo.js" data-shared></script>');
+      .replace('<head>','<head><script src="'+bootstrap+'"></script><script defer src="/solo.js" data-shared></script>');
     addAsset(url+'shared.html',Buffer.from(embedded),'.html');
   }
   const cover=['/art/'+id+'-cover.webp',url+'cover.webp',url+'cover.svg',url+'art/keyart.jpg'].find(p=>assets.has(p));
@@ -140,7 +141,9 @@ for(const id of Object.keys(services)){
   for(const page of ['index','online','shared']){
     const url='/'+id+'/'+page+'.html',file=assets.get(url);
     if(!file)continue;
-    const html=file.buf.toString();
+    const portraits=id!=='island'&&page!=='shared'
+      ? '<link rel="stylesheet" href="/portraits.css"><script src="/portraits.js"></script>' : '';
+    const html=file.buf.toString().replace('<head>','<head>'+portraits);
     const title=catalog.find(item=>item.id===id)?.title||html.match(/<title>([^<·]+)/)?.[1].trim();
     const launch=page==='index'&&id!=='island';
     const cover=['/art/'+id+'-cover.webp','/'+id+'/cover.webp','/'+id+'/cover.svg','/'+id+'/art/keyart.jpg',

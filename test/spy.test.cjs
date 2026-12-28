@@ -199,3 +199,142 @@ test('单机各座位锁定三步后进入下一轮，记录可回放',()=>{
     assert.deepEqual(record.rounds[0].order.slice().sort(),Array.from({length:n},(_,i)=>i));
   }
 });
+
+test('本方预演逐步停步、撤回门控、忽略未公开指令',()=>{
+ const s=S.start(2);s.pos=[9,48];
+ const v={...S.view(s,0),get mine(){throw Error('不可读取计划')}};
+ const before=JSON.stringify(s);
+ const path=S.preview(v,'DTR');
+ assert.deepEqual(path.map(f=>f.pos[0]),[9,9,9]);
+ assert.deepEqual(path.map(f=>f.notes[0]),['受阻','关门','受阻']);
+ assert.deepEqual(path.at(-1).closed,[10]);
+ assert.deepEqual(S.preview(v,'D').at(-1).closed,[]);
+ assert.equal(JSON.stringify(s),before);
+ s.closed=[10];play(s,'LLL');
+ assert.deepEqual(S.preview(S.view(s,1),'UUU').map(f=>f.pos[1]),[41,34,27]);
+ assert.equal(S.preview(v,'RRD').at(-1).pos[0],11);
+});
+test('高难使用门控拦截追兵，并能携密开门走捷径',()=>{
+ const s=S.start(2);s.pos=[9,17];s.owner=0;
+ const blind=(s,i)=>({...S.view(s,i),get mine(){throw Error()},get orders(){throw Error()}});
+ const block=S.hardBot(blind(s,0));
+ assert.equal(block[0],'T');
+ play(s,block,'ULG');
+ assert.equal(s.frames[0].notes[1],'受阻');
+ // Both shortest routes must first open and enter the same gate.
+ for(const [roll,expected,at] of [[.75,'TUU',3],[0,'TUL',9]]){
+   const a=S.start(2);a.pos=[17,48];a.owner=0;a.closed=[10];
+   const escape=S.hardBot(blind(a,0),()=>roll);
+   assert.equal(escape,expected);
+   play(a,escape,'WWW');assert.equal(a.pos[0],at);
+   assert.deepEqual(a.frames[0].closed,[]);
+   assert.equal(a.frames[1].pos[0],10);
+ }
+});
+test('高难各座位对静止对手撤离，版本 2 记录照常恢复',()=>{
+ for(const n of [2,3,4])for(let i=0;i<n;i++){
+   const s=S.start(n,(i+1)%n);
+   while(!s.finish){
+     const plan=S.hardBot(S.view(s,i));
+     for(const j of [s.record.me,...s.pos.map((_,k)=>k).filter(k=>k!==s.record.me)])
+       S.submit(s,j,{round:s.round,plan:j===i?plan:'WWW'});
+   }
+   assert.equal(s.winner,i);assert.equal(s.record.rules,2);
+   assert.deepEqual(S.restore(S.unpack(S.pack(s.record),s.record.id)),s.record);
+ }
+});
+
+test('高难从四角出发，横走和竖走两条等长路线机会相同',()=>{
+ const s=S.start(4);
+ for(let seat=0;seat<4;seat++){
+   const moves={};
+   // Cover every draw of the first four-direction shuffle exactly once.
+   for(let a=0;a<4;a++)for(let b=0;b<3;b++)for(let c=0;c<2;c++){
+     const rolls=[(a+.5)/4,(b+.5)/3,(c+.5)/2];
+     const first=S.hardBot(S.view(s,seat),()=>rolls.shift()??.5)[0];
+     moves[first]=(moves[first]||0)+1;
+   }
+   const home=s.pos[seat];
+   assert.deepEqual(moves,{[home<7?'D':'U']:12,[home%7===0?'R':'L']:12},'座位 '+(seat+1));
+ }
+});
+
+test('四名高难从标准开局能打破对称并实际使用门控',()=>{
+ let seed=79121,wins=0,shut=0;
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ for(let j=0;j<24;j++){
+   const s=S.start(4);
+   while(!s.finish){
+     const plans=s.pos.map((_,i)=>S.hardBot(S.view(s,i),random));
+     play(s,...plans);
+     shut+=s.frames.filter(f=>f.notes.includes('关门')).length;
+   }
+   if(s.winner!=null)wins++;
+ }
+ assert.ok(wins>=12,'wins='+wins);
+ assert.ok(shut>0,'shut='+shut);
+});
+
+for(const n of [2,3])test(`${n} 人局从正常开局侧翼截门，封住携密者的捷径后夺回文件`,()=>{
+ const s=S.start(n);
+ if(n===2){
+   play(s,'RRR','UUU');play(s,'DDG','UUU');play(s,'URW','LLL');
+ }else{
+   play(s,'DDG','WWW','WWW');play(s,'DDD','WWW','WWW');play(s,'RWW','WWW','WWW');
+ }
+ assert.equal(s.owner,0);
+ assert.deepEqual(s.pos,n===2?[11,3]:[39,45,27]);
+ // Decide before even generating the carrier's orders.
+ const block=S.hardBot(S.view(s,1),()=>.75);
+ assert.equal(block,'TRG');
+ const run=S.hardBot(S.view(s,0),()=>.75);
+ assert.equal(run[0],'L');
+ play(s,...(n===2?[run,block]:[run,block,S.hardBot(S.view(s,2),()=>.75)]));
+ assert.deepEqual(s.frames[0].notes.slice(0,2),['受阻','关门']);
+ assert.equal(s.owner,1);
+});
+
+test('同在门旁但闸门不在撤离路线上时不浪费一步关门',()=>{
+ const s=S.start(2);s.pos=[9,3];s.owner=0;
+ assert.notEqual(S.hardBot(S.view(s,1),()=>.75)[0],'T');
+});
+
+test('双人单机全程由高难电脑预先编排，持密后能关门挡住从中央追来的玩家',()=>{
+ const s=S.start(2,0);
+ const turn=human=>play(s,human,S.hardBot(S.view(s,1),()=>.75));
+ turn('RRR');turn('DDW');
+ assert.deepEqual(s.pos,[17,25]);
+ assert.equal(s.owner,1);
+ turn('DRR');
+ assert.deepEqual(s.frames[2].notes,['受阻','关门']);
+ assert.deepEqual(s.closed,[26]);
+ turn('TRR');
+ assert.equal(s.frames[0].notes[0],'开门');
+ assert.equal(s.winner,1);
+ assert.deepEqual(S.restore(s.record),s.record);
+});
+
+test('中央争抢时不对隔两格的对手空放干扰，并有再次夺取的计划',()=>{
+ const s=S.start(3);
+ play(s,'DDG','UUG','LLG');
+ const options=Array.from({length:20},(_,j)=>S.hardBot(S.view(s,0),()=>j/20));
+ assert.ok(!options.some(plan=>plan.startsWith('J')));
+ const retry=options.find(plan=>plan.startsWith('GG'));
+ assert.ok(retry);
+ play(s,retry,'GDD','GRR');
+ assert.equal(s.frames[0].notes[0],'争抢失败');
+ assert.equal(s.frames[1].notes[0],'得手');
+});
+
+test('双人和三人全高难能打破同步争抢，避免在门口反复折返',()=>{
+ for(const n of [2,3]){
+   let seed=20261226,draws=0;
+   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   for(let game=0;game<100;game++){
+     const s=S.start(n);
+     while(!s.finish)play(s,...s.pos.map((_,i)=>S.hardBot(S.view(s,i),random)));
+     if(s.winner==null)draws++;
+   }
+   assert.ok(draws<5,`${n} 人局平局 ${draws}/100`);
+ }
+});

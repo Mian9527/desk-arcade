@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061923">
+<title>闭馆疑云</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="cases.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="museum">
+<header>
+  <a href="/" class="hallReturn" id="hall">‹ 返回街机厅</a>
+  <button id="menuBtn" hidden>‹ 菜单</button>
+  <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+  <section id="home">
+    <img class="cover" src="/art/museum-cover.webp" alt="夜色中的侦探俯身查看展柜玻璃上的痕迹">
+    <div class="menu">
+      <h1>闭馆疑云</h1>
+      <div class="plate"><span>临江艺术博物馆</span><i></i><span>单人推理</span></div>
+      <label class="casePick"><small>选择案卷</small><select id="casePicker" aria-label="选择案卷"></select></label>
+      <label class="casePick" id="modeRow" hidden><small>新案预算</small><select id="difficulty" aria-label="新案预算">
+        <option value="normal">普通 · 余量 4 点</option><option value="relaxed">宽松 · 余量 6 点</option><option value="expert">严谨 · 余量 2 点</option>
+      </select></label>
+      <p id="intro" class="intro">闭馆十三分钟后，警报响了。<br>展柜完好，红绒上只剩一道圆痕。<br>馆内的四个人，谁动过那枚银币？</p>
+      <div class="actions">
+        <button class="primary" id="resume" hidden>继续调查</button>
+        <button class="primary" id="start">开始调查</button>
+      </div>
+      <p class="fileStatus" id="fileStatus">12 点行动力　·　不限时　·　自动存档</p>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="hud panel">
+      <div class="caseTitle"><small id="number">M–001</small><h2 id="caseTitle">消失的银潮</h2></div>
+      <div id="meter" role="status"></div>
+      <div id="views" role="group" aria-label="调查工具"></div>
+    </div>
+    <div id="teamBar" hidden></div>
+    <div id="desk"></div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">闭馆疑云 · 玩法</h2>
+  <ul>
+    <li><strong>目标</strong>四人中只有一人亲自开柜取走展品。选一份案卷，找出作案者、实际取走的分钟和手法，勾选足以排除其他可能的证据。</li>
+    <li><strong>调查</strong>点地图筛选材料，点人物看免费口供。新调查花 1 或 2 点，回看和提示免费。首案 12 点，其余按最低破案成本增加余量。点数不足时可追加，每多用 1 点扣 5 分。</li>
+    <li><strong>通行与时钟</strong>地图数字是双向最短分钟，等于路程也算可达。典藏库只连北大厅，其余区域之间必经银厅。区域内操作不另计时。口供可能失实。只有银厅画面可能有固定时差，证据册可试算，原件保留。</li>
+    <li><strong>开柜</strong>展柜仅开过一次，只能电子授权、用机械钥匙或破坏一次性封条检修开启。各案特殊条件见「案情与规则」。</li>
+    <li><strong>整理</strong>点「推演台」估算路程，拖动滑块试排时间。证据册可以标星、固定对照、记笔记。单人各案分别自动保存，夜班档案每次新开换案。</li>
+    <li><strong>指认与评分</strong>人物 30、时间 20、手法 20。三项正确且所选证据能唯一证明结论，再得 30 分。满分且至少余 2 点为 S，90 分起 A，75 分起 B，60 分起 C，更低或指错人为 D。最终确认才揭晓，可逐分钟回放。</li>
+  </ul>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

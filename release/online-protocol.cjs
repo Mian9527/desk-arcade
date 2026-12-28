@@ -121,6 +121,8 @@ function dispatch(ws,services,m){
     if(ws.lastRoom)ws.send(JSON.stringify({type:'gone'}));
     return;
   }
+  if(op==='portrait'&&(key==='arena'||key==='auction'))return svc.message(ws,m);
+  if(op==='merchant'&&key==='auction')return svc.message(ws,m);
   if(!svc.spec&&!['hello','bind','start','again','lobby','leave','chat','auto','control','input',
     'ping','save','records','board','face','state'].includes(op))throw Error('无效指令');
   return svc.message(ws,m);

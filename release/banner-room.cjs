@@ -88,7 +88,7 @@ class BannerRooms{
       if(r.users.some(u=>u.name===name))throw Error('昵称重复，换一个试试');
       if(r.users.length>=seats[r.opts.mode])r.opts.mode=r.users.length===2?'tri':'free';
     }else{
-      r={code:solo?'solo-'+token():roomCode(this),users:[],opts:settings(m),solo,game:null,rev:0,due:0};
+      r={code:solo?'solo-'+token():roomCode(this),users:[],opts:solo&&m.campaign==='bridge'?{...settings({gold:300}),campaign:'bridge'}:settings(m),solo,game:null,rev:0,due:0};
       this.rooms.set(r.code,r);
     }
     const u={name,ws,face:roomFace(m.face,r.users.length),seat:null,ticket:token(),sent:[],missed:0,auto:false};
@@ -103,7 +103,7 @@ class BannerRooms{
       u.seat=seat(r,i);names[u.seat]=u.name;u.auto=false;u.missed=0;
     });
     const first=r.solo?0:randomInt(n);
-    r.game=R.create(names,{...r.opts,teams:r.opts.mode==='teams',first});
+    r.game=r.solo&&r.opts.campaign==='bridge'?R.bridgeBattle(names[0]):R.create(names,{...r.opts,teams:r.opts.mode==='teams',first});
     r.ply=0;this.advance(r);
   }
   advance(r,ev=null){

@@ -67,7 +67,7 @@ window.ArcadeLobby = (() => {
       const u=users[i],bot=!u&&i<fill;
       const role=!u?'':u.online===false?'重连中':(u.host??(i===0))?'房主':i===me?'我':'已就位';
       const caption=[role,u?.role].filter(Boolean).join(' · ');
-      const face=u?'<span class="gdFace" style="background-position:'+((u.face??i)%3*50)+'% '+(Math.floor((u.face??i)%9/3)*50)+'%"></span>':
+      const face=u&&window.ArcadePortraits?ArcadePortraits.html(u.portrait??u.face??i,'gdFace'):u?'<span class="gdFace" style="background-position:'+((u.face??i)%3*50)+'% '+(Math.floor((u.face??i)%9/3)*50)+'%"></span>':
         '<span class="gdVacant">'+icon(bot?'bot':'plus')+'</span>';
       const html=face+'<b>'+escape(u?.name??(bot?'电脑补位':'空位'))+'</b><small>'+escape(caption)+'</small>';
       const act=seatAction?.(i,u);

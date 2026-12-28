@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10161f">
+  <meta name="theme-color" content="#102e36">
   <title>青靛坊</title>
-  <link rel="icon" href="/art/indigo-thumb.webp">
+  <link rel="icon" href="cover.svg">
   <link rel="stylesheet" href="/arcade-new.css">
   <link rel="stylesheet" href="/guide.css">
   <link rel="stylesheet" href="style.css">
@@ -13,48 +13,121 @@
   <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
   <script defer src="/solo.js"></script>
   <script defer src="engine.js"></script>
-  <script defer src="yard.js"></script>
-  <script type="module" defer src="scene.js"></script>
+  <script defer src="levels.js"></script>
   <script defer src="game.js"></script>
 </head>
-<body class="boardgame indigo">
+<body class="indigo">
   <header>
     <a id="return" class="hallReturn" href="/">‹ 返回街机厅</a>
-    <nav>
-      <button id="rules" type="button">玩法</button>
-      <button id="sound" type="button" aria-pressed="true">音效开</button>
+    <button id="back" hidden>‹ 菜单</button>
+    <strong class="brand" hidden>青靛坊</strong>
+    <nav aria-label="游戏工具">
+      <button id="undo" hidden>撤回</button>
+      <button id="history" hidden>记录</button>
+      <button id="rules">玩法</button>
+      <button id="sound" aria-pressed="true">音效开</button>
     </nav>
   </header>
   <main>
     <section id="home">
-      <img class="cover" src="/art/indigo-cover.webp" alt="染坊师傅提起刚出缸的布，身后三口染缸颜色分明">
+      <img class="cover" src="/art/indigo-cover.webp" alt="染匠把一匹靛蓝条纹布晾上竹竿">
       <div class="menu">
         <h1>青靛坊</h1>
-        <fieldset>
-          <legend>对局</legend>
-          <div class="seg">
-            <button type="button" data-mode="solo" aria-pressed="true">对电脑</button>
-            <button type="button" data-mode="hotseat" aria-pressed="false">同屏双人</button>
-          </div>
-        </fieldset>
-        <button id="start" class="primary" type="button">开始游戏　→</button>
+        <p class="tagline">留两色底布，一缸交两单。</p>
+        <h2>单人挑战 <small id="progress">0 / 80</small></h2>
+        <div class="trial">
+          <button class="primary" id="start">入门 · 第 1 关</button>
+          <button id="selectLevel" aria-haspopup="dialog">选关</button>
+        </div>
+        <h2>十轮对局</h2>
+        <div class="trial">
+          <button data-mode="apprentice">对学徒</button>
+          <button data-mode="master">对师傅</button>
+          <button data-mode="hotseat">同屏双人</button>
+        </div>
       </div>
     </section>
-    <section id="play" hidden>
-      <div class="hud panel" id="hud"></div>
-      <div id="studio"></div>
+
+    <section id="play" hidden aria-label="青靛坊对局">
+      <article class="artisan" id="first"><img src="panda.webp" alt="" width="508" height="548"><div class="scoreboard"></div></article>
+      <article class="artisan" id="second"><img src="otter.webp" alt="" width="508" height="548"><div class="scoreboard"></div></article>
+      <section class="rack" aria-label="客单">
+        <h2><b id="round"></b><span id="left"></span></h2>
+        <div id="orders"><button class="order"></button><button class="order"></button><button class="order"></button></div>
+      </section>
+      <div class="hud panel turn" role="status" aria-atomic="true"><strong id="whose"></strong><span id="hint"></span><button id="reopen" hidden>看结算</button></div>
+      <div id="vats" role="group" aria-label="选一口缸">
+        <button class="vat" data-vat="0"><img src="indigo.webp" width="604" height="449" alt=""><span class="mark"></span></button>
+        <button class="vat" data-vat="1"><img src="madder.webp" width="604" height="449" alt=""><span class="mark"></span></button>
+        <button class="vat" data-vat="2"><img src="weld.webp" width="604" height="449" alt=""><span class="mark"></span></button>
+      </div>
+      <button class="queue" id="queue" aria-haspopup="dialog" aria-label="查看候单顺序">
+        <span>候单</span><span id="next"></span><span aria-hidden="true">›</span>
+      </button>
+      <div class="recent" id="recent"></div>
     </section>
   </main>
+
+  <dialog class="sheet" id="picker" aria-labelledby="pickerTitle">
+    <div class="sheetHead">
+      <h2 id="pickerTitle">单人挑战</h2>
+      <button class="dismiss" data-close="picker" aria-label="关闭选关">×</button>
+    </div>
+    <div id="tiers" role="group" aria-label="选择难度"></div>
+    <p id="tierInfo"></p>
+    <div id="levels" role="group" aria-label="选择关卡"></div>
+    <p id="saved"></p>
+  </dialog>
+  <dialog class="sheet" id="lineup" aria-labelledby="queueTitle">
+    <div class="sheetHead">
+      <h2 id="queueTitle">候单顺序</h2>
+      <button class="dismiss" data-close="lineup" aria-label="关闭候单">×</button>
+    </div>
+    <p id="queueRule"></p>
+    <ol id="future"></ol>
+    <button class="primary" data-close="lineup">返回对局</button>
+  </dialog>
+
   <dialog id="guide" aria-labelledby="guideTitle">
     <h2 id="guideTitle">青靛坊 · 玩法</h2>
-    <p>双方共用靛、茜、黄三口缸。先得到 9 分者获胜。一道色订单 1 分，两道色订单 2 分。台面订单会写出工序。</p>
-    <h3>颜色</h3>
-    <p>素布入一缸得到靛蓝、绛红或缃黄。再入另一缸时，顺序不同颜色就不同：黄再靛是翠绿，靛再黄是天青。已染色的布再入同一口缸，或两道色完成后再入缸，会得到浊褐。每块布同时写出名称和纹样。</p>
-    <h3>操作</h3>
-    <p>每回合只做一件事。点染缸、晾架、漂盆或柜台，师傅会走过去再操作；也可用方向键或 WASD 自己走。走近后按空格入缸或出缸，按 Q 驻缸。出缸后布是湿的，晾干前不能再入缸或交单。缸里有布时对方不能使用。驻缸可再占一回合，每次入缸只能驻一次。</p>
-    <h3>交单</h3>
-    <p>晾干后的布色与台面订单相同才能交单。交单后换回素布，并补一张新订单。浊褐布只能漂洗。师傅会跑到对应工位完成这一步。</p>
-    <button class="primary close" id="guideClose" type="button">知道了</button>
+    <ul>
+      <li><strong>交单得分</strong>两人轮流选缸，每手只点一口。看到「靛底 → 茜缸」，先点靛缸备布。下次轮到你时，若这单还在，点茜缸就能交单。点布样看提示不耗手数。</li>
+      <li><strong>一缸双单</strong>手里有靛底和黄底，若品红 4 分、琥珀 3 分，点一次茜缸就能交两单，拿 7 分。</li>
+      <li><strong>底布怎么留</strong>选缸后，先用已有的底布自动交单，再留一匹与染缸同色的底布。最多留两色，第三色换掉最早的一匹。已有的颜色不能重复备，能交单时仍可选。</li>
+      <li><strong>涨价与借缸</strong>双方共用三张客单。交单后，余单各涨 1 分，最高 4 分，双单也只涨一次。新单从左到右补入，每张 2 分，下一手才能交。用对手刚用过的缸，对方另得 1 分。</li>
+      <li><strong>单人挑战</strong>四级难度各 20 关，你先手。每关你能选缸 2、3、4 或 5 次，水獭在中间行动。点「候单」看全部六张，交完的单从队尾再来。分高或打平即可过关。</li>
+      <li><strong>十轮对局</strong>双方各走 10 手，分高者胜，平分先手胜。学徒看一手，师傅最多看三手，也可同屏轮流玩。只展示两张候单，后续随机补入。选「换先再来」交换先后手。</li>
+      <li><strong>操作与撤回</strong>1、2、3 选靛、茜、黄缸。U 回到自己选缸前，同屏退一手。B 随手记，Esc 关弹窗。</li>
+    </ul>
+    <button id="guideClose" class="primary close" type="button" data-close="guide">知道了</button>
+  </dialog>
+
+  <dialog class="sheet" id="book" aria-labelledby="bookTitle">
+    <h2 id="bookTitle">染坊记录</h2>
+    <ol id="entries"></ol>
+    <button data-close="book" class="primary">返回</button>
+  </dialog>
+  <dialog class="sheet" id="result" aria-labelledby="winner">
+    <div id="medal"></div>
+    <h2 id="winner"></h2>
+    <p id="finalScore"></p>
+    <section id="analysis"></section>
+    <button id="replayPoint" hidden></button>
+    <div class="resultBtns">
+      <button id="retry">重试</button>
+      <button id="nextRound" class="primary">下一关</button>
+    </div>
+    <footer>
+      <button data-close="result">看桌面</button>
+      <button id="review">看记录</button>
+      <button id="pickAgain">选关</button>
+      <button id="menu">回菜单</button>
+    </footer>
+  </dialog>
+  <dialog class="sheet" id="leave" aria-labelledby="leaveTitle">
+    <h2 id="leaveTitle">返回菜单？</h2>
+    <p id="leaveText">本局进度会清空。</p>
+    <div><button data-close="leave" autofocus>继续玩</button><button id="yesLeave">回菜单</button></div>
   </dialog>
 </body>
 </html>

@@ -1,0 +1,64 @@
+body.rigging{--accent:#277c80;--scene:url(/art/rigging-cover.webp)}
+.rigging button:focus-visible{outline:3px solid #ffcb62;outline-offset:3px}
+#levels{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#levels button{padding:10px 0;min-height:46px;background:#08212cd9}
+#levels .sel{background:#ffd27c;color:#442816}
+#levels .cleared::after{content:"✓";margin-left:2px}
+#best{color:#ffe7ad}
+#play{max-width:1040px;margin:auto;gap:12px}
+#name{color:#ffdfa3}
+#stats{font-weight:bold;color:#ffdda1}
+#sky{position:relative;overflow:hidden;width:min(100%,calc((100svh - 295px)*1.36364));min-width:min(100%,320px);aspect-ratio:600/440;margin:auto;border-radius:24px;box-shadow:0 0 0 3px #f2cd8d,0 0 0 7px #73482d,0 14px 35px #0006;background:#89cfd3 url(sky.svg) center/cover;user-select:none;touch-action:none;container-type:inline-size}
+#sky svg,#pins{position:absolute;inset:0;width:100%;height:100%}
+#pins button{position:absolute;translate:-50% -50%;width:max(44px,11%);aspect-ratio:1;background:transparent;border:0;padding:0;border-radius:50%;display:grid;place-items:center;outline:none}
+#pins span{display:grid;place-items:center;width:42%;aspect-ratio:1;border-radius:50%;border:.55cqw solid #365c6c;background:#ffffffbd;box-shadow:0 0 0 .4cqw #fff9,0 .65cqw .48cqw #20435750;color:white;font:bold 3.6cqw/1 system-ui}
+#pins .spool{cursor:grab}
+#pins .spool span{width:min(64%,7.3cqw);background:radial-gradient(circle at 40% 20%,#3d8199,#153854 72%);border:.53cqw solid #fff2ba;box-shadow:0 0 0 .5cqw #a36131,0 .9cqw 0 .55cqw #643b27,0 1.7cqw 1cqw #1f3c4c55}
+#pins .fixed span{width:47%;background:conic-gradient(from 45deg,#e99431 25%,#fff0b2 0 50%,#ed7238 0 75%,#ffdd79 0);rotate:45deg;border-radius:15%;border-color:#82411b}
+#pins .open span{background:#d5ffcf;border-color:#087755}
+#pins .blocked span{background:#425460;border-color:#e1e9db}
+#pins button:is(:hover,:focus-visible,.picked,.target) span{outline:.6cqw solid #102f44;outline-offset:.7cqw;box-shadow:0 0 0 1cqw #fff195}
+#pins .target span{background:#ffda5b;border-color:#a54308}
+#pins .picked span{background:#be471f}
+#tools{text-align:center}
+#tools .row{justify-content:center}
+#note{color:#fff3cf;margin:4px auto 10px;min-height:1.55em}
+#sheet .row{margin-top:20px}
+#guide h3{color:#ffd684;font-size:16px;margin:12px 0 4px}
+@media(max-width:650px){
+ #play .hud{justify-content:space-between;gap:4px}
+ #name{font-size:17px}
+ #stats,#note{font-size:14px}
+ #pause{padding:7px}
+ #sky{margin:12px auto}
+ #tools button{min-height:46px}
+}
+@media(orientation:landscape) and (max-height:650px){
+ .rigging:has(#play:not([hidden])) header{height:58px}
+ .rigging main{padding-bottom:0}
+ #play{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:10px 18px;grid-template-rows:1fr 1fr}
+ #sky{grid-area:1/1/3/2;width:min(100%,calc((100svh - 85px)*1.36364));min-width:0;margin:auto}
+ #play .hud,#tools{justify-content:center;align-self:center;text-align:center;font-size:14px}
+ #name{font-size:18px}
+ #tools .row{gap:5px}
+ #tools button{padding:7px}
+ #note{font-size:13px}
+}
+/* 同时保留红蓝双筝、交线与右侧手中的线轴。 */
+@media(orientation:portrait) and (max-width:760px){
+  html[data-cabinet=rigging] #home[data-launch-scene]::before{
+    --art-height:clamp(56.3dvw,44dvh,88dvw);
+    --art-top:62px;
+    --art-end:calc(var(--art-top) + var(--art-height));
+    background:linear-gradient(#112a39 var(--art-top),transparent calc(var(--art-top) + 18px),transparent calc(var(--art-end) - 72px),#112a39 var(--art-end)),
+      var(--cabinet-art) 87% var(--art-top)/auto var(--art-height) no-repeat,#112a39!important
+  }
+  html[data-cabinet=rigging] #home .menu[data-launch-title]{
+    inset-block:auto max(38px,env(safe-area-inset-bottom))!important;
+    max-height:56dvh!important;gap:12px!important
+  }
+}
+@media(orientation:landscape) and (max-height:430px){
+  #home .tagline{display:none}
+  #home .menu .actions .primary{padding-block:10px}
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>发条远行</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header><a class="hallReturn" href="/">‹ 返回街机厅</a><button class="btn" id="back" hidden>‹ 返回上一级</button>
+<nav><button id="help">玩法</button><button id="audio">音效开</button></nav></header>
+<main>
+<section id="home">
+<img class="cover" src="/art/clockbot-cover.webp" alt="发条机器人沿机械岛的小路奔向灯塔">
+<div class="menu">
+<div class="eyebrow">机械岛 · 程序规划</div><h1>发条远行</h1>
+<p class="tagline">用有限的指令，让小机器人点亮沿途的灯塔。</p>
+<div id="levels"></div><p id="best"></p>
+<div class="actions"><button class="primary" id="start">开始远行</button></div>
+</div></section>
+<section id="play" hidden>
+<div class="hud panel"><strong id="title"></strong><span id="lamps"></span><span id="steps"></span><button class="btn" id="restart">重开</button></div>
+<div class="bench">
+<div class="island"><svg id="world" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="hint"></div></div>
+<div class="console">
+<div class="rail"><strong>指令盘</strong><span id="used"></span><button id="undo">撤销</button><button id="del">删除</button></div>
+<div id="slots"></div>
+<div id="status" role="status"></div>
+<div id="colors"><button data-c="">不限</button><button data-c="r">红砖</button><button data-c="c">青砖</button></div>
+<div id="keys"></div>
+<div class="controls"><button id="reset">复位</button><button id="step">单步</button><button id="run">运行</button></div>
+</div></div></section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">发条远行 · 玩法</h2>
+<h3>让灯塔全部亮起</h3><p>金箭头表示前方。每次前进一格，左右转各原地转四分之一圈。走到塔底再点灯，空地或亮灯处点灯会消耗一步。第 13 关起点也有一盏灯。</p>
+<h3>编写与调试</h3><p>点指令顺次填入，点已有槽再按指令可替换，再点同一槽取消选择。删除选中槽或末条，撤销恢复上次编辑。单步走一条，金框标出下一条，运行中可暂停。编辑会让机器人回到起点。复位保留程序，重开清空本关方案。</p>
+<h3>压缩程序</h3><p>第 5 关起部分关卡提供 A 行。点 A 行填好动作，主行用调用执行整行再返回。第 11 关起循环回到主行开头。第 15 关起，先选红砖或青砖，再放一条指令，脚下颜色不符就跳过。红砖刻菱形，青砖刻圆环。</p>
+<h3>停机和记录</h3><p>走出道路、调用空行、程序用尽或执行满 128 步会停机。调用、循环和跳过都算一步。点亮全部灯塔立即成功。本机分关保存方案和最少占用槽数，A 行只计一次。</p>
+<h3>键盘</h3><p>方向键上、左、右控制前进与转向，D 点灯，A 调用，X 循环。S 单步，空格运行或暂停，退格删除，Z 撤销。Tab 选按钮，回车确认。按 B 打开随手记会暂停程序，Esc 返回后点「继续」。</p>
+<button class="primary close" id="guideClose">知道了</button></dialog>
+<dialog id="win" aria-labelledby="winTitle"><div class="eyebrow">全岛亮灯</div><h2 id="winTitle"></h2><p></p><button class="primary" id="next">下一关</button><button class="btn" id="again">再来一局</button><button class="btn" id="menu">返回菜单</button></dialog>
+<div id="toast" role="status"></div>
+</body></html>

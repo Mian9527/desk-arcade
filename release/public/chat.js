@@ -28,6 +28,15 @@
       '<form><label><span id="identity"></span><input id="alias" aria-label="聊天昵称" maxlength="12" autocomplete="off" hidden></label>'+
       '<div class="line"><input id="text" aria-label="聊天消息" autocomplete="off" enterkeyhint="send"><button id="send" type="submit" disabled>发送</button></div></form></section>';
   const pane=$('#pane'),open=$('#open'),log=$('#log'),field=$('#text'),alias=$('#alias'),later=$('#new');
+  const portraits=window.ArcadePortraits;
+  let chatFace;
+  if(portraits&&!['gdy','mahjong','bigtwo','arena','auction'].includes(location.pathname.split('/')[1])){
+    const button=document.createElement('button');
+    button.id='chatPortrait';button.type='button';button.title='选择头像';
+    button.setAttribute('aria-label','选择头像');
+    field.before(button);
+    chatFace=portraits.bind(button);
+  }
   const grip=$('#grip'),resize=$('#size');
   if(globalOnly){
     root.querySelector('nav').remove();
@@ -98,6 +107,11 @@
     const stamp=new Date(m.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
     row.className=m.mine?'mine':'peer';
     label.textContent=(m.mine?'我':m.name)+'  '+stamp;
+    if(portraits?.valid(m.portrait)){
+      const photo=document.createElement('i');
+      photo.style.cssText=portraits.style(m.portrait);
+      photo.className='chatPortrait';label.prepend(photo);
+    }
     body.textContent=m.text;
     row.append(label,body);log.append(row);
     if(log.childElementCount>100)log.firstElementChild.remove();
@@ -270,7 +284,7 @@
       if(waiting===pending){waiting=null;buttons();error('未收到发送确认，请检查连接')}
     },6000);
     const native=channel==='room'&&info.native;
-    socket.send(JSON.stringify(native?{op:'chat',text}:{op:'chat:send',channel,room:info.room,text,name:alias.value}));
+    socket.send(JSON.stringify(native?{op:'chat',text}:{op:'chat:send',channel,room:info.room,text,name:alias.value,portrait:chatFace?.()}));
     buttons();field.focus({preventScroll:true});
   }
   function receive(m){

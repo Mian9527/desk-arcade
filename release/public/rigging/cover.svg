@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<rect width="100" height="100" rx="24" fill="#10455c"/>
+<g transform="rotate(18 50 50)">
+<path d="M52 64Q84 83 58 87T28 80" fill="none" stroke="#ffe5ad" stroke-width="3"/>
+<path d="M50 9L86 35L50 71L14 35Z" fill="#fa684d" stroke="#ffedba" stroke-width="4"/>
+<path d="M50 11V35H17ZM50 35V68L83 35" fill="#ffc859"/>
+<path d="M23 32Q50 18 77 32L50 39Z" fill="#fff0bf"/>
+<path d="M64 69L72 83L53 80Z" fill="#ee6643"/></g></svg>

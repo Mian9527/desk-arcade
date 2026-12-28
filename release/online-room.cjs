@@ -136,7 +136,7 @@ class OnlineRooms{
     }
     if(op==='act'||op==='select'||op==='answer'){
       if(!playable(r))throw Error('当前没有进行中的对局');
-      if(spec.kind==='turnGuess'&&!present(r))throw Error('等待重连');
+      if((spec.kind==='turnGuess'||spec.requirePresent)&&!present(r))throw Error('等待重连');
       if(m.rev!==(r.game.seatRevs?.[u.seat]??r.rev))throw Error('局面已变化，请重新选择');
       if(u.auto)throw Error('请先取消托管');
       const privateMove=r.game.frame.independent;
@@ -219,7 +219,7 @@ class OnlineRooms{
     }
     this.rooms.delete(ws);
     ws.cabinet=r;
-    const face=Number.isInteger(m.face)&&m.face>=0&&m.face<9?m.face:r.users.length%9;
+    const face=Number.isInteger(m.face)&&m.face>=0&&m.face<135?m.face:r.users.length%9;
     r.users.push({ws,seat:r.users.length,name,face,auto:false,ticket:randomBytes(20).toString('hex')});
     this.advance(r);
   }

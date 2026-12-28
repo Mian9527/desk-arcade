@@ -82,7 +82,7 @@ class GdyRooms{
          fast:solo&&m.fast===true,opts:settings(m)};
       this.rooms.set(r.code,r);
     }
-    let face=Number.isInteger(m.face)&&m.face>=0&&m.face<9?m.face:0;
+    let face=Number.isInteger(m.face)&&m.face>=0&&m.face<135?m.face:0;
     if(m.autoFace===true&&r.users.some(v=>v.face===face))face=names.findIndex((_,i)=>r.users.every(v=>v.face!==i));
     const u={name,face,seat:r.users.length,ws,ticket:token(),sent:[],auto:false};
     r.users.push(u);ws.gdy=r;

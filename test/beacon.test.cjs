@@ -483,7 +483,8 @@ test(shared?'beacon: shared menu identifies cooperation':'beacon: notebook, chat
   for(const js of ['engine.js','art.js','game.js'])vm.runInContext(read(js),sandbox,{filename:js});
   assert.equal(el.watchMode.textContent,shared?'协 作':'单 人');
   if(shared)return;
-  assert.match(read('index.html'),/<link rel="icon" href="cover\.svg">/);
+  assert.match(read('index.html'),/<link rel="icon" href="\/mark\.svg">/);
+  assert.match(read('../mark.svg'),/<svg\b/);
   assert.ok(read('cover.svg').includes('<svg'));
   const save=()=>JSON.parse(storage.get('beacon.watch'));
   modes[1].click();el.daily.click();el.start.click();

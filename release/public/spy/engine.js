@@ -124,6 +124,15 @@ const Spy=(()=>{
     }
     return s.record;
   }
+  // Rotating a fixed UDLR order favors one axis at two of the four corners.
+  function shuffledDirs(random){
+    const dirs=['U','D','L','R'];
+    for(let j=3;j>0;j--){
+      const t=Math.floor(random()*(j+1));
+      [dirs[j],dirs[t]]=[dirs[t],dirs[j]];
+    }
+    return dirs;
+  }
   function bot(v,random=Math.random){
     const i=v.me,home=homes(v.pos.length)[i];
     const others=v.pos.filter((_,j)=>j!==i);
@@ -142,12 +151,7 @@ const Spy=(()=>{
       let action='W';
       for(const [q,path] of queue){
         if(q===goal){action=path[0]||'W';break}
-        const dirs=['U','D','L','R'];
-        for(let j=3;j>0;j--){
-          const t=Math.floor(random()*(j+1));
-          [dirs[j],dirs[t]]=[dirs[t],dirs[j]];
-        }
-        for(const a of dirs){
+        for(const a of shuffledDirs(random)){
           const r=walk(v,q,a);
           if(!seen.has(r)&&(!v.pos.includes(r)||r===goal)){
             seen.add(r);queue.push([r,path+a]);
@@ -159,6 +163,77 @@ const Spy=(()=>{
     }
     return plan;
   }
-  return {publicRecord,restore,conclude,pack,unpack,bot,homes,walls,doors,start,submit,view,walk,dist};
+  // Only the local plan advances. Other agents reserve their visible squares.
+  function preview(v,plan){
+    const s={...snapshot(v),round:v.round,frames:[],record:{steps:[]}};
+    for(const a of plan){
+      step(s,s.pos.map((_,i)=>i===v.me?a:'W'),s.frames.length);
+      if(s.finish)break;
+    }
+    return s.frames;
+  }
+  // A closed door costs one extra action. A shortest route never needs
+  // to cross the same door twice, so the search only keeps the best arrival.
+  function route(v,i,goal,range,dirs=Object.keys(delta)){
+    const queue=[[v.pos[i],'']],seen=new Set();
+    while(queue.length){
+      queue.sort((a,b)=>a[1].length-b[1].length);
+      const [p,path]=queue.shift();
+      if(seen.has(p))continue;
+      seen.add(p);
+      if(dist(p,goal)<=range)return path;
+      for(const a of dirs){
+        const q=walk({closed:[]},p,a);
+        if(!seen.has(q)&&!v.pos.includes(q))queue.push([q,path+(v.closed.includes(q)?'T':'')+a]);
+      }
+    }
+    return null;
+  }
+  function shouldClose(state,i,goal,path){
+    const {pos,closed,owner}=state;
+    const gate=doors.find(d=>dist(d,pos[i])===1&&!closed.includes(d)&&!pos.includes(d));
+    if(gate===undefined)return false;
+    const shut={pos,closed:[...closed,gate]};
+    // A flank can seal the carrier's shortcut even one move from grab range.
+    // Don't spend that last move on a distant rival or block our own approach.
+    if(path.length===1&&(owner<0||i===owner||dist(pos[owner],gate)!==1))return false;
+    if(route(shut,i,goal,i===owner?0:1)?.length!==path.length)return false;
+    return pos.some((q,j)=>{
+      if(i===j||dist(q,gate)>3||path.length===1&&j!==owner)return false;
+      const target=j===owner?homes(pos.length)[j]:pos[owner]??24,range=j===owner?0:1;
+      const before=route(state,j,target,range),after=route(shut,j,target,range);
+      return before&&after&&after.length>before.length;
+    });
+  }
+  function hardBot(v,random=Math.random){
+    const i=v.me,bases=homes(v.pos.length);
+    let state=snapshot(v),plan='';
+    while(plan.length<3){
+      const k=plan.length,{pos,owner}=state,p=pos[i],carry=owner===i;
+      const goal=carry?bases[i]:pos[owner]??24;
+      const path=route(state,i,goal,carry?0:1,shuffledDirs(random));
+      let a=path?.[0]||'W';
+      if(!carry&&dist(p,goal)<=1){
+        const rival=pos.some((q,j)=>i!==j&&dist(q,goal)<=k+1);
+        const contact=pos.some((q,j)=>i!==j&&dist(q,goal)<=1&&dist(q,p)===1);
+        a='G';
+        if(k<2&&rival){
+          // Across the file a pulse cannot reach. Vary the number of grabs
+          // to retry ties or defend a success without retreating in lockstep.
+          if(contact&&!plan.includes('J')&&random()<.35)a='J';
+          else if(!contact)a='G'.repeat(1+Math.floor(random()*(3-k)));
+        }
+      }else if(path&&shouldClose(state,i,goal,path)){
+        a='T';
+      }else if(k===0&&v.frames?.some(f=>f.notes[i]==='相撞')&&random()<.4){
+        a=pos.some((q,j)=>j!==i&&dist(p,q)===1)?'J':'W';
+      }
+      plan+=a;
+      state=preview(v,plan).at(-1);
+      if(state.owner===i&&state.pos[i]===bases[i])break;
+    }
+    return plan.padEnd(3,'W');
+  }
+  return {preview,hardBot,publicRecord,restore,conclude,pack,unpack,bot,homes,walls,doors,start,submit,view,walk,dist};
 })();
 if(typeof module!=='undefined')module.exports=Spy;

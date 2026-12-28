@@ -14,12 +14,14 @@ class Accounts{
       CREATE TABLE IF NOT EXISTS pilots(id INTEGER PRIMARY KEY, name TEXT NOT NULL, canon TEXT UNIQUE NOT NULL, ticket TEXT UNIQUE NOT NULL, face INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS results(game TEXT NOT NULL, id INTEGER NOT NULL REFERENCES pilots(id), clock INTEGER NOT NULL, solo INTEGER NOT NULL, score INTEGER NOT NULL, place INTEGER NOT NULL, knockouts INTEGER NOT NULL, PRIMARY KEY(game,id));
       CREATE INDEX IF NOT EXISTS scores ON results(solo,score DESC);`);
-    this.account=db.prepare('SELECT id,name,face FROM pilots WHERE ticket=?');
+    db.exec('CREATE TABLE IF NOT EXISTS pilots_portraits(id INTEGER PRIMARY KEY REFERENCES pilots(id), portrait INTEGER NOT NULL)');
+    this.savePortrait=db.prepare('INSERT OR REPLACE INTO pilots_portraits VALUES(?,?)');
+    this.account=db.prepare('SELECT id,name,face,portrait FROM pilots LEFT JOIN pilots_portraits USING(id) WHERE ticket=?');
     this.busy=db.prepare('SELECT 1 FROM pilots WHERE canon=?');
     this.add=db.prepare('INSERT INTO pilots (name,canon,ticket,face) VALUES(?,?,?,?)');
     this.record=db.prepare('INSERT OR IGNORE INTO results VALUES(?,?,?,?,?,?,?)');
-    this.leaderboard=db.prepare(`SELECT m.name,m.face,MAX(r.score) AS best,COUNT(*) AS games,SUM(r.place=1) AS wins
-      FROM pilots m JOIN results r ON m.id=r.id WHERE r.solo=?
+    this.leaderboard=db.prepare(`SELECT m.name,m.face,p.portrait,MAX(r.score) AS best,COUNT(*) AS games,SUM(r.place=1) AS wins
+      FROM pilots m LEFT JOIN pilots_portraits p ON p.id=m.id JOIN results r ON m.id=r.id WHERE r.solo=?
       GROUP BY m.id ORDER BY best DESC, wins DESC, m.id LIMIT 15`);
   }
   create(name,face){
@@ -51,7 +53,7 @@ class Tables{
     this.timer=setInterval(()=>this.tick(),60);this.timer.unref();
   }
   profile(u){
-    send(u.ws,{type:'user',name:u.name,face:u.face,bound:!!u.id,key:u.ticket,link:u.key});
+    send(u.ws,{type:'user',name:u.name,face:u.face,portrait:u.portrait,bound:!!u.id,key:u.ticket,link:u.key});
   }
   hello(ws,link,ticket){
     check(!ws.user,'已经连接');
@@ -75,6 +77,10 @@ class Tables{
     check(!user.room&&!user.id,'请先返回大厅');
     check(Number.isInteger(face)&&face>=0&&face<4,'请选择机甲');
     const account=this.accounts.create(name,face);
+    if(user.portrait!=null){
+      this.accounts.savePortrait.run(account.id,user.portrait);
+      account.portrait=user.portrait;
+    }
     this.users.delete(user.key);Object.assign(user,account,{key:secret()});this.users.set(user.key,user);
     this.profile(user);
   }
@@ -142,7 +148,7 @@ class Tables{
     for(const [i,u] of room.members.entries()){
       if(u.room!==room||!u.ws||(only&&only!==u))continue;
       const packet={type:'room',host:u===room.host,code:room.solo?'':room.code,time:Date.now(),
-        members:room.members.map(p=>({name:p.name,face:p.face,online:p.room===room&&!!p.ws,again:p.room===room&&!!p.again,host:p===room.host})),
+        members:room.members.map(p=>({name:p.name,face:p.face,portrait:p.portrait,online:p.room===room&&!!p.ws,again:p.room===room&&!!p.again,host:p===room.host})),
         you:i,game:room.game?.view(i)||null};
       send(u.ws,packet);
     }
@@ -158,6 +164,12 @@ class Tables{
       check(!r&&Number.isInteger(m.face)&&m.face>=0&&m.face<4,'开局前才能更换机甲');
       u.face=m.face;
       if(u.id)this.accounts.db.prepare('UPDATE pilots SET face=? WHERE id=?').run(u.face,u.id);
+      return this.profile(u);
+    }
+    if(m.op==='portrait'){
+      check(!r&&Number.isInteger(m.portrait)&&m.portrait>=0&&m.portrait<135,'请在开局前选择头像');
+      if(u.id)this.accounts.savePortrait.run(u.id,m.portrait);
+      u.portrait=m.portrait;
       return this.profile(u);
     }
     if(m.op==='bind')return this.bind(u,m.name,m.face);

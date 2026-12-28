@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>窗花小铺</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="papercut">
+<header>
+<a class="hallReturn" href="/">‹ 返回街机厅</a>
+<button class="btn" id="back" hidden>‹ 返回上一级</button>
+<nav><button id="help">玩法</button><button id="sound">音效开</button><button id="pause" hidden>暂停</button></nav>
+</header>
+<main>
+<section id="home">
+<img class="cover" src="/art/papercut-cover.webp" alt="戴圆眼镜的小店主在灯下展开红色镂空窗花">
+<div class="menu">
+<div class="eyebrow">一纸千花　·　折剪手作</div>
+<h1>窗花小铺</h1>
+<p id="record"></p>
+<button class="primary" id="start">开始剪纸</button>
+<button class="btn" id="choose">挑选样花</button>
+<button class="btn" id="free">自由剪纸</button>
+</div>
+</section>
+<dialog id="album" aria-labelledby="albumTitle">
+<h2 id="albumTitle">挑选样花</h2><div id="levels"></div>
+<button class="btn" data-close>返回上一级</button>
+</dialog>
+<section id="play" hidden>
+<div class="hud panel"><strong id="title"></strong><span id="layer"></span><b id="count"></b></div>
+<div class="bench">
+<div class="mat"><svg id="sheet" viewBox="-250 -250 500 500" aria-label="剪纸台" tabindex="0"></svg></div>
+<aside>
+<div class="sample"><div><small id="label">客人样花</small><svg id="target" viewBox="-235 -235 470 470"></svg></div>
+<div><p id="prompt" role="status"></p><button class="btn" id="hint">指点一步</button></div></div>
+<div class="tools">
+<div id="folds"></div>
+<div id="shapes"></div>
+<div id="actions"><button id="undo">撤销</button><button id="reset">重剪</button><button class="primary" id="show">展开验花</button></div>
+</div>
+</aside>
+</div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">窗花小铺 · 玩法</h2>
+<h3>照样剪花</h3><p>对照客人样花，在剪数用完前剪出相同位置和形状的孔。点「展开验花」核对，多一孔、少一孔或剪口不同都要修改。本机记下每关最少剪数。</p>
+<h3>折起红纸</h3><p>向右折让左半盖住右半，向下折让上半盖住下半。两次对折后才能沿斜线把纸折成八层。「退一折」打开最后一折，已剪的孔都会保留。</p>
+<h3>选剪口，点金点</h3><p>选好剪口，点红纸上的金点，一剪穿过所有纸层。暗圈表示下面有旧孔，需退折再剪。第一关先向右折，点右下外圈亮起的金点，再展开。</p>
+<h3>改剪与赏花</h3><p>撤销可退回上一步。指点一步按示范顺序带剪，走法不同时会建议撤销。自由剪纸可随时展开欣赏，再回到折好的纸上续剪。</p>
+<h3>键盘</h3><p>按 1、2、3 折纸，4 退折，Q W E R 选剪口，左右换花位，上下换圈，空格落剪，Z 撤销，F 展开。也可用 Tab 选按钮，回车确认。</p>
+<button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="rest" aria-label="暂停"><h2>歇一会儿</h2>
+<button class="primary" data-close>继续剪纸</button><button class="btn" data-restart>重新开始</button><button class="btn" data-home>返回菜单</button></dialog>
+<dialog id="result" aria-labelledby="outcome"><h2 id="outcome"></h2>
+<svg id="art" viewBox="-240 -240 480 480"></svg>
+<p id="summary"></p>
+<button class="primary" id="next"></button><button class="btn" data-restart>再来一局</button><button class="btn" data-home>返回菜单</button>
+</dialog>
+</body></html>

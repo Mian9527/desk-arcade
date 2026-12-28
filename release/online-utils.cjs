@@ -6,5 +6,5 @@ const seats=({fill},n)=>Math.max(2,n,fill||0);
 const seat=i=>`${i+1} 号位`;
 const winner=i=>i>=0?seat(i)+' 获胜':'平局';
 const signed=n=>n>0?'+'+n:String(n);
-const roomFace=(face,fallback=0)=>Number.isInteger(face)&&face>=0&&face<9?face:fallback%9;
+const roomFace=(face,fallback=0)=>Number.isInteger(face)&&face>=0&&face<135?face:fallback%9;
 module.exports={roomFace,button,choice,fill,seats,seat,winner,signed};

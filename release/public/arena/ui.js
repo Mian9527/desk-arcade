@@ -36,7 +36,9 @@ const ib=(action,title,key,cls='round')=>button(action,icon(key),cls,'title="'+t
 
 const colors=['#4ef6ff','#ff43b9','#ffc342','#a4ff39'];
 const titles=['流光','绯翼','雷角','电弧'];
-function avatar(n){return '<i class="pilot" style="--t:'+colors[n]+';background-position:'+(n%2*100)+'% '+(Math.floor(n/2)*100)+'%" aria-hidden="true"></i>';}
+function avatar(n,portrait){
+ if(globalThis.ArcadePortraits?.valid(portrait))return ArcadePortraits.html(portrait,'pilot customPilot');
+ return '<i class="pilot" style="--t:'+colors[n]+';background-position:'+(n%2*100)+'% '+(Math.floor(n/2)*100)+'%" aria-hidden="true"></i>';}
 Object.assign(iconPaths,{
  play:'<path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/>',
  back:'<path d="M20 12H4m7-7-7 7 7 7"/>',

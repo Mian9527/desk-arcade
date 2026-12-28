@@ -23,7 +23,7 @@ function players(r){
     else if(g.phase==='duel')status=p.bid?'首标 '+number(p.bid):'弃拍';
     else if(g.phase==='settle')status=p.delta!==0?delta(p.delta):p.raise?'出价 '+number(p.raise):'未拍下';
     else status=p.raise?'出价 '+number(p.raise):'弃拍';
-    return '<div class="bidder '+(me?'me ':'')+(won?'won ':'')+(g.phase==='duel'&&g.leaders.includes(p.i)?'finalist':'')+'">'+face(p.face)+
+    return '<div class="bidder '+(me?'me ':'')+(won?'won ':'')+(g.phase==='duel'&&g.leaders.includes(p.i)?'finalist':'')+'">'+face(p.face,p.portrait)+
       '<div class="person"><b>'+(me?'你':esc(p.name))+'</b>'+coin(p.cash)+'</div><div class="status">'+
       (won?icon('crown'):'')+'<span>'+status+'</span></div></div>';
   }).join('')+'</div>';
@@ -149,7 +149,7 @@ function results(r){
     '<h3>你排第 '+mine+' 名　净收益 '+delta(me.cash-g.start)+'</h3>'+
     '<div class="podium">'+g.ranked.map(({i,place})=>{
       const p=g.players[i];
-      return '<div class="place '+(i===g.you?'my-place':'')+'"><b>'+place+'</b>'+face(p.face)+'<strong>'+(i===g.you?'你':esc(p.name))+'</strong><span>拍下 '+p.won+' 仓</span>'+coin(p.cash)+'</div>';
+      return '<div class="place '+(i===g.you?'my-place':'')+'"><b>'+place+'</b>'+face(p.face,p.portrait)+'<strong>'+(i===g.you?'你':esc(p.name))+'</strong><span>拍下 '+p.won+' 仓</span>'+coin(p.cash)+'</div>';
     }).join('')+'</div><div class="result-links">'+button('ledger',icon('book')+'五仓明细','link')+button('board',icon('trophy')+'排行榜','link')+'</div>'+
     '<div class="pair">'+button('leave','回大厅','btn quiet')+
     button('again',r.members[g.you].again?'等待好友':'再来一局','btn primary',r.members[g.you].again?'disabled':'')+'</div></section>';

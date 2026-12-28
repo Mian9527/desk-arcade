@@ -1,0 +1,83 @@
+body.pottery{--accent:#ab6438;background:radial-gradient(ellipse at 33% 45%,#385658,#132931 51%,#09191d);min-height:100svh}
+#orders,#colors,#pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#orders button,#colors button{background:#0a2028e8;min-height:42px;padding:4px;font-size:15px}
+#orders button:last-child{grid-column:1/-1}
+#orders [aria-pressed=true],#colors [aria-pressed=true]{background:#67442e;color:#ffe29e;border-color:#ffcd78;box-shadow:inset 0 0 12px #ffb95244}
+#play{max-width:1180px;margin:auto}
+#play .hud b,#reading{color:#ffe1a3}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) min(36%,390px);border:1px solid #ffd79155;border-radius:24px;overflow:hidden;background:#081921;box-shadow:0 28px 65px #0005}
+.scene{display:grid;place-items:center;background:radial-gradient(ellipse at 40% 30%,#699792,#1b393e 60%,#102026)}
+#wheel{width:min(100%,74svh);aspect-ratio:1;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;outline-offset:-4px}
+#wheel:active{cursor:grabbing}
+#bench{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(16px,2vw,28px);background:linear-gradient(145deg,#253539,#0d2026);border-left:1px solid #eec47955}
+#stage{font: bold 26px KaiTi,serif}
+#tip{line-height:1.8;color:#f0e4d3;min-height:4em}
+.line,form{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.line button,form button{flex:1;padding-inline:6px;min-height:44px}
+#reading{text-align:center;flex:2;font-size:14px}
+#shape{display:grid;gap:10px}
+#colors i{display:block;width:34px;height:34px;margin:3px auto;border-radius:50%;background:radial-gradient(circle at 29% 20%,#fff 0%,transparent 22%,#0001 46%,#0009),var(--c);box-shadow:0 2px 5px #0008}
+dialog:modal,dialog::backdrop{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden}
+#gallery{width:min(94vw,760px)}
+#pieces{margin:15px 0;text-align:center}
+#pieces figure{margin:0;background:#16313a;border-radius:12px;padding:6px;font-size:14px}
+#pieces canvas{display:block;width:100%}
+#break h2{margin-bottom:20px}
+@media(max-width:740px) and (orientation:portrait){
+ .studio{grid-template-columns:1fr}
+ #wheel{width:min(100%,43svh)}
+ #play{gap:6px}
+ #play .hud{padding:5px 10px}
+ #play .hud b{font-size:14px}
+ #pieces{grid-template-columns:1fr 1fr}
+}
+@media(max-width:990px),(max-height:650px){
+ #bench{gap:9px;padding:12px}
+ #stage{font-size:19px;margin:0}
+ #tip{font-size:14px;line-height:1.45;min-height:0}
+ #shape{gap:6px}
+ #bench button{font-size:14px;padding:5px}
+ #reading{font-size:12px}
+ #orders button{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ body.pottery header{padding:3px 12px}
+ body.pottery main{padding:0 10px}
+ #home{display:flex;flex-direction:row-reverse;align-items:center;padding:0}
+ #home .cover{width:44%}
+ #home .menu{gap:4px;flex:1}
+ #home h1{font-size:28px}
+ #home .tagline,#home .eyebrow{display:none}
+ #home .menu .actions{flex-direction:row;margin-top:0}
+ #home .menu .actions button,#orders button{min-height:32px;font-size:13px;padding:4px;flex:1}
+ #home .menu .actions .primary{min-height:40px;letter-spacing:normal}
+ #orders{gap:4px}
+ #home .menu[data-launch-title]{gap:6px!important}
+ #home .menu[data-launch-title]::before{margin-bottom:4px!important}
+ #home .actions .primary:after{display:none}
+ #play{gap:3px}
+ #play .hud{padding:2px 10px}
+ .studio{grid-template-columns:1fr 46%}
+ #wheel{width:min(100%,calc(100svh - 110px))}
+ #colors i{width:22px;height:22px}
+ #bench{gap:5px;padding:6px}
+}
+.orderTitle{font:700 clamp(18px,3vw,26px) KaiTi,serif;color:#ffebbc}
+#wheel{mask-image:linear-gradient(to right,transparent,#000 6% 94%,transparent)}
+@media(orientation:landscape) and (max-height:560px){
+ body.pottery header{padding-block:6px}
+ #play .hud{min-height:40px}
+ #wheel{width:min(100%,calc(100svh - 116px))}
+}
+@media(orientation:portrait) and (max-width:760px){
+ html[data-cabinet] body.pottery #home::before{
+   background-image:linear-gradient(transparent 29svh,#0d2429 44svh),url('/art/pottery-cover.webp')!important;
+   background-size:100% 100%,auto 44svh!important;
+   background-position:center,76% top!important;
+   background-repeat:no-repeat!important
+ }
+ html[data-cabinet] body.pottery #home .menu[data-launch-title]:not([hidden]){
+   inset-block:auto 16px!important;max-height:68svh!important;gap:10px!important
+ }
+}

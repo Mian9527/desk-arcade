@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092330">
+<title>洪峰之前</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="lesson.js"></script>
+<script defer src="map.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="flood">
+<header>
+<a href="/" class="hallReturn">‹ 返回街机厅</a>
+<button id="pauseBtn" hidden>Ⅱ 暂停</button>
+<nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+<section id="home">
+<img class="cover" src="../art/flood-cover.webp" alt="救援队驾驶橙色冲锋舟穿过急流，黄色巴士正驶过石桥">
+<div class="menu">
+<p class="eyebrow">白鹭镇 · 防汛指挥部</p>
+<h1>洪峰之前</h1>
+<p class="tagline">东闸一开，公路变成航道。<br>两场洪峰，四十个等你接回家的人。</p>
+<div class="seg" role="group" aria-label="救援时限">
+<button class="sel" data-rounds="6" aria-pressed="true">快速救援 · 6 轮</button>
+<button data-rounds="10" aria-pressed="false">标准救援 · 10 轮</button>
+</div>
+<p class="tagline" id="mode">巴士每轮出发，适合初次指挥。</p>
+<div class="actions">
+<button class="primary" id="start">开始救援</button>
+<button class="choice" id="tutorial">教学试玩<span>3 轮引导 · 不覆盖存档</span></button>
+<button class="choice" id="resume" hidden>继续救援</button>
+</div></div></section>
+<section id="play" hidden>
+<div class="hud panel">
+<strong id="round"></strong><b id="score"></b><span id="river"></span><span id="pool"></span><span id="grid"></span>
+</div>
+<div id="field">
+<canvas id="map" aria-label="白鹭镇救援地图"></canvas>
+<div id="sites"></div>
+<div id="weather"></div>
+</div>
+<aside id="coach" hidden aria-label="白鹭队长的教学">
+<div id="portrait" aria-hidden="true"></div>
+<div id="instruction" aria-live="polite" aria-atomic="true"><strong id="lessonTitle"></strong><span id="lessonText"></span></div>
+<div class="coachTools"><button id="lessonHelp">方案推演</button><button id="leaveLesson">退出试玩</button></div>
+</aside>
+<div id="orders">
+<div id="units">
+<button data-unit="bus">巴士 · 8人<small></small></button>
+<button data-unit="boat">冲锋舟 · 4人<small></small></button>
+<button data-unit="work">工程队<small></small></button>
+<button data-unit="gate">东闸<small></small></button>
+</div>
+<div id="choices"></div>
+<div id="hint" role="status"></div>
+<div id="go"><button id="undo">撤回</button><button class="primary" id="commit">执行本轮</button></div>
+</div>
+</section></main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">洪峰之前 · 玩法</h2>
+<ul>
+<li><strong>接回 40 人</strong>选巴士或冲锋舟，再点地图上的居民点。每轮两队各跑一趟，最多接 8 人和 4 人。标准模式的巴士出发后要再用一轮返程，救出人数在出发轮计入。</li>
+<li><strong>分批集结</strong>标准模式中，老码头和东圩村各有 4 人先在高地避险，分别在第 6 和第 8 轮抵达。地名下方标出集结轮次。他们抵达前不能接走，也不会失联。</li>
+<li><strong>先调水，再接人</strong>主河每轮加上预报来水，自然下泄 2 格，东闸可再分 0～2 格到东圩。圩区每轮先排 1 格，最多蓄 4 格。改变闸门或工程会取消走不通的路线。地图和箭头显示本轮预计结果。</li>
+<li><strong>公路变航线</strong>东圩蓄水达 2 格、小学河水达 4 格就只能走船。老码头始终走船。医院修通山路后可通车，河水达 5 格也能走船。</li>
+<li><strong>工程队</strong>每轮最多一项，消耗 1 份建材。修路和筑堤永久有效。抽水让主河本轮再降 2 格，轮初断电时无法使用。抢修保本轮供电。</li>
+<li><strong>抢在险情前</strong>主河达 6 格或东圩蓄满时医院停电，筑堤将停电河位提高至 8 格。河水达 6 格时小学和码头、蓄满时东圩村、停电时医院，每处本轮撤离后仍留下的人中最多 2 人失联。水退后自动复电。</li>
+<li><strong>守到最后</strong>执行前可撤回。两次洪峰过后，救出 32 人达标，40 人优秀，全员获救且从未停电为完美。结算时可以选择任意一轮重新指挥。</li>
+</ul>
+<button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="lessonBoard" aria-labelledby="situation" aria-describedby="principle">
+<div class="reportTop"><div class="captain" aria-hidden="true"></div><div><small id="lessonIndex"></small><h2 id="situation"></h2></div></div>
+<p id="afterAction"></p>
+<p id="principle"></p>
+<p class="tryLabel">选一种方案，看水位、路线和救援结果怎么变</p>
+<div id="examples" role="group" aria-label="方案对比"></div>
+<div id="outlook" aria-live="polite">
+<div class="projection">
+<div>河位<b id="caseWater"></b></div><div>蓄水<b id="caseBasin"></b></div>
+<div>医院<b id="casePower"></b></div><div>本轮救出<b id="caseSaved"></b></div>
+</div>
+<div id="caseOrders"></div>
+<p id="caseWhy"></p>
+</div>
+<div class="courseActions"><button id="copyCase" class="btn">把方案放到地图</button><button id="manualPlan" class="primary">自己调度</button></div>
+<small>只做预演。点「执行本轮」才会结算。</small>
+</dialog>
+<dialog id="trialWarning" aria-labelledby="riskTitle">
+<h2 id="riskTitle">先看看这个决定的后果</h2>
+<p id="riskText"></p>
+<div class="courseActions"><button id="tryIt" class="btn">试试后果</button><button class="primary" id="think">再想一想</button></div>
+</dialog>
+<dialog id="trained" aria-labelledby="trainedTitle">
+<h2 id="trainedTitle">教学完成</h2>
+<p id="roundThree"></p>
+<p id="nextGoal"></p>
+<div class="col"><button class="primary" id="takeOver">自由试玩剩下 3 轮</button>
+<button class="btn" id="retryLesson">换个方案重试第 3 轮</button>
+<button class="btn" id="lessonMenu">回到菜单</button></div>
+<small>试玩不会覆盖你的单人存档。</small>
+</dialog>
+<dialog id="pauseDialog" aria-labelledby="pauseTitle">
+<h2 id="pauseTitle">救援暂停</h2>
+<div class="col"><button class="primary" id="continue">继续指挥</button>
+<button class="btn" id="restart">重新开始</button><button class="btn" id="backHome">保存并返回菜单</button></div></dialog>
+<dialog id="result" aria-labelledby="grade">
+<h2 id="grade"></h2><p id="summary"></p><div id="records"></div>
+<div class="row"><button class="primary" id="again">再来一局</button><button id="menu">返回菜单</button></div>
+</dialog>
+<div id="toast" role="status"></div></body></html>
