@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181436">
+  <title>球出道 · 篮球练习生</title>
+  <base href="/showcase3d/player/">
+  <link rel="stylesheet" href="view.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main id="studio">
+    <canvas id="player" tabindex="0" aria-label="篮球练习生三维模型，拖动或方向键旋转，双指、滚轮或加减键缩放，双击复位"></canvas>
+    <header>
+      <h1>
+        <svg class="logo" viewBox="0 0 100 80" aria-hidden="true">
+          <g stroke-linejoin="round" stroke-linecap="round">
+            <path d="M6 35L50 20L36 40L11 49L29 50L46 62L9 64L16 56L2 57L22 41L5 42Z" fill="#ffb348"/>
+            <circle cx="61" cy="39" r="34" fill="#ff9234" stroke="#211431" stroke-width="5"/>
+            <g fill="none" stroke="#2d1935" stroke-width="5">
+              <path d="M32 57L89 22M43 11L79 67M69 6Q53 27 28 31M94 47Q68 53 55 72"/>
+            </g>
+            <path d="M52 11A26 26 0 0 1 73 13" fill="none" stroke="#ffde74" stroke-width="4"/>
+          </g>
+        </svg>
+        <span>球出道</span>
+      </h1>
+      <div class="editions" role="group" aria-label="模型版本">
+        <button data-version="new" aria-pressed="true">新版</button>
+        <button data-version="old" aria-pressed="false">原版</button>
+      </div>
+    </header>
+    <button class="turn left" aria-label="向左转" data-turn="-20">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg>
+    </button>
+    <button class="turn right" aria-label="向右转" data-turn="20">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg>
+    </button>
+    <div class="views" role="group" aria-label="观察角度">
+      <button data-view="front" aria-pressed="true">正面</button>
+      <button data-view="side" aria-pressed="false">侧面</button>
+      <button data-view="back" aria-pressed="false">背面</button>
+      <button data-view="board" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 18L5 6H19L22 18ZM12 6V18M3.1 13H20.9M8.5 6L7 18M15.5 6L17 18"/>
+        </svg>棋盘视角
+      </button>
+      <button data-view="face" aria-pressed="false">面部</button>
+      <button data-view="right" aria-pressed="false">右手</button>
+      <button data-view="left" aria-pressed="false">左手</button>
+    </div>
+    <div role="status" id="status">正在布光</div>
+  </main>
+  <script type="module" src="view.mjs"></script>
+</body>
+</html>

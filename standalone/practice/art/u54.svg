@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="960" viewBox="0 0 384 480">
+  <title>读谱人</title>
+  <defs>
+    <linearGradient id="coat" x2="0" y2="1">
+      <stop stop-color="#594de4"/><stop offset="1" stop-color="#222055"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".2" y2="1">
+      <stop stop-color="#fff6bb"/><stop offset=".5" stop-color="#ffd157"/><stop offset="1" stop-color="#fa7837"/>
+    </linearGradient>
+    <linearGradient id="screen" x2=".3" y2="1">
+      <stop stop-color="#2f427c"/><stop offset=".7" stop-color="#140f33"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#170e37" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#coat)" d="M111 232 42 392l87-11-13 70h53l23-97 23 97h53l-13-70 87 11-69-160z"/>
+    <path fill="url(#brass)" d="M123 418q-44 4-44 43h90l2-35zm138 0q44 4 44 43h-90l-2-35z"/>
+    <path fill="#fff3de" d="m122 240 70 121 70-121"/>
+    <path fill="#ff4169" d="m192 288-37-17v38l37-16 37 16v-38z"/>
+    <path fill="url(#brass)" d="M54 127Q51 66 120 60l72-10 72 10q69 6 66 67v64q0 85-138 85T54 191z"/>
+    <rect x="31" y="124" width="322" height="97" rx="35" fill="#7062fa"/>
+    <rect x="59" y="99" width="266" height="151" rx="69" fill="url(#screen)"/>
+    <path stroke="#5649a6" stroke-width="4" d="M75 143h234M70 159h244M70 175h244M70 191h244M78 207h228"/>
+    <path fill="#7fffe2" stroke="none" d="M105 186q17-65 60-20l-10 22q-23-34-39 5zm174 0q-17-65-60-20l10 22q23-34 39 5z"/>
+    <path d="M173 208q19 17 38 0" stroke="#ffcf5f" stroke-width="8" fill="none"/>
+    <path fill="url(#coat)" d="m80 75 18-61 94 16 94-16 18 61 38 8q-150 54-300 0z"/>
+    <path fill="url(#brass)" d="m80 75 5-21q107 28 214 0l5 21q-112 34-224 0z"/>
+    <circle cx="192" cy="72" r="34" fill="url(#brass)"/>
+    <path fill="#211046" stroke="none" d="M197 55q4 9 14 14l-4 8-10-6v13c0 11-22 12-22 0 0-7 8-10 14-9V55z"/>
+    <path fill="#67e7ec" d="M72 295q-42 3-36 42t60 13l32-33zM312 295q42 3 36 42t-60 13l-32-33z"/>
+    <path fill="#fff6dc" d="M80 294q67-5 112 33 45-38 112-33l-9 83q-69-5-103 25-34-30-103-25z"/>
+    <path fill="none" stroke-width="5" d="M192 327v72m-86-79 59 14m-57 1 57 14m-56 1 56 14m113-44-59 14m57 1-57 14m56 1-56 14"/>
+    <path fill="url(#brass)" d="M84 331q22-27 27 1l-7 22q-10 23-28 4l-5-14zM300 331q-22-27-27 1l7 22q10 23 28 4l5-14z"/>
+  </g>
+</svg>

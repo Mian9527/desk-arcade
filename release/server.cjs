@@ -112,8 +112,14 @@ loadAssets(root,'/');
 const practice=path.join(__dirname,'practice');
 const practiceRoot=fs.existsSync(practice)?practice:path.resolve(__dirname,'../standalone/practice');
 if(fs.existsSync(path.join(practiceRoot,'index.html'))){
-  for(const name of ['index.html','game.css','guide.css','game.mjs','rules.mjs','art/home.png','art/draft.png','art/show.png','art/river.png','art/court.png']){
-    addAsset('/practice/'+name,fs.readFileSync(path.join(practiceRoot,name)),name.endsWith('.mjs')?'.js':path.extname(name));
+  const files=JSON.parse(fs.readFileSync(path.join(practiceRoot,'manifest.json'),'utf8'));
+  const {readAssets}=require(path.join(practiceRoot,'assets.cjs'));
+  const three=assets.get('/office/three.js');
+  const shared=name=>name==='three.js'?three.buf:fs.readFileSync(path.join(root,'office','THREE-LICENSE'));
+  mime['.practice-license']='text/plain; charset=utf-8';
+  for(const [name,bytes] of readAssets(files,shared)){
+    if(name==='showcase3d/three.js')assets.set('/practice/'+name,three);
+    else addAsset('/practice/'+name,bytes,name.endsWith('.mjs')?'.js':path.extname(name)||'.practice-license');
   }
 }
 // Keep local pages and their saves independent. Invitation URLs load only

@@ -14,6 +14,24 @@
 
 ## 玩法索引
 
+### 独立试玩
+
+[《球出道》](docs/games/practice.md) 是电脑浏览器上的单人自走棋。独立入口 `/practice/` 未计入大厅的 186 款游戏。从 15 位队长中选一位，招募队友，拖动亚克力立牌在半场布阵。开战后队员自动走位、攒能放招，相邻搭档能联手合拍。第 3 拍起可按 Q 救场。
+
+点「图鉴」里的「武器」，可试 [58 种专属普攻](docs/games/practice.md#专属普攻)。试招默认循环播放，点「循环」即可取消。按 F 可全屏观看，按 Esc 返回。篮球练习生从手边直接投球，鸡皇抛出权杖顶端的金蛋，赛博主唱从麦头发出三圈声波，雷菌直接掷出手中的小米手机。
+
+想试[八人羁绊](docs/games/practice.md#八人羁绊)，在自由排练直接选篮球风暴、连续演出、机甲继承或断带狂暴。正式赛程可花 8 金定向特招一次，补一个羁绊标签，仍需八名不同主力上场。
+
+布阵时点「养成」可查看[角色养成](docs/games/practice.md#角色养成)进度。队长练满两年半就能换上终招。赢下比赛后可邀黑粉转队，也能让队友通过异种融合学招，开战前再选用哪一招。
+
+第 2 月去江边找彩蛋，或去理发店换羁绊。[假发保卫战](docs/games/practice.md#事件与地图)从一张理发发票开始，下月可凭票去武馆学招，再决定要不要挑战精英。两家店的赠品还藏着一张配方。
+
+练习生涯从第 3 月起遇到带成装的对手。点对方队名[侦察阵容与装备](docs/games/practice.md#侦察与大考)，再决定换位或换装。闲置道具可换散件或本月片场。镜像会复制上场队员的练习月数、当前招式和装备。隐藏首领读谱人会在第 3 拍点名，第 3 至 5 拍按 Q 可打断追击。
+
+练习生涯可直接选 [20 层规则挑战](docs/games/practice.md#规则挑战)，每升一层多一条限制。第 5 层起每人只能戴一件装备，第 10 层起要对付双首领。想找 [8 个隐藏结局](docs/games/practice.md#隐藏结局)，先翻翻「图鉴」里的「结局」线索。
+
+极速出道、每日舞台、无尽返场和八人自由排练也都支持 3D、2D 切换及整局复盘。[本机运行及单文件导出](standalone/practice/README.md) · [八人立牌样板战（仅观战）](docs/games/practice.md#八人立牌样板战)
+
 ### 大厅精选
 
 [零点回线](docs/games/relay.md) · [雾港来信](docs/games/fog.md) · [四川麻将](docs/games/mahjong.md) · [干瞪眼](docs/games/gdy.md) · [王旗战纪](docs/games/banner.md) · [河豚吹牛局](docs/games/puffer.md) · [时间分身](docs/games/echo.md) · [怪物快递](docs/games/parcel.md) · [疯狂矿车](docs/games/cart.md) · [工位躲猫猫](docs/games/office.md) · [小小地下城](docs/games/dungeon.md) · [坦克大战](docs/games/tanks.md) · [碰碰擂台](docs/games/arena.md) · [开仓大吉](docs/games/auction.md) · [摸鱼小岛](docs/games/island.md)

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11112a">
+  <title>球出道 · 八人镜像赛</title>
+  <base href="/showcase3d/arena/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="page.css">
+  <link rel="modulepreload" href="../three.js">
+  <link rel="preload" href="../player/standee-print.png" as="image" fetchpriority="high">
+</head>
+<body>
+  <main id="venue" aria-labelledby="title">
+    <h1 id="title" class="sr">球出道 · 八人镜像赛</h1>
+    <canvas id="court" aria-label="双方各八名队员在球场上自动走位、攻击和释放大招"></canvas>
+    <canvas id="hud" aria-hidden="true"></canvas>
+    <p id="result" class="sr" role="status"></p>
+    <div id="loading">
+      <strong>球出道</strong>
+      <span id="message">双方入场中…</span>
+      <button id="recover" hidden>观看临时回放</button>
+    </div>
+    <p id="warning" role="status" hidden>本机未保存本场录像</p>
+    <div id="controls" role="group" aria-label="观战控制" hidden>
+      <button id="play" aria-keyshortcuts="Space">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path class="go" d="M4 2Q4 1 5 1.5L18 9.25Q19 10 18 10.75L5 18.5Q4 19 4 18Z"/>
+          <path class="hold" d="M3 2h5v16H3zm9 0h5v16h-5z"/>
+        </svg>
+        <span>完整对战</span>
+      </button>
+      <button id="simple" hidden>简化播放</button>
+      <button id="restart" aria-label="从头重看" title="从头重看">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M4 10a8.5 8.5 0 1 1 .9 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/></svg>
+      </button>
+      <span id="now">0:00</span>
+      <label for="time" class="sr">比赛进度</label>
+      <input type="range" id="time" min="0" max="1" value="0" step="1">
+      <span id="total"></span>
+      <button id="speed" aria-label="播放速度 1 倍">1×</button>
+      <button id="dunk">暴扣回看</button>
+      <button id="clean" aria-label="纯净观战，按 Esc 或点击画面返回" title="纯净观战，按 Esc 或点击画面返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/></svg>
+      </button>
+    </div>
+  </main>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

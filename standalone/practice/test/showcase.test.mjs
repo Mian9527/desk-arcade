@@ -1,0 +1,52 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { heroes, leaders, cues } from '../roster.mjs'
+import { duets } from '../duets.mjs'
+import { step } from '../rules.mjs'
+import { sample } from '../showcase.mjs'
+
+test('点图鉴试招，42 名队员各自打出一次真实绝招，切换演示互不影响',()=>{
+  for(const h of heroes){
+    const { before, after, title, desc }=sample(h.id)
+    assert.equal(before.phase,'battle')
+    assert.equal(title,h.skill)
+    assert.equal(desc,h.desc)
+    const cast=after.fight.fx.filter(e=>e.type==='skill')
+    assert.deepEqual(cast.map(e=>e.text),[h.skill])
+    assert.equal(after.fight.units.find(u=>u.uid===cast[0].source).id,h.id)
+    assert.deepEqual(after,step(before,'tick'),h.name)
+    after.fight.units[0].hp=0
+    assert.deepEqual(sample(h.id).before,before)
+  }
+})
+
+test('15 名队长使用相应的救场，练习不会消耗正式局的机会',()=>{
+  for(const id of leaders){
+    const { before, after, title, desc }=sample(id,'cue')
+    assert.equal(before.fight.cues,1)
+    assert.equal(after.fight.cues,0)
+    assert.deepEqual([title,desc],cues[id].slice(0,2))
+    assert.equal(after.fight.fx[0].type,'cue')
+    assert.equal(after.fight.fx[0].text,title)
+    assert.deepEqual(after,step(before,'cue'))
+  }
+  assert.throws(()=>sample(10,'cue'))
+})
+
+test('从任一搭档或合拍图鉴都能看到指定合拍，不夹带其他技能',()=>{
+  for(const d of duets){
+    for(const id of [d.a,d.b]){
+      const {before,after,title,desc}=sample(id,'duet',d.id)
+      assert.equal(title,d.name)
+      assert.equal(desc,d.text)
+      assert.equal(before.fight.beat,3)
+      assert.equal(after.fight.beat,4)
+      assert.deepEqual(after.fight.fx.filter(e=>['duet','skill'].includes(e.type)).map(e=>e.text),[d.name])
+      assert.deepEqual(after,step(before,'tick'))
+    }
+  }
+  assert.throws(()=>sample(14,'duet',0))
+  assert.throws(()=>sample(0,'duet',999))
+  assert.throws(()=>sample(0,'bogus'))
+  assert.throws(()=>sample(-1))
+})

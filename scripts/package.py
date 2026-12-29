@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import tarfile
 import tempfile
@@ -74,9 +75,28 @@ def common_files():
             raise ValueError(f'Unexpected release file: {rel}')
         yield rel.as_posix(), path.read_bytes()
     demo = ROOT / 'standalone' / 'practice'
-    for name in ('index.html', 'game.css', 'guide.css', 'game.mjs', 'rules.mjs',
-                 'art/home.png', 'art/draft.png', 'art/show.png', 'art/river.png', 'art/court.png'):
-        yield 'practice/' + name, (demo / name).read_bytes()
+
+    def practice_file(name):
+        path = (demo / name).resolve(strict=True)
+        if not path.is_relative_to(demo.resolve()):
+            raise ValueError(f'Unexpected practice path: {name}')
+        return path.read_bytes()
+
+    manifest = practice_file('manifest.json')
+    yield 'practice/manifest.json', manifest
+    yield 'practice/assets.cjs', practice_file('assets.cjs')
+    allowed = re.compile(
+        r'index\.html|[a-z0-9-]+\.(mjs|css)|art/[a-z0-9-]+\.(png|webp)|sfx/[a-z0-9-]+\.wav|live/[a-z0-9-]+\.mjs'
+        r'|art/u54\.svg'
+        r'|showcase3d/arena/(pieces|venue|scene|motion|effects|throws|dunk|strokes|score|hud)\.mjs'
+        r'|showcase3d/(player/standee-print|arena/prints/u(1|3|10|3[7-9]|4[01]))\.png')
+    for name in json.loads(manifest):
+        # These two virtual paths reuse public/office, already packed above.
+        if name in ('showcase3d/three.js', 'showcase3d/THREE-LICENSE'):
+            continue
+        if not allowed.fullmatch(name):
+            raise ValueError(f'Unexpected practice file: {name}')
+        yield 'practice/' + name, practice_file(name)
 
 
 def cloud_files(archive, staging):

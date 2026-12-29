@@ -1,0 +1,45 @@
+/* 道具箱 */
+.workshop .wearer{flex-wrap:wrap}
+.workshop .wearer>div{display:flex;flex-wrap:wrap;gap:.3rem}
+.workshop .unwear{min-height:2.35rem;gap:.25rem}
+.workshop .exchange{color:var(--ink);background:var(--gold)}
+.workshop .toolActions{display:grid;gap:.4rem;flex:none;margin-left:auto;text-align:center;color:var(--gold)}
+.workshop .toolActions button{width:100%;padding:.48rem .7rem}
+.workshop .part{min-width:0;position:relative}
+.workshop .part b{position:absolute;top:0;right:0;background:var(--lime);color:var(--ink);padding:.08rem .36rem;border-radius:.2rem;font-size:.74rem}
+.workshop .part[aria-pressed=true]{background:#3b4850}
+.tradeOffer{display:flex;gap:.5rem;align-items:center;justify-content:space-between;
+  margin:.75rem 0 1rem;color:var(--smoke);font-size:.9rem;scroll-margin-top:5rem}
+.tradeOffer button{flex:none;background:#5a396b;color:var(--gold);border-color:#bf8edc}
+.tradeOffer[role=status]{padding:.65rem .8rem;border-left:4px solid var(--cyan);color:var(--cyan);background:#1f273d}
+.tradeMenu h3{font-size:1rem;margin:0 0 .5rem}
+.tradeMenu h3 small{margin-left:.35rem;color:var(--smoke);font-size:.84rem}
+.quoteParts,.quoteStages{display:grid;gap:.55rem;margin-bottom:1.07rem}
+.quoteParts{grid-template-columns:repeat(5,minmax(0,1fr))}
+.quoteStages{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tradeMenu :is(.quotePart,.quoteStage){flex-direction:column;padding:.54rem .15rem;background:#48305e;color:var(--paper);font-size:.91rem;min-height:44px}
+.quotePart .item{font-size:1.22rem}
+.quoteStage small{font-size:.84rem;line-height:1.35}
+.tradeMenu .quoteStage:disabled{opacity:.77;background:#20172f}
+.tradeBill{position:sticky;bottom:0;display:flex;align-items:center;gap:.62rem;padding:.8rem 0;
+  background:#271635;border-top:1px solid #715483}
+.tradeBill p{margin-right:auto;color:var(--gold);font-size:.91rem}
+.tradeBill button{padding-inline:.84rem;white-space:nowrap}
+#sheet:has(.tradeMenu){scroll-padding:5rem 0}
+@media (max-width:620px){
+  .workshop .unwear{min-height:44px;padding:.24rem .4rem}
+  .workshop .wearer>div{flex-basis:100%}
+  .workshop .wearer>.face{width:2.35rem}
+  .workshop .wearer strong{display:block}
+  .workshop .wearer strong .stars{margin-left:.4rem}
+  .workshop .tool>.item{font-size:1.18rem}
+  .quoteStages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tradeMenu :is(.quotePart,.quoteStage){font-size:.95rem}
+  .tradeBill{flex-wrap:wrap;justify-content:flex-end}
+  .tradeBill p{flex-basis:100%;font-size:1rem}
+  .tradeBill button,.toolActions button,.tradeOffer button{min-height:44px}
+  #sheet:has(.tradeMenu){scroll-padding-bottom:7.5rem}
+}
+@media (pointer:coarse){
+  .workshop :is(.minis button,.unwear,.toolActions button,.tradeOffer button,.cookbook button),.tradeBill button{min-height:44px;min-width:44px}
+}

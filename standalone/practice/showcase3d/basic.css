@@ -1,0 +1,4 @@
+.basicBar{position:absolute;display:flex;gap:8px;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.basicBar button{padding:.45em .8em;border-radius:.5rem;background:#332a55;color:#fff;border:2px solid #998fc4}
+.basicBar button:first-child{background:#ffd154;color:#201638;border-color:#281739}
+@media(max-width:650px){.basicBar{gap:4px}.basicBar button{padding:.45em .35em}}
