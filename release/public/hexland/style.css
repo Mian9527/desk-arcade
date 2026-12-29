@@ -173,3 +173,39 @@ body.hexland{--scene:url("/art/hexland-cover.webp");--accent:#157583;
  .hexland .turn{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.hex.can .land{animation:none}}
+
+/* 新手桌只亮一个目标，和正式局共用棋盘、资源栏。 */
+.hexland .lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(355px,34%);align-items:center;gap:18px}
+.lesson .coach{display:grid;gap:16px;padding:clamp(16px,2vw,30px);background:#0b303c}
+.lessonHead,.lessonStats,.lessonFoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lessonHead b,.lessonFoot span{color:#ffe198}
+.lessonHead button{font-size:14px;min-height:36px;padding:6px 12px}
+.hexland .lesson button:not(.primary){background:#143e4d;border:1px solid #81b7bc;color:#fff6df;border-radius:12px;cursor:pointer}
+.hexland .lesson button:not(.primary):hover{background:#205e69}
+.lesson progress{appearance:none;width:100%;height:5px;border:0;background:#335765;border-radius:9px;overflow:hidden;accent-color:#f8c352}
+.lesson progress::-webkit-progress-bar{background:#335765}
+.lesson progress::-webkit-progress-value{background:#f8c352}
+.lesson h2{font-size:clamp(20px,1.5vw,29px);line-height:1.35;color:#fff0c7;margin:0}
+.lesson p{margin:9px 0 0;line-height:1.65;color:#e2f1f3;min-height:5em}
+.lessonStats b{border-left:6px solid #ff8063;padding-left:9px}
+.lessonFoot{min-height:48px;justify-content:center}
+.lessonFoot button{flex:1}
+.hexland .lesson .spot.goal{r:13px;stroke:#ffe26f;stroke-width:4;fill:#123c4c}
+.hexland .lesson .edge.goal{stroke:#ffdd51;stroke-width:12;stroke-linecap:butt;stroke-dasharray:7 5}
+.lesson .goal{filter:drop-shadow(0 0 2px #2a1400) drop-shadow(0 0 5px #ffd340)}
+.lesson .lessonHit{stroke:transparent;stroke-width:32;fill:transparent;pointer-events:all;cursor:pointer}
+.lesson .distant{opacity:.52}
+.lesson .goal:focus-visible{outline:0;filter:drop-shadow(0 0 2px #341800) drop-shadow(0 0 6px #fff179)}
+@media(max-width:900px){
+ .hexland .lesson{grid-template-columns:minmax(0,1fr);gap:8px}
+ .lesson .coach{display:contents}
+ .lesson .board{grid-row:4}
+ .lesson .lessonHead,.lesson .lessonStats{grid-column:1}
+ .lesson h2{font-size:19px}
+ .lesson p{min-height:0;font-size:14px;margin-top:4px;line-height:1.45}
+ .hexland .lesson .stores,.hexland .lesson .board{grid-column:1}
+ .hexland .lesson .stores{grid-row:6}
+ .hexland .lesson .board>svg{height:min(42dvh,86vw)}
+ .lesson .lessonFoot{font-size:14px}
+ .lesson .supply{font-size:13px}
+}

@@ -29,7 +29,7 @@ function snapshot(s, me, turn) {
 module.exports = {
   kind:'strategy',max:4,seats,options:{fill,target:['获胜分数',[[10,'10 分'],[8,'8 分'],[12,'12 分']]]},
   scripts:['engine.js','store.js','online.js','game.js'],
-  help:'轮流放营地、修栈道，第二轮顺序反转。掷骰收资源，建设星港争夺目标分。掷出 7 时先依次弃牌，再由掷骰者移动盗匪。',
+  help:'第一次玩，先点「新手教学」。点亮圈放营地，再点旁边的虚线修路。每人免费放两套，第二轮从最后一人往回放。谁掷出 6，所有挨着 6 的营地都能收材料。轮到你就掷骰、建设，没材料就结束回合。营地 1 分，升成星港后共 2 分，先到房主设的分数就赢。掷出 7 时不收材料，超过 7 张的玩家依次弃掉一半，掷骰者移动盗匪。',
   create({target=10}={},n=2,humans=n) {
     const s=H.start({n,target,seed:require('node:crypto').randomInt(1,2**32)});
     s.humans=humans;

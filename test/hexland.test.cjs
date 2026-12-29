@@ -528,3 +528,32 @@ test('栈道长度支持达到指定阈值提前返回',()=>{
   assert.equal(H.roadLen(s,0),6);
   assert.equal(H.roadLen(s,0,5),5);
 });
+
+test('教学只接受当前目标，两轮靠真实产出修路建营，步骤可还原',()=>{
+  const lesson=H.tutorial(),s=lesson.state;
+  assert.equal(lesson.choose('vertex',1),false);
+  assert.equal(s.moves.length,0);
+  for(const [action,value] of [['vertex',0],['edge',0],['vertex',31],['edge',39]]){
+    assert.equal(lesson.choose(action,value),true);
+  }
+  assert.equal(H.vp(s,0),2);
+  assert.deepEqual(s.hands[0],[0,1,1,0,1]);
+  assert.ok(lesson.choose('roll'));
+  assert.equal(s.dice,6);
+  assert.deepEqual(s.hands[0],[0,1,1,1,1]);
+  assert.ok(lesson.choose('road'));
+  assert.ok(lesson.choose('edge',1));
+  assert.deepEqual(s.hands[0],[0,0,1,1,0]);
+  assert.ok(lesson.choose('end'));
+  assert.equal(s.dice,11);
+  assert.deepEqual(s.hands[0],[0,1,1,1,0]);
+  assert.ok(lesson.choose('roll'));
+  assert.equal(s.dice,9);
+  assert.ok(lesson.choose('camp'));
+  assert.ok(lesson.choose('vertex',2));
+  assert.equal(lesson.next,undefined);
+  assert.equal(lesson.choose('roll'),false);
+  assert.equal(H.vp(s,0),3);
+  assert.equal(H.handTotal(s,0),0);
+  assert.deepEqual(H.restore(H.encode(s)),s);
+});

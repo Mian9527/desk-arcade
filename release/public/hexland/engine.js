@@ -621,7 +621,37 @@
     } catch { return null; }
   }
 
+  // 固定地图和骰序。对手仍走正常的电脑回合，教学不额外发资源。
+  function tutorial() {
+    const state = start({n:2, target:8, seed:240});
+    const route = [
+      ['vertex',0,place], ['edge',0,link], ['vertex',31,place], ['edge',39,link],
+      ['roll',null,roll], ['road'], ['edge',1,(s,i)=>build(s,BUILD.road,i)],
+      ['end',null,end], ['roll',null,roll], ['camp'], ['vertex',2,(s,i)=>build(s,BUILD.camp,i)]
+    ];
+    let index = 0;
+    return {
+      state, get index(){ return index; }, total:route.length,
+      get next(){
+        if (index < route.length) {
+          const [action,value] = route[index];
+          return {action,value};
+        }
+      },
+      choose(action,value) {
+        if (index >= route.length) return false;
+        const [expected,id,run] = route[index];
+        if (expected !== action || (id != null && id !== value)) return false;
+        if (run && !run(state,id)) return false;
+        while (state.turn !== 0 && step(state)) {}
+        index++;
+        return true;
+      }
+    };
+  }
+
   const api = {
+    tutorial,
     RES, DEV, BUILD, COST, PIPS, start, place, link, roll, discard, rob, build, trade, play, end, step,
     freeVertex, canRoad, canCamp, canPort, roadLen, vp, victimsAt, handTotal, encode, restore
   };

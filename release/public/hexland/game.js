@@ -30,7 +30,8 @@
   const info = i => rivals[(s.style + i - 1) % 3];
   const name = i => i === me ? '你' : online ? connection.name(i).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') : info(i)[0];
   const pips = n => H.PIPS[n] || 0;
-  window.ArcadeSolo?.track?.('strategy', () => s);
+  let lesson;
+  window.ArcadeSolo?.track?.('strategy', () => lesson ? null : s);
   let s, screen, modal = '', timer, audio, mode = null, pending = null, discardPicks = [];
   let n = 3, style = 0, target = 10, speed = 1;
   const saves = window.HexlandStore(H, () => localStorage, warn);
@@ -113,11 +114,18 @@
 
   function menu() {
     hide();
+    if (lesson) {
+      lesson = s = mode = null;
+      const url = new URL(location.href);
+      url.searchParams.delete('tutorial');
+      if (url.protocol !== 'file:') window.history.replaceState(window.history.state, '', url);
+    }
     screen = 'menu';
     active(false);
     const saved = saves.get(target), resumed = saved && !saved.result;
     const opt = (act, v, t, choice) => '<button class="' + (v === choice ? 'sel' : '') + '" data-act="' + act + '" data-val="' + v + '" aria-pressed="' + (choice === v) + '">' + t + '</button>';
-    app.innerHTML = `<section id="home">
+    // 菜单每次重新创建，首帧就采用封面布局，避免观察尺寸时再次改变高度。
+    app.innerHTML = `<section id="home" data-launch-scene>
       <img class="cover" src="/art/hexland-cover.webp" alt="星屿拓荒封面">
       <div class="menu">
         <p class="eyebrow">原创桌游 · 版图策略</p>
@@ -129,6 +137,7 @@
         <div class="blurb muted"><strong>${rivals[style][1]}</strong>　${rivals[style][2]}</div>
         <div class="actions">
           ${button('new', '开始游戏', 'primary')}
+          ${button('learn', '新手教学 · 跟着建营地', 'choice')}
           ${resumed ? button('load', '继续游戏', 'choice') : ''}
         </div>
         ${saved ? '<div class="record">' + ((resumed ? '存档' : '上场') + ' · ' + saved.n + ' 人 · ' + progress(saved)) + '</div>' : ''}
@@ -148,6 +157,58 @@
     render();
   }
   function fresh() { enter(H.start({n, style, target})); }
+
+  const lessons = [
+    ['点金圈，放第一座营地', '你用红色，先到 8 分就赢。营地值 1 分。选三块地交界的角，以后三块地都能给你材料。'],
+    ['点金色虚线，修第一条栈道', '红色小屋就是你的营地。栈道是路，要从小屋旁边接出去。开局这条路免费。'],
+    ['再点金圈，放第二座营地', '黄色是电脑，它已放好两座。你的新营地会立刻从旁边三块地各收一份材料。'],
+    ['点虚线，修第二条免费路', '你已有 2 分。看看材料栏，刚收到云木、星麦、熔砂各 1 份。开局后再修路就要花材料了。'],
+    ['点「掷骰」，看哪块地发材料', '两颗骰子加起来是几，数字相同的地就出产。只有挨着它的小屋才能收到。教学里的点数固定。'],
+    ['掷出 6，收到了浮鱼', '第一座小屋挨着蓝色的 6。现在点「栈道」，准备花 1 云木和 1 熔砂，把路再接长一段。'],
+    ['点虚线，接长第一条路', '两座营地不能紧挨着。再修这一段，中间就能空出一个路口，路尽头就能建新营地。'],
+    ['点「结束回合」，让电脑掷骰', '修路不加分。现在还剩星麦和浮鱼，建营地还缺云木和熔砂。别人掷骰时，你也能收材料。'],
+    ['电脑掷出 11，你也拿到云木', '第二座小屋挨着绿色的 11。现在只差熔砂了。再点「掷骰」，看看能不能凑齐。'],
+    ['掷出 9，熔砂也有了', '点「营地」。建一座需要云木、熔砂、星麦、浮鱼各 1 份，正好凑齐。'],
+    ['点路尽头的金圈，建新营地', '这里连着你的路，和原来的小屋隔了一个路口。落下小屋再得 1 分。'],
+    ['第三座营地建好了！', '你已拿到 3 分。正式局可以继续修路建营地，也能用 3 晶石和 2 星麦把小屋升成星港，再加 1 分，产量翻倍。']
+  ];
+  function teach() {
+    const {index, total, next} = lesson;
+    const [title, text] = lessons[index];
+    const labels = {roll:'掷骰',road:'栈道',camp:'营地',end:'结束回合'};
+    const onMap = next && !labels[next.action];
+    app.innerHTML = `<section class="lesson">
+      <div class="board">${board()}</div>
+      <div class="coach panel">
+        <div class="lessonHead"><b>新手教学 · ${next ? (index+1)+' / '+total : '完成'}</b>${button('menu','退出教学')}</div>
+        <progress max="${total}" value="${index}" aria-label="教学进度"></progress>
+        <div aria-live="polite"><h2>${title}</h2><p>${text}</p></div>
+        <div class="lessonStats"><b>你 · ${H.vp(s,0)} 分</b><span>${s.dice ? s.diceFaces.join(' + ')+' = '+s.dice : '目标 8 分'}</span></div>
+        <div class="stores">${inventory()}</div>
+        <div class="lessonFoot">${!next ? button('menu','去单人菜单','primary')+button('learn','再练一次') :
+          onMap ? '<span role="status">在地图上操作</span>' : button(next.action,labels[next.action],'primary')}</div>
+      </div></section>`;
+    if (onMap) {
+      const goal = app.querySelector('[data-act="'+next.action+'"][data-val="'+next.value+'"]');
+      goal.classList.add('goal');
+      goal.setAttribute('aria-label',title);
+      goal.setAttribute('role','button');
+      goal.setAttribute('tabindex','0');
+      // 扩大触摸范围，虚线的空隙也能点到。
+      const hit = goal.cloneNode(false);
+      hit.setAttribute('class','lessonHit');
+      hit.removeAttribute('tabindex');
+      hit.removeAttribute('role');
+      hit.removeAttribute('aria-label');
+      hit.setAttribute('aria-hidden','true');
+      goal.before(hit);
+      if (next.action === 'vertex') {
+        const tiles = s.verts[next.value].hexes;
+        app.querySelectorAll('.hex').forEach((hex,i)=>hex.classList.toggle('distant',!tiles.includes(i)));
+      }
+    }
+    app.querySelector('.goal,.lessonFoot .primary')?.focus({preventScroll:true});
+  }
 
   // ── 版图绘制 ───────────────────────────────────────────────
   const SQ3 = Math.sqrt(3);
@@ -195,7 +256,8 @@
       const a = s.verts[e.a], b = s.verts[e.b];
       const setupRoad = s.phase === 'setup' && s.setup.need === 'road' && s.roads[i] === -1 &&
         (s.edges[i].a === s.lastCamp || s.edges[i].b === s.lastCamp);
-      const can = acting() && (mode === 'road' ? H.canRoad(s, me, i) : setupRoad);
+      const can = lesson ? lesson.next?.action === 'edge' && lesson.next.value === i :
+        acting() && (mode === 'road' ? H.canRoad(s, me, i) : setupRoad);
       const owner = s.roads[i];
       return '<line class="' + (owner >= 0 ? 'road' : 'edge' + (can ? ' can' : '')) + '" x1="' + (a.x * R).toFixed(1) + '" y1="' + (a.y * R).toFixed(1) +
         '" x2="' + (b.x * R).toFixed(1) + '" y2="' + (b.y * R).toFixed(1) + '"' + (owner >= 0 ? ' stroke="' + seatColor[owner] + '"' : '') +
@@ -204,7 +266,8 @@
     const builds = s.verts.map((v, i) => {
       const b = s.builds[i];
       const x = (v.x * R).toFixed(1), y = (v.y * R).toFixed(1);
-      const can = acting() && (mode === 'camp' ? H.canCamp(s, me, i) : mode === 'port' ? H.canPort(s, me, i) :
+      const can = lesson ? lesson.next?.action === 'vertex' && lesson.next.value === i :
+        acting() && (mode === 'camp' ? H.canCamp(s, me, i) : mode === 'port' ? H.canPort(s, me, i) :
         s.phase === 'setup' && s.setup.need === 'camp' && H.freeVertex(s, i));
       const mark = b.owner < 0 ? '' : b.level === 2
         ? '<path class="port" d="M' + x + ' ' + (y - 13) + 'l9 6v9l-9 6-9-6v-9Z" fill="' + seatColor[b.owner] + '"/><circle cx="' + x + '" cy="' + (v.y * R - 2).toFixed(1) + '" r="3" fill="#0b2a38"/>'
@@ -440,6 +503,23 @@
     if (action === 'close' || action === 'resume') return closePanel();
     if (action === 'pause') return pause();
     if (action === 'menu') return menu();
+    if (!online && action === 'learn') {
+      lesson = H.tutorial();
+      s = lesson.state;
+      screen = 'lesson';
+      active(false);
+      return teach();
+    }
+    if (lesson) {
+      if (lesson.choose(action,v)) {
+        tone([440,660]);
+        teach();
+      } else {
+        const hint = app.querySelector('.lessonFoot span');
+        if (hint) hint.textContent = lesson.next.action === 'edge' ? '点金色虚线的中间，路就修在这里。' : '点发光的金圈，别点地块中间的数字。';
+      }
+      return;
+    }
     if (action === 'log') return history();
     if (action === 'restart' || action === 'new') {
       if (action === 'new' && (!saves.has(target) || saves.get(target).result)) return fresh();
@@ -529,6 +609,14 @@
   });
   sheet.addEventListener('cancel', e => { e.preventDefault(); closePanel(); });
   root.addEventListener('keydown', e => {
+    if (lesson && !modal && !e.repeat && !e.defaultPrevented) {
+      if (e.key === 'Escape') return menu();
+      if (e.target.matches('.goal') && ['Enter',' '].includes(e.key)) {
+        e.preventDefault();
+        act(e.target.dataset.act, Number(e.target.dataset.val));
+      }
+      return;
+    }
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.repeat ||
         screen !== 'live' || modal || document.querySelector('dialog[open]') ||
         e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable],a,[role="dialog"]')) return;
@@ -575,5 +663,6 @@
   window.addEventListener('arcade-pause', away);
   window.addEventListener('blur', away);
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); });
-  menu();
+  if (window.location && new URL(window.location.href).searchParams.get('tutorial') === '1') act('learn');
+  else menu();
 })();

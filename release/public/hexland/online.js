@@ -1,9 +1,16 @@
 'use strict';
 const IslandRoom = (() => {
+  const learn = document.createElement('a');
+  learn.href = './?solo=1&tutorial=1';
+  learn.textContent = '新手教学 · 跟着建营地';
+  learn.id = 'learnHexland';
+  document.querySelector('#entry a.gold').after(learn);
   const host = document.createElement('div');
   document.getElementById('stage').append(host);
   const style = document.createElement('style');
   style.textContent = `
+    #entry #learnHexland{display:grid;place-items:center;min-height:44px;background:#124757;color:#fff2c8;border:1px solid #79b9bc;border-radius:12px;font-weight:700;text-decoration:none}
+    #entry #learnHexland:hover{background:#226875}
     #match{max-width:2000px;grid-template-columns:minmax(0,1fr) 240px}
     #match #stage{display:block;background:none;border:0;padding:0;min-width:0}
     #match #surface,#match #console,#match #status{display:none}
