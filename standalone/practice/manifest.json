@@ -2,9 +2,11 @@
   "index.html", "game.css", "board.css", "broadcast.css", "inventory.css", "preview.css", "guide.css", "live.css", "route.css",
   "growth.css", "growth.mjs", "growth-panel.mjs",
   "challenge.css", "challenge.mjs", "challenge-ui.mjs",
+  "extra.css", "brawl.mjs",
+  "collection.mjs", "gallery.mjs", "gallery.css", "art/parallel.png", "art/jianghu.png", "music.mjs",
   "rules.mjs", "roster.mjs", "fight.mjs", "gear.mjs", "journey.mjs", "honors.mjs", "studio.mjs", "preview.mjs",
-  "perks.mjs", "rivals.mjs", "duets.mjs", "commentary.mjs", "archive.mjs", "ui.mjs", "table.mjs", "showcase.mjs", "broadcast.mjs", "effects.mjs", "bursts.mjs", "fx.mjs", "game.mjs",
-  "weapons.mjs", "attack-preview.mjs", "flat.mjs",
+  "perks.mjs", "rivals.mjs", "duets.mjs", "commentary.mjs", "archive.mjs", "ui.mjs", "icon-atlas.mjs", "table.mjs", "showcase.mjs", "broadcast.mjs", "effects.mjs", "bursts.mjs", "fx.mjs", "game.mjs",
+  "weapons.mjs", "attack-preview.mjs", "attack-art.mjs", "flat.mjs",
   "live/arms.mjs", "live/motion.mjs", "live/models.mjs", "live/models-extra.mjs",
   "live/prints.mjs", "live/stage.mjs", "live/play.mjs", "live/view.mjs", "live/score.mjs", "live/connect.mjs",
   "live/board.mjs", "live/hud.mjs", "live/sidelines.mjs",
@@ -12,6 +14,9 @@
   "showcase3d/arena/pieces.mjs", "showcase3d/arena/venue.mjs", "showcase3d/arena/scene.mjs",
   "showcase3d/arena/motion.mjs", "showcase3d/arena/effects.mjs", "showcase3d/arena/throws.mjs",
   "showcase3d/arena/dunk.mjs", "showcase3d/arena/strokes.mjs", "showcase3d/arena/score.mjs",
+  "art/title.webp", "art/album-nav.webp", "art/trait-court.webp", "art/trait-flock.webp", "art/trait-stage.webp",
+  "art/book-gear-0.webp", "art/book-gear-1.webp", "art/book-gear-2.webp", "art/book-gear-3.webp", "art/book-gear-4.webp",
+  "art/book-duet-0.webp", "art/book-duet-1.webp", "art/book-duet-2.webp", "art/book-perk-0.webp", "art/book-perk-1.webp", "art/book-perk-2.webp", "art/book-perk-3.webp", "art/book-perk-4.webp", "art/book-perk-5.webp", "art/book-perk-6.webp", "art/book-trait-0.webp", "art/book-weapon-0.webp", "art/book-weapon-1.webp", "art/book-weapon-2.webp", "art/book-weapon-3.webp",
   "art/home-qcd.webp", "art/court.png", "art/river.png", "art/cast.webp", "art/animals.webp",
   "art/legends.webp", "art/props.webp", "art/guests.webp", "art/rivals.webp", "art/market.webp", "art/lane.webp", "art/locations.webp", "art/route.webp",
   "showcase3d/player/standee-print.png", "art/u54.svg",
@@ -27,5 +32,6 @@
   "art/u34.webp", "art/u35.webp", "art/u36.webp", "art/u42.webp", "art/u43.webp",
   "art/u44.webp", "art/u45.webp", "art/u46.webp", "art/u47.webp", "art/u48.webp",
   "art/u49.webp", "art/u50.webp", "art/u51.webp", "art/u52.webp", "art/u53.webp",
-  "sfx/basket.wav", "sfx/goose.wav", "sfx/chickens.wav"
+  "sfx/basket.wav", "sfx/goose.wav", "sfx/chickens.wav", "sfx/groove.wav", "sfx/dribble.wav", "sfx/thunder.wav", "sfx/kungfu.wav", "sfx/spark.wav",
+  "sfx/circus.wav", "sfx/cancan.wav", "sfx/bee.wav", "sfx/king.wav"
 ]

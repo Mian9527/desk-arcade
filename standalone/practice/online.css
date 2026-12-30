@@ -1,0 +1,70 @@
+.netLobby{
+  height:100dvh;display:grid;grid-template-rows:70px minmax(0,1fr);isolation:isolate;
+  background:linear-gradient(0deg,#120a1eee,#160b2580),url(art/court.png) center/cover;
+}
+.netLobbyBar,.netLobbyBar>div,.netLobbyPanel footer,.netDialog footer,.netChat header,.netChat form{
+  display:flex;gap:.65rem;align-items:center
+}
+.netLobbyBar{padding:0 1.3rem;background:#1b0f2cf5;border-bottom:2px solid #9660b1}
+.netLobbyBar>div{flex:1;min-width:0}
+.netLobbyBar :is(strong,[data-room]){color:var(--gold);font-size:1.18rem}
+.netLobbyBar [data-room]{font-variant-numeric:tabular-nums;letter-spacing:.14em}
+.netLobbyBar [data-net=chat],.netLobbyBar [data-net=live]+button{margin-left:auto}
+.netLobbyBar button{min-height:44px;padding:.4em .85em}
+.netLobbyBar input{accent-color:var(--gold);width:min(25vw,22rem)}
+.netStage:not(.netPlaying){display:grid;place-items:center;overflow:auto;padding:1.25rem}
+.netPlaying{min-width:0;min-height:0}
+.netLobbyPanel,.netDialog,.netChat{
+  width:min(94vw,42rem);padding:2rem;color:var(--paper);border-radius:1.2rem;border:3px solid #ba82e5;
+  background:linear-gradient(134deg,#432557,#211231 60%);
+  box-shadow:0 .36rem 0 #15091f,0 .8rem 3rem #140526ab,inset 0 .12rem #fdd8ff38;
+}
+.netLobbyPanel,.netDialog[open],.netDialog form{display:grid;gap:1.4rem}
+.netLobbyPanel[hidden]{display:none}
+.netDialog::backdrop{background:#0c041bc9}
+.netLobbyPanel h1,.netDialog h2{color:var(--gold);text-shadow:.07em .08em #48162e;font-size:2rem}
+.netLobbyPanel h1{font-style:italic}
+.netLobbyPanel h1 small{float:right;font-size:1.25rem;font-style:normal;color:var(--cyan)}
+.netModes,.netAvatars{display:grid;gap:.55rem;grid-template-columns:1fr 1fr}
+.netModes button{justify-content:space-between;min-height:3rem}
+.netAvatars{grid-template-columns:repeat(9,1fr);gap:.35rem}
+.netAvatars button{border-radius:50%;padding:.15rem;min-width:0;aspect-ratio:1}
+.netAvatars .face{width:100%;border-radius:50%}
+.netAvatars button[aria-pressed=true]{outline:2px solid var(--lime);transform:translateY(-.24rem)}
+.netLobbyPanel label,.netDialog label{display:grid;align-items:center;grid-template-columns:3rem 1fr}
+.netLobbyPanel input,.netDialog input,.netChat input{
+  width:100%;min-width:0;font:inherit;color:var(--paper);background:#190e29;
+  border:2px solid #9776b8;border-radius:.5rem;padding:.6em .8em
+}
+.netLobbyPanel input::placeholder,.netDialog input::placeholder{color:#b7a1cb}
+.netLobbyPanel footer>button,.netDialog footer>button{flex:1;align-self:stretch}
+.netWaiting{width:min(95vw,52rem);text-align:center}
+.netWaiting h1{text-align:left}
+.netWaiting>strong{color:var(--cyan);font-size:1.16rem}
+.netSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.netSeats article{
+  border:2px solid #88609e;border-radius:.75rem;
+  background:#1a0e2c;display:flex;align-items:center;gap:.62rem;min-height:4.6rem;padding:.52rem;text-align:left
+}
+.netSeats .netMe{border-color:var(--cyan);background:#153144}
+.netSeats .face{width:3.2rem;border-radius:50%}
+.netSeats small{display:block;color:var(--cyan)}
+.netSeats button{margin-left:auto;font-size:.8rem;flex:none;padding:.55em .6em}
+.netSeats .netEmpty{border-style:dashed;color:#cab9d8;background:#28153575}
+.netEmpty span{display:grid;place-items:center;border:2px dashed #88609e;border-radius:50%;width:3.2rem;aspect-ratio:1}
+.netChat{position:fixed;inset:78px 1rem auto auto;width:20rem;padding:1rem;margin:0}
+.netChat header{justify-content:space-between;color:var(--gold)}
+.netChat [role=log]{height:min(35vh,18rem);overflow:auto;margin:.62rem 0;user-select:text}
+.netChat [role=log]:empty::after{content:"还没有消息";color:var(--smoke)}
+.netChat strong{color:var(--cyan)}
+.netChat button{font-size:.82rem;flex:none}
+.netNote:not(:empty){position:fixed;top:82px;left:50%;translate:-50% 0;z-index:20;
+  background:var(--gold);color:var(--ink);padding:.6em 1.2em;border-radius:.55rem;box-shadow:var(--shadow);pointer-events:none}
+.netDialog output{color:#ffc6cf}
+.netDialog output:empty{display:none}
+@media(max-width:1150px){
+  .netLobbyBar,.netLobbyBar>div{gap:.3rem}
+  .netLobbyBar{padding-inline:.5rem;font-size:14px}
+  .netLobbyBar button{padding-inline:.55em}
+  .netLobbyBar input{width:14vw}
+}

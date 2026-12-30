@@ -109,6 +109,17 @@ function sweep(brush,p,r,w,start,angle,c,a){
 }
 
 function symbol(brush,p,kind,u,direction){
+  if(kind==='whole'){
+    sweep(brush,p,.121,.12,0,tau,0xa8df35,1)
+    sweep(brush,p,.235,.017,0,tau,0x076542,1)
+    for(let i=-1;i<=1;i++){
+      const x=.12*i,dy=.194-.03*Math.abs(i)
+      line(brush,p,x,-dy,x+.025,0,.023,0x188039,1)
+      line(brush,p,x+.025,0,x,dy,.023,0x188039,1)
+    }
+    line(brush,p,.035,.207,.09,.285,.018,0x169941,1)
+    return
+  }
   if(kind==='wave'){
     for(let j=0;j<3;j++){
       const r=.12+j*.09
@@ -297,7 +308,7 @@ export function throws(T,arena,root,cells){
       if(a.phone&&(kind==='wind'||kind==='burst'))continue
       if(live&&kind==='melon'){fruit=cells[e.to];split=a.at[i]}
       if(live&&kind==='seed'){
-        // 「生熟两开」先砸瓜再向邻格甩籽；「丰收」则是由队长直接投喂。
+        // 「你这瓜保熟吗」先砸瓜再向邻格甩籽；「丰收」则是由队长直接投喂。
         const start=fruit?split:a.release
         if(t<start||t>=a.at[i]||seeds>=4)continue
         if(fruit){from.copy(fruit);from.y=.37}
@@ -327,7 +338,7 @@ export function throws(T,arena,root,cells){
         if(u>=1)continue
         const color=kind==='clock'?0xce78ff:kind==='wave'?0xf78ee4:0x77fba1
         trail(u,kind==='melon'?.36:.16,.039,color)
-        symbol(brush,tip,kind,u,Math.atan2(.68*(to.y-from.y)-.73*(to.z-from.z),to.x-from.x))
+        symbol(brush,tip,kind==='melon'&&a.market!=='weigh'?'whole':kind,u,Math.atan2(.68*(to.y-from.y)-.73*(to.z-from.z),to.x-from.x))
       }else if(egg||ball){
         if(u>=1)continue
         flightTrail(u,egg)

@@ -16,17 +16,26 @@ test('球员和队长使用同一套专属武器，近远程遵循原始定位',
   assert.equal(new Set(catalog.map(item=>item.shape)).size,42)
   assert.equal(catalog[0].shot,'basketball')
   assert.equal(catalog[2].shot,'wave')
-  assert.equal(catalog[31].shot,'drumstick')
+  assert.equal(catalog[31].shot,'friedEgg')
+  assert.equal(weapons[47].shot,'roman')
   assert.equal(catalog[11].shape,'rake')
 })
 
-test('读谱人用金边音叉远射，三种召唤物依旧用自己的近战武器',()=>{
+test('读谱人用金边乐谱远射，三种召唤物依旧用自己的近战武器',()=>{
   const reader=weapon({id:54,boss:12})
-  assert.equal(reader.name,'金边音叉')
+  assert.equal(reader.name,'金边乐谱')
   assert.equal(reader.shot,'staffNote')
   const chicks=[{id:10},{id:17,child:true},{id:10,child:true}].map(u=>weapon({...u,summon:true,chick:true}))
   assert.deepEqual(chicks.map(w=>[w.id,w.shape]),[[55,'beak'],[56,'piston'],[57,'feather']])
   assert.ok(chicks.every(w=>w.melee))
+})
+
+test('每件普攻都从原画发力，不额外挂手持武器',()=>{
+  for(const w of weapons){
+    assert.ok(w.origin?.length===2&&w.origin.every(Number.isFinite),w.name)
+    if(w.shape==='sword')assert.deepEqual(w.origin,[.431,.114],'剑柄从脚下剑鞘右端抽出')
+    else assert.ok(Math.abs(w.origin[0])<.4&&w.origin[1]>0&&w.origin[1]<1,w.name)
+  }
 })
 
 test('首领按机制编号取武器，破壳、分裂和机甲继承不误用母体，镜像和影分身沿用原武器',()=>{

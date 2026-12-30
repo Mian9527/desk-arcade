@@ -13,7 +13,7 @@ test('选人页有十五个直接入口，英雄资料、开局搭档、试招�
   assert.deepEqual(buttons,leaders)
   assert.match(homePage(ui),/0 \/ 93/)
   const gallery=album({...ui,tab:0})
-  for(const name of ['队员 42','强化 106','合拍 34','0/93'])assert.ok(gallery.includes(name))
+  for(const name of ['队员档案 <small>42','阵容羁绊 <small>12','双人合拍 <small>38'])assert.ok(gallery.includes(name))
   for(const leader of buttons){
     const html=choose({...ui,leader})
     assert.ok(html.includes('data-act="sample:'+leader+'"'))
@@ -28,10 +28,10 @@ test('选人页有十五个直接入口，英雄资料、开局搭档、试招�
 })
 
 test('十五位队长与图鉴可直接试招，演示棋盘不接管布阵，区分绝招、救场和每一组搭档',()=>{
-  const gallery=album({...ui,tab:0})
-  const pairs=album({...ui,tab:5})
-  for(const h of heroes){
-    assert.ok(gallery.includes('data-act="sample:'+h.id+'"'))
+  const entries=[...album({...ui,tab:0}).matchAll(/data-act="entry:(\d+)".*?<b>(.*?)<\/b>/g)]
+  assert.deepEqual(entries.map(m=>m[2]),heroes.map(h=>h.name))
+  for(const [entry,h] of heroes.entries()){
+    assert.ok(album({...ui,tab:0,entry}).includes('data-act="sample:'+h.id+'"'))
     const take=sample(h.id)
     const grid=sampleArena(take.before)
     assert.match(grid,/inert/)
@@ -43,7 +43,7 @@ test('十五位队长与图鉴可直接试招，演示棋盘不接管布阵，�
     assert.ok(html.includes(h.skill))
     assert.ok(html.includes('data-act="replaySample"'))
     for(const d of partners(h.id)){
-      assert.ok(pairs.includes('data-act="pairSample:'+d.id+'"'))
+      assert.ok(album({...ui,tab:5,entry:d.id}).includes('data-act="pairSample:'+d.id+'"'))
       assert.ok(html.includes('data-act="tryDuo:'+d.id+'"'))
       assert.ok(html.includes(heroes[d.other].name))
     }

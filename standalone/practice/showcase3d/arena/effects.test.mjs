@@ -64,7 +64,7 @@ test('双方六次暴扣跟随手中篮球旋升，穿框后篮球向下脱手�
   }
 })
 
-test('旋升留有环绕光带，出手前不放冲击波，次级命中只投影冲击并可倒带',()=>{
+test('蓄力起跳留有速度线，出手前不放冲击波，次级命中只投影冲击并可倒带',()=>{
   const {draw,actions,seen,score}=exercise()
   const dunk=actions.find(a=>a.dunk&&!a.side)
   const sync=(t,layer)=>{
@@ -74,7 +74,7 @@ test('旋升留有环绕光带，出手前不放冲击波，次级命中只投�
     const last=m.geometry.index.array[m.geometry.drawRange.count-1]
     return Array.from(m.geometry.attributes.position.array.slice(0,(last+1)*3))
   }
-  const before=sync((dunk.rise+dunk.peak)/2,'spin-trails')
+  const before=sync((dunk.rise+dunk.peak)/2,'power-lines')
   assert.equal(seen('court-impact'),undefined)
   draw(dunk.peak)
   assert.ok(seen('ball-aura'))
@@ -82,11 +82,11 @@ test('旋升留有环绕光带，出手前不放冲击波，次级命中只投�
   assert.equal(seen('dunk-ball'),undefined)
   draw(score.duration)
   assert.equal(seen('court-impact'),undefined)
-  assert.deepEqual(sync((dunk.rise+dunk.peak)/2,'spin-trails'),before)
+  assert.deepEqual(sync((dunk.rise+dunk.peak)/2,'power-lines'),before)
   assert.deepEqual(sync(dunk.at.at(-1)+.015,'court-impact'),wave)
   draw(dunk.peak,true)
   assert.equal(seen('dunk-ball'),undefined)
-  assert.equal(seen('spin-trails'),undefined)
+  assert.equal(seen('power-lines'),undefined)
   assert.ok(seen('target-rings'))
 })
 

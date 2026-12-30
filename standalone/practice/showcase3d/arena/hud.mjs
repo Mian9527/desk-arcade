@@ -9,7 +9,7 @@ export function callout({focus:a,units}){
   if(!a)return null
   const attack=a.fx.find(e=>e.type!=='skill'&&e.type!=='duet'&&units.get(e.target)?.side===1-a.side)
   const source=name(a.id)+(a.type==='duet'?' × '+name(units.get(a.target).id):'')
-  const skill=a.dunk?'螺旋暴扣':a.fx[0].text
+  const skill=a.dunk?'蓄力爆扣':a.fx[0].text
   const target=attack?name(units.get(attack.target).id):'召唤蛋壳仔'
   return {side:a.side,source,skill,target,victim:attack?.target??null}
 }

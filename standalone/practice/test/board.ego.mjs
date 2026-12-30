@@ -24,16 +24,16 @@ async function read(page,id=null){
     const name=new URLSearchParams(location.search).get('sandbox')
     const archive=createArchive('-test-'+name)
     const rows=await archive.summaries(false)
-    const info=id?rows.find(r=>r.id===id):rows.sort((a,b)=>b.id.localeCompare(a.id))[0]
+    const info=id?rows.find(r=>r.id===id):rows.toSorted((a,b)=>b.id.localeCompare(a.id))[0]
     if(!info)throw Error('未找到测试对局')
     const {log,frames}=await archive.read(info.id)
-    return {state:frames.at(-1),checks:log.map(row=>row.check),count:rows.length}
+    return {state:frames.at(-1),opening:log[0].input,checks:log.map(row=>row.check),count:rows.length}
   },{id,module})
 }
-function plan(s,level,perkSlot){
-  const first=start(s.id,s.initial,s.mode,s.difficulty,s.challenge)
+function plan(s,level,perkSlot,opening){
+  const first=start(s.id,s.initial,s.mode,s.difficulty,s.challenge,opening||undefined)
   const expected=step(first,'pick',s.leader)
-  const checks=[record(null,first,'start').check,record(first,expected,'pick',s.leader).check]
+  const checks=[record(null,first,'start',opening).check,record(first,expected,'pick',s.leader).check]
   check(s.seq===1&&s.phase==='plan','应从第一月布阵开始')
   const months=[]
   let previous=expected,keys=[],cueAt=[]
@@ -57,6 +57,7 @@ function plan(s,level,perkSlot){
     checks.push(record(previous,state,action,input).check)
     if(state.phase==='result'||state.phase==='end'){
       months.push({keys,cueAt,month:state.month,won:state.fight.won,score:state.score,
+        rule:keys.at(-1)==='fight'?state.brawl?.name:undefined,
         beats:state.fight.beat,moment:checks.length-1-Math.max(1,state.fight.beat-2),
         take:state.mode==='studio'?state.wins+state.losses:0})
       keys=[]
@@ -123,6 +124,10 @@ async function playMonth(page,month,live){
   const fight=month.keys.at(-1)==='fight'
   await page.evaluate(controls,fight?month.keys.slice(0,-1):month.keys)
   if(fight){
+    if(month.rule){
+      const rule=await page.evaluate(()=>document.querySelector('main.plan .brawlNotice')?.innerText)
+      check(rule?.includes(month.rule),'第 '+month.month+' 月赛制不符，应为 '+month.rule+'，页面显示 '+rule)
+    }
     if(live)await page.waitForSelector('main.plan #arena[data-live=ready] .live-host canvas',{timeout})
     await page.evaluate(controls,['fight'])
     if(live)await page.waitForSelector('main.battle #arena[data-live=ready] .live-host canvas',{timeout})
@@ -142,7 +147,7 @@ async function playMonth(page,month,live){
 }
 
 // 可选 perkSlot 固定强化栏位，便于复查指定赛程；省略时保留原有自动策略。
-export async function season(page,address,mode,leader=0,difficulty=0,talent='normal',perkSlot,boardView='auto',challenge=0){
+export async function season(page,address,mode,leader=0,difficulty=0,talent='normal',perkSlot,boardView='auto',challenge=0,bonus={}){
   localhost(address)
   check(['auto','2d','3d'].includes(boardView),'未知棋盘视图')
   check(challenge===0||mode==='tour'&&Number.isInteger(challenge)&&challenge>0&&challenge<=20,'请选择生涯挑战第 1 至 20 层')
@@ -150,14 +155,18 @@ export async function season(page,address,mode,leader=0,difficulty=0,talent='nor
   await page.waitForSelector('[data-act="new"]')
   const studio=mode==='studio'
   const floors=challenge?['floors','floor:'+challenge,'applyFloor']:[]
-  for(const action of ['new',...(studio?[]:['mode:'+mode]),'leader:'+leader,...(mode==='daily'?[]:['difficulty:'+difficulty]),...floors,studio?'studio':'start']){
+  const picks=Object.entries(bonus).map(([kind,id])=>'bonus:'+kind+':'+id)
+  for(const action of ['new',...(studio?[]:['mode:'+mode]),'leader:'+leader,...(mode==='daily'?[]:['difficulty:'+difficulty]),...floors,...picks,studio?'studio':'start']){
+    if(action.startsWith('bonus:'))await page.waitForSelector('[data-act="'+action+'"]')
     await page.evaluate(a=>document.querySelector('[data-act="'+a+'"]').click(),action)
+    if(action==='new')await page.waitForSelector('.casting')
   }
   await page.waitForSelector('.plan .arena')
-  const {state}=await read(page)
+  const {state,opening}=await read(page)
+  assert.deepEqual(opening,picks.length?bonus:0,'开局收藏选择记录不一致')
   check(state.mode===mode&&state.leader===leader,'队长或模式不一致')
   check(state.challenge===challenge&&state.difficulty===(mode==='daily'?0:difficulty),'难度或挑战层不一致')
-  const {months,checks,last}=plan(state,talent,perkSlot)
+  const {months,checks,last}=plan(state,talent,perkSlot,opening)
   await page.reload()
   const resume='[data-act="resume:'+state.id+'"]'
   await page.waitForSelector(resume,{timeout:20000})
@@ -194,7 +203,9 @@ export async function season(page,address,mode,leader=0,difficulty=0,talent='nor
   const incorrect=checks.findIndex((value,i)=>value!==saved.checks[i])
   check(incorrect===-1,'录像结果不一致，第 '+incorrect+' 步')
   assert.deepEqual(saved.state,JSON.parse(JSON.stringify(last)))
-  return {mode,leader,challenge,resumed:state.seq,view:live?'3d':'2d',...(studio?{takes:last.wins+last.losses}:{months:last.month}),outcome:last.reason,score:last.score,steps:checks.length,seed:state.initial}
+  const rules=months.map(m=>m.rule).filter(Boolean)
+  if(mode==='brawl')check(rules.length===last.month&&new Set(rules).size===last.month,'每月应有一条不同的赛制')
+  return {mode,leader,challenge,resumed:state.seq,view:live?'3d':'2d',...(studio?{takes:last.wins+last.losses}:{months:last.month}),...(rules.length?{rules}:{}),outcome:last.reason,score:last.score,steps:checks.length,seed:state.initial}
 }
 
 // 使用 ego lite 模拟手指从招募卡的头像起拖。子元素的隐式捕获交给按钮时不能误判为取消。
@@ -204,6 +215,7 @@ export async function touchPlacement(page,address){
   await page.waitForSelector('[data-act="new"]')
   for(const key of ['new','mode:rush','leader:0','start']){
     await page.evaluate(key=>document.querySelector('[data-act="'+key+'"]').click(),key)
+    if(key==='new')await page.waitForSelector('.casting')
   }
   await page.waitForSelector('.plan .arena')
   const finger=async (type,x,y)=>page.cdp('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y,id:0,force:.8}]})

@@ -7,8 +7,11 @@ import {beatDetails,beatTime,nextSpeed} from './broadcast.mjs'
 import {photos} from './journey.mjs'
 import {createArchive} from './archive.mjs'
 import {perks} from './perks.mjs'
-import {medalCount} from './honors.mjs'
-import {btn,icon,homePage,resumeButton,choose,records,album,trip,esc} from './ui.mjs'
+import {medals,medalCount} from './honors.mjs'
+import {deriveCollection,openingOptions} from './collection.mjs'
+import {celebration} from './gallery.mjs'
+import {music,flourish,openMusicBox,restoreMusic} from './music.mjs'
+import {btn,icon,soundBtn,homePage,resumeButton,choose,records,album,trip,esc} from './ui.mjs'
 import {header,table,dropPreview,result,dossier,workshop,tradeMenu,synergyInfo,duetInfo,teamInfo,breakdown,castList,rivalList,formatList,perkDescription,scouting} from './table.mjs'
 import {sound,playEffects,clearEffects} from './fx.mjs'
 import {preview as tryMove,stopPreview,toggleSampleSize} from './preview.mjs'
@@ -16,18 +19,21 @@ import {connectLive} from './live/connect.mjs'
 import {projectBoard} from './live/board.mjs'
 import {createSidelines} from './live/sidelines.mjs'
 import {growthPanel} from './growth-panel.mjs'
-import {drawWeaponIcon} from './flat.mjs'
-import {weapons} from './weapons.mjs'
 import {floorPicker,floorInfo} from './challenge-ui.mjs'
 
 const $=selector=>document.querySelector(selector)
 const main=$('main'),guide=$('#guide'),sheet=$('#sheet'),toast=$('#announce')
 const query=new URLSearchParams(location.search)
+const onlinePath=['http:','https:'].includes(location.protocol)&&document.documentElement?.dataset?.online
+let online=false
 const sandbox=query.has('sandbox')?'-test-'+query.get('sandbox').replace(/[^a-z0-9_-]/gi,'').slice(0,48):''
+const musicKey='practice-music'+sandbox
+restoreMusic(musicKey)
 const archive=createArchive(sandbox)
 const desktop=matchMedia('(min-width: 1024px)').matches
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const ui={page:'home',leader:0,mode:'tour',level:0,challenge:0,tab:0,mute:false,speed:1,detail:reduced?'quiet':'focus',paused:false,rows:[],earned:new Set(),
+const ui={page:'home',leader:0,mode:'tour',level:0,challenge:0,tab:0,mute:true,speed:1,detail:'focus',paused:false,rows:[],earned:new Set(),
+  collection:deriveCollection([]),bonus:{},variant:null,
   view:desktop?'3d':'2d',expanded:false,watching:false,finishing:false,cueUsed:false,
   selected:null,focusTag:null,ingredients:[],wearer:null,feed:[],panel:'',playing:false}
 let state=null,previous=null,watch=null,hintTimer=0,saving=false,fast=false
@@ -50,6 +56,25 @@ const inBattle=()=>ui.finishing||state?.phase==='battle'
 const canExpand=()=>desktop&&ui.view==='3d'&&inBattle()
 const shownFight=()=>sidelines.current()?.fight??state.fight
 const paused=()=>document.hidden||guide.open||sheet.open||(watch?!ui.playing:ui.paused)
+let audioReady=false
+function syncMusic(){
+  if(!audioReady)return
+  const stopped=document.hidden||guide.open||sheet.open&&['menu','sample','conflict'].includes(ui.panel)
+  music({mute:ui.mute,paused:stopped||(watch?!ui.playing:ui.paused)})
+}
+const premiereTime=2500
+function celebrate(before,current){
+  if(document.hidden||fast)return
+  const show=celebration(before,current)
+  if(!show)return
+  if(ui.detail==='quiet'||ui.speed>=4||reduced)return note(show.title)
+  const host=sheet.open?sheet:main
+  host.insertAdjacentHTML?.('beforeend',show.body)
+  const card=host.querySelector('.curtainCall')
+  if(card)setTimeout(()=>card.remove(),premiereTime)
+  if(!ui.mute&&(!watch||ui.playing))flourish(show.kind)
+  if(watch&&ui.playing)schedule(premiereTime)
+}
 const liveOptions=()=>({paused:paused(),speed:ui.speed,mute:ui.mute,detail:ui.speed>=4?'quiet':ui.detail,
   selected:ui.selected,hover:null})
 const byPos=pos=>state?.squad.find(u=>u.pos===pos)
@@ -68,9 +93,13 @@ function fail(e){
   note(e.message||'操作未完成')
   sound('error',ui.mute)
 }
-async function refresh(wait=false){
-  ui.rows=(await archive.summaries(wait)).sort((a,b)=>b.id.localeCompare(a.id))
-  ui.earned=new Set(ui.rows.flatMap(row=>row.awards))
+function applyRows(rows){
+  ui.rows=rows.sort((a,b)=>b.id.localeCompare(a.id))
+  ui.earned=new Set(ui.rows.flatMap(row=>row.awards).filter(k=>Object.hasOwn(medals,k)))
+  ui.collection=deriveCollection(ui.rows)
+}
+async function refresh(){
+  applyRows(await archive.summaries(false))
 }
 function clear(){
   live.hide()
@@ -86,15 +115,53 @@ function clear(){
   ui.quip=''
   ui.playing=ui.paused=fast=false
 }
-function page(name) {
+// 分类切换写入历史，选卡只更新当前记录。保留原路径、房间和隔离存档参数。
+const albumPaths=['members','traits','perks','gear','medals','duets','weapons','endings','cards','variants','achievements','openings']
+function readAlbumRoute(){
+  const match=/^#\/album\/([a-z]+)(?:\/(\d{1,3}))?$/.exec(location.hash)
+  if(!match)return null
+  const tab=albumPaths.indexOf(match[1])
+  if(tab<0)return null
+  const id=match[2]===undefined?null:Number(match[2])
+  return {page:'album',tab,entry:tab===9?0:id??0,variant:tab===9?id:null}
+}
+function writeAlbumRoute(replace=false){
+  if(!window.history)return
+  const id=ui.tab===9?ui.variant:ui.entry||null
+  const hash=ui.page==='album'?'#/album/'+albumPaths[ui.tab]+(id==null?'':'/'+id):''
+  if(location.hash===hash)return
+  const url=new URL(location.href)
+  url.hash=hash
+  window.history[replace?'replaceState':'pushState'](window.history.state,'',url)
+}
+function revealEntry(){
+  main.querySelector('.bookList [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+}
+window.addEventListener('hashchange',()=>{
+  const route=readAlbumRoute()
+  if(state||watch||online||saving){
+    if(route)writeAlbumRoute(true)
+    return
+  }
+  if(!route&&ui.page!=='album')return
+  sheetClose()
+  if(guide.open)guide.close()
+  if(route)Object.assign(ui,route)
+  page(route?'album':'home',true)
+  if(route)revealEntry()
+})
+function page(name,fromHistory=false) {
   clear()
+  ui.bonus={}
   state=watch=null
+  const albumChange=ui.page==='album'||name==='album'
   ui.page=name
+  if(albumChange&&!fromHistory)writeAlbumRoute()
   draw()
   window.scrollTo(0,0)
 }
 function frameContent(s,screen){
-  if(s.phase==='pick')return choose(ui)
+  if(s.phase==='pick')return choose({...ui,bonus:s.opening??{},brawl:watch?.frames[1]?.brawl})
   let content
   if(['battle','plan'].includes(s.phase)){
     const shown=screen&&ui.view==='2d'?{...s,fight:screen.focus}:s
@@ -129,7 +196,7 @@ function replayControls(){
     ${canExpand()?btn('expand',expand,'minor expandBoard',{tip:expand+' · F'}):''}
     ${desktop?btn('view',ui.view==='3d'?'2D':'3D','minor',{tip:'切换棋盘'}):''}
     ${inBattle()?btn('clarity',ui.detail==='quiet'?'极简':'聚焦','minor'):''}
-    ${btn('sound',icon(ui.mute?'mute':'sound'),'iconbtn',{tip:ui.mute?'开启音效':'关闭音效'})}
+    ${soundBtn(ui)}
     ${btn('speed',ui.speed+'×','minor')}</nav>`
 }
 function draw(){
@@ -145,15 +212,10 @@ function draw(){
     html=watch?'<div inert>'+frame+'</div>'+replayControls():frame
   }else html=({home:homePage,choose,records,album})[ui.page](ui)
   main.className=(scene?.phase||ui.page)+(watch?' watching':'')
+  const list=ui.page==='album'?main.querySelector('.bookList'):null
+  const offset=list?.dataset?.tab===String(ui.tab)?list.scrollTop:0
   main.innerHTML=html
-  if(!scene&&ui.page==='album'&&ui.tab===6){
-    for(const canvas of main.querySelectorAll('[data-weapon-icon]')){
-      const ink=canvas.getContext('2d')
-      if(!ink)continue
-      ink.scale(canvas.width/64,canvas.height/64)
-      drawWeaponIcon(ink,weapons[canvas.dataset.weaponIcon])
-    }
-  }
+  if(offset)main.querySelector('.bookList').scrollTop=offset
   const host=ui.view==='3d'&&!fast&&main.querySelector('#arena .live-host')
   if(host||screen&&ui.view==='2d')live.show(host||null,previous,state,{...liveOptions(),instant})
   else live.hide()
@@ -178,10 +240,12 @@ function showSheet(title,body,type='info'){
     target.focus({preventScroll:true})
   }
   sheet.scrollTop=roll
+  syncMusic()
 }
 function menu() {
   if(fast){fast=false;instant=true;draw()}
-  showSheet('中场休息',`<div class="pauseMenu">${btn('close','继续','lime primary')}${btn('guide','玩法')}${btn('sound',ui.mute?'开启音效':'关闭音效','minor')}
+  showSheet('中场休息',`<div class="pauseMenu">${btn('close','继续','lime primary')}${btn('guide','玩法')}${btn('sound',ui.mute?'开启音乐与音效':'关闭音乐与音效','minor')}
+    ${btn('clarity',ui.detail==='quiet'?'切换到聚焦特效':'切换到极简特效','minor')}
     ${btn('home','保存并返回主菜单','minor')}${state.phase==='end'||ui.finishing?'':btn('retire','结束本局','sell')}</div>`,'menu')
 }
 function sheetClose() {
@@ -204,10 +268,11 @@ function openGrowth(target,tab=0,donor=null,notice=''){
   list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
   if(notice)sheet.querySelector('.growNotice').focus()
 }
-function schedule(){
+function schedule(minimum=0){
+  syncMusic()
   if(sheet.open&&ui.panel==='sample')return
   const run=!saving&&!paused()&&(watch||inBattle())
-  live.schedule(run?advance:null,fast?12:verdict?ui.speed>=2?240:410:ms(),liveOptions(),verdict)
+  live.schedule(run?advance:null,fast?12:verdict?ui.speed>=2?240:410:Math.max(ms(),minimum),liveOptions(),verdict)
 }
 function advance(){
   if(saving||paused())return
@@ -263,7 +328,8 @@ function setFrame(before,current,action){
 }
 function seek(pos,play=false) {
   clearEffects()
-  const consecutive=play&&pos===watch.pos+1
+  const adjacent=pos===watch.pos+1&&pos<watch.frames.length
+  const consecutive=play&&adjacent
   if(!consecutive)live.hide()
   const before=consecutive?watch.frames[watch.pos]:null
   watch.pos=Math.max(0,Math.min(watch.log.length-1,pos))
@@ -271,6 +337,7 @@ function seek(pos,play=false) {
   ui.playing=play&&(watch.pos<watch.log.length-1||inBattle())
   rebuildFeed(watch,watch.pos)
   draw()
+  if(adjacent)celebrate(watch.frames[pos-1],state)
   if(inBattle())motion(state,!play,!play)
 }
 async function load(id,replay) {
@@ -296,10 +363,11 @@ async function activate(studio=false){
   if(saving)return
   const seed=studio?newSeed():ui.mode==='daily'?daySeed():ui.rematch?.initial??newSeed()
   const id=Date.now()+'-'+newSeed()
-  const initial=start(id,seed,studio?'studio':ui.mode,ui.level,!studio&&ui.mode==='tour'?ui.challenge:0)
+  const opening=!studio&&ui.mode!=='daily'&&Object.keys(ui.bonus).length?{...ui.bonus}:undefined
+  const initial=start(id,seed,studio?'studio':ui.mode,ui.level,!studio&&ui.mode==='tour'?ui.challenge:0,opening)
   saving=true
   try{
-    await archive.save(null,initial,'start')
+    await archive.save(null,initial,'start',opening??0)
     ui.rematch=null
     clear()
     state=initial
@@ -356,7 +424,7 @@ async function act(action,input=0){
     }
     if(['move','sell','buy','deploy','recast','band','eight','fuse','convert','setBoss','format'].includes(action))ui.selected=null
     if(action==='retire')sheetClose()
-    if(prev.phase==='result'&&action!=='retake')for(const k of prev.awards)ui.earned.add(k)
+    if(prev.phase==='result'&&action!=='retake')for(const k of prev.awards)if(Object.hasOwn(medals,k))ui.earned.add(k)
     if(state.phase==='battle')feed(state)
     if(!fast)draw()
     if(ui.panel==='growth'&&sheet.open){
@@ -393,6 +461,7 @@ async function act(action,input=0){
       if(change&&state.phase==='plan'&&state.notice)note(state.notice)
       else if(action==='buy'&&state.month===1&&standing(state).length<state.cap)note('已签约 · 选中候场头像，再点青色空格上场')
     }
+    celebrate(prev,next)
   }catch(err){fail(err)}
   finally{saving=false;schedule()}
 }
@@ -415,19 +484,60 @@ function selectCell(p) {
   sound('select',ui.mute)
   draw()
 }
+function showGuide(button){
+  button?.focus()
+  const roomGuide=$('#room-guide')
+  if(roomGuide)roomGuide.hidden=!online
+  guide.showModal()
+  guide.querySelector('section').scrollTop=0
+  schedule()
+}
+function toggleSound(){
+  audioReady=true
+  ui.mute=!ui.mute
+  sound('toggle',ui.mute)
+  syncMusic()
+  return ui.mute
+}
+async function enterOnline(auto=false){
+  if(!onlinePath||online||state||ui.page!=='home')return
+  // 独立服务注入联机模块，离线 HTML 无需载入房间资源。
+  function close(){
+    online=main.inert=main.hidden=false
+    draw()
+    main.querySelector('[data-act="online"]')?.focus({preventScroll:true})
+  }
+  try{
+    const {onlineIntent,openOnline}=await import(onlinePath)
+    const mode=auto?onlineIntent():'join'
+    if(!mode||online||state||ui.page!=='home'||guide.open||sheet.open)return
+    online=main.inert=main.hidden=true
+    await openOnline({mode,close,help:showGuide,sound:toggleSound,muted:()=>ui.mute})
+  }catch{
+    if(online)close()
+    note('好友联机暂时无法加载，仍可单机练习')
+  }
+}
 async function command(button) {
   const [cmd,raw]=button.dataset.act.split(':')
+  audioReady=true
+  if(cmd!=='sound')syncMusic()
   const i=Number(raw)
   if(fast||saving&&cmd!=='sound')return
+  if(cmd==='jukebox')return openMusicBox($('#jukebox'),musicKey,()=>ui.mute,()=>{
+    if(ui.mute){toggleSound();draw()}
+    else syncMusic()
+  })
   if(watch&&!['records','prev','forward','playback','speed','jump','view','sound','clarity','expand','readBeatReplay','floorInfo','close'].includes(cmd))return
   switch(cmd){
+    case 'online':return enterOnline()
     case 'home': case 'records': case 'new': case 'daily':
       live.schedule(null,0,{paused:true})
       ui.playing=false
       ui.paused=true
       sheetClose()
       ui.rematch=null
-      if(cmd==='new'&&state?.phase==='end')await refresh()
+      if(cmd==='new'||cmd==='daily')await refresh()
       if(cmd==='daily'){ui.mode='daily';ui.level=0;ui.challenge=0}
       if(cmd==='new'||cmd==='daily')return page('choose')
       await refresh()
@@ -492,22 +602,35 @@ async function command(button) {
     case 'clarity':
       ui.detail=ui.detail==='quiet'?'focus':'quiet'
       draw()
-      if(!verdict)motion(state,paused(),true)
+      if(ui.panel==='menu')return menu()
+      if(inBattle()&&!verdict)motion(state,paused(),true)
       return
     case 'readBeat':case 'readBeatReplay':case 'beatInfo':{
       const fight=shownFight()
       return showSheet('第 '+fight.beat+' 拍',beatDetails(fight,ui.feed.filter(f=>f!==state.fight)),'beat')
     }
-    case 'album':ui.tab=i||0;page('album');return
-    case 'guide':button.focus();guide.showModal();guide.querySelector('section').scrollTop=0;return schedule()
-    case 'sound':ui.mute=!ui.mute;sound('toggle',ui.mute);draw();if(ui.panel==='menu')menu();return
+    case 'album':
+      if(ui.page!=='album'||state)await refresh()
+      if(ui.page==='album'&&ui.tab===(i||0)&&!state)return
+      ui.tab=i||0
+      ui.entry=0
+      return page('album')
+    case 'recipe':
+      ui.entry=i
+      writeAlbumRoute(true)
+      draw()
+      return revealEntry()
+    case 'entry':ui.entry=i;writeAlbumRoute(true);break
+    case 'variant':ui.variant=i;writeAlbumRoute(true);break
+    case 'guide':return showGuide(button)
+    case 'sound':toggleSound();draw();if(ui.panel==='menu')menu();return
     case 'close':sheetClose();return
     case 'menu':return menu()
     case 'retire':return showSheet('确认结束本局？','<p>退赛会保留录像，但不能继续本局。</p>'+btn('close','继续练习')+btn('confirmRetire','确认退赛','sell'))
     case 'confirmRetire':return act('retire')
     case 'mode':
       ui.mode=raw
-      if(raw==='daily')ui.level=0
+      if(raw==='daily'){ui.level=0;ui.bonus={}}
       if(raw!=='tour')ui.challenge=0
       if(ui.rematch?.mode!==raw)ui.rematch=null
       break
@@ -521,7 +644,23 @@ async function command(button) {
       ui.challenge=ui.previewFloor
       sheetClose()
       break
-    case 'leader':ui.leader=i;break
+    case 'leader':
+      ui.leader=i
+      if(ui.bonus.buddy!=null&&!openingOptions(ui.rows,i).buddies.some(o=>o.id===ui.bonus.buddy))delete ui.bonus.buddy
+      break
+    case 'bonus':{
+      if(state||ui.page!=='choose'||ui.mode==='daily')return
+      const group={buddy:'buddies',gear:'gears',tactic:'tactics'}[raw]
+      if(!group)return
+      const value=button.dataset.act.split(':')[2]
+      if(value==='')delete ui.bonus[raw]
+      else{
+        const choice=openingOptions(ui.rows,ui.leader)[group].find(o=>String(o.id)===value)
+        if(!choice)return
+        ui.bonus[raw]=choice.id
+      }
+      break
+    }
     case 'sample':return tryMove(sheet,showSheet,i,'skill',null,ui.mute,ui.view,live)
     case 'attack':return tryMove(sheet,showSheet,i,'attack',null,ui.mute,ui.view,live)
     case 'pairSample':{
@@ -556,7 +695,7 @@ async function command(button) {
     case 'duets':return showSheet('双人合拍',duetInfo(state),'duets')
     case 'twist':{
       const [title,info,line]=twists[state.rival.twist]
-      return showSheet('第 5 拍 · '+title,'<p>'+line+'</p><h3>'+info+'</h3><p>'+stages[state.rival.stage].join(' · ')+'</p>')
+      return showSheet('第 5 拍 · '+title,'<p>'+line+'</p><h3>'+(state.brawl?.text??info)+'</h3><p>'+stages[state.rival.stage].join(' · ')+'</p>')
     }
     case 'breakdown':return showSheet('本场战报',breakdown(state))
     case 'bio':return showSheet('队员资料',dossier(state||{mode:ui.mode,month:1,difficulty:0},{id:i,star:1,gear:[]}))
@@ -638,6 +777,7 @@ document.addEventListener('click',e=>{
     if(e.target.closest('button'))guide.close()
     return
   }
+  if(online)return
   if(e.target===sheet){
     const r=sheet.getBoundingClientRect()
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheetClose()
@@ -651,6 +791,7 @@ document.addEventListener('click',e=>{
   command(button).catch(fail)
 })
 document.addEventListener('keydown',e=>{
+  if(online)return
   if(sheet.open&&ui.panel==='sample'&&e.code==='KeyF'&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
     e.preventDefault()
     if(!e.repeat)toggleSampleSize(sheet)
@@ -682,13 +823,14 @@ document.addEventListener('keydown',e=>{
   if(state.phase==='plan'&&state.mode!=='studio'&&e.key.toLowerCase()==='d')act('reroll')
 })
 document.addEventListener('change',e=>{
+  if(online)return
   if(e.target.id==='scrub')seek(Number(e.target.value))
   if(e.target.matches('select[data-target]')){
     const description=e.target.parentElement.querySelector('small')
     if(description)description.textContent=e.target.selectedOptions[0].dataset.detail
   }
 })
-guide.onclose=schedule
+guide.onclose=()=>schedule()
 sheet.oncancel=e=>{
   if(!sheet.dataset?.sampleFull)return
   e.preventDefault()
@@ -709,6 +851,7 @@ window.addEventListener('resize',()=>{
 })
 window.addEventListener('scroll',clearEffects,{passive:true})
 document.addEventListener('visibilitychange',()=>{
+  syncMusic()
   if(sheet.open&&ui.panel==='sample')return
   if(document.hidden){
     live.schedule(null,0,{paused:true})
@@ -772,7 +915,7 @@ function preview(over){
   }
 }
 main.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||watch||saving||fast)return
+  if(online||!e.isPrimary||e.button!==0||watch||saving||fast)return
   ignoreUntil=0
   const board=ui.view==='3d'&&e.target.closest('#arena')
   let cell=e.target.closest('[data-drag],.purchase')
@@ -859,7 +1002,10 @@ document.addEventListener('lostpointercapture',e=>{
   if(drag?.cell===e.target)finishDrag(e)
 })
 document.addEventListener('click',e=>{if(e.detail&&performance.now()<ignoreUntil)e.stopPropagation()},true)
+const initialAlbum=readAlbumRoute()
+if(initialAlbum)Object.assign(ui,initialAlbum)
 draw()
+if(initialAlbum)revealEntry()
 function refreshFooter(){
   // 初次查询存档可能跨过一次按下和松开。保留封面和正在操作的按钮节点。
   const footer=main.querySelector('#home footer')
@@ -874,15 +1020,24 @@ function refreshFooter(){
   if(old&&old.outerHTML!==resume)old.outerHTML=resume
   else if(!old&&resume)footer.insertAdjacentHTML('afterbegin',resume)
 }
+function refreshCollectionPage(){
+  if(state)return
+  if(ui.page==='home')return refreshFooter()
+  if(main.querySelector('button:active'))return requestAnimationFrame(refreshCollectionPage)
+  draw()
+}
 async function boot(){
   await refresh()
-  refreshFooter()
-  const count=ui.rows.length
+  if(ui.page==='album')refreshCollectionPage()
+  else refreshFooter()
+  // IndexedDB 超过本地回退时限才打开时，补齐正在查看的收藏和选人，不重置自选。
   const rows=await archive.summaries()
-  if(rows.length!==count&&!state&&['home','records'].includes(ui.page)){
-    await refresh()
-    if(!state&&ui.page==='records')draw()
-    else refreshFooter()
+  if(rows.length>ui.rows.length){
+    // 续局中补入历史收藏时排除本局，结算只比较本局以前已经收录的卡。
+    applyRows(state&&!watch?rows.filter(row=>row.id!==state.id):rows)
+    if(state?.phase==='end'&&!watch)draw()
+    else refreshCollectionPage()
   }
 }
 boot().catch(fail)
+if(onlinePath)enterOnline(true)

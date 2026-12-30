@@ -23,7 +23,7 @@ function apply(before,[changed,cleared]){
   for(const key of cleared)delete state[key]
   return state
 }
-export function record(prev,s,action,input=0) {
+export function record(prev,s,action,input=action==='start'?s.opening??0:0) {
   const {fight:old,...last}=prev||{}
   const {fight,...now}=s
   const row={id:s.id,n:s.seq,v:s.v,action,input,delta:patch(last,now)}

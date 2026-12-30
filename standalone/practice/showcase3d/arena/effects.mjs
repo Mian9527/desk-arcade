@@ -2,26 +2,21 @@ import {createDunk} from './dunk.mjs'
 import {throws} from './throws.mjs'
 import {strokes,tau,band,ramp,pulse} from './strokes.mjs'
 
-function coil(brush,actor,t,a){
+function powerLines(brush,actor,t,a){
   const p=actor.position
-  const u=ramp(t,a.rise,a.peak)
-  const weight=pulse(u*.84)*(1-ramp(t,a.peak,a.release))
+  const charge=ramp(t,a.start,a.rise),up=ramp(t,a.rise,a.peak)
+  const weight=charge*(1-up*up)
   if(weight<.001)return
-  const dir=a.side?-1:1
-  const cap=a.dunk?.71:.45
-  // 宽而淡的彩带托住一条窄亮边，合拍两人仍在同一批次内。
-  for(let j=0;j<2;j++)for(let edge=0;edge<2;edge++){
-    const color=edge?(j?0xfff5bf:0xe2fbff):j?0xffbd46:band(a.side)
-    for(let i=0;i<=23;i++){
-      const v=i/23,s=pulse(v)*weight
-      const angle=dir*tau*(u*1.9+v*.8+j*.52)
-      const r=(.33+.21*s)*(j?.97:1.05)
-      const h=Math.max(.025,p.y+.18-(1-v)*cap)+edge*.033*s
-      const x=Math.cos(angle),z=Math.sin(angle)
-      const w=(edge?.016:.055)*s
-      brush.step(i===0,p.x+x*r,h,p.z+z*r,
-        x*w*.3,w,z*w*.3,color,s*(edge?.96:.68))
-    }
+  const spread=.74-.39*charge+.11*up
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+    const x=p.x+side*(spread+i*.085)
+    const top=p.y+.48+.14*i
+    const length=.28+.48*up
+    const color=[band(a.side),0xfff5bf,0xffbd46][i]
+    const w=.033*weight
+    brush.step(true,x+side*.12,top, p.z,0,0,0,color,0)
+    brush.step(false,x,top-length*.6,p.z,w,0,0,color,.94*weight)
+    brush.step(false,x-side*.065,Math.max(.025,top-length),p.z,0,0,0,color,0)
   }
 }
 
@@ -103,7 +98,7 @@ export function createEffects(T,arena){
   const cells=Array.from({length:48},(_,p)=>arena.point(p))
   const volley=throws(T,arena,root,cells)
   const targets=strokes(T,root,'target-rings',320,-4)
-  const trails=strokes(T,root,'spin-trails',210,5)
+  const trails=strokes(T,root,'power-lines',210,5)
   const impact=strokes(T,root,'court-impact',640,6)
   const spark=new T.Vector3()
   const marks=new Set()
@@ -141,8 +136,8 @@ export function createEffects(T,arena){
         targets.ring(center,.021,.46,.022,a.dunk?0xffce49:band(a.side),.78*energy)
       }
       if(!reduced&&!global){
-        coil(trails,caster,t,a)
-        if(a.type==='duet')coil(trails,arena.models.get(a.target),t,a)
+        powerLines(trails,caster,t,a)
+        if(a.type==='duet')powerLines(trails,arena.models.get(a.target),t,a)
         if(a.dunk)slam(impact,a,t,cells,center,rim,spark)
       }
     }

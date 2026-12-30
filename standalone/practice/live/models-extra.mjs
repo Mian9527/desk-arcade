@@ -273,12 +273,11 @@ function projectile(kit,type){
       rod(pink,0,0,-.05,0,0,.05,.132)
       oval(lemon,0,0,0,.058,.058,.069)
       break
-    case 'drumstick':
-      rod(white,-.248,0,0,.062,0,0,.059)
-      for(const y of [-.055,.055]) oval(white,-.245,y,0,.069)
-      rod(0xe9701c,-.118,0,0,.114,0,0,.082,.189)
-      oval(0xff8923,.119,0,0,.208,.191,.17)
-      oval(lemon,.126,.091,.128,.08,.038,.036)
+    case 'friedEgg':
+      oval(white,0,0,0,.31,.183,.04)
+      oval(white,-.16,-.04,0,.17,.125,.041)
+      oval(0xffad12,0,.023,.044,.131,.106,.067)
+      oval(lemon,-.038,.05,.104,.033,.018,.012)
       break
     case 'film':
       box(ink,0,0,0,.652,.407,.055)
@@ -305,6 +304,11 @@ function projectile(kit,type){
       poly(lemon,[[-.353,-.123],[-.032,.011],[-.144,.166],[.364,.093],[.103,-.031],[.169,-.162]],.106)
       box(white,0,0,.058,.25,.041,.021,.267)
       break
+    case 'flame':
+      poly(red,[[-.44,.17],[.04,.22],[.25,.14],[.33,0],[.21,-.2],[-.45,-.18],[-.19,-.055],[-.36,.035],[-.11,.051]],.084)
+      oval(gold,.094,0,.04,.203,.157,.095)
+      oval(lemon,.127,0,.094,.115,.087,.063)
+      break
     case 'skewer': kebab(kit,0,.69); break
     case 'penalty':
       box(red,0,0,0,.392,.564,.069,.219)
@@ -324,7 +328,13 @@ function projectile(kit,type){
         box([cyan,leaf,lemon,pink,cyan][i+2],i*.122,0,0,.088,h,.127)
       }
       break
-    case 'bell': bell(kit,0,0,1.02); break
+    case 'roman':
+      for(const s of [-1,1])rod(gold,-.19+s*.112,-.21,0,-.19-s*.112,.21,0,.042)
+      for(const x of [.065,.242]){
+        box(gold,x,0,0,.073,.42,.08)
+        for(const y of [-.195,.195])box(gold,x,y,0,.14,.044,.09)
+      }
+      break
     case 'key':
       box(violet,0,0,0,.509,.44,.185)
       box(ice,0,0,.088,.407,.352,.099)

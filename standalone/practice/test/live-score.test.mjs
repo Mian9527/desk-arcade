@@ -78,6 +78,50 @@ function* play(plan){
   }
 }
 
+test('绝招聚焦时其他人照常普攻、扣血和走位，合拍双方不分身出手',()=>{
+  const rounds=[...play(step(startPlan(23),'setBoss',1))]
+  let windups=0,recoveries=0,walks=0,pairs=0
+  for(const score of rounds){
+    const {actions,events,frame}=score.beats[0]
+    assert.deepEqual(actions.flatMap(a=>a.fx),frame.after.fx)
+    assert.deepEqual(events.map(e=>e.time),events.map(e=>e.time).toSorted((a,b)=>a-b))
+    const ordinary=actions.filter(a=>a.type==='attack'||a.type==='advance')
+    for(const cast of actions.filter(a=>a.type==='cast'||a.type==='duet')){
+      for(const a of ordinary){
+        if(a.finish<=cast.start||a.start>=cast.finish)continue
+        assert.notEqual(a.uid,cast.uid)
+        if(cast.type==='duet'){
+          assert.notEqual(a.uid,cast.target)
+          pairs++
+          continue
+        }
+        const ctx=score.at(a.impact)
+        if(ctx.focus!==cast)continue
+        assert.ok(ctx.actions.includes(a))
+        const before=score.at(a.impact-.001)
+        assert.ok(before.units.get(a.uid)?.hp>0)
+        if(a.type==='advance'){
+          assert.equal(before.units.get(a.uid).pos,a.from)
+          assert.equal(ctx.units.get(a.uid).pos,a.to)
+          walks++
+        }else if(a.fx[0].n>0){
+          const taken=s=>s.units.get(a.target).taken
+          const damage=events.filter(e=>e.time===a.impact&&e.target===a.target&&e.damage)
+          assert.equal(taken(ctx)-taken(before),damage.reduce((sum,e)=>sum+e.n,0))
+          assert.ok(ctx.events.some(e=>e.action===a&&e.i===0))
+          assert.equal(taken(score.at(a.impact-.001)),taken(before))
+          if(a.impact<cast.impact)windups++
+          else recoveries++
+        }
+      }
+    }
+  }
+  assert.ok(windups>0,'绝招起手期间没有普攻命中')
+  assert.ok(recoveries>0,'绝招落地到收招期间没有普攻命中')
+  assert.ok(walks>0,'绝招镜头内没有走位抵达')
+  assert.ok(pairs>0,'需要覆盖合拍搭档')
+})
+
 test('镜像战逐拍播放，复读归并，救场和赛制独立抢镜，只有决胜一拍才显示胜负',()=>{
   // 镜像继承装备后，旧样本的搭档没能活到合拍。此赛程保留合拍与暴扣两类分镜。
   const plan=step(step(startPlan(1,7),'setBoss',8),'format',4)
@@ -269,14 +313,14 @@ test('后排包邮只移动两名被传送者，受击、孵化和倒地均在�
   }
 })
 
-test('五模式整局落盘后，从序列化的相邻步骤重建每个动作、命中时刻与拍末局面',()=>{
+test('六种单机模式整局落盘后，从序列化的相邻步骤重建每个动作、命中时刻与拍末局面',()=>{
   function describe(score){
     const end=score.at(score.duration)
     return [score.duration,end.ended,end.alive,end.match.result?.won,
       score.beats[0].actions.map(a=>[a.kind,a.uid,a.target,a.start,a.impact,a.finish]),
       score.events.map(e=>[e.type,e.source,e.target,e.time,e.from,e.to,e.n,e.pushedTo])]
   }
-  for(const [mode,id] of [['tour',0],['rush',7],['daily',36],['endless',40],['studio',41]]){
+  for(const [mode,id] of [['tour',0],['rush',7],['daily',36],['endless',40],['studio',41],['brawl',1]]){
     const startState=start('recording-'+mode,905,mode)
     let prev=step(startState,'pick',id)
     const log=[record(null,startState,'start'),record(startState,prev,'pick',id)]

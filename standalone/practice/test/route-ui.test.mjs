@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {travelNote,trip} from '../ui.mjs'
 import {start,step} from '../rules.mjs'
-import {heroes} from '../roster.mjs'
+import {heroes,traitText} from '../roster.mjs'
 import {dossier,synergyInfo} from '../table.mjs'
 
 test('片场手记保留约定与配方提示，终局可以回看沿途选择',()=>{
@@ -31,6 +31,13 @@ test('在路线卡选择具体队员，三处目的地和下一站均可辨认�
   assert.match(map,/<select [^>]*data-target="1"/)
   for(const u of s.squad)assert.ok(map.includes('value="'+u.uid+'"'))
   assert.equal(map.match(/data-act="route:/g).length,3)
+  for(const u of s.squad){
+    const html=trip(s,u.uid)
+    const [,from,to]=html.match(/selected[^>]*data-detail="换出 · (\S+)　[^"]*换入 · (\S+)　/)
+    const preview=html.match(/<small aria-live="polite">([^<]+)<\/small>/)[1]
+    assert.equal(from,u.hair||heroes[u.id].tags.at(-1))
+    assert.equal(preview,'换出 · '+from+'　'+traitText[from]+'\n换入 · '+to+'　'+traitText[to])
+  }
   const poor=trip({...s,gold:0})
   assert.match(poor,/data-act="route:1"[^>]*disabled/)
   assert.match(poor,/不足|不够|缺|还差/)

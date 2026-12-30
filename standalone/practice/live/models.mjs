@@ -168,8 +168,9 @@ function sculpt(T,w,shot,unit){
 export function createWeaponModels(T){
   const material=enamel(T)
   const cache=new Map(),unit={y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)}
-  function get(w,shot=false){
-    const key=w.id+(shot&&w.shot&&w.id!==0&&w.id!==26&&w.shape!=='phone'?':shot':'')
+  function get(w,shot=false,fold=0){
+    const key=w.id+(shot&&w.shot&&w.id!==0&&w.id!==26&&w.shape!=='phone'?':shot':'')+(fold?':fold'+fold:'')
+    if(fold)w={...w,shot:fold>0?'mailTop':'mailBottom'}
     if(!cache.has(key))cache.set(key,sculpt(T,w,shot&&!!w.shot,unit))
     const model=new T.Mesh(cache.get(key),material)
     model.name=shot?w.shot:w.name
@@ -244,10 +245,48 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       poly(gold,[[.063,.255],[.147,.255],[.274,.202],[.343,.091],[.329,-.014],[.266,.07],[.181,.119],[.077,.132]],.098)
       poly(cream,[[.079,.231],[.14,.231],[.259,.182],[.292,.129],[.164,.183],[.079,.192]],.018,.051)
       return
-    case 'melon':melon(-.17,.366);return
-    case 'string':
-      for(const i of [-1,1])arc(i===1?gold:cream,-.322+.093*i,0,.51,.69)
-      box(red,.11,0,0,.18,.18,.15,.785)
+    case 'pip':
+      // 黑籽留一圈浅色外壳，越过深色地板和立牌时仍能辨认。
+      oval(cream,-.025,0,0,.192,.119,.076)
+      oval(0x100c22,-.028,0,.019,.18,.104,.086)
+      poly(cream,[[.05,-.108],[.268,0],[.05,.108]],.044)
+      poly(0x100c22,[[.054,-.088],[.238,0],[.054,.088]],.066,.008)
+      oval(ice,-.092,.041,.094,.047,.016,.012)
+      return
+    case 'roar':
+      // 连音符的外轮廓、金色正面和高光分层，缩小后仍能读出两个符头。
+      for(const [color,z,pad] of [[0x22132c,0,.046],[0xffcf26,.057,0]]){
+        for(const [x,y] of [[-.15,-.28],[.29,-.18]]){
+          box(color,x,y+.29,z,.091+pad*2,.62+pad*2,.052)
+          oval(color,x-.095,y,z,.146+pad,.107+pad,.044)
+        }
+        box(color,.07,.28,z,.535+pad*2,.137+pad*2,.062,.223)
+      }
+      rod(cream,-.17,.265,.1,.308,.373,.1,.015)
+      for(const [x,y] of [[-.28,-.244],[.16,-.144]])oval(cream,x,y,.099,.046,.018,.01)
+      return
+    case 'mail':
+      box(cream,0,0,0,.68,.445,.062)
+      for(const i of [-1,1])rod(ink,i*.33,.202,.04,0,-.05,.04,.019)
+      oval(red,0,-.05,.058,.09)
+      return
+    case 'mailTop':case 'mailBottom':{
+      const s=w.shot==='mailTop'?1:-1
+      box(cream,0,s*.164,0,.68,.328,.018)
+      box(gold,0,s*.315,.012,.68,.026,.008)
+      for(let i=0;i<3;i++)box(i===2&&s>0?red:ink,-.038*i,s*(.086+i*.082),.014,.52-i*.076,.022,.008)
+      return
+    }
+    case 'pinkNote':
+      oval(ink,-.078,-.169,0,.21,.169,.07)
+      oval(pink,-.078,-.169,.052,.179,.133,.07)
+      box(pink,.055,.068,.04,.098,.54,.079)
+      box(pink,.159,.23,.04,.285,.139,.094,-.44)
+      oval(cream,-.14,-.13,.12,.05,.028,.01)
+      return
+    case 'sand':
+      for(let i=0;i<9;i++)oval(i%2?gold:cream,.23*Math.cos(i*2.4),.23*Math.sin(i*2.4),0,.059)
+      poly(gold,[[-.15,0],[0,.24],[.15,0],[0,-.24]],.11)
       return
     case 'shout':
       poly(gold,[[-.34,.04],[-.05,.24],[-.04,.085],[.35,.17],[-.11,-.24],[-.087,-.042]],.14)
@@ -257,7 +296,11 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       oval(sky,.07,0,0,.236)
       oval(ice,.103,.104,.163,.103,.054,.055)
       return
-    case 'sword':blade(-.34,.68);return
+    case 'sword':
+      poly(mint,[[-.53,.015],[.12,.115],[.55,0],[.12,-.115]],.065)
+      poly(ice,[[-.37,0],[.15,.068],[.46,0],[.15,-.068]],.025,.04)
+      for(const i of [-1,1])rod(mint,-.37,.174*i,0,.04,.133*i,0,.01,.026)
+      return
     case 'petal':
       for(let i=0;i<5;i++)oval(i%2?pink:0xffa7df,.16*Math.cos(i*1.257),.16*Math.sin(i*1.257),0,.132,.132,.07)
       oval(gold,0,0,0,.12)
@@ -321,19 +364,19 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
     case 6:
       grip(.349,wood);melon(.16,.662);break
     case 7:
-      grip(.735,wood)
-      poly(wood,[[-.11,-.254],[.247,-.17],[.247,.17],[-.11,.254]],.236)
-      box(cream,.067,0,.12,.284,.322,.034)
-      for(const i of [-1,1]){
-        rod(gold,-.06,.06*i,.15,.76,.034*i,.085,.018)
-        box(gold,.6+i*.076,i*.108,0,.07,.22,.077)
+      for(const s of [-1,1]){
+        ring(gold,.2*s,.095,0,.187,.061,0,0,s>0?-2.1:-.4,5.72)
+        oval(cream,.2*s,.084,0,.084)
       }
-      poly(wood,[[.67,-.07],[.93,-.178],[1,.016],[.929,.259],[.785,.212],[.78,.073],[.67,.07]],.165)
-      oval(gold,.884,.046,.086,.04)
+      oval(ink,0,-.085,0,.126,.165,.072)
+      oval(red,0,-.13,.055,.081,.069,.031)
       break
     case 8:
-      for(const i of [-1,1])box(orange,.456,.193*i,0,1.174,.085,.11)
-      for(let i=0;i<5;i++)box(i===0?ink:ice,.23*i,0,0,.077,.378,.081)
+      oval(orange,.04,0,0,.235,.173,.165)
+      ring(gold,.14,0,0,.172,.04,0,1.57)
+      oval(cream,.37,0,0,.255,.22,.2)
+      for(let i=0;i<4;i++)oval(cream,.534,.15-i*.1,.087,.097,.067,.114)
+      oval(cream,.34,-.1,.157,.131,.078,.087)
       break
     case 9:
       box(ink,.291,0,0,.857,.553,.071)

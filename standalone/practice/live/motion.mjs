@@ -57,10 +57,9 @@ function articulate(id,t,h){
       h.ry+=.42*(punchReach(1,t)-punchReach(0,t))
       break
     }
-    case 8: // 在身前架起横梯，随平移拦截
-      h.z+=.17*pulse(t,0,.23,.53)
-      h.rx-=.72*pulse(t,.11,.32,.59)
-      h.x+=.09*pulse(t,.27,.44,.6)
+    case 8:
+      h.x+=.095*pulse(t,.31,.5,.6)
+      h.rz-=.21*pulse(t,.14,.28,.54)
       break
     case 9: // 举牌停顿在 swing 的时钟映射中处理
       h.y+=.08*pulse(t,.02,.22,.59)
@@ -206,8 +205,8 @@ const flights={
   2: [.21, .74,.16,.02, .00, .00,.38],
   4: [.22,-.08,.02,.245,.035,-1,.0],
   5: [.27, .96,.43,.14, .05, .12,.41],
-  6: [.24, .88,.22,.21,-.17,-1.2,.25],
-  7: [.30, .56,.23,.03, .08, .00,.28],
+  6: [.20,.06,0,.018,0,0,0],
+  7: [.23,.05,0,.049,.012,0,0],
   13:[.23,-.17,.08,.01, .00, .00,.42],
   14:[.28,-.43,.51,.31, .11, .08,.36],
   18:[.31,1.05,.02,.04,-.08, .00,.23],
@@ -229,7 +228,7 @@ const flights={
   43:[.29,-.22,.29,.24, .21,-.65,.37],
   44:[.25, .11,.18,.22,-.16,-.71,.25],
   45:[.31,-.16,.16,.05, .12, .00,.33],
-  47:[.22, .73,.36,.36, .08, .66,.29],
+  47:[.27, .73,0,.14, .03, 0,.29],
   48:[.32, .63,.04,.26, .01,-.40,.31],
   50:[.27, .46,.09,.08,-.13,1.25,.34],
   51:[.30,-.34,.46,.39, .14,-.82,.38],
@@ -252,7 +251,7 @@ function launch(id,t,d,size,anchored){
   let y=.04*draw*Math.sign(wind)+.045*push
   let x=-(id===21?.16:.08)*draw+.07*push-(id===35?.23:.11)*recoil
   switch(id){
-    case 7: y+=.066*shake;break
+    case 7: y+=.018*shake;break
     case 19: ry=-1.15*draw+.55*recoil;break
     case 26: rx=turn*flick;y+=.13*draw;break
     case 28: case 44: case 47: rz+=.33*shake;break
@@ -282,8 +281,10 @@ function launch(id,t,d,size,anchored){
   shot.progress=p
   if(thrown[id]&&!anchored)shot.scale=mix(thrown[id],1,smooth(unit(3*p)))
   switch(id){
-    case 2: case 7: case 13: case 42: case 43: case 45:
+    case 7: shot.scale=.48+.87*smooth(unit(p*3.4));break
+    case 2: case 13: case 42: case 43: case 45:
       shot.scale=.52+.88*smooth(p);break
+    case 6: shot.scale=.67+.24*arch;break
     case 26: shot.rx=turn*p;break
     case 5: case 19: case 22: case 53:
       shot.y+=.09*arch*Math.sin(turn*p);shot.ry=.52*arch;break

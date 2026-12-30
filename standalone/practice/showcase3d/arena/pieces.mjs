@@ -212,11 +212,38 @@ function printPaint(T,image){
       }`,
     fragmentShader:`
       uniform sampler2D ink;
+      #ifdef RAM_VOICE
+      uniform vec2 voice;
+      #endif
+      #ifdef STUNT_PUNCH
+      uniform vec2 stunt;
+      #endif
       varying vec2 st;
       void main(){
-        vec4 texel=texture2D(ink,st,-.22);
+        vec2 coord=st;
+        #ifdef RAM_VOICE
+          vec2 face=vec2(st.x,1.-st.y);
+          float chin=1.-smoothstep(.65,1.,length((face-vec2(.48,.423))/vec2(.083,.081)));
+          float tips=1.-smoothstep(.6,1.,length((vec2(abs(face.x-.47),face.y)-vec2(.114,.272))/vec2(.06,.046)));
+          coord.x+=voice.y*.013*chin;
+          coord.y+=voice.y*.008*tips;
+        #endif
+        #ifdef STUNT_PUNCH
+          vec2 portrait=vec2(st.x,1.-st.y);
+          vec2 knuckle=portrait-vec2(.244,.598);
+          float fist=1.-smoothstep(.24,1.,length(knuckle/vec2(.176,.142)));
+          coord-=vec2(knuckle.x+.055,-knuckle.y+.024)*fist*stunt.x*.61;
+          float mane=1.-smoothstep(.38,1.,length((vec2(abs(portrait.x-.462),portrait.y)-vec2(.28,.302))/vec2(.108,.157)));
+          coord.y+=stunt.y*.024*mane;
+        #endif
+        vec4 texel=texture2D(ink,coord,-.22);
         if(texel.a<.26)discard;
         vec3 c=min(texel.rgb/texel.a,vec3(1.));
+        #ifdef RAM_VOICE
+          float horn=1.-smoothstep(.80,1.,length((vec2(abs(face.x-.465),face.y)-vec2(.268,.192))/vec2(.154,.18)));
+          float yellow=smoothstep(.22,.50,c.r-c.b);
+          c=mix(c,vec3(1.,.98,.46),voice.x*horn*yellow*.92);
+        #endif
         vec3 linear=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));
         gl_FragColor=vec4(linear,smoothstep(.11,.85,texel.a));
         #include <colorspace_fragment>
@@ -353,6 +380,26 @@ export function createPlateFactory(T){
     if(!inventory.has(id))inventory.set(id,actor(T,image))
     const source=inventory.get(id)
     const model=new T.Group(),print=source.scale.clone()
+    if(id===7){
+      // 同一张印刷稿的镜像和分身各自按出手时刻驱动。
+      const artwork=print.getObjectByName('uv-print')
+      const mat=artwork.material
+      mat.defines.RAM_VOICE=1
+      mat.uniforms.voice??={value:new T.Vector2()}
+      artwork.onBeforeRender=()=>{
+        mat.uniforms.voice.value.set(model.userData.hornLight??0,model.userData.vibrato??0)
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(id===8){
+      const artwork=print.getObjectByName('uv-print'),mat=artwork.material
+      mat.defines.STUNT_PUNCH=1
+      mat.uniforms.stunt??={value:new T.Vector2()}
+      artwork.onBeforeRender=()=>{
+        mat.uniforms.stunt.value.set(model.userData.swing??0,model.userData.bounce??0)
+        mat.uniformsNeedUpdate=true
+      }
+    }
     const radius=id===10?.245:.38,scale=radius/.38
     mount(T,print,'court-base',source.base,bases[side]).renderOrder=1
     print.scale.setScalar(scale)

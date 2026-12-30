@@ -40,7 +40,7 @@ test('四种正式赛程只凭有效操作可遇到十二首领及读谱人',t=>
   }
 })
 
-test('五模式在大考中途重开存储续局，直到结算后仅靠步骤还原每一帧',async t=>{
+test('六种单机模式在大考中途重开存储续局，直到结算后仅靠步骤还原每一帧',async t=>{
   const data=new Map()
   const storage={
     get length(){return data.size},
@@ -50,7 +50,7 @@ test('五模式在大考中途重开存储续局，直到结算后仅靠步骤�
   }
   const open=()=>createArchive('-audit',storage,async()=>null)
   const plain=value=>JSON.parse(JSON.stringify(value))
-  for(const mode of ['studio','tour','rush','daily','endless']){
+  for(const mode of ['studio','tour','rush','daily','endless','brawl']){
     const id='run-'+mode
     let archive=open(),current=start(id,20261204,mode)
     await archive.save(null,current,'start')
@@ -79,7 +79,7 @@ test('五模式在大考中途重开存储续局，直到结算后仅靠步骤�
     for(const [i,frame] of frames.entries())assert.deepEqual(frame,expected[i],mode+' 步骤 '+i)
     t.diagnostic(mode+' 第 '+checkpoint+' 步续局，'+log.length+' 步，'+current.reason+' '+current.score+' 分')
   }
-  assert.equal((await open().summaries()).length,5)
+  assert.equal((await open().summaries()).length,6)
 })
 
 // 批量平衡复核时设置 PRACTICE_RIVAL_CURVE=1。固定队长与种子，按六个月分组，早退后不补虚构败场。

@@ -57,18 +57,25 @@ test('每轮第四次大考有固定隐藏签，整支队伍换人不会偷偷�
 })
 
 test('读谱在侦察时锁定场上流派；重排后重新点名才重读，不读取候场席',()=>{
+  const checkTip=({rival})=>{
+    assert.match(rival.tip,/锁定后.*追击前.*Q.*打断/)
+    assert.doesNotMatch(rival.tip,/[0-9%％]|[一二两三四五六七八九十](拍|秒|列|名|格)/)
+  }
   const chicken=step(step(open(),'band',2),'setBoss',12)
   assert.equal(chicken.rival.style,'swarm')
   assert.match(chicken.rival.tip,/召唤/)
+  checkTip(chicken)
   const singing=step(chicken,'band',4)
   assert.deepEqual(singing.rival,chicken.rival)
-  assert.equal(step(singing,'setBoss',12).rival.style,'chorus')
+  const chorus=step(singing,'setBoss',12)
+  assert.equal(chorus.rival.style,'chorus')
+  checkTip(chorus)
   for(const [style,ids] of [['rush',[8,15,16,24]],['guard',[3,11,12,20]],['range',[0,6,18,26]]]){
     const s=open()
     s.squad=s.squad.map((u,i)=>({...u,id:ids[i]??[1,9,10,31][i-4],pos:i<4?u.pos:44+i}))
     const plan=step(s,'setBoss',12)
     assert.equal(plan.rival.style,style)
-    assert.match(plan.rival.tip,/3.*5.*Q/)
+    checkTip(plan)
   }
 })
 

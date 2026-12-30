@@ -87,7 +87,7 @@ export function createPlayer(makeArena,makeHUD,{onProject,onError,onFrame,onPain
     if(!options.paused&&clip.sent<time){
       const previous=clip.sent
       clip.sent=time
-      onFrame?.(ctx,previous)
+      onFrame?.(ctx,previous,options.speed)
     }
   }
   function fail(error){
@@ -178,6 +178,12 @@ export function createPlayer(makeArena,makeHUD,{onProject,onError,onFrame,onPain
         await entry.loading
         if(request!==revision||entry!==clip)return idle()
         entry.ready=true
+        // 联机下拍由服务器推送。扣除本拍资源准备时间并留出绘制余量，短拍仍按原速。
+        const opts=entry.options
+        if(Number.isFinite(opts.beatDeadline)&&!opts.instant&&!opts.paused){
+          const budget=Math.max(100,opts.beatDeadline-now()-60)
+          opts.speed=Math.max(opts.speed,entry.score.duration*1000/budget)
+        }
       }
       paint()
       if(request!==revision||entry!==clip)return idle()

@@ -33,9 +33,9 @@ test('武器试招从队员、首领和召唤物本人打出独立的一拍普�
 
 test('图鉴中的每件武器都能直接试招，队员还能在普攻与绝招间切换',()=>{
   const page=album({tab:6,earned:new Set()})
-  assert.equal(page.match(/data-act="attack:/g)?.length,58)
+  assert.equal(page.match(/data-act="entry:/g)?.length,58)
   for(const {id,name} of weapons){
-    assert.ok(page.includes('data-act="attack:'+id+'"'))
+    assert.ok(album({tab:6,entry:id,earned:new Set()}).includes('data-act="attack:'+id+'"'))
     assert.ok(page.includes(name))
     const take=sample(id,'attack')
     const {units,fx}=take.after.fight

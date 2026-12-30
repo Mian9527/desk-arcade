@@ -5,11 +5,13 @@ import { trainingPace, practiceMonth, fuse, moves, roomFor, scoutFan, fanPreview
 
 import { gear, recipe, tradeable } from './gear.mjs'
 import { lineup, stages, opponents } from './rivals.mjs'
+import { drawRule } from './brawl.mjs'
 import { begin, playTick, rescue } from './fight.mjs'
 import { chooseTrip, spots, routeText, acts, stories, photos, travelLog, visit, leaveSalon,
   secretGift, resolveElite, inheritVisit, finishTrip } from './journey.mjs'
 import { perks, draft } from './perks.mjs'
 import { unlock, ending } from './honors.mjs'
+import { allOpenings } from './collection.mjs'
 import { openStudio, rehearse, takeResult, closeTake } from './studio.mjs'
 
 const insist = (ok, reason='当前不能这样操作') => { if(!ok)throw Error(reason) }
@@ -17,10 +19,20 @@ const at = (s,pos) => s.squad.find(u=>u.pos===pos)
 const seats = s => 3 + Math.min(5, Math.floor(s.xp/6))
 const benchSlots = [48,49,50,51,52,53,54,55]
 
-export function start(id,seed,mode='tour',difficulty=0,challenge=0) {
+export function start(id,seed,mode='tour',difficulty=0,challenge=0,opening) {
   insist(Object.hasOwn(modes,mode) && Number.isInteger(seed) && Number.isInteger(difficulty) && difficulty>=0 && difficulty<=2)
   insist(Number.isInteger(challenge)&&challenge>=0&&challenge<=challenges.length&&(!challenge||mode==='tour'),'仅练习生涯可挑战第 1 至 20 层')
+  // 录像沿用 0 表示没有自选，包含固定开局的每日舞台和自由排练。
+  if(opening!=null&&opening!==0){
+    insist(mode!=='daily'&&mode!=='studio','此模式不支持开局替换')
+    insist(typeof opening==='object'&&!Array.isArray(opening)&&Object.keys(opening).length,'开局选项无效')
+    const groups={buddy:'buddies',gear:'gears',tactic:'tactics'}
+    for(const [key,id] of Object.entries(opening)){
+      insist(Object.hasOwn(groups,key)&&allOpenings[groups[key]].some(item=>item.id===id),'开局选项无效')
+    }
+  }
   return {v:version,game:'practice',sides:['player','cpu'],id,seed:seed>>>0,initial:seed>>>0,mode,difficulty,challenge,phase:'pick',month:1,seq:0,serial:0,
+    ...(opening?{opening:{...opening}}:{}),
     hp:100,score:0,gold:10,xp:0,cap:3,squad:[],bag:[],perks:[],shop:[],locked:false,free:0,
     streak:0,wins:0,bosses:0,losses:0,found:0,retake:false,merges:0,crafts:0,rolls:0,earned:0,awards:[]}
 }
@@ -45,15 +57,25 @@ function pick(s,i) {
     return
   }
   s.squad.push({...piece(s,i,heroes[i].range===1?19:17),captain:true})
-  const buddy=buddies[i]
+  const buddy=s.opening?.buddy??buddies[i]
+  insist(buddy!==i,'搭档与队长不能重复')
   s.squad.push(piece(s,buddy,heroes[buddy].range===1?27:25))
   practiceMonth(s)
   roll(s)
   s.shop[0]=i
-  s.bag=[0,1]
+  s.bag=[0,s.opening?.gear??1]
+  if(s.opening?.tactic==='audition'){
+    charge(s,2)
+    s.shop[0]=buddy
+    s.free++
+  }else if(s.opening?.tactic==='bootcamp'){
+    charge(s,6)
+    train(s,6)
+  }
   s.visits=[]
   s.travel=travelLog()
   announce(s)
+  drawRule(s)
   s.rival=lineup(schedule(s))
   s.risk=false
   s.risksWon=0
@@ -315,6 +337,7 @@ function nextMonth(s) {
   s.xp+=roundLimit(s)===10?3:1
   s.cap=seats(s)
   if(!s.locked)roll(s)
+  drawRule(s)
   s.locked=false
   s.risk=false
   const day=schedule(s)
@@ -449,7 +472,7 @@ export function step(prev,action,input=0) {
     s.score+=250*input
     if(input)s.bag.push(rand(s,10))
     s.notice=input?photos[s.photo][4]+' 积分 +250，散件 +1':'赶回摄影棚'
-    if(input&&s.found===1&&['rush','tour'].includes(s.mode)){
+    if(input&&s.found===1&&['rush','tour','brawl'].includes(s.mode)){
       s.retake=true
       s.notice+='，败场可换阵重拍一次'
     }

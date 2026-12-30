@@ -103,11 +103,14 @@ async function setup(t,{reduced=false,gpu=true,prepare=async()=>{}}={}){
   return {click,advance,read,main,document,sheet,renders,pointer,settle}
 }
 
-test('系统减弱动态时仍用 3D，默认极简，可手动切回聚焦',async t=>{
-  const {click,main,renders}=await setup(t,{reduced:true})
+for(const reduced of [false,true])test('系统减弱动态'+(reduced?'开启':'关闭')+'时，3D 战斗默认聚焦，可切到极简再切回',async t=>{
+  const {click,main,renders}=await setup(t,{reduced})
   await click('new')
   await click('studio')
   await click('fight')
+  assert.equal(renders.at(-1).reduced,false)
+  assert.match(main.innerHTML,/>聚焦<\/button>/)
+  await click('clarity')
   assert.equal(renders.at(-1).reduced,true)
   assert.match(main.innerHTML,/>极简<\/button>/)
   await click('clarity')
@@ -127,6 +130,7 @@ test('试招固定播放完整动画，重播和换招不覆盖正式对局偏�
     }}
   })
   await click('new')
+  await click('clarity')
   await click('sample:0')
   assert.equal(renders.at(-1).reduced,false)
   assert.doesNotMatch(sheet.innerHTML,/sampleClarity|>聚焦<|>极简</)

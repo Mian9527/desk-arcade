@@ -34,8 +34,8 @@ test('每日第三项强化可获得再来亿遍，后五场各按两次救场',
   assert.deepEqual(cueBeats,Array.from({length:10},(_,i)=>i<5?[4]:[4,5]))
 })
 
-test('五模式清空运行状态后逐步还原，包括电脑走位、救场、触发和结算',()=>{
-  for(const mode of ['rush','daily','tour','endless','studio']){
+test('六种单机模式清空运行状态后逐步还原，包括电脑走位、救场、触发和结算',()=>{
+  for(const mode of ['rush','daily','tour','endless','studio','brawl']){
     const first=start('unique',905,mode)
     const second=step(first,'pick',1)
     const frames=[first,second]

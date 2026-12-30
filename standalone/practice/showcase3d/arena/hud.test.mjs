@@ -14,7 +14,7 @@ test('起旋时预告施法阵营与第一受击者，区分二人合拍、暴�
     side:0,source:'中分篮球手 × 鸡皇',skill:'球里怎么有鸡',target:'奥梨给',victim:-8
   })
   assert.deepEqual(callout(score.at(26.08)),{
-    side:0,source:'中分篮球手',skill:'螺旋暴扣',target:'马抱锅',victim:-3
+    side:0,source:'中分篮球手',skill:'蓄力爆扣',target:'马抱锅',victim:-3
   })
   assert.equal(callout(score.at(14.8)).side,1)
   assert.equal(callout(score.at(28.3)).target,'召唤蛋壳仔')
@@ -43,7 +43,7 @@ test('开场只显示双方主力人数，胜负须到录像结束才出现，�
   assert.equal(draw(0).filter(x=>x==='8').length,2)
   assert.equal(draw(0).filter(x=>x==='主力').length,2)
   const cast=draw(26.852)
-  assert.ok(cast.includes('螺旋暴扣'))
+  assert.ok(cast.includes('蓄力爆扣'))
   assert.ok(!draw(score.duration-.01).join('').includes('胜出'))
   const ending=draw(score.duration)
   assert.ok(ending.includes('中分队胜出'))

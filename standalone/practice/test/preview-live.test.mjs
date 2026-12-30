@@ -62,7 +62,7 @@ async function setup(t,{reduced=false,prepare=async()=>{}}={}){
   return {play,sheet,dialog:()=>dialog,advance,frames,renders,sounds,settle,close:stopPreview}
 }
 
-test('试招在独立三维球场演出第一招螺旋暴扣，音效随落筐发出',async t=>{
+test('试招在独立三维球场演出第一招蓄力爆扣，音效随落筐发出',async t=>{
   const {play,dialog,advance,renders,sounds}=await setup(t)
   await play(0)
   assert.match(dialog().html,/只因引力/)
@@ -210,14 +210,27 @@ test('三维设备不可用时在原对话框播放二维试招，重试可以�
   assert.match(dialog().flat.outerHTML,/sampleArena/)
 })
 
-test('42 个绝招、15 个救场和 34 种合拍均能在同一设备完整播完对应的一拍',async t=>{
+test('鸽子导演切换普攻、绝招和合拍时保留同一组浏览按钮和招式顺序',async t=>{
+  const {play,dialog,settle}=await setup(t)
+  await play(13,'attack')
+  for(const act of ['trySkill','tryDuo:15','tryAttack']){
+    dialog().click(act)
+    await settle()
+    const html=dialog().html
+    assert.ok(html.includes('14 / 58'))
+    assert.deepEqual([...html.matchAll(/data-act="(prevAttack|nextAttack|try[^"]+)"/g)].map(m=>m[1]),
+      ['prevAttack','nextAttack','tryAttack','trySkill','tryDuo:15'])
+  }
+})
+
+test('42 个绝招、15 个救场和 38 种合拍均能在同一设备完整播完对应的一拍',async t=>{
   const {play,dialog,advance,renders,frames}=await setup(t)
   const list=[
     ...heroes.map(h=>[h.id,'skill',null,h.skill]),
     ...leaders.map(id=>[id,'cue',null,cues[id][0]]),
     ...duets.map(d=>[d.b,'duet',d.id,d.name])
   ]
-  assert.equal(list.length,91)
+  assert.equal(list.length,95)
   let court
   for(const [id,kind,pair,title] of list){
     await play(id,kind,pair)

@@ -97,6 +97,24 @@ function locateMoves({before,after,actions},twist){
       if(partner===28)a.phone='screen'
       if(partner===6)a.phone='scan'
     }
+    if(a.type==='cast'&&a.fx[0].moveId===5)a.dub='pitch'
+    if(a.type==='cue'&&after.turns.some(([,kind,id])=>kind==='cue'&&id===5))a.dub='rewind'
+    if(a.type==='duet'){
+      const first=after.units.find(u=>u.uid===a.uid)?.id
+      const second=after.units.find(u=>u.uid===a.target)?.id
+      if(first===8&&second===16)a.stunt='foam'
+      if(first===8&&second===32)a.stunt='retake'
+      if(first===12&&second===3)a.taiji='taiBolt'
+      if(first===12&&second===14)a.taiji='taiSpring'
+      if(first===5||second===5){
+        a.dub=({3:'snap',9:'whistle',6:'knock',7:'stereo'})[first===5?second:first]
+        a.speaker=first===5?a.uid:a.target
+      }
+    }
+    if(a.type==='cast'&&a.fx[0].moveId===6)a.market='split'
+    if(a.type==='cue'&&after.turns.some(([,kind,id])=>kind==='cue'&&id===6))a.market='share'
+    if(a.phone==='scan')a.market='weigh'
+    if(a.dub==='knock')a.market='tap'
     a.jump=a.type==='cast'&&a.fx.some(e=>e.type==='slash'&&e.source===a.uid)
     for(let j=a.fx.length-1;j>=0;j--){
       const e=a.fx[j],to=pos.get(e.target)

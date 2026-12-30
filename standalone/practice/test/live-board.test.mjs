@@ -51,7 +51,7 @@ test('3D 上沿只显示拍数与战报，不抢先替转播镜头揭晓大招�
   const top=html.slice(html.indexOf('class="centerstage"'),html.indexOf('id="arena"'))
   assert.ok(top.includes('第 '+s.fight.beat+' 拍'))
   assert.match(top,/data-act="readBeat"/)
-  assert.doesNotMatch(top,/只因引力|螺旋暴扣|我方|敌方/)
+  assert.doesNotMatch(top,/只因引力|蓄力爆扣|我方|敌方/)
   const flat=table(s,{...view,view:'2d'})
   assert.match(flat.slice(flat.indexOf('class="centerstage"'),flat.indexOf('id="arena"')),/只因引力/)
 })

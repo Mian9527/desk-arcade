@@ -7,7 +7,7 @@ import { beatDetails, beatTime, nextSpeed } from '../broadcast.mjs'
 const view={feed:[],speed:1}
 test('棋盘上沿预留大招提醒，绝招、队长救场、合拍均带头像和阵营，极简仍有文字',()=>{
   for(const [args,kind,expected] of [
-    [[6],'skill','生熟两开'],[[38,'cue'],'cue','错峰用电'],[[0,'duet',9],'duet','球里怎么有鸡']
+    [[6],'skill','你这瓜保熟吗'],[[38,'cue'],'cue','错峰用电'],[[0,'duet',9],'duet','球里怎么有鸡']
   ]){
     const {before,after}=sample(...args)
     const ready=table(before,view)

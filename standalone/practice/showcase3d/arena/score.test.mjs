@@ -54,7 +54,7 @@ test('按事件发生时刻结算生命、退场和孵化，回拖不再出现�
   assert.deepEqual(match,original)
 })
 
-test('同拍施法错开，六次队长暴扣均先转两圈升空再锁定下砸，合拍不变',()=>{
+test('同拍施法错开，六次队长暴扣均先蓄力再起跳下砸，合拍不变',()=>{
   const score=createScore(buildMatch(23))
   const moves=score.beats.flatMap(b=>b.actions).filter(a=>a.type==='duet'||a.type==='cast')
   assert.equal(moves.length,31)

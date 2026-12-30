@@ -1,5 +1,6 @@
 import { heroes, traits, standing, leaders } from './roster.mjs'
 import { bosses } from './rivals.mjs'
+import { collectBattle } from './collection.mjs'
 
 export const medals = {}
 function add(key,name,goal,group,face) {
@@ -28,8 +29,9 @@ for(const [i,[name,goal]] of feats.entries())add('feat'+i,name,goal,'挑战')
 export const medalCount=Object.keys(medals).length
 export function unlock(s) {
   const keys=new Set(s.awards)
+  const team=standing(s)
+  collectBattle(s,team,keys)
   if(s.fight.won){
-    const team=standing(s)
     for(const u of team)if(u.star>=2)keys.add('cast'+u.id)
     traits.forEach((tag,i)=>{if(s.fight.bonds[0][tag]>=4)keys.add('tag'+i)})
     for(const id of [s.rival.boss,s.rival.partner])if(bosses[id])keys.add('boss'+id)

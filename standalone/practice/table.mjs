@@ -1,5 +1,5 @@
 import { heroes, cues, standing, home, bench, traits, rank, bonds, bondMembers, traitText, eightTraits, eightText, modes, major, roundLimit } from './roster.mjs'
-import { actor, bosses, opponents, stages, twists } from './rivals.mjs'
+import { actor, bosses, bossAdvice, opponents, stages, twists } from './rivals.mjs'
 import { nextProgram } from './commentary.mjs'
 import { broadcast, spotlight, beatDetails } from './broadcast.mjs'
 import { forecast, stats, distance } from './fight.mjs'
@@ -8,10 +8,11 @@ import { gear, recipe, recipeOptions, tradeable } from './gear.mjs'
 import { perks } from './perks.mjs'
 import { shopPrice, rollPrice, gearLimit, interestCap, trainPrice, monthlyRule, activeChallenges } from './challenge.mjs'
 import { medals } from './honors.mjs'
+import { newCollectibles } from './gallery.mjs'
 import { endingScene } from './challenge-ui.mjs'
 import { roomFor, refund, step, canScout, scoutCost } from './rules.mjs'
 import { bands } from './studio.mjs'
-import { btn, esc, face, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, travelNote } from './ui.mjs'
+import { btn, esc, face, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
 
 const coins=n=>icon('coin')+n
 const bar=(n,cls='')=>`<span class="meter ${cls}"><i style="width:${Math.min(100,n)}%"></i></span>`
@@ -33,7 +34,7 @@ export function header(s,ui) {
     <span class="hudScore">${icon('star')}${s.score} 分</span>
     ${Math.abs(s.streak)>=2?'<span class="streak">'+Math.abs(s.streak)+(s.streak>0?' 连胜':' 连败')+'</span>':''}
     ${s.retake&&!['end','result'].includes(s.phase)?'<span class="ticket" title="输掉一场后，可以回到开战前重拍一次">重拍 ×1</span>':''}
-    `}${s.challenge?floorBtn:''}<div class="gap"></div>
+    `}${s.challenge?floorBtn:''}${!['result','end'].includes(s.phase)&&s.brawl?brawlNotice(s.brawl):'<div class="gap"></div>'}
     ${s.phase==='battle'&&ui.view==='3d'&&!ui.watching?btn('expand',expand,'expandBoard',{tip:expand+' · F'}):''}
     ${ui.view&&!ui.watching&&['plan','battle'].includes(s.phase)?btn('view',otherView,'minor switchView',{tip:'切换到 '+otherView+' 棋盘'}):''}
     ${s.phase==='plan'&&!ui.watching?btn('growth',icon('xp')+'养成'+(s.fan&&!s.fan.signed?'<small>黑粉来访</small>':''),'growEntry',{tip:'角色养成 · 战前换招、异种融合、黑粉转队'}):''}
@@ -46,11 +47,11 @@ export function token(u,plan,earned){
   const h=actor(u), enemy=!!u.side
   const title=h.name+' · '+u.star+'星'
   return `<span class="token ${enemy?'enemy':'ally'} ${u.boss!=null?'boss':''} ${u.summon?'summoned':''} s${u.star} ${earned?.has('cast'+u.id)&&!enemy?'foiled':''}" title="${title}">
-    ${face(h.id)}${u.boss!=null?'<b class="bossflag">首领</b>':stars(u.star)}
+    ${face(h.id,plan?'':({13:'director',15:'lobster',16:'shiba',17:'winged',19:'dancer',24:'streetPlayer'})[h.id]||(h.id>=20||u.chick?'performer':''))}${u.boss!=null?'<b class="bossflag">首领</b>':stars(u.star)}
     ${u.captain?'<i class="captag">'+icon('crown')+'</i>':''}
     ${plan?'<span class="tokenName">'+h.name+'</span>':`<span class="vitals">${bar(u.hp/u.max*100,'life')}${bar(u.mp,'energy')}</span>`}
     ${!plan&&u.shield?'<span class="ward">'+icon('shield')+'</span>':''}
-    ${plan&&u.gear.length?'<span class="worn">'+u.gear.map(item).join('')+'</span>':''}
+    ${u.gear?.length?'<span class="worn">'+u.gear.map(item).join('')+'</span>':''}
   </span>`
 }
 export function cellLabel(u,p,plan=false){
@@ -147,7 +148,7 @@ function board(s,ui,plan) {
     (ui.watching?'已锁定':ui.cueUsed?'已按下':s.fight.cues?'Q 打断':'追击')+' · '+(call.due-s.fight.beat)+' 拍':''
   const tag=countdown||(!ui.watching?'战报 ›':'')
   const readout=tag?'<small>'+tag+'</small>':''
-  const air=plan&&twist?btn('twist','第 5 拍 · '+twist[0],'twist',{tip:twist[1]}):
+  const air=plan&&twist?btn('twist','第 5 拍 · '+twist[0],'twist',{tip:s.brawl?.text||twist[1]}):
     '<span>'+(plan?stages[s.rival.stage][1]:'第 '+s.fight.beat+' 拍'+(s.fight.beat>22?' · 加时':''))+'</span>'
   return `<section class="centerstage">
     ${plan?`<div class="fixture"><b>${icon('group')}上场 ${blue.length} / ${s.cap}</b>
@@ -172,7 +173,7 @@ function duetButton(s,mobile=false){
 export function duetInfo(s){
   const team=standing(s)
   const list=pairOptions(team)
-  return '<p>开场站在相邻格（含斜角），第 4 拍起依次合招。每隔两拍一组，两人都在场才能发动。每人限一组，队长先配对。</p>'+
+  return '<p>开场站在相邻格（含斜角），队长优先配对，搭档不能重复。各组依次登台，搭档都在场才能发动。</p>'+
     '<div class="pairList">'+list.map(d=>`<article class="${d.pair?'linked':''}">
       ${[d.a,d.b].map(id=>`<div class="${team.some(u=>u.id===id)?'':'missing'}">${face(id)}<small>${heroes[id].name}</small></div>`).join('')}
       <section><b>${d.name}</b><small>${d.pair?'第 '+d.pair.beat+' 拍':d.count===2?'调整站位':'缺 '+(2-d.count)+' 人'}</small>
@@ -185,7 +186,7 @@ function synergy(s,ui) {
   return `<section class="panel bonds"><h3>队伍羁绊 <small>2 / 4 / 6 / 8</small></h3>
     <div class="bondlist">${ordered.map(t=>btn('trait:'+traits.indexOf(t),`
         ${badge(t)}<b>${t}</b>${canScout(s,t)?'<small>特招</small>':''}<span class="pips">${Array.from({length:eightText[t]?8:6},(_,i)=>'<i class="'+(i<count[t]?'on':'')+'"></i>').join('')}</span>
-        <strong>${count[t]}${eightText[t]?'/8':''}</strong>`,'bond '+(rank(count[t],t)===4?'on full':rank(count[t])?'on':'')+(ui.focusTag===t?' focused':''),{tip:t+' · '+count[t]+' 人 · '+traitText[t]+(eightText[t]?'　8 人 · '+eightText[t]:'')})).join('')||'<p>把队员放上棋盘</p>'}
+        <strong>${count[t]}${eightText[t]?'/8':''}</strong>`,'bond '+(rank(count[t],t)===4?'on full':rank(count[t])?'on':'')+(ui.focusTag===t?' focused':''),{tip:traitHint(t,count[t])})).join('')||'<p>把队员放上棋盘</p>'}
     </div>
     ${s.perks.length?btn('perks',icon('bolt')+' 强化 ×'+s.perks.length,'perkCount'):''}
     <div class="bottom">
@@ -203,7 +204,7 @@ export function dossier(s,u,preview){
   if(s.phase==='plan'&&u.uid&&!preview)preview=forecast(s,u.uid)
   const p=u.max?u:preview?.unit||stats(s,u,u.side)
   return `<div class="dossier">
-    <div class="idcard">${face(h.id)}<div>${u.captain?icon('crown'):''}${stars(u.star)}<h3>${h.name}</h3><small>${h.role} · 射程 ${p.range}</small></div></div>
+    <div class="idcard${u.star===3?' gilded':''}">${face(h.id)}<div>${u.captain?icon('crown'):''}${stars(u.star)}<h3>${h.name}</h3><small>${h.role} · 射程 ${p.range}</small></div></div>
     <div>${tags(h)}${u.hair?'<small> 已理发</small>':''}</div>
     <div class="statline"><span title="体力">${icon('heart')}${p.hp}</span><span title="攻击">${icon('swords')}${p.atk}</span><span title="护甲">${icon('shield')}${p.armor}</span></div>
     ${preview?'<small class="projected">'+(p.pos!==u.pos?'跃至后排 · ':'')+(openingHint(s,u,preview)||(preview.targets.length?'开场可攻击 '+preview.targets.length+' 人':'开场需先移动'))+'</small>':''}
@@ -225,7 +226,7 @@ function inspector(s,ui) {
       <small>${s.mode==='studio'?'陪练首领':b?'本月大考':'对手'} · ${stages[s.rival.stage][0]}</small>
       <h3>${partner?b.name+' × '+partner.name:s.rival.name}</h3>
       ${partner?'':'<p>'+(b?b.desc:guide?'把下方招募卡拖到青色格，再把搭档放在队长旁边试试。':opponentHint(s))+'</p>'}
-      ${b?'<p class="advice">'+(s.rival.tip||b.tip)+'</p>':s.rival.twist>=0?'<p class="advice">'+twists[s.rival.twist][1]+'<br>'+stages[s.rival.stage][1]+'</p>':''}
+      ${b?'<p class="advice">'+opponentHint(s)+'</p>':s.rival.twist>=0?'<p class="advice">'+(s.brawl?'':twists[s.rival.twist][1]+'<br>')+stages[s.rival.stage][1]+'</p>':''}
     </div>
     ${s.mode==='studio'?btn('rivals','更换首领','risk'):btn('risk',(s.risk?'✓ 加演中':'挑战加演')+'<small>'+(s.rival.boss===8?'仅首领':'对手')+' +25%　胜得 '+(major(s)?'4 金、散件':'2 金')+'</small>','risk',{pressed:s.risk})}`
   return `<aside class="panel inspect">${u?'':travelNote(s)}${show}
@@ -239,10 +240,11 @@ export function scouting(s){
   const dual=s.rival.partner!=null
   const modifiers=dual?activeChallenges(s).filter(c=>c.level===16||c.level===19):[]
   const team=[...opponents(s)].sort((a,b)=>a.pos%8-b.pos%8||a.pos-b.pos)
-  const tip=s.rival.tip||b?.tip||opponentHint(s)
+  const tip=opponentHint(s)
   const notes=b?.id===8?'镜像同步复制上场队员、星级、装备、练习时长和当前招式，不复制橙格、合拍与强化。难度和加演只增强首领。':
     b?.id===12?'读谱已锁定，调整站位和装备不会改谱。'+(s.mode==='studio'?'重新选择读谱人可以再读一次。':''):''
   return `<div class="scouting">
+    ${brawlNotice(s.brawl)}
     <p>${b&&!dual?b.desc+'。':''}${tip}</p>${notes?'<p>'+notes+'</p>':''}
     ${modifiers.map(c=>'<p><b>'+c.name+'</b> · '+c.rule+'。'+c.counter+'。</p>').join('')}
     <div class="scoutGrid">${team.map(u=>{
@@ -256,7 +258,8 @@ export function scouting(s){
   </div>`
 }
 function opponentHint(s){
-  if(s.rival.tip)return s.rival.tip
+  const advice=bossAdvice(s.rival)
+  if(advice)return advice
   const counts=bonds(s.rival.line)
   if(counts.快攻>=2)return '对面有人跳后排。给投手留一个贴身保镖。'
   if(counts.鸡群>=2)return '对手带鸡入场，范围技能能快速清掉鸡群。'
@@ -517,7 +520,7 @@ export function synergyInfo(s,t) {
     <p>${eightText[t].split(' · ')[1]}</p>${offer}`:''
   const members=bondMembers(team)
   const h=heroes.map(a=>members.has(a.id)?actor(members.get(a.id)):a).filter(a=>a.tags.includes(t))
-  return `<div class="bioBody"><h3>${badge(t)} ${t} · ${count} 人</h3><p>${traitText[t]}</p>${full}
+  return `<div class="bioBody"><h3>${badge(t)} ${t} · ${count} 人</h3><p><b>${traitTiers(t)}触发</b>　${traitText[t]}</p>${full}
     <div class="sources">${h.map(a=>btn('bio:'+a.id,face(a.id)+a.name,'',{pressed:members.has(a.id)})).join('')}</div></div>`
 }
 export function perkDescription(s,k){
@@ -526,7 +529,7 @@ export function perkDescription(s,k){
   return perks[k].text
 }
 export function teamInfo(s,ui){
-  return `<div class="teamInfo">${s.rival?'<h3>'+s.rival.name+' · '+stages[s.rival.stage][1]+'</h3><p>'+(s.rival.tip||bosses[s.rival.boss]?.tip||opponentHint(s))+'</p>':''}
+  return `<div class="teamInfo">${s.rival?'<h3>'+s.rival.name+' · '+stages[s.rival.stage][1]+'</h3><p>'+opponentHint(s)+'</p>':''}
   <p>${standing(s).length} / ${s.cap} 人　${s.cap===8?'已满编':s.xp%6+' / 6 经验'}　${s.wins} 胜 ${s.losses} 负　${s.mode==='studio'?'存款 '+s.gold+' 金':s.score+' 分'}${s.retake?'　重拍 ×1':''}</p>
   <div class="teamSummary">${synergy(s,ui)}<div>${s.squad.map(v=>equipped(s,v)).join('')}</div></div>
   ${s.perks.map(k=>'<p><strong>'+perks[k].name+'</strong>　'+perkDescription(s,k)+'</p>').join('')}</div>`
@@ -542,7 +545,7 @@ export function result(s,ui,watching=false) {
   const end=s.phase==='end',ok=end?s.victory:s.fight.won
   const best=s.fight?.units.filter(v=>!v.side).sort((a,b)=>b.damage-a.damage)[0]
   const boss=bosses[s.rival.boss]
-  const fresh=s.awards.filter(k=>!ui.earned.has(k))
+  const fresh=s.awards.filter(k=>Object.hasOwn(medals,k)&&!ui.earned.has(k))
   const reward=s.pay&&s.reason!=='主动退赛'?s.pay:null
   const deductions=[]
   if(reward?.hpLoss){
@@ -553,12 +556,13 @@ export function result(s,ui,watching=false) {
   const tip=ok?(s.afterword||boss?.joke||[
     '对手看完录像，问你要不要一起组队。','评委想压分，计算器先按了个赞。',
     '本期经费已全部用于回放最后一球。','后排观众表示，站票买得太值了。','场务建议把篮筐也算进上场人数。'
-  ][s.month%5]):end&&!(s.challenge&&reward)?'下一次，试试换个队长和不同的羁绊。':s.rival.tip||boss?.tip||opponentHint(s)
+  ][s.month%5]):end&&!(s.challenge&&reward)?'下一次，试试换个队长和不同的羁绊。':opponentHint(s)
   return `<section class="results">
     <div class="summary">
       <small>${modes[s.mode].name}${s.challenge?'　·　挑战 '+s.challenge+' 层':''}　·　${studio?'第 '+(s.wins+s.losses)+' 场':'第 '+s.month+' 月'}　·　${s.rival.name}</small>
       <h1 class="ribbon ${ok?'':'lost'}">${end?s.reason:ok?'拿下这场！':s.pending||'这条没过！'}</h1>
       ${travelNote(s,end)}
+      ${brawlNotice(s.brawl)}
       <p>${tip}</p>
       ${endingScene(s,ui)}
       ${s.fight?.scoreCall&&s.fight.scoreCall.status!=='warning'?'<p class="scoreVerdict">'+esc(scoreOutcome(s.fight.scoreCall))+'</p>':''}
@@ -572,6 +576,7 @@ export function result(s,ui,watching=false) {
       ${studio?comparison(s):end?'<h2>'+s.score+' 分　'+s.wins+' 胜 '+s.losses+' 负</h2>':''}
       ${end?'<div class="lineup">'+standing(s).map(v=>'<span title="'+heroes[v.id].name+'">'+face(v.id)+stars(v.star)+'</span>').join('')+'</div>':''}
       ${fresh.length&&!watching?'<div class="unlock">'+icon('trophy')+' 解锁 '+fresh.slice(0,3).map(k=>medals[k].name).join(' · ')+'</div>':''}
+      ${watching?'':newCollectibles(s,ui)}
       <div class="actions">${end?btn('new','再开一局','lime primary')+btn('watch:'+esc(s.id),'整局复盘')+btn('home','主菜单','minor'):
         studio?btn('again','换阵再打','lime primary')+btn('next','结束排练','minor'):
         (s.beforeFight?btn('retake','换阵重拍 ×1',s.pending?'lime primary':''): '')+btn('next',s.pending?'接受结局':'下个月 '+icon('play'),s.pending?'minor':'lime primary')}

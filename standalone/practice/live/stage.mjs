@@ -4,6 +4,8 @@ import {createPlateFactory} from '../showcase3d/arena/pieces.mjs'
 import {createMotion} from '../showcase3d/arena/motion.mjs'
 import {createEffects} from '../showcase3d/arena/effects.mjs'
 import {createArms} from './arms.mjs'
+import {jersey,letterCut,pincers,wigCut,shortFur,wingPods,sleeves} from './prints.mjs'
+import {riceCut,chopCut} from '../attack-art.mjs'
 
 // 拖动前可直接抓住头部。松开时只看球场平面，否则前排的头会挡住后排的落点。
 export function projectCells(arena,units){
@@ -101,6 +103,94 @@ function playerPrint(image,id){
   const ctx=c.getContext('2d')
   ctx.drawImage(image,0,0)
   ctx.globalCompositeOperation='destination-out'
+  if(id===31){
+    const egg=new Path2D(riceCut),sticks=new Path2D(chopCut)
+    const layer=document.createElement('canvas')
+    layer.width=140;layer.height=76
+    const pen=layer.getContext('2d')
+    pen.translate(-81,-28);pen.clip(egg);pen.drawImage(image,0,0)
+    const full=document.createElement('canvas')
+    full.width=c.width;full.height=c.height
+    full.getContext('2d').drawImage(image,0,0)
+    full.egg=layer
+    full.emptyBox=c
+    ctx.fill(sticks);ctx.fill(egg)
+    ctx.globalCompositeOperation='destination-over'
+    ctx.fillStyle='#ffeed3'
+    ctx.beginPath();ctx.ellipse(150,79,59,22,0,0,Math.PI*2);ctx.fill()
+    return full
+  }
+  if(id===19){
+    ctx.globalCompositeOperation='source-atop'
+    ctx.fillStyle='#60091db0'
+    c.sleeves=sleeves.map(cut=>{
+      const layer=document.createElement('canvas')
+      layer.width=279;layer.height=434
+      const path=new Path2D(cut),pen=layer.getContext('2d')
+      pen.clip(path);pen.drawImage(image,0,0)
+      ctx.fill(path)
+      return layer
+    })
+    return c
+  }
+  if(id===17){
+    c.pods=wingPods.map(({x,y,cut})=>{
+      const layer=document.createElement('canvas')
+      layer.width=96;layer.height=160
+      const pen=layer.getContext('2d')
+      pen.translate(48-x,24-y)
+      const path=new Path2D(cut)
+      pen.clip(path)
+      pen.drawImage(image,0,0)
+      ctx.fill(path)
+      return layer
+    })
+    return c
+  }
+  if(id===16){
+    const layer=document.createElement('canvas')
+    layer.width=220;layer.height=112
+    const hair=layer.getContext('2d'),cut=new Path2D(wigCut)
+    hair.translate(-47,-13)
+    hair.clip(cut)
+    hair.drawImage(image,0,0)
+    c.wig=layer
+    ctx.fill(cut)
+    ctx.globalCompositeOperation='destination-over'
+    for(const [color,d] of [...shortFur].reverse()){
+      ctx.fillStyle=color
+      ctx.fill(new Path2D(d))
+    }
+    return c
+  }
+  if(id===15){
+    c.jaws=pincers.map(({x,y,edges})=>edges.map(edge=>{
+      const layer=document.createElement('canvas')
+      layer.width=layer.height=180
+      const pen=layer.getContext('2d')
+      pen.translate(90-x,90-y)
+      const path=new Path2D(edge)
+      pen.clip(path)
+      pen.drawImage(image,0,0,325,420)
+      ctx.fill(path)
+      return layer
+    }))
+    return c
+  }
+  if(id===13){
+    ctx.scale(c.width/334,c.height/425)
+    ctx.fill(new Path2D(letterCut))
+    return c
+  }
+  if(id===24){
+    ctx.globalCompositeOperation='source-over'
+    ctx.scale(c.width/320,c.height/440)
+    ctx.fillStyle='#cb440f'
+    ctx.fill(new Path2D(jersey))
+    ctx.fillStyle='#ff812d'
+    ctx.fill(new Path2D('M138 195H186L169 274H145L162 216H138Z'))
+    return c
+  }
   if(id===4){
     // 遥控器上沿贴着帽檐。沿拇指和指尖抠掉旧道具，手机离手后不留外壳。
     ctx.scale(c.width/317,c.height/425)
@@ -196,7 +286,7 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
       const entry={ready:false}
       entry.request=Promise.resolve(source??load(id)).then(image=>{
         entry.ready=true
-        return id===0||id===1||id===3||id===4?playerPrint(image,id):image
+        return [0,1,3,4,13,15,16,17,19,24,31].includes(id)?playerPrint(image,id):image
       },error=>{
         if(images.get(id)===entry)images.delete(id)
         throw error
@@ -241,7 +331,7 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
         if(!active())return false
         model=make(u,image)
         remember(model,owned,renderer)
-        arms.prepare(u,model)
+        arms.prepare(u,model,image)
         progress()
         if(performance.now()-start>16){
           await yieldFrame()

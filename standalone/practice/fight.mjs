@@ -70,7 +70,7 @@ export function stats(s,p,side=0) {
   for(const item of p.gear)for(const [k,n] of Object.entries(gear[item].mods))mods[k]=(mods[k]||0)+n
   const m=monthPower(s)
   const difficulty=[1,1.19,1.4][s.difficulty]
-  const quick=s.mode==='rush'||s.mode==='daily'
+  const quick=s.mode==='rush'||s.mode==='daily'||s.mode==='brawl'
   // 平行宇宙只让流星雨首领享受赛程加成，影子队员按原星级与装备出场。
   const mirror=s.rival?.boss===8
   const power=s.mode==='studio'?(mirror?.89:1.02):mirror?(quick?1.05:1.34)+Math.max(0,m-30)*.05:
@@ -94,7 +94,13 @@ export function begin(s) {
   const isolated=[],crowded=[],baseline=[]
   const f={seed:rand(s,0xffffffff),beat:0,bonds:[bonds(blue,s),bonds(red)],units:[],fx:[],serial:Math.max(1000,s.serial),turns:[],
     gold:s.gold,cues:1+num(s,'encore'),perks:s.perks,duets:pairUp(blue)}
-  for(const side of [0,1])for(const u of side?red:blue) f.units.push(stats(s,u,side))
+  const duel=s.redGold!=null
+  if(duel)f.duets.push(...pairUp(red))
+  for(const side of [0,1])for(const u of side?red:blue){
+    const unit=stats(s,u,duel?0:side)
+    unit.side=side
+    f.units.push(unit)
+  }
   if(challenge>=19&&s.rival.partner!=null)f.soloReady=true
   for(const u of f.units) {
     const buff=(t,values)=>values[level(f,u,t)]
@@ -148,12 +154,13 @@ export function begin(s) {
       const [key,n]=[['energy',40],['barrier',45],['spell',50],['speed',40],['bounce',1],['regen',10]][s.rival.stage]
       mod(key,n)
     }
-    const bank=u.side&&s.rival.boss!==8?Math.min(5,Math.floor(s.month/4)):Math.min(5,Math.floor(s.gold/10))
+    const bank=u.side&&duel?Math.min(5,Math.floor(s.redGold/10)):
+      u.side&&s.rival.boss!==8?Math.min(5,Math.floor(s.month/4)):Math.min(5,Math.floor(s.gold/10))
     u.atk=Math.round(u.atk*(1+bank*buff('制作人',[0,.02,.04,.07])))
     u.max=u.hp=Math.round(u.hp*(1+own('功夫',[0,.2,.45,.8])))
     gain(u,u.mods.energy||0)
     u.taunt=u.mods.taunt||0
-    u.shield=Math.round(u.max*(u.mods.barrier||0)/100)
+    u.shield=Math.min(shieldLimit(u,Infinity),Math.round(u.max*(u.mods.barrier||0)/100))
     if(u.boss===10)u.taunt=3
     if(u.boss!=null)gain(u,30)
     if(challenge>=16&&u.boss!=null)u.stunGuard=true
@@ -252,9 +259,13 @@ function inherit(f,b){
   return false
 }
 
+// 上限跟随受盾棋子，不跟随继承的招式或首领使用的立绘。
+function shieldLimit(u,limit=u.max*2){
+  return u.boss==null&&u.id===12?Math.floor(u.max*.8):limit
+}
 function shield(f,a,b,n){
   if(!b||!alive(b))return
-  const value=Math.min(Math.round(n),Math.max(0,b.max*2-b.shield))
+  const value=Math.min(Math.round(n),Math.max(0,shieldLimit(b)-b.shield))
   if(value>0){b.shield+=value;effect(f,'shield',a,b,value)}
 }
 function heal(f,a,b,n,overflow=false){
@@ -456,7 +467,7 @@ function cast(f,u,t,factor) {
     case 9: yell(2,3);shield(f,u,u,5*atk);break
     case 10: for(const v of area(t.pos))hit(v,1.5,'egg');hatch(f,u,1,{center:t.pos});break
     case 11: for(const v of area(u.pos)){hit(v,1.8);heal(f,u,u,atk)}break
-    case 12: for(const v of friends)if(!back(v)||v===u)shield(f,u,v,atk*(v===u?8:4));break
+    case 12: for(const v of friends)if(!back(v)||v===u)shield(f,u,v,atk*(v===u?5:4));break
     case 13: for(const v of rivals.slice(-2)){hit(v,1.6,'clock');freeze(f,u,v,2)}break
     case 14: heal(f,u,weak,2.8*atk);weak.stun=0;shield(f,u,u,2*atk);break
     case 15: for(const v of area(u.pos))multi(v,3,1.1,'wave');break
@@ -601,14 +612,16 @@ function move(f,u) {
 
 function performDuet(f,pair){
   const a=f.units.find(v=>v.uid===pair.first), b=f.units.find(v=>v.uid===pair.second)
-  if(!alive(a)||!alive(b)||!exists(f,1)){pair.missed=true;return}
+  const side=a.side,enemy=1-side
+  if(!alive(a)||!alive(b)||!exists(f,enemy)){pair.missed=true;return}
   pair.played=true
   const done=actionEffects(f,'duet',a,b,duets[pair.id].name)
-  const team=living(f,0),enemies=near(living(f,1),a.pos)
+  const team=living(f,side),enemies=near(living(f,enemy),a.pos)
   const power=(a.atk+b.atk)*.5
   const lowest=byHealth([...enemies]), weak=lowest[0], far=enemies.at(-1)
   const strongest=(units,key)=>[...units].sort((u,v)=>v[key]-u[key])[0]
-  const rear=enemies.filter(u=>x(u.pos)>=6)
+  const column=u=>side?7-x(u.pos):x(u.pos)
+  const rear=enemies.filter(u=>column(u)>=6)
   const energy=(v,n)=>charge(f,a,v,n)
   const hit=(v,scale,type='ball',from=a)=>{if(v)hurt(f,from,v,scale*power,type)}
   switch(pair.id){
@@ -632,7 +645,7 @@ function performDuet(f,pair){
       break
     case 5:
       for(const v of enemies.slice(0,2))freeze(f,b,v,1)
-      for(const v of team)if(x(v.pos)>=2)shield(f,a,v,power*1.7)
+      for(const v of team)if(column(v)>=2)shield(f,a,v,power*1.7)
       break
     case 6:{
       const v=strongest(enemies,'mp')
@@ -641,9 +654,9 @@ function performDuet(f,pair){
       break
     }
     case 7:
-      for(let j=0;j<3&&exists(f,1);j++){
+      for(let j=0;j<3&&exists(f,enemy);j++){
         hit(target(f,b),1,'burst',b)
-        heal(f,a,byHealth(living(f,0))[0],power*.8)
+        heal(f,a,byHealth(living(f,side))[0],power*.8)
       }
       break
     case 8:
@@ -701,7 +714,7 @@ function performDuet(f,pair){
       break
     case 25:
       hatch(f,b,2)
-      for(const v of living(f,0))if(v.chick){shield(f,a,v,v.max*.5);energy(v,40)}
+      for(const v of living(f,side))if(v.chick){shield(f,a,v,v.max*.5);energy(v,40)}
       break
     case 26:
       for(const v of [a,b]){hatch(f,v,1,{copy:true});hit(far,1.45,'slash',v)}
@@ -722,7 +735,7 @@ function performDuet(f,pair){
     }
     case 29:
       hit(enemies[0],2.2,'steam');push(f,a,enemies[0],3,1.75*power)
-      for(const v of team)if(x(v.pos)>=2)v.haste=f.beat+2
+      for(const v of team)if(column(v)>=2)v.haste=f.beat+2
       break
     case 30:
       for(const v of [a,b]){
@@ -738,6 +751,34 @@ function performDuet(f,pair){
     }
     case 32:
       for(const v of enemies.slice(0,3)){hit(v,1.25,'bolt',b);energy(a,25);energy(b,25)}
+      break
+    case 34:
+      for(const v of [a,b]){
+        shield(f,a,v,v.max*.25)
+        v.haste=Math.max(v.haste,f.beat+3)
+      }
+      break
+    case 35:{
+      const first=enemies[0]
+      hit(first,1.5,'burst')
+      const next=alive(first)?first:near(living(f,enemy),a.pos)[0]
+      if(next&&alive(a)){
+        hit(next,1.5,'burst')
+        if(alive(next))freeze(f,a,next,1)
+      }
+      break
+    }
+    case 36:
+      for(const v of enemies.slice(0,2)){
+        hit(v,1.25,'bolt')
+        if(alive(v))freeze(f,a,v,1)
+      }
+      break
+    case 37:
+      for(const v of byHealth(team).slice(0,2)){
+        heal(f,b,v,v.max*.25)
+        shield(f,a,v,v.max*.15)
+      }
       break
     case 33:{
       const v=strongest(enemies,'atk')
@@ -923,7 +964,7 @@ export function playTick(s) {
   f.beat++
   f.fx=[]
   f.turns=[]
-  for(const v of living(f,1))if(v.burning?.until>=f.beat){
+  for(const v of f.units.filter(alive))if(v.burning?.until>=f.beat){
     const source=f.units.find(u=>u.uid===v.burning.from)
     hurt(f,source,v,v.max*.07,'grill')
     f.turns.push([source.uid,'burn',v.uid])
@@ -964,12 +1005,12 @@ function checkEnd(s) {
   }
 }
 
-export function rescue(s) {
+export function rescue(s,side=0,seat) {
   const f=s.fight
   if(f.beat<3||!f.cues)throw Error('救场未就绪')
   f.cues--
-  const team=living(f,0),red=living(f,1)
-  const captain=team.find(u=>u.captain)||team[0]
+  const team=living(f,side),red=living(f,1-side)
+  const captain=team.find(u=>u.captain&&(seat==null||u.seat===seat))||team.find(u=>u.seat===seat)||team[0]
   f.fx=[]
   f.turns=[[captain.uid,'cue',s.leader]]
   if(f.scoreCall?.status==='warning'){
@@ -979,7 +1020,7 @@ export function rescue(s) {
   const done=actionEffects(f,'cue',captain,captain,cues[s.leader][0])
   switch(s.leader){
     case 0: for(const v of red)hurt(f,captain,v,v.max*.16,'ball');break
-    case 1: hatch(f,captain,3,{mech:true});for(const v of living(f,0))if(v.chick)v.haste=100;break
+    case 1: hatch(f,captain,3,{mech:true});for(const v of living(f,side))if(v.chick)v.haste=100;break
     case 2: for(const v of team){charge(f,captain,v,70);v.haste=f.beat+1}break
     case 3: for(const v of team){shield(f,captain,v,v.max*.25);v.mods.thorns=(v.mods.thorns||0)+60}break
     case 4: for(const v of red)freeze(f,captain,v,2);for(const v of team)v.haste=f.beat+3;break
@@ -995,7 +1036,7 @@ export function rescue(s) {
     case 8: for(const v of red){hurt(f,captain,v,v.max*.09,'burst');push(f,captain,v,2,v.max*.16)}break
     case 36:
       hatch(f,captain,3)
-      for(const v of living(f,0))if(v.chick){
+      for(const v of living(f,side))if(v.chick){
         v.atk*=2
         heal(f,captain,v,v.max)
         effect(f,'seed',captain,v,0,'丰收')
@@ -1032,10 +1073,11 @@ export function rescue(s) {
       break
     case 40:{
       const used=occupied(f)
-      for(const v of red.sort((a,b)=>b.pos-a.pos)){
+      const step=side?-1:1
+      for(const v of red.sort((a,b)=>step*(b.pos-a.pos))){
         const from=v.pos
         let pos=from
-        for(let p=from+1;p<8*(y(from)+1);p++)if(!used.has(p))pos=p
+        for(let p=from+step;y(p)===y(from);p+=step)if(!used.has(p))pos=p
         if(pos===from)freeze(f,captain,v,2)
         else{
           used.delete(from);used.add(pos);v.pos=pos

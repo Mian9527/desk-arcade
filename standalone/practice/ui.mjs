@@ -1,11 +1,15 @@
+import {iconFrame} from './icon-atlas.mjs'
+import {ranks,aliases,parallel,groups,openingBar} from './gallery.mjs'
 import {traits, colors, heroes, leaders, buddies, cues, modes, sheets, traitText, eightText, daySeed} from './roster.mjs'
+import {altIds,cardGoals,deriveCollection,secretAchievements,allOpenings} from './collection.mjs'
 import {gear} from './gear.mjs'
 import {perks} from './perks.mjs'
 import {medals,medalCount,secretEndings} from './honors.mjs'
 import {spots, routeText, routeOptions, routeBlock, stories, acts, photos} from './journey.mjs'
 import {bosses,twists} from './rivals.mjs'
 import {duets,partners} from './duets.mjs'
-import {printPath} from './live/prints.mjs'
+import {printPath,jersey,letterCut,pincers,wigCut,shortFur,wingPods,sleeves} from './live/prints.mjs'
+import {riceCut,chopCut} from './attack-art.mjs'
 import {weapons} from './weapons.mjs'
 import {owners} from './attack-preview.mjs'
 
@@ -15,6 +19,7 @@ export function btn(action,html,cls='',opts={}){
   return `<button type="button" data-act="${action}" class="${cls}" ${opts.off?'disabled':''} ${opts.tip?'title="'+esc(opts.tip)+'" aria-label="'+esc(opts.tip)+'"':''} ${opts.pressed!=null?'aria-pressed="'+opts.pressed+'"':''}>${html}</button>`
 }
 const symbols={
+  music:'<path d="M8 17V5l13-3v12M8 9l13-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/>',
   ball:'<circle cx="12" cy="12" r="10" fill="#ff8f31" stroke="#24122a"/><path d="M4 6c6 5 10 6 16 12M17 4C11 9 9 14 7 20M2 13c4-1 7-6 7-10M15 21c-1-4 2-9 7-10" stroke="#482040"/>',
   coin:'<circle cx="12" cy="12" r="10" fill="#ffcf42" stroke="#783912"/><circle cx="12" cy="12" r="7" stroke="#ffef85"/><path d="M13 5l-6 8h4l-1 6 7-9h-5z" fill="#ad571a" stroke="none"/>',
   heart:'<path fill="#ff5176" stroke="#851745" d="M12 21 3 12C-2 5 6-1 12 6 18-1 26 5 21 12Z"/><path stroke="white" d="M5 9q0-3 3-3"/>',
@@ -42,9 +47,43 @@ export const icon=k=>`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" str
 function imageURL(path){
   return typeof localArt==='undefined'?path:localArt[path]
 }
-const newLooks=new Set([1,3,37,38,39,40,41,54])
+const newLooks=new Set([1,3,7,17,18,37,38,39,40,41,54])
 export function face(id,cls=''){
+  if(cls==='performer'){
+    const src=imageURL(printPath(id))
+    if(id===31){
+      const mask=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 418"><path fill="white" fill-rule="evenodd" d="M0 0H324V418H0Z${riceCut+chopCut}"/></svg>`)
+      return `<span aria-hidden="true" class="face performer" style="background:none"><svg viewBox="0 0 324 418" width="100%" height="100%"><ellipse cx="150" cy="79" rx="59" ry="22" fill="#ffeed3"/><image href="${src}" width="324" height="418" style="mask:url(data:image/svg+xml,${mask}) center/100% 100% no-repeat"/><image data-meal href="${src}" width="324" height="418" style="clip-path:path('${riceCut+chopCut}')"/></svg></span>`
+    }
+    return `<span aria-hidden="true" class="face performer" style="background:url(${src}) center/contain no-repeat"></span>`
+  }
+  if(id===19&&cls==='dancer'){
+    const src=imageURL(printPath(id))
+    return `<span aria-hidden="true" class="face dancer" style="background:none;overflow:visible"><svg viewBox="0 0 279 434" width="100%" height="100%" style="overflow:visible"><image href="${src}" width="279" height="434"/>${sleeves.map(cut=>`<path d="${cut}" fill="#60091db0"/>`).join('')}${sleeves.map(cut=>`<image data-sleeve href="${src}" width="279" height="434" style="clip-path:path('${cut}')"/>`).join('')}</svg></span>`
+  }
+  if(id===17&&cls==='winged'){
+    const src=imageURL(printPath(id))
+    const mask=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 426"><path fill="white" fill-rule="evenodd" d="M0 0H384V426H0Z${wingPods.map(p=>p.cut).join('')}"/></svg>`)
+    return `<span aria-hidden="true" class="face winged" style="background:none;overflow:visible"><svg viewBox="0 0 384 426" width="100%" height="100%" style="overflow:visible"><image href="${src}" width="384" height="426" style="mask:url(data:image/svg+xml,${mask}) center/100% 100% no-repeat"/>${wingPods.map(({cut})=>`<image data-wing href="${src}" width="384" height="426" style="clip-path:path('${cut}')"/>`).join('')}</svg></span>`
+  }
+  if(id===16&&cls==='shiba'){
+    const src=imageURL(printPath(id))
+    const mask=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314 420"><path fill="white" fill-rule="evenodd" d="M0 0H314V420H0Z${wigCut}"/></svg>`)
+    return `<span aria-hidden="true" class="face shiba" style="background:none;overflow:visible"><svg viewBox="0 0 314 420" width="100%" height="100%" style="overflow:visible">${shortFur.map(([fill,d])=>`<path fill="${fill}" d="${d}"/>`).join('')}<image href="${src}" width="314" height="420" style="mask:url(data:image/svg+xml,${mask}) center/100% 100% no-repeat"/><image data-wig href="${src}" width="314" height="420" style="clip-path:path('${wigCut}')"/></svg></span>`
+  }
+  if(id===15&&cls==='lobster'){
+    const src=imageURL(printPath(id))
+    const mask=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 325 420"><path fill="white" fill-rule="evenodd" d="M0 0H325V420H0Z${pincers.flatMap(p=>p.edges).join('')}"/></svg>`)
+    return `<span aria-hidden="true" class="face lobster" style="background:none;overflow:visible"><svg viewBox="0 0 325 420" width="100%" height="100%" style="overflow:visible"><image href="${src}" width="325" height="420" style="mask:url(data:image/svg+xml,${mask}) center/100% 100% no-repeat"/>${pincers.map(({x,y,edges})=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y}" stroke="#c62230" stroke-width="44" stroke-linecap="round"/><g data-pincer>${edges.map(edge=>`<image href="${src}" width="325" height="420" style="clip-path:path('${edge}')"/>`).join('')}</g>`).join('')}</svg></span>`
+  }
+  if(id===13&&cls==='director'){
+    const mask=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 425"><path fill="white" fill-rule="evenodd" d="M0 0H334V425H0Z${letterCut}"/></svg>`)
+    return `<span aria-hidden="true" class="face director" style="background:none"><svg viewBox="0 0 334 425" width="100%" height="100%"><image href="${imageURL(printPath(id))}" width="334" height="425" style="mask:url(data:image/svg+xml,${mask}) center/100% 100% no-repeat"/><g data-letter transform="rotate(-17 275 120)"><rect x="237" y="93" width="76" height="54" fill="#fff1ce" stroke="#20152f" stroke-width="3"/><path d="M237 93L275 122L313 93" fill="none" stroke="#20152f" stroke-width="3"/><circle cx="275" cy="122" r="10" fill="#d52b37"/></g></svg></span>`
+  }
   const layer=src=>cls==='panelFace'?`<img alt="" draggable="false" src="${src}">`:''
+  if(id===24&&cls==='streetPlayer'){
+    return `<span aria-hidden="true" class="face streetPlayer" style="background:none" data-print="24"><svg viewBox="0 0 320 440" width="100%" height="100%"><image href="${imageURL(printPath(id))}" width="320" height="440"/><g data-jersey visibility="hidden"><path d="${jersey}" fill="#cb440f"/><path d="M138 195H186L169 274H145L162 216H138Z" fill="#ff812d"/></g></svg></span>`
+  }
   if(newLooks.has(id)){
     const print=imageURL(printPath(id))
     return `<span aria-hidden="true" class="face ${cls}" data-print="${id}" style="--print:url(${print})">${layer(print)}</span>`
@@ -57,27 +96,16 @@ export function face(id,cls=''){
 }
 export const stars=n=>'<span class="stars">'+'★'.repeat(n)+'</span>'
 export const traitColor=t=>colors[traits.indexOf(t)]
+export const traitTiers=t=>eightText[t]?'2 / 4 / 6 / 8 人':'2 / 4 / 6 人'
+export const traitHint=(t,n)=>t+' · 当前 '+n+' 人　'+traitTiers(t)+'触发\n'+traitText[t]+(eightText[t]?'\n8 人 · '+eightText[t]:'')
 const glyph=['球','鸡','唱','带','武','梗','甲','分','制','时','闪','援']
 export const badge=t=>`<i class="badge" style="--tag:${traitColor(t)}">${glyph[traits.indexOf(t)]}</i>`
 export const tags=h=>h.tags.map(t=>`<span class="tag" style="--tag:${traitColor(t)}">${t}</span>`).join('')
-const gearArt=[
-  icon('ball'),
-  '<path d="M3 2h4l2 12h6L17 2h4l-2 15H5Z" fill="#cdeaff"/><path d="M4 13h16l1 8H3z" fill="#7397f1"/><path d="M6 11h4v4H6zm8 0h4v4h-4z" fill="#ffda57"/><path d="M9 17h6" stroke="#fff"/>',
-  '<rect x="8" y="1" width="8" height="14" rx="4" fill="#fb8bcc"/><path d="M8 5h4M8 8h3M8 11h4"/><path d="M5 9v1a7 7 0 0 0 14 0V9m-7 8v4m-4 0h8" stroke="#ecfaff" stroke-width="2.2"/>',
-  '<path d="M20 14a8 8 0 0 1-16 0C4 10 7 2 12 2s8 8 8 12z" fill="#ffdcad"/><path d="M8 11q.5-4 4-6" stroke="#fff" stroke-width="3"/><path d="m7 15 3-2 3 3 2-2" stroke="#af7145"/>',
-  '<path d="M10 7V3H7V1h11v3h-4v4" fill="#ffd74d"/><rect x="5" y="7" width="14" height="15" rx="3" fill="#74ffb4"/><path d="M6 11h12v7H6z" fill="#207e69"/><path d="m10 15 4-2-2 3" stroke="#fff"/>',
-  '<path d="M2 9q0-4 4-2l3 2 3-3 5 7 5 2v5H2z" fill="#ff5f64"/><path d="m6 13 7 3 7-1M2 17h20v4H2z" fill="#fff6e2"/><path d="m12 10 2-1m0 4 2-1" stroke="white"/>',
-  '<rect x="9" y="1" width="6" height="5" rx="1" fill="#fa993d"/><circle cx="12" cy="14" r="9" fill="#fbbe38"/><circle cx="12" cy="14" r="6.6" fill="#fff4d5"/><path d="M12 9v5l3 1"/>',
-  '<path d="M3 16v-4a9 9 0 0 1 18 0v4" stroke="#a88cff" stroke-width="4"/><path d="M3 12c0-13 18-13 18 0"/><rect x="1" y="11" width="7" height="10" rx="3" fill="#6ee3ff"/><rect x="16" y="11" width="7" height="10" rx="3" fill="#6ee3ff"/>',
-  '<path d="M2 8h5l2-4h7l2 4h4v13H2Z" fill="#ffe45e"/><circle cx="12" cy="14" r="5.5" fill="#73b1e9"/><path d="m10 14 2-2" stroke="white" stroke-width="3"/><path d="M5 10h1"/>',
-  '<rect x="1" y="4" width="22" height="17" rx="4" fill="#ff8259"/><path d="M3 7h18v10H3z" fill="#fff3e0"/><path d="M14 7v10"/><circle cx="8" cy="12" r="3" fill="#ffb826" stroke="#e78024"/><path d="m17 10 1 4" stroke="#4dbe4e" stroke-width="3"/>'
-].map((shape,i)=>i?`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" stroke="#27122f" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none">${shape}</svg>`:shape)
 export function item(id) {
-  const g=gear[id]
-  return `<span aria-hidden="true" class="item ${id>=10?'built':''}">${g.parts.map(p=>'<i>'+gearArt[p]+'</i>').join('')}</span>`
+  return '<span aria-hidden="true" class="item'+(id>=10?' built':'')+'">'+bookIcon('gear',id)+'</span>'
 }
 export const guideBtn=()=>btn('guide',icon('help'),'iconbtn',{tip:'玩法'})
-export const soundBtn=ui=>btn('sound',icon(ui.mute?'mute':'sound'),'iconbtn',{tip:ui.mute?'开启音效':'关闭音效'})
+export const soundBtn=ui=>btn('jukebox',icon('music'),'iconbtn',{tip:'音乐盒'})+btn('sound',icon(ui.mute?'mute':'sound'),'iconbtn',{tip:ui.mute?'开启音乐与音效':'关闭音乐与音效'})
 export const top=(ui,title,back='home')=>`<nav class="navbar">${btn(back,icon('back')+'返回','minor')}<h2>${title}</h2>${guideBtn()}${soundBtn(ui)}</nav>`
 const modesText=['轻松','进阶','地狱']
 const floorLabel=s=>s.mode==='tour'&&s.challenge?' · '+esc(s.challenge)+' 层':''
@@ -88,41 +116,65 @@ function todayBest(ui){
 }
 export function resumeButton(ui){
   const last=ui.rows.find(r=>r.phase!=='end'&&r.leader!=null)
-  return last?btn('resume:'+esc(last.id),face(last.leader)+(last.mode==='studio'?'继续排练':'继续'+floorLabel(last)+' · 第 '+last.month+' 月'),'resume'):''
+  if(!last)return ''
+  const label=last.mode==='brawl'?'大乱斗':floorLabel(last)
+  return btn('resume:'+esc(last.id),face(last.leader)+(last.mode==='studio'?'继续排练':'继续'+label+' · 第 '+last.month+' 月'),'resume')
 }
-export function homePage(ui) {
+// 按 1671 × 941 海报的黑色外沿取点。命中区域和高亮共用同一条轮廓。
+function posterButton(action,label,cls,points){
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+  const left=Math.min(...xs),top=Math.min(...ys)
+  const w=Math.max(...xs)-left,h=Math.max(...ys)-top
+  const local=points.map(([x,y])=>[x-left,y-top])
+  const pct=(n,d)=>(100*n/d).toFixed(4)+'%'
+  const clip=local.map(([x,y])=>pct(x,w)+' '+pct(y,h)).join(',')
+  const style=`--x:${pct(left,1671)};--y:${pct(top,941)};--w:${pct(w,1671)};--h:${pct(h,941)};--edge:polygon(${clip})`
+  return `<button type="button" data-act="${action}" class="hot ${cls}" style="${style}"><b>${label}</b><svg aria-hidden="true" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polygon points="${local.join(' ')}" vector-effect="non-scaling-stroke"/></svg></button>`
+}
+
+export function homePage(ui,protocol=globalThis.location?.protocol,enabled=globalThis.document?.documentElement?.dataset?.online) {
+  const online=enabled&&(protocol==='http:'||protocol==='https:')
+    ?btn('online',icon('group')+'好友联机','friendsEntry',{tip:'好友联机 · 创建或加入房间'})
+    :'<small class="soloOnly">'+(protocol==='file:'?'离线版':'当前入口')+' · 仅单机</small>'
   return `<div id="home">
-    <div class="poster"><img width="1671" height="941" src="${imageURL('art/home-qcd.webp')}" alt="球出道" fetchpriority="high">
-      ${btn('new','开始练习','hot play')}${btn('album','图鉴','hot book')}${btn('guide','玩法','hot help')}
+    <div class="poster"><img width="1671" height="941" src="${imageURL('art/home-qcd.webp')}" alt="球出道" fetchpriority="high"><span class="posterTitle" aria-hidden="true"></span>
+      ${posterButton('new','开始练习','play',[[56,696],[119,608],[581,578],[615,622],[576,720],[91,751]])}
+      ${posterButton('album','图鉴','book',[[84,835],[113,769],[302,755],[327,784],[305,843],[98,857]])}
     </div>
-    <footer>${resumeButton(ui)}
+    <footer>${resumeButton(ui)}${online}
       ${btn('records',icon('clock')+'录像厅','minor')}${btn('daily','每日舞台','minor')}${btn('album:4',icon('trophy')+'<span>'+ui.earned.size+' / '+medalCount+'</span>','minor',{tip:'查看奖章'})}${soundBtn(ui)}
     </footer></div>`
 }
+export function brawlNotice(rule){
+  return rule?`<div class="brawlNotice"><b>${esc(rule.name)}</b> ${esc(rule.text)}</div>`:''
+}
 export function choose(ui){
   const h=heroes[ui.leader]
-  const mate=heroes[buddies[h.id]]
+  const mate=heroes[(ui.mode!=='daily'?ui.bonus?.buddy:null)??buddies[h.id]]
   const duo=partners(h.id).find(d=>d.other===mate.id)
-  const best=todayBest(ui)
+  const best=ui.watching?null:todayBest(ui)
   const note=(k,m)=>k==='daily'&&best?'本机今日最高 '+best+' 分':m.text
   return `${top(ui,ui.rematch?'同赛程再战':'组建战队')}
   <div class="casting">
     <div class="setup">
       <h1 class="ribbon">${ui.rematch?'这回换谁带队？':'选个队长带飞全场'}</h1>
-      <div class="modes">${Object.entries(modes).filter(([k])=>k!=='studio').map(([k,m])=>btn('mode:'+k,m.name+'<small>'+note(k,m)+'</small>','',{pressed:ui.mode===k})).join('')}</div>
+      <div class="modes">${Object.entries(modes).filter(([k])=>k!=='studio').map(([k,m])=>btn('mode:'+k,(k==='brawl'?icon('bolt'):'')+m.name+'<small>'+note(k,m)+'</small>','',{pressed:ui.mode===k})).join('')}</div>
+      ${brawlNotice(ui.brawl)}
       <div class="switches">${modesText.map((n,i)=>btn('difficulty:'+i,n,'',{pressed:ui.level===i,off:ui.mode==='daily'&&i!==0,tip:n+' · '+levelTip[i]})).join('')}</div>
       ${ui.mode==='tour'?btn('floors','规则挑战'+(floorLabel(ui)||' · 选层'),'floorEntry',{pressed:!!ui.challenge}):''}
       <article class="profile paper">
         ${face(h.id)}
         <div>${btn('sample:'+h.id,icon('play')+'试招','trySkill',{tip:'试招 · '+h.skill})}<h2>${h.name}</h2><div>${tags(h)}</div><strong>${h.skill}</strong><p>${h.desc}</p></div>
-        <section>${icon('bolt')}救场 · ${cues[h.id][0]}<p>${cues[h.id][1]}。</p></section>
+        <section>${icon('bolt')}救场 · ${cues[h.id][0]}<p>${cues[h.id][1]}</p></section>
       </article>
       <div class="launch">${btn('start',icon('play')+(ui.rematch?'挑战同赛程':'带队上场'),'lime primary')}
         ${ui.rematch?'':btn('studio','自由排练 <small>8 人</small>','primary rehearse',{tip:'自由排练 · 直接上场八人，可换队员、首领和赛制'})}</div>
     </div>
     <div class="castingList">
       <div class="captains">${leaders.map(id=>btn('leader:'+id,face(id)+'<b>'+heroes[id].name+'</b>','captain',{pressed:id===h.id})).join('')}</div>
-      ${btn('pairSample:'+duo.id,face(h.id)+face(mate.id)+'<span>'+h.name+' ＋ '+mate.name+'</span><b>'+duo.name+'</b>'+icon('play'),'pairSample',{tip:'试合拍 · '+duo.name+' · '+duo.text})}
+      ${duo?btn('pairSample:'+duo.id,face(h.id)+face(mate.id)+'<span>'+h.name+' ＋ '+mate.name+'</span><b>'+duo.name+'</b>'+icon('play'),'pairSample',{tip:'试合拍 · '+duo.name+' · '+duo.text}):
+        btn('sample:'+mate.id,face(h.id)+face(mate.id)+'<span>'+h.name+' ＋ '+mate.name+'</span><b>搭档试招</b>'+icon('play'),'pairSample')}
+      ${openingBar(ui,btn)}
     </div>
   </div>`
 }
@@ -134,10 +186,10 @@ export function samplePanel(take,arena,loop=true){
   const pairs=partners(id).map(pair=>btn('tryDuo:'+pair.id,face(pair.other)
     +'<span><small>合拍 · '+heroes[pair.other].name+'</small>'+pair.name+'</span>',
     'tryMove',{pressed:kind==='duet'&&pairId===pair.id})).join('')
-  const browse=kind==='attack'?`<div class="weaponBrowse">
+  const browse=`<div class="weaponBrowse">
     ${btn('prevAttack','上一件','minor')}<small>${id+1} / ${owners.length}</small>${btn('nextAttack','下一件','minor')}
-  </div>`:''
-  return `<div class="showcase"${browse?' data-weapon="'+id+'"':''}>
+  </div>`
+  return `<div class="showcase" data-weapon="${id}">
     <div class="samplePlay">
       <div class="sampleFilm">${arena}<canvas aria-hidden="true"></canvas></div>
       <div class="sampleInfo">
@@ -164,41 +216,128 @@ export function records(ui){
       ${btn('watch:'+esc(r.id),'复盘')}</article>`
   }).join('')||'<div class="empty"><h2>摄影师还没开机</h2>'+btn('new','去组队','lime primary')+'</div>')+'</div>'
 }
-export function album(ui){
-  const tab=ui.tab
-  const titles=['队员 '+heroes.length,'羁绊 '+traits.length,'强化 '+Object.keys(perks).length,'装备 '+gear.length,'奖章 '+ui.earned.size+'/'+medalCount,'合拍 '+duets.length,'武器 '+weapons.length]
-  const seen=new Set(ui.rows?.filter(r=>r.phase==='end'&&r.victory&&r.mode!=='studio').map(r=>r.reason))
-  titles.push('结局 '+secretEndings.filter(c=>seen.has(c.name)).length+'/'+secretEndings.length)
-  const head=top(ui,'全员图鉴')+`<div class="tabs">${[0,6,1,2,3,4,5,7].map(i=>btn('album:'+i,titles[i],i===6?'weaponBook':'',{pressed:i===tab})).join('')}</div>`
-  if(tab===7)return head+`<p class="secretLead">通关时按编号揭晓首个达成的隐藏结局</p>
-    <ol class="secretShelf">${secretEndings.map(({name,face:id,hint,goal},i)=>{
-      const found=seen.has(name)
-      return `<li class="paper${found?' foil':''}">
-        ${found?face(id):'<span class="mystery">'+icon('lock')+'</span>'}
-        <div><h3>${String(i+1).padStart(2,'0')}　${found?name:'未揭晓'}</h3>
-        <p>${found?goal:hint}</p></div></li>`
-    }).join('')}</ol>`
-  if(tab===6){
-    const group=(title,first,end)=>`<h3>${title}</h3><ul>${weapons.slice(first,end).map(({id,name})=>{
-      const owner=owners[id]
-      const mark='<canvas data-weapon-icon="'+id+'" aria-hidden="true" width="128" height="128"></canvas>'
-      const label=face(owner.face)+'<span><small>'+owner.name+'</small>'+name+'</span>'+mark
-      return '<li>'+btn('attack:'+id,label,'weaponCard',{tip:owner.name+' · '+name+' · 试普攻'})+'</li>'
-    }).join('')}</ul>`
-    const extras=heroes.length+bosses.length
-    return head+'<div class="weaponShelf">'+group('队员',0,heroes.length)+group('首领',heroes.length,extras)+group('召唤物',extras)+'</div>'
+const albumGroups=[
+  ['阵容搭配',[0,1,5]],
+  ['战斗配置',[6,3,2,11]],
+  ['收藏记录',[8,9,4,10,7]]
+]
+const albumNames=['队员档案','阵容羁绊','强化效果','装备合成','荣誉奖章','双人合拍','专属武器','隐藏结局','队员卡册','平行异画','隐藏成就','开局配置']
+const chip=(text,color='#ffb347')=>'<span class="tag" style="--tag:'+color+'">'+text+'</span>'
+const memberLinks=ids=>'<div class="minis">'+ids.map(id=>btn('bio:'+id,face(id),'',{tip:heroes[id].name})).join('')+'</div>'
+// 每张图集按四列四行由左至右排列，分类各自编号。
+function bookIcon(kind,id){
+  const {src,x,y}=iconFrame(kind,id)
+  return '<span class="bookSprite" aria-hidden="true" data-'+kind+'-icon="'+id+'" style="background-image:url('+src+');background-position:'+x*100/3+'% '+y*100/3+'%"></span>'
+}
+const weaponArt=id=>bookIcon('weapon',id)
+const traitIcons={'球场':'art/trait-court.webp','鸡群':'art/trait-flock.webp','唱跳':'art/trait-stage.webp'}
+function traitIcon(t){
+  const path=traitIcons[t]
+  return path?'<img class="traitIcon" src="'+imageURL(path)+'" alt="">':bookIcon('trait',traits.indexOf(t)-3)
+}
+function bookEntries(ui,c,seen){
+  switch(ui.tab){
+    case 0:
+      return heroes.map(h=>({
+        name:h.name,art:face(h.id),meta:(h.tags.includes(h.role)?'':chip(h.role))+tags(h),price:h.cost,skillArt:weaponArt(h.id),
+        title:h.skill,text:h.desc,action:'sample:'+h.id
+      }))
+    case 1:return traits.map(t=>({
+      name:t,art:traitIcon(t),meta:traitTiers(t),
+      title:'羁绊效果',text:traitText[t]+(eightText[t]?'<br><b>8 人</b>　'+eightText[t]:''),
+      extra:memberLinks(heroes.filter(h=>h.tags.includes(t)).map(h=>h.id))
+    }))
+    case 5:return duets.map(d=>({
+      name:d.name,art:bookIcon('duet',d.id),meta:heroes[d.a].name+' × '+heroes[d.b].name,
+      title:'合拍效果',text:d.text,extra:memberLinks([d.a,d.b]),action:'pairSample:'+d.id
+    }))
+    case 6:return weapons.map(w=>{
+      const owner=owners[w.id],kind=w.id<heroes.length?'队员':w.id<heroes.length+bosses.length?'首领':'召唤物'
+      return {name:w.name,art:weaponArt(w.id),meta:owner.name,hero:face(owner.face)+weaponArt(w.id),
+        title:w.action,text:w.desc,detail:chip(kind)+owner.name,action:'attack:'+w.id,tip:owner.name+' · '+w.name+' · 试普攻'}
+    })
+    case 3:return gear.map(g=>{
+      const built=g.id>=10
+      const choices=built?g.parts:gear.filter(o=>o.id>=10&&o.parts.includes(g.id)).map(o=>o.id)
+      const links=choices.map(k=>btn('recipe:'+k,item(k)+(built?gear[k].name:''),'',{tip:gear[k].name+' · '+gear[k].text}))
+      return {name:g.name,art:bookIcon('gear',g.id),meta:built?'合成装备':'基础散件',
+        title:'装备效果',text:g.text,
+        extra:'<div class="recipe"><b>'+(built?'合成材料':'可合成')+'</b><div>'+links.join(built?' ＋ ':'')+'</div></div>'}
+    })
+    case 2:return Object.values(perks).map((p,i)=>{
+      const h=heroes[p.selector],t=p.tag??p.selector
+      return {name:p.name,art:bookIcon('perk',i),
+        meta:h?.name??t??'通用强化',title:'强化效果',text:p.text}
+    })
+    case 11:return groups.flatMap(([key,,label])=>allOpenings[key].map(o=>{
+      const open=c[key].includes(o.id)
+      return {name:o.name,art:key==='buddies'?face(o.id):key==='gears'?item(o.id):icon('xp'),
+        meta:chip(label)+(open?'已解锁':'未解锁'),title:o.goal,text:o.text??(key==='gears'?gear[o.id].text:heroes[o.id].desc)}
+    }))
+    case 4:return Object.values(medals).map(m=>({
+      name:m.name,art:m.face!=null?face(m.face):icon('trophy'),meta:m.group,
+      title:ui.earned.has(m.key)?'已获得':'未获得',text:m.goal,locked:!ui.earned.has(m.key)
+    }))
+    case 7:case 10:{
+      const ending=ui.tab===7
+      return (ending?secretEndings:secretAchievements).map((m,i)=>{
+        const open=ending?seen.has(m.name):c.secrets.includes(m.key)
+        return {name:open?m.name:(ending?'结局':'成就')+' '+String(i+1).padStart(2,'0'),
+          art:open?(ending?face(m.face):icon('trophy')):icon('lock'),meta:open?'已达成':'未揭晓',
+          title:open?'达成条件':'线索',text:open?m.goal:m.hint,locked:!open,
+          extra:ending?'<small>通关时按编号揭晓首个达成的隐藏结局</small>':''}
+      })
+    }
+    case 8:return heroes.map(({id,name})=>{
+      const rank=c.levels[id]
+      return {name,art:rank===4&&altIds.includes(id)?parallel(id):face(id),meta:ranks[rank],locked:!rank,
+        title:'卡级进度',extra:cardGoals.map((goal,i)=>'<p class="rankLine"><b>'+ranks[i+1]+' '+c.counts[i]+'/'+heroes.length+'</b>'+goal+'</p>').join('')}
+    })
+    case 9:return altIds.map((id,i)=>{
+      const open=c.levels[id]===4
+      return {id,name:open?aliases[i]:heroes[id].name,art:open?parallel(id):face(id),meta:open?heroes[id].name:'未解锁',
+        title:i<8?'星际联赛':'水墨江湖',text:open?'已获得隐藏卡':cardGoals[3],locked:!open}
+    })
   }
-  let content
-  if(tab===0)content=heroes.map(h=>`<article class="paper bio ${ui.earned.has('cast'+h.id)?'foil':''}">${face(h.id)}
-    <div>${btn('sample:'+h.id,icon('play'),'trySkill',{tip:'试招 · '+h.skill})}<h3>${h.name} <small>原价 ${icon('coin')}${h.cost} · ${h.role}</small></h3>${tags(h)}<p><b>${h.skill}</b>　${h.desc}</p></div></article>`).join('')
-  else if(tab===1)content=traits.map(t=>`<article class="paper"><h3>${badge(t)} ${t} · 2 / 4 / 6${eightText[t]?' / 8':''}</h3><p>${traitText[t]}</p>${eightText[t]?'<p><b>8 人</b>　'+eightText[t]+'</p>':''}<div class="minis">${heroes.filter(h=>h.tags.includes(t)).map(h=>btn('bio:'+h.id,face(h.id),'',{tip:h.name})).join('')}</div></article>`).join('')
-  else if(tab===2)content=Object.values(perks).map(p=>`<article class="paper"><h3>${p.name}</h3><p>${p.text}</p></article>`).join('')
-  else if(tab===3)content=gear.map(g=>`<article class="paper"><h3>${item(g.id)} ${g.name}</h3>
-      <small>${g.id<10?'基础散件':g.parts.map(k=>gear[k].name).join(' ＋ ')}</small><p>${g.text}</p></article>`).join('')
-  else if(tab===5)content=duets.map(d=>`<article class="paper">${btn('pairSample:'+d.id,icon('play'),'trySkill',{tip:'试合拍 · '+d.name})}<h3>${d.name}</h3><p>${d.text}</p><div class="minis">
-    ${[d.a,d.b].map(id=>btn('bio:'+id,face(id),'',{tip:heroes[id].name})+'<small>'+heroes[id].name+'</small>').join('')}</div></article>`).join('')
-  else content=Object.values(medals).map(m=>`<article class="paper medal ${ui.earned.has(m.key)?'foil':''}">${m.face!=null?face(m.face):icon('trophy')}<div><h3>${m.name} <small>${m.group}</small></h3><p>${m.goal}</p></div></article>`).join('')
-  return head+'<div class="tiles">'+content+'</div>'
+}
+
+export function album(ui){
+  const {tab}=ui
+  const c=ui.collection??deriveCollection(ui.rows)
+  const seen=new Set(ui.rows?.filter(r=>r.phase==='end'&&r.victory&&r.mode!=='studio').map(r=>r.reason))
+  const counts=[heroes.length,traits.length,Object.keys(perks).length,gear.length,ui.earned.size+'/'+medalCount,duets.length,weapons.length,
+    secretEndings.filter(m=>seen.has(m.name)).length+'/'+secretEndings.length,c.counts[0]+'/'+heroes.length,
+    altIds.filter(id=>c.levels[id]===4).length+'/'+altIds.length,c.secrets.length+'/'+secretAchievements.length,
+    groups.reduce((n,[key])=>n+c[key].length,0)+'/'+groups.reduce((n,[key])=>n+allOpenings[key].length,0)]
+  const [group,sections]=albumGroups.find(([,ids])=>ids.includes(tab))
+  const nav=albumGroups.map(([name,ids],i)=>btn('album:'+ids[0]+':group','<span class="bookIcon i'+i+'"></span><b>'+name+'</b>','',{pressed:name===group})).join('')
+  const tabs=sections.map(id=>btn('album:'+id,albumNames[id]+' <small>'+counts[id]+'</small>','',{pressed:id===tab})).join('')
+  let entries=bookEntries(ui,c,seen),filters='',index=ui.entry??0
+  if(tab===9){
+    const active=entries.find(e=>e.id===ui.variant)??entries.find(e=>!e.locked)??entries[0]
+    const worlds=[entries.slice(0,8),entries.slice(8)]
+    filters='<div class="worlds">'+worlds.map(list=>btn('variant:'+(list.find(e=>!e.locked)??list[0]).id+':world',
+      list[0].title+' '+list.filter(e=>!e.locked).length+'/8','minor',{pressed:list.includes(active)})).join('')+'</div>'
+    entries=worlds.find(list=>list.includes(active))
+    index=entries.indexOf(active)
+  }
+  const selected=entries[index]??entries[0]
+  const cards=entries.map((e,i)=>btn(tab===9?'variant:'+e.id:'entry:'+i,
+    '<span class="bookThumb">'+e.art+'</span><span><b>'+e.name+'</b><small>'+e.meta+'</small></span>',
+    'bookCard'+(e.locked?' locked':''),{pressed:e===selected})).join('')
+  const e=selected
+  const detail=`<aside class="bookDetail" aria-live="polite">
+    <div class="bookArt">${e.hero??e.art}</div>
+    <h2>${e.name}${e.price!=null?'<small>'+icon('coin')+e.price+'</small>':''}</h2>
+    <div class="bookMeta">${e.detail??e.meta}</div>
+    <div class="bookInfo">${e.skillArt??''}<h3>${e.title}</h3>${e.text?'<p>'+e.text+'</p>':''}${e.extra??''}</div>
+    ${e.action?btn(e.action,icon('play')+'试招','lime',{tip:e.tip??'试招 · '+e.name}):''}
+  </aside>`
+  return `<header class="bookHead">${btn('home',icon('back'),'lime',{tip:'返回'})}<h1>图鉴</h1>
+    <span>${group}　›　${albumNames[tab]}　›　${e.name}</span>${guideBtn()}${soundBtn(ui)}</header>
+    <div class="bookBody"><nav class="bookNav" aria-label="图鉴分类">${nav}</nav>
+    <section class="bookCenter"><nav class="bookTabs" aria-label="${group}">${tabs}</nav>${filters}
+    <div class="bookList" data-tab="${tab}">${cards}</div></section>${detail}</div>`
 }
 export function travelNote(s,end=false) {
   const {headline,hint,history=[]}=s.travel||{}
@@ -215,7 +354,7 @@ function routeStop(s,k,i,target){
   const reason=routeBlock(s,k,selected?.value)||(selected?.disabled?'暂无合适队员':'')
   const picker=selected?`<select data-target="${i}" aria-label="${title} · 选择队员" ${selected.disabled?'disabled':''}>
     ${options.map(o=>`<option value="${o.value}" ${o===selected?'selected':''} ${o.disabled?'disabled':''} data-detail="${esc(o.detail||'')}">${esc(o.label)}</option>`).join('')}
-  </select>${selected.detail?'<small aria-live="polite">'+esc(selected.detail)+'</small>':''}`:''
+  </select>${k===12?'<b class="hairTiers">常规羁绊 · 2 / 4 / 6 人</b>':''}${selected.detail?'<small aria-live="polite">'+esc(selected.detail)+'</small>':''}`:''
   const branch=k>=12
   const cell=branch?k-12:k,cols=branch?2:4,rows=branch?2:3
   const position=`${cell%cols*100/(cols-1)}% ${Math.floor(cell/cols)*100/(rows-1)}%`

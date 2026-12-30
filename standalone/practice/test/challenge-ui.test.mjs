@@ -38,7 +38,7 @@ test('八张结局线索不会提前揭晓标题，通关后可查达成条件�
   const hidden=album(ui)
   const scenes=new Set()
   for(const item of secretEndings){
-    assert.ok(hidden.includes(item.hint))
+    assert.ok(album({...ui,entry:secretEndings.indexOf(item)}).includes(item.hint))
     assert.ok(!hidden.includes(item.name))
     const s={mode:'tour',phase:'end',victory:true,reason:item.name}
     ui.rows.push(s)
@@ -48,7 +48,7 @@ test('八张结局线索不会提前揭晓标题，通关后可查达成条件�
     scenes.add(scene.match(/data-scene="(\w+)"/)[1])
   }
   assert.equal(scenes.size,8)
-  for(const item of secretEndings)assert.ok(album(ui).includes(item.goal))
+  for(const item of secretEndings)assert.ok(album({...ui,entry:secretEndings.indexOf(item)}).includes(item.goal))
   assert.equal(endingScene({phase:'end',victory:true,reason:'全宇宙出道'},ui),'')
 })
 

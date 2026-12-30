@@ -24,7 +24,7 @@ test('羁绊区分主力与特招，七人不亮八人档，图鉴只为四项�
   const short=step(s,'move',[s.squad.find(u=>u.id===30).pos,48])
   assert.ok(table(short,{}).includes('7/8'))
   assert.ok(!table(short,{}).includes('>8/8<'))
-  assert.equal(album({tab:1,earned:new Set()}).match(/2 \/ 4 \/ 6 \/ 8/g)?.length,4)
+  assert.equal(album({tab:1,earned:new Set()}).split('<aside')[0].match(/2 \/ 4 \/ 6 \/ 8/g)?.length,4)
 })
 
 test('赛程 7 位鸡群主力可定向特招，买后不再提供购买或返金提示',()=>{

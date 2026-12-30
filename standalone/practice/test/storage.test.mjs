@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {createArchive} from '../archive.mjs'
 import {start, step} from '../rules.mjs'
 import {pilot} from './pilot.mjs'
+import {deriveCollection, openingOptions} from '../collection.mjs'
 
 function store() {
   const map=new Map()
@@ -13,6 +14,52 @@ function store() {
   }
 }
 const broken=()=>Promise.reject(new Error('backing store'))
+
+test('收藏上线前的 v9 录像续玩至结算，新局携带话筒，反复读档与复盘不重复领奖',async()=>{
+  const storage=store()
+  const open=()=>createArchive('-legacy',storage,broken)
+  // 第八步版本实际写入的开局行。保留原校验值，避免用新规则生成旧档。
+  const row={id:'legacy',n:0,v:9,action:'start',input:0,delta:[{
+    v:9,game:'practice',sides:['player','cpu'],id:'legacy',seed:321,initial:321,mode:'rush',
+    difficulty:0,challenge:0,phase:'pick',month:1,seq:0,serial:0,hp:100,score:0,gold:10,xp:0,
+    cap:3,squad:[],bag:[],perks:[],shop:[],locked:false,free:0,streak:0,wins:0,bosses:0,losses:0,
+    found:0,retake:false,merges:0,crafts:0,rolls:0,earned:0,awards:[]},[]],check:3870121013}
+  storage.setItem('practice-v9-legacy/run/legacy',JSON.stringify({info:{id:'legacy',seq:0},index:0,rows:[row]}))
+  async function finish(first,leader){
+    const archive=open()
+    let prev=step(first,'pick',leader)
+    const frames=[first,prev]
+    await archive.save(first,prev,'pick',leader)
+    for(const {state,action,input} of pilot(prev)){
+      await archive.save(prev,state,action,input)
+      frames.push(state)
+      prev=state
+    }
+    assert.equal(prev.phase,'end')
+    const replay=await open().read(first.id)
+    assert.deepEqual(replay.frames,JSON.parse(JSON.stringify(frames)))
+    return replay.log[0].input
+  }
+  assert.equal(await finish((await open().read('legacy')).frames[0],0),0)
+  const options=openingOptions(await open().summaries(),1)
+  assert.ok(options.buddies.some(b=>b.id===0))
+  assert.ok(options.gears.some(g=>g.id===2))
+  assert.ok(options.tactics.some(t=>t.id==='audition'))
+  const selection={buddy:0,gear:2,tactic:'audition'}
+  const next=start('next',321,'rush',0,0,selection)
+  await open().save(null,next,'start')
+  const resumed=(await open().read('next')).frames[0]
+  const picked=step(resumed,'pick',1)
+  assert.deepEqual(picked.bag,[0,2])
+  assert.equal(picked.squad[1].id,0)
+  assert.equal(picked.shop[0],0)
+  assert.equal(picked.gold,8)
+  assert.equal(picked.free,1)
+  assert.deepEqual(await finish(resumed,1),selection)
+  const before=deriveCollection(await open().summaries())
+  for(const id of ['legacy','next','next'])await open().read(id)
+  assert.deepEqual(deriveCollection(await open().summaries()),before)
+})
 
 test('IndexedDB 不可用时，刷新后能找到旧局和另开局，恢复跨块录像，重复写不覆盖',async()=>{
   const storage=store()

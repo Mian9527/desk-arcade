@@ -43,13 +43,14 @@ export async function gallery(page,address,from=0,to){
   const {weapons}=await import('../weapons.mjs')
   const start=await open(page,address)
   await click(page,'album')
-  await click(page,'album:6')
-  const total=await page.evaluate(()=>document.querySelectorAll('main [data-act^="attack:"]').length)
+  await click(page,'album:6:group')
+  const total=await page.evaluate(()=>document.querySelectorAll('main [data-act^="entry:"]').length)
   assert.equal(total,weapons.length)
   to??=total
   assert.ok(from>=0&&to<=total&&to>from)
   const tested=[]
   for(let id=from;id<to;id++){
+    await click(page,'entry:'+id)
     await click(page,'attack:'+id)
     await page.waitForSelector('#sheet[open] .showcase[data-weapon="'+id+'"] .sampleStage[data-live=ready] canvas',{timeout})
     await page.evaluate(async name=>{

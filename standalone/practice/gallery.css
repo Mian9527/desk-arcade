@@ -1,0 +1,128 @@
+/* 电脑端图鉴。一级导航和详情常驻，中间卡片单独滚动。 */
+main.album{padding:0;height:100dvh;display:grid;grid-template-rows:9vh minmax(0,1fr);background:radial-gradient(#17072266 1.5px,transparent 2px) 0 0/7px 7px,linear-gradient(120deg,#59136f,#260d37 60%,#4c175c);--edge:#100815;--outline:clamp(3px,.24vw,6px) solid var(--edge)}
+.bookHead,.bookNav,.bookCenter,.bookDetail,.bookTabs,.worlds{display:flex;gap:1vw}
+.bookHead{align-items:center;border-bottom:var(--outline);padding:0 2vw;background:#23092988}
+.bookHead button{min-height:0;height:6vh;width:4.35vw;padding:0;font-size:1.65vw;background:var(--paper);color:var(--edge);border:var(--outline)}
+.bookHead .lime{background:var(--lime)}
+.bookHead h1{font-size:3.15vw;font-style:italic;text-shadow:.08em .08em var(--edge);-webkit-text-stroke:.02em}
+.bookHead span{margin-right:auto;font-size:1.55vw;border-left:.14vw solid;padding-left:2vw;margin-left:1vw}
+.bookBody{display:grid;grid-template-columns:17% 53% 30%;min-height:0}
+.bookNav,.bookCenter,.bookDetail{flex-direction:column;min-height:0;min-width:0}
+.bookNav{justify-content:center;padding:.7vw;border-right:var(--outline);gap:2.5vh;background:#1d0c3380}
+.bookNav button,.bookTabs button,.bookList button,.bookDetail,.bookDetail button.lime{border:var(--outline);box-shadow:0 .33vw var(--edge);border-radius:1.1vw}
+.bookNav button{height:25vh;flex-direction:column;gap:0;padding:.4vw;background:linear-gradient(165deg,#b533ce,#5a176f);box-shadow:inset 0 0 0 .24vw #d54fdf,0 .45vw var(--edge);color:white;border-radius:1.65vw;font-size:2.05vw;font-style:italic;text-shadow:.06em .08em var(--ink)}
+.bookNav button[aria-pressed=true]{box-shadow:inset 0 0 0 .22vw #fff,0 .45vw var(--edge),0 0 1vw #faff4e;text-shadow:none}
+.bookNav button[aria-pressed=true] b:after{content:"▶";font-size:.72em;margin-left:.6em}
+.bookIcon{height:17vh;aspect-ratio:1;background:url(art/album-nav.webp) left center/300% auto no-repeat;transform:scale(1.18)}
+.bookIcon.i1{background-position:center;clip-path:inset(0 3% 0 0)}
+.bookIcon.i2{background-position:right}
+.bookCenter{padding:2.5vh .35vw 1.6vh;gap:1.7vh}
+.bookTabs,.worlds{justify-content:center;padding:0 .55vw;gap:.55vw}
+.bookTabs button{flex:1;padding:.2em 0;height:7.7vh;min-height:0;font-size:1.92vw}
+.bookTabs button:where(:nth-last-child(n+4),:nth-last-child(n+4) ~ button){font-size:1.42vw}
+.bookTabs:has(:nth-child(5)) button{flex-direction:column;gap:.04em;font-size:1.32vw}
+.bookTabs small{font-size:.79em}
+.worlds button{font-size:1vw}
+.bookList{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc((100% - 5.4vh)/4);gap:1.8vh .57vw;overflow:auto;overscroll-behavior:contain;padding:.6vw .48vw .85vw;scrollbar-width:thin;scrollbar-color:#bb80cc #230e30}
+.bookCard{padding:.55vw;text-align:left;justify-content:flex-start;gap:.55vw;font-size:1.49vw;color:#190d20;background:linear-gradient(150deg,#fff9e9,#ffebcc)}
+.bookList .bookCard[aria-pressed=true]{background:linear-gradient(135deg,#fff9db,#ffdb30);border-color:#fff6a4;box-shadow:inset 0 0 0 .15vw white,0 0 0 .16vw #ffbe00,0 0 .7vw #ffcc00,0 .36vw #13071e}
+.bookCard>span+span{min-width:0}
+.bookCard small{display:block;margin-top:.35vw;font-size:.93vw;font-weight:800}
+.bookCard .tag{font-size:.84vw;padding:.16em .25em;margin-right:.15em}
+.bookCard b{display:block;line-height:1.18;-webkit-text-stroke:.018em}
+.bookThumb,.bookArt{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:.16vw solid var(--edge);border-radius:.7vw;background:repeating-conic-gradient(#ffffff36 0 4deg,transparent 4deg 10deg),linear-gradient(135deg,#fd5241,#ffdb33)}
+.bookThumb{width:44%;max-width:13.5vh;flex:none;aspect-ratio:1;font-size:3.25vw}
+.bookThumb .face,.bookThumb .parallel,.bookArt .face,.bookArt .parallel{width:100%}
+.bookSprite{display:block;aspect-ratio:1;background-size:400% 400%;background-repeat:no-repeat}
+.bookThumb .bookSprite{width:100%}
+.bookArt>.bookSprite:only-child{height:100%;max-width:100%}
+.traitIcon{width:100%;height:100%;object-fit:contain}
+.bookCard.locked .bookThumb{filter:grayscale(.86)}
+.bookCard.locked{background:#e1d4e8}
+.bookDetail{margin:2vh .85vw 2.4vh .25vw;background:linear-gradient(120deg,#fffaf0,#ffedc9);color:var(--edge);padding:.72vw;gap:1.3vh;overflow:auto;scrollbar-width:thin;font-size:1.24vw}
+.bookArt{height:37vh;flex:none;font-size:8vw;border-width:.22vw}
+.bookArt>.face:only-child{align-self:flex-start;margin-top:-1%}
+.bookArt:has(.parallel){background:#271131}
+.bookArt .parallel{height:100%;width:auto}
+.bookArt .bookSprite[data-weapon-icon]{position:absolute;right:3%;bottom:4%;width:32%;background-color:#fff3dc;border:var(--outline);border-radius:.7vw}
+.bookDetail h2{font-size:2.6vw;display:flex;align-items:center;gap:1vw;-webkit-text-stroke:.025em}
+.bookDetail h2 small{font-size:1.65vw}
+.bookMeta .tag{font-size:1.34vw}
+.bookInfo{border-top:.16vw solid;padding-top:1.5vh;margin-bottom:auto}
+.bookInfo>.bookSprite{float:left;width:6.6vw;margin:0 .9vw .4vw 0;background-color:#ffc450;border:.2vw solid;border-radius:.55vw}
+.bookInfo h3{font-size:1.65vw;margin-bottom:.45vw}
+.bookInfo p{line-height:1.45;text-wrap:pretty;font-weight:750}
+.bookDetail button.lime{flex:none;font-size:2vw;padding:.3em;margin:.25vw .1vw .45vw}
+.bookDetail .minis button{width:2.6vw}
+.bookBody:has([data-tab="1"]) .bookDetail .minis button{width:5.2vw;aspect-ratio:1}
+.bookBody:has([data-tab="1"]) .bookDetail .bookArt{height:min(28vh,17vw)}
+.bookInfo small{display:block;margin-top:1em}
+.bookInfo .rankLine{font-size:1vw;margin-bottom:.28em}
+.rankLine b{display:inline-block;min-width:8em}
+.recipe{margin-top:.6em}
+.recipe>div{display:flex;align-items:center;flex-wrap:wrap;gap:.38vw;margin-top:.35vw}
+.recipe button{font-size:1.04vw;min-height:0;padding:.16vw .32vw}
+.recipe button:has(.item.built){width:4.35vw;padding:.1vw}
+.recipe .item{font-size:1.42vw}
+.recipe .built{width:100%;height:auto;aspect-ratio:1}
+.bookBody:has([data-tab="3"]) .bookDetail .bookArt{height:28vh}
+.parallel{display:block;aspect-ratio:1;background-size:400% 200%;background-repeat:no-repeat}
+@media(min-aspect-ratio:2/1){
+  .bookList{grid-auto-rows:calc((100% - 3.6vh)/3)}
+  .bookNav button{font-size:3.4vh}
+  .bookArt{height:30vh}
+  .bookDetail{gap:.7vh;font-size:2.5vh}
+  .bookDetail button.lime{font-size:3.7vh}
+  .bookHead h1,.bookDetail h2{font-size:5.5vh}
+}
+.newCollectibles{background:#311e43;border:1px solid #8b739e;border-radius:.56rem;max-width:100%;text-align:left}
+.newCollectibles summary{color:var(--cyan);cursor:pointer;padding:.55rem .88rem}
+.newCollectibles summary:focus-visible{outline:3px solid var(--cyan)}
+.newCollectibles ul{max-height:25vh;overflow:auto;margin:0 .72rem .72rem;padding-left:1.4rem;font-size:.9rem;line-height:1.65}
+/* 开局选择与队长共用同一屏，选项随卡册增长自动换行。 */
+.castingList:has(.openingBar){gap:.75rem}
+.castingList:has(.openingBar) .captains{width:min(100%,94dvh);justify-self:center}
+.openingBar{display:grid;gap:.56rem;padding:.67rem;background:#20102ce3;border-radius:.75rem;border:1px solid #9967af}
+.openingBar>div{display:flex;align-items:center;flex-wrap:wrap;gap:.38rem;padding-left:2.65rem}
+.openingBar b{margin-left:-2.65rem;width:2.27rem;font-size:.86rem;color:var(--gold)}
+.openingBar button{padding:.29rem .52rem;min-height:max(32px,1.96rem);font-size:.81rem}
+.openingBar small{padding-left:2.65rem;color:var(--cyan)}
+@media(max-width:780px){
+  .openingBar button{min-height:40px}
+}
+/* 演出只覆盖画面，操作和复盘控制仍可用。 */
+.curtainCall{position:fixed;inset:0;z-index:110;pointer-events:none;display:grid;place-items:center;overflow:hidden;
+  --glow:#ffca39;--light:#fff2ae;--shade:#842732;--size:min(36vh,20rem,65vw);
+  background:radial-gradient(circle,#10051de6,transparent 72%);color:var(--light)}
+.curtainCall.clockwork{--glow:#6cffeb;--light:#ebffff;--shade:#164e5e}
+.curtainCall.cosmos{--glow:#ff83f9;--light:#c7fcff;--shade:#422584}
+.aureole,.premiere{grid-area:1/1;position:relative}
+.aureole{width:calc(2 * var(--size));aspect-ratio:1;border-radius:50%;opacity:.78;
+  background:repeating-conic-gradient(var(--glow) 0 5deg,transparent 5deg 15deg);mask-image:radial-gradient(black 38%,transparent 70%)}
+.clockwork .aureole{width:calc(1.68 * var(--size));background:repeating-conic-gradient(var(--glow) 0 2deg,transparent 2deg 30deg),
+  repeating-conic-gradient(var(--light) 0 1deg,transparent 1deg 6deg);border:.42rem double var(--glow);mask-image:radial-gradient(transparent 52%,black 55%)}
+.cosmos .aureole{height:calc(.82 * var(--size));background:none;border:.18rem solid var(--light);
+  box-shadow:0 0 1rem var(--glow),inset 0 0 1rem var(--glow);mask-image:none;transform:rotate(-24deg)}
+.cosmos .aureole::before,.cosmos .aureole::after{content:"";position:absolute;border-radius:50%;inset:0;transform:rotate(49deg);
+  border:.16rem solid var(--glow);box-shadow:0 0 .75rem var(--light)}
+.cosmos .aureole::after{inset:46% auto auto -2%;width:1.2rem;aspect-ratio:1;background:var(--light)}
+.premiere{display:grid;justify-items:center;width:var(--size);padding:.62rem;border:.38rem double var(--light);border-radius:1.24rem;
+  background:radial-gradient(ellipse at 50% 40%,var(--glow),var(--shade) 58%,#170f29);box-shadow:0 0 1.5rem var(--glow),0 1rem 2rem #170c24b8}
+.premiere img{width:100%;height:calc(1.06 * var(--size));object-fit:contain;filter:drop-shadow(0 .35rem .2rem #12072d99)}
+.premiere strong{white-space:nowrap;background:var(--light);color:var(--ink);padding:.18em .85em;transform:skew(-8deg) rotate(-4deg);font-size:min(3.2vh,1.5rem);box-shadow:var(--shadow)}
+.premiere span,.premiere b{display:block;text-align:center;font-size:min(3.6vh,1.6rem);text-shadow:0 .1em #160d24}
+.premiere b{color:white}
+@media(prefers-reduced-motion:no-preference){
+  .curtainCall{animation:galleryFade 2.46s both}
+  .premiere{animation:galleryDeal .54s cubic-bezier(.15,.78,.26,1.26) both}
+  .gilded .premiere span{animation:galleryStamp .38s .32s both}
+  .gilded .aureole{animation:galleryRays 2.5s linear both}
+  .clockwork .aureole{animation:galleryReverse 2.5s ease-out both}
+  .cosmos .aureole{animation:galleryOrbit 2.5s ease-out both}
+}
+@keyframes galleryFade{0%,100%{opacity:0}9%,80%{opacity:1}}
+@keyframes galleryDeal{from{transform:perspective(40rem) rotateY(-86deg) rotate(-14deg) scale(.5)}}
+@keyframes galleryStamp{from{transform:scale(2.6);opacity:0}}
+@keyframes galleryRays{to{transform:rotate(41deg)}}
+@keyframes galleryReverse{from{transform:rotate(330deg) scale(.54)}}
+@keyframes galleryOrbit{from{transform:rotate(-100deg) scale(.28)}to{transform:rotate(-12deg)}}

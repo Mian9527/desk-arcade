@@ -133,7 +133,7 @@ const pairs=[
   'ball','chick','equalizer','whip','screen','echo','melon','fist','shield',
   'hatchBall','ball','ball','scan','echo','egg','clock','heal','grill',
   'slash','shield','ball','revive','burst','clock','egg','corn','cat',
-  'battery','grill','steam','fist','corn','battery','steam'
+  'battery','grill','steam','fist','corn','battery','steam','foam','retake','taiBolt','taiSpring'
 ]
 function signature(m){
   if(m.type==='cue'&&m.face===4)return 'band'

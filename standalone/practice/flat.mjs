@@ -1,4 +1,5 @@
-import {weapon,fists,punchReach} from './weapons.mjs'
+import {weapon,fists,punchReach,wingFlight} from './weapons.mjs'
+import {accent,bento} from './attack-art.mjs'
 
 // 2D 卡面已定位至本拍终点。动作按攻击者分道，每人自己的连击与弹射保持先后顺序。
 export function attackPaths(f){
@@ -91,6 +92,36 @@ function icon(c,kind,col,q){
     for(let i=0;i<n;i++)line(color,w,8,0,8+r*Math.cos(i*tau/n),r*Math.sin(i*tau/n))
   }
   switch(kind){
+    case 'mail':
+      for(const side of [-1,1]){
+        const u=clamp((q-(side<0?.08:.31))/.54)
+        if(!u)continue
+        const h=9*Math.sin(u*Math.PI/2)
+        box(-1,side*6,18,side*h,cream)
+        for(let i=1;i<=3;i++)line(i===3?red:ink,.68,1,side*(6+i*h/4),15-i,side*(6+i*h/4))
+      }
+      box(-1,-6,18,12,cream);line(ink,1,0,-5,8,1,16,-5);dot(8,1,2,red);break
+    case 'pinkNote':
+      oval(5,5,5,3.6,col,-.4);rod(col,2.8,9,4,9,-9,15,-6);break
+    case 'sand':
+      poly(gold,3,0,8,-8,13,0,8,8)
+      for(const i of [-1,1])dot(8+i*9,i*3,1.7,col)
+      break
+    case 'flame':
+      poly(red,-3,-6,10,-6,18,0,10,7,-3,5,2,2,-2,0,5,-2);dot(10,0,4,gold);break
+    case 'knuckle':
+      box(0,-5,14,12,col)
+      for(let i=0;i<4;i++)box(i*4-1,-8,4,8,cream)
+      oval(12,3,5,3,col,-.5);break
+    case 'scratch':
+      for(const i of [-1,0,1])poly(col,-2,i*6+4,10,i*6-3,19,i*6-4,11,i*6)
+      break
+    case 'crest':
+      poly(col,-2,1,8,-10,18,1,12,2,8,9,5,2);dot(8,0,3,cream);break
+    case 'bubble':
+      oval(8,-1,10,7,col);line(ink,2,5,5,3,9,9,6)
+      for(const x of [3,8,13])dot(x,-1,1,cream)
+      break
     case 'basketball':case 'streetball':
       dot(8,0,8,kind==='basketball'?col:'#ff6425')
       line(ink,1,0,0,16,0);line(ink,1,8,-8,8,8)
@@ -118,20 +149,36 @@ function icon(c,kind,col,q){
     case 'bottle':
       poly(col,-2,-5,8,-5,12,-2,17,-2,17,2,12,2,8,5,-2,5)
       box(1,-5,5,10,cream);box(15,-3,3,6,sky);break
+    case 'pip':
+      poly(cream,0,0,3,-4,8,-4,16,0,8,4,3,4)
+      oval(6,0,5,3,ink);line(cream,1.1,3,-1,6,-2);break
     case 'melon':
       for(const [r,k] of [[9,'#4fb766'],[7.3,cream],[6,col]]){
         c.beginPath();c.arc(8,-3,r,0,Math.PI);c.closePath();fill(k)
       }
       for(const x of [5,8,11])dot(x,-1,.45,ink)
       break
-    case 'fiddle':
-      rod('#995343',3,-3,0,16,0);poly(col,0,-6,8,-4,8,4,0,6)
-      line(cream,1,1,0,14,0);poly(col,14,2,13,-5,18,-2,18,2)
-      rod(cream,1,4,-8+q*4,9,5+q*4);break
-    case 'ladder':
-      for(const y of [-5,5])rod(col,2,-4,y,18,y)
-      for(let x=-2;x<18;x+=6)rod(cream,1,x,-5,x,5)
+    case 'ram':
+      for(const s of [-1,1]){
+        dot(8+5*s,-3,5,gold)
+        dot(8+5*s,-2,2,ink)
+      }
+      oval(8,3,3.8,5,ink);oval(8,5,2.7,2,red);break
+    case 'roar':
+      for(const [color,pad] of [[ink,1.3],[col,0]]){
+        line(color,2.7+pad*2,4,6,4,-6,16,-9,16,3)
+        line(color,4+pad*2,4,-6,16,-9)
+        for(const [x,y] of [[1,6],[13,3]]){
+          c.beginPath();c.ellipse(x,y,4.3+pad,3.2+pad,-.3,0,tau)
+          c.fillStyle=color;c.fill()
+        }
+      }
+      line(cream,.87,4,-7,16,-10)
       break
+    case 'duang':
+      oval(4,0,6,6,col);oval(10,0,7,7,cream)
+      for(let i=0;i<4;i++)oval(15,i*3.4-5,3,2.2,cream)
+      oval(9,4,4,2.5,cream,.35);break
     case 'card':
       box(-2,-6,17,12,col);line(cream,1,0,4,13,4,13,-4);break
     case 'eggshell':case 'egg':
@@ -157,19 +204,30 @@ function icon(c,kind,col,q){
       for(const s of [-1,1])poly(col,3,s*4,9,s*8,18,s*(2+4*(1-q)),10,s*3,7,s)
       break
     case 'comb':
-      rod(col,3,-4,3,17,3)
-      for(let x=2;x<=17;x+=3)rod(col,1,x,2,x+1,-6)
+      for(const s of [-1,1]){
+        c.beginPath();c.moveTo(8,1)
+        c.bezierCurveTo(8,-14,8+s*11,-2,8+s*12,5)
+        c.quadraticCurveTo(8+s*6,4,8,1);fill('#dfc5b5')
+        line(ink,1,8+s,0,8+s*4,-3,8+s*9,2)
+      }
       break
     case 'drill':
-      box(-3,-4,7,8,col);poly(cream,4,-7,20,0,4,7)
-      for(let i=0;i<3;i++){const x=6+4*i+(q*12)%4;line(ink,1.6,x-2,(20-x)*.45,x,-(20-x)*.45)}
+      for(const i of [-1,1]){
+        poly(red,-3,i*2,8,i*10,15,i*6,10,i*2)
+        line(gold,1.6,-2,i*2,10,i*6)
+        dot(14,i*5,3,gold);dot(14,i*5,1.7,col)
+      }
       break
     case 'sword':
-      rod(red,2,-4,0,6,0);poly(col,4,-3,16,-3,21,0,16,3,4,3)
-      line(cream,1,5,0,18,0);rod(gold,2,4,-6,4,6);break
+      poly(col,-7,-3,12,-3,21,0,12,3,-7,3)
+      line(cream,1.8,-6,0,17,0)
+      line(gold,4,-16,0,-7,0)
+      line(gold,4,-6,-7,-6,7)
+      break
     case 'silk':
-      rod(gold,2,-2,0,9,0);dot(10,0,8,col)
-      for(let i=0;i<5;i++)oval(10+3*Math.cos(i*tau/5),3*Math.sin(i*tau/5),2,2,cream)
+      for(let i=0;i<8;i++)oval(7*Math.cos(i*tau/8),7*Math.sin(i*tau/8),6,4,red,i*tau/8)
+      for(let i=0;i<5;i++)oval(4*Math.cos(i*tau/5),4*Math.sin(i*tau/5),4,3,col,i*tau/5)
+      dot(0,0,3,gold)
       break
     case 'halberd':
       rod(red,2,-5,0,17,0)
@@ -300,9 +358,9 @@ function icon(c,kind,col,q){
       break
     case 'note':
       rod(col,2,6,4,6,-7,15,-5,15,5);oval(3,4,4,3,col);oval(12,5,4,3,col);break
-    case 'string':case 'static':case 'pulse':
+    case 'static':case 'pulse':
       for(let i=0;i<2;i++){
-        const dy=i*5-2,h=kind==='string'?3:7
+        const dy=i*5-2,h=7
         if(kind==='pulse')rod(i?cream:col,2,0,dy,4,dy,8,dy-h,10,dy+h,13,dy,18,dy)
         else rod(i?cream:col,2,0,dy,6,dy-h,10,dy+h,16,dy)
       }
@@ -318,8 +376,12 @@ function icon(c,kind,col,q){
       break
     case 'vinyl':
       dot(8,0,9,ink);dot(8,0,4,col);dot(8,0,1,cream);line(cream,1,3,-5,5,-6);break
-    case 'drumstick':
-      rod(cream,3,-2,0,7,0);dot(-2,-2,2,cream);dot(-2,2,2,cream);oval(12,0,8,6,'#eb742e');line(gold,2,9,-3,13,-3);break
+    case 'friedEgg':
+      oval(8,0,11,7,cream,-.17);oval(8,-1,5,4,'#ff9d00');dot(6,-2,1,cream);break
+    case 'roman':
+      rod(gold,2,0,-6,6,6);rod(gold,2,0,6,6,-6)
+      for(const x of [11,16]){rod(gold,2,x,-6,x,6);for(const y of [-6,6])line(gold,2,x-2,y,x+2,y)}
+      break
     case 'comet':
       poly(col,-5,-4,13,-4,13,4,-5,4,3,0);dot(12,0,6,cream);break
     case 'grain':
@@ -344,9 +406,13 @@ function icon(c,kind,col,q){
 }
 
 // 图鉴使用 64×64 的透明画布。保持钟面、球和键盘等图案正向。
-const upright=new Set(['basketball','streetball','hoop','orbit','pump','keyboard','card','bell','clock',
+const upright=new Set(['ram','basketball','streetball','hoop','orbit','pump','keyboard','card','bell','clock',
   'gramophone','antenna','shield','weight','key','teapot','slate','buckle','mixer','bulldozer','pan'])
-export function drawWeaponIcon(c,{shape,color}){
+const emblems={eggshell:'shell',rake:'knuckle',
+  halberd:'knuckle',scissors:'star',pump:'basketball',buckle:'knuckle',keyboard:'bubble',
+  sickle:'scratch',pear:'knuckle',film:'scratch',weight:'crest',piston:'knuckle',feather:'crest'}
+export function drawWeaponIcon(c,{shape,color,shot,id}){
+  if(shape==='bamboo')return taiji(c,32,32,22,0,color)
   c.save()
   c.translate(32,32)
   if(!upright.has(shape))c.rotate(-.48)
@@ -354,20 +420,351 @@ export function drawWeaponIcon(c,{shape,color}){
   c.translate(-8,0)
   c.lineCap='round'
   c.lineJoin='round'
-  icon(c,shape,color,.48)
+  icon(c,id>=9?shot||emblems[shape]||shape:shape,color,.48)
+  c.strokeStyle=cream
+  c.lineWidth=1.5
+  if(['mirror','hoop'].includes(shape)){
+    c.beginPath()
+    c.ellipse(8,0,12,8,shape==='mirror'?.7:-.6,0,tau)
+    c.stroke()
+  }else if(['pump','piston','film','pear','halberd','sickle'].includes(shape)){
+    c.beginPath()
+    if(shape==='halberd'||shape==='film'){
+      c.moveTo(-2,-10);c.lineTo(18,10);c.moveTo(-2,10);c.lineTo(18,-10)
+    }else if(shape==='sickle'||shape==='pear'){
+      c.arc(8,0,11,-1.6,1.6)
+    }else for(const y of [-5,0,5]){
+      c.moveTo(-6,y);c.lineTo(4,y)
+    }
+    c.stroke()
+  }
   c.restore()
 }
 
 const lift=new Set(['phone','egg','melon','droplet','petal','talisman','streetball','vinyl','drumstick','grain','skewer','rim','shell','bell','star','brick','paper'])
 const spin=new Set(['phone','basketball','streetball','melon','talisman','orbit','vinyl','drumstick','skewer','shell','bell','key','star','brick','paper'])
-const sweep={ladder:-.76,card:-.4,eggshell:-1.25,rake:.84,comb:.76,halberd:-1,
+const sweep={card:-.4,eggshell:-1.25,rake:.84,comb:.76,halberd:-1,
   glove:.72,keyboard:-1.18,sickle:-.8,pear:-1.3,film:.84,weight:-1.38,barbell:-.69,feather:.25}
-const flick={pan:.73,scoop:.55,bulldozer:.52,ladle:.44,fiddle:-.28,stamp:-1.05,mic:.41,slate:-.45,
+const flick={pan:.73,scoop:.55,bulldozer:.52,ladle:.44,stamp:-1.05,mic:.41,slate:-.45,
   scepter:-.95,bottle:.38,melon:-.86,silk:-.64,hoop:.32,teapot:-.13,net:-.83,bell:-.54}
 function paintIcon(c,x,y,k,sign,angle,shape,col,q){
   c.save()
   c.translate(x,y);c.scale(sign*k,k);c.rotate(angle)
   icon(c,shape,col,q)
+  c.restore()
+}
+
+// 立牌和棋盘共用字幕、声纹和跟读时序。坐标为当前画面上的发声点。
+export function dubWord(c,p,text,size,color,tilt=0){
+  c.save()
+  c.translate(p.x,p.y);c.rotate(tilt)
+  c.textAlign='center';c.textBaseline='middle'
+  c.font='1000 '+size+'px "Microsoft YaHei",sans-serif'
+  c.lineJoin='round';c.lineWidth=size*.18;c.strokeStyle='#121333'
+  c.strokeText(text,0,0)
+  c.fillStyle=color;c.fillText(text,0,0)
+  c.restore()
+}
+export function duang(c,p,q,size){
+  if(!p||q<0||q>=1)return
+  c.save()
+  c.globalAlpha*=clamp((1-q)*4)
+  const spring=1+.26*Math.sin(q*14)*Math.exp(-3*q)
+  dubWord(c,{x:p.x,y:p.y-size*q*.82},'DUANG!',size*spring,'#ffce29',-.16+.08*Math.sin(12*q))
+  c.restore()
+}
+export function dubWave(c,a,b,q,size,color){
+  const x=a.x+(b.x-a.x)*q,y=a.y+(b.y-a.y)*q
+  const d=Math.hypot(x-a.x,y-a.y)
+  c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(y-a.y,x-a.x))
+  c.lineCap='round'
+  c.beginPath()
+  for(let i=0;i<23;i++){
+    const w=i/22,px=d*w
+    const h=size*(.025+.22*Math.sin(13*w-q*10)**2)*Math.sin(Math.PI*w)
+    c.moveTo(px,-h);c.lineTo(px,h)
+  }
+  c.strokeStyle=color;c.lineWidth=size*.073;c.stroke()
+  c.restore()
+  return {x,y}
+}
+export function puff(c,p,q,size,side){
+  if(q<=0||q>=.57)return
+  if(q>.26)dubWord(c,{x:p.x+side*.48*size,y:p.y-.24*size},'噗！',size*.16,'#f7ff91',-.15)
+  if(q>=1/3)return
+  const charge=Math.sin(Math.PI*q*3)
+  c.save()
+  c.translate(p.x,p.y)
+  c.scale(size,size)
+  c.lineWidth=.012
+  c.fillStyle='#c7eb50'
+  c.beginPath();c.ellipse(0,-.006,.083,.026,0,0,tau);c.fill()
+  for(const k of [-1,1]){
+    c.fillStyle='#bce840'
+    c.strokeStyle='#5f9d16'
+    c.beginPath();c.ellipse(k*.086,.004,.048*charge,.038*charge,0,0,tau);c.fill();c.stroke()
+  }
+  c.fillStyle=ink
+  c.beginPath();c.ellipse(0,0,.029,.019+.017*charge,0,0,tau);c.fill()
+  c.restore()
+  // 离嘴后只保留拟声字，让飞出的瓜籽完整露出。
+}
+
+export function followVoice(c,a,b,q,rest,size,miss){
+  const travel=clamp((q-.33)/.67),blue='#64edff'
+  if(q<.08)return
+  if(rest===0){
+    const point=dubWave(c,a,b,travel,size,blue)
+    point.y-=size*(.55+.65*Math.sin(travel*Math.PI))
+    dubWord(c,point,'啊！',size*(.64+.36*travel),blue,-.12)
+  }else if(!miss){
+    c.save()
+    c.globalAlpha*=clamp((1-rest)*3)
+    const point={x:b.x+size*.06*Math.sin(28*rest),y:b.y-size*(1.51+.63*rest)}
+    dubWord(c,point,'啊！',size*(1.15+.38*Math.sin(rest*Math.PI)),'#ffe376',.14)
+    for(let i=0;i<8;i++){
+      const r=size*(.62+rest),angle=i*tau/8
+      c.fillStyle=i%2?blue:'#fff'
+      c.fillRect(point.x+r*Math.cos(angle),point.y+r*Math.sin(angle),size*.092,size*.092)
+    }
+    c.restore()
+  }
+}
+
+export function taiji(c,x,y,r,angle,rim){
+  if(r<=0)return
+  c.save()
+  c.translate(x,y)
+  c.rotate(angle)
+  c.scale(r,r)
+  const black='#100e1c',white='#fff'
+  const disk=(y,r,color)=>{
+    c.beginPath();c.arc(0,y,r,0,tau);c.fillStyle=color;c.fill()
+  }
+  disk(0,1.1,black)
+  c.strokeStyle=rim;c.lineWidth=.075;c.stroke()
+  disk(0,1,white)
+  c.beginPath();c.arc(0,0,1,-Math.PI/2,Math.PI/2);c.fillStyle=black;c.fill()
+  disk(-.5,.5,black);disk(.5,.5,white)
+  disk(-.5,.146,white);disk(.5,.146,black)
+  c.restore()
+}
+
+// 炮口位置来自当前帧。准星先收拢，光束在战斗结算帧才抵达目标。
+export function wingBurst(c,pods,b,q,rest,z,miss){
+  if(!b||q<.25||rest>.37)return
+  const charge=clamp((q-.25)/.46),beam=clamp((q-.71)/.29),fade=clamp(1-rest/.37)
+  const x=b.x,y=b.y-(miss?.44:0)*z
+  c.save()
+  c.globalAlpha*=fade
+  c.lineCap='round'
+  for(const p of pods){
+    const tx=p.x+(x-p.x)*beam,ty=p.y+(y-p.y)*beam
+    if(beam>0)for(const [tint,width] of [['#008dff70',.108],['#19eeff',.055],['#ffffff',.024]]){
+      c.strokeStyle=tint;c.lineWidth=width*z*fade
+      c.beginPath();c.moveTo(p.x,p.y);c.lineTo(tx,ty);c.stroke()
+    }
+    for(const [tint,r] of [['#00dcff88',.08],['#ffffff',.042]]){
+      c.fillStyle=tint;c.beginPath();c.arc(p.x,p.y,r*z*charge,0,tau);c.fill()
+    }
+  }
+  if(!miss){
+    const radius=z*(.31-.17*charge+.28*rest)
+    c.strokeStyle=beam===1?'#fff9bd':'#60faff';c.lineWidth=z*.018
+    for(let i=0;i<4;i++){
+      const center=i*tau/4+q*2
+      c.beginPath();c.arc(x,y,radius,center-.43,center+.43);c.stroke()
+    }
+  }
+  c.restore()
+}
+
+// 出手和命中之间的光迹，试招、实战与平面回放共用同一条时间轴。
+export function strike(c,w,a,b,q,rest,z,miss){
+  if(w.shape==='bamboo'&&a&&b){
+    const u=clamp((q-.33)/.67),f=u*u*(3-2*u),turn=b.x<a.x?-1:1
+    c.save()
+    c.globalAlpha*=clamp(1-rest*1.65)*(miss?1-f:1)
+    taiji(c,a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f-z*.09*Math.sin(Math.PI*f),
+      z*(.118*clamp(q/.26)+.087*f+.14*rest),turn*Math.PI*(q+rest*.62),w.color)
+    c.restore()
+    return
+  }
+  if(['drill','comb','claw','eggshell'].includes(w.shape)||!a||!b||q<.45||rest>.66)return
+  const k=w.shape,t=clamp((q-.45)/.55),f=t*t*(3-2*t)
+  const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f
+  const sweep=sweepHeight[k]||0
+  const bend=sweep*z*Math.sin(Math.PI*f)
+  const pair=k==='halberd'||k==='scissors'
+  const cut=k==='film'||k==='sickle'||k==='scissors'
+  c.save()
+  c.globalAlpha*=clamp(1-rest*1.55)*(miss?1-f:1)
+  c.lineCap='round'
+  c.strokeStyle=w.color
+  for(let i=-1;i<=1;i++){
+    const d=i*z*(k==='sickle'?.078:.042)
+    if(k==='card'&&i!==0||k==='beak'||k==='feather')continue
+    if(cut){
+      const offset=k==='scissors'?i*.17*z:d
+      c.beginPath()
+      c.moveTo(x-.14*z,y+offset+.15*z)
+      c.quadraticCurveTo(x+.09*z,y+offset+.03*z,x+.16*z,y+offset-.17*z)
+      c.lineWidth=z*(i?.018:.043)*f
+      c.stroke()
+      continue
+    }
+    c.beginPath()
+    c.moveTo(a.x,a.y+d)
+    c.quadraticCurveTo((x+a.x)/2,(y+a.y)/2+2*bend+(pair?d*5:d),x,y+bend+(pair?0:d))
+    c.lineWidth=z*(i?.019:.041)*f
+    c.stroke()
+    if(!i){c.strokeStyle=cream;c.lineWidth=z*.015*f;c.stroke();c.strokeStyle=w.color}
+  }
+  c.translate(x,y+bend)
+  c.scale(z,z)
+  if(k==='beak'||k==='feather'){
+    c.rotate(Math.atan2(b.y-a.y,b.x-a.x))
+    c.beginPath();c.moveTo(-.22,-.065);c.lineTo(.073,0);c.lineTo(-.22,.065)
+    c.fillStyle=cream;c.fill();c.lineWidth=.018;c.stroke()
+  }else if(k==='card'||k==='keyboard'){
+    c.rotate((1-f)*.55-.12)
+    c.scale(.018*f,.018*f)
+    c.translate(-8,0)
+    icon(c,k==='card'?'penalty':'bubble',w.color,f)
+  }else if(k==='weight'||k==='teapot'){
+    for(let i=1;i<=3;i++){
+      c.beginPath();c.ellipse(0,0,.072*i,k==='weight'?.033*i:.09*i,2*q,0,tau)
+      c.lineWidth=.014;c.stroke()
+    }
+  }else{
+    const n=k==='scissors'?4:k==='beak'?3:6
+    c.rotate(q*2)
+    c.fillStyle=cream;c.lineWidth=.02;c.beginPath()
+    for(let j=0;j<n*2;j++){
+      const r=(j%2?.041:.16)*f,angle=j*Math.PI/n
+      c.lineTo(r*Math.cos(angle),r*Math.sin(angle))
+    }
+    c.closePath();c.fill();c.stroke()
+  }
+  c.restore()
+}
+const sweepHeight={glove:.17,comb:.12,eggshell:-.12,weight:.18,pear:-.13,barbell:-.1,feather:.08}
+
+// Work in sheath coordinates. The guard moves first, with the hidden blade clipped at the mouth.
+export function flyingSword(c,mouth,center,target,q,rest,z,miss){
+  if(!mouth||!center||!target||!z||rest>=.6)return
+  const axis=Math.atan2(mouth.y-center.y,mouth.x-center.x),cos=Math.cos(axis),sin=Math.sin(axis)
+  const dx=(target.x-mouth.x)/z,dy=(target.y-mouth.y)/z-(miss?.68:0)
+  const tx=dx*cos+dy*sin,ty=dy*cos-dx*sin
+  const blade=.37,aim=Math.atan2(ty+.4,tx+.1)
+  const ease=t=>{t=clamp(t);return t*t*(3-2*t)}
+  function pose(t){
+    if(t<.24)return [.54*ease(t/.24)-.15,0,-Math.PI]
+    if(t<.34){
+      const u=ease((t-.24)/.1)
+      return [.39-.17*u,-.39*u,-Math.PI+u*Math.PI/2]
+    }
+    if(t<.79){
+      const a=tau*(t-.34)/.45
+      return [-.4+.62*Math.cos(a),-.39-.55*Math.sin(a),-Math.PI/2-a]
+    }
+    const u=ease((t-.79)/.09),v=clamp((t-.88)/.12)**1.4
+    const turn=Math.atan2(Math.sin(aim+Math.PI/2),Math.cos(aim+Math.PI/2))
+    return [(.22-.32*u)*(1-v)+(tx-blade*Math.cos(aim))*v,
+      -.39*(1-v)+(ty-blade*Math.sin(aim))*v,-Math.PI/2+turn*u]
+  }
+  c.save()
+  c.translate(mouth.x,mouth.y);c.rotate(axis);c.scale(z,z)
+  c.globalAlpha*=1-ease(rest/.6)
+  c.lineJoin='round';c.lineCap='round'
+  if(q<.24){
+    c.beginPath();c.rect(0,-.12,.7,.24);c.clip()
+  }else{
+    c.beginPath()
+    for(let i=0;i<=24;i++){
+      const [x,y]=pose(Math.max(.24,q-.136*(1-i/24)))
+      if(i)c.lineTo(x,y)
+      else c.moveTo(x,y)
+    }
+    c.strokeStyle='#32dfff80';c.lineWidth=.065;c.stroke()
+    c.strokeStyle='#eaffff';c.lineWidth=.013;c.stroke()
+  }
+  const [x,y,a]=pose(q)
+  c.translate(x,y);c.rotate(a)
+  function polygon(fill,...pts){
+    c.beginPath();c.moveTo(pts[0],pts[1])
+    for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1])
+    c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle='#10233d';c.lineWidth=.011;c.stroke()
+  }
+  polygon('#126374',-.144,-.016,0,-.016,0,.016,-.144,.016)
+  polygon(gold,-.15,0,-.128,-.029,-.104,0,-.128,.029)
+  polygon('#77edff',0,-.032,.29,-.023,blade,0,.29,.023,0,.032)
+  c.fillStyle='white';c.beginPath();c.moveTo(0,-.025);c.lineTo(.35,0);c.lineTo(0,.005);c.fill()
+  polygon(gold,-.022,-.063,.034,-.077,.004,0,.034,.077,-.022,.063,-.036,0)
+  c.restore()
+}
+
+export function peonyDance(c,crown,cuff,face,q,rest,z,miss){
+  if(!crown||!cuff||!face||!z)return
+  c.save()
+  const dir=face.x<cuff.x?-1:1
+  if(q<.32){
+    const r=z*.14*Math.sin(Math.PI*q/.32)
+    c.beginPath()
+    for(let i=0;i<16;i++){
+      const a=tau*i/16,d=i%2?r*.19:r
+      c.lineTo(crown.x+d*Math.cos(a),crown.y+d*Math.sin(a))
+    }
+    c.fillStyle='#fffbd4';c.shadowColor='#ffab00';c.shadowBlur=r;c.fill()
+    c.strokeStyle=gold;c.lineWidth=.012*z;c.stroke()
+  }
+  if(q>.14&&q<.56){
+    const u=(q-.14)/.42
+    c.save()
+    c.globalAlpha*=Math.sin(Math.PI*u)
+    c.beginPath()
+    for(let i=0;i<=24;i++){
+      const angle=tau*(u+i/40)
+      c.lineTo(crown.x+dir*z*.51*Math.cos(angle),crown.y+z*(.47+.105*Math.sin(angle)-i*.005))
+    }
+    c.strokeStyle='#bd123c';c.lineWidth=z*.036;c.stroke()
+    c.strokeStyle=gold;c.lineWidth=z*.011;c.stroke()
+    c.restore()
+  }
+  if(q>=.46){
+    const t=q>=1?1:clamp((q-.56)/.44),x=cuff.x+(face.x-cuff.x)*t
+    const y=cuff.y+(face.y-cuff.y)*t-z*(.29*Math.sin(Math.PI*t)+(miss?.47*t:0))
+    c.translate(x,y);c.scale(z,z)
+    if(t<1||rest<.44){
+      c.save()
+      c.globalAlpha*=1-clamp(rest/.44)
+      const r=(.056+.092*clamp((q-.46)/.2)+rest*.42)
+      c.rotate(dir*t*tau*1.35)
+      for(let j=0;j<3;j++)for(let i=0;i<9-j*2;i++){
+        const a=i*tau/(9-2*j)+j*.39,d=r*(.62-j*.21)
+        c.beginPath();c.ellipse(d*Math.cos(a),d*Math.sin(a),r*(.41-j*.06),r*.22,a+.33,0,tau)
+        c.fillStyle=['#c30032','#fa2443','#ff8191'][j];c.fill()
+        c.lineWidth=.009;c.strokeStyle='#ffdb71';c.stroke()
+      }
+      c.beginPath();c.arc(0,0,r*.16,0,tau);c.fillStyle='#ffef8e';c.fill()
+      c.restore()
+    }
+    if(rest>0&&!miss){
+      c.globalAlpha*=clamp((1-rest)*2)
+      for(let i=0;i<32;i++){
+        const a=i*2.4,r=(.16+.47*Math.sqrt(rest))*(.52+(i%5)*.12)
+        const px=Math.cos(a)*r,py=Math.sin(a)*r+.47*rest*rest
+        c.beginPath()
+        if(i<12){
+          c.ellipse(px,py,.052,.023,a+rest*6,0,tau)
+          c.fillStyle=i%2?'#ff335b':'#ff92aa';c.fill()
+          c.strokeStyle=gold;c.lineWidth=.006;c.stroke()
+        }else{
+          c.arc(px,py,.008+.009*Math.sin(i+rest*7)**2,0,tau);c.fillStyle='#ffe57b';c.fill()
+        }
+      }
+    }
+  }
   c.restore()
 }
 
@@ -377,11 +774,11 @@ export function drawAttacks(c,paths,points,t,still=false){
     const a=points[p.from],b=points[p.to]
     if(!a||!b||a===b||!p.weapon)continue
     const {shape,shot,color,melee}=p.weapon
-    const z=Math.min(a.w,a.h),sign=Math.sign(b.x-a.x)||(p.side?-1:1)
+    const z=a.printSize||Math.min(a.w,a.h),sign=Math.sign(b.x-a.x)||(p.side?-1:1)
     // 一格的中侧是手，靠下是状态条。纵向出手略偏出卡面，避开五官。
     const origin=p.bounce?null:p.weapon.origin
-    const ax=a.x+z*(origin?origin[0]:sign*.27),ay=a.y+z*(origin ? .5-origin[1] : .08)
-    const bx=b.x-sign*z*(p.kind==='miss'?.36:.21),by=b.y+z*(p.kind==='miss'?-.18:.04)
+    const ax=(a.source?.x??a.x)+z*(origin?origin[0]:sign*.27),ay=(a.source?.y??a.y)+z*(origin ? .5-origin[1] : .08)
+    const bx=b.x-sign*z*(p.kind==='miss'?.36:shot==='mail'?0:.21),by=b.y+z*(p.kind==='miss'?-.18:shot==='mail'?-.245:.04)
     const angle=Math.atan2(by-ay,(bx-ax)*sign)
     const q=still?.24:clamp((t-p.start)/(p.end-p.start))
     const rest=still?0:clamp((t-p.end)/(p.finish-p.end))
@@ -389,12 +786,57 @@ export function drawAttacks(c,paths,points,t,still=false){
     c.save()
     c.lineCap='round';c.lineJoin='round'
     c.globalAlpha*=still?1:clamp((1-rest)*2)
-    if(origin&&shape!=='thunderFists'&&q<.38){
+    if(!still&&p.weapon.id>=20&&!p.bounce){
+      const start={x:ax,y:ay},miss=p.kind==='miss'
+      if(shape==='pan'){
+        bento(c,start,{x:b.x,y:b.y-.24*z},q,rest,z,miss,a.egg)
+        c.restore()
+        continue
+      }
+      if(melee){
+        const lift=({weight:.37,beak:-.19,film:-.22,keyboard:-.24,glove:-.22,pump:-.15})[shape]??.07
+        accent(c,p.weapon,start,{x:b.x,y:b.y+lift*z},q,rest,z,miss)
+        c.restore()
+        continue
+      }
+      if(q<=(shot==='staffNote'?.5:.38)||rest>=.25)
+        accent(c,p.weapon,start,{x:bx,y:by},q,rest,z,miss)
+    }
+    if(shape==='silk'&&!p.bounce){
+      const h=a.danceSize||z
+      if(!still)peonyDance(c,{x:a.x,y:a.y-.4*h},{x:a.x+sign*.13*h,y:a.y-.125*h},
+        {x:b.x,y:b.y-.23*z},q,rest,h,p.kind==='miss')
+      c.restore()
+      continue
+    }
+    if(shape==='sword'&&!p.bounce){
+      if(!still)flyingSword(c,a.mouth||{x:ax,y:ay},{x:a.x,y:a.mouth?.y??ay},b,q,rest,a.swordSize||z,p.kind==='miss')
+      c.restore()
+      continue
+    }
+    if(shot==='roar'&&!still&&rest===0){
+      c.save()
+      c.globalAlpha*=Math.sin(Math.PI*q)
+      c.lineWidth=z*.044;c.strokeStyle='#fff28c'
+      for(const side of [-1,1]){
+        c.beginPath();c.arc(a.x+side*z*.32,a.y-z*.23,z*.135,0,tau);c.stroke()
+        c.beginPath();c.moveTo(ax+side*z*.065,ay+.09*z)
+        c.lineTo(ax+side*z*(.09+.022*Math.sin(36*q)),ay+.16*z);c.stroke()
+      }
+      c.restore()
+    }
+    if(shot==='pip'&&!still)puff(c,{x:ax,y:ay},q,z,sign)
+    if(origin&&!['thunderFists','bamboo','claw','comb'].includes(shape)&&q<=(shot==='staffNote'?.5:.38)){
       c.strokeStyle=color
       c.lineWidth=z*.025
       for(const radius of [.07,.12]){
         c.beginPath();c.arc(ax,ay,z*radius*(.6+q),0,tau);c.stroke()
       }
+    }
+    if(shape==='bottle'){
+      if(!still)followVoice(c,{x:ax,y:ay},{x:bx,y:by},q,rest,z*.34,p.kind==='miss'||p.blocked)
+      c.restore()
+      continue
     }
     if(origin&&shape==='thunderFists'){
       for(const [i,[ox,oy]] of fists.entries()){
@@ -414,8 +856,48 @@ export function drawAttacks(c,paths,points,t,still=false){
         }
       }
     }else if(origin&&melee){
+      if(shape==='drill'&&!still){
+        const {lift}=wingFlight(q,rest)
+        const pods=a.pods??[-1,1].map(s=>({x:a.x+s*z*.3,y:a.y-z*.38*lift}))
+        wingBurst(c,pods,b,q,rest,z,p.kind==='miss')
+      }
+      if(shape==='comb'&&q<1){
+        const u=clamp((q-.27)/.73)
+        c.strokeStyle=cream;c.lineWidth=.018*z
+        for(const i of [-1,1]){
+          c.beginPath()
+          c.arc(ax+(b.x-ax)*u,ay+(b.y-.27*z-ay)*u-z*.18*Math.sin(Math.PI*u),z*.21,tau*u+i*1.6,tau*u+i*1.6+.8)
+          c.stroke()
+        }
+      }
+      if(shape==='claw'&&q<1){
+        const u=q<.61?q:q-.51
+        const x=u<.34?a.x+(q<.61?-.17:.17)*z:bx
+        const y=u<.34?a.y:by+(q<.61?-.12:.04)*z
+        c.strokeStyle=color;c.lineWidth=z*.025
+        for(const i of [-1,1]){
+          c.beginPath();c.moveTo(x+i*.09*z,y-.12*z)
+          c.lineTo(x+i*.14*z,y-z*(.16+.08*Math.sin(6*u)));c.stroke()
+        }
+      }
+      if(shape==='eggshell'&&!still&&q>=.38&&q<1){
+        const u=clamp((q-.44)/.56)**2
+        c.save()
+        c.translate(a.x+(b.x-a.x)*u*.4,a.y+(b.y-a.y)*u*.4)
+        c.rotate(Math.atan2(b.y-a.y,b.x-a.x))
+        c.strokeStyle=color
+        c.lineWidth=z*.027
+        for(const i of [-1,1]){
+          c.beginPath()
+          c.moveTo(-z*(.39+.25*u),i*z*.105)
+          c.lineTo(-z*.31,i*z*.105)
+          c.stroke()
+        }
+        c.restore()
+      }
+      if((!still||shape==='bamboo')&&p.weapon.id>=9)strike(c,p.weapon,{x:ax,y:ay},{x:bx,y:by},q,rest,z,p.kind==='miss'||p.blocked)
       const l=clamp((q-.38)/.62)
-      if(l>0&&l<1){
+      if(!['eggshell','bamboo','claw','comb','drill'].includes(shape)&&l>0&&l<1){
         c.strokeStyle=color
         c.lineWidth=z*.046
         c.beginPath()
@@ -439,7 +921,7 @@ export function drawAttacks(c,paths,points,t,still=false){
     }else{
       const kind=p.bounce?'basketball':shot
       const fork=kind==='staffNote'
-      const release=fork?.5:.38
+      const release=kind==='roar'||kind==='mail'?23/60:kind==='pip'||kind==='streetball'?1/3:fork?.5:.38
       const wind=clamp(q/release)
       const travel=p.bounce?q:clamp((q-release)/(1-release))
       const throwSelf=shape===shot
@@ -452,13 +934,14 @@ export function drawAttacks(c,paths,points,t,still=false){
         const x=ax-sign*z*.33*dribble,y=ay+z*.105*dribble
         paintIcon(c,x,y,size,sign,tilt,shape,color,wind*(1-rest))
       }
-      if(!still&&(travel>0||p.bounce)&&rest<.25){
-        const arc=lift.has(kind)?Math.min(z*.54,Math.min(sy,by)-z*.18):0
+      if(!still&&(travel>0||p.bounce)&&rest<(kind==='mail'&&p.kind!=='miss'?.55:.25)){
+        const arc=kind==='mail'?.15*z:lift.has(kind)?Math.min(z*.54,Math.min(sy,by)-z*.18):0
         const pos=r=>{
           const bounce=kind==='basketball'?(p.bounce?z*.26*(1-Math.abs(2*r-1))**2:-.68*z*r*(1-r)):fork?-.17*z*Math.sin(tau*r)**2:0
           return [sx+(bx-sx)*r,sy+(by-sy)*r-4*arc*r*(1-r)+bounce]
         }
         const [x,y]=pos(travel)
+        if(p.weapon.id>=20&&!p.bounce)accent(c,p.weapon,{x:ax,y:ay},{x:bx,y:by},q,rest,z,p.kind==='miss',{x,y})
         c.beginPath()
         for(let i=5;i>=0;i--){
           const xy=pos(Math.max(0,travel-i*.042))
@@ -468,7 +951,15 @@ export function drawAttacks(c,paths,points,t,still=false){
         c.strokeStyle=color+'90';c.lineWidth=z*.048;c.stroke()
         const roll=angle+(spin.has(kind)?travel*tau:0)
         const k=size*(throwSelf||p.bounce?1:.83)
-        if(kind==='wave'){
+        if(kind==='roman'){
+          paintIcon(c,x-8*k,y,k,1,0,kind,color,travel)
+        }else if(kind==='mail'){
+          const n=size*(.56+.33*travel),tilt=-.29*(1-travel)+.11*sign*travel
+          paintIcon(c,x-8*n*Math.cos(tilt),y-8*n*Math.sin(tilt),n,1,tilt,kind,color,travel)
+        }else if(kind==='roar'){
+          const n=k*(.76+.82*clamp(travel*3.4)),tilt=.12*Math.sin(tau*travel)
+          paintIcon(c,x-8*n*Math.cos(tilt),y-8*n*Math.sin(tilt),n,1,tilt,kind,color,travel)
+        }else if(kind==='wave'){
           c.strokeStyle=color
           c.lineWidth=z*.023
           for(let i=-1;i<=1;i++){
@@ -485,6 +976,7 @@ export function drawAttacks(c,paths,points,t,still=false){
       c.lineWidth=z*(p.kind==='crit'?.044:.027)
       c.strokeStyle=p.blocked?sky:p.kind==='crit'?gold:color
       c.beginPath();c.arc(bx,by,r,0,tau);c.stroke()
+      if(shape==='duang'&&!p.blocked)duang(c,{x:b.x,y:b.y-.41*z},rest,.28*z)
       if(origin&&!still){
         for(let i=0;i<6;i++){
           const theta=i*tau/6,dx=Math.cos(theta),dy=Math.sin(theta)

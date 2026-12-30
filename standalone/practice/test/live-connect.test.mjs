@@ -171,8 +171,8 @@ test('挂起的模块或图稿中途退出就结束等待，超时可重试，�
   }
 })
 
-test('五种模式从备战接入真实对局，等最后一帧画完才推进一次',async()=>{
-  for(const mode of ['tour','rush','daily','endless','studio']){
+test('六种单机模式从备战接入真实对局，等最后一帧画完才推进一次',async()=>{
+  for(const mode of ['tour','rush','daily','endless','studio','brawl']){
     const plan=step(start('wired',23,mode),'pick',0)
     const current=step(plan,'fight')
     const {live,host,renders,advance}=runtime()

@@ -122,14 +122,32 @@ test('普通屏按实战画布余量细绘字幕，持续慢帧撤采样后不�
 test('满能量除金色外也用更粗的能量条提示，起跳到出手后只看当时蓄能',async t=>{
   const {arena,draw}=monitor(t),score=scrimmage(3)
   await arena.prepare(score)
-  const {rects}=draw(score.at(.410))
+  const cast=score.beats[0].actions.find(a=>a.type==='cast')
+  const before=score.at(cast.release-.001),after=score.at(cast.release+.001)
+  // 其他人的普攻会同时充能。仅改变施法者的能量作对照，定位他在两帧各自的能量条。
+  function casterBar(ctx,rects){
+    const units=new Map(ctx.units)
+    units.set(cast.uid,{...units.get(cast.uid),mp:50})
+    const control=draw({...ctx,units}).rects
+    const changed=rects.filter((r,i)=>r.w!==control[i].w)
+    assert.equal(changed.length,1)
+    return changed[0]
+  }
+  const {rects}=draw(before)
   const charged=rects.filter(r=>r.color==='#ffdd67'&&r.y>60)
   const charging=rects.filter(r=>r.color==='#fff9ee'&&r.y>60&&r.w>0)
   assert.ok(charged.length&&charging.length)
   assert.ok(Math.min(...charged.map(r=>r.h))>Math.max(...charging.map(r=>r.h)))
-  const spent=draw(score.at(.64)).rects.filter(r=>r.color==='#ffdd67'&&r.y>60)
+  const full=casterBar(before,rects)
+  assert.ok(charged.includes(full))
+  const spentRects=draw(after).rects
+  const empty=casterBar(after,spentRects)
+  assert.equal(empty.color,'#fff9ee')
+  assert.equal(empty.w,0)
+  assert.ok(empty.h<full.h)
+  const spent=spentRects.filter(r=>r.color==='#ffdd67'&&r.y>60)
   assert.ok(spent.length<charged.length)
-  assert.deepEqual(draw(score.at(.410)).rects,rects)
+  assert.deepEqual(draw(before).rects,rects)
 })
 
 test('火花从头顶飞过不会抖动血条，真正的飞行物经过仍有避让',async t=>{

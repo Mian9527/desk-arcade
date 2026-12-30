@@ -26,7 +26,7 @@ function setup(seed=23){
   return {match,score,models,point,arena,motion,draw}
 }
 
-test('双队长的六次暴扣都螺旋两圈跃起，滑向首个目标转正定格，垂直扣中篮框后回原格',()=>{
+test('双队长的六次暴扣都蓄力直跳，向首个目标转正定格，垂直扣中篮框后回原格',()=>{
   const {score,models,point,arena,draw}=setup()
   for(const a of score.beats.flatMap(b=>b.actions).filter(a=>a.dunk)){
     const model=models.get(a.uid)
@@ -35,6 +35,8 @@ test('双队长的六次暴扣都螺旋两圈跃起，滑向首个目标转正�
     const from=point(a.from),to=point(a.to)
     assert.ok(Math.abs(rim.x-to.x)<1e-7&&Math.abs(rim.z-to.z)<.15)
     draw(a.rise)
+    assert.ok(model.scale.y<.9)
+    assert.ok(model.position.distanceTo(from)<1e-6)
     const q=model.quaternion.clone()
     let spin=0,drift=0
     for(let j=1;j<=80;j++){
@@ -43,8 +45,9 @@ test('双队长的六次暴扣都螺旋两圈跃起，滑向首个目标转正�
       spin+=q.angleTo(model.quaternion)
       q.copy(model.quaternion)
     }
-    assert.ok(spin>Math.PI*3.75&&spin<Math.PI*4.25)
+    assert.ok(spin<Math.PI/2)
     assert.ok(drift>.095)
+    assert.equal(model.scale.y,1)
     const apex=center()
     assert.ok(apex.y-rim.y>.8)
     assert.ok(model.getWorldDirection(new T.Vector3()).z>.99)
@@ -153,7 +156,7 @@ test('普通施法和合拍搭档转正后再放招，影流喵按两次斩击�
         spin+=model.quaternion.angleTo(previous)
         previous.copy(model.quaternion)
       }
-      assert.ok(spin>3.75*Math.PI)
+      assert.ok(spin<Math.PI/2)
       assert.ok(model.position.y>1)
       const apex=model.position.clone()
       draw(a.release)

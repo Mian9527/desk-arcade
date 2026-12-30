@@ -1,5 +1,5 @@
 // 所有道具都以一格为尺度现场绘制。人物保持静态，路径按棋盘在屏幕上的实际朝向计算。
-import { drawAttacks } from './flat.mjs'
+import {drawAttacks,dubWave,dubWord,duang,taiji} from './flat.mjs'
 const ink='#1d102d', white='#fffbe4', gold='#ffdb38', orange='#ff8131', mint='#7affce'
 const sky='#83ebff', berry='#fa4671', tau=Math.PI*2
 const colors={ball:orange,hatchBall:orange,egg:white,chick:gold,whip:gold,grill:orange,
@@ -261,6 +261,184 @@ function tag(c,p,t,z,full){
 }
 
 // 主招之外的普攻保留道具与轨迹。数字始终在格内顶部，给下方状态条留出空间。
+// 同一段配音在 2D 格子和 3D 立牌上按相同节拍演出。
+// 分瓜只在真实命中后展开，回血只跟随日志里的治疗事件。
+export function taijiScene(c,kind,a,b,targets,q,z){
+  if(!a||!b||q<=0||q>=1)return
+  const storm=kind==='taiBolt',rim=storm?'#be78ff':mint
+  const travel=clamp((q-.39)/.27),fade=clamp((1-q)/.22)
+  c.save()
+  c.globalAlpha*=fade
+  if(q<.43){
+    const u=clamp(q/.31)
+    if(storm){
+      const path=[b.x,b.y]
+      for(let i=1;i<=8;i++){
+        const f=u*i/8
+        path.push(b.x+(a.x-b.x)*f+(i===8?0:Math.sin(i*17+q*56)*z*.36),b.y+(a.y-b.y)*f)
+      }
+      line(c,'#7821cf',z*.26,...path);line(c,'#fbe5ff',z*.083,...path)
+    }else for(let i=0;i<8;i++){
+      const f=clamp(u*1.6-i*.085)
+      dot(c,b.x+(a.x-b.x)*f,b.y+(a.y-b.y)*f-z*Math.sin(Math.PI*f),z*.15,sky,white,z*.043)
+    }
+    taiji(c,a.x,a.y,z*u,q*tau,rim)
+  }
+  if(q>=.39)for(const [i,p] of targets.entries()){
+    const x=a.x+(p.x-a.x)*travel,y=a.y+(p.y-a.y)*travel-z*Math.sin(travel*Math.PI)*(i?-1:1)
+    const spin=(i?-1:1)*q*tau
+    if(storm){
+      const rays=[]
+      for(let j=0;j<=24;j++){
+        const angle=spin+j*tau/24,r=z*(j%2?1.03:1.47)
+        rays.push(x+Math.cos(angle)*r,y+Math.sin(angle)*r)
+      }
+      line(c,rim,z*.128,...rays)
+    }else{
+      for(let j=0;j<3;j++){
+        c.beginPath();c.ellipse(x,y+z*.53,z*(1+j*.42),z*(.44+j*.17),0,0,tau)
+        paint(c,null,j===1?white:rim,z*.075)
+      }
+    }
+    taiji(c,x,y,z*(.89+.24*travel),spin,rim)
+  }
+  c.restore()
+}
+
+export function stuntScene(c,kind,a,b,q,hits,z){
+  if(!a||!b||q<=0||q>=1)return
+  c.save()
+  c.globalAlpha*=clamp((1-q)*6)
+  if(kind==='foam'){
+    for(let i=0;i<14;i++){
+      const t=clamp((q-i*.021)*2.35)
+      if(!t)continue
+      const x=a.x+(b.x-a.x)*t+Math.sin(i*2.4)*z*t
+      const y=a.y+(b.y-a.y)*t-z*(1.1*Math.sin(t*Math.PI)+.55*Math.cos(i*3.1)*t)
+      const r=z*(.12+.14*Math.sin(i+q*5)**2)
+      dot(c,x,y,r,'#8feeffaa',white,z*.045)
+      dot(c,x-.31*r,y-.32*r,r*.22,white)
+    }
+    if(q>.35){
+      const wave=clamp((q-.35)/.33)
+      for(let i=-1;i<=1;i++){
+        c.save()
+        c.translate(b.x+i*.29*z,b.y-z*.58)
+        c.rotate(.25*i+.26*Math.sin(21*q))
+        c.scale(z*wave,z*wave)
+        c.beginPath();c.moveTo(-.26,.23)
+        c.quadraticCurveTo(-.38,-.32,.31,-.69)
+        c.quadraticCurveTo(.08,-.26,.31,.15)
+        c.closePath();paint(c,ink,gold,.045)
+        line(c,sky,.045,-.13,-.14,.04,-.23)
+        c.restore()
+      }
+    }
+    if(q>.52)for(const p of [a,b]){
+      dot(c,p.x,p.y,z*(1.2+.2*Math.sin(q*14)),null,gold,z*.065)
+      shine(c,p.x+z*.86,p.y-z*.7,z*.29,white)
+    }
+  }else{
+    c.save();c.translate(b.x-z*1.5,b.y-.54*z);c.scale(z,z)
+    c.fillStyle=ink;c.fillRect(-.85,-.34,1.7,1.03)
+    c.save();c.translate(-.85,-.34);c.rotate(-.52*(1-clamp(q*3)))
+    c.fillStyle=ink;c.fillRect(0,-.31,1.7,.32)
+    for(let i=0;i<4;i++)line(c,white,.12,.07+.4*i,-.05,.23+.4*i,-.26)
+    c.restore()
+    dubWord(c,{x:0,y:.19},hits.length>1?'第 2 条':'第 1 条',.43,white)
+    c.restore()
+    for(const hit of hits)duang(c,hit.p,hit.age,z*.88)
+  }
+  c.restore()
+}
+
+export function marketScene(c,kind,origin,fruit,healed,q,size){
+  if(!origin||q<=0||q>=1)return
+  c.save()
+  c.globalAlpha*=clamp((1-q)*7)
+  const tag=(value,color)=>dubWord(c,origin,value,size*.83,color,-.08)
+  if(kind==='split')tag(q<.58?'保熟吗？':'保熟！',q<.58?white:gold)
+  if(kind==='share')tag(healed.length?'开吃！':'生瓜蛋子！',mint)
+  if(kind==='weigh'){
+    c.save()
+    c.translate(origin.x,origin.y)
+    c.scale(size,size)
+    c.fillStyle=ink;c.fillRect(-1.23,-.86,2.46,.95)
+    c.fillStyle='#c6efff';c.fillRect(-1.4,-.04,2.8,.18)
+    dubWord(c,{x:0,y:-.4},q<.46?'15斤':'少秤！',.7,q<.46?mint:gold)
+    const drop=clamp((q-.43)*3.4)
+    c.translate(.84*drop,.32+drop*1.12)
+    c.rotate(drop*1.3)
+    line(c,berry,.25,-.29,-.16,-.29,.36,.29,.36,.29,-.16)
+    for(const x of [-.29,.29])line(c,white,.25,x,-.16,x,-.02)
+    c.restore()
+  }
+  for(const {p,age} of fruit){
+    if(!p||age<0||age>=1)continue
+    c.save()
+    c.translate(p.x,p.y)
+    c.globalAlpha*=clamp(2*(1-age))
+    if(kind==='split'||kind==='share'){
+      for(const k of [-1,1]){
+        c.save()
+        c.translate(k*size*(.28+age*.95),size*(age*age-.52*age))
+        c.rotate(-k*(1.57+age*1.7))
+        c.scale(size*.77,size*.77)
+        slice(c,age)
+        c.restore()
+      }
+    }else{
+      for(let i=0;i<3;i++)dot(c,0,0,size*(.25+.2*i+age*.72),null,i===1?gold:mint,size*.048)
+    }
+    c.restore()
+  }
+  for(const p of healed){
+    c.save();c.translate(p.x,p.y);c.scale(size*.64,size*.64);slice(c,q);c.restore()
+  }
+  c.restore()
+}
+
+export function dubScene(c,kind,t,singer,mate,targets,size){
+  if(!singer||t<=0||t>=1)return
+  const cyan='#5deaff',pink='#ff98cf',beat=Math.min(4,Math.floor(t*5))
+  const say=(p,text,color=cyan,k=1)=>{
+    if(p)dubWord(c,{x:p.x,y:p.y-size*(.22+.19*Math.sin(5*t*Math.PI)**2)},text,size*k,color,-.09)
+  }
+  c.save()
+  c.globalAlpha*=clamp((1-t)*8)
+  const dest=targets[0]
+  if(kind==='pitch'&&dest){
+    dubWave(c,singer,dest,clamp(t*1.5),size,cyan)
+    if(t<.42)say(singer,'我来配！',cyan,.84)
+    else say(dest,['啊','啊↗','啊↘','啊！'][Math.floor((t-.42)*6.8)],beat%2?pink:gold,1+.23*Math.sin(t*32))
+  }else if(kind==='rewind'){
+    for(const p of targets)say(p,'◀◀',cyan,.77+.19*Math.sin(18*t))
+  }else if(kind==='snap'){
+    const q=t*5-beat
+    say(singer,'啪！',q<.5?cyan:pink,.88+.34*Math.sin(q*Math.PI))
+    if(mate)dubWave(c,mate,singer,q,size,pink)
+  }else if(kind==='whistle'){
+    if(mate&&t<.36)say(mate,'嘀！',gold)
+    else{
+      say(singer,'嘀嘀！')
+      for(const p of targets)dubWave(c,singer,p,clamp((t-.36)*2.5),size,cyan)
+    }
+  }else if(kind==='knock'){
+    if(t<.4)say(mate,'咚！',mint)
+    else if(dest){
+      dubWave(c,singer,dest,clamp((t-.4)*3),size,mint)
+      say(singer,t<.65?'咚——':'熟了！',gold)
+    }
+  }else if(kind==='stereo'&&mate){
+    const [left,right]=singer.x<=mate.x?[singer,mate]:[mate,singer]
+    const side=Math.floor(t*4)%2
+    say(left,'L 啊',cyan,side?.62:1.06)
+    say(right,'R 哈',pink,side?1.06:.62)
+    dubWave(c,side?right:left,side?left:right,t*4%1,size,side?pink:cyan)
+  }
+  c.restore()
+}
+
 export function drawBeat(c,plan,points,t){
   const {main,marks,trails,labels,full,still,motif}=plan
   const origin=points[main.origin]
@@ -294,12 +472,33 @@ export function drawBeat(c,plan,points,t){
     bracket(c,b,target.damage||target.stun?gold:sky,false,z)
   }
   const partner=points[main.partner]
-  if(!still&&['voice','screen','band','scan'].includes(motif)){
+  const market=main.type==='skill'&&main.moveId===6?'split':main.type==='cue'&&main.face===6?'share':
+    motif==='scan'?'weigh':main.title==='听声辨瓜'?'tap':null
+  if(market&&!still){
+    const fruit=main.events.filter(e=>e.type==='melon').map((e,i)=>({p:points[e.to],age:(t-.61-.085*i)/.33}))
+    const healed=t<.61?[]:marks.filter(m=>m.heal).map(m=>points[m.pos]).filter(Boolean)
+    marketScene(c,market,{x:origin.x,y:origin.y-z*.48},fruit,healed,t,z*.32)
+  }
+  const dub=({我来给你配音:'pitch',再来一遍:'rewind',五连复读:'snap',哨声循环:'whistle',听声辨瓜:'knock',左右声道:'stereo'})[main.title]
+  if(!still&&(motif==='taiBolt'||motif==='taiSpring')){
+    const kind=motif==='taiBolt'?'bolt':'shield'
+    const targets=main.events.filter(e=>e.type===kind).map(e=>points[e.to]).filter(Boolean)
+    taijiScene(c,motif,origin,partner,targets,t,z*.26)
+  }else if(!still&&(motif==='foam'||motif==='retake')){
+    const hits=main.events.filter(e=>e.type==='burst'&&e.source===main.source)
+      .map((e,i)=>({p:points[e.to],age:(t-.46-.24*i)/.23})).filter(h=>h.age>=0)
+    stuntScene(c,motif,origin,partner,t,hits,z*.31)
+  }else if(!still&&dub){
+    const upper=p=>p&&({x:p.x,y:p.y-.31*z})
+    const lead=main.mate===5?partner:origin
+    const targets=marks.filter(m=>dub==='rewind'||m.side!==main.side).map(m=>upper(points[m.pos])).filter(Boolean)
+    dubScene(c,dub,t,upper(lead),upper(lead===origin?partner:origin),targets,z*.32)
+  }else if(!still&&['voice','screen','band','scan'].includes(motif)){
     const tv=motif==='screen',p=tv&&partner?partner:origin
     if(tv)line(c,sky,.04*z,origin.x,origin.y,p.x,p.y)
     const label=tv?'¥1999':motif==='band'?'免费送！':motif==='scan'?'保熟吗？':t<.22?'ARE':t<.42?'U':'OK!'
     c.save();c.fillStyle=gold;c.textAlign='center';c.font='900 '+z*.32+'px sans-serif'
-    c.fillText(label,p.x,p.y-z*.42)
+    if(!market)c.fillText(label,p.x,p.y-z*.42)
     c.restore()
     if(motif==='band')dot(c,p.x,p.y,z*(.16+1.5*t),null,mint,z*.04)
     for(const [i,target] of marks.slice(0,3).entries()){

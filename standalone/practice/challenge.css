@@ -44,22 +44,6 @@
   .setup .floorEntry {order:1}
 }
 
-.secretLead {text-align:center;color:var(--gold);margin-block-end:1rem}
-.secretShelf {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0;
-  inline-size:min(72rem,100%);margin:auto;gap:1rem
-}
-.secretShelf li {display:flex;gap:1rem;align-items:center;min-block-size:7.5rem}
-.secretShelf :is(.face,.mystery) {flex:none;inline-size:5.2rem;aspect-ratio:1;border-radius:.6rem;border:var(--line)}
-.secretShelf .mystery {
-  display:grid;place-items:center;
-  background:repeating-conic-gradient(from 4deg,#ffffff0c 0 8deg,transparent 8deg 16deg),#452555;
-  color:var(--gold);transform:rotate(-4deg)
-}
-.secretShelf .mystery .ic {font-size:1.85rem}
-.secretShelf p {margin-block-start:.4rem;font-size:.94rem}
-@media(max-width:800px){.secretShelf {grid-template-columns:1fr}}
-
 .results:has(.secretScene) {padding-block:1rem}
 .summary:has(.secretScene) {gap:.75rem}
 .secretScene {

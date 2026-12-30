@@ -20,6 +20,8 @@
   border:var(--line);border-radius:.44rem;min-height:44px;cursor:pointer;min-width:0;width:100%}
 .stop select:focus-visible,.stop .depart:focus-visible{outline:3px solid #8244ab!important;outline-offset:2px}
 .stop select:disabled{cursor:default;opacity:.8}
+.hairTiers{text-align:left;font-size:.8rem;margin-bottom:-.3rem}
+.stop[data-stop="12"] small{white-space:pre-line;text-align:left;font-size:.83rem;line-height:1.55}
 .stop small{color:#633279;line-height:1.4;text-wrap:pretty}
 .depart{background:var(--accent);border:3px solid var(--ink);min-height:44px}
 .stop .depart:disabled:not(.cell){background:#dbd0de;color:#523d54;opacity:1;border-color:#967999}

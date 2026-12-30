@@ -56,7 +56,7 @@ test('极速出道种子 6：练至六个月后继承只因引力，同阵容换
   assert.equal(s.fusion.move,0)
   s=step(step(s,'deploy',[2,27]),'deploy',[1,19])
   const result=({fight,hp,score})=>[fight.won,fight.beat,hp,score]
-  assert.deepEqual(result(finish(s)),[false,30,71,50])
+  assert.deepEqual(result(finish(s)),[false,27,71,50])
   assert.deepEqual(result(finish(step(s,'switchMove',[17,0]))),[true,24,93,497])
 })
 

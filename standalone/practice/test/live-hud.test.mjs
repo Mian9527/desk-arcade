@@ -59,14 +59,14 @@ function trial(...args){
 test('暴扣还没起跳就亮招式、阵营和对手，暂停和极简模式保留，收势后撤下',()=>{
   const {draw}=screen(),{score,action}=trial(0)
   const start=draw(score.at(action.start))
-  assert.match(start,/只因引力.*螺旋暴扣/)
+  assert.match(start,/只因引力.*蓄力爆扣/)
   assert.match(start,/我方绝招.*篮球练习生.*→.*熊猫教头/)
   assert.equal(draw(score.at(action.rise,true),{paused:true}),start)
-  assert.doesNotMatch(draw(score.at(action.finish)),/螺旋暴扣/)
+  assert.doesNotMatch(draw(score.at(action.finish)),/蓄力爆扣/)
   assert.equal(draw(score.at(action.start)),start)
 })
 
-test('42 个绝招、15 种救场和 34 组合拍逐一提示，治疗、召唤、复活不会误指向敌人',()=>{
+test('42 个绝招、15 种救场和 38 组合拍逐一提示，治疗、召唤、复活不会误指向敌人',()=>{
   const {draw}=screen()
   function announce(...args){
     const {score,action}=trial(...args)
@@ -295,11 +295,13 @@ test('第三拍暴扣和独立试招中，血条、状态角标和浮字让出�
 })
 
 test('近端暴扣的篮筐放大并下压时，命中数字留在筐外',()=>{
-  let s=step(step(step(start('dunk-near',25,'studio'),'pick',0),'setBoss',1),'fight')
-  for(let i=0;i<22;i++)s=step(s,'tick')
+  let s=step(step(step(start('dunk-near',689,'studio'),'pick',0),'setBoss',1),'fight')
+  for(let i=0;i<13;i++)s=step(s,'tick')
   const score=createLiveScore(s,step(s,'tick'))
+  const dunk=score.beats[0].actions.find(a=>a.dunk&&!a.side)
+  assert.equal(dunk.to,44)
   const at=court(score,2494,1316)
-  const {arena,floating}=at(1.416)
+  const {arena,floating}=at(dunk.impact+.04)
   const rim=footprint(arena,'dunk-rim')
   assert.ok(floating.length)
   for(const {value,x,y,zoom} of floating){
@@ -329,4 +331,18 @@ test('试招小窗的出招说明不低于 12 像素，大画布不超过 370 �
   assert.ok(Math.min(...sizes)>=12)
   draw(score.at(action.rise),{width:3840,height:2160})
   assert.ok(canvas.width*canvas.height<=3700000)
+})
+
+test('3D 实战按穿戴顺序从装备图集绘制散件和成装',t=>{
+  const s=plan(),u=s.squad[0]
+  u.gear=[0,11]
+  const actor={visible:true,position:new T.Vector3(),scale:{y:1},userData:{height:1}}
+  const {canvas,draw}=screen({models:new Map([[u.uid,actor]]),project:v=>({x:490,y:600-v.y*180,visible:true})})
+  const images=[]
+  const previous=globalThis.Image
+  t.after(()=>{if(previous)globalThis.Image=previous;else delete globalThis.Image})
+  globalThis.Image=class{complete=true;naturalWidth=1664}
+  canvas.getContext().drawImage=(img,x,y,w,h)=>images.push([img.src,x,y,w,h])
+  draw(createLiveScore(s,step(s,'fight')).at(0))
+  assert.deepEqual(images,[['art/book-gear-0.webp',0,0,416,416],['art/book-gear-0.webp',1248,832,416,416]])
 })

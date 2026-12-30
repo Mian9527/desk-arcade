@@ -261,7 +261,8 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   res.setHeader('Content-Type',mime[file.ext]);
   res.setHeader('Cache-Control',immutable?'private, max-age=31536000, immutable':'private, no-cache');
   const replay=resource.endsWith('/seat-replay.html');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+(replay?'':socketOrigin)+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(replay||resource.endsWith('/shared.html')?"'self'":"'none'")+"; form-action 'self'");
+  const practiceMedia=resource==='/practice/index.html'?"media-src 'self' blob:; ":"";
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; "+practiceMedia+"connect-src 'self' "+(replay?'':socketOrigin)+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(replay||resource.endsWith('/shared.html')?"'self'":"'none'")+"; form-action 'self'");
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');

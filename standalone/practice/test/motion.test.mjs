@@ -77,7 +77,7 @@ test('读谱人指挥两次再发射，单颗音符沿两段跳线抵达命中�
   assert.ok(frame(.24).hand.rz>frame(.32).hand.rz+.4)
   assert.equal(frame(.31).shot,null)
   const {hand,shot}=frame(.32)
-  assert.ok(Math.abs(Math.hypot(shot.x-hand.x,shot.y-hand.y)-.48)<.01)
+  assert.deepEqual([shot.x,shot.y],[0,0])
   const trough=frame(.46).shot.y
   assert.ok(frame(.39).shot.y>trough+.1&&frame(.53).shot.y>trough+.1)
   assert.equal(frame(.6).shot.x,2.4)
@@ -93,14 +93,14 @@ test('大小立牌用各自器械的实际尖端接敌和发射，斜线够及�
   }
 })
 
-test('双拳交替出电，竖牌短暂停顿，拳套过线抬高，梯子平移，钻头先旋再钻，合钳交错',()=>{
+test('双拳交替出电，竖牌短暂停顿，拳套过线抬高，橙龙收拳前冲，钻头先旋再钻，合钳交错',()=>{
   const at=(id,t)=>sampleMotion({id,melee:true},t,.7).hand
   assert.deepEqual([0,1].map(i=>punchReach(i,.333)),[1,0])
   assert.deepEqual([0,1].map(i=>punchReach(i,.6)),[0,1])
   assert.deepEqual([0,1].map(i=>punchReach(i,.8)),[0,0])
   assert.deepEqual(at(9,.24),at(9,.38))
   assert.ok(at(25,.68).y>.1)
-  assert.ok(at(8,.25).z>at(8,.49).z+.1)
+  assert.ok(at(8,.25).x<0&&at(8,.5).x>at(8,.25).x+.13)
   assert.ok(at(17,.25).rx>Math.PI && at(17,.25).x<0)
   assert.ok(at(15,.46).ry*at(15,.53).ry<0)
 })

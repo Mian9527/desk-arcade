@@ -23,7 +23,7 @@ test('球场四角和中线落在 8×6 棋格中心，镜头投影在桌面上�
   assert.ok(Math.abs(updated.y-4*corner.y/3)<.01)
 })
 
-test('顶格立牌螺旋到最高点时头顶和篮筐避开转播栏，返场后无镜头漂移',()=>{
+test('顶格立牌跃至最高点时头顶和篮筐避开转播栏，返场后无镜头漂移',()=>{
   const view=arenaView(T)
   view.resize(1920,1080)
   const corner=new T.Vector3(4.25,-.25,3.27)

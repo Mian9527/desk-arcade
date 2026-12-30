@@ -1,4 +1,4 @@
-import {heroes, rand, take, standing} from './roster.mjs'
+import {heroes, traitText, rand, take, standing} from './roster.mjs'
 import {roomFor} from './growth.mjs'
 import {gear,recipe} from './gear.mjs'
 export const spots=[
@@ -50,7 +50,9 @@ export function routeOptions(s,k){
   if(k!==12)return []
   return s.squad.map(u=>{
     const h=heroes[u.id]
-    return {value:u.uid,label:h.name+' #'+u.uid+' · '+(u.hair||h.tags.at(-1))+'→'+haircut(u),disabled:s.gold<2}
+    const from=u.hair||h.tags.at(-1),to=haircut(u)
+    const detail='换出 · '+from+'　'+traitText[from]+'\n换入 · '+to+'　'+traitText[to]
+    return {value:u.uid,label:h.name+' #'+u.uid+' · '+from+'→'+to,disabled:s.gold<2,detail}
   })
 }
 export function routeBlock(s,k,value){

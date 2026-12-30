@@ -12,29 +12,27 @@ export function dunkRim(arena,action){
   return rim
 }
 
-function spin(model,a,t){
-  const {side,baseYaw}=model.userData
-  const dir=side?-1:1
-  const wind=.24*smooth(ramp(t,a.start,a.rise))
-  const turn=smooth(ramp(t,a.rise,a.peak))
-  model.rotation.y=mix(baseYaw-dir*wind,dir*circle*2,turn)
-  if(t>=a.peak)model.rotation.y=baseYaw*smooth(ramp(t,a.returnAt,a.finish))
-  return turn
+// 蓄力时重心下压，蹬地后恢复原比例。只调正面朝向，不绕轴旋转。
+function charge(model,a,t){
+  const up=ramp(t,a.rise,a.peak)
+  const load=smooth(ramp(t,a.start,a.rise))*(1-smooth(ramp(up,0,.32)))
+  const dir=model.userData.side?-1:1
+  model.scale.set(1+.045*load,1-(a.dunk?.18:.10)*load,1)
+  model.rotation.z=.10*dir*load
+  model.rotation.y=model.userData.baseYaw*(1-smooth(up)+smooth(ramp(t,a.returnAt,a.finish)))
+  return up
 }
 
-// 绕起跳点盘升，先脱离其他立牌的高度，再向篮框滑行。顶点与下砸共用一条垂线。
+// 起跳直接冲向首个目标，球心与篮筐对齐后垂直下砸。
 function dunk(model,a,t,from,rim){
-  const turn=spin(model,a,t)
+  const up=charge(model,a,t)
   const [x,y,z]=model.userData.ball
-  const up=ramp(t,a.rise,a.peak)
-  const slide=smooth(ramp(up,.38,1))
-  const reach=.17*pulse(ramp(up,0,.72))
-  const arc=turn*2*circle
+  const slide=smooth(up)
   const right=rim.x-x,front=rim.z-z
   const hit=rim.y-y
   const p=model.position
-  p.x=mix(from.x,right,slide)+reach*Math.cos(arc)
-  p.z=mix(from.z,front,slide)+reach*Math.sin(arc)
+  p.x=mix(from.x,right,slide)
+  p.z=mix(from.z,front,slide)
   const strike=ramp(t,a.release,a.impact)
   p.y=mix(2.15*up*(2-up),hit,strike*strike)
   if(t>=a.impact){
@@ -50,8 +48,7 @@ function dunk(model,a,t,from,rim){
 }
 
 function launch(model,a,t,cells){
-  spin(model,a,t)
-  const up=ramp(t,a.rise,a.peak)
+  const up=charge(model,a,t)
   const down=ramp(t,a.returnAt,a.finish)
   const jump=a.jump??(a.moveId===37)
   const height=jump?1.27:1.03
@@ -85,6 +82,22 @@ function stride(model,a,t,cells){
     model.position.y=(a.leap?1.45:.065)*pulse(u)
     model.rotation.y+=.18*dx/distance*pulse(u)
   }else if(a.type==='attack'){
+    if(model.userData.strike?.shape==='eggshell'){
+      // 头壳随身体到达接触点。以命中帧分段，倒放和连击都从当前时间直接求姿态。
+      const q=ramp(t,a.start,a.impact),r=ramp(t,a.impact,a.finish)
+      const load=smooth(ramp(q,0,.42))*(1-smooth(ramp(q,.42,.84)))
+      const rush=smooth(ramp(q,.44,1))*(1-smooth(ramp(r,0,.64)))
+      const spring=pulse(ramp(r,.38,1))
+      const lean=.28*load+.79*rush-.15*spring
+      const reach=-.102*load+Math.max(0,distance-.72)*rush-.068*spring
+      model.position.x+=reach*dx/distance
+      model.position.z+=reach*dz/distance
+      model.position.y+=.044*load+.16*rush+.091*spring
+      model.rotation.z-=lean*dx/distance
+      model.rotation.x+=lean*dz/distance
+      model.scale.y*=1-.14*load
+      return
+    }
     const u=ramp(t,a.start,a.finish)
     const press=(a.mode==='melee'?.112:.06)*pulse(ramp(u,.09,.94))-.039*pulse(ramp(u,0,.24))
     model.position.x+=press*dx/distance
@@ -93,7 +106,81 @@ function stride(model,a,t,cells){
     model.rotation.y+=.16*dx/distance*pulse(u)
     model.rotation.z-=.067*dx/distance*pulse(u)
     // 话筒和篮球在原画上，蓄力及送出由立牌带动，发射后平稳收回。
-    if(model.userData.id===3){
+    const w=model.userData.strike
+    if(model.userData.gesture){
+      const q=ramp(t,a.start,a.impact),rest=ramp(t,a.impact,a.finish)
+      const [reach,lift,lean,turn]=model.userData.gesture(w.shape,q,rest)
+      model.position.x+=reach*dx/distance
+      model.position.z+=reach*dz/distance
+      model.position.y+=lift
+      model.rotation.z-=lean*dx/distance
+      model.rotation.x+=lean*dz/distance
+      model.rotation.y+=turn*(dx<0?-1:1)
+    }else if(w?.shape==='silk'){
+      const q=ramp(t,a.start,a.impact),dir=dx<0?-1:1
+      model.rotation.y+=dir*(circle*smooth(ramp(q,.12,.54))-.32*pulse(ramp(q,0,.18)))
+      model.position.y+=.084*pulse(ramp(q,.12,.62))
+    }else if(w?.shape==='sword'){
+      const q=ramp(t,a.start,a.impact),r=ramp(t,a.impact,a.finish)
+      model.position.y+=.095*smooth(ramp(q,0,.3))*(1-smooth(r))
+      model.rotation.z-=.08*pulse(ramp(q,.8,1))*dx/distance
+    }else if(w?.shape==='drill'){
+      const q=ramp(t,a.start,a.impact),r=ramp(t,a.impact,a.finish)
+      const recoil=smooth(ramp(q,.76,1))*(1-smooth(ramp(r,0,.42)))
+      model.position.y+=.113*smooth(ramp(q,0,.52))*(1-smooth(ramp(r,.22,1)))
+      model.position.x-=.15*recoil*dx/distance
+      model.position.z-=.15*recoil*dz/distance
+      model.rotation.z+=.12*recoil*dx/distance
+    }else if(w?.shape==='comb'){
+      const q=ramp(t,a.start,a.impact),r=ramp(t,a.impact,a.finish)
+      const toss=pulse(ramp(q,.14,.6))-.66*pulse(ramp(q,0,.2))
+      model.rotation.z-=.23*toss*dx/distance
+      model.rotation.x+=.23*toss*dz/distance
+      model.position.y+=.048*toss+.043*pulse(ramp(r,.7,1))
+    }else if(w?.shape==='claw'){
+      const q=ramp(t,a.start,a.impact)+.5*ramp(t,a.impact,a.finish)
+      const left=pulse(ramp(q,.16,.8)),right=pulse(ramp(q,.7,1.32))
+      model.rotation.y+=.26*(left-right)*dx/distance
+      model.rotation.z-=.11*(left+right)*dx/distance
+      model.position.x+=.16*(left+right)*dx/distance
+      model.position.z+=.16*(left+right)*dz/distance
+    }else if(w?.id>=9){
+      const q=ramp(t,a.start,a.impact),back=1-smooth(ramp(t,a.impact,a.finish))
+      const wind=pulse(ramp(q,0,.5)),push=smooth(ramp(q,.4,1))*back
+      const low=['weight','bulldozer','glove'].includes(w.shape)
+      const turn=['rake','halberd','barbell','scissors','sickle'].includes(w.shape)
+      const reach=w.melee?.146*push-.073*wind:.083*wind-.048*push
+      model.position.x+=reach*dx/distance
+      model.position.z+=reach*dz/distance
+      model.position.y+=low?.105*wind:.04*push
+      model.rotation.y+=(turn?.49:.12)*(push-wind)*dx/distance
+      model.rotation.z-=(w.melee?.19:.085)*(push-wind)*dx/distance
+      model.rotation.x+=reach*dz/distance
+    }else if(model.userData.id===8){
+      const load=pulse(ramp(t,a.start,a.release)),strike=pulse(ramp(t,a.release,a.finish))
+      const reach=.235*strike-.105*load
+      model.rotation.z-=reach*dx/distance
+      model.rotation.y+=.24*(strike-load)
+      model.position.x+=reach*dx/distance
+      model.position.z+=reach*dz/distance
+    }else if(model.userData.id===7){
+      const breath=pulse(ramp(t,a.start,a.release)),call=pulse(ramp(t,a.release,a.finish))
+      model.rotation.z+=(.115*breath-.145*call)*dx/distance
+      model.rotation.x-=(.115*breath-.145*call)*dz/distance
+      model.position.y+=.061*breath+.022*call
+      model.position.x+=.093*dx/distance*call
+      model.position.z+=.093*dz/distance*call
+    }else if(model.userData.id===6){
+      const q=ramp(t,a.start,a.impact)
+      const spit=pulse(ramp(q,.22,.68))-.5*pulse(ramp(q,0,.29))
+      model.rotation.z-=.12*dx/distance*spit
+      model.position.x+=.10*dx/distance*spit
+      model.position.z+=.10*dz/distance*spit
+    }else if(model.userData.id===5){
+      const lean=pulse(ramp(t,a.start,a.impact))
+      model.rotation.z-=.12*dx/distance*lean
+      model.position.y+=.042*lean
+    }else if(model.userData.id===3){
       const v=ramp(t,a.start,a.impact)
       const first=pulse(ramp(v,.13,.7)),second=pulse(ramp(u,.35,.97))
       model.rotation.y+=.175*(second-first)

@@ -29,4 +29,14 @@ function readAssets(files=require('./manifest.json'),shared=office){
   }
   return assets
 }
-module.exports={readAssets}
+// 联机入口只供独立服务使用。街机服务和离线导出仍按原清单读取单机资源。
+function readOnlineAssets(){
+  const styles=['online.css','arena.css']
+  const assets=readAssets([...require('./manifest.json'),'online.mjs','arena.mjs',...styles])
+  const html=assets.get('index.html').toString('utf8')
+    .replace('<html ','<html data-online="./online.mjs" ')
+    .replace('</head>',styles.map(name=>`  <link rel="stylesheet" href="${name}">\n`).join('')+'</head>')
+  assets.set('index.html',Buffer.from(html))
+  return assets
+}
+module.exports={readAssets,readOnlineAssets}

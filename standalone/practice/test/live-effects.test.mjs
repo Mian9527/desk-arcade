@@ -55,7 +55,7 @@ test('临时赛制只预告真实落点，主持人不会替一号队员放招',
   assert.equal(ends.length,2)
   for(const reduced of [false,true]){
     draw((a.rise+a.peak)/2,reduced)
-    assert.equal(root.getObjectByName('spin-trails').visible,false)
+    assert.equal(root.getObjectByName('power-lines').visible,false)
     const rings=positions(root.getObjectByName('target-rings'))
     for(const p of ends)assert.ok(rings.some(q=>q.distanceTo(p)<.5))
     assert.ok(rings.every(q=>ends.some(p=>q.distanceTo(p)<.5)))

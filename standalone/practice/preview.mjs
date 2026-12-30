@@ -88,7 +88,8 @@ export function preview(sheet,showSheet,id,kind,pairId,mute,view,live,loop=true)
   if(!court)return start(flat)
   // 选人、图鉴与对局互斥。借用同一台播放器，首帧可见后再开始计时。
   const host=panel.querySelector('.sampleStage')
-  return live.show(host,take.before,take.after,{mute,detail:'focus',speed:kind==='attack'?.46:.68,paused:true,
+  const attackSpeed=[18,19,31].includes(id)?.21:id===17||id>=20?.29:.46
+  return live.show(host,take.before,take.after,{mute,detail:'focus',speed:kind==='attack'?attackSpeed:.68,paused:true,
     onProject(){
       if(host.dataset.live)return
       host.dataset.live='ready'

@@ -169,7 +169,7 @@ export function createDunk(T,arena,root){
     if(!rims.has(a))rims.set(a,dunkRim(arena,a))
     const center=rims.get(a)
     hoop.position.copy(center)
-    const appear=ease(ramp(t,a.rise+.12,a.peak-.16))
+    const appear=ease(ramp(t,a.start+.10,a.rise+.08))
     const close=ease(ramp(t,a.returnAt+.02,a.finish-.066))
     hoop.scale.setScalar(appear*(1-close))
     hoop.visible=hoop.scale.x>.0001
@@ -192,7 +192,7 @@ export function createDunk(T,arena,root){
     const radius=dunkRadius-.022*(1-ease(ramp(t,a.peak-.16,a.release)))
     ball.scale.setScalar(radius*(1-ease(ramp(fall,.68,1))))
     ball.rotation.set(-.36+.55*fall,.23,-.25+tau*(ramp(t,a.rise,a.peak)-fall*.46))
-    glow(ball.position,(.39+.38*ease(ramp(t,a.rise,a.peak)))*(1-fall))
+    glow(ball.position,(.39+.38*ease(ramp(t,a.start,a.rise)))*(1-fall))
     return clamp
   }
 }

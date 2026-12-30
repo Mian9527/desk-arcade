@@ -76,7 +76,7 @@ test('鸡皇使用只因引力，三次命中全部记入出手人，立绘和�
 
 test('换招后 2D 图案和弹幕、3D 扣篮与提醒均跟随出招记录',()=>{
   for(const [id,moveId,name,title,motif] of [
-    [1,0,'鸡皇','只因引力 · 螺旋暴扣','ball'],
+    [1,0,'鸡皇','只因引力 · 蓄力爆扣','ball'],
     [0,1,'篮球练习生','御鸡出征','chick']
   ]){
     const {before,after}=switchCast(id,moveId)

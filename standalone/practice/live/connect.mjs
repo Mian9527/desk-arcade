@@ -93,9 +93,9 @@ export function connectLive({load=()=>import('./view.mjs'),urls,onProject,onPain
     if(clip)Object.assign(clip.options,options)
     arm(clip&&player?.update(options))
   }
-  function onFrame(ctx,previousTime){
+  function onFrame(ctx,previousTime,speed){
     if(!clip)return
-    playFrame(sound,clip,ctx,previousTime)
+    playFrame(sound,clip,ctx,previousTime,speed)
     if(ctx.time===ctx.duration){
       clip.done=true
       arm(ctx)
@@ -182,12 +182,31 @@ export function connectLive({load=()=>import('./view.mjs'),urls,onProject,onPain
 }
 
 // 每一段只消费新跨过的标记。多段伤害按画面合并，同一记暴扣只有一次落筐声。
-function playFrame(sound,clip,{sheet,time},previous){
-  const {speed=1,mute,paused}=clip.options
+function playFrame(sound,clip,{sheet,time},previous,speed=clip.options.speed??1){
+  const {mute,paused}=clip.options
   if(mute||paused)return
   const crossed=t=>t>previous&&t<=time
   for(const a of sheet.actions){
     const ms=(a.finish-a.start)*1000/speed
+    if(a.type==='attack'&&a.id===50&&crossed(a.start+.45*(a.impact-a.start)))sound('chime',false)
+    if(a.type==='attack'&&a.id===8&&a.fx[0].n>0&&crossed(a.impact))sound('duang',false)
+    if(a.stunt==='retake')for(const [i,e] of a.fx.entries()){
+      if(e.type==='burst'&&e.source===a.uid&&crossed(a.at[i]))sound('duang',false)
+    }
+    if(a.type==='attack'&&a.id===7&&crossed(a.start+(a.impact-a.start)*23/60))sound('roar',false)
+    if(a.type==='attack'&&a.id===6&&crossed(a.release))sound('spit',false)
+    if(a.market==='weigh'&&crossed(a.release))sound('coin',false)
+    if((a.market==='split'||a.market==='share')&&crossed(a.impact))sound('crackMelon',false)
+    if(a.type==='attack'&&a.id===5){
+      if(crossed(a.release))sound('dub',false)
+      if(crossed(a.impact)&&a.fx[0].n>0)sound('dubReply',false)
+    }
+    if(a.dub==='snap'){
+      for(let i=1;i<a.fx.length;i++)if(a.fx[i].source===a.speaker&&a.fx[i].type==='bolt'&&crossed(a.at[i]))sound('dubSnap',false)
+    }else if(a.dub){
+      if(crossed(a.release))sound(a.dub,false)
+      if(a.dub==='pitch'&&crossed(a.impact))sound('dubReply',false)
+    }
     if(a.type==='cast'&&crossed(a.dunk?a.rise:a.start))sound('skill',false)
     if((a.type==='duet'||a.type==='cue'||a.type==='twist')&&crossed(a.start))
       sound(a.type,false,accent(a.fx),ms)

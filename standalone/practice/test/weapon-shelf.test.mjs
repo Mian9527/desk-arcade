@@ -6,15 +6,18 @@ import {weapons} from '../weapons.mjs'
 
 test('武器图鉴为每位队员、首领和召唤物各显示一件对应武器，试招按钮仍有可访问名称',()=>{
   const shelf=album({tab:6,earned:new Set()})
-  const cards=Array.from(shelf.matchAll(/<button\b[^>]*data-act="attack:(\d+)"[^>]*>.*?<\/button>/gs))
+  const cards=Array.from(shelf.matchAll(/<button\b[^>]*data-act="entry:(\d+)"[^>]*>.*?<\/button>/gs))
   assert.equal(cards.length,58)
-  for(const [index,[html,id]] of cards.entries()){
+  for(const [index,[card,id]] of cards.entries()){
     assert.equal(Number(id),index)
+    assert.ok(card.includes('data-weapon-icon="'+id+'"'))
+    const html=album({tab:6,entry:index,earned:new Set()}).split('<aside')[1]
+    assert.ok(html.includes('data-act="attack:'+id+'"'))
     assert.ok(html.includes('aria-label="'+owners[index].name+' · '+weapons[index].name+' · 试普攻"'))
     assert.ok(html.includes('class="face '))
     assert.ok(html.includes('data-weapon-icon="'+id+'"'),owners[index].name)
-    assert.equal((html.match(/<canvas\b/g)||[]).length,1)
-    assert.match(html,/<canvas\b[^>]*aria-hidden="true"/)
+    assert.equal((html.match(/class="bookSprite"/g)||[]).length,1)
+    assert.match(html,/<span class="bookSprite" aria-hidden="true"/)
   }
   assert.ok(!album({tab:1,earned:new Set()}).includes('data-weapon-icon'))
 })

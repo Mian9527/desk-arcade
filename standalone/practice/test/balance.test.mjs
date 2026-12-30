@@ -76,10 +76,12 @@ test('进阶第四月重拍，队长换上橙格能翻盘，卸下压哨绝杀�
     if(state.month===4&&state.phase==='result')lost=state
   }
   assert.equal(lost.fight.won,false)
-  const plan=step(lost,'retake')
-  assert.deepEqual(plan.rival,lost.rival)
-  assert.deepEqual(plan.shop,lost.shop)
-  assert.equal(plan.seed,lost.beforeFight.seed)
+  const retake=step(lost,'retake')
+  assert.deepEqual(retake.rival,lost.rival)
+  assert.deepEqual(retake.shop,lost.shop)
+  assert.equal(retake.seed,lost.beforeFight.seed)
+  // 对面二星熊猫教头削盾后，原阵容换位就能赢。四组对照统一让双马尾下移一格。
+  const plan=step(retake,'move',[25,33])
   const captain=plan.squad.find(u=>u.captain)
   const spot=plan.rival.spots[0]
   const swapped=step(plan,'move',[captain.pos,spot])
@@ -88,6 +90,7 @@ test('进阶第四月重拍，队长换上橙格能翻盘，卸下压哨绝杀�
     while(b.phase==='battle')b=step(b,rescue&&b.fight.beat===4&&b.fight.cues?'cue':'tick')
     return b.fight.won
   }
+  assert.equal(play(retake,true),false)
   assert.equal(play(plan,true),false)
   assert.equal(play(swapped,true),true)
   assert.equal(play(swapped,false),false)

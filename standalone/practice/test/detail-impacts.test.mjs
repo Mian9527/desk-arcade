@@ -170,7 +170,7 @@ test('篮球绝招从起跳双色边到弧线拖尾连续过渡，拖尾不跨�
   caster.position.copy(arena.point(a.from))
   caster.position.y=.78
   arena.models.set(a.uid,caster)
-  const coil=arena.scene.getObjectByName('spin-trails')
+  const coil=arena.scene.getObjectByName('power-lines')
   draw(score.at((a.rise+a.peak)*.5))
   const g=coil.geometry
   const colors=new Set()

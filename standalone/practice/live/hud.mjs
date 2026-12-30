@@ -1,7 +1,11 @@
+import {iconFrame} from '../icon-atlas.mjs'
 import {actor} from '../rivals.mjs'
 import {heroes} from '../roster.mjs'
 import {dunkRim} from '../showcase3d/arena/motion.mjs'
-import {drawEight} from '../bursts.mjs'
+import {drawEight,dubScene,marketScene,stuntScene,taijiScene} from '../bursts.mjs'
+import {followVoice,puff,strike,duang,wingBurst,flyingSword,peonyDance} from '../flat.mjs'
+import {accent,bento} from '../attack-art.mjs'
+import {weapons,weapon,armId} from '../weapons.mjs'
 
 const ink='#100e2a',gold='#ffdd67',white='#fff9ee'
 const sides=['#56eeff','#ff896b']
@@ -93,7 +97,7 @@ function destination(a,units){
 }
 
 function caption({focus:a,units,match}){
-  const title=a.fx[0].text+(a.dunk?' · 螺旋暴扣':'')
+  const title=a.fx[0].text+(a.dunk?' · 蓄力爆扣':'')
   if(a.type==='twist')return {title,line:'临时赛制 · 全场生效',color:'#dcb5ff'}
   const u=units.get(a.uid)
   const kind=a.type==='duet'?'合拍':a.type==='cue'?'救场':u.boss!=null?'首领':'绝招'
@@ -207,6 +211,131 @@ function bar(c,{u,active,tag},x,y,w,dir){
 }
 
 // 球会盘升、下落和缩小，篮圈也会被压弯。直接投影本帧模型，不另算轨迹。
+function dubbing(c,ctx,arena,scale){
+  if(ctx.reduced||ctx.time>=ctx.duration||!arena.models.size)return
+  const at=(id,y,x=0)=>{
+    const m=arena.models.get(id)
+    if(!m)return
+    const v=m.position.clone(),h=m.userData.height
+    if(m.localToWorld)m.localToWorld(v.set(x*h,y*h,-.16*y*h))
+    else v.y+=h*y
+    const p=arena.project(v)
+    return {x:p.x/scale,y:p.y/scale}
+  }
+  const a=ctx.focus
+  if(a?.taiji){
+    const kind=a.taiji==='taiBolt'?'bolt':'shield'
+    const targets=a.fx.filter(e=>e.type===kind).map(e=>at(e.target,kind==='shield'?.18:.43)).filter(Boolean)
+    const foot=at(a.uid,0),top=at(a.uid,1)
+    if(foot&&top)taijiScene(c,a.taiji,at(a.uid,.55,-.23),at(a.target,.54),targets,
+      (ctx.time-a.start)/(a.finish-a.start),Math.max(13,Math.abs(foot.y-top.y)*.235))
+  }
+  if(a?.stunt){
+    const hits=[]
+    for(const [i,e] of a.fx.entries()){
+      if(e.type!=='burst'||e.source!==a.uid||ctx.time<a.at[i])continue
+      const p=at(e.target,1.53)
+      if(p){p.y-=40;p.x+=32}
+      if(p)hits.push({p,age:(ctx.time-a.at[i])/.25})
+    }
+    const lead=a.stunt==='foam'?at(a.uid,.60,.24):at(a.uid,.65)
+    stuntScene(c,a.stunt,lead,at(a.target,.7),(ctx.time-a.start)/(a.finish-a.start),hits,31)
+  }
+  if(a?.market){
+    const fruit=[],healed=[]
+    const origin=at(a.uid,1.43)
+    if(origin&&a.market==='weigh')origin.x+=74
+    for(const [i,e] of a.fx.entries()){
+      const age=ctx.time-a.at[i]
+      if(e.type==='melon'&&age>=0&&arena.point){
+        const v=arena.point(e.to).clone()
+        v.y+=.51
+        const p=arena.project(v)
+        fruit.push({p:{x:p.x/scale,y:p.y/scale},age:age/.29})
+      }
+      if(e.type==='heal'&&age>=0&&e.n>0){
+        const pos=at(e.target,.75)
+        if(pos)healed.push(pos)
+      }
+    }
+    marketScene(c,a.market,origin,fruit,healed,(ctx.time-a.rise)/(a.finish-a.rise),31)
+  }
+  if(a?.dub){
+    const singer=a.speaker??a.uid,mate=singer===a.uid?a.target:a.uid
+    const targets=new Set()
+    for(const e of a.fx.slice(1)){
+      if(a.dub==='rewind'?e.type==='energy':ctx.units.get(e.target)?.side!==a.side)targets.add(e.target)
+    }
+    const progress=a.dub==='snap'?(ctx.time-a.impact)/(a.returnAt-a.impact):
+      (ctx.time-a.rise)/(a.finish-a.rise)
+    const lead=at(singer,1.29),partner=at(mate,1.29)
+    if(a.speaker!=null&&lead&&partner&&Math.abs(lead.x-partner.x)<86){
+      const sign=lead.x<=partner.x?-1:1
+      lead.x+=sign*60
+      partner.x-=sign*60
+    }
+    const receivers=[...targets].map(id=>at(id,1.35)).filter(Boolean)
+    if(a.dub==='knock'||a.dub==='pitch'){
+      for(const p of receivers)p.y-=34
+    }
+    dubScene(c,a.dub,progress,lead,partner,receivers,29)
+  }
+  for(const move of ctx.actions){
+    if(move.type==='attack'&&ctx.time>move.start&&ctx.time<move.finish){
+      const w=weapon(ctx.units.get(move.uid))
+      if(w?.id>=20||w?.shape==='silk'||w?.shape==='sword'||w?.melee&&w.id>=9){
+        const [x,y]=w.origin,base=at(move.uid,0),top=at(move.uid,1)
+        const q=Math.min(1,(ctx.time-move.start)/(move.impact-move.start))
+        const rest=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
+        if(base&&top&&w.id>=20){
+          const model=arena.models.get(move.uid),shot=model.userData.flight
+          const v=shot?.visible&&shot.name==='attack-shot'?arena.project(shot.getWorldPosition(model.position.clone())):null
+          const start=at(move.uid,y,x),z=Math.abs(top.y-base.y),miss=move.fx[0].type==='miss'
+          if(w.shape==='pan'){
+            if(rest<.67)bento(c,at(move.uid,.866,x),at(move.target,.78),q,rest,z,miss,model.userData.egg)
+          }else{
+            const height=({weight:.1,beak:.69,film:.72,keyboard:.74,glove:.72,pump:.65})[w.shape]??.43
+            accent(c,w,start,at(move.target,height),q,rest,z,miss,v?{x:v.x/scale,y:v.y/scale}:null)
+          }
+        }else if(base&&top&&w.shape==='silk'){
+          const face=at(move.target,.78),dir=face?.x<base.x?-1:1
+          const cuff=at(move.uid,.625,.13*dir)
+          peonyDance(c,at(move.uid,.895),cuff,face,q,rest,Math.abs(base.y-top.y),move.fx[0].type==='miss')
+        }else if(base&&top&&w.shape==='sword'){
+          flyingSword(c,at(move.uid,y,x),at(move.uid,y),at(move.target,.53),q,rest,Math.abs(base.y-top.y),move.fx[0].type==='miss')
+        }else if(base&&top&&w.shape==='drill'){
+          const model=arena.models.get(move.uid),pods=[]
+          for(const i of [0,1]){
+            const pod=model.getObjectByName?.('wing-pod-'+i)
+            if(!pod)continue
+            const v=arena.project(pod.getWorldPosition(model.position.clone()))
+            pods.push({x:v.x/scale,y:v.y/scale})
+          }
+          wingBurst(c,pods,at(move.target,.43),q,rest,Math.abs(base.y-top.y),move.fx[0].type==='miss')
+        }else if(base&&top)strike(c,w,at(move.uid,y,x),at(move.target,.43),q,rest,Math.abs(base.y-top.y),
+          move.fx[0].type==='miss'||move.fx[0].text==='挡')
+      }
+    }
+    if(move.type==='attack'&&move.id===8&&move.fx[0].n>0&&ctx.time>=move.impact){
+      const demo=ctx.frame.after.demoAttack
+      duang(c,at(move.target,demo?1.19:1.4),(ctx.time-move.impact)/(move.finish-move.impact),demo?48:25)
+    }
+    if(move.type==='attack'&&move.id===6&&ctx.time>=move.start&&ctx.time<move.impact){
+      const [x,y]=weapons[armId.melon].origin
+      const mouth=at(move.uid,y,x),top=at(move.uid,1),base=at(move.uid,0)
+      if(mouth)puff(c,mouth,(ctx.time-move.start)/(move.impact-move.start),Math.abs(base.y-top.y),move.side?-1:1)
+    }
+    if(move.type!=='attack'||move.id!==5||ctx.time<move.start||ctx.time>=move.finish)continue
+    const start=at(move.uid,.57),end=at(move.target,.69)
+    if(!start||!end)continue
+    const q=Math.min(1,(ctx.time-move.start)/(move.impact-move.start))
+    const rest=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
+    const miss=move.fx[0].type==='miss'||move.fx[0].text==='挡'
+    if(miss)end.y-=60
+    followVoice(c,start,end,q,rest,ctx.frame.after.demoAttack?46:25,miss)
+  }
+}
+
 function projectDisc(arena,mesh,scale,height){
   if(!mesh?.visible)return null
   const world=mesh.getWorldPosition(mesh.position.clone())
@@ -232,8 +361,39 @@ function lockedTargets({frame,sheet,time}){
 }
 
 // 用本帧三维坐标投到同一张等比例画布，保留脸、球和篮筐，再分配体力条与数字。
+const gearSheets=new Map()
+function wornGear(c,{gear,x,y,span,side},reserve){
+  const size=16,width=gear.length*18-2
+  const edge=span+width/2+3
+  for(const [px,py] of [[x,y-19],[x+side*edge,y],[x-side*edge,y]]){
+    if(!reserve(px,py,width/2+1,9))continue
+    c.save()
+    gear.forEach((id,i)=>{
+      const {src,x:col,y:row}=iconFrame('gear',id)
+      let sheet=gearSheets.get(src)
+      if(!sheet){
+        sheet=new Image()
+        sheet.src=src
+        gearSheets.set(src,sheet)
+      }
+      if(!sheet.complete||!sheet.naturalWidth)return
+      const unit=sheet.naturalWidth/4,left=px-width/2+i*18,top=py-size/2
+      c.beginPath()
+      c.roundRect(left,top,size,size,3)
+      c.fillStyle=id>=10?gold:'#eadbff'
+      c.fill()
+      c.strokeStyle=ink
+      c.lineWidth=1.5
+      c.stroke()
+      c.drawImage(sheet,col*unit,row*unit,unit,unit,left,top,size,size)
+    })
+    c.restore()
+    break
+  }
+}
+
 function vitals(c,ctx,arena,scale,width,height,header,dunk){
-  const a=ctx.focus,blocked=[],bars=[]
+  const a=ctx.focus,blocked=[],bars=[],racks=[]
   const targets=lockedTargets(ctx)
   const disc=a?.dunk&&!ctx.reduced&&projectDisc(arena,dunk.ball,scale,height)
   const reserve=(x,y,rx,ry)=>{
@@ -297,6 +457,7 @@ function vitals(c,ctx,arena,scale,width,height,header,dunk){
       const extra=tag?(dir?6:8):0
       if(!reserve(px+(dir||side)*extra,py,span+extra,tag?9:8))return false
       bar(c,m,px,py,length,dir)
+      if(u.gear?.length)racks.push({gear:u.gear,x:px,y:py,span,side:dir||side})
       return true
     }
     if(place(x,y,w)||place(x,y+5,w))continue
@@ -315,6 +476,8 @@ function vitals(c,ctx,arena,scale,width,height,header,dunk){
       break
     }
   }
+  // 血条、锁定和眩晕优先占位。
+  if(typeof Image!=='undefined')for(const rack of racks)wornGear(c,rack,reserve)
   return reserve
 }
 
@@ -391,7 +554,7 @@ export function createLiveHUD({canvas,arena}){
     c.textBaseline='middle'
     const reserve=vitals(c,ctx,arena,scale,width/scale,height/scale,64*banner/scale,dunk)
     const a=ctx.focus
-    if(a?.phone&&!ctx.reduced&&ctx.time>=a.rise&&arena.models.has(a.uid)){
+    if(a?.phone&&a.phone!=='scan'&&!ctx.reduced&&ctx.time>=a.rise&&arena.models.has(a.uid)){
       const tv=a.phone==='screen',voice=a.phone==='voice'
       const actor=arena.models.get(a.uid)
       const pos=actor.position.clone()
@@ -410,6 +573,7 @@ export function createLiveHUD({canvas,arena}){
       type(c,word,0,0,size,voice&&q>=.68?'#ff943a':gold)
       c.restore()
     }
+    dubbing(c,ctx,arena,scale)
     feedback(c,ctx,arena,scale,reserve)
     c.setTransform(w/width*banner,0,0,h/height*banner,0,0)
     teams(c,ctx,width/banner,paint)

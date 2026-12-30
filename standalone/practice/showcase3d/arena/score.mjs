@@ -28,15 +28,21 @@ function cast(a,source,start,final,live,pace){
   const moveId=a.type==='cast'?(a.fx[0].moveId??source.id):null
   const dunk=moveId===0
   const duet=a.type==='duet'
-  const cinematic=dunk?(final?[.21,.99,.31,.24,.25,.66]:[.14,.82,.19,.19,.30,.52]):
+  const cinematic=dunk?(final?[.60,.60,.31,.24,.25,.66]:[.44,.52,.19,.19,.30,.52]):
     duet?[.15,.78,.20,.28,.30,.34]:
     moveId===37?[.10,.62,.15,.27,.36,.30]:[.09,.57,.13,.20,.235,.285]
-  const rhythm=!live?cinematic:dunk?(final?[.14,.82,.19,.19,.30,.52]:[.10,.56,.14,.16,.22,.38]):
+  const rhythm=!live?cinematic:dunk?(final?[.44,.52,.19,.19,.30,.52]:[.30,.36,.14,.16,.22,.38]):
+    a.stunt==='retake'?[.09,.24,.08,.15,.39,.19]:
+    a.dub==='snap'?[.09,.21,.08,.10,.64,.18]:
     duet||a.type==='cue'?[.09,.43,.10,.16,.17,.24]:[.06,.36,.08,.13,.13,.18]
   const scale=dunk||duet||a.type==='cue'||source.boss!=null?1:pace
   let time=start
   const [rise,peak,release,impact,returnAt,finish]=rhythm.map(span=>time=stamp(time+span*scale))
   const at=strikes(a.fx,release,impact,returnAt,live)
+  if(a.stunt==='retake'){
+    const second=a.fx.findIndex((e,i)=>i>1&&e.type==='burst'&&e.source===a.uid)
+    if(second>0)for(let i=second;i<at.length;i++)at[i]=stamp(impact+.26)
+  }
   return {...a,kind:dunk?'dunk':a.type,moveId,dunk,start,rise,peak,release,impact,returnAt,finish,at}
 }
 
@@ -48,15 +54,47 @@ function arrange(frame,start,last,live){
   // 实战同拍四人以上开招时压紧普通动作，保留每个独立的提醒与命中时间。
   const density=live?frame.actions.filter(big).length:0
   const pace=density<4?1:Math.max(.67,.84-.043*(density-4))
+  // 实战同拍混有普通动作时，镜头与出手分开排。只有大招占镜头，事件依旧按战斗日志落地。
+  const parallel=density>0&&frame.actions.some(a=>a.type==='attack'||a.type==='advance')
+  const busy=new Map(),landed=new Map(),touched=new Map(),born=new Map()
+  let camera=start,contact=start
   let cursor=!live&&frame.beat===1?1.26:start,until=cursor
   const actions=frame.actions.map(a=>{
     const u=units.get(a.uid)
+    const ready=Math.max(busy.get(a.uid)??start,born.get(a.uid)??start,born.get(a.target)??start)
+    // 确保受击时目标已走到记录的位置。致退场的伤害还须等对方完成自己的出手。
+    let earliest=contact
+    if(parallel)for(const e of a.fx){
+      earliest=Math.max(earliest,landed.get(e.target)??start)
+      if(e.type==='out')earliest=Math.max(earliest,busy.get(e.target)??start)
+    }
     let out
     if(big(a)){
-      out=cast(a,u,Math.max(until,cursor),last,live,pace)
-      cursor=out.finish
+      if(parallel){
+        const partner=a.type==='duet'?busy.get(a.target):null
+        // 边线扣篮要在腾空前先拉开机位，普通动作不用等镜头。
+        const dunk=a.type==='cast'&&(a.fx[0].moveId??u.id)===0
+        const begin=Math.max(camera,ready,partner??start,dunk&&Math.min(a.from,a.to)<8?.07:0)
+        out=cast(a,u,begin,last,live,pace)
+        // 允许前一批普攻在升空时命中，但不能越过大招的首个事件。
+        if(out.release<earliest)out=cast(a,u,stamp(begin+earliest-out.release),last,live,pace)
+        camera=out.finish
+        busy.set(a.uid,camera)
+        if(a.type==='duet')busy.set(a.target,camera)
+        for(const {uid} of a.slides??[])landed.set(uid,out.impact)
+        cursor=out.rise
+      }else{
+        out=cast(a,u,Math.max(until,cursor),last,live,pace)
+        cursor=out.finish
+      }
     }else{
       const walk=a.type==='advance',hit=a.type==='attack',melee=u.range===1
+      // 给同拍其他人的挥击、投射留出可见的前摇，按命中点向前排进技能镜头。
+      const windup=parallel?.42:.24*pace
+      if(parallel&&(walk||hit)){
+        cursor=Math.max(cursor,ready,landed.get(a.uid)??start,
+          walk?touched.get(a.uid)??start:stamp(earliest-windup))
+      }
       if(walk&&!a.leap){
         cursor=Math.max(cursor,clearAt.get(a.to)??0)
         // 棋格按行编码，单步对角线两端之和相同，代表穿越同一个交点。
@@ -66,14 +104,33 @@ function arrange(frame,start,last,live){
           crossings.set(key,stamp(cursor+.23))
         }
       }
-      if(live&&!walk&&!hit)cursor=Math.max(cursor,until)
-      const release=stamp(cursor+(hit?(melee?.155:.080):0)*pace)
-      const impact=stamp(cursor+(hit?.24:walk?.34:.025)*pace)
-      const finish=stamp(cursor+(hit?.385:walk?.36:.025)*pace)
+      if(live&&!walk&&!hit)cursor=parallel?earliest:Math.max(cursor,until)
+      const release=stamp(cursor+(hit?(melee?.155:.080)*windup/.24:0))
+      const impact=stamp(cursor+(hit?windup:(walk?.34:.025)*pace))
+      const finish=stamp(cursor+(hit?windup+.145*pace:(walk?.36:.025)*pace))
       out={...a,kind:a.type,start:cursor,release,impact,finish,at:a.fx.map(()=>impact)}
-      if(hit||walk)cursor=stamp(cursor+(live?.031:.052))
+      if(parallel&&(hit||walk)){
+        busy.set(a.uid,finish)
+        if(walk){
+          landed.set(a.uid,impact)
+          clearAt.set(a.from,cursor)
+        }
+      }else if(parallel)camera=Math.max(camera,finish)
+      if(hit||walk)cursor=stamp(cursor+(parallel?.052:live?.031:.052))
     }
-    for(const [i,e] of a.fx.entries())if(e.type==='out')clearAt.set(e.to,stamp(out.at[i]+.165))
+    for(const [i,e] of a.fx.entries()){
+      const time=out.at[i]
+      if(e.type==='out')clearAt.set(e.to,stamp(time+.165))
+      if(parallel){
+        contact=time
+        touched.set(e.target,time)
+        if(e.type==='revive'||e.type==='egg'&&!damaging(e))born.set(e.target,time)
+        if(a.pushed?.[i]!=null)landed.set(e.target,time)
+        if(e.type==='slash')landed.set(e.source,time)
+        // 吸能、扣能记的是当时的绝对余额，后续出手回能必须在该事件之后。
+        for(const [uid] of e.mana??[])landed.set(uid,time)
+      }
+    }
     until=Math.max(until,out.finish)
     return {...out,id:u.id,side:u.side,mode:u.range===1?'melee':'ranged',beat:frame.beat}
   })
