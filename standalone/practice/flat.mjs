@@ -1,3 +1,4 @@
+import {letterPose} from './weapons.mjs'
 import {weapon,fists,punchReach,wingFlight} from './weapons.mjs'
 import {accent,bento} from './attack-art.mjs'
 
@@ -934,7 +935,7 @@ export function drawAttacks(c,paths,points,t,still=false){
         const x=ax-sign*z*.33*dribble,y=ay+z*.105*dribble
         paintIcon(c,x,y,size,sign,tilt,shape,color,wind*(1-rest))
       }
-      if(!still&&(travel>0||p.bounce)&&rest<(kind==='mail'&&p.kind!=='miss'?.55:.25)){
+      if(!still&&(travel>0||p.bounce)&&rest<(kind==='mail'&&p.kind!=='miss'?.68:.25)){
         const arc=kind==='mail'?.15*z:lift.has(kind)?Math.min(z*.54,Math.min(sy,by)-z*.18):0
         const pos=r=>{
           const bounce=kind==='basketball'?(p.bounce?z*.26*(1-Math.abs(2*r-1))**2:-.68*z*r*(1-r)):fork?-.17*z*Math.sin(tau*r)**2:0
@@ -954,8 +955,10 @@ export function drawAttacks(c,paths,points,t,still=false){
         if(kind==='roman'){
           paintIcon(c,x-8*k,y,k,1,0,kind,color,travel)
         }else if(kind==='mail'){
-          const n=size*(.56+.33*travel),tilt=-.29*(1-travel)+.11*sign*travel
-          paintIcon(c,x-8*n*Math.cos(tilt),y-8*n*Math.sin(tilt),n,1,tilt,kind,color,travel)
+          const {drop,stamp}=letterPose(q,p.kind==='miss'?0:rest)
+          const n=size*(.56+.33*travel)*(1+.18*stamp)*clamp((1-drop)/.34)
+          const tilt=-.11*(1-travel)+sign*(.11*travel+.42*drop)
+          paintIcon(c,x+sign*.08*z*drop-8*n*Math.cos(tilt),y+.65*z*drop-8*n*Math.sin(tilt),n,1,tilt,kind,color,travel)
         }else if(kind==='roar'){
           const n=k*(.76+.82*clamp(travel*3.4)),tilt=.12*Math.sin(tau*travel)
           paintIcon(c,x-8*n*Math.cos(tilt),y-8*n*Math.sin(tilt),n,1,tilt,kind,color,travel)

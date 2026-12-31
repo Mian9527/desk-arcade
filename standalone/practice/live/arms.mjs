@@ -1,3 +1,4 @@
+import {letterPose} from '../weapons.mjs'
 import {weapon,weapons,armId,fists,punchReach,pinch,wingFlight,sleeveDance} from '../weapons.mjs'
 import {createWeaponModels} from './models.mjs'
 import {sampleMotion} from './motion.mjs'
@@ -374,19 +375,25 @@ export function createArms(T,arena){
             mesh.scale.setScalar(h*(1+.13*lift))
             active.push(mesh)
           }
-        }else if(w.shot==='mail'&&(frame.shot||p>.6&&p<.82&&flag!=='dodge')){
+        }else if(w.shot==='mail'&&p<.23){
+          mesh.rotation.z+=letterPose(p/.6).wrist
+        }else if(w.shot==='mail'&&(frame.shot||p>.6&&p<.872&&flag!=='dodge')){
           const q=frame.shot?.progress??1,arc=Math.sin(Math.PI*q)
+          const {drop,stamp}=letterPose(1,Math.max(0,(p-.6)/.4))
+          const height=target?.userData.height??h
           mesh.visible=true
           mesh.name='attack-shot'
           mesh.position.lerpVectors(hand,end,q)
-          mesh.position.y+=.17*arc
-          mesh.position.z+=frame.shot?.z??0
+          mesh.position.x+=side*.08*height*drop
+          mesh.position.y+=.17*arc+height*(flag==='dodge'?.54*q:-.65*drop)
+          mesh.position.z+=(frame.shot?.z??0)+.12*height*drop
           model.worldToLocal(mesh.position)
+          mesh.rotation.z-=.18
           model.getWorldQuaternion(facing).invert().multiply(arena.camera.quaternion)
           mesh.quaternion.slerp(facing,ease(q*2))
-          mesh.rotateZ(side*(.24*arc-.11*q))
-          const size=.27*h+(.424*(target?.userData.height??h)-.27*h)*ease(q)
-          mesh.scale.setScalar(size*(1+.12*ease((p-.6)/.04)*(1-ease((p-.64)/.07))))
+          mesh.rotateZ(side*(.24*arc-.11*q-.42*drop))
+          const size=.27*h+(.424*height-.27*h)*ease(q)
+          mesh.scale.setScalar(size*(1+.18*stamp)*(1-ease((drop-.66)/.34)))
           foldLetter(mesh,q)
           active.push(mesh)
         }else if(frame.shot){

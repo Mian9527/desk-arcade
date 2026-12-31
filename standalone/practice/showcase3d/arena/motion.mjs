@@ -1,3 +1,4 @@
+import {letterPose} from '../../weapons.mjs'
 const ramp=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)))
 const smooth=p=>p*p*(3-2*p)
 const pulse=p=>Math.sin(Math.PI*p)
@@ -82,6 +83,13 @@ function stride(model,a,t,cells){
     model.position.y=(a.leap?1.45:.065)*pulse(u)
     model.rotation.y+=.18*dx/distance*pulse(u)
   }else if(a.type==='attack'){
+    if(model.userData.strike?.shot==='mail'){
+      const {lean}=letterPose(ramp(t,a.start,a.impact))
+      model.rotation.z+=lean*dx/distance
+      model.rotation.x-=lean*dz/distance
+      model.rotation.y+=1.45*lean*dx/distance
+      return
+    }
     if(model.userData.strike?.shape==='eggshell'){
       // 头壳随身体到达接触点。以命中帧分段，倒放和连击都从当前时间直接求姿态。
       const q=ramp(t,a.start,a.impact),r=ramp(t,a.impact,a.finish)
@@ -251,6 +259,15 @@ export function createMotion(THREE,arena){
   const {models}=arena
   const cells=Array.from({length:48},(_,p)=>arena.point(p))
   const rims=new WeakMap()
+  const upright=new THREE.Quaternion(),axis=new THREE.Vector3(0,1,0)
+  // 角色倾斜时，以相反的局部旋转抵消底座倾角。
+  function groundBase(model,cell){
+    const base=model.getObjectByName('court-base')
+    if(!base)return
+    base.parent.worldToLocal(base.position.copy(cell))
+    base.quaternion.copy(model.quaternion).invert().multiply(upright.setFromAxisAngle(axis,model.userData.baseYaw))
+    model.userData.liftedBase=base
+  }
   const visible=[]
   function update(ctx){
     const {focus,time,reduced,units,events}=ctx
@@ -258,6 +275,11 @@ export function createMotion(THREE,arena){
     for(const [uid,model] of models){
       const unit=units.get(uid)
       model.visible=!!unit&&unit.hp>0
+      if(model.userData.liftedBase){
+        model.userData.liftedBase.position.set(0,0,0)
+        model.userData.liftedBase.quaternion.identity()
+        model.userData.liftedBase=null
+      }
       model.scale.setScalar(1)
       model.rotation.set(0,model.userData.baseYaw,0)
       model.position.copy(cells[unit?.pos??0])
@@ -293,6 +315,13 @@ export function createMotion(THREE,arena){
       visible.push(model)
     }
     giveWay(visible)
+    if(!reduced)for(const a of ctx.actions)if(a.type==='attack'&&a.id===13){
+      const actor=models.get(a.uid),target=models.get(a.target)
+      if(actor?.visible)groundBase(actor,cells[a.from])
+      if(target?.visible&&time>=a.impact&&a.fx[0].n>0&&focus?.uid!==a.target){
+        groundBase(target,new THREE.Vector3(target.position.x,0,target.position.z))
+      }
+    }
   }
   return {update,dispose(){cells.length=visible.length=0}}
 }

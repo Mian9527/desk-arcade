@@ -1,3 +1,4 @@
+import {letterPose} from './weapons.mjs'
 // 棋子使用静态卡面。另在透明画布上画道具、轨迹与命中反馈。
 import {accent} from './commentary.mjs'
 
@@ -203,7 +204,7 @@ function bindVitals(arena,f,plan,points){
     const mail=path.weapon.shot==='mail'
     if(!ball&&!mail&&path.weapon.shape!=='phone'||path.bounce)continue
     const item=arena.querySelector('[data-pos="'+path.from+'"] '+(ball?'[data-jersey]':mail?'[data-letter]':'[data-handset]'))
-    if(item)held.push({item,ball,start:path.start+(ball?1/3:mail?23/60:.38)*(path.end-path.start),end:path.finish})
+    if(item)held.push({item,ball,mail,path,start:path.start+(ball?1/3:mail?23/60:.38)*(path.end-path.start),end:path.finish})
   }
   const bars=[]
   if(!plan.still)for(const track of vitalTracks(f,plan.attacks)){
@@ -307,7 +308,18 @@ function bindVitals(arena,f,plan,points){
       card.style.rotate=dx*(15*load+38*rush-9*spring)+'deg'
       card.style.scale='1 '+(1-.14*load)
     }
-    for(const {item,ball,start,end} of held)item.style.visibility=t<1&&t>start&&t<end?(ball?'visible':'hidden'):''
+    for(const {item,ball,mail,path,start,end} of held){
+      item.style.visibility=t<1&&t>start&&t<end?(ball?'visible':'hidden'):''
+      if(mail){
+        const face=item.closest?.('.face')
+        if(face){
+          const dir=Math.sign(points[path.to].x-points[path.from].x)||1
+          face.style.rotate=t>=path.start&&t<path.end?-dir*letterPose((t-path.start)/(path.end-path.start)).lean+'rad':''
+        }
+        const wrist=t>=path.start&&t<=start?letterPose((t-path.start)/(path.end-path.start)).wrist:0
+        item.setAttribute('transform',`rotate(${-17-wrist*180/Math.PI} 275 120)`)
+      }
+    }
     for(const bar of bars){
       const {track,card,fill}=bar
       const hp=track.value(t)

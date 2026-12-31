@@ -14,7 +14,7 @@ const catalog = [
   ['eggshell','','护身蛋壳','破壳头槌','#fff4ab','低头蓄力，猛冲上前用头顶的蛋壳撞击对手，随后回弹归位。'],
   ['rake','','禁区铁肘','横肘卡位','#ff9936','压低重心，挺肩横肘扫开身前的对手。'],
   ['bamboo','','太极拳','借力推掌','#84f4d2','前掌亮出黑白太极图，一掌推出，太极图在对手身前展开消散。'],
-  ['horn','mail','延期信','明天再拍','#eac481','把手里的延期信甩出去，信纸在空中逐折展开，啪地贴到对手脸上。'],
+  ['horn','mail','延期信','明天再拍','#eac481','后仰蓄力，甩出手里的延期信。信纸逐折展开，啪地糊住对手的脸，停一瞬再歪着滑落。'],
   ['ladle','droplet','温泉水珠','温水送客','#59dfff','双掌合十，掌间凝出一滴温泉水，弹向对手。'],
   ['claw','','电音大钳','左右连夹','#ff5b5f','左钳张开，探出去咔嚓一夹，收钳转身，右钳紧跟着再夹一下。'],
   ['comb','','中分假发','甩头反击','#ffbd6c','柴犬甩出整顶中分假发，露出金棕色短毛。假发扣在对手额头上，转一圈飞回头顶。'],
@@ -125,4 +125,13 @@ export function weapon(unit) {
   // 继承后的机甲鸡也有 child 标记，分身和援军则沿用原角色。
   if(unit?.chick) return weapons[unit.id===17?armId.piston:unit.child?armId.feather:armId.beak]
   return weapons[unit?.id]
+}
+
+export function letterPose(q,r=0){
+  const step=x=>{const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)}
+  const load=step(q/.23),snap=step((q-.23)/(23/60-.23))
+  const toss=snap*(1-step((q-.46)/.54))
+  const fall=Math.max(0,(r-.32)/.36)
+  return {lean:.115*(load-snap)-.15*toss,wrist:.35*(load-snap)-.18*toss,
+    drop:Math.min(1,fall*fall),stamp:Math.sin(Math.PI*step(r/.22))}
 }
