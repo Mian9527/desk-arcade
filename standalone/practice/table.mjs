@@ -12,6 +12,7 @@ import { newCollectibles } from './gallery.mjs'
 import { endingScene } from './challenge-ui.mjs'
 import { roomFor, refund, step, canScout, scoutCost } from './rules.mjs'
 import { bands } from './studio.mjs'
+import { dailyRank, dailyTickets } from './archive.mjs'
 import { btn, esc, face, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
 
 const coins=n=>icon('coin')+n
@@ -19,6 +20,7 @@ const bar=(n,cls='')=>`<span class="meter ${cls}"><i style="width:${Math.min(100
 const costColor=['','#f8fafb','#70f49c','#68dfff','#ed8eff','#ffbb37']
 const amount=(s,id,star)=>s.squad.filter(u=>u.id===id&&u.star===star).length
 const bagBtn=(s,lead)=>btn('bag'+(lead==null?'':':'+lead),icon('bag')+' 道具箱 '+s.bag.length,'bagbtn')
+const dailyGoal=s=>(s.dailyClaimed?'✓ 已达成':'本局目标')+' · '+s.daily.goal+'　'+s.daily.reward
 export function header(s,ui) {
   const month=roundLimit(s)
   const notice=monthlyRule(s)
@@ -38,7 +40,8 @@ export function header(s,ui) {
     ${s.phase==='battle'&&ui.view==='3d'&&!ui.watching?btn('expand',expand,'expandBoard',{tip:expand+' · F'}):''}
     ${ui.view&&!ui.watching&&['plan','battle'].includes(s.phase)?btn('view',otherView,'minor switchView',{tip:'切换到 '+otherView+' 棋盘'}):''}
     ${s.phase==='plan'&&!ui.watching?btn('growth',icon('xp')+'养成'+(s.fan&&!s.fan.signed?'<small>黑粉来访</small>':''),'growEntry',{tip:'角色养成 · 战前换招、异种融合、黑粉转队'}):''}
-    ${btn('team',icon('group')+'<span>阵容</span>','minor rosterBtn',{tip:'查看阵容与羁绊'})}
+    ${btn('team',icon('group')+'<span>阵容'+(s.daily?s.dailyClaimed?' · 已达成':' · 目标':'')+'</span>','minor rosterBtn',
+      {tip:s.daily?'阵容与羁绊　'+s.daily.name+' · '+s.daily.text+'\n'+dailyGoal(s):'查看阵容与羁绊'})}
     ${s.phase==='plan'?btn('bag',icon('bag'),'iconbtn pocket',{tip:'道具箱'}):''}
     ${guideBtn()}${soundBtn(ui)}
   </header>`
@@ -47,7 +50,7 @@ export function token(u,plan,earned){
   const h=actor(u), enemy=!!u.side
   const title=h.name+' · '+u.star+'星'
   return `<span class="token ${enemy?'enemy':'ally'} ${u.boss!=null?'boss':''} ${u.summon?'summoned':''} s${u.star} ${earned?.has('cast'+u.id)&&!enemy?'foiled':''}" title="${title}">
-    ${face(h.id,plan?'':({13:'director',15:'lobster',16:'shiba',17:'winged',19:'dancer',24:'streetPlayer'})[h.id]||(h.id>=20||u.chick?'performer':''))}${u.boss!=null?'<b class="bossflag">首领</b>':stars(u.star)}
+    ${face(h.id,plan?(h.id===0&&u.star>1?'shooter':''):({0:'shooter',13:'director',14:'performer',15:'lobster',16:'shiba',17:'winged',19:'dancer',24:'streetPlayer'})[h.id]||(h.id>=20||u.chick?'performer':''),u.star)}${u.boss!=null?'<b class="bossflag">首领</b>':stars(u.star)}
     ${u.captain?'<i class="captag">'+icon('crown')+'</i>':''}
     ${plan?'<span class="tokenName">'+h.name+'</span>':`<span class="vitals">${bar(u.hp/u.max*100,'life')}${bar(u.mp,'energy')}</span>`}
     ${!plan&&u.shield?'<span class="ward">'+icon('shield')+'</span>':''}
@@ -129,9 +132,9 @@ export function dropPreview(s,action,input){
   const bonus=trait?' · '+trait+' '+after[trait]:''
   return {text:lead+' · '+(warning||status)+bonus,area,targets,links}
 }
-export function sampleArena(s){
+export function sampleArena(s,sky=false){
   const at=new Map(s.fight.units.filter(u=>u.hp>0).map(u=>[u.pos,u]))
-  return `<div class="arena fighting sampleArena" inert aria-hidden="true">
+  return `<div class="arena fighting sampleArena" ${sky?'style="padding-top:14%" ':''}inert aria-hidden="true">
     ${Array.from({length:48},(_,p)=>cell(s,at.get(p),p,{},false)).join('')}
   </div>`
 }
@@ -529,7 +532,9 @@ export function perkDescription(s,k){
   return perks[k].text
 }
 export function teamInfo(s,ui){
-  return `<div class="teamInfo">${s.rival?'<h3>'+s.rival.name+' · '+stages[s.rival.stage][1]+'</h3><p>'+opponentHint(s)+'</p>':''}
+  return `<div class="teamInfo">
+  ${s.daily?'<section class="dayBrief"><h3>'+icon('calendar')+esc(s.daily.name)+'</h3><p>'+esc(s.daily.text)+'</p><b>'+esc(dailyGoal(s))+'</b></section>':''}
+  ${s.rival?'<h3>'+s.rival.name+' · '+stages[s.rival.stage][1]+'</h3><p>'+opponentHint(s)+'</p>':''}
   <p>${standing(s).length} / ${s.cap} 人　${s.cap===8?'已满编':s.xp%6+' / 6 经验'}　${s.wins} 胜 ${s.losses} 负　${s.mode==='studio'?'存款 '+s.gold+' 金':s.score+' 分'}${s.retake?'　重拍 ×1':''}</p>
   <div class="teamSummary">${synergy(s,ui)}<div>${s.squad.map(v=>equipped(s,v)).join('')}</div></div>
   ${s.perks.map(k=>'<p><strong>'+perks[k].name+'</strong>　'+perkDescription(s,k)+'</p>').join('')}</div>`
@@ -539,6 +544,16 @@ export function breakdown(s){
   return last+`<div class="breakdown">${[0,1].map(side=>`<section><h3>${side?'对手':'我方'}</h3>
     <div class="line"><b>选手</b><span>伤害</span><span>承伤</span><span>治疗</span><span>施法</span></div>
     ${s.fight.units.filter(u=>u.side===side).sort((a,b)=>b.damage-a.damage).map(u=>`<div class="line"><b>${face(actor(u).id)}${u.chick?'增援鸡':actor(u).name}</b><span>${u.damage}</span><span>${u.taken}</span><span>${u.healing}</span><span>${u.casts}</span></div>`).join('')}</section>`).join('')}</div>`
+}
+function dailyFinish(s,ui,watching){
+  if(!s.daily||s.phase!=='end'||watching||s.reason==='主动退赛')return ''
+  // 结算时列表可能还没刷新。用已保存的当前局替换旧摘要，不把今天的排名写进录像。
+  const other=(ui.rows||[]).filter(r=>r.id!==s.id)
+  const place=dailyRank([...other,s],s.initial,Infinity).findIndex(r=>r.id===s.id)+1
+  const ticket=s.victory?(dailyTickets(other).includes(s.initial)?'纪念票已收藏':'获得通关纪念票'):''
+  const date=String(s.initial)
+  return '<div class="dayPlace">'+icon('trophy')+esc(date.slice(4,6)+'/'+date.slice(6))+' 本机第 '+place+' 名'+
+    (ticket?'<b>'+ticket+'</b>':'')+'</div>'
 }
 export function result(s,ui,watching=false) {
   const studio=s.mode==='studio'
@@ -567,6 +582,8 @@ export function result(s,ui,watching=false) {
       ${endingScene(s,ui)}
       ${s.fight?.scoreCall&&s.fight.scoreCall.status!=='warning'?'<p class="scoreVerdict">'+esc(scoreOutcome(s.fight.scoreCall))+'</p>':''}
       ${reward?`<div class="payout">
+        ${reward.dailyExtra?'<b class="dayBonus">'+esc(s.daily.name)+'　'+esc(reward.dailyExtra)+'</b>':''}
+        ${reward.dailyReward?'<b class="dayBonus">'+icon('star')+'目标达成　'+esc(reward.dailyReward)+'</b>':''}
         <strong>${coins(reward.total)} 金</strong><strong>${icon('star')}+${reward.score}</strong>
         ${reward.hpLoss?'<strong>'+icon('heart')+'−'+reward.hpLoss+'</strong>':''}
         ${[reward.loot,reward.gift].filter(i=>i!=null).map(i=>'<span>'+item(i)+gear[i].name+'</span>').join('')}
@@ -574,10 +591,11 @@ export function result(s,ui,watching=false) {
         ${deductions.length?'<small>人气扣减含　'+deductions.join('　')+'</small>':''}
       </div>`:''}
       ${studio?comparison(s):end?'<h2>'+s.score+' 分　'+s.wins+' 胜 '+s.losses+' 负</h2>':''}
+      ${dailyFinish(s,ui,watching)}
       ${end?'<div class="lineup">'+standing(s).map(v=>'<span title="'+heroes[v.id].name+'">'+face(v.id)+stars(v.star)+'</span>').join('')+'</div>':''}
       ${fresh.length&&!watching?'<div class="unlock">'+icon('trophy')+' 解锁 '+fresh.slice(0,3).map(k=>medals[k].name).join(' · ')+'</div>':''}
       ${watching?'':newCollectibles(s,ui)}
-      <div class="actions">${end?btn('new','再开一局','lime primary')+btn('watch:'+esc(s.id),'整局复盘')+btn('home','主菜单','minor'):
+      <div class="actions">${end?(s.mode==='daily'?btn('daily','返回每日舞台','lime primary'):btn('new','再开一局','lime primary'))+btn('watch:'+esc(s.id),'整局复盘')+btn('home','主菜单','minor'):
         studio?btn('again','换阵再打','lime primary')+btn('next','结束排练','minor'):
         (s.beforeFight?btn('retake','换阵重拍 ×1',s.pending?'lime primary':''): '')+btn('next',s.pending?'接受结局':'下个月 '+icon('play'),s.pending?'minor':'lime primary')}
       ${s.fight?btn('breakdown','战报','minor'):''}</div>

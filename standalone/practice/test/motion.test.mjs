@@ -1,6 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sampleMotion} from '../live/motion.mjs'
+import {gesture,coachSwing} from '../attack-art.mjs'
+
+test('借力横抡先踏入再转腰，击中后顺势扫过才退回',()=>{
+  const wind=coachSwing(.45,0),step=coachSwing(.72,0),hit=coachSwing(1,0)
+  assert.ok(wind.load>.95&&wind.drive===0)
+  assert.ok(step.drive>step.sweep&&step.sweep>0)
+  assert.equal(hit.drive,1)
+  assert.ok(coachSwing(1,.16).follow>hit.follow)
+  assert.deepEqual(coachSwing(1,1),coachSwing(0,0))
+})
+
+test('借力横抡沉肩反拧后横扫，命中时前伸，回放收势恢复原位',()=>{
+  const frame=(q,r=0)=>gesture('barbell',q,r)
+  const load=frame(.42),hit=frame(1)
+  assert.ok(load[0]<0&&load[3]<0&&load[4]>0)
+  assert.ok(hit[0]>frame(.75)[0]&&hit[3]>0&&hit[4]===0)
+  assert.deepEqual(frame(1,1),frame(0))
+  assert.deepEqual(frame(1),hit)
+})
 import {weapons,punchReach} from '../weapons.mjs'
 
 test('篮球从原画球心直接离手，命中拍到达目标，收招时回到手里',()=>{

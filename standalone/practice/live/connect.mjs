@@ -1,4 +1,19 @@
+import {cuts,contacts} from '../retake.mjs'
+import {reveal} from '../glossy-hair.mjs'
+import {palmContact} from '../national-team.mjs'
+import {channels,chorusAt} from '../stereo-shot.mjs'
+import {ripeCues} from '../ripe-shot.mjs'
+import {loopSounds} from '../whistle-loop.mjs'
+import {tapeCues} from '../rewind-shot.mjs'
+import {rulingCues,rulingTime,hatchBeat} from '../first-chicken.mjs'
+import {whistleAt} from '../red-card.mjs'
+import {slapAt} from '../weigh-stage.mjs'
+import {bandPings} from '../band-stage.mjs'
+import {taps,biteAt} from '../melon-shot.mjs'
+import {replyDelay,pitchCues} from '../sing-shot.mjs'
 import {accent} from '../commentary.mjs'
+import {boardAt} from '../keep-take.mjs'
+import {claps,bloomAt} from '../peony-stage.mjs'
 import {loadPrint} from './prints.mjs'
 
 // 游戏只在已保存这一拍后调用 show。时钟只发出一次推进通知，不接触规则或录像。
@@ -182,38 +197,111 @@ export function connectLive({load=()=>import('./view.mjs'),urls,onProject,onPain
 }
 
 // 每一段只消费新跨过的标记。多段伤害按画面合并，同一记暴扣只有一次落筐声。
+import {sounds as gateSounds} from '../gate-ball.mjs'
+import {penaltyBeat,slateBeat} from '../attack-art.mjs'
+import {passSounds} from '../tiger-pass.mjs'
 function playFrame(sound,clip,{sheet,time},previous,speed=clip.options.speed??1){
   const {mute,paused}=clip.options
   if(mute||paused)return
   const crossed=t=>t>previous&&t<=time
   for(const a of sheet.actions){
     const ms=(a.finish-a.start)*1000/speed
+    if(a.tigerPass||a.gateBall)for(const [u,key] of a.gateBall?gateSounds:passSounds){
+      const at=a.start+u*(a.impact-a.start)
+      if((a.cutAt==null||at<a.cutAt)&&crossed(at))sound(key,false)
+    }
+    if(a.keepTake){
+      if(crossed(a.start+boardAt/bloomAt*(a.impact-a.start)))sound('slateSnap',false)
+      if(crossed(a.release))sound('filmWind',false)
+    }
+    if(a.peonies)for(const q of claps){
+      const at=q<bloomAt?a.start+q/bloomAt*(a.impact-a.start):a.impact+(q-bloomAt)/(1-bloomAt)*(a.finish-a.impact)
+      if(crossed(at))sound('courtClap',false)
+    }
+    if(a.type==='attack'&&a.id===45&&crossed(a.start+penaltyBeat*(a.impact-a.start)))sound('refereeWhistle',false)
+    if(a.type==='attack'&&a.id===32&&crossed(a.start+slateBeat*(a.impact-a.start)))sound('slateSnap',false)
     if(a.type==='attack'&&a.id===50&&crossed(a.start+.45*(a.impact-a.start)))sound('chime',false)
     if(a.type==='attack'&&a.id===8&&a.fx[0].n>0&&crossed(a.impact))sound('duang',false)
-    if(a.stunt==='retake')for(const [i,e] of a.fx.entries()){
-      if(e.type==='burst'&&e.source===a.uid&&crossed(a.at[i]))sound('duang',false)
+    if(a.stunt==='foam'&&crossed(a.start+(a.impact-a.start)*reveal/.72))sound('duang',false)
+    if(a.nationalTeam&&crossed(a.start+(a.impact-a.start)*palmContact/.66))sound('palmClap',false)
+    if(a.blast){
+      if(crossed(a.release))sound('fingerSnap',false)
+      for(const h of a.blast)if(crossed(a.at[h.i]))sound(h.crash?'stuntCrash':'stuntPop',false)
+    }
+    if(a.dragon&&crossed(a.impact))sound('duang',false)
+    if(a.takes?.length){
+      const first=a.at[a.takes[0].i]
+      if(crossed(a.start+(first-a.start)*cuts[0]/contacts[0]))sound('slateSnap',false)
+      if(crossed(first))sound('palmClap',false)
+      if(a.takes[1]){
+        const gap=a.at[a.takes[1].i]-first
+        if(crossed(first+gap*.15))sound('tapeBack',false)
+        if(crossed(first+gap*(cuts[1]-contacts[0])/(contacts[1]-contacts[0])))sound('slateSnap',false)
+        if(crossed(first+gap))sound('duang',false)
+      }
     }
     if(a.type==='attack'&&a.id===7&&crossed(a.start+(a.impact-a.start)*23/60))sound('roar',false)
     if(a.type==='attack'&&a.id===6&&crossed(a.release))sound('spit',false)
-    if(a.market==='weigh'&&crossed(a.release))sound('coin',false)
-    if((a.market==='split'||a.market==='share')&&crossed(a.impact))sound('crackMelon',false)
+    if(a.market==='split')for(const q of taps){
+      if(crossed(a.start+q*(a.release-a.start)))sound('melonTap',false)
+    }
+    if(a.market==='weigh'){
+      if(crossed(a.start+.486*(a.impact-a.start)))sound('coin',false)
+      if(crossed(a.start+slapAt*(a.impact-a.start)))sound('melonThud',false)
+      const collision=a.fx.findIndex(e=>e.type==='burst'&&e.source===a.uid)
+      if(collision>=0&&crossed(a.at[collision]))sound('crackMelon',false)
+    }
+    if(a.market==='split'&&crossed(a.impact))sound('crackMelon',false)
+    if(a.market==='share'){
+      if(crossed(a.start+.135*(a.finish-a.start)))sound('melonTap',false)
+      a.fx.forEach((e,i)=>{if(e.type==='melon'&&crossed(a.at[i]))sound('melonThud',false)})
+      if(crossed(a.start+biteAt*(a.finish-a.start)))sound('melonBite',false)
+    }
     if(a.type==='attack'&&a.id===5){
       if(crossed(a.release))sound('dub',false)
-      if(crossed(a.impact)&&a.fx[0].n>0)sound('dubReply',false)
+      if(crossed(a.impact+(a.finish-a.impact)*replyDelay)&&a.fx[0].n>0&&a.fx[0].text!=='挡')sound('dubReply',false)
     }
+    if(a.popcorn&&crossed(a.impact)&&a.fx.some(e=>e.type==='egg'))sound('popcorn',false)
+    if(a.triple&&crossed(a.start+.485))sound('coin',false)
+    if(a.ruling)for(const [q,key] of rulingCues){
+      if((q<hatchBeat||a.ruling.length)&&rulingTime(a,previous)<q&&rulingTime(a,time)>=q)sound(key,false)
+    }
+    if(a.verdict&&crossed(a.start+(a.impact-a.start)*whistleAt/.65))sound('refereeWhistle',false)
+    if(a.penalty&&crossed(a.rise))sound('whistle',false)
     if(a.dub==='snap'){
       for(let i=1;i<a.fx.length;i++)if(a.fx[i].source===a.speaker&&a.fx[i].type==='bolt'&&crossed(a.at[i]))sound('dubSnap',false)
-    }else if(a.dub){
-      if(crossed(a.release))sound(a.dub,false)
-      if(a.dub==='pitch'&&crossed(a.impact))sound('dubReply',false)
+    }else if(a.market==='tap'){
+      for(const [q,key] of ripeCues)if(crossed(q===1?a.impact:a.start+q*(a.impact-a.start)))sound(key,false)
+    }else if(a.dub==='whistle'){
+      for(const [q,key] of loopSounds)if(crossed(a.start+q/.65*(a.impact-a.start)))sound(key,false)
+    }else if(a.dub==='rewind'){
+      for(const [q,key] of tapeCues)if(crossed(q===1?a.impact:a.start+q*(a.impact-a.start)))sound(key,false)
+    }else if(a.dub==='pitch'){
+      for(const [q,key] of pitchCues)if(crossed(q===1?a.impact:a.rise+q*(a.impact-a.rise)))sound(key,false)
+    }else if(a.dub==='stereo'){
+      for(const [start,end,key] of channels){
+        const span=(a.impact-a.start)/chorusAt
+        if(crossed(a.start+start*span))sound(key,false,null,1000*span*(end-start)/speed)
+      }
     }
+    if(a.boxing){
+      if(crossed(a.start+.083))sound('ringBell',false)
+      for(const h of a.boxing)if(crossed(a.at[h.i]))sound(['jab','hook','uppercut'][h.index],false)
+    }
+    if(a.heaven){
+      if(crossed(a.start+.36*(a.impact-a.start)))sound('heaven',false,null,ms)
+      if(a.returning&&crossed(a.impact+.55*(a.finish-a.impact)))sound('softLanding',false)
+    }
+    if(a.type==='cast'&&a.moveId===7&&crossed((a.start+a.impact)/2))sound('meadow',false,null,ms)
     if(a.type==='cast'&&crossed(a.dunk?a.rise:a.start))sound('skill',false)
-    if((a.type==='duet'||a.type==='cue'||a.type==='twist')&&crossed(a.start))
+    if(a.phone==='band'){
+      for(const beat of bandPings)if(crossed(a.start+beat*(a.impact-a.start)))sound('bandPing',false)
+    }else if(a.dub!=='stereo'&&(a.type==='duet'||a.type==='cue'||a.type==='twist')&&crossed(a.start))
       sound(a.type,false,accent(a.fx),ms)
     if(a.dunk&&crossed(a.impact))sound('ball',false,'basket',ms)
   }
   if(time-clip.hit<.09*speed)return
-  const e=sheet.events.find(e=>!e.action.dunk&&crossed(e.time)&&
+  const e=sheet.events.find(e=>!e.action.dunk&&!e.action.blast&&crossed(e.time)&&
     (e.damage||e.type==='heal'||e.type==='shield'||e.type==='egg'||e.type==='out'))
   if(e){
     clip.hit=time

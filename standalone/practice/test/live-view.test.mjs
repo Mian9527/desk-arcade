@@ -39,6 +39,52 @@ function practice(){
   return step(step(start('view',23,'studio'),'pick',0),'setBoss',1)
 }
 
+test('练习生同一席位升星、镜像同场与倒带使用各自的印刷面',async t=>{
+  const loads=[]
+  const stage=createStage({...T,WebGLRenderer:Display},{canvas:{},venue:new T.Group(),
+    load:async(id,star)=>{if(id===0)loads.push(star);return ink}})
+  t.after(()=>stage.dispose())
+  const score=createLiveScore(null,practice()),units=score.match.frames[0].after.units
+  const actor=units.find(u=>u.id===0&&!u.side)
+  const mirror=units.find(u=>u.side)
+  Object.assign(mirror,{id:0,star:3})
+  const maps=[]
+  for(const star of [1,2,3,1]){
+    actor.star=star
+    await stage.prepare(score)
+    const m=stage.models.get(actor.uid)
+    assert.equal(m.userData.printTier,star)
+    const texture=uid=>stage.models.get(uid).getObjectByName('uv-print').material.map
+    assert.equal(texture(actor.uid)===texture(mirror.uid),star===3)
+    maps.push(texture(actor.uid))
+  }
+  assert.equal(maps[0],maps[3])
+  assert.equal(new Set(maps).size,3)
+  assert.deepEqual(loads.sort(),[1,2,3])
+  assert.equal(printPath(0,2),'art/rookie-2.webp')
+  assert.equal(printPath(0,3),'art/rookie-3.webp')
+  assert.equal(printPath(2,2),'art/voice-2.webp')
+  assert.equal(printPath(2,3),'art/voice-3.webp')
+  assert.equal(printPath(3,2),'art/horse-2.webp')
+  assert.equal(printPath(3,3),'art/horse-3.webp')
+  assert.equal(printPath(4,3),printPath(4))
+  assert.equal(printPath(1,3),'art/emperor-3.webp')
+  assert.equal(printPath(1,2),'art/emperor-2.webp')
+  mirror.id=1
+  actor.star=3
+  for(const star of [3,2,1,3]){
+    mirror.star=star
+    await stage.prepare(score)
+    const king=stage.models.get(mirror.uid)
+    assert.equal(king.userData.printTier,star)
+    assert.notEqual(king.getObjectByName('uv-print').material.map,maps[star-1])
+    if(star>1){
+      stage.draw(score.at(0),{})
+      assert.equal(king.getObjectByName('held-egg').material.uniforms.blue.value,star===2)
+    }
+  }
+})
+
 class Display{
   setSize(w,h){this.size=[w,h]}
   setPixelRatio(ratio){this.ratio=ratio}
@@ -214,6 +260,59 @@ test('倍速、暂停、后台隐藏、重绘 DOM 都不跳拍，主动聚焦时
   player.dispose()
   assert.equal(frames.size,0)
   assert.ok(stages[0].renderer.disposed)
+})
+
+test('双方暴扣同时在空中，各自握球、对筐、落地，回拖复原两条弹道',async t=>{
+  const prior=step(step(step(practice(),'fight'),'tick'),'tick')
+  const score=createLiveScore(prior,step(prior,'tick'))
+  const [first,second]=score.beats[0].actions.filter(a=>a.dunk)
+  assert.notEqual(first.side,second.side)
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(1920,1080)
+  await arena.prepare(score)
+  function positions(time,reduced=false){
+    const ctx=score.at(time,reduced)
+    arena.draw(ctx,{})
+    const balls=[],rims=[]
+    arena.scene.traverseVisible(m=>{
+      if(m.name==='dunk-ball')balls.push(m.getWorldPosition(new T.Vector3()))
+      if(m.name==='dunk-rim')rims.push(m.getWorldPosition(new T.Vector3()))
+    })
+    return {balls,rims}
+  }
+  const time=(second.rise+first.impact)/2
+  const mid=positions(time)
+  assert.equal(mid.balls.length,2)
+  assert.equal(mid.rims.length,2)
+  assert.ok(mid.balls[0].distanceTo(mid.balls[1])>.2)
+  for(const a of [first,second]){
+    const actor=arena.models.get(a.uid)
+    assert.ok(actor.visible&&actor.position.y>1)
+    const base=actor.getObjectByName('court-base')
+    assert.ok(base.getWorldPosition(new T.Vector3()).distanceTo(arena.point(a.from))<.001)
+    const hand=actor.localToWorld(new T.Vector3(...actor.userData.ball))
+    assert.ok(mid.balls.some(ball=>ball.distanceTo(hand)<.001))
+  }
+  for(const a of [first,second]){
+    const {balls,rims}=positions(a.impact)
+    const cell=arena.point(a.to)
+    const rim=rims.find(r=>Math.hypot(r.x-cell.x,r.z-cell.z)<.2)
+    assert.ok(rim&&balls.some(ball=>ball.distanceTo(rim)<.001))
+    const actor=arena.models.get(a.uid),base=actor.getObjectByName('court-base')
+    assert.ok(base.getWorldPosition(new T.Vector3()).distanceTo(arena.point(a.from))<.001)
+    assert.ok(Math.abs(actor.position.x-rim.x)>actor.userData.radius+.34)
+    assert.ok(actor.userData.slamPose.hands.some(({hand})=>Math.hypot(
+      hand[0]-actor.userData.slamPose.ball[0],hand[1]-actor.userData.slamPose.ball[1])<.21))
+  }
+  assert.deepEqual(positions(time,true),{balls:[],rims:[]})
+  assert.deepEqual(positions(score.duration),{balls:[],rims:[]})
+  for(const a of [first,second]){
+    const actor=arena.models.get(a.uid)
+    assert.equal(actor.userData.ball,actor.userData.restGrip)
+    assert.ok(actor.getObjectByName('court-base').matrixAutoUpdate)
+  }
+  assert.deepEqual(positions(time),mid)
 })
 
 test('边线暴扣先平滑拉开镜头，开拍、结拍与静态站位镜头一致',async()=>{

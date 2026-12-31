@@ -88,7 +88,7 @@ test('绝招聚焦时其他人照常普攻、扣血和走位，合拍双方不�
     const ordinary=actions.filter(a=>a.type==='attack'||a.type==='advance')
     for(const cast of actions.filter(a=>a.type==='cast'||a.type==='duet')){
       for(const a of ordinary){
-        if(a.finish<=cast.start||a.start>=cast.finish)continue
+        if(a.finish<=cast.start||a.start>=(cast.cutAt??cast.finish))continue
         assert.notEqual(a.uid,cast.uid)
         if(cast.type==='duet'){
           assert.notEqual(a.uid,cast.target)
@@ -96,7 +96,7 @@ test('绝招聚焦时其他人照常普攻、扣血和走位，合拍双方不�
           continue
         }
         const ctx=score.at(a.impact)
-        if(ctx.focus!==cast)continue
+        if(!ctx.casts.includes(cast))continue
         assert.ok(ctx.actions.includes(a))
         const before=score.at(a.impact-.001)
         assert.ok(before.units.get(a.uid)?.hp>0)
@@ -122,7 +122,49 @@ test('绝招聚焦时其他人照常普攻、扣血和走位，合拍双方不�
   assert.ok(pairs>0,'需要覆盖合拍搭档')
 })
 
-test('镜像战逐拍播放，复读归并，救场和赛制独立抢镜，只有决胜一拍才显示胜负',()=>{
+function checkCasts(score){
+  const shots=score.beats[0].actions.filter(a=>a.rise!=null)
+  const times=shots.flatMap(a=>[a.start,a.peak,a.release,a.impact,a.cutAt??a.finish,a.finish])
+  let peak=0
+  for(const t of new Set(times)){
+    const active=shots.filter(a=>a.start<=t&&(a.cutAt??a.finish)>t)
+    const ctx=score.at(t)
+    assert.deepEqual(ctx.casts,active)
+    assert.equal(ctx.focus,active[0]??null)
+    const actors=active.flatMap(a=>a.type==='twist'?[]:a.type==='duet'?[a.uid,a.target]:[a.uid])
+    assert.equal(new Set(actors).size,actors.length,'同一棋子不能同时参与两招')
+    for(const uid of actors)assert.ok(ctx.units.get(uid)?.hp>0,'不能让退场棋子继续施法')
+    peak=Math.max(peak,active.length)
+  }
+  return peak
+}
+
+test('并发暴扣被破盾反击中断，复活不续播旧动作，金话筒仍按时命中',()=>{
+  for(const revive of [0,30]){
+    const {before}=sample(0)
+    const caster=before.fight.units[0]
+    caster.hp=1
+    caster.mods.revive=revive
+    const partner=before.fight.units.find(u=>u.id===29&&!u.side)
+    partner.tempo=partner.mp=100
+    Object.assign(before.fight.units.find(u=>u.uid===-1),{shield:1,overload:true})
+    const score=createLiveScore(before,step(before,'tick'))
+    const [dunk,wave]=score.beats[0].actions
+    const stop=score.events.find(e=>e.type===(revive?'revive':'out')&&e.target===caster.uid)
+    assert.equal(dunk.cutAt,stop.time)
+    assert.ok(dunk.cutAt<dunk.finish)
+    assert.deepEqual(score.at(stop.time-.001).casts,[dunk,wave])
+    const next=score.at(stop.time)
+    assert.deepEqual(next.casts,[wave])
+    assert.equal(next.focus,wave)
+    assert.equal(next.units.get(caster.uid).hp>0,!!revive)
+    assert.ok(score.at(wave.impact).events.some(e=>e.action===wave&&e.damage))
+    assert.ok(!score.at(wave.impact).actions.includes(dunk))
+    assert.deepEqual(score.at(stop.time-.001).casts,[dunk,wave])
+  }
+})
+
+test('镜像战逐拍播放，多人并发施法、复读归并，只有决胜一拍才显示胜负',()=>{
   // 镜像继承装备后，旧样本的搭档没能活到合拍。此赛程保留合拍与暴扣两类分镜。
   const plan=step(step(startPlan(1,7),'setBoss',8),'format',4)
   const rounds=[...play(plan)]
@@ -138,15 +180,13 @@ test('镜像战逐拍播放，复读归并，救场和赛制独立抢镜，只�
     assert.deepEqual(events.map(e=>e.time),events.map(e=>e.time).toSorted((a,b)=>a-b))
     assert.deepEqual(actions.filter(a=>a.type==='cast'||a.type==='attack').map(a=>a.uid),
       frame.after.turns.filter(t=>t[1]==='attack'||t[1]==='cast').map(t=>t[0]))
-    let ready=0
+    checkCasts(s)
     for(const a of actions){
       seen.add(a.kind)
       if(a.rise==null)continue
-      assert.ok(a.start>=ready)
-      ready=a.finish
       const ctx=s.at(a.peak)
-      assert.equal(ctx.focus,a)
-      assert.equal(ctx.phase,'lock')
+      assert.ok(ctx.casts.includes(a))
+      if(ctx.focus===a)assert.equal(ctx.phase,'lock')
       assert.equal(a.uid,a.fx[0].source)
       assert.equal(a.fx.length,a.at.length)
       assert.ok(a.at.every(t=>t>=a.release&&t<=a.returnAt))
@@ -209,9 +249,10 @@ test('试招原速保留，密集拍压缩普通动作，首领和暴扣留足�
   const score=createLiveScore(before,step(before,'tick'))
   const shots=score.beats[0].actions.filter(a=>a.rise!=null)
   assert.equal(shots.length,15)
-  assert.ok(score.duration<12)
-  for(const [i,a] of shots.entries()){
-    if(i)assert.ok(shots[i-1].finish<=a.start)
+  assert.ok(checkCasts(score)>=3,'密集拍应能同时看到多名施法者')
+  assert.ok(score.duration<6)
+  assert.deepEqual(score.events.map(e=>e.time),score.events.map(e=>e.time).toSorted((a,b)=>a-b))
+  for(const a of shots){
     const seconds=a.finish-a.start
     if(a.dunk)assert.ok(Math.abs(seconds-(dunk.finish-dunk.start))<.001)
     else if(a.uid===-99)assert.ok(seconds>.9)
@@ -295,10 +336,14 @@ test('后排包邮只移动两名被传送者，受击、孵化和倒地均在�
       const {models,point,draw}=plateMotion(score)
       const twist=score.beats[0].actions.find(a=>a.type==='twist')
       if(twist&&format===4){
-        draw((twist.peak+twist.impact)/2)
-        const up=[...models].filter(([,m])=>m.visible&&m.position.y>1).map(([uid])=>uid)
+        const midpoint=(twist.peak+twist.impact)/2
+        draw(midpoint)
+        assert.deepEqual(twist.slides.filter(v=>v.air).map(v=>v.uid),[2,-5])
+        const actors=score.at(midpoint).casts.filter(a=>a!==twist).flatMap(a=>a.type==='duet'?[a.uid,a.target]:[a.uid])
+        const up=[...models].filter(([uid,m])=>m.visible&&m.position.y>1&&!actors.includes(uid)).map(([uid])=>uid)
         assert.deepEqual(up,[2,-5])
-        assert.equal(models.get(twist.uid).position.y,0)
+        for(const uid of [2,-5])assert.ok(models.get(uid).position.y>1.4)
+        assert.ok(models.get(twist.uid).position.y<.1,'主持人不能替占位者起跳')
       }
       draw(score.duration)
       for(const u of score.match.frames[0].after.units){

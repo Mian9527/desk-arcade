@@ -231,6 +231,64 @@ test('暂停、换挂载点、切极简、倍速都保留当前暴扣进度和�
     score.beats[0].actions.filter(a=>a.dunk).length)
 })
 
+test('关门放球弹起、夹门、充气和爆气音效各一次，静音不响',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  const {before,after}=sample(20,'duet',22)
+  for(const mute of [true,false]){
+    const {live,host,advance,sounds}=runtime()
+    await live.show(host(),before,after,{mute})
+    for(let i=0;i<57;i++)advance(20)
+    const keys=['duang','palmClap','tapeBack','stuntCrash']
+    assert.deepEqual(sounds.map(([key])=>key).filter(k=>keys.includes(k)),mute?[]:keys)
+    live.hide()
+  }
+})
+
+test('一夫当关碰拳、怒吼、踏地依次各响一次，静音时不发声',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  for(const mute of [true,false]){
+    const {live,host,advance,sounds}=runtime()
+    const {before,after}=sample(20)
+    await live.show(host(),before,after,{mute})
+    for(let i=0;i<48;i++)advance(20)
+    const cues=['palmClap','roar','stuntCrash']
+    assert.deepEqual(sounds.map(([key])=>key).filter(k=>cues.includes(k)),mute?[]:cues)
+    live.hide()
+  }
+})
+
+test('这条保了喊话、打板、倒带各一次，静音不触发',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  const {before,after}=sample(19,'duet',21)
+  for(const mute of [false,true]){
+    const {live,host,advance,sounds}=runtime()
+    await live.show(host(),before,after,{mute})
+    for(let i=0;i<32;i++)advance(50)
+    assert.deepEqual(sounds.map(([key,,clip])=>clip||key).filter(k=>['keepTake','slateSnap','filmWind'].includes(k)),
+      mute?[]:['keepTake','slateSnap','filmWind'])
+    live.hide()
+  }
+})
+
+test('满堂喝彩掌声随播放时钟分批响起，静音时不发声',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  for(const mute of [true,false]){
+    const {live,host,advance,sounds}=runtime()
+    const {before,after}=sample(19)
+    await live.show(host(),before,after,{mute})
+    const count=()=>sounds.filter(([type])=>type==='courtClap').length
+    advance(200)
+    assert.equal(count(),0)
+    for(let i=0;i<15;i++)advance(20)
+    const first=count()
+    if(!mute)assert.ok(first>0)
+    for(let i=0;i<25;i++)advance(20)
+    if(mute)assert.deepEqual(sounds,[])
+    else assert.ok(count()>first)
+    live.hide()
+  }
+})
+
 test('同拍救场按真实记录发声，静音、静态跳转均不补播',async()=>{
   const {live,host,advance,sounds}=runtime()
   let prev=step(practice(),'fight')
@@ -260,16 +318,24 @@ test('二维接播当拍时不绘制三维，已播音效不重放，暴扣声�
   advance(5000)
   assert.deepEqual(sounds.map(([type])=>type),['skill'])
   await live.show(null,before,after,{paused:false})
-  advance(400)
-  assert.deepEqual(sounds.map(([type])=>type),['skill'])
-  advance(40)
-  assert.deepEqual(sounds.map(([type])=>type),['skill','ball'])
+  // 对方的暴扣此时也已起跳，双方各响一次起手音，首球落筐前不播放命中音。
+  const [first,second]=frozen.sheet.actions.filter(a=>a.dunk)
+  assert.ok(frozen.time<second.rise&&second.rise<first.impact)
+  advance((first.impact-frozen.time)*1000-1)
+  assert.deepEqual(sounds.map(([type])=>type),['skill','skill'])
+  advance(2)
+  assert.deepEqual(sounds.map(([type])=>type),['skill','skill','ball'])
   assert.equal(renders.length,count)
   await live.show(host(),before,after,{paused:true})
-  assert.ok(Math.abs(renders.at(-1).time-.97)<1e-9)
+  assert.ok(Math.abs(renders.at(-1).time-first.impact-.001)<1e-9)
   await live.show(host(),before,after,{paused:false})
-  advance(30)
-  assert.deepEqual(sounds.map(([type])=>type),['skill','ball'])
+  const impacts=()=>sounds.filter(([type])=>type==='ball').length
+  advance((second.impact-first.impact)*1000-2)
+  assert.equal(impacts(),1)
+  advance(2)
+  assert.equal(impacts(),2)
+  const started=frozen.sheet.actions.filter(a=>a.type==='cast'&&(a.dunk?a.rise:a.start)<=second.impact+.001)
+  assert.equal(sounds.filter(([type])=>type==='skill').length,started.length)
   assert.deepEqual(errors,[])
 })
 
@@ -461,4 +527,96 @@ test('离开标签页期间完成加载，回到前台才绘制和开始第一�
   advance(3000)
   assert.equal(ticks,1)
   assert.deepEqual(errors,[])
+})
+
+test('哨声循环只吹一次，录音回放三次，静音或暂停不触发',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  for(const options of [{},{mute:true},{paused:true}]){
+    const {live,host,advance,sounds}=runtime()
+    const {before,after}=sample(9,'duet',5)
+    await live.show(host(),before,after,options)
+    const keys=['liveTweet','echoOne','echoTwo','echoThree']
+    const listen=()=>sounds.map(([key])=>key).filter(k=>keys.includes(k)||k==='whistle')
+    for(const [i,ms] of [170,210,155,150,680].entries()){
+      advance(ms)
+      assert.deepEqual(listen(),options.mute||options.paused?[]:keys.slice(0,i+1))
+    }
+  }
+})
+
+test('黑哨裁判吹哨判罚只响一声，静音不响，只命中一次',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  for(const mute of [false,true]){
+    const {live,host,advance,sounds}=runtime()
+    const {before,after}=sample(42,'attack')
+    assert.equal(after.fight.fx.length,1)
+    assert.ok(after.fight.fx[0].n>0)
+    await live.show(host(),before,after,{mute})
+    const count=()=>sounds.filter(([key])=>key==='refereeWhistle').length
+    advance(25)
+    assert.equal(count(),0)
+    advance(280)
+    assert.equal(count(),mute?0:1)
+    advance(800)
+    assert.equal(count(),mute?0:1)
+  }
+})
+
+test('黑哨鸡当场罚下只在吹响时播放一次哨音，静音不响',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  for(const mute of [false,true]){
+    const {live,host,advance,sounds}=runtime()
+    const {before,after}=sample(9)
+    await live.show(host(),before,after,{mute})
+    const whistles=()=>sounds.filter(([type])=>type==='refereeWhistle').length
+    advance(200)
+    assert.equal(whistles(),0)
+    advance(180)
+    assert.equal(whistles(),mute?0:1)
+    advance(1000)
+    assert.equal(whistles(),mute?0:1)
+  }
+})
+
+test('雷菌人人送手环手机只响两声，静音和暂停时不响',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  for(const options of [{},{mute:true},{paused:true}]){
+    const {live,host,advance,sounds}=runtime()
+    const {before,after}=sample(4,'cue')
+    await live.show(host(),before,after,options)
+    const pings=()=>sounds.filter(([key])=>key==='bandPing').length
+    advance(90)
+    assert.equal(pings(),options.mute||options.paused?0:1)
+    advance(110)
+    advance(2000)
+    assert.equal(pings(),options.mute||options.paused?0:2)
+    assert.ok(!sounds.some(([key])=>key==='cue'))
+  }
+})
+
+test('先有鸡的哨声、盖印、碎壳与落地按顺序各触发一次',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  const {before,after}=sample(9,'duet',14)
+  const {live,host,advance,sounds}=runtime()
+  await live.show(host(),before,after)
+  for(let i=0;i<32;i++)advance(50)
+  const cues=['refereeWhistle','stampEgg','crackShell','steelFeet']
+  assert.deepEqual(sounds.map(([key])=>key).filter(k=>cues.includes(k)),cues)
+})
+
+test('这秤有问题扫描、拍秤和碎瓜各响一次，静音不补播',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  for(const mute of [false,true]){
+    const {live,host,advance,sounds}=runtime()
+    const {before,after}=sample(6,'duet',12)
+    await live.show(host(),before,after,{mute})
+    const cues=()=>sounds.map(([key])=>key).filter(k=>['coin','melonThud','crackMelon'].includes(k))
+    advance(395)
+    assert.deepEqual(cues(),mute?[]:['coin'])
+    advance(270)
+    assert.deepEqual(cues(),mute?[]:['coin','melonThud'])
+    advance(200)
+    advance(1000)
+    assert.deepEqual(cues(),mute?[]:['coin','melonThud','crackMelon'])
+  }
 })

@@ -33,6 +33,33 @@ test('15 名队长使用相应的救场，练习不会消耗正式局的机会',
   assert.throws(()=>sample(10,'cue'))
 })
 
+test('再练两年半从两个入口合拍，满能量也锁定实际队友并在下一次绝招复读',async()=>{
+  const {createLiveScore}=await import('../live/score.mjs')
+  for(const id of [22,26]){
+    const {before,after}=sample(id,'duet',23)
+    const score=createLiveScore(before,after)
+    const a=score.beats[0].actions.find(a=>a.type==='duet')
+    assert.equal(a.timeDuet.target,a.target)
+    assert.equal(score.at(a.impact-.01).units.get(a.target).mp,35)
+    assert.equal(score.at(a.impact).units.get(a.target).mp,100)
+    assert.deepEqual(after.fight.fx.map(e=>e.type),['duet','energy'])
+    const ally=before.fight.units.find(u=>u.id===14&&!u.side)
+    ally.atk=122
+    ally.mp=100
+    const full=step(before,'tick')
+    const act=createLiveScore(before,full).beats[0].actions.find(a=>a.type==='duet')
+    assert.equal(act.timeDuet.target,ally.uid)
+    assert.equal(act.timeDuet.n,0)
+    const recipient=full.fight.units.find(u=>u.uid===ally.uid)
+    assert.equal(recipient.again,true)
+    recipient.tempo=100
+    const next=step(full,'tick').fight
+    assert.deepEqual(next.fx.filter(e=>e.type==='skill'&&e.source===ally.uid).map(e=>e.text),
+      ['先泡个澡','复读·先泡个澡'])
+    assert.equal(next.units.find(u=>u.uid===ally.uid).again,false)
+  }
+})
+
 test('从任一搭档或合拍图鉴都能看到指定合拍，不夹带其他技能',()=>{
   for(const d of duets){
     for(const id of [d.a,d.b]){

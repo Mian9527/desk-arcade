@@ -7,8 +7,9 @@ const ease=x=>x*x*(3-2*x)
 const dunkRadius=.184
 
 // 用球面本身的法向量画接缝，缩小到合拍的小球仍保留交叉黑纹。
-export function basketball(T){
-  return new T.Mesh(new T.SphereGeometry(1,36,24),new T.ShaderMaterial({
+export function basketball(T,radius=1,tier=1){
+  return new T.Mesh(new T.SphereGeometry(radius,36,24),new T.ShaderMaterial({
+    uniforms:{tier:{value:tier}},
     vertexShader:`
       varying vec3 local,eye;
       void main(){
@@ -17,6 +18,7 @@ export function basketball(T){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
+      uniform float tier;
       varying vec3 local,eye;
       void main(){
         vec3 n=normalize(eye),q=normalize(local);
@@ -36,6 +38,25 @@ export function basketball(T){
         vec3 liner=vec3(.145,.054,.072)+.09*max(0.,light);
         vec3 color=mix(liner,skin,smoothstep(.044-aa,.044+aa,groove));
         color+=vec3(.47,.38,.19)*(1.-smoothstep(.03,.4,n.z))*smoothstep(-.67,.16,light);
+        if(tier>1.5){
+          // 徽章保持朝向镜头，球缝与镶边随运球转动。
+          vec2 uv=n.xy;
+          if(tier<2.5){
+            float x=uv.x-.54*uv.y;
+            float d=max(abs(x+.105*sign(uv.y))-.19+.10*abs(uv.y),abs(uv.y)-.75);
+            color=mix(color,vec3(.17,.04,.07),1.-smoothstep(.025,.08,d));
+            color=mix(color,vec3(1.,.99,.93),1.-smoothstep(-.025,.025,d));
+          }else{
+            float stripe=abs(uv.y-.28*uv.x+.06*q.x);
+            vec3 gold=vec3(1.,.77,.18)+.15*light;
+            color=mix(color,gold,1.-smoothstep(.49,.56,stripe));
+            color=mix(color,vec3(.14,.073,.15)+.065*light,1.-smoothstep(.39,.435,stripe));
+            float a=atan(uv.x,uv.y);
+            float r=mod(a+.62832,1.25664)-.62832;
+            float d=length(uv)*cos(abs(r)-1.25664);
+            color=mix(color,gold,1.-smoothstep(.15,.19,d));
+          }
+        }
         gl_FragColor=vec4(color,1.);
       }`
   }))
@@ -162,8 +183,8 @@ export function createDunk(T,arena,root){
   root.add(rig)
   rig.visible=false
   const rims=new WeakMap()
-  return function update(ctx){
-    const {focus:a,time:t}=ctx
+  return function update(ctx,a=ctx.focus){
+    const t=ctx.time
     rig.visible=!!a?.dunk&&!ctx.reduced
     if(!rig.visible)return
     if(!rims.has(a))rims.set(a,dunkRim(arena,a))
@@ -180,12 +201,16 @@ export function createDunk(T,arena,root){
     clamp.position.set(0,-hinge*Math.sin(tilt),hinge*(Math.cos(tilt)-1))
     net.scale.y=1+.35*Math.sin(tau*ramp(since,0,.32))*Math.exp(-since*5)
     const model=arena.models.get(a.uid)
+    ball.material.uniforms.tier.value=model.userData.printTier??1
+    ball.userData.owner=a.uid
     const fall=ramp(since,0,.195)
     if(t<=a.impact){
       model.localToWorld(ball.position.fromArray(model.userData.ball))
     }else{
       ball.position.copy(center)
       ball.position.y-=1.375*fall*(.80+.20*fall)
+      // 完全脱网后让球走到目标立牌前面。
+      if(model.userData.slamPose)ball.position.z+=.17*ease(ramp(since,.087,.143))
     }
     fit(since,ball.position.y-center.y-clamp.position.y,tilt,-clamp.position.z)
     ball.visible=fall<1

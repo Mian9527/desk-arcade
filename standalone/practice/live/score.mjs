@@ -1,6 +1,22 @@
+import {nightHits} from '../night-market.mjs'
+import {takes} from '../retake.mjs'
+import {grillHits} from '../grill-duet.mjs'
+import {boostHits} from '../goose-boost.mjs'
+import {peckHits} from '../goose-peck.mjs'
+import {filmCuts} from '../film-cut.mjs'
+import {dashHit} from '../shiba-dash.mjs'
+import {shadowPair} from '../shadow-pair.mjs'
+import {partingHits} from '../parting.mjs'
+import {gateHits} from '../gate-ball.mjs'
+import {blastBeats} from '../stunt-blast.mjs'
+import {boutHits} from '../grass-boxing.mjs'
+import {dragonHits} from '../dragon-fist.mjs'
+import {rulingEggs} from '../first-chicken.mjs'
+import {reinforcements} from '../royal.mjs'
+import {guardRoster,guardReturns} from '../guard-shot.mjs'
 import {standing} from '../roster.mjs'
 import {opponents} from '../rivals.mjs'
-import {stats} from '../fight.mjs'
+import {stats,distance} from '../fight.mjs'
 import {createScore} from '../showcase3d/arena/score.mjs'
 
 // 备战只取场上摆放的牌。实际开战以落盘的 fight 为准，不能在这里触发突袭和孵化。
@@ -67,6 +83,9 @@ function actionsOf({units,turns,fx}){
   return actions
 }
 
+import {savedTake} from '../keep-take.mjs'
+import {peonyTeam} from '../peony-stage.mjs'
+
 // 一拍内可能先击退、再走位、又跳斩。倒读下一次记载的真实格子即可确定
 // 击退停在哪里，不重走寻路，不用拍末位置代替中间的起手位置。
 function locateMoves({before,after,actions},twist){
@@ -90,8 +109,20 @@ function locateMoves({before,after,actions},twist){
       }
     }
     // 从出招记录识别招式，兼容借招、替补救场和合拍的双方。
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===0))a.shoulder=true
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===2))a.encore=true
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===8)){
+      a.blast=blastBeats(a.fx,a.uid)
+    }
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===7)){
+      a.heaven=true
+      a.returning=a.fx.find(e=>e.type==='revive'&&e.source===a.uid)
+    }
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===3))a.guard=true
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===1))a.reinforce=reinforcements(a.fx)
+    if(a.type==='cast'&&a.fx[0].moveId===19)a.peonies=peonyTeam(after,a.fx[0],a.fx).map(u=>u.uid)
     if(a.type==='cast'&&a.fx[0].moveId===4)a.phone='voice'
-    if(a.type==='cue'&&after.turns.some(([,kind,id])=>kind==='cue'&&id===4))a.phone='band'
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===4))a.phone='band'
     if(a.type==='duet'&&after.units.find(u=>u.uid===a.uid)?.id===4){
       const partner=after.units.find(u=>u.uid===a.target)?.id
       if(partner===28)a.phone='screen'
@@ -102,8 +133,49 @@ function locateMoves({before,after,actions},twist){
     if(a.type==='duet'){
       const first=after.units.find(u=>u.uid===a.uid)?.id
       const second=after.units.find(u=>u.uid===a.target)?.id
+      if(first===13&&second===33)a.postpone=true
+      if(first===40&&second===11)a.boost=boostHits(a.fx,a.uid,a.target,after)
+      if(first===17&&second===30)a.mechFusion=true
+      if(first===14&&second===31)a.eggSpa=true
+      if(first===22&&second===26)a.timeDuet=a.fx.find(e=>e.type==='energy'&&e.source===a.uid)
+      if(first===19&&second===32)a.keepTake=savedTake(a.fx,a.uid,a.target)
+      if(first===7&&second===25)a.boxing=boutHits(a.fx,a.uid,a.target)
+      if(first===18&&second===24)a.streetPass=true
+      if(first===37&&second===23)a.shadows=shadowPair(a.fx,a.uid,a.target)
+      if(first===16&&second===23)a.parting=partingHits(a.fx,a.uid,a.target)
+      if(first===39&&second===15)a.night=nightHits(a.fx,a.uid,a.target)
+      if(first===15&&second===29)a.grill=grillHits(a.fx,a.uid)
+      if(first===2&&second===21)a.triple=true
+      if(first===36&&second===1)a.popcorn=true
+      if(first===20&&second===27)a.gateBall=gateHits(a.fx,a.target)
+      if(first===9&&second===10)a.ruling=rulingEggs(a.fx)
+      if(first===1&&second===9)a.penalty=true
+      if(first===0&&second===3){
+        const hit=a.fx.find(e=>e.type==='ball'&&e.source===a.uid)
+        if(hit)a.counter={goal:hit.to,victim:hit.target}
+      }
+      if(first===0&&second===2){
+        const hit=a.fx.find(e=>e.type==='ball'&&e.source===a.uid)
+        if(hit){
+          const passes=a.fx.filter(e=>e.type==='energy'&&e.source===a.uid&&e.target!==a.uid)
+          a.song={passes,goal:hit.to,victim:hit.target}
+        }
+      }
+      if(first===0&&second===1){
+        const hits=[]
+        for(const [i,e] of a.fx.entries()){
+          if(e.type==='ball'&&e.source===a.uid)hits.push({i,cell:e.to,id:e.target,chicks:[]})
+          if(e.type==='egg'&&e.source===a.target&&hits.length)hits.at(-1).chicks.push(e.target)
+        }
+        if(hits.length)a.hatchShot=hits
+      }
+      if(first===0&&second===11){
+        const hit=a.fx.find(e=>e.type==='ball'&&e.target!==a.uid)
+        if(hit)a.alley={victim:hit.target,cell:hit.to}
+      }
+      if(first===8&&second===12)a.nationalTeam=true
       if(first===8&&second===16)a.stunt='foam'
-      if(first===8&&second===32)a.stunt='retake'
+      if(first===8&&second===32){a.stunt='retake';a.takes=takes(a.fx,a.uid)}
       if(first===12&&second===3)a.taiji='taiBolt'
       if(first===12&&second===14)a.taiji='taiSpring'
       if(first===5||second===5){
@@ -111,11 +183,20 @@ function locateMoves({before,after,actions},twist){
         a.speaker=first===5?a.uid:a.target
       }
     }
+    if(a.type==='cast'&&a.fx[0].moveId===8)a.dragon=dragonHits(a.fx,a.uid)
+    if(a.type==='cast'&&a.fx[0].moveId===11&&after.units.some(u=>u.uid===a.uid&&u.id===11&&u.boss==null))
+      a.pecks=peckHits(a.fx,a.uid)
+    if(a.type==='cast'&&a.fx[0].moveId===20)a.tigerPass=true
+    if(a.type==='cast'&&a.fx[0].moveId===10)a.eggBomb=true
+    if(a.type==='cast'&&a.fx[0].moveId===18)a.swordVolley=true
     if(a.type==='cast'&&a.fx[0].moveId===6)a.market='split'
     if(a.type==='cue'&&after.turns.some(([,kind,id])=>kind==='cue'&&id===6))a.market='share'
     if(a.phone==='scan')a.market='weigh'
     if(a.dub==='knock')a.market='tap'
     a.jump=a.type==='cast'&&a.fx.some(e=>e.type==='slash'&&e.source===a.uid)
+    if(a.jump&&a.fx[0].moveId===23)a.filmCuts=filmCuts(a.fx,a.uid)
+    if(a.jump&&a.fx[0].moveId===16&&a.fx.filter(e=>e.type==='slash'&&e.source===a.uid).length===1)
+      a.dash=dashHit(a.fx,a.uid)
     for(let j=a.fx.length-1;j>=0;j--){
       const e=a.fx[j],to=pos.get(e.target)
       if(e.type==='revive'){
@@ -135,6 +216,12 @@ function locateMoves({before,after,actions},twist){
       pos.set(e.target,e.to)
     }
     pos.set(a.uid,a.from)
+    if(a.type==='cast'&&a.fx[0].moveId===9){
+      const ref=after.units.find(u=>u.uid===a.uid)
+      if(ref?.id===9&&ref.boss==null)a.verdict=after.units
+        .filter(u=>u.side!==ref.side&&pos.has(u.uid)&&distance(a.from,pos.get(u.uid))<=2)
+        .map(u=>u.uid)
+    }
   }
 }
 
@@ -148,7 +235,11 @@ export function createLiveScore(previous,current){
   const before=open?lineup(previous,after):play?previous.fight:after
   const frame={beat:after.beat,before,after,fx:open||play?after.fx:[],turns:play?after.turns:[],
     actions:open?opening(before,after):play?actionsOf(after):[],still:!open&&!play}
-  if(play)locateMoves(frame,current.rival.twist)
+  if(play){
+    locateMoves(frame,current.rival.twist)
+    const returns=guardReturns(after,current.guardMembers??guardRoster(before,current.leader))
+    for(const a of frame.actions)if(a.type==='attack'&&returns.has(a.fx[0]))a.guardReturn=true
+  }
   const match={live:true,phase:current.phase,rival:current.rival.name,leader:current.leader,
     initial:before,spots:current.rival.spots,frames:[frame]}
   if(typeof after.won==='boolean')match.result={won:after.won,beat:after.beat}

@@ -7,6 +7,7 @@ import {leaders,heroes} from '../roster.mjs'
 import {duets} from '../duets.mjs'
 import {bosses,twists} from '../rivals.mjs'
 import {createLiveScore} from '../live/score.mjs'
+import {createScore} from '../showcase3d/arena/score.mjs'
 import {arenaView} from '../showcase3d/arena/scene.mjs'
 import {createMotion} from '../showcase3d/arena/motion.mjs'
 import {createEffects} from '../showcase3d/arena/effects.mjs'
@@ -49,7 +50,10 @@ function positions(mesh){
 }
 
 test('临时赛制只预告真实落点，主持人不会替一号队员放招',()=>{
-  const {draw,root,arena,action:a}=court(twist(4))
+  // 只取主持人的真实动作，避免并行绝招的蓄力线和落点环混入赛制断言。
+  const {match}=twist(4),frame=match.frames[0]
+  const isolated={...match,frames:[{...frame,actions:frame.actions.filter(a=>a.type==='twist')}]}
+  const {draw,root,arena,action:a}=court({...createScore(isolated),match:isolated})
   assert.equal(a.type,'twist')
   const ends=a.slides.map(s=>arena.point(s.to))
   assert.equal(ends.length,2)
@@ -100,6 +104,30 @@ test('声波、喊话、西瓜、时钟在抬手后才飞出，能从颜色和�
   }
   assert.equal(palettes.size,4)
   assert.equal(shapes.size,4)
+})
+
+test('瓜保熟的瓜从双手离开后留下弧形轨迹，命中清除，倒放还原',()=>{
+  const score=trial(6),{action:a,root,draw}=court(score)
+  const traces=root.getObjectByName('fight-traces')
+  draw(a.release-.001)
+  assert.equal(traces.visible,false)
+  const t=(a.release+a.impact)/2
+  draw(t)
+  const pts=positions(traces)
+  assert.ok(traces.visible&&pts.length>8)
+  assert.ok(colors(traces).has(0x83df36))
+  assert.ok(pts.every(p=>p.toArray().every(Number.isFinite)))
+  draw(t,true)
+  assert.equal(traces.visible,false)
+  // 命中后仍有瓜籽和退场特效，只检查整瓜的绿线是否已清除。
+  for(const at of [a.impact,a.finish]){
+    draw(at)
+    assert.ok(!colors(traces).has(0x83df36))
+  }
+  draw(score.duration)
+  assert.equal(traces.visible,false)
+  draw(t)
+  assert.deepEqual(positions(traces),pts)
 })
 
 test('瓜籽从击碎的西瓜向邻格散出，早于命中时没有溅射，丰收的谷粒从队长飞向小鸡',()=>{
@@ -215,4 +243,11 @@ test('所有陪练首领和临时赛制在真实八人场可定位，涂层不�
   }
   assert.equal(cast.size,bosses.length)
   assert.equal(formats.size,twists.length)
+})
+
+test('温泉蛋从两位搭档试招均可倒带，极简及终帧不残留投射物',()=>{
+  for(const id of [14,31]){
+    const score=trial(id,'duet',16)
+    verify(score,score.beats[0].actions.find(a=>a.eggSpa))
+  }
 })

@@ -11,15 +11,46 @@ function enamel(T){
     vertexShader:`
       attribute float gloss;
       varying vec4 surface;
-      varying vec3 facing;
+      varying vec3 facing,local;
       void main(){
+        local=position;
         surface=vec4(color,gloss);
         facing=normalMatrix*normal;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
       varying vec4 surface;
-      varying vec3 facing;
+      varying vec3 facing,local;
+      uniform mat3 normalMatrix;
+      // 皮革沿球面排布，按像素覆盖率滤掉细小颗粒。
+      vec3 leather(){
+        vec3 p=normalize(local);
+        float g=min(min(abs(p.x),abs(p.y)),abs(abs(p.x)-.46-.30*p.y*p.y/max(.001,1.-p.x*p.x))*.86);
+        float aa=max(.002,fwidth(g)*.62);
+        float shell=smoothstep(.021-aa,.021+aa,g);
+        float bevel=smoothstep(.019,.056,g);
+        float lat=asin(clamp(p.y,-1.,1.))*22.;
+        float row=floor(lat);
+        float count=max(4.,floor(136.*cos((row+.5)/22.)+.5));
+        vec2 tile=vec2(atan(p.z,p.x)*count/6.2831853+.5*mod(row,2.),lat);
+        vec2 d=fract(tile)-.5;
+        float pip=1.-smoothstep(.095,.24,dot(d,d));
+        float detail=1.-smoothstep(.42,1.2,length(fwidth(p))*22.);
+        vec3 n=normalize(normalMatrix*p);
+        float relief=.024*bevel+.006*pip*detail*bevel;
+        vec2 slope=vec2(dFdx(relief),dFdy(relief))/max(.001,length(fwidth(p)));
+        n=normalize(n-vec3(slope,0.));
+        vec3 key=normalize(vec3(-.48,.78,.68));
+        float light=dot(n,key);
+        vec3 skin=vec3(1.,.191,.0116)*mix(vec3(.63,.39,.60),vec3(1.,1.18,1.81),.54+.46*pip*detail);
+        skin*=.62+.38*bevel;
+        vec3 paint=mix(vec3(.019,.008,.012),skin,shell);
+        paint*=vec3(.48,.32,.32)+max(0.,light)*vec3(.90,1.1,1.18);
+        float glint=max(0.,dot(n,normalize(key+vec3(0.,0.,1.))));
+        paint+=vec3(1.,.84,.65)*(.22*pow(glint,26.)+.13*pow(glint,95.))*(.26+.74*shell);
+        paint+=vec3(.46,.32,.23)*pow(1.-max(0.,n.z),3.)*(.28+.72*max(0.,n.x));
+        return paint;
+      }
       void main(){
         vec3 n=normalize(facing);
         vec3 base=surface.rgb;
@@ -36,6 +67,7 @@ function enamel(T){
         vec3 shine=mix(vec3(1.,.99,.94),base,.39*polished);
         paint+=shine*(gleam*(.14+polished)+.31*strip*polished*polished);
         paint*=.63+.37*smoothstep(.025,.34,n.z);
+        if(polished<.001)paint=leather();
         gl_FragColor=vec4(paint,1.);
         #include <colorspace_fragment>
       }`
@@ -102,11 +134,13 @@ function panelSeams(T){
 // 模型局部坐标以握点为原点，+X 指向目标，+Z 为正面。投射物围绕中心旋转。
 function sculpt(T,w,shot,unit){
   const vertices=[],colors=[],normals=[],gloss=[],indices=[]
+  const leatherBall=w.id===0||shot&&w.shot==='streetball'
   // 一场中所有武器共用 CPU 侧单位几何，变换后直接写进合批网格。
   const pos=new T.Vector3(),normal=new T.Vector3(),matrix=new T.Matrix4(),nm=new T.Matrix3()
   function add(c,g,x,y,z,sx=1,sy=1,sz=1,q=new T.Quaternion()){
     const color=new T.Color(c),offset=vertices.length/3
-    const shine=metal.has(c)?245:matte.has(c)?36:115
+    // 零光泽通道标记橙皮篮球，仍共用一份武器材质。
+    const shine=leatherBall?0:metal.has(c)?245:matte.has(c)?36:115
     matrix.compose(pos.set(x,y,z),q,normal.set(sx,sy,sz))
     nm.getNormalMatrix(matrix)
     const {position:p,normal:n}=g.attributes
@@ -150,7 +184,8 @@ function sculpt(T,w,shot,unit){
     add(c,body,0,0,z-depth/2)
   }
   function ball(r,c){
-    add(c,unit.leather??=new T.SphereGeometry(1,28,18),0,0,0,r,r,r)
+    const surface=leatherBall?(unit.basketball??=new T.SphereGeometry(1,50,36)):(unit.leather??=new T.SphereGeometry(1,28,18))
+    add(c,surface,0,0,0,r,r,r)
     add(ink,unit.seams??=panelSeams(T),0,0,0,r,r,r)
   }
   const kit={oval,ring,rod,box,poly,ball}
@@ -226,7 +261,10 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       oval(cream,-.077,.113,.194,.046,.072,.026)
       return
     case 'wave':
-      for(const i of [-1,0,1])ring(mint,.22*i,0,0,.31+.074*i,.024,0,1.19)
+      // 麦头飞出的中心音符，三道扩散环按镜头投影绘制。
+      oval(mint,-.078,-.108,0,.104,.079,.056)
+      box(mint,.011,.049,0,.049,.325,.056)
+      box(mint,.106,.186,0,.224,.071,.056,-.37)
       return
     case 'phone':break
     case 'note':
@@ -254,16 +292,17 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       oval(ice,-.092,.041,.094,.047,.016,.012)
       return
     case 'roar':
-      // 连音符的外轮廓、金色正面和高光分层，缩小后仍能读出两个符头。
-      for(const [color,z,pad] of [[0x22132c,0,.046],[0xffcf26,.057,0]]){
-        for(const [x,y] of [[-.15,-.28],[.29,-.18]]){
-          box(color,x,y+.29,z,.091+pad*2,.62+pad*2,.052)
-          oval(color,x-.095,y,z,.146+pad,.107+pad,.044)
-        }
-        box(color,.07,.28,z,.535+pad*2,.137+pad*2,.062,.223)
-      }
-      rod(cream,-.17,.265,.1,.308,.373,.1,.015)
-      for(const [x,y] of [[-.28,-.244],[.16,-.144]])oval(cream,x,y,.099,.046,.018,.01)
+      // 单个八分音符，符尾向右弯，深色包边和金色切面在浅色球场上也清楚。
+      oval(0x32182b,-.105,-.255,0,.247,.177,.074)
+      box(0x32182b,.062,.045,0,.184,.77,.094)
+      poly(0x32182b,[[0,.43],[.15,.43],[.22,.34],[.345,.24],[.394,.12],[.38,-.01],[.29,-.12],[.22,-.1],[.24,.026],[.19,.105],[.04,.163]],.09)
+      oval(0xe77906,-.105,-.255,.055,.208,.136,.065)
+      oval(0xffcf19,-.105,-.225,.079,.192,.108,.057)
+      box(0xffcd18,.062,.052,.066,.097,.678,.066)
+      poly(0xffcb14,[[.04,.39],[.126,.39],[.19,.315],[.31,.215],[.355,.11],[.34,.013],[.283,-.048],[.284,.036],[.217,.135],[.05,.205]],.046,.072)
+      rod(cream,.039,-.16,.102,.039,.36,.102,.013)
+      rod(cream,.111,.352,.102,.238,.239,.102,.014)
+      oval(cream,-.161,-.183,.135,.071,.024,.011)
       return
     case 'mail':
       box(cream,0,0,0,.68,.445,.062)
@@ -278,11 +317,13 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       return
     }
     case 'pinkNote':
-      oval(ink,-.078,-.169,0,.21,.169,.07)
-      oval(pink,-.078,-.169,.052,.179,.133,.07)
-      box(pink,.055,.068,.04,.098,.54,.079)
-      box(pink,.159,.23,.04,.285,.139,.094,-.44)
-      oval(cream,-.14,-.13,.12,.05,.028,.01)
+      box(pink,.091,.105,0,.086,.51,.068)
+      poly(pink,[[.05,.36],[.14,.36],[.32,.23],[.35,.09],[.24,.16],[.05,.21]],.08)
+      for(const k of [1,.85]){
+        const heart=[[-.08,-.36],[-.3,-.15],[-.32,-.06],[-.29,.018],[-.22,.054],[-.146,.05],[-.08,-.012],[-.014,.05],[.06,.054],[.13,.018],[.16,-.06],[.14,-.15]]
+        poly(k===1?ink:pink,heart.map(([x,y])=>[(x+.08)*k-.08,(y+.13)*k-.13]),.055,k===1?0:.055)
+      }
+      oval(cream,-.203,-.041,.118,.045,.024,.01)
       return
     case 'sand':
       for(let i=0;i<9;i++)oval(i%2?gold:cream,.23*Math.cos(i*2.4),.23*Math.sin(i*2.4),0,.059)
@@ -292,9 +333,8 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       poly(gold,[[-.34,.04],[-.05,.24],[-.04,.085],[.35,.17],[-.11,-.24],[-.087,-.042]],.14)
       return
     case 'droplet':
-      rod(sky,-.37,0,0,.071,0,0,.008,.231)
-      oval(sky,.07,0,0,.236)
-      oval(ice,.103,.104,.163,.103,.054,.055)
+      oval(sky,0,0,0,.18)
+      oval(ice,-.066,.078,.143,.048,.024,.026)
       return
     case 'sword':
       poly(mint,[[-.53,.015],[.12,.115],[.55,0],[.12,-.115]],.065)
@@ -311,7 +351,7 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       for(const i of [-1,1])box(gold,-.23,.065*i,0,.225,.1,.08,-.43*i)
       return
     case 'talisman':charm(0,.84);return
-    case 'streetball':ball(.272,0xffab31);return
+    case 'streetball':ball(.272,orange);return
   }
   switch(w.id){
     case 0:ball(.329,orange);break
@@ -342,6 +382,9 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
     }
     case 4:
       box(ink,0,0,0,.41,.79,.088)
+      box(0xff6900,0,0,-.046,.37,.74,.011)
+      for(const x of [.12,.05,-.02,-.115])box(0xffffff,x,0,-.055,.034,.157,.01)
+      box(0xffffff,.05,.065,-.055,.17,.032,.01)
       box(0xff6900,0,0,.038,.397,.778,.063)
       box(0x161624,-.059,.231,.081,.258,.242,.057)
       for(const [x,y] of [[-.113,.279],[-.113,.176],[.001,.279]]){
@@ -506,10 +549,7 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       oval(cream,.622,.133,.197,.118,.05,.023)
       break
     case 26:
-      ball(.248,violet)
-      ring(mint,0,0,0,.333,.04,1.126,0,.466)
-      ring(gold,0,0,0,.301,.023,1.276,0,-.37)
-      oval(gold,.282,.14,0,.075)
+      ball(.248,0x299dff)
       break
     case armId.tuningFork:
       grip(.29,violet)

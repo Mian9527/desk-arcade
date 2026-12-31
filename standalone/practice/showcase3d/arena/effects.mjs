@@ -94,14 +94,21 @@ export function createEffects(T,arena){
   const root=new T.Group()
   root.name='arena-effects'
   arena.scene.add(root)
-  const dunk=createDunk(T,arena,root)
+  // 按同屏暴扣峰值复用球和篮架，回拖时只按当前动作重建姿态。
+  const dunks=[createDunk(T,arena,root)]
   const cells=Array.from({length:48},(_,p)=>arena.point(p))
   const volley=throws(T,arena,root,cells)
-  const targets=strokes(T,root,'target-rings',320,-4)
-  const trails=strokes(T,root,'power-lines',210,5)
-  const impact=strokes(T,root,'court-impact',640,6)
+  const targets=strokes(T,root,'target-rings',48*52,-4)
+  const trails=strokes(T,root,'power-lines',48*18,5)
+  const impact=strokes(T,root,'court-impact',4096,6)
   const spark=new T.Vector3()
-  const marks=new Set()
+  const marks=new Set(),marked=new Set()
+  function mark(pos,y,r,w,color,alpha,short=false){
+    if(alpha<=.001||marked.has(pos))return
+    marked.add(pos)
+    if(short)for(let j=0;j<2;j++)targets.ring(cells[pos],y,r,w,color,alpha,j*Math.PI-.40,.8)
+    else targets.ring(cells[pos],y,r,w,color,alpha)
+  }
   // 赛制由主持人触发。援助技的初始目标可能是寻路用的敌人，两者都按真实落点画。
   function markRecipients(a,alpha,color){
     marks.clear()
@@ -111,36 +118,38 @@ export function createEffects(T,arena){
       const e=a.fx[i]
       marks.add(e.text==='断电'?e.from:e.to)
     }
-    for(const pos of marks){
-      if(marks.size<=6)targets.ring(cells[pos],.023,.39,.019,color,alpha)
-      else for(let j=0;j<2;j++)targets.ring(cells[pos],.023,.38,.021,color,alpha,j*Math.PI-.40,.8)
-    }
+    for(const pos of marks)mark(pos,.023,.39,.019,color,alpha,marks.size>6)
   }
   function update(ctx){
-    const {focus:a,time:t,reduced}=ctx
+    const {time:t,reduced,casts=ctx.focus?[ctx.focus]:[]}=ctx
+    let used=0
+    marked.clear()
     targets.begin()
     trails.begin()
     impact.begin()
-    const rim=dunk(ctx)
     volley(ctx)
     if(ctx.match.live&&!reduced)eightImpacts(impact,ctx,cells,spark)
-    if(a){
+    for(const a of casts){
       const center=cells[a.to],caster=arena.models.get(a.uid)
-      const energy=reduced?1:1-ramp(t,a.impact,a.finish)
+      const energy=(reduced?1:1-ramp(t,a.impact,a.finish))*(a===ctx.focus?1:.65)
       const global=ctx.match.live&&a.type==='twist'
       const aid=ctx.match.live&&!a.dunk&&a.type!=='duet'&&a.fx.every(e=>
         (!e.n&&e.text!=='挡')||e.type==='heal'||e.type==='revive'||e.type==='shield'||e.type==='energy')
       if(global||aid)markRecipients(a,.8*energy,global?0xdcafff:band(a.side))
       else{
-        targets.ring(cells[a.from],.019,.43,.018,band(a.side),.9*energy)
-        targets.ring(center,.021,.46,.022,a.dunk?0xffce49:band(a.side),.78*energy)
+        mark(a.from,.019,.43,.018,band(a.side),.9*energy)
+        mark(a.to,.021,.46,.022,a.dunk?0xffce49:band(a.side),.78*energy)
       }
       if(!reduced&&!global){
         powerLines(trails,caster,t,a)
         if(a.type==='duet')powerLines(trails,arena.models.get(a.target),t,a)
-        if(a.dunk)slam(impact,a,t,cells,center,rim,spark)
+        if(a.dunk){
+          const dunk=dunks[used++]??=createDunk(T,arena,root)
+          slam(impact,a,t,cells,center,dunk(ctx,a),spark)
+        }
       }
     }
+    for(;used<dunks.length;used++)dunks[used](ctx,null)
     targets.end()
     trails.end()
     impact.end()

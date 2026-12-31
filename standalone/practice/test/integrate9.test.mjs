@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createArchive} from '../archive.mjs'
 import {start,step} from '../rules.mjs'
+import {daySeed,dailyPlan} from '../roster.mjs'
 import {pilot} from './pilot.mjs'
 
 // Node 只提供页面事件和隔离的存储设备。使用游戏入口、规则及真实录像编解码。
@@ -152,9 +153,11 @@ test('自由排练可在开战前切到极简，神话入场保留文字而不�
   assert.match(toast.textContent,/神话/)
 })
 
-test('每日舞台沿用原开局，取消选择和未解锁的装备都不会写入日志',async t=>{
+test('每日舞台从首页独立进入，限定队长，不携带常规赛自选、取消或未解锁的装备',async t=>{
+  t.mock.method(Date,'now',()=>Date.UTC(2026,11,30,8))
   const {archive,main,click}=await setup(t)
   await click('new')
+  assert.doesNotMatch(main.innerHTML,/mode:daily|每日舞台/)
   await click('bonus:gear:2')
   await click('bonus:gear:')
   await click('bonus:gear:9')
@@ -162,8 +165,14 @@ test('每日舞台沿用原开局，取消选择和未解锁的装备都不会�
   await click('home')
   await click('new')
   await click('bonus:gear:2')
-  await click('mode:daily')
-  assert.ok(!main.innerHTML.includes('data-act="bonus:'))
+  await click('home')
+  assert.match(main.innerHTML,/data-act="daily"/)
+  await click('daily')
+  assert.doesNotMatch(main.innerHTML,/data-act="(?:bonus:|mode:|difficulty:|studio")/)
+  const plan=dailyPlan(daySeed())
+  assert.deepEqual([...main.innerHTML.matchAll(/data-act="leader:(\d+)"/g)].map(m=>Number(m[1])),plan.leaders)
+  assert.ok(main.innerHTML.includes(plan.name))
+  await click('leader:'+plan.leaders[2])
   await click('start')
   const rows=(await archive.summaries()).filter(r=>r.id!=='first')
   assert.deepEqual(rows.map(r=>r.mode).sort(),['daily','tour'])
@@ -171,7 +180,63 @@ test('每日舞台沿用原开局，取消选择和未解锁的装备都不会�
     const saved=await archive.read(row.id)
     assert.equal(saved.log[0].input,0)
     assert.deepEqual(saved.frames[1].bag,[0,1])
+    if(row.mode==='daily'){
+      assert.equal(row.leader,plan.leaders[2])
+      assert.deepEqual(saved.frames[0].daily,plan)
+    }
   }
+  await click('home')
+  await click('new')
+  assert.match(main.innerHTML,/data-act="mode:tour"/)
+  assert.doesNotMatch(main.innerHTML,/mode:daily/)
+})
+
+test('每日舞台在北京时间零点跨日时先换签再开局，复盘使用当时的日签',async t=>{
+  let now=Date.UTC(2026,11,29,15,59,59)
+  t.mock.method(Date,'now',()=>now)
+  const {archive,main,click}=await setup(t)
+  await click('daily')
+  assert.ok(main.innerHTML.includes(dailyPlan(20261229).name))
+  now+=1000
+  await click('start')
+  assert.equal((await archive.summaries()).length,1)
+  const plan=dailyPlan(20261230)
+  assert.ok(main.innerHTML.includes(plan.name))
+  await click('start')
+  const row=(await archive.summaries()).find(r=>r.mode==='daily')
+  assert.equal(row.initial,20261230)
+  assert.ok(plan.leaders.includes(row.leader))
+  now+=86400000
+  await click('records')
+  await click('watch:'+row.id)
+  assert.ok(main.innerHTML.includes(plan.name))
+  assert.ok(!main.innerHTML.includes(dailyPlan(20261231).name))
+})
+
+test('今日榜能打开真实通关录像，退出复盘回到日赛且不重复发票',async t=>{
+  t.mock.method(Date,'now',()=>Date.UTC(2026,11,29,8))
+  const {archive,main,click}=await setup(t)
+  let s=start('day-rank',daySeed(),'daily')
+  await archive.save(null,s,'start')
+  const picked=step(s,'pick',1)
+  await archive.save(s,picked,'pick',1)
+  s=picked
+  for(const {state,action,input} of pilot(picked,{talent:'strong'})){
+    await archive.save(s,state,action,input)
+    s=state
+  }
+  assert.equal(s.victory,true)
+  const rows=await archive.summaries()
+  await click('daily')
+  assert.match(main.innerHTML,/data-act="watch:day-rank"/)
+  assert.ok(main.innerHTML.includes(s.score+' 分'))
+  assert.match(main.innerHTML,/今日纪念票已收藏/)
+  await click('watch:day-rank')
+  assert.match(main.innerHTML,/退出复盘/)
+  assert.doesNotMatch(main.innerHTML,/本机今日榜|今日纪念票已收藏/)
+  await click('records')
+  assert.match(main.innerHTML,/本机今日榜/)
+  assert.deepEqual(await archive.summaries(),rows)
 })
 
 test('逐步复盘到神话登台时静音亮相，回退不演出，连续播放留足读卡时间',async t=>{

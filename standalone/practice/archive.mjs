@@ -66,7 +66,18 @@ function openDatabase(name){
 }
 function summary(state){
   const {id,seq,leader,mode,difficulty,challenge,month,score,phase,reason,awards,victory,initial,wins,losses}=state
-  return {id,seq,leader,mode,difficulty,challenge,month,score,phase,reason,awards,victory,initial,wins,losses}
+  return {id,seq,leader,mode,difficulty,challenge,month,score,phase,reason,awards,victory,initial,wins,losses,
+    ...(state.daily?{daily:true}:{})}
+}
+// 与录像共用一份落盘结果。同日多次通关只收一张票，旧版自由选人的每日局不混榜。
+const dailyFinish=r=>r.mode==='daily'&&r.daily&&r.phase==='end'&&r.reason!=='主动退赛'
+export function dailyRank(rows,seed,limit=5){
+  return rows.filter(r=>dailyFinish(r)&&r.initial===seed)
+    .sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))
+    .slice(0,limit)
+}
+export function dailyTickets(rows){
+  return [...new Set(rows.filter(r=>dailyFinish(r)&&r.victory).map(r=>r.initial))].sort((a,b)=>b-a)
 }
 function databaseArchive(db){
   const result=req=>new Promise((ok,no)=>{

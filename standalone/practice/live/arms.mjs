@@ -1,8 +1,67 @@
+import {spicyPose} from '../spicy-shot.mjs'
+import {nightArm,nightPose} from '../night-market.mjs'
+import {hinge,takeTime,takePose} from '../retake.mjs'
+import {pluckPrint} from '../pluck-star.mjs'
+import {descentPrint,descentTime} from '../descent.mjs'
+import {orbitBody,starPose} from '../orbit-shot.mjs'
+import {rimPose,peck} from '../attack-art.mjs'
+import {cometPose} from '../attack-art.mjs'
+import {duetTime,duetPose} from '../time-duet.mjs'
+import {streetBody,streetPose,chestPass,buzzerPose,buzzerTime,buzzerHit} from '../street-pass.mjs'
+import {conductor,grillPose,recordSwing} from '../grill-duet.mjs'
+import {orderPose,orderTime} from '../song-order.mjs'
+import {salvoTime,salvoPose} from '../mech-salvo.mjs'
+import {deckPose} from '../lobster-deck.mjs'
+import {stereoPose,stereoTime} from '../stereo-shot.mjs'
+import {boutPose,boutArt} from '../grass-boxing.mjs'
+import {heldMelon,ripeTime} from '../ripe-shot.mjs'
+import {pistonPose} from '../weapons.mjs'
+import {dragonPose} from '../dragon-fist.mjs'
+import {melonRig,melonClock,shareRolls} from '../melon-shot.mjs'
+import {ramPose,meadowTime,meadowPose,heavenTime,heavenPose} from '../ram-shot.mjs'
+import {staffTip,royalGem} from '../regalia.mjs'
+import {bombTime,bombPose} from '../egg-bomb.mjs'
+import {command,royalPlate} from '../royal.mjs'
+import {counterFrame,counterFlight,counterHands,fistFrame} from '../counter-pass.mjs'
+import {whipPose} from '../whip-shot.mjs'
+import {snapClock} from '../snap-shot.mjs'
+import {palmPose} from '../flat.mjs'
+import {wardTime,wardPose} from '../panda-ward.mjs'
+import {masterPose,teacherPose,teacherPaint} from '../storm-pass.mjs'
+import {guardPose} from '../guard-shot.mjs'
+import {weighTime,scanner} from '../weigh-stage.mjs'
+import {pricePose,priceTime} from '../price-stage.mjs'
+import {bandPose,bandTime} from '../band-stage.mjs'
+import {voicePose,voiceTime} from '../voice-stage.mjs'
+import {phonePose} from '../phone-shot.mjs'
 import {letterPose} from '../weapons.mjs'
-import {weapon,weapons,armId,fists,punchReach,pinch,wingFlight,sleeveDance} from '../weapons.mjs'
+import {postponePose,postponeTime} from '../postpone.mjs'
+import {wigPose} from '../weapons.mjs'
+import {dashFrame} from '../shiba-dash.mjs'
+import {partingFrame,splitPrint} from '../parting.mjs'
+import {rhymePose,microphone,relay,shotArc,songShot} from '../sing-shot.mjs'
+import {shotPhase,flight} from '../hatch-shot.mjs'
+import {gooseWings,passBall,elbowPose} from '../alley.mjs'
+import {rulingTime,mechPose} from '../first-chicken.mjs'
+import {stuntPose,weapon,weapons,armId,fists,punchReach,pinch,mechCombo,sleeveDance} from '../weapons.mjs'
+import {keepPose} from '../keep-take.mjs'
+import {courtDance,danceTime} from '../peony-stage.mjs'
 import {createWeaponModels} from './models.mjs'
+import {cookPose,serving} from '../egg-spa.mjs'
+import {bathTime} from '../spring-bath.mjs'
+import {spaPose,spaTime} from '../panda-spa.mjs'
+import {drillPaint,drillPose} from '../attack-art.mjs'
+import {springPaint,springPose} from '../spring-water.mjs'
 import {sampleMotion} from './motion.mjs'
-import {gesture} from '../attack-art.mjs'
+import {gatePose as pinchPose} from '../gate-ball.mjs'
+import {passPose,passTime,mountPass} from '../tiger-pass.mjs'
+import {pearArt,coachArt} from '../attack-art.mjs'
+import {producerPrint} from '../reject-shot.mjs'
+import {mixerWave} from '../attack-art.mjs'
+import {lidLift,kettleFrame,gesture,gatePose,gatePaint,buckleArt,slateClap} from '../attack-art.mjs'
+import {basketball} from '../showcase3d/arena/dunk.mjs'
+import {makeShooter,takeoff,release,rebound,returnProgress} from '../jump-shot.mjs'
+import {activeCasts,castOf} from '../showcase3d/arena/motion.mjs'
 
 const ease=t=>t>=1?1:t<=0?0:t*t*(3-2*t)
 const grips={
@@ -14,8 +73,11 @@ const common=[.205,.422]
 
 // 武器随立牌的实际持握点走，不能只看拍末格子。碰撞、走位和击退时也对准当前胸口。
 export function createArms(T,arena){
+  const springs=new WeakMap(),passes=[],streetPrints=new WeakMap()
+  const teachers=new WeakMap(),pandaSheets=new WeakMap()
   const assets=createWeaponModels(T)
   const pool=new Map(),active=[],moving=new Set()
+  const elbowArc=new T.RingGeometry(.78,1,28,1,-1.32,2.64)
   const halo=new T.RingGeometry(.72,1,32)
   const lightning=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
   const corona=new T.RingGeometry(.86,1,24)
@@ -44,7 +106,6 @@ export function createArms(T,arena){
     }
     if(w.shape==='bottle'){
       for(let i=0;i<2;i++)add(halo,'attack-ear')
-      for(let i=0;i<5;i++)add(halo,'attack-bubble')
       add(halo,'attack-shot')
     }
     if(w.shape==='mic'){
@@ -55,6 +116,7 @@ export function createArms(T,arena){
         group.add(note)
       }
     }
+    if(w.shape==='halberd')add(halo,'attack-glow')
     if(w.shape==='thunderFists'){
       add(corona,'attack-glow')
       for(const _ of fists){
@@ -64,8 +126,7 @@ export function createArms(T,arena){
         group.add(arc)
       }
     }else if(w.melee){
-      if(w.shape==='duang')for(let i=0;i<3;i++)add(bar,'attack-streak')
-      if(w.id<20&&!['eggshell','bamboo','claw','comb','drill'].includes(w.shape))add(halo,'attack-arc')
+      if(w.id<20&&!['card','eggshell','bamboo','claw','comb','drill'].includes(w.shape))add(w.shape==='rake'?elbowArc:halo,'attack-arc')
     }
     return group
   }
@@ -90,7 +151,7 @@ export function createArms(T,arena){
     return bin
   }
   // 每个立牌持有独立的投射物，出手、飞行和回位使用同一个模型。
-  const held=new WeakMap()
+  const held=new WeakMap(),geese=new WeakMap(),singers=new WeakMap(),melons=new WeakMap(),horses=new WeakMap(),royals=new WeakMap()
   const facing=new T.Quaternion()
   function foldLetter(mesh,progress){
     for(const [i,leaf] of mesh.children.entries()){
@@ -139,12 +200,19 @@ export function createArms(T,arena){
     }))
     moveClaws(model,0)
   }
-  function moveClaws(model,t,side=1,miss=false){
+  function moveClaws(model,t,side=1,miss=false,deck=null){
     const h=model.userData.height
     for(const [i,{root,palm,links}] of claws.get(model).entries()){
       const {reach,open,snap}=pinch(i,t),s=i?-1:1
       palm.position.copy(root)
       palm.rotation.set(-.17,0,0)
+      if(deck){
+        const hand=deck.hands[i]
+        palm.position.x+=h*hand.x
+        palm.position.y+=h*hand.y
+        palm.position.z+=h*.045*Math.abs(hand.turn)
+        palm.rotateZ(hand.turn)
+      }
       if(reach){
         const contact=end.clone()
         contact.x-=side*h*(miss?.55:.23)
@@ -201,7 +269,7 @@ export function createArms(T,arena){
     dancers.set(model,pair)
   }
   const wings=new WeakMap()
-  function dock(model,images){
+  function dock(model,images,gloves,piston){
     if(!pods)pods=[0,1].map(i=>{
       const map=images?.[i]?new T.CanvasTexture(images[i]):null
       if(map){map.colorSpace=T.SRGBColorSpace;clawAssets.add(map)}
@@ -215,30 +283,209 @@ export function createArms(T,arena){
     const pair=pods.map(mesh=>mesh.clone())
     model.add(...pair)
     wings.set(model,pair)
-    deploy(model,0,0)
+    const arms=[0,1].map(i=>{
+      const map=gloves?.[i]?new T.CanvasTexture(gloves[i]):null
+      if(map){map.colorSpace=T.SRGBColorSpace;clawAssets.add(map)}
+      const make=(geometry,params)=>{
+        const material=new T.MeshBasicMaterial(params)
+        clawAssets.add(geometry);clawAssets.add(material)
+        const mesh=new T.Mesh(geometry,material)
+        model.add(mesh)
+        return mesh
+      }
+      const fist=make(new T.PlaneGeometry(80/436,96/436),{map,alphaTest:.3,side:T.DoubleSide})
+      fist.name='mech-fist-'+i
+      if(piston){
+        // 金属套筒沿局部 Y 轴伸缩，周向明暗留在材质上，避免跟随镜头闪烁。
+        const sleeve=(color,taper=1)=>{
+          const geo=new T.CylinderGeometry(.5*taper,.5,1,16)
+          const tones=[],normal=geo.getAttribute('normal')
+          for(let j=0;j<normal.count;j++){
+            const x=normal.getX(j)
+            const v=.28+.51*(1-x*x)+.65*Math.exp(-((x-.32)**2)*38)
+            tones.push(v,v,v)
+          }
+          geo.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+          return make(geo,{color,vertexColors:true})
+        }
+        const joint=make(new T.SphereGeometry(.086,16,10),{color:0x454d69})
+        const hub=make(new T.SphereGeometry(.057,16,10),{color:0xbd3037})
+        const core=make(new T.SphereGeometry(.036,12,8),{color:0xb6faff})
+        return {joint,hub,core,fist,rod:sleeve(0xc4e2ff),rail:sleeve(0x68faff),
+          cuffs:[sleeve(0x374363,.86),sleeve(0xd6e0ee,.9),sleeve(0xaf2633)]}
+      }
+      const rod=make(new T.BoxGeometry(1,1,1),{color:0x343951})
+      const rail=make(new T.BoxGeometry(1,1,1),{color:0x69ebff})
+      const cuffs=[0,1,2].map(i=>make(new T.BoxGeometry(1,1,1),{color:[0xb0bada,0x76849c,0xe3edff][i]}))
+      return {fist,rod,rail,cuffs}
+    })
+    model.userData.mechArms=arms
+    combo(model,0,0)
   }
-  function deploy(model,q,rest){
-    const {lift,recoil}=wingFlight(q,rest),h=model.userData.height
+  function combo(model,q,rest,miss=false,piston=false){
+    const {load,reach,heavy,flutter}=(piston?pistonPose:mechCombo)(q,rest),h=model.userData.height
+    const goal=model.worldToLocal(end.clone()).multiplyScalar(1/h)
     for(const [i,pod] of wings.get(model).entries()){
-      const s=i?1:-1
-      pod.position.set(s*(.323+.135*Math.sin(Math.PI*lift)),.535+lift*(i?.31:.48),-.066+.22*lift).multiplyScalar(h)
-      pod.rotation.set(-.17,0,0)
+      const s=i?1:-1,k=reach[i],{fist,rod,rail,cuffs}=model.userData.mechArms[i]
+      pod.position.set(s*.323,.535,-.066).multiplyScalar(h)
+      pod.rotation.set(-.17,0,s*.12*flutter)
       pod.scale.setScalar(h)
-      if(!lift)continue
-      const origin=model.localToWorld(pod.position.clone())
-      const aim=end.clone().sub(origin).applyQuaternion(facing.copy(arena.camera.quaternion).invert())
-      const angle=Math.atan2(aim.y,aim.x)-Math.PI/2-s*.27
+      const elbow=new T.Vector3(s*.2,.49,-.035)
+      const {joint,hub,core}=model.userData.mechArms[i]
+      if(joint)joint.visible=hub.visible=core.visible=false
+      const aim=goal.clone()
+      if(piston){
+        model.getWorldQuaternion(facing).invert().multiply(arena.camera.quaternion)
+        const dir=goal.x<0?-1:1
+        const lane=dir*s
+        // 从原画拳窝伸出，远臂沿胸甲下缘前送。
+        elbow.set(s*.2,.409+lane*.034*k,.023)
+        aim.add(new T.Vector3(s*.07-dir*.064,(miss?.8:-.113)+lane*.105,.04).applyQuaternion(facing))
+        fist.material.color.setRGB(1-.58*load,1+load,1+1.7*load)
+      }else aim.y+=miss?.63:(i?0:.055)
+      const tip=new T.Vector3(s*(.2+(piston?.014:.032)*load),.39+(piston?.045:.035)*load,-.024+.083*load)
+      tip.lerp(aim,k*(.88+.12*heavy))
+      fist.position.copy(tip).multiplyScalar(h)
+      fist.scale.setScalar(h*(piston?1+.2*load+.72*k:1+.25*k+.24*heavy*k))
+      const axis=tip.clone().sub(elbow),len=axis.length()
       model.getWorldQuaternion(facing).invert().multiply(arena.camera.quaternion)
-      pod.quaternion.slerp(facing,lift)
-      pod.rotateZ(Math.atan2(Math.sin(angle),Math.cos(angle))*lift)
-      if(recoil)pod.position.copy(model.worldToLocal(origin.addScaledVector(end.clone().sub(origin).normalize(),-.065*h*recoil)))
+      const view=axis.clone().applyQuaternion(facing.clone().invert())
+      fist.rotation.set(-.17,0,0)
+      fist.quaternion.slerp(facing,k)
+      fist.rotateZ(k*Math.atan2(view.x,-view.y))
+      const front=new T.Vector3(0,0,1).applyQuaternion(facing)
+      fist.position.addScaledVector(front,.055*k*h)
+      const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.clone().normalize())
+      const link=(mesh,u,v,width,offset)=>{
+        mesh.visible=k>.015
+        if(!mesh.visible)return
+        mesh.scale.set(h*width,h*len*(v-u),h*width)
+        mesh.position.lerpVectors(elbow,tip,(u+v)/2).addScaledVector(front,offset).multiplyScalar(h)
+        mesh.quaternion.copy(rotation)
+      }
+      if(piston){
+        for(const [j,cap] of [joint,hub,core].entries()){
+          cap.visible=k>.08
+          cap.position.copy(elbow).addScaledVector(front,.046*j).multiplyScalar(h)
+          cap.scale.setScalar(h*ease((k-.08)/.28))
+        }
+        link(rod,.38,.96,.075,0)
+        link(cuffs[0],0,.39,.125,0)
+        link(cuffs[1],.37,.66,.118,0)
+        link(rail,.31,.38,.125,0)
+        link(cuffs[2],.78,.91,.108,0)
+        continue
+      }
+      link(rod,0,1,.045,0)
+      link(rail,.03,.96,.012,.034)
+      cuffs.forEach((part,j)=>link(part,.02+j*.26,.22+j*.22,.062-j*.006,.004))
     }
   }
   function prepare(unit,model,image){
     const w=weapon(unit)
     binFor(w,false)
     model.userData.strike=w
-    if(w.id>=20)model.userData.gesture=gesture
+    if((unit.id===24||unit.id===26||w.shape==='mirror')&&image&&!image.data){
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      let texture,active=false
+      if(unit.id===26||w.shape==='mirror'){
+        const paint=print.onBeforeRender
+        print.onBeforeRender=function(...args){
+          paint.apply(this,args)
+          mat.uniforms.ink.value=active?texture:mat.map
+          mat.uniformsNeedUpdate=true
+        }
+      }
+      streetPrints.set(model,(t,dir)=>{
+        if(!active&&t==null)return
+        active=t!=null
+        if(!active)return
+        if(!texture){
+          const sheet=document.createElement('canvas')
+          sheet.width=w.shape==='mirror'?394:320;sheet.height=w.shape==='mirror'?432:440
+          texture=new T.CanvasTexture(sheet)
+          texture.premultiplyAlpha=true;texture.anisotropy=4
+          clawAssets.add(texture)
+          if(unit.id===24)print.onBeforeRender=()=>{
+            mat.uniforms.ink.value=active?texture:mat.map
+            mat.uniformsNeedUpdate=true
+          }
+        }
+        if(w.shape==='mirror')pluckPrint(texture.image.getContext('2d'),image,t,dir)
+        else if(unit.id===26&&t.descent)descentPrint(texture.image.getContext('2d'),image,dir,t.descent)
+        else if(unit.id===26)orbitBody(texture.image.getContext('2d'),image,t,dir)
+        else streetBody(texture.image.getContext('2d'),image,typeof t==='number'?streetPose(t,dir):t)
+        texture.needsUpdate=true
+      })
+    }
+    if(unit.id===23&&image?.naturalWidth){
+      const {empty,blade}=splitPrint(image,false)
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      const unarmed=new T.CanvasTexture(empty)
+      unarmed.premultiplyAlpha=true;unarmed.anisotropy=4
+      clawAssets.add(unarmed)
+      model.userData.blade=blade
+      print.onBeforeRender=()=>{
+        mat.uniforms.ink.value=model.userData.thrown?unarmed:mat.map
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(w.shape==='skewer'&&image&&!image.data)model.userData.tossSkewer=nightArm(T,model,image,clawAssets)
+    if(w.shape==='teapot'&&image?.naturalWidth){
+      const print=model.getObjectByName('uv-print'),mat=print.material,frames=[mat.map]
+      model.userData.lid=0
+      print.onBeforeRender=()=>{
+        const i=model.userData.lid
+        if(!frames[i]){
+          const frame=frames[i]=new T.CanvasTexture(kettleFrame(image,i))
+          frame.premultiplyAlpha=true;frame.anisotropy=4
+          clawAssets.add(frame)
+        }
+        mat.uniforms.ink.value=frames[i]
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(unit.id===32&&image?.naturalWidth){
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      const frames=[mat.map]
+      model.userData.slate=0
+      print.onBeforeRender=()=>{
+        const i=model.userData.slate
+        if(!frames[i]){
+          const page=frames[i]=new T.CanvasTexture(hinge(image,i*.259/4))
+          page.premultiplyAlpha=true;page.anisotropy=4
+          clawAssets.add(page)
+        }
+        mat.uniforms.ink.value=frames[i]
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(w.shape==='gramophone'&&image&&!image.data)model.userData.conduct=conductor(T,model,image,clawAssets)
+    if(['ladle','halberd','bulldozer'].includes(w.shape)&&image&&!image.data){
+      const drill=w.shape==='bulldozer'
+      const gate=w.shape==='halberd'
+      const sheet=document.createElement('canvas')
+      sheet.width=drill?332:gate?400:317;sheet.height=drill?427:gate?424:430
+      const paint=(drill?drillPaint:gate?gatePaint:springPaint)(sheet.getContext('2d'),image)
+      const texture=new T.CanvasTexture(sheet)
+      texture.premultiplyAlpha=true;texture.anisotropy=4
+      clawAssets.add(texture)
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      let active=false
+      print.onBeforeRender=()=>{
+        mat.uniforms.ink.value=active?texture:mat.map
+        mat.uniformsNeedUpdate=true
+      }
+      springs.set(model,(q,side,spa=false,r=0,stance)=>{
+        active=q!=null
+        if(active){
+          paint(side,stance??(gate?gatePose(q,r):spa?spaPose(q):springPose(q)))
+          texture.needsUpdate=true
+        }
+      })
+    }
+    if(w.shape==='duang')model.userData.dragonArt=image
+    if(w.id>=20||w.shot==='pip')model.userData.gesture=gesture
     if(w.shape==='pan'){
       const print=model.getObjectByName('uv-print'),mat=print.material
       const empty=image?.emptyBox?new T.CanvasTexture(image.emptyBox):mat.map
@@ -253,7 +500,74 @@ export function createArms(T,arena){
         mat.uniformsNeedUpdate=true
       }
     }
-    if(unit.id===17)dock(model,image?.pods)
+    if(unit.id===1||unit.id===10)royals.set(model,royalPlate(T,model,image,clawAssets,unit.id===10,unit.id===10&&!unit.chick))
+    if(unit.id===3)horses.set(model,counterHands(T,model,image,clawAssets))
+    if(unit.id===12)teachers.set(model,()=>counterHands(T,model,image,clawAssets,teacherPaint))
+    if(unit.id===6)melons.set(model,melonRig(T,model,image,clawAssets))
+    if(w.shape==='stamp'&&image?.naturalWidth){
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      const art=producerPrint(image),texture=new T.CanvasTexture(art.canvas)
+      texture.premultiplyAlpha=true
+      texture.anisotropy=4
+      clawAssets.add(texture)
+      model.userData.rejectPose=q=>{
+        art.paint(q)
+        texture.needsUpdate=true
+        model.userData.rejecting=true
+      }
+      print.onBeforeRender=()=>{
+        mat.uniforms.ink.value=model.userData.rejecting?texture:mat.map
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(w.shape==='barbell'&&image?.naturalWidth){
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      const art=model.userData.coachArt=coachArt(image)
+      const texture=new T.CanvasTexture(art.body)
+      texture.premultiplyAlpha=true
+      texture.anisotropy=4
+      clawAssets.add(texture)
+      print.onBeforeRender=()=>{
+        mat.uniforms.ink.value=model.userData.swingSide?texture:mat.map
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(w.shape==='pear'&&image?.naturalWidth){
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      const hands=new Map()
+      model.userData.pearPose=side=>{
+        if(!hands.has(side)){
+          const art=pearArt(image,side),texture=new T.CanvasTexture(art.body)
+          texture.premultiplyAlpha=true
+          texture.anisotropy=4
+          clawAssets.add(texture)
+          hands.set(side,{art,side,texture})
+        }
+        model.userData.pearHand=hands.get(side)
+      }
+      print.onBeforeRender=()=>{
+        mat.uniforms.ink.value=model.userData.pearHand?.texture??mat.map
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if((unit.id===25||w.shape==='buckle')&&image?.naturalWidth){
+      const print=model.getObjectByName('uv-print'),mat=print.material
+      const mech=w.shape==='buckle'
+      const art=mech?buckleArt(image):boutArt(image)
+      model.userData[mech?'buckleArt':'boxingArt']=art
+      const texture=new T.CanvasTexture(art.body)
+      texture.premultiplyAlpha=true
+      texture.anisotropy=4
+      clawAssets.add(texture)
+      // 印刷稿材质由镜像共用，只在本立牌出拳时切换到不带手套的底图。
+      print.onBeforeRender=()=>{
+        mat.uniforms.ink.value=(mech?model.userData.extending:model.userData.boxing)?texture:mat.map
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(unit.id===2)singers.set(model,microphone(T,model,image,clawAssets))
+    if(unit.id===11)geese.set(model,gooseWings(T,model,image,clawAssets))
+    if(unit.id===17)dock(model,image?.pods,image?.mechFists,w.shape==='piston')
     if(unit.id===19)dress(model,image?.sleeves)
     if(w.shape==='claw')mountClaws(model,image?.jaws)
     if(w.shape==='comb'){
@@ -271,7 +585,13 @@ export function createArms(T,arena){
       return
     }
     if(w.shape==='basketball'||w.shape==='hoop'||w.shape==='scepter'||w.shape==='phone'||w.shot==='mail'){
-      const mesh=assets.get(w,true)
+      const tier=model.userData.printTier
+      const custom=(w.shape==='basketball'||w.shape==='scepter')&&tier>1
+      const mesh=!custom?assets.get(w,true):w.shape==='scepter'?royalGem(T,tier):basketball(T,.329,tier)
+      if(custom){
+        clawAssets.add(mesh.geometry)
+        clawAssets.add(mesh.material)
+      }
       if(w.shot==='mail')for(const sign of [1,-1]){
         const leaf=assets.get(w,true,sign)
         leaf.position.y=sign*.222
@@ -279,7 +599,7 @@ export function createArms(T,arena){
       }
       mesh.scale.setScalar(w.shape==='basketball'?.43:w.shape==='hoop'?.39*model.userData.height:w.shape==='phone'?.34:.255)
       model.add(mesh)
-      held.set(model,{mesh,w})
+      held.set(model,{mesh,w,shoot:w.shape==='basketball'?makeShooter(T,model,clawAssets):null})
     }else if(w.shot)binFor(w,true)
   }
   function acquire(w,projectile){
@@ -319,10 +639,31 @@ export function createArms(T,arena){
     if(!model?.visible||!unit?.hp)return
     const w=weapon(unit)
     const {time}=ctx
+    if(w.shape==='beak'&&!ctx.reduced&&time>a.start&&time<a.finish){
+      const q=Math.min(1,(time-a.start)/(a.impact-a.start))
+      const r=Math.max(0,(time-a.impact)/(a.finish-a.impact))
+      const {flap}=peck(q,r)
+      if(flap>0)royals.get(model)?.(0,flap)
+    }
+    if(w.shape==='slate'&&!ctx.reduced&&time>=a.start&&time<a.impact)
+      model.userData.slate=Math.round(4*slateClap((time-a.start)/(a.impact-a.start)))
     // 逐段归一化，避免高密度出招时毫秒取整让投射物早于扣血消失。
     const t=time<=a.impact?.6*(time-a.start)/(a.impact-a.start):
       .6+.4*(time-a.impact)/(a.finish-a.impact)
     const p=ctx.reduced||t<0||t>=1?0:t
+    if(w.shape==='bulldozer'){
+      if(p>0)springs.get(model)?.(0,0,false,0,drillPose(Math.min(1,p/.6),Math.max(0,(p-.6)/.4)))
+      return
+    }
+    if(w.shape==='mirror'){
+      if(p>0&&p<.6)streetPrints.get(model)?.(p/.6,Math.sign(a.to%8-a.from%8)||(unit.side?-1:1))
+      return
+    }
+    if(w.shape==='stamp'&&model.userData.rejectPose){
+      if(p>0&&p<.6)model.userData.rejectPose(p/.6)
+      return
+    }
+    if(w.shape==='teapot')model.userData.lid=lidLift(p/.6)
     const small=w.origin?0:.58
     const appear=preview&&!w.origin?1:ctx.reduced?.84:
       small+(1-small)*ease(p/.09)*ease((1-p)/.12)
@@ -330,8 +671,35 @@ export function createArms(T,arena){
     const target=arena.models.get(a.target)
     if(target?.visible){
       end.copy(target.position)
-      if(w.shot==='mail'||w.shape==='comb'){
-        const y=target.userData.height*(w.shape==='comb'?.87:.745)
+      if(w.shape==='drill'||w.shape==='piston'||w.shape==='buckle'){
+        const y=target.userData.height*.53
+        target.localToWorld(end.set(0,y,-.16*y))
+        end.lerp(arena.camera.position,.022)
+      }else if(w.shape==='ladle'){
+        const y=target.userData.height*(a.fx[0]?.type==='miss'?1.28:.74)
+        target.localToWorld(end.set(0,y,-.16*y))
+      }else if(w.shot==='staffNote'){
+        const y=target.userData.height*(a.fx[0]?.type==='miss'?1.25:.56)
+        target.localToWorld(end.set(0,y,-.16*y))
+        end.lerp(arena.camera.position,.018)
+      }else if(w.shot==='film'||w.shot==='penalty'){
+        const y=target.userData.height*(a.fx[0]?.type==='miss'?1.27:.72)
+        target.localToWorld(end.set(0,y,-.16*y))
+        end.lerp(arena.camera.position,.018)
+      }else if(w.shot==='pip'){
+        const y=target.userData.height*(a.fx[0]?.type==='miss'?1.24:.48)
+        target.localToWorld(end.set(0,y,-.16*y))
+        end.lerp(arena.camera.position,.018)
+      }else if(w.shape==='mic'||w.shape==='bow'){
+        const y=target.userData.height*.717
+        target.localToWorld(end.set(0,y,-.16*y))
+        if(a.fx[0]?.type==='miss')end.y+=target.userData.height*.56
+      }else if(w.shot==='roar'){
+        const y=target.userData.height*.49
+        target.localToWorld(end.set(0,y,-.16*y))
+        end.lerp(arena.camera.position,.017)
+      }else if(w.shot==='mail'||w.shape==='comb'){
+        const y=target.userData.height*(w.shape==='comb'?.979:.745)
         target.localToWorld(end.set(0,y,-.16*y))
         end.lerp(arena.camera.position,.018)
       }else end.y+=target.userData.height*.43
@@ -339,40 +707,129 @@ export function createArms(T,arena){
       end.copy(arena.point(a.to))
       end.y=.43
     }
-    if(w.shot!=='mail'&&w.shape!=='comb')end.z+=.10
+    if(w.shot!=='pip'&&w.shot!=='roar'&&w.shot!=='mail'&&w.shot!=='penalty'&&w.shape!=='comb'&&w.shape!=='mic'&&w.shape!=='bow'&&w.shape!=='drill'&&w.shape!=='piston')end.z+=.10
     const side=Math.sign(a.to%8-a.from%8)||(unit.side?-1:1)
     const h=model.userData.height
+    if(w.shape==='rake'&&p>0){
+      geese.get(model)?.(null,elbowPose(Math.min(1,p/.6),Math.max(0,(p-.6)/.4),side))
+      if(target?.visible){
+        const y=target.userData.height*.53
+        target.localToWorld(end.set(-side*.265,y,-.16*y))
+        end.lerp(arena.camera.position,.035)
+      }
+    }
     grip(model,w,side)
+    if(w.shape==='ladle'&&p>0&&p<.6&&!ctx.reduced)springs.get(model)?.(p/.6,side)
+    if(w.shape==='skewer'&&p>0){
+      model.userData.tossSkewer?.(null,spicyPose(Math.min(1,p/.6),Math.max(0,(p-.6)/.4),side))
+      if(model.userData.nightTip)hand.copy(model.userData.nightTip())
+      if(target?.visible){
+        const y=target.userData.height*(a.fx[0]?.type==='miss'?1.25:.74)
+        target.localToWorld(end.set(0,y,-.16*y))
+        end.lerp(arena.camera.position,.018)
+      }
+    }
     const dx=end.x-hand.x,dz=end.z-hand.z
     const distance=Math.hypot(dx,dz)||.001
     const first=a.fx[0]
     const flag=first?.type==='miss'?'dodge':first?.text==='挡'?'block':first?.type==='crit'?'crit':'hit'
     const size=Math.min(1.15,h)*model.scale.x
     const frame=sampleMotion(w,p,distance,flag,side,size)
+    if(w.shape==='phone'&&p>0){
+      const {mesh}=held.get(model)
+      const q=Math.min(1,p/.6),r=Math.max(0,(p-.6)/.4)
+      const f=phonePose(q,r)
+      if(target?.visible){
+        const h2=target.userData.height
+        target.localToWorld(end.set(-side*.11*h2,(flag==='dodge'?1.29:.67)*h2,-.065*h2))
+        end.lerp(arena.camera.position,.013)
+      }else if(flag==='dodge')end.y+=.9
+      mesh.position.lerpVectors(hand,end,f.travel)
+      mesh.position.y+=h*f.arc
+      mesh.position.z+=.12*Math.sin(Math.PI*f.travel)+.035*f.load
+      model.worldToLocal(mesh.position)
+      mesh.rotation.z-=side*f.roll
+      mesh.rotateY(f.flip)
+      if(f.travel>0){
+        mesh.name='attack-shot'
+        active.push(mesh)
+      }
+    }
+    if(w.shape==='basketball'&&p>0){
+      const {mesh,shoot}=held.get(model)
+      const q=Math.min(1,p/.6),rest=Math.max(0,(p-.6)/.4)
+      const center=shoot(q,side,rest)
+      mesh.visible=true
+      if(q<release)mesh.position.fromArray(center).multiplyScalar(h)
+      else{
+        const from=new T.Vector3(side*takeoff[0],takeoff[1],takeoff[2]).multiplyScalar(h)
+        if(target?.visible){
+          const height=target.userData.height
+          target.localToWorld(end.set(-side*.075*height,.98*height,-.09*height))
+        }else end.y=.93
+        if(flag==='dodge')end.z+=.48
+        const hit=model.worldToLocal(end.clone())
+        const u=(q-release)/(1-release)
+        mesh.name=rest?'return-ball':'attack-shot'
+        mesh.position.lerpVectors(from,hit,u)
+        mesh.position.y+=4*u*(1-u)*Math.min(.77,.28+.135*distance)
+        mesh.position.z+=.18*Math.sin(Math.PI*u)
+        if(rest){
+          const palm=new T.Vector3(...center).multiplyScalar(h)
+          const v=returnProgress(rest)
+          mesh.position.lerpVectors(hit,palm,v)
+          mesh.position.y=rebound(hit.y,palm.y,v)
+          mesh.position.z+=.09*Math.sin(Math.PI*v)
+        }
+        mesh.rotation.z+=side*2*Math.PI*(u-returnProgress(rest))
+        active.push(mesh)
+      }
+    }
     if(w.shape==='pan'){
       model.userData.meal.visible=!p||p>=.868
       return
     }
     if(w.origin){
+      if(w.shape==='feather')return // 双侧羽光由 HUD 绘制。
       if(ctx.reduced||!p)return
       const ball=w.shape==='basketball'
-      if(held.has(model)){
+      if(held.has(model)&&!ball&&w.shape!=='phone'){
         const {mesh}=held.get(model)
         mesh.visible=p<=.6||p>=.93
-        if(w.shape==='comb'){
+        if(w.shape==='hoop'){
+          const f=chestPass(Math.min(1,p/.6),Math.max(0,(p-.6)/.4),side)
+          streetPrints.get(model)?.(f,side)
           mesh.visible=true
-          if(p>.16&&p<.97){
-            const q=ease((p-.16)/.44),back=ease((p-.68)/.29),travel=q-back
+          mesh.position.x=f.bx*h
+          mesh.position.y+=(f.by-w.origin[1])*h
+          model.localToWorld(hand.copy(mesh.position))
+          if(target?.visible){
+            const y=target.userData.height*(flag==='dodge'?1.25:.46)
+            target.localToWorld(end.set(0,y,-.16*y))
+            end.lerp(arena.camera.position,.023)
+          }else if(flag==='dodge')end.y+=.84
+          if(f.travel>0){
+            mesh.name='attack-shot'
+            mesh.position.lerpVectors(hand,end,f.travel)
+            mesh.position.y+=h*f.arc
+            model.worldToLocal(mesh.position)
+            active.push(mesh)
+          }
+          mesh.rotation.z-=f.spin
+        }else if(w.shape==='comb'){
+          mesh.visible=true
+          const {travel,turn,arc,press}=wigPose(Math.min(1,p/.6),Math.max(0,(p-.6)/.4),flag==='dodge')
+          if(travel>0){
             const lift=Math.sin(Math.PI*travel)
             mesh.name='attack-wig'
             mesh.position.lerpVectors(hand,end,travel)
-            mesh.position.y+=h*(back?.31:.18)*lift+(flag==='dodge'?.48*travel:0)
+            mesh.position.y+=h*arc
             mesh.position.z+=.12*lift
             model.worldToLocal(mesh.position)
             model.getWorldQuaternion(facing).invert().multiply(arena.camera.quaternion)
             mesh.quaternion.slerp(facing,travel)
-            mesh.rotateZ(-side*(q+back)*2*Math.PI)
-            mesh.scale.setScalar(h*(1+.13*lift))
+            mesh.rotateZ(-side*turn*2*Math.PI)
+            mesh.scale.set(h*(1+.13*lift+.1*press),h*(1+.13*lift-.17*press),h)
             active.push(mesh)
           }
         }else if(w.shot==='mail'&&p<.23){
@@ -401,39 +858,76 @@ export function createArms(T,arena){
           mesh.name='attack-shot'
           mesh.position.lerpVectors(hand,end,q)
           mesh.position.y+=frame.shot.y
-          mesh.position.z+=frame.shot.z+(ball?.18:.11)*Math.sin(Math.PI*q)
+          mesh.position.z+=frame.shot.z+.11*Math.sin(Math.PI*q)
           model.worldToLocal(mesh.position)
-          mesh.rotation.z+=side*(ball?frame.shot.rz:Math.PI*2*q)
+          mesh.rotation.z+=side*Math.PI*2*q
           active.push(mesh)
         }
       }
+      if(w.shape==='skewer'){
+        if(p<.6)place(frame.shot,true)
+        return
+      }
       const parts=acquire(w,false).children
       const r=(p-.6)/.4
+      if(w.shot==='rim'){
+        const miss=flag==='dodge',f=rimPose(Math.min(1,p/.6),Math.max(0,r),miss)
+        for(const part of parts)part.visible=false
+        const glow=parts[0]
+        glow.visible=p<.23
+        glow.position.copy(hand)
+        glow.scale.setScalar(.075*size*ease(p/.12))
+        if(!f.radius)return
+        const mesh=acquire(w,true),height=target?.userData.height||1
+        if(target?.visible){
+          const y=height*(miss?1.45:.52)
+          target.localToWorld(end.set(0,y,-.16*y))
+        }else if(miss)end.y+=1
+        mesh.position.lerpVectors(hand,end,f.travel)
+        mesh.position.y+=f.arc*size
+        const scale=size+(height-size)*f.travel
+        mesh.rotation.set(0,side*f.spin,f.tilt,'ZXY')
+        mesh.scale.set(f.radius/.30,f.drop/.22,f.radius/.30).multiplyScalar(scale)
+        return
+      }
       if(w.shape==='bottle'){
-        for(let i=0;i<7;i++){
-          const dot=parts[9+i],ear=i<2,u=(p*2.7+i*.21)%1
-          dot.visible=p<.6
-          const y=ear?.67:.57+.26*u
-          dot.position.set((ear?(i?1:-1)*.226:.08*Math.sin(i*11+u*3))*h,y*h,.046-.16*y*h).applyMatrix4(model.matrixWorld)
-          const radius=size*(ear?.066+.022*Math.sin(24*p)**2:.012+.012*(1-u))
-          dot.scale.set(radius,ear?radius*1.48:radius,radius)
+        const wave=parts[11],travel=(p-.2)/.4
+        wave.visible=travel>0&&travel<1
+        if(wave.visible){
+          if(target?.visible){
+            const y=(flag==='dodge'?1.23:.61)*target.userData.height
+            target.localToWorld(end.set(0,y,-.16*y))
+          }
+          wave.position.lerpVectors(hand,end,travel)
+          wave.quaternion.copy(arena.camera.quaternion)
+          wave.scale.setScalar(h*(.026+.024*Math.sin(Math.PI*travel)))
         }
-        const ring=parts[16],q=Math.max(0,Math.min(1,(p-.2)/.4))
-        ring.visible=p>.2&&p<.6
-        ring.position.set(0,.57*h,-.16*.57*h).applyMatrix4(model.matrixWorld)
-        end.y+=(target?.userData.height??1)*.26
-        end.z-=.2
-        ring.position.lerp(end,q)
-        ring.scale.setScalar(size*(.027+.05*q))
+        for(let i=0;i<2;i++){
+          const ear=parts[9+i],lit=ease((p-.012-i*.058)/.065)*ease((1-p)/.21)
+          ear.visible=lit>0
+          ear.position.set((i?1:-1)*.222*h,.67*h,.046-.16*.67*h).applyMatrix4(model.matrixWorld)
+          ear.rotation.copy(model.rotation)
+          const radius=h*lit*(.044+.014*Math.sin(19*p)**2)
+          ear.scale.set(radius,radius*1.55,radius)
+        }
       }
       const glow=parts[0]
       if(w.shape==='duang'){
-        model.userData.swing=ease((p-.29)/.30)*ease((.86-p)/.26)
-        model.userData.bounce=Math.sin(40*(p-.6))*ease((p-.5)/.1)*ease((1-p)/.4)
+        const pose=stuntPose(Math.min(1,p/.6),Math.max(0,(p-.6)/.4),first?.n>0)
+        model.userData.swing=0
+        model.userData.bounce=pose.mane
       }
       if(w.shot==='roar'){
-        model.userData.hornLight=ease(p/.19)*ease((.82-p)/.37)
-        model.userData.vibrato=Math.sin(65*p)*ease((p-.14)/.13)*ease((.78-p)/.2)
+        const {light,hum,open,spread}=ramPose(Math.min(1,p/.6),Math.max(0,r))
+        Object.assign(model.userData,{hornLight:light,vibrato:hum,open,spread})
+        if(r>0&&r<.24&&flag!=='dodge'){
+          const note=acquire(w,true)
+          note.position.copy(end)
+          note.quaternion.copy(arena.camera.quaternion)
+          const k=.648*size*(flag==='crit'?1.17:1)*(1-ease((r-.09)/.15))
+          const squash=ease(r/.105)
+          note.scale.set(k*(1-.78*squash),k*(1+.22*squash),k)
+        }
       }
       if(w.shot==='pip'){
         for(let i=0;i<2;i++){
@@ -448,36 +942,195 @@ export function createArms(T,arena){
         }
       }
       if(w.shape==='claw')moveClaws(model,p<=.6?p/.6:1+(p-.6)*1.25,side,flag==='dodge')
-      if(w.shape==='drill')deploy(model,Math.min(1,p/.6),Math.max(0,r))
+      if(w.shape==='piston')combo(model,Math.min(1,p/.6),Math.max(0,r),flag==='dodge',true)
+      if(w.shape==='drill')combo(model,Math.min(1,p/.6),Math.max(0,r),flag==='dodge')
       if(w.shape==='silk'){
         const {angle}=sleeveDance(p/.6)
         dancers.get(model).forEach((m,i)=>m.rotation.z=(i?1:-1)*angle)
       }
-      glow.visible=!ball&&!['bamboo','claw','comb','sword','silk'].includes(w.shape)&&r<0&&!frame.shot&&(w.id<20||!w.melee||p<.28)
+      glow.visible=w.shot!=='pip'&&!ball&&!['bamboo','claw','comb','sword','silk','bell'].includes(w.shape)&&r<0&&!frame.shot&&(w.id<20||!w.melee||p<.28)
       glow.position.copy(hand)
-      glow.scale.setScalar(size*(w.shape==='drill'?.04+.025*ease(p/.22):w.shot==='pip'?.035:ball?.165:.06+.045*ease(p/.22)))
+      if(w.shape==='piston')glow.visible=false
+      if(w.shape==='rake'){
+        const y=h*(.4+.06*ease(p/.25)+.05*ease((p-.27)/.33))
+        model.localToWorld(glow.position.set(side*h*.31,y,-.16*y))
+        glow.position.lerp(arena.camera.position,.026)
+      }
+      glow.scale.setScalar(size*(w.shape==='drill'?.04+.025*ease(p/.22):ball?.165:.06+.045*ease(p/.22)))
+      if(w.shot==='comet'){
+        for(const part of parts)part.visible=false
+        if(r>0)return
+        const f=cometPose(p/.6,side),mesh=acquire(w,true)
+        model.userData.flight=mesh
+        const y=h*(w.origin[1]-f.y)
+        model.localToWorld(hand.set(h*f.x,y,-.16*y))
+        if(target?.visible){
+          const ty=target.userData.height*(flag==='dodge'?1.25:.56)
+          target.localToWorld(end.set(0,ty,-.16*ty))
+        }
+        mesh.position.lerpVectors(hand,end,f.travel)
+        mesh.position.y+=h*f.arc
+        mesh.position.lerp(arena.camera.position,.034)
+        mesh.scale.setScalar(size*f.radius/.22)
+        glow.visible=f.travel===0
+        glow.position.copy(mesh.position)
+        glow.scale.setScalar(size*f.radius*1.3)
+        mesh.quaternion.copy(arena.camera.quaternion)
+        mesh.rotateZ(-f.phase-side*f.travel*6)
+        return
+      }
+      if(w.shape==='orbit'){
+        const f=starPose(Math.min(1,p/.6),Math.max(0,r))
+        streetPrints.get(model)?.(f,side)
+        for(const part of parts)part.visible=false
+        glow.visible=p<.27
+        glow.scale.setScalar(.065*size*f.charge)
+        if(r<=0){
+          const mesh=acquire(w,true)
+          model.userData.flight=mesh
+          const y=h*.56
+          model.localToWorld(hand.set(side*f.push*.1*h,y,-.16*y))
+          if(target?.visible){
+            const ty=target.userData.height*(flag==='dodge'?1.3:.54)
+            target.localToWorld(end.set(0,ty,-.16*ty))
+          }
+          mesh.position.lerpVectors(hand,end,f.travel).lerp(arena.camera.position,.032)
+          mesh.scale.setScalar(size*f.radius/.248)
+          mesh.quaternion.copy(arena.camera.quaternion)
+          mesh.rotateZ(-side*f.phase)
+        }
+        return
+      }
+      if(w.shape==='hoop'){
+        glow.scale.setScalar(.053*size)
+        glow.visible=p<.39
+      }
+      if(w.shape==='pump'){
+        if(target?.visible&&r>=0){
+          const normal=directionVector.subVectors(arena.point(a.from),arena.point(a.to)).normalize()
+          end.copy(target.position).addScaledVector(normal,target.userData.radius*.9)
+          end.y+=target.userData.height*.79
+          end.lerp(arena.camera.position,.035)
+        }
+        glow.scale.setScalar(.048*size*ease(p/.045)*(1-ease((p-.09)/.13)))
+      }
+      if(w.shot==='shell')glow.scale.setScalar(.045*size*ease(p/.16))
+      if(w.shape==='rake')glow.scale.multiplyScalar(.58)
+      if(w.shape==='duang')glow.scale.setScalar(.067*size*ease(p/.18)*(1-ease((p-.31)/.11)))
+      if(w.shape==='card')glow.scale.setScalar(.052*size*ease(p/.2)*(1-ease((p-.34)/.14)))
+      if(w.shape==='ladle')glow.scale.setScalar(.049*size*ease(p/.21))
+      if(w.shape==='bow'){
+        const q=Math.min(1,p/.6),rest=Math.max(0,r)
+        const lift=ease(q/.32)*(1-ease((q-.55)/.45))
+        model.userData.micLift=lift
+        model.userData.braid=lift+.36*Math.sin(3*Math.PI*rest)*(1-rest)
+        glow.scale.setScalar(.048*size*ease(p/.19))
+      }
+      if(w.shape==='ram')glow.scale.setScalar(.038*size*ease(p/.19))
+      if(w.shape==='mic')glow.scale.setScalar(.066*size*ease(p/.18))
+      if(w.shot==='vinyl'&&!ctx.reduced){
+        if(p>0&&p<.6)model.userData.conduct?.(null,recordSwing(p/.6))
+        glow.scale.setScalar(.049*size*ease(p/.15))
+      }
+      if(w.shape==='barbell'&&model.userData.coachArt){
+        model.userData.swingSide=p>0&&!ctx.reduced?side:0
+        for(const part of parts)part.visible=false
+        return
+      }
+      if(w.shape==='pear'&&p>0&&!ctx.reduced){
+        model.userData.pearPose?.(side)
+        glow.visible=false
+      }
+      if(w.shape==='buckle'){
+        model.userData.extending=p>0&&!ctx.reduced
+        model.localToWorld(glow.position.set(.13*h,.56*h,-.08*h))
+        glow.scale.setScalar(.04*size*ease(p/.19))
+      }
+      if(w.shape==='glove'){
+        model.userData.boxing=p>0&&!ctx.reduced
+        model.localToWorld(glow.position.set(-.08*h,.615*h,-.06*h))
+        glow.scale.setScalar(.045*size*ease(p/.09))
+        if(target?.visible){
+          const y=target.userData.height*.66
+          target.localToWorld(end.set(0,y,-.16*y))
+          end.lerp(arena.camera.position,.028)
+        }
+      }
+      if(w.shape==='halberd'){
+        const q=Math.min(1,p/.6),rest=Math.max(0,r)
+        const {span,y}=gatePose(q,rest)
+        springs.get(model)?.(q,side,false,rest)
+        for(const [i,ring] of [glow,parts[9]].entries()){
+          ring.visible=p>0&&p<.39&&!ctx.reduced
+          model.localToWorld(ring.position.set((.055+(i?span:-span))*h,y*h,-.16*y*h))
+          ring.position.lerp(arena.camera.position,.025)
+          ring.quaternion.copy(arena.camera.quaternion)
+          ring.scale.setScalar(size*.081*ease(q/.3)*(1-ease((q-.44)/.21)))
+        }
+        if(target?.visible){
+          const y=target.userData.height*.55
+          target.localToWorld(end.set(0,y,-.16*y))
+          end.lerp(arena.camera.position,.036)
+        }
+      }
       if(w.shape==='eggshell'){
-        glow.position.lerp(arena.camera.position,.008)
-        glow.scale.set(.148,.039,.06).multiplyScalar(size)
+        glow.position.lerp(arena.camera.position,.036)
+        glow.scale.set(.178,.055,.07).multiplyScalar(size*ease(p/.24))
         glow.rotation.z=model.rotation.z
         // 从目标近侧的接触点迸出，回弹时火花留在原地。
         if(target?.visible&&r>=0){
           const from=arena.point(a.from),to=arena.point(a.to)
           const normal=directionVector.subVectors(from,to).normalize()
           end.copy(target.position).addScaledVector(normal,target.userData.radius*.77)
-          end.y+=h*.79
-          end.lerp(arena.camera.position,.025)
+          end.y+=h*1.08
+          end.lerp(arena.camera.position,.048)
         }
       }
       for(let i=0;i<8;i++){
         const part=parts[i+1]
-        part.visible=r>=0&&flag!=='dodge'&&w.shape!=='silk'
+        if(w.shape==='eggshell'&&r<0){
+          const rise=ease(p/.22)*(1-ease((p-.33)/.24))
+          part.visible=i<5&&rise>0
+          if(part.visible){
+            const angle=(i-2)*.52+model.rotation.z
+            part.position.copy(glow.position)
+            part.position.x-=size*.245*Math.sin(angle)
+            part.position.y+=size*.19*Math.cos(angle)
+            part.rotation.set(0,0,angle)
+            part.scale.set(.019,i%2?.081:.049,.018).multiplyScalar(size*rise)
+          }
+          continue
+        }
+        if(w.shape==='beak'){
+          part.visible=i<3&&r>=0&&r<.26&&flag!=='dodge'&&!!a.fx[0].n&&!a.fx[0].blocked
+          if(part.visible){
+            const angle=(i-1)*1.14
+            model.localToWorld(part.position.set(0,.59*h,-.09*h))
+            part.position.lerp(arena.camera.position,.032)
+            part.position.x+=side*size*(.06+r*.38)*Math.cos(angle)
+            part.position.y+=size*(.06+r*.38)*Math.sin(angle)
+            part.rotation.set(0,0,side*angle-Math.PI/2)
+            part.scale.set(.012,.043,.012).multiplyScalar(size*(1-r/.26))
+          }
+          continue
+        }
+        part.visible=w.shot!=='roar'&&w.shot!=='pip'&&r>=0&&flag!=='dodge'&&!['duang','card','silk','bottle','ladle','bell'].includes(w.shape)
         if(!part.visible)continue
         const theta=i*Math.PI/4+.25, radius=size*(.07+.32*r)
         part.position.copy(end)
         part.position.x+=radius*Math.cos(theta)
         part.position.y+=radius*Math.sin(theta)+size*(.16*r-.34*r*r)
         part.position.z+=.08
+        if(w.shape==='rake'||w.shape==='pump'){
+          part.rotation.set(0,0,theta-Math.PI/2)
+          part.scale.set(.016,i%2?.044:.073,.015).multiplyScalar(size*(1-r))
+          continue
+        }
+        if(w.shape==='eggshell'){
+          part.rotation.set(0,0,theta-Math.PI/2)
+          part.scale.set(.032,i%2?.092:.157,.03).multiplyScalar(size*(1-r))
+          continue
+        }
         part.rotation.set(theta,r*5,theta+r*4)
         part.scale.set(.035,.073,.026).multiplyScalar(size*(1-r))
       }
@@ -499,8 +1152,18 @@ export function createArms(T,arena){
           note.scale.setScalar(.24*size*(1-r*r))
         }
       }
+      if(w.shape==='bamboo'&&!ctx.reduced){
+        if(!pandaSheets.has(model))pandaSheets.set(model,teachers.get(model)?.())
+        pandaSheets.get(model)?.(0,side,palmPose(Math.min(1,p/.6),Math.max(0,r),side))
+      }
       if(w.shape==='thunderFists'){
-        for(const [i,[x,y]] of fists.entries()){
+        const stance=fistFrame(p,side)
+        horses.get(model)?.(0,side,stance)
+        if(target?.visible){
+          const height=target.userData.height
+          target.localToWorld(end.set(-side*.093*height,(flag==='dodge'?1.19:.72)*height,-.11*height))
+        }
+        for(const [i,{x,y}] of stance.hands.entries()){
           const charge=parts[i?9:0],arc=parts[10+i],reach=punchReach(i,p)
           charge.visible=p<.68
           charge.position.set(x*h,y*h,.044-.16*y*h).applyMatrix4(model.matrixWorld)
@@ -509,45 +1172,38 @@ export function createArms(T,arena){
           arc.visible=p<.704
           arc.position.copy(charge.position)
           const delta=directionVector.subVectors(end,arc.position)
-          delta.y+=i?.074:.19
-          if(flag==='dodge')delta.z+=.34
+          if(!i)delta.y+=.055
           const length=delta.length()
           const along=Math.atan2(delta.y,Math.hypot(delta.x,delta.z))
           const yaw=-Math.atan2(delta.z*side,delta.x*side)
           arc.rotation.set(0,yaw,side*along+(i?1:-1)*(.86+.23*Math.sin(44*p))*(1-reach),'YXZ')
-          const width=size*(.34+.29*reach)*ease((.704-p)/.1)
+          const width=size*(.23+(i?.54:.23)*reach)*ease((.704-p)/.1)
           arc.scale.set(side*(.115*size*(1-reach)+length*reach),i?-width:width,width)
         }
-      }else if(w.melee&&w.id<20&&!['eggshell','bamboo','claw','comb','drill'].includes(w.shape)){
-        const arc=parts.at(-1),q=ease((p-.31)/.29)
-        arc.visible=p>.31&&p<.6
+      }else if(w.melee&&w.id<20&&!['card','eggshell','bamboo','claw','comb','drill'].includes(w.shape)){
+        const arc=parts.at(-1),q=w.shape==='duang'?stuntPose(p/.6,0,false).reach:ease((p-.31)/.29)
+        arc.visible=p>(w.shape==='duang'?.354:.31)&&p<.6
         arc.position.lerpVectors(hand,end,q)
-        arc.position.y+=Math.sin(q*Math.PI)*(w.shape==='glove'?-.14:w.shape==='beak'?0:.1)
+        if(w.shape!=='duang')arc.position.y+=Math.sin(q*Math.PI)*(w.shape==='glove'?-.14:w.shape==='beak'?0:.1)
         if(flag==='dodge')arc.position.z+=.34*q
         arc.scale.set(.09,.17,.09).multiplyScalar(size*(.6+q))
-        arc.rotation.z=side*(1-q)
         if(w.shape==='duang'){
-          const move=directionVector.subVectors(end,hand)
-          if(flag==='dodge')move.z+=.34
-          const length=move.length()
-          const along=Math.atan2(move.y,Math.hypot(move.x,move.z))
-          for(let i=0;i<3;i++){
-            const streak=parts[9+i]
-            streak.visible=p>.31&&p<.64
-            const span=(i===1?.74:.48)*q*ease((.64-p)/.1)
-            streak.position.copy(hand).addScaledVector(move,q-span*.5)
-            streak.position.y+=(i-1)*.047*size
-            streak.position.z+=.09
-            streak.rotation.set(0,-Math.atan2(move.z,move.x),along,'YXZ')
-            streak.scale.set(length*span,(i===1?.025:.011)*size,.01)
-          }
+          arc.position.copy(hand)
+          arc.scale.set(.04,.078,.034).multiplyScalar(size)
+        }
+        arc.rotation.z=side*(1-q)
+        if(w.shape==='rake'){
+          arc.visible=flag!=='dodge'&&p>.46&&r<.55
+          arc.position.lerpVectors(hand,end,q)
+          arc.quaternion.copy(arena.camera.quaternion)
+          arc.scale.set(side*.097,.148,1).multiplyScalar(size*(.58+.42*q+.84*Math.max(0,r))*ease((.55-r)/.33))
         }
       }
     }
     function place(part,shot){
       if(!part||part.scale<=0)return
       const mesh=acquire(w,shot)
-      if(shot&&w.id>=20)model.userData.flight=mesh
+      if(shot&&(w.id>=20||w.shape==='mic'||w.shape==='ram'||w.shape==='ladle'))model.userData.flight=mesh
       const {x,y,z,rx,ry,rz,scale}=part
       // 竖向出手从侧面持握，发力时再转向目标，避免蓄力时长柄穿过立牌。
       const turn=p/(w.melee?.4:.18)
@@ -563,74 +1219,416 @@ export function createArms(T,arena){
       mesh.scale.set(side*k*(part.stretch??1),k,k)
       mesh.rotation.set(rx,side*ry,side*rz)
       mesh.quaternion.premultiply(direction)
+      if(shot&&w.shot==='pip'){
+        mesh.quaternion.copy(arena.camera.quaternion)
+        mesh.rotateZ(Math.atan2(end.y-hand.y,Math.abs(dx)+.01)*side)
+      }
+      if(shot&&w.shape==='mic'){
+        mesh.quaternion.copy(arena.camera.quaternion)
+        mesh.scale.setScalar(k*1.06)
+      }
       if(shot&&(w.shot==='roar'||w.id>=9&&w.shot!=='orbit')){
         // 敌我两侧和纵向攻击都保持谱面朝向镜头。
         mesh.scale.setScalar(k)
         mesh.quaternion.copy(arena.camera.quaternion)
         mesh.rotateZ(w.shot==='roar'||w.shot==='pinkNote'?.12*Math.sin(part.progress*Math.PI*2):Math.atan2(end.y-hand.y,Math.abs(dx)+.36)*side+side*rz)
         if(w.id>=9&&side<0&&!['pinkNote','staffNote','roman'].includes(w.shot))mesh.scale.x*=-1
+        if(w.shot==='key'){
+          mesh.scale.setScalar(k*(.58+.52*ease(part.progress*4)))
+          mesh.quaternion.copy(arena.camera.quaternion)
+          mesh.rotateX(.24*Math.sin(Math.PI*part.progress))
+        }
+        if(w.shape==='battery')mesh.scale.multiplyScalar(.24)
         if(w.shot==='roman')mesh.quaternion.copy(arena.camera.quaternion)
+        if(w.shot==='pulse'){
+          const {u,drop,height}=mixerWave(p/.6)
+          mesh.visible=u>0&&u<1
+          mesh.position.lerpVectors(hand,end,u)
+          mesh.position.y-=drop*h
+          mesh.quaternion.copy(arena.camera.quaternion)
+          mesh.scale.set(.59*h,height*h/.625,.44*h)
+        }
+        if(w.shot==='film'){
+          const u=part.progress
+          mesh.visible=u<1
+          mesh.position.lerpVectors(hand,end,u)
+          mesh.position.y+=h*(.14*Math.sin(Math.PI*u)+.095*(1-u)**4)
+          mesh.quaternion.copy(arena.camera.quaternion)
+          mesh.rotateZ(side*(.17-2*Math.PI*u))
+          mesh.scale.setScalar(.55*size*(.12+.88*ease(u/.19)))
+        }
       }
     }
     if(!w.origin)place(frame.hand,false)
-    if(!ctx.reduced&&!['bottle','sword','silk'].includes(w.shape)&&!held.has(model))place(frame.shot,true)
+    if(!ctx.reduced&&!['bottle','sword','silk','bell'].includes(w.shape)&&!held.has(model))place(frame.shot,true)
   }
 
   function update(ctx){
+    const casts=activeCasts(ctx)
+    let used=0
+    if(!ctx.reduced)for(const a of casts)if(a.tigerPass&&arena.models.get(a.uid)?.visible){
+      if(!passes[used])passes.push(mountPass(T,arena,clawAssets))
+      const pass=passes[used++]
+      pass.draw(arena.point(a.from),passPose(passTime(a,ctx.time),a.fx,a.uid,ctx.units.get(a.uid).max))
+    }
+    for(let i=used;i<passes.length;i++)passes[i].root.visible=false
     for(const mesh of active)mesh.visible=false
     active.length=0
     moving.clear()
     for(const [uid,model] of arena.models){
+      const a=castOf(casts,uid)
+      if(model.userData.coachArt)model.userData.swingSide=0
+      if(model.userData.id===41)model.userData.pearHand=null
+      if(model.userData.rejectPose)model.userData.rejecting=false
+      if(model.userData.lid!=null)model.userData.lid=0
+      if(model.userData.id===30)model.userData.extending=false
+      if(model.userData.id===23)model.userData.thrown=!!(a?.parting&&!ctx.reduced&&partingFrame(a,ctx.time).blade>0)
+      if(model.userData.id===32)model.userData.slate=!ctx.reduced&&a?.keepTake?
+        Math.round(4*keepPose(danceTime(a,ctx.time)).clap):!ctx.reduced&&a?.takes?.length?
+        Math.round(4*takePose(takeTime(a,ctx.time),a.takes.length>1).clap):0
+      if(model.userData.id===25)model.userData.boxing=!!(!ctx.reduced&&a?.boxing?.length&&a.target===uid&&ctx.time>a.start&&ctx.time<a.finish)
+      const lob=a?.alley&&!ctx.reduced?ctx.time-a.start:null
+      let royal=null
+      if(!ctx.reduced&&a&&model.userData.id===1){
+        if(a.royal||a.reinforce||a.popcorn&&uid===a.target)royal=ctx.time-a.start
+        if(a.penalty&&uid===a.uid)royal=Math.max(0,(ctx.time-a.start-.375)*1.42)
+      }
+      if(royals.has(model)){
+        const birth=!ctx.reduced&&model.userData.id===10&&ctx.events.find(e=>e.target===uid&&e.type==='egg'&&e.action?.royal)
+        const raise=!ctx.reduced&&a?.eggBomb&&ctx.time<a.impact&&model.userData.id===10?bombPose(bombTime(a,ctx.time)).flap:null
+        royals.get(model)?.(birth?ctx.time-birth.time:royal,raise)
+      }
+      if(model.userData.id===17||model.userData.id===30){
+        const combined=!!(a?.mechFusion&&!ctx.reduced&&ctx.time>a.start&&ctx.time<a.finish&&
+          arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible)
+        model.userData.combined=combined
+        model.getObjectByName('uv-print').visible=model.getObjectByName('acrylic-cut').visible=!combined
+        for(const wing of wings.get(model)??[])wing.visible=!combined
+        for(const arm of model.userData.mechArms??[])arm.fist.visible=!combined
+      }
+      const boosted=!ctx.reduced&&a?.boost&&ctx.time<a.finish&&
+        arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible&&
+        arena.models.get(a.uid)?.userData.rewindPrint?.naturalWidth&&arena.models.get(a.target)?.userData.rewindPrint?.naturalWidth
+      if(model.userData.id===40&&model.userData.rewindPrint?.naturalWidth){
+        model.getObjectByName('uv-print').visible=model.getObjectByName('acrylic-cut').visible=!boosted
+      }
+      geese.get(model)?.(lob,null,boosted||!ctx.reduced&&!!a?.pecks&&ctx.time<a.finish)
+      const counter=a?.counter&&!ctx.reduced?(ctx.time-a.start)*2:null
+      const side=counter!=null?Math.sign(arena.point(a.from).x-arena.point(a.to).x)||(a.side?-1:1):1
+      const cooking=a?.eggSpa&&!ctx.reduced?bathTime(a,ctx.time):null
+      const spa=a?.taiji==='taiSpring'&&!ctx.reduced
+      if((a?.storm||a?.ward||spa)&&!ctx.reduced){
+        const dir=a.side?-1:1,t=ctx.time-a.start
+        if(uid===a.uid){
+          if(!pandaSheets.has(model))pandaSheets.set(model,teachers.get(model)?.())
+          pandaSheets.get(model)?.(0,dir,spa?wardPose(spaTime(a,ctx.time),dir):a.ward?wardPose(wardTime(a,ctx.time),dir):teacherPose(t,dir))
+        }else horses.get(model)?.(0,dir,masterPose(t,dir))
+      }else if(a?.snap&&!ctx.reduced&&a.snap.horse===uid){
+        const dir=a.side?-1:1
+        horses.get(model)?.(0,dir,whipPose(snapClock(ctx.time-a.start,a.snap),dir,a.snap.whips.length))
+      }else if((a?.whip||a?.guard)&&!ctx.reduced&&a.uid===uid){
+        const dir=a.side?-1:1
+        const t=(ctx.time-a.start)/(a.finish-a.start)
+        horses.get(model)?.(0,dir,a.guard?guardPose(t,dir):whipPose(t,dir,a.whip.length))
+      }else horses.get(model)?.(counter,side)
+      if(!(a?.storm||a?.ward||spa)||ctx.reduced)pandaSheets.get(model)?.(null,1)
+      const seller=melons.get(model)
+      if(seller){
+        const dir=a?.side?-1:1
+        if(a?.market==='weigh'&&!ctx.reduced)seller(weighTime(a,ctx.time),dir,null,true)
+        else if(a?.market==='tap'&&!ctx.reduced){
+          const toward=Math.sign(arena.point(a.to).x-arena.point(a.from).x)||dir
+          seller(heldMelon(ripeTime(ctx.time,a)),toward)
+        }else if(a?.market==='share'&&!ctx.reduced)seller((ctx.time-a.start)/(a.finish-a.start),dir,shareRolls(a.fx,a))
+        else seller(a?.market==='split'&&!ctx.reduced?melonClock(ctx.time,a):null,dir)
+      }
+      singers.get(model)?.((a?.song||a?.concert||a?.encore||a?.triple)&&!ctx.reduced?ctx.time-a.start:null,a?.concert,a?.encore,a?.triple)
+      if(a?.gateBall&&!ctx.reduced&&uid===a.uid)
+        springs.get(model)?.(0,side,false,0,pinchPose((ctx.time-a.start)/(a.impact-a.start)))
+      else if(a?.tigerPass&&!ctx.reduced&&model.userData.id===20)
+        springs.get(model)?.(0,side,false,0,passPose(passTime(a,ctx.time),a.fx,uid,ctx.units.get(uid).max))
+      else if(cooking!=null&&a.uid===uid)springs.get(model)?.(0,a.side?-1:1,false,0,cookPose(cooking))
+      else if(spa&&a.target===uid)springs.get(model)?.(spaTime(a,ctx.time),a.side?-1:1,true)
+      else springs.get(model)?.(null)
       model.userData.flight=null
-      if(model.userData.meal)model.userData.meal.visible=true
-      if(claws.has(model))moveClaws(model,0)
-      if(wings.has(model))deploy(model,0,0)
-      if(dancers.has(model))for(const mesh of dancers.get(model))mesh.rotation.z=0
-      if(model.userData.id===8){
-        const a=ctx.focus
-        let swing=0
-        if(!ctx.reduced&&a?.stunt==='retake'&&a.uid===uid){
-          for(const [i,e] of a.fx.entries())if(e.type==='burst'&&e.source===uid){
-            swing=Math.max(swing,1-ease(Math.abs(ctx.time-a.at[i])/.13))
-          }
+      if(model.userData.strike?.shape==='mirror')streetPrints.get(model)?.(null)
+      if(model.userData.id===26){
+        const phase=a?.type==='cast'&&a.moveId===26&&a.uid===uid&&!ctx.reduced?descentTime(a,ctx.time):0
+        const pose=phase>.07&&phase<1?{descent:phase}:a?.timeDuet&&!ctx.reduced?duetPose(duetTime(a,ctx.time)):null
+        streetPrints.get(model)?.(pose,pose?.descent?(a.side?-1:1):pose?Math.sign(a.from%8-a.to%8)||(a.side?1:-1):1)
+      }
+      if(model.userData.id===21){
+        const pose=a?.rhyme&&!ctx.reduced&&uid===a.uid?rhymePose((ctx.time-a.start)/(a.finish-a.start),a.rhyme):null
+        model.userData.micLift=pose?.lift??0
+        model.userData.braid=pose?.sway??0
+        model.userData.braidSwing=pose?.sway??0
+      }
+      if(model.userData.meal)model.userData.meal.visible=!(cooking!=null&&uid===a.target&&serving(cooking))
+      const night=a?.night&&!ctx.reduced?(ctx.time-a.start)/(a.finish-a.start):null
+      model.userData.tossSkewer?.(night)
+      const grill=a?.grill&&!ctx.reduced?(ctx.time-a.start)/(a.finish-a.start):null
+      if(a?.moveId===29&&uid===a.uid&&!ctx.reduced&&model.userData.conduct){
+        const pose=orderPose(orderTime(ctx.time,a.start,a.impact,a.finish),a.side)
+        model.userData.conduct(null,pose.turn,pose.palm)
+      }else model.userData.conduct?.(grill)
+      if(claws.has(model))moveClaws(model,0,1,false,night!=null?nightPose(night,false):grill!=null?grillPose(grill,true):
+        a?.deck&&!ctx.reduced?deckPose((ctx.time-a.start)/(a.finish-a.start)):null)
+      if(wings.has(model)){
+        for(const {fist} of model.userData.mechArms)fist.material.color.set(0xffffff)
+        combo(model,0,0)
+        const birth=!ctx.reduced&&casts.find(c=>c.ruling?.[0]?.target===uid)
+        if(!ctx.reduced&&a?.fx[0]?.moveId===17){
+          const {grip,angle,recoil}=salvoPose(salvoTime(a,ctx.time))
+          wings.get(model).forEach((pod,i)=>{
+            const side=i?1:-1
+            pod.rotation.z=side*angle
+            const {fist}=model.userData.mechArms[i]
+            fist.position.y+=(.052*grip-.022*recoil)*model.userData.height
+            fist.rotation.z=-side*.42*grip
+          })
+        }else if(birth){
+          const {spread}=mechPose(rulingTime(birth,ctx.time))
+          wings.get(model).forEach((pod,i)=>{pod.rotation.z=(i?1:-1)*.96*spread})
         }
-        model.userData.swing=swing
-        model.userData.bounce=0
+      }
+      if(dancers.has(model)){
+        const angle=a?.keepTake&&!ctx.reduced?keepPose(danceTime(a,ctx.time)).angle:a?.peonies&&!ctx.reduced?courtDance(danceTime(a,ctx.time)).angle:0
+        dancers.get(model).forEach((m,i)=>m.rotation.z=(i?1:-1)*angle)
+      }
+      if(model.userData.id===8){
+        const swing=!ctx.reduced&&a?.takes?.length?takePose(takeTime(a,ctx.time),a.takes.length>1).drive:0
+        const pose=!ctx.reduced&&a?.dragon&&a.uid===uid?dragonPose(a,ctx.time):null
+        model.userData.swing=pose?.punch??swing
+        model.userData.bounce=pose?-.32*pose.load+Math.sin(pose.r*13)*Math.exp(-4*pose.r):0
       }
       if(model.userData.id===7){
+        model.userData.open=model.userData.spread=0
         model.userData.hornLight=0
         model.userData.vibrato=0
+        model.userData.heaven=0
+        model.userData.meadow=0
+        if(!ctx.reduced&&a?.dub==='stereo'){
+          const t=stereoTime(a,ctx.time),{open}=stereoPose(t,'rightVoice')
+          Object.assign(model.userData,{open,spread:open,hornLight:open,vibrato:open*Math.sin(83*t)})
+        }
+        if(!ctx.reduced&&a?.boxing){
+          const t=ctx.time-a.start,{shout,win}=boutPose(t,a.boxing)
+          Object.assign(model.userData,{open:shout,spread:shout,hornLight:shout,
+            vibrato:shout*Math.sin(69*t),meadow:win})
+        }
+        if(!ctx.reduced&&(a?.heaven||a?.type==='cast'&&a.moveId===7)){
+          const {open,spread,hornLight,vibrato}=a.heaven?
+            heavenPose(heavenTime(a,ctx.time)):meadowPose(meadowTime(a,ctx.time))
+          Object.assign(model.userData,{open,spread,hornLight,vibrato,meadow:spread,heaven:a.heaven?spread:0})
+        }
       }
       const item=held.get(model)
       if(!item)continue
       const {mesh,w}=item
-      if(w.shape==='hoop')model.userData.flight=mesh
+      if(w.shape==='hoop'){
+        model.userData.flight=mesh
+        mesh.scale.setScalar(.39*model.userData.height)
+        if(!ctx.reduced&&a?.type==='cast'&&a.moveId===24&&a.id===24){
+          const h=model.userData.height,dir=Math.sign(a.to%8-a.from%8)||(a.side?-1:1)
+          const t=buzzerTime(a,ctx.time),pose=buzzerPose(t,dir)
+          streetPrints.get(model)?.(pose,dir)
+          mesh.name='held-streetball'
+          mesh.visible=pose.size>0
+          mesh.scale.multiplyScalar(pose.size)
+          mesh.rotation.set(-.17,0,-pose.spin)
+          mesh.position.set(pose.bx*h,(pose.by+.103)*h,.08-.16*pose.by*h)
+          if(pose.u>0&&t<=buzzerHit){
+            model.localToWorld(hand.copy(mesh.position))
+            const victim=arena.models.get(a.target)
+            if(victim?.visible){
+              const y=victim.userData.height*.59
+              victim.localToWorld(end.set(0,y,-.16*y))
+              end.lerp(arena.camera.position,.022)
+            }else{
+              end.copy(arena.point(a.to))
+              end.y+=.59*h
+            }
+            mesh.position.lerpVectors(hand,end,pose.u)
+            mesh.position.y+=pose.arc*h
+            model.worldToLocal(mesh.position)
+          }
+          continue
+        }
+        const serving=a?.streetPass&&!ctx.reduced&&arena.models.get(a.uid)?.visible
+        streetPrints.get(model)?.(serving?(ctx.time-a.start)/(a.finish-a.start):null,a?.side?-1:1)
+        if(serving){mesh.visible=false;continue}
+      }
       const ball=w.shape==='basketball'
-      mesh.visible=!ball||ctx.reduced||!ctx.focus?.dunk||ctx.focus.uid!==uid
+      mesh.visible=!ball||ctx.reduced||!a?.dunk
       mesh.name=ball?'held-ball':w.shot==='mail'?'held-letter':w.shape==='phone'?'held-phone':w.shape==='hoop'?'held-streetball':'held-egg'
       if(ball){
-        mesh.position.fromArray(model.userData.ball)
-        mesh.rotation.set(-.32,.24,.55)
+        mesh.scale.setScalar(.43)
+        if(counter!=null){
+          const {goal,victim}=a.counter,home=arena.point(a.from),h=model.userData.height
+          const dir=Math.sign(arena.point(goal).x-home.x)||(a.side?-1:1)
+          const center=item.shoot(0,dir,0,home,null,null,null,counter)
+          const {pass,send,hit,fade}=counterFlight(counter)
+          mesh.position.fromArray(center).multiplyScalar(h)
+          if(counter>.23&&counter<1.53){
+            const partner=arena.models.get(a.target),v=partner.userData.height
+            const {x,y}=counterFrame(counter,side)
+            const grip=partner.localToWorld(new T.Vector3(x*v,y*v,.025))
+            model.worldToLocal(grip)
+            if(counter<1.28){
+              mesh.position.lerp(grip,pass)
+              mesh.position.y+=.65*pass*(1-pass)
+            }else{
+              mesh.position.lerpVectors(grip,new T.Vector3(dir*.193,1.251,.12).multiplyScalar(h),send)
+              mesh.position.y+=1.76*send*(1-send)
+            }
+          }else if(counter>=1.76&&counter<2.115){
+            const end=arena.point(goal).clone()
+            end.y=arena.models.get(victim).userData.height*.81
+            mesh.position.set(dir*.516,.535,.098).multiplyScalar(h).lerp(model.worldToLocal(end),hit)
+          }
+          mesh.visible=fade>0
+          mesh.scale.setScalar(.43*fade)
+          mesh.rotation.set(-.32,.24,.55+side*Math.PI*6*ease(counter/1.92))
+          continue
+        }
+        if(a?.song&&!ctx.reduced){
+          const {passes,goal,victim}=a.song,t=ctx.time-a.start
+          const home=arena.point(a.from),h=model.userData.height
+          const dir=Math.sign(arena.point(goal).x-home.x)||(a.side?-1:1)
+          const center=item.shoot(songShot(t),dir,0,home,null,null,t)
+          mesh.position.fromArray(center).multiplyScalar(h)
+          const pass=relay(t,passes.length),shot=shotArc(t)
+          if(pass){
+            const grip=i=>{
+              const peer=arena.models.get(passes[i]?.target)
+              if(!peer)return new T.Vector3().fromArray(model.userData.ball)
+              const v=peer.userData.height
+              return model.worldToLocal(peer.localToWorld(new T.Vector3(.24*dir*v,.552*v,.144)))
+            }
+            mesh.position.lerpVectors(grip(pass.i-1),grip(pass.i),pass.u)
+            mesh.position.y+=pass.arc
+          }else if(t>=1.47&&t<2.04){
+            const {u,arc}=shot
+            const start=new T.Vector3(dir*takeoff[0],takeoff[1],takeoff[2]).multiplyScalar(h)
+            const end=arena.point(goal).clone()
+            end.y=arena.models.get(victim).userData.height+.065
+            end.z-=.1
+            mesh.position.lerpVectors(start,model.worldToLocal(end),u)
+            mesh.position.y+=arc
+          }
+          const {fade}=shot
+          mesh.visible=fade>0
+          mesh.scale.setScalar(.43*fade)
+          mesh.rotation.set(-.32,.24,.55+dir*Math.min(t,1.9)*4*Math.PI/1.9)
+          continue
+        }
+        if(a?.hatchShot&&!ctx.reduced){
+          const t=ctx.time-a.start,h=model.userData.height
+          const hits=a.hatchShot,dir=Math.sign(arena.point(hits[0].cell).x-model.position.x)||(a.side?-1:1)
+          const center=item.shoot(shotPhase(t),dir)
+          mesh.position.fromArray(center).multiplyScalar(h)
+          const {index,u,arc,fade}=flight(t,hits.length)
+          if(index>=0){
+            const head=hit=>{
+              const v=arena.point(hit.cell).clone()
+              v.y=arena.models.get(hit.id).userData.height+ .07
+              v.z-=.11
+              return model.worldToLocal(v)
+            }
+            const from=index?head(hits[index-1]):new T.Vector3(dir*takeoff[0],takeoff[1],takeoff[2]).multiplyScalar(h)
+            mesh.position.lerpVectors(from,head(hits[index]),u)
+            mesh.position.y+=arc
+          }
+          mesh.visible=fade>0
+          mesh.scale.setScalar(.43*fade)
+          mesh.rotation.set(-.32,.24,.55+dir*Math.max(0,t-.39)*13)
+          continue
+        }
+        const charge=a?.shoulder&&!ctx.reduced?(ctx.time-a.start)/(a.finish-a.start):null
+        const home=(a?.dunk&&model.userData.slamPose)||charge!=null||lob!=null?arena.point(a.from):null
+        const dir=lob!=null?Math.sign(arena.point(a.alley.cell).x-home.x)||(a.side?-1:1):1
+        const center=item.shoot(0,dir,0,home,charge,lob)
+        if(lob!=null)passBall(T,mesh,model,arena.models.get(a.target),center,lob)
+        else if(charge!=null)mesh.position.fromArray(center).multiplyScalar(model.userData.height)
+        else mesh.position.fromArray(model.userData.ball)
+        mesh.rotation.set(-.32,.24,.55+(charge??0)*Math.PI*4+(lob==null?0:dir*Math.PI*2*ease(lob/.535)))
       }else{
         const h=model.userData.height
         mesh.position.set(w.origin[0]*h,w.origin[1]*h,-.16*w.origin[1]*h+.022)
         mesh.rotation.set(-.17,0,0)
+        if(w.shape==='scepter'){
+          const {dx,dy}=command(royal??0)
+          const [x,y]=staffTip(model.userData.printTier,dx!==0||dy!==0)
+          mesh.position.set((x+dx/675)*h,(y-dy/675)*h,-.16*(y-dy/675)*h+.022)
+          const fade=royal==null||!a.royal||!a.fx.some(e=>e.type==='egg')||royal<.27?1:ease((royal-1.13)/.14)
+          mesh.visible=fade>0
+          mesh.scale.setScalar(.255*fade)
+        }
         if(w.shape==='comb'){
           mesh.name='held-wig'
           mesh.scale.setScalar(h)
+          if(a?.parting&&!ctx.reduced)mesh.visible=partingFrame(a,ctx.time).hair===0
+          if(a?.dash&&!ctx.reduced){
+            const {stretch,toss}=dashFrame(a,ctx.time)
+            const dir=Math.sign(a.dash.hit.to%8-a.dash.hit.from%8)||(a.side?-1:1)
+            mesh.position.x-=dir*h*.085*stretch
+            mesh.position.y+=h*(.05*stretch+.23*toss)
+            mesh.rotation.z+=dir*(.31*stretch-.19*toss)
+          }
         }
         if(w.shot==='mail'){
           mesh.rotation.z=.29
           mesh.scale.setScalar(.27*h)
           foldLetter(mesh,0)
+          if(a?.postpone&&!ctx.reduced&&arena.models.get(a.target)?.visible){
+            const clock=arena.models.get(a.target),size=clock.userData.height
+            const {lift,reach,bump}=postponePose(postponeTime(a,ctx.time))
+            const y=.685*size
+            clock.localToWorld(end.set(0,y,-.16*y))
+            end.lerp(arena.camera.position,.02)
+            mesh.position.lerp(model.worldToLocal(end),reach)
+            mesh.position.y+=h*(.16*Math.sin(Math.PI*reach)+.072*lift)
+            mesh.rotation.z+=.27*lift
+            model.getWorldQuaternion(facing).invert().multiply(arena.camera.quaternion)
+            mesh.quaternion.slerp(facing,reach)
+            mesh.rotateZ(-.08*reach)
+            mesh.scale.setScalar((.27*h*(1-reach)+.77*size*reach)*(1+.12*bump))
+          }
         }
         if(w.shape==='hoop'){
           // 从斜俯视镜头看，球心向前离开印刷面时需要同步抬高。
           mesh.position.z+=.058
           mesh.position.y+=.103*h
         }
-        if(w.shape==='phone'){
-          const a=ctx.focus
+        if(w.shape==='phone'&&a?.phone==='scan'&&!ctx.reduced){
+          const {lift,scan,surprise}=scanner(weighTime(a,ctx.time))
+          mesh.position.x+=.045*h*lift
+          mesh.position.y+=h*((.11-.132*scan)*lift+.057*surprise)
+          mesh.position.z+=.038+.098*lift
+          mesh.rotation.z=-.22+(.34-.58*scan)*lift
+          mesh.rotateY(.72*lift)
+        }else if(w.shape==='phone'&&a?.phone==='screen'&&!ctx.reduced){
+          const {lift,point}=pricePose(priceTime(a,ctx.time))
+          mesh.position.x-=.047*h*lift
+          mesh.position.y+=.077*h*lift
+          mesh.position.z+=.038+.038*lift
+          mesh.rotation.z=-.22+.29*lift+.14*point
+          mesh.rotateY(.56*lift)
+        }else if(w.shape==='phone'&&a?.phone==='band'&&!ctx.reduced){
+          const {look,lift,launch}=bandPose(bandTime(a,ctx.time))
+          mesh.position.x+=h*(.045*look-.082*lift)
+          mesh.position.y+=h*(.106*lift+.026*launch-.016*look)
+          mesh.position.z+=.038+.026*lift
+          mesh.rotation.z=-.22+.48*lift-.16*look+.10*launch
+          mesh.rotateY(-.58*look)
+        }else if(w.shape==='phone'&&a?.phone==='voice'&&!ctx.reduced){
+          const {lift,wrist}=voicePose(voiceTime(a,ctx.time))
+          // 上举时下沿仍在虎口内，向外侧让出面部。
+          mesh.position.x-=.056*h*lift
+          mesh.position.y+=.097*h*lift
+          mesh.position.z+=.038+.025*lift
+          mesh.rotation.z=-.22+.37*lift+wrist
+        }else if(w.shape==='phone'){
           const lift=!ctx.reduced&&a?.phone&&a.uid===uid?
             ease((ctx.time-a.start)/(a.peak-a.start))*ease((a.finish-ctx.time)/(a.finish-a.returnAt)):0
           mesh.position.y+=lift*.24*h
@@ -647,7 +1645,7 @@ export function createArms(T,arena){
         pose(a,ctx,preview)
       }
     }
-    if(!preview&&!ctx.focus&&ctx.phase==='battle'){
+    if(!preview&&!casts.length&&ctx.phase==='battle'){
       for(const [uid,model] of arena.models){
         const u=ctx.units.get(uid)
         if(model.visible&&u?.hp&&!moving.has(uid))idle(u,model)
@@ -658,8 +1656,10 @@ export function createArms(T,arena){
     for(const bin of pool.values())for(const mesh of bin.items)mesh.removeFromParent()
     active.length=0
     pool.clear()
+    for(const pass of passes)pass.root.removeFromParent()
     for(const asset of clawAssets)asset.dispose()
     clawAssets.clear()
+    elbowArc.dispose()
     halo.dispose()
     corona.dispose()
     lightning.dispose()

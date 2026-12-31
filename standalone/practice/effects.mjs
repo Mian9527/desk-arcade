@@ -1,4 +1,20 @@
+import {nightHits} from './night-market.mjs'
+import {grillHits} from './grill-duet.mjs'
+import {rhymeHits} from './sing-shot.mjs'
+import {rhythmHits} from './lobster-deck.mjs'
+import {gateHits} from './gate-ball.mjs'
+import {blastBeats} from './stunt-blast.mjs'
+import {boutHits} from './grass-boxing.mjs'
+import {rulingEggs} from './first-chicken.mjs'
+import {distance} from './fight.mjs'
 import { attackPaths } from './flat.mjs'
+import {weighHits} from './weigh-stage.mjs'
+import {priceHits} from './price-stage.mjs'
+import {bandRoster} from './band-stage.mjs'
+import { whipHits } from './whip-shot.mjs'
+import {guardReturns} from './guard-shot.mjs'
+import {snapSequence} from './snap-shot.mjs'
+import {stormHits} from './storm-pass.mjs'
 import { actor } from './rivals.mjs'
 import { heroes } from './roster.mjs'
 import { duets } from './duets.mjs'
@@ -64,8 +80,9 @@ function focusAction(f,units,head,events){
   }
   return {beat:f.beat,type:head.type,side:head.side,source:head.source,from:head.from,
     actor:who,face:captain?.id??(source?actor(source).id:0),mate:mate?actor(mate).id:null,
-    origin:source?.pos??head.from,partner:mate?.pos,boss:source?.boss,captain:source?.captain,
-    summoned:source?.summon,moveId:head.moveId,title:head.text,summary,targets:list,events}
+    origin:source?.pos??head.from,partner:mate?.pos,partnerUid:mate?.uid,boss:source?.boss,captain:source?.captain,
+    summoned:source?.summon,...(head.bath?{bath:head.bath}:{}),
+    ...(head.eggGuests?{eggGuests:head.eggGuests}:{}),moveId:head.moveId,title:head.text,summary,targets:list,events}
 }
 
 const tier={eight:7,cue:6,duet:5,twist:4,skill:3,scoreCall:2,challenge:2,hit:1}
@@ -155,12 +172,51 @@ function impact(t){
   return t.stun?'眩晕':t.note
 }
 
-export function effectPlan(f,detail='focus',ms=690,reduced=false){
+import {boostHits} from './goose-boost.mjs'
+import {flatPecks} from './goose-peck.mjs'
+import {savedTake} from './keep-take.mjs'
+import {peonyTeam} from './peony-stage.mjs'
+export function effectPlan(f,detail='focus',ms=690,reduced=false,guardMembers){
   const main=focusBeat(f)
   const still=reduced||detail==='quiet'||ms<300
   const full=detail==='full'&&!still
   if(!main)return {main:null,labels:[],trails:[],marks:[],still,full}
   const motif=signature(main)
+  if(!still&&main.type==='duet'&&main.face===13&&main.mate===33)main.postpone=true
+  if(!still&&main.type==='duet'&&main.face===22&&main.mate===26)
+    main.timeDuet=main.events.find(e=>e.type==='energy'&&e.source===main.source)
+  if(!still&&main.type==='duet'&&main.face===19&&main.mate===32){
+    main.keepTake=savedTake(main.events,main.source,main.partnerUid)
+    main.filmCells=main.keepTake[0]?.type==='revive'?[main.keepTake[0].to]:
+      f.units.filter(u=>u.side===main.side&&u.hp>0).map(u=>u.pos)
+  }
+  if(!still&&main.type==='skill'&&main.moveId===19)main.peonies=peonyTeam(f,main,main.events).map(u=>u.pos)
+  if(!still&&main.type==='skill'&&main.moveId===27){
+    main.airHits=main.events.filter(e=>e.source===main.source&&(e.type==='ball'||e.type==='burst'))
+      .map(event=>({event,damage:event.n,crash:event.type==='burst',end:event.type==='burst'?.72:.65}))
+  }
+  if(!still&&main.type==='cue'&&main.face===8){
+    main.blast=blastBeats(main.events,main.source)
+    main.director=f.units.find(u=>u.uid===main.source)?.id===8
+  }
+  if(!still&&main.type==='duet'&&main.face===7&&main.mate===25){
+    main.boxing=boutHits(main.events,main.source,main.partnerUid)
+  }
+  if(!still&&main.type==='duet'&&main.face===40&&main.mate===11)main.boost=boostHits(main.events,main.source,main.partnerUid,f)
+  if(!still&&main.type==='duet'&&main.face===20&&main.mate===27)main.gateBall=gateHits(main.events,main.partnerUid)
+  if(!still&&main.type==='duet'&&main.face===9&&main.mate===10)main.ruling=rulingEggs(main.events)
+  if(!still&&motif==='scan')main.weigh=weighHits(main.events,main.source)
+  if(!still&&motif==='screen')main.price=priceHits(main.events,main.source)
+  if(!still&&motif==='band')main.band=bandRoster(f.units,main.side,main.events)
+  if(!still&&main.type==='skill'&&main.face===11&&main.moveId===11&&main.boss==null)main.pecks=flatPecks(main.events,main.source)
+  if(!still&&main.type==='skill'&&main.face===12&&main.moveId===12&&main.boss==null)main.ward=true
+  if(!still&&main.type==='skill'&&main.face===9&&main.moveId===9&&main.boss==null){
+    main.verdict=f.units.filter(u=>u.hp>0&&u.side!==main.side&&distance(main.origin,u.pos)<=2).map(u=>u.pos)
+  }
+  // 范围伤害的第一条记录可能是邻格，声浪中心取施法记录的原目标。
+  if(!still&&main.type==='skill'&&main.moveId===20)main.passMax=f.units.find(u=>u.uid===main.source)?.max
+  if(main.type==='skill'&&main.moveId===10)main.bombCell=f.fx.find(e=>e.type==='skill'&&e.source===main.source&&e.moveId===10)?.to
+  if(motif==='voice')main.voiceCell=f.fx.find(e=>e.type==='skill'&&e.source===main.source&&e.moveId===4)?.to
   const targets=[...main.targets].sort((a,b)=>Number(!!b.damage)-Number(!!a.damage))
   const cells=new Set()
   const marks=[]
@@ -174,5 +230,36 @@ export function effectPlan(f,detail='focus',ms=690,reduced=false){
   const trails=still||motif==='hit'?[]:marks.slice(0,full?3:1)
   const paths=attackPaths(f)
   const attacks=still?paths.filter(p=>motif==='hit'&&p.source===main.source&&!p.bounce).slice(-1):paths
-  return {main,motif,still,full,labels,trails,marks,attacks}
+  if(!still&&main.type==='duet'&&main.face===37&&main.mate===23){
+    const copies=new Set(main.events.filter(e=>e.type==='egg').map(e=>e.target))
+    const follow=attacks.filter(p=>copies.has(p.source))
+    const scale=.21/Math.max(1,...follow.map(p=>p.finish))
+    for(const path of follow)for(const key of ['start','end','finish'])path[key]=.78+scale*path[key]
+  }
+  const night=!still&&main.type==='duet'&&main.face===39&&main.mate===15
+    ?nightHits(main.events,main.source,main.partnerUid):null
+  const grill=!still&&main.type==='duet'&&main.face===15&&main.mate===29
+    ?grillHits(main.events,main.source):null
+  const rhyme=!still&&main.type==='skill'&&main.moveId===21?rhymeHits(main.events,main.source):null
+  const deck=!still&&main.type==='skill'&&main.moveId===15&&main.face===15&&main.boss==null
+    ?rhythmHits(main.events,main.source):null
+  const whip=!still&&main.type==='skill'&&main.moveId===3&&main.face===3&&main.boss==null
+    ?whipHits(main.events,main.source):null
+  let guard=null
+  if(!still&&main.type==='cue'&&main.face===3){
+    const team=f.units.filter(u=>u.hp&&u.side===main.side)
+    const shields=new Set(main.events.filter(e=>e.type==='shield').map(e=>e.target))
+    guard={horse:team.some(u=>u.uid===main.source&&u.id===3),
+      team:team.map(u=>({pos:u.pos,shield:shields.has(u.uid)}))}
+  }
+  if(!still&&guardMembers?.length){
+    const returns=guardReturns(f,guardMembers)
+    for(const p of attacks)if(returns.has(p.event))p.guardReturn=true
+  }
+  let snap=null
+  if(!still&&main.type==='duet'&&main.face===3&&main.mate===5){
+    snap=snapSequence(main.events,main.partnerUid,main.source)
+  }
+  const storm=!still&&main.type==='duet'&&main.face===12&&main.mate===3?stormHits(main.events,main.source):null
+  return {main,motif,still,full,labels,trails,marks,attacks,rhyme,deck,grill,night,whip,guard,snap,storm}
 }

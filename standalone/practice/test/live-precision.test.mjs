@@ -57,9 +57,31 @@ test('装备复活只算本次实际扣血，等下一击退场才记击倒',()=
   assert.deepEqual(stats(one.time),[31,0,31,74])
 })
 
-test('全队治疗同时落下，自己的加血与总治疗量都精确到命中',()=>{
+test('草原开嗓默认试招中卡皮巴拉补足 10 点体力，同帧获得 80 点羊角盾',()=>{
   const {before,after}=sample(7)
+  const capy=before.fight.units.find(u=>!u.side&&u.id===14)
+  assert.equal(capy.max-capy.hp,10)
   const score=createLiveScore(before,after)
+  const shields=score.events.filter(e=>e.type==='shield')
+  assert.equal(shields.length,1)
+  const [{time,target,n}]=shields
+  assert.equal(target,capy.uid)
+  assert.equal(n,80)
+  const read=t=>{
+    const u=score.at(t).units.get(target)
+    return [u.hp,u.shield]
+  }
+  assert.deepEqual(read(time-.001),[capy.max-10,0])
+  assert.deepEqual(read(time),[capy.max,80])
+  assert.deepEqual(read(0),[capy.max-10,0])
+})
+
+test('全队治疗同时落下，自己的加血与总治疗量都精确到命中',()=>{
+  const {before}=sample(7)
+  // 全部重伤时仍要同时收到完整治疗。
+  const capy=before.fight.units.find(u=>!u.side&&u.id===14)
+  capy.hp=Math.floor(capy.max*.37)
+  const score=createLiveScore(before,step(before,'tick'))
   const {time,source}=score.events.find(e=>e.type==='heal')
   const totals=t=>{
     const u=score.at(t).units.get(source)

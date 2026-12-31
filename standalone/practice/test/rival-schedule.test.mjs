@@ -83,7 +83,8 @@ test('连续 28 个日签，四种正式模式的满编普通赛都能遇齐 13 
   for(const [mode,month] of [['tour',15],['rush',9],['daily',9],['endless',13]]){
     const clubs=new Set(),roster=new Set()
     for(let seed=20261101;seed<=20261128;seed++){
-      const first=step(start('轮换',seed,mode),'pick',0)
+      const initial=start('轮换',seed,mode)
+      const first=step(initial,'pick',initial.daily?.leaders[0]??0)
       const s={...first,phase:'result',month:month-1}
       const {rival}=step(s,'next')
       assert.deepEqual(step({...s,seed:41,hp:1,gold:100,squad:s.squad.slice(1)},'next').rival,rival)

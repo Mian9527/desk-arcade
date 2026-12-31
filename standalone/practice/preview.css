@@ -17,6 +17,8 @@
 .sampleInfo button{white-space:nowrap;min-height:44px}
 .sampleControls{display:flex;gap:.45rem;flex:none}
 .sampleControls .minor{padding-inline:.7rem}
+.sampleControls .sampleSpeed{width:4.1em;padding-inline:.25em;font-variant-numeric:tabular-nums;color:var(--gold)}
+.sampleInfo>div:first-child{min-width:0}
 .sampleZoom span+span{display:none}
 #sheet[data-sample-full] .sampleZoom span:first-child{display:none}
 #sheet[data-sample-full] .sampleZoom span+span{display:inline}
@@ -36,6 +38,8 @@
   .showcase{display:flex;flex-direction:column;align-items:stretch}
   .sampleFilm{width:min(100%,max(14rem,(92dvh - 27rem)*.92));margin-inline:auto}
   .sampleInfo button{padding:.4rem .65rem}
+  .showcase[data-weapon="54"] .sampleInfo{flex-wrap:wrap;gap:.5rem}
+  .showcase[data-weapon="54"] .sampleInfo>div:first-child{flex-basis:100%}
   .tryList{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tryMove{font-size:.88rem}
   .tryMove small{font-size:.76rem;white-space:nowrap}
@@ -57,10 +61,10 @@
 #sheet[data-sample-full]:has(.showcase){
   width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden
 }
-#sheet[data-sample-full]>header,#sheet[data-sample-full] .tryMove{display:none}
+#sheet[data-sample-full]>header{display:none}
 #sheet[data-sample-full]>section{padding:0;background:#100d20;color:var(--paper);height:100%;width:100%}
 #sheet[data-sample-full] .showcase{
-  display:grid;height:100%;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;
+  display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
   gap:0 1.4rem;align-items:center;background:#271635;padding:0 1rem
 }
 #sheet[data-sample-full] .samplePlay{display:contents}
@@ -72,10 +76,25 @@
 #sheet[data-sample-full] .sampleArena{width:min(100%,152cqh);margin:0}
 .sampleFilm .sampleArena+canvas{inset:0!important;width:100%!important;height:100%!important}
 #sheet[data-sample-full] .sampleArena+canvas{width:min(100%,152cqh)!important;height:auto!important;aspect-ratio:1.52;margin:auto}
-#sheet[data-sample-full] .sampleInfo{grid-column:1;grid-row:2;align-self:center;margin:0;min-height:4.4rem;padding:.5rem 0}
-#sheet[data-sample-full] .tryList{display:block;grid-column:2;grid-row:2;align-self:center}
-#sheet[data-sample-full] .weaponBrowse{gap:.8rem}
+#sheet[data-sample-full] .sampleInfo{grid-column:1;grid-row:3;align-self:center;margin:0;min-height:4.4rem;padding:.5rem 0}
+#sheet[data-sample-full] .tryList{
+  display:flex;grid-column:1;grid-row:2;align-items:center;flex-wrap:wrap;gap:.45rem;
+  padding-top:.65rem;max-height:32dvh;overflow:auto
+}
+#sheet[data-sample-full] .tryMove{flex:1 0 auto;padding:.32rem .65rem;justify-content:center}
+#sheet[data-sample-full] .tryMove :is(.face,.ic){width:2.1rem;height:2.1rem}
+#sheet[data-sample-full] .weaponBrowse{gap:.65rem;margin-right:.45rem}
 @media(max-width:980px){
   #sheet[data-sample-full] .sampleInfo p{display:none}
-  #sheet[data-sample-full] .showcase{column-gap:.6rem}
+  #sheet[data-sample-full] .tryMove{font-size:.85rem;padding:.25rem .45rem}
+  #sheet[data-sample-full] .tryMove :is(.face,.ic){display:none}
+  #sheet[data-sample-full] .weaponBrowse{margin:0;gap:.35rem}
+  #sheet[data-sample-full] .sampleInfo{flex-wrap:wrap;gap:.3rem}
+  #sheet[data-sample-full] .sampleControls{flex-wrap:wrap}
+}
+@media(max-width:650px){
+  .showcase:is([data-weapon="9"]:has(:is([data-act="tryAttack"],[data-act="trySkill"])[aria-pressed="true"]),:has([data-act="tryDuo:14"][aria-pressed="true"])) .sampleInfo{
+    flex-direction:column;gap:.5rem;align-items:stretch
+  }
+  .showcase:is([data-weapon="9"]:has(:is([data-act="tryAttack"],[data-act="trySkill"])[aria-pressed="true"]),:has([data-act="tryDuo:14"][aria-pressed="true"])) .sampleControls{justify-content:center;flex-wrap:wrap}
 }

@@ -1,6 +1,7 @@
 import {iconFrame} from './icon-atlas.mjs'
 import {ranks,aliases,parallel,groups,openingBar} from './gallery.mjs'
-import {traits, colors, heroes, leaders, buddies, cues, modes, sheets, traitText, eightText, daySeed} from './roster.mjs'
+import {traits, colors, heroes, leaders, buddies, cues, modes, sheets, traitText, eightText, daySeed,dailyPlan} from './roster.mjs'
+import {dailyRank,dailyTickets} from './archive.mjs'
 import {altIds,cardGoals,deriveCollection,secretAchievements,allOpenings} from './collection.mjs'
 import {gear} from './gear.mjs'
 import {perks} from './perks.mjs'
@@ -8,7 +9,7 @@ import {medals,medalCount,secretEndings} from './honors.mjs'
 import {spots, routeText, routeOptions, routeBlock, stories, acts, photos} from './journey.mjs'
 import {bosses,twists} from './rivals.mjs'
 import {duets,partners} from './duets.mjs'
-import {printPath,jersey,letterCut,pincers,wigCut,shortFur,wingPods,sleeves} from './live/prints.mjs'
+import {printPath,jersey,letterCut,pincers,wigCut,shortFur,wingPods,mechFists,sleeves} from './live/prints.mjs'
 import {riceCut,chopCut} from './attack-art.mjs'
 import {weapons} from './weapons.mjs'
 import {owners} from './attack-preview.mjs'
@@ -36,6 +37,8 @@ const symbols={
   mute:'<path d="M3 8h4l6-5v18l-6-5H3Zm13 1 6 6m0-6-6 6"/>',
   help:'<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 1-1 2m0 3v.3"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 3"/>',
+  film:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v5m10-5v5M4 10h16m-12 5 3 3 5-5"/>',
   bolt:'<path d="M14 1 4 14h7l-1 9 10-14h-7Z" fill="#fcda42" stroke="#6a391e"/>',
   bag:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V3h8v4m-14 5h20m-10-2v4"/>',
   group:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 5a4 4 0 0 1 0 7M19 15q3 1 3 6"/>',
@@ -44,11 +47,13 @@ const symbols={
   swords:'<path d="m3 3 4 1 13 16m-5-2 4-4M21 3l-4 1L4 20m5-2-4-4" stroke-width="3"/>'
 }
 export const icon=k=>`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2">${symbols[k]||''}</svg>`
-function imageURL(path){
+export function imageURL(path){
   return typeof localArt==='undefined'?path:localArt[path]
 }
-const newLooks=new Set([1,3,7,17,18,37,38,39,40,41,54])
-export function face(id,cls=''){
+const newLooks=new Set([1,3,7,8,17,18,37,38,39,40,41,54])
+export function face(id,cls='',star=1){
+  if((id===2||id===3)&&(star===2||star===3))return `<span aria-hidden="true" class="face" style="background:transparent url(${imageURL(printPath(id,star))}) center/contain no-repeat"></span>`
+  if(id===0&&cls==='shooter')return `<span aria-hidden="true" class="face shooter" style="background:none"><img data-shooter data-tier="${star}" src="${imageURL(printPath(0,star))}" style="width:100%;height:100%;object-fit:contain" alt=""></span>`
   if(cls==='performer'){
     const src=imageURL(printPath(id))
     if(id===31){
@@ -63,8 +68,8 @@ export function face(id,cls=''){
   }
   if(id===17&&cls==='winged'){
     const src=imageURL(printPath(id))
-    const mask=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 426"><path fill="white" fill-rule="evenodd" d="M0 0H384V426H0Z${wingPods.map(p=>p.cut).join('')}"/></svg>`)
-    return `<span aria-hidden="true" class="face winged" style="background:none;overflow:visible"><svg viewBox="0 0 384 426" width="100%" height="100%" style="overflow:visible"><image href="${src}" width="384" height="426" style="mask:url(data:image/svg+xml,${mask}) center/100% 100% no-repeat"/>${wingPods.map(({cut})=>`<image data-wing href="${src}" width="384" height="426" style="clip-path:path('${cut}')"/>`).join('')}</svg></span>`
+    const mask=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 426"><path fill="white" fill-rule="evenodd" d="M0 0H384V426H0Z${[...wingPods,...mechFists].map(p=>p.cut).join('')}"/></svg>`)
+    return `<span aria-hidden="true" class="face winged" style="background:none;overflow:visible"><svg viewBox="0 0 384 426" width="100%" height="100%" style="overflow:visible"><image href="${src}" width="384" height="426" style="mask:url(data:image/svg+xml,${mask}) center/100% 100% no-repeat"/>${mechFists.map(({cut})=>`<path fill="#242942" d="${cut}"/><g><path stroke="#303b59" stroke-width="19"/><path stroke="#64faff" stroke-width="6"/><image data-fist href="${src}" width="384" height="426" style="clip-path:path('${cut}')"/></g>`).join('')}${wingPods.map(({cut})=>`<image data-wing href="${src}" width="384" height="426" style="clip-path:path('${cut}')"/>`).join('')}</svg></span>`
   }
   if(id===16&&cls==='shiba'){
     const src=imageURL(printPath(id))
@@ -84,6 +89,11 @@ export function face(id,cls=''){
   if(id===24&&cls==='streetPlayer'){
     return `<span aria-hidden="true" class="face streetPlayer" style="background:none" data-print="24"><svg viewBox="0 0 320 440" width="100%" height="100%"><image href="${imageURL(printPath(id))}" width="320" height="440"/><g data-jersey visibility="hidden"><path d="${jersey}" fill="#cb440f"/><path d="M138 195H186L169 274H145L162 216H138Z" fill="#ff812d"/></g></svg></span>`
   }
+  if(id===1&&(star===2||star===3)){
+    const left=star===2?74.3:77.5
+    const gem=star===2?'#1797ff 40%,#122866':'#ff7c12 40%,#a10d14'
+    return `<span aria-hidden="true" class="face" style="position:relative;background:transparent url(${imageURL(printPath(id,star))}) center/contain no-repeat"><i data-royal-egg style="position:absolute;left:${left}%;top:33%;width:12%;height:14%;transform:translate(-50%,-50%);border:1px solid #fff6a4;border-radius:55% 55% 45% 45%;background:radial-gradient(circle at 35% 24%,white,${gem})"></i></span>`
+  }
   if(newLooks.has(id)){
     const print=imageURL(printPath(id))
     return `<span aria-hidden="true" class="face ${cls}" data-print="${id}" style="--print:url(${print})">${layer(print)}</span>`
@@ -97,6 +107,12 @@ export function face(id,cls=''){
 export const stars=n=>'<span class="stars">'+'★'.repeat(n)+'</span>'
 export const traitColor=t=>colors[traits.indexOf(t)]
 export const traitTiers=t=>eightText[t]?'2 / 4 / 6 / 8 人':'2 / 4 / 6 人'
+/** 图鉴羁绊竖卡用的简明效果，不含人数和数值。 */
+const traitCardHint={
+  球场:'弹射更多对手',鸡群:'开场召唤小鸡',唱跳:'普攻额外回能',背带:'减伤反弹普攻',
+  功夫:'增体力，攻击吸血',鬼畜:'复读较弱绝招',机甲:'开场获得护盾',中分:'闪避普攻回能',
+  制作人:'存金提升攻击',时空:'定格全体对手',快攻:'突袭后排，易暴击',后援:'治疗重伤队友'
+}
 export const traitHint=(t,n)=>t+' · 当前 '+n+' 人　'+traitTiers(t)+'触发\n'+traitText[t]+(eightText[t]?'\n8 人 · '+eightText[t]:'')
 const glyph=['球','鸡','唱','带','武','梗','甲','分','制','时','闪','援']
 export const badge=t=>`<i class="badge" style="--tag:${traitColor(t)}">${glyph[traits.indexOf(t)]}</i>`
@@ -110,15 +126,12 @@ export const top=(ui,title,back='home')=>`<nav class="navbar">${btn(back,icon('b
 const modesText=['轻松','进阶','地狱']
 const floorLabel=s=>s.mode==='tour'&&s.challenge?' · '+esc(s.challenge)+' 层':''
 const levelTip=['适合初次组队','对手攻击与体力 +19%（镜像除外），败场多扣 2 人气','对手攻击与体力 +40%（镜像除外），败场多扣 4 人气']
-function todayBest(ui){
-  const seed=daySeed()
-  return ui.rows.reduce((n,r)=>r.phase==='end'&&r.mode==='daily'&&r.initial===seed?Math.max(n,r.score):n,0)
-}
 export function resumeButton(ui){
   const last=ui.rows.find(r=>r.phase!=='end'&&r.leader!=null)
   if(!last)return ''
   const label=last.mode==='brawl'?'大乱斗':floorLabel(last)
-  return btn('resume:'+esc(last.id),face(last.leader)+(last.mode==='studio'?'继续排练':'继续'+label+' · 第 '+last.month+' 月'),'resume')
+  const text=last.mode==='studio'?'继续排练':'继续'+label+'<span class="monthDot"> · </span><span class="resumeMonth">第 '+last.month+' 月</span>'
+  return btn('resume:'+esc(last.id),face(last.leader)+'<span>'+text+'</span>','resume')
 }
 // 按 1671 × 941 海报的黑色外沿取点。命中区域和高亮共用同一条轮廓。
 function posterButton(action,label,cls,points){
@@ -140,27 +153,72 @@ export function homePage(ui,protocol=globalThis.location?.protocol,enabled=globa
     <div class="poster"><img width="1671" height="941" src="${imageURL('art/home-qcd.webp')}" alt="球出道" fetchpriority="high"><span class="posterTitle" aria-hidden="true"></span>
       ${posterButton('new','开始练习','play',[[56,696],[119,608],[581,578],[615,622],[576,720],[91,751]])}
       ${posterButton('album','图鉴','book',[[84,835],[113,769],[302,755],[327,784],[305,843],[98,857]])}
+      ${posterButton('skillMap','技能图谱','book skillMapEntry',[[0,80],[25,14],[300,0],[325,29],[303,88],[14,102]])}
     </div>
     <footer>${resumeButton(ui)}${online}
-      ${btn('records',icon('clock')+'录像厅','minor')}${btn('daily','每日舞台','minor')}${btn('album:4',icon('trophy')+'<span>'+ui.earned.size+' / '+medalCount+'</span>','minor',{tip:'查看奖章'})}${soundBtn(ui)}
+      ${btn('records',icon('film')+'录像厅','minor')}${btn('daily',icon('calendar')+'每日舞台','minor')}
+      <div class="homeTools">${btn('album:4',icon('trophy')+'<span>'+ui.earned.size+' / '+medalCount+'</span>','minor',{tip:'查看奖章'})}${soundBtn(ui)}</div>
     </footer></div>`
 }
 export function brawlNotice(rule){
   return rule?`<div class="brawlNotice"><b>${esc(rule.name)}</b> ${esc(rule.text)}</div>`:''
 }
+export function dailyStage(ui,replay){
+  // 复盘从当局开场快照取赛制，不把今天的榜单和队长带回旧录像。
+  const seed=replay?.initial??ui.dailySeed??daySeed()
+  const plan=replay?replay.daily:dailyPlan(seed)
+  const pool=plan?.leaders??[ui.leader]
+  const id=pool.includes(ui.leader)?ui.leader:pool[0]
+  const h=heroes[id],buddy=heroes[buddies[id]]
+  const date=String(seed).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1.$2.$3')
+  const ranks=replay?[]:dailyRank(ui.rows,seed)
+  const tickets=replay?[]:dailyTickets(ui.rows)
+  const cards=pool.map(k=>btn('leader:'+k,
+    face(k)+'<b>'+heroes[k].name+'</b>','captain',{pressed:k===id})).join('')
+  const board=ranks.map((r,i)=>btn('watch:'+esc(r.id),
+    '<em>'+(i+1)+'</em>'+face(r.leader)+'<span>'+heroes[r.leader].name+'</span><strong>'+r.score+' 分</strong>'+icon('play'),
+    'dailyReplay',{tip:'复盘 · '+heroes[r.leader].name+' · '+r.score+' 分'})).join('')
+  return top(ui,'每日舞台')+`<div class="dailyStage">
+    <section class="dailyBrief">
+      <article class="dailyTicket paper">
+        <header><b>${icon('calendar')} ${esc(date)}</b><small>10 个月 · 轻松</small></header>
+        <h1 class="ribbon">${plan?esc(plan.name):'经典日赛'}</h1>
+        ${plan?`<p>${esc(plan.text)}</p><div class="dailyGoal">
+          <b>${icon('bolt')} 本局目标</b> ${esc(plan.goal)}
+          <strong>${icon('coin')} ${esc(plan.reward)}</strong></div>`:''}
+        ${replay?'':`<footer><b>${tickets.includes(seed)?'今日纪念票已收藏':'通关获今日纪念票'}</b><span>已集齐 ${tickets.length} 张</span></footer>`}
+      </article>
+      ${replay?'':`<section class="dailyRanks">
+        <h2>${icon('trophy')} 本机今日榜 <small>北京时间零点刷新</small></h2>
+        ${board||'<p>今天还没有成绩，来抢榜首！</p>'}
+      </section>`}
+    </section>
+    <section class="dailyCast">
+      <h2>${replay?'本场队长':'今日限定队长'}</h2>
+      <div class="dailyCards">${cards}</div>
+      <article class="dailySkill paper">
+        <section>${replay?'':btn('sample:'+id,icon('play')+'试招','trySkill')}
+          <h3>${h.name}　${tags(h)}</h3><b>${h.skill}</b><p>${h.desc}</p></section>
+        <section><b>救场 · ${cues[id][0]}</b><p>${cues[id][1]}</p></section>
+      </article>
+      <div class="dailyStart">${face(buddy.id)}<span>搭档 · ${buddy.name}</span>
+        ${replay?'':btn('start',icon('play')+(ranks.length?'再战今日舞台':'挑战今日舞台'),'primary lime')}
+      </div>
+    </section>
+  </div>`
+}
 export function choose(ui){
+  if(ui.mode==='daily')return dailyStage(ui)
   const h=heroes[ui.leader]
-  const mate=heroes[(ui.mode!=='daily'?ui.bonus?.buddy:null)??buddies[h.id]]
+  const mate=heroes[ui.bonus?.buddy??buddies[h.id]]
   const duo=partners(h.id).find(d=>d.other===mate.id)
-  const best=ui.watching?null:todayBest(ui)
-  const note=(k,m)=>k==='daily'&&best?'本机今日最高 '+best+' 分':m.text
   return `${top(ui,ui.rematch?'同赛程再战':'组建战队')}
   <div class="casting">
     <div class="setup">
       <h1 class="ribbon">${ui.rematch?'这回换谁带队？':'选个队长带飞全场'}</h1>
-      <div class="modes">${Object.entries(modes).filter(([k])=>k!=='studio').map(([k,m])=>btn('mode:'+k,(k==='brawl'?icon('bolt'):'')+m.name+'<small>'+note(k,m)+'</small>','',{pressed:ui.mode===k})).join('')}</div>
+      <div class="modes">${Object.entries(modes).filter(([k])=>k!=='studio'&&k!=='daily').map(([k,m])=>btn('mode:'+k,(k==='brawl'?icon('bolt'):'')+m.name+'<small>'+m.text+'</small>','',{pressed:ui.mode===k})).join('')}</div>
       ${brawlNotice(ui.brawl)}
-      <div class="switches">${modesText.map((n,i)=>btn('difficulty:'+i,n,'',{pressed:ui.level===i,off:ui.mode==='daily'&&i!==0,tip:n+' · '+levelTip[i]})).join('')}</div>
+      <div class="switches">${modesText.map((n,i)=>btn('difficulty:'+i,n,'',{pressed:ui.level===i,tip:n+' · '+levelTip[i]})).join('')}</div>
       ${ui.mode==='tour'?btn('floors','规则挑战'+(floorLabel(ui)||' · 选层'),'floorEntry',{pressed:!!ui.challenge}):''}
       <article class="profile paper">
         ${face(h.id)}
@@ -178,7 +236,7 @@ export function choose(ui){
     </div>
   </div>`
 }
-export function samplePanel(take,arena,loop=true){
+export function samplePanel(take,arena,loop=true,rate=1){
   const {id,kind,pairId,title,desc}=take
   const attack=btn('tryAttack',face(owners[id].face)+'<span><small>普攻</small>'+weapons[id].name+'</span>','tryMove',{pressed:kind==='attack'})
   const skill=heroes[id]?btn('trySkill',face(id)+'<span><small>绝招</small>'+heroes[id].skill+'</span>','tryMove',{pressed:kind==='skill'}):''
@@ -195,6 +253,8 @@ export function samplePanel(take,arena,loop=true){
       <div class="sampleInfo">
         <div><h3>${title}</h3><p>${desc}</p></div>
         <div class="sampleControls">
+          ${take.previewStar?btn('starSample',take.previewStar+' 星','minor sampleStar',{tip:'切换'+take.starName+'星级'}):''}
+          ${btn('speedSample',rate+'×','minor sampleSpeed',{tip:'切换试招速度，当前 '+rate+'×'})}
           ${btn('loopSample','循环','minor',{pressed:loop})}
           ${btn('replaySample',icon('roll')+'重播','lime')}
           ${btn('fullSample','<span>全屏</span><span>退出全屏</span>','minor sampleZoom')}
@@ -221,6 +281,21 @@ const albumGroups=[
   ['战斗配置',[6,3,2,11]],
   ['收藏记录',[8,9,4,10,7]]
 ]
+const duetCardHint={
+  鹅来运转:'连投眩晕弱敌',鸡场执法:'罚站并派鸡盯防',一键三连:'声波横扫整排',
+  五连复读:'鞭击与配音连攻','只要 1999':'声浪击退后排',哨声循环:'震晕近敌护前排',
+  听声辨瓜:'震晕敌人并回能',草原拳击赛:'连拳治疗队友',国宝特技队:'护盾反伤',
+  球里怎么有鸡:'弹射孵小鸡',唱跳篮球:'全队回能砸远敌',接化发球:'嘲讽反伤',
+  这秤有问题:'击退残血目标',左右声道:'全队回能复读',先有鸡:'孵出机甲战鸡',
+  明天一定:'全体罚站减能',温泉蛋:'回血解晕转盾',电音烧烤:'灼烧敌方后排',
+  一刀中分:'夹击高攻对手',机甲合体:'全队获得护盾',人球合一:'远投连续弹射',
+  这条保了:'复活或全队回血',关门放球:'爆气击退，碰撞追加伤害和眩晕',再练两年半:'回满能量并复读',
+  全屏鸡幕:'全屏空投鸡蛋',鸡不可失:'孵鸡加盾回能',剪出第三个我:'分身合击远敌',
+  共享充电宝:'敌方减能我方回能',夜市加班:'逐排灼烧溅射',鹅壶相争:'击退并加速前排',
+  给我一拳:'残血重拳并回血',爆米花返场:'群攻治疗队友',带电蹦迪:'连锁电击回能',
+  进退两难:'击退追击打晕',乌黑浓密:'护盾加速',再来一条:'连拳收尾眩晕',
+  闪电接化发:'雷击眩晕近敌',太极养生局:'回血并加护盾'
+}
 const albumNames=['队员档案','阵容羁绊','强化效果','装备合成','荣誉奖章','双人合拍','专属武器','隐藏结局','队员卡册','平行异画','隐藏成就','开局配置']
 const chip=(text,color='#ffb347')=>'<span class="tag" style="--tag:'+color+'">'+text+'</span>'
 const memberLinks=ids=>'<div class="minis">'+ids.map(id=>btn('bio:'+id,face(id),'',{tip:heroes[id].name})).join('')+'</div>'
@@ -243,12 +318,12 @@ function bookEntries(ui,c,seen){
         title:h.skill,text:h.desc,action:'sample:'+h.id
       }))
     case 1:return traits.map(t=>({
-      name:t,art:traitIcon(t),meta:traitTiers(t),
+      name:t,art:traitIcon(t),meta:traitCardHint[t],detail:traitTiers(t),
       title:'羁绊效果',text:traitText[t]+(eightText[t]?'<br><b>8 人</b>　'+eightText[t]:''),
       extra:memberLinks(heroes.filter(h=>h.tags.includes(t)).map(h=>h.id))
     }))
     case 5:return duets.map(d=>({
-      name:d.name,art:bookIcon('duet',d.id),meta:heroes[d.a].name+' × '+heroes[d.b].name,
+      name:d.name,art:bookIcon('duet',d.id),meta:duetCardHint[d.name],detail:heroes[d.a].name+' × '+heroes[d.b].name,
       title:'合拍效果',text:d.text,extra:memberLinks([d.a,d.b]),action:'pairSample:'+d.id
     }))
     case 6:return weapons.map(w=>{

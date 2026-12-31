@@ -73,7 +73,9 @@ test('42 个绝招、15 种救场和 38 组合拍逐一提示，治疗、召唤�
     return draw(score.at(action.rise,true))
   }
   assert.match(announce(1),/鸡皇.*召唤.*小鸡/)
-  assert.match(announce(7),/藤歌儿.*卡皮巴拉/)
+  // 卡皮巴拉轻伤演示溢出转盾，先治疗体力比例更低的金话筒。
+  assert.match(announce(7),/藤歌儿.*金话筒等/)
+  assert.match(announce(7,'cue'),/藤歌儿.*复活.*金话筒/)
   assert.match(announce(22),/时光道长.*复活.*金话筒/)
   assert.match(announce(0,'duet',0),/篮球练习生.*大鹅中锋.*→.*鸽子导演/)
   for(const hero of heroes){
@@ -171,7 +173,7 @@ test('13 位首领使用真名，11 项赛制不把占位者当施法者',()=>{
         if(a.rise==null)continue
         const text=draw(score.at(a.rise))
         if(a.type==='twist'){
-          assert.ok(text.endsWith(twists[id][0]+' 临时赛制 · 全场生效'),text)
+          assert.ok(text.includes(twists[id][0]+' 临时赛制 · 全场生效'),text)
           rule=true
         }else if(a.type==='cast'&&a.id===boss.face){
           assert.ok(text.includes('敌方首领')&&text.includes(boss.name)&&text.includes(boss.skill),text)
@@ -200,7 +202,7 @@ function court(score,width=920,height=590){
   return time=>{
     const ctx=score.at(time)
     motion.update(ctx)
-    dunk(ctx)
+    dunk(ctx,ctx.casts.find(a=>a.dunk))
     arena.scene.updateMatrixWorld()
     arena.frame(arena.models,ctx)
     const text=screen2d.draw(ctx,{width,height})
@@ -220,6 +222,34 @@ test('真实投影下首领有标识，眩晕落点前不挂标，血条和能�
   assert.match(hit.text,/晕/)
   assert.notDeepEqual(hit.boxes,ready.boxes)
   assert.deepEqual(at(0).boxes,ready.boxes)
+})
+
+test('鸽子导演和迟到闹钟合拍只盖一次延期章，能量按命中日志扣除，倒放清章',()=>{
+  const {score,action:a}=trial(13,'duet',15),draw=court(score)
+  const ready=draw(a.impact-.01),hit=draw(a.impact+.035)
+  assert.doesNotMatch(ready.text,/延期/)
+  assert.equal(hit.text.match(/延期/g)?.length,1)
+  const targets=a.fx.filter(e=>e.type==='clock')
+  assert.equal(targets.length,4)
+  for(const {target} of targets){
+    const u=ready.ctx.units.get(target),v=hit.ctx.units.get(target)
+    assert.equal(v.mp,Math.max(0,u.mp-30))
+    assert.equal(v.hp,u.hp)
+  }
+  assert.equal(draw(a.impact-.01).text,ready.text)
+  assert.doesNotMatch(draw(a.finish).text,/延期/)
+})
+
+test('鸽子导演的两座钟分别按实战落点停表，倒放清除印字',()=>{
+  const {score,action}=trial(13),draw=court(score)
+  const hits=action.fx.flatMap((e,i)=>e.type==='clock'?[action.at[i]]:[])
+  assert.equal(hits.length,2)
+  const stamps=t=>(draw(t).text.match(/明天一定/g)||[]).length
+  const before=stamps(hits[0]-.01)
+  assert.equal(stamps(hits[0]+.025),before+1)
+  assert.equal(stamps(hits[1]+.025),before+2)
+  assert.equal(stamps(hits[0]-.01),before)
+  assert.equal(stamps(action.finish),0)
 })
 
 test('同一拍的有盾和无盾在头顶能够区分',()=>{
@@ -345,4 +375,12 @@ test('3D 实战按穿戴顺序从装备图集绘制散件和成装',t=>{
   canvas.getContext().drawImage=(img,x,y,w,h)=>images.push([img.src,x,y,w,h])
   draw(createLiveScore(s,step(s,'fight')).at(0))
   assert.deepEqual(images,[['art/book-gear-0.webp',0,0,416,416],['art/book-gear-0.webp',1248,832,416,416]])
+})
+
+test('温泉蛋三份治疗和同拍后援各自显示，回拖至入口前不残留',()=>{
+  const {score,action}=trial(14,'duet',16),at=court(score,1024,576)
+  const values=t=>at(t).floating.map(p=>p.value).sort()
+  assert.deepEqual(values(action.impact),['+18','+86','+89'])
+  assert.deepEqual(values(action.impact+.1),['+18','+41','+86','+89'])
+  assert.deepEqual(values(action.impact-.01),[])
 })

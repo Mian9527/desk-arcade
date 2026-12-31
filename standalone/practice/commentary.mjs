@@ -77,11 +77,12 @@ export function nextProgram(s){
 }
 
 const clucks=new Set(['全鸡出动','前排下蛋',...[1,9,14,24].map(i=>duets[i].name)])
-const dribbles=new Set(['全场起立',...[10,11,20,22].map(i=>duets[i].name)])
+const dribbles=new Set(['只因铁山靠','全场起立',...[10,11,20,22].map(i=>duets[i].name)])
 export function accent(events){
   const feature=events.find(e=>['cue','duet','twist'].includes(e.type))
   if(!feature)return null
   const name=feature.text
+  if(name===duets[21].name)return 'keepTake'
   if(name===duets[0].name)return 'goose'
   if(clucks.has(name))return 'chickens'
   if(dribbles.has(name))return 'basket'

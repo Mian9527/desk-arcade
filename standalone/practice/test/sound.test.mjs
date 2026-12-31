@@ -8,16 +8,17 @@ test('合拍与救场优先触发特定音效，普通篮球不会每拍都响',
   const cue=(type,text='',n=0)=>({type,text,n})
   const pair=i=>cue('duet',duets[i].name)
   assert.equal(accent([pair(0),cue('ball')]),'goose')
+  assert.equal(accent([pair(21),cue('revive')]),'keepTake')
   assert.equal(accent([pair(9),cue('ball'),cue('egg')]),'chickens')
   assert.equal(accent([cue('cue','全鸡出动'),cue('egg')]),'chickens')
-  assert.equal(accent([cue('cue','全场起立'),cue('ball')]),'basket')
+  assert.equal(accent([cue('cue','只因铁山靠'),cue('ball')]),'basket')
   assert.equal(accent([cue('ball','',43)]),null)
 })
 
 test('游戏音效已登记为单声道 PCM，音量可辨，有干净收尾',()=>{
   const get=name=>readFileSync(new URL('../'+name,import.meta.url))
   const files=JSON.parse(get('manifest.json'))
-  for(const name of ['goose','basket','chickens']){
+  for(const name of ['goose','basket','chickens','keep-take']){
     const file='sfx/'+name+'.wav'
     assert.ok(files.includes(file))
     const wav=get(file)

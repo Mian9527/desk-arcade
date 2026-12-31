@@ -1,5 +1,50 @@
+import {fusionScene,flatFusionTime} from './mech-fusion.mjs'
+import {airWave} from './air-burst.mjs'
+import {nightScene} from './night-market.mjs'
+import {retakeScene,takes,contacts} from './retake.mjs'
+import {directorHits,directorScene} from './director-clock.mjs'
+import {postponeScene,postponePose,stampAt} from './postpone.mjs'
+import {grillScene} from './grill-duet.mjs'
+import {orderTime,orderImpact,orderPose,orderScene} from './song-order.mjs'
+import {foamScene} from './glossy-hair.mjs'
+import {salvoTime,salvoScene,salvoTargets} from './mech-salvo.mjs'
+import {nationalTeam} from './national-team.mjs'
+import {deckScene} from './lobster-deck.mjs'
+import {flatFilm,filmScene} from './film-cut.mjs'
+import {flatDash,dashLight} from './shiba-dash.mjs'
+import {shadowPair,shadowPose,shadowScene} from './shadow-pair.mjs'
+import {partingScene} from './parting.mjs'
+import {stereoScene,stereoPose} from './stereo-shot.mjs'
+import {blastScene} from './stunt-blast.mjs'
+import {boutLength,boxingScene} from './grass-boxing.mjs'
+import {ripeTime,ripeLean,ripeScene,heldMelon} from './ripe-shot.mjs'
+import {loopPose,whistleLoop} from './whistle-loop.mjs'
+import {dragonHits,dragonScene} from './dragon-fist.mjs'
+import {tapeScene,tapeTime} from './rewind-shot.mjs'
+import {rulingScene,rulingPose} from './first-chicken.mjs'
+import {verdictScene,verdictPose} from './red-card.mjs'
+import {bloom,meadowScene,meadowTargets,heavenScene,returnBeat,returnPose} from './ram-shot.mjs'
+import {weighScene,flatWeighTime,scanner} from './weigh-stage.mjs'
+import {priceScene,flatPriceTime,pricePose} from './price-stage.mjs'
+import {bandScene,flatBandTime,bandPose,bandWrist} from './band-stage.mjs'
+import {flatVoiceTime,voiceScene,voiceHits} from './voice-stage.mjs'
+import {weighActor,melonActor,melonClock,melonScene,shareActor,shareRolls,shareScene} from './melon-shot.mjs'
+import {staffTip} from './regalia.mjs'
+import {whipPose,whipScene,whipHeight,flatWhipEnd} from './whip-shot.mjs'
+import {snapClock,snapPose,snapScene,flatSnapEnd,snapDuration} from './snap-shot.mjs'
+import {teacherPose,masterPose,stormScene,flatStormEnd,stormDuration} from './storm-pass.mjs'
+import {guardPose,guardScene,returnArc,guardEnd,guardContact} from './guard-shot.mjs'
+import {rhymeScene,pitchTime,note,mainStage,concertPose,encoreScene,tripleBeats,tripleScene} from './sing-shot.mjs'
+import {flatRoyal,flatPenalty,flatPopcorn} from './royal.mjs'
+import {gild,flight,shotPhase,contact} from './hatch-shot.mjs'
+import {alley2D,drawBasket,jump2D,concert2D,counter2D} from './jump-shot.mjs'
+import {alleyStars} from './alley.mjs'
+import {crest,ballMark} from './rookie.mjs'
+import {ironScene} from './iron-shoulder.mjs'
 // 所有道具都以一格为尺度现场绘制。人物保持静态，路径按棋盘在屏幕上的实际朝向计算。
-import {drawAttacks,dubWave,dubWord,duang,taiji} from './flat.mjs'
+import {eggScene,eggTargets} from './egg-spa.mjs'
+import {bathScene,bathResult,bathHit} from './spring-bath.mjs'
+import {drawAttacks,dubWord,duang,taiji} from './flat.mjs'
 const ink='#1d102d', white='#fffbe4', gold='#ffdb38', orange='#ff8131', mint='#7affce'
 const sky='#83ebff', berry='#fa4671', tau=Math.PI*2
 const colors={ball:orange,hatchBall:orange,egg:white,chick:gold,whip:gold,grill:orange,
@@ -40,7 +85,8 @@ function chick(c,h){
   line(c,orange,.14,-.2,-.99,-.24,-1.15,0,-1.01,.18,-1.17)
   c.restore()
 }
-function ball(c,kind,q){
+import {streetBody,streetPose,streetScene,streetHits,buzzerHit,buzzerPose,buzzerLight} from './street-pass.mjs'
+export function ball(c,kind,q){
   const cracked=kind==='chick'||kind==='hatchBall'&&q>.37
   if(cracked)chick(c,.06+.13*Math.sin(q*Math.PI))
   else c.rotate(q*4)
@@ -244,6 +290,7 @@ function trace(c,a,b,kind,t,z,full,index){
     shine(c,.73,.98,.27)
   }
   stamp(c,kind,progress,col)
+  if(kind==='ball'&&a.rookieStar>1)ballMark(c,a.rookieStar,.93)
   c.restore()
 }
 
@@ -305,152 +352,722 @@ export function taijiScene(c,kind,a,b,targets,q,z){
   c.restore()
 }
 
-export function stuntScene(c,kind,a,b,q,hits,z){
-  if(!a||!b||q<=0||q>=1)return
+
+// 充能音符跟随 energy 事件，耳机只落在本次配音的受击者身上。
+export function pitchScene(c,t,mic,top,ally,head,z,h){
+  if(!mic||!top||t<=0||t>=1.5||!(z>0))return
+  const cyan='#65faff',pink='#ff77cc',purple='#a299ff'
+  const dir=head&&head.x<mic.x?-1:1
   c.save()
-  c.globalAlpha*=clamp((1-q)*6)
-  if(kind==='foam'){
-    for(let i=0;i<14;i++){
-      const t=clamp((q-i*.021)*2.35)
-      if(!t)continue
-      const x=a.x+(b.x-a.x)*t+Math.sin(i*2.4)*z*t
-      const y=a.y+(b.y-a.y)*t-z*(1.1*Math.sin(t*Math.PI)+.55*Math.cos(i*3.1)*t)
-      const r=z*(.12+.14*Math.sin(i+q*5)**2)
-      dot(c,x,y,r,'#8feeffaa',white,z*.045)
-      dot(c,x-.31*r,y-.32*r,r*.22,white)
+  c.lineCap='round';c.lineJoin='round'
+  c.globalAlpha*=clamp((1.5-t)*5)
+  if(t<.41) dubWord(c,{x:top.x,y:Math.max(.12*z,top.y-.11*z)},'我来配！',z*.154,cyan,-.08)
+  if(ally){
+    for(let i=0;i<3;i++){
+      const u=(t-.045-i*.074)/.34
+      if(u<=0||u>=1)continue
+      const arc=Math.sin(u*Math.PI)
+      note(c,mic.x+(ally.x-mic.x)*u-dir*arc*z*.19,mic.y+(ally.y-mic.y)*u-arc*z*.29,
+        z*(.08+.034*arc),[mint,gold,cyan][i],.3*Math.cos(u*6))
     }
-    if(q>.35){
-      const wave=clamp((q-.35)/.33)
-      for(let i=-1;i<=1;i++){
-        c.save()
-        c.translate(b.x+i*.29*z,b.y-z*.58)
-        c.rotate(.25*i+.26*Math.sin(21*q))
-        c.scale(z*wave,z*wave)
-        c.beginPath();c.moveTo(-.26,.23)
-        c.quadraticCurveTo(-.38,-.32,.31,-.69)
-        c.quadraticCurveTo(.08,-.26,.31,.15)
-        c.closePath();paint(c,ink,gold,.045)
-        line(c,sky,.045,-.13,-.14,.04,-.23)
+    if(t>.38&&t<1.16){
+      c.save();c.translate(ally.x,ally.y)
+      c.globalAlpha*=clamp((t-.38)*7)*clamp((1.16-t)*5)
+      for(let i=0;i<8;i++){
+        c.rotate(Math.PI/4)
+        c.fillStyle=i%2?mint:gold
+        c.fillRect(-.013*z,z*(.21+.05*Math.sin(t*18+i)),.026*z,.076*z)
+      }
+      c.restore()
+    }
+  }
+  if(head&&h>0&&t>.27){
+    const pop=clamp((t-1)/.48),high=t<.71,col=pop?gold:high?pink:cyan
+    const x=head.x-dir*.3*h,y=head.y-.07*h
+    if(t<1){
+      const a=Math.atan2(y-mic.y,x-mic.x),d=Math.hypot(x-mic.x,y-mic.y)
+      c.save();c.translate(mic.x,mic.y);c.rotate(a)
+      const u=clamp((t-.27)/.16)
+      for(let i=0;i<=32*u;i++){
+        const k=i/32,amp=Math.sin(Math.PI*k)
+        const dy=-dir*z*.105*amp
+        const v=z*(.012+amp*(high?.068:.108)*Math.sin((high?32:14)*k-22*t)**2)
+        line(c,[cyan,purple,pink,gold][Math.floor(4*k)%4],Math.min(z*.022,d/51),k*d,dy-v,k*d,dy+v)
+      }
+      c.restore()
+    }
+    if(t>.36){
+      c.save()
+      c.translate(head.x+dir*pop*h*.41,head.y-h*(.16*(1-clamp((t-.36)/.095))+.56*pop))
+      c.rotate(dir*pop*2.7)
+      const fit=.82+.18*clamp((t-.36)/.07)+.04*Math.sin(32*t)
+      c.scale(h*fit,h*fit)
+      c.globalAlpha*=clamp((t-.36)*14)*(1-pop)
+      for(const [color,width] of [[ink,.072],[col,.041],[white,.012]]){
+        c.beginPath();c.arc(0,0,.307,Math.PI,2*Math.PI)
+        c.strokeStyle=color;c.lineWidth=width;c.stroke()
+      }
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1)
+        for(const [color,w,r] of [[ink,.085,.142],[col,.066,.12],[ink,.04,.09]]){
+          c.beginPath();c.ellipse(.304,0,w,r,0,0,Math.PI*2);c.fillStyle=color;c.fill()
+        }
+        for(let j=-1;j<=1;j++)line(c,white,.012,.304+j*.019,-.031,.304+j*.019,.031)
         c.restore()
       }
+      c.restore()
     }
-    if(q>.52)for(const p of [a,b]){
-      dot(c,p.x,p.y,z*(1.2+.2*Math.sin(q*14)),null,gold,z*.065)
-      shine(c,p.x+z*.86,p.y-z*.7,z*.29,white)
-    }
-  }else{
-    c.save();c.translate(b.x-z*1.5,b.y-.54*z);c.scale(z,z)
-    c.fillStyle=ink;c.fillRect(-.85,-.34,1.7,1.03)
-    c.save();c.translate(-.85,-.34);c.rotate(-.52*(1-clamp(q*3)))
-    c.fillStyle=ink;c.fillRect(0,-.31,1.7,.32)
-    for(let i=0;i<4;i++)line(c,white,.12,.07+.4*i,-.05,.23+.4*i,-.26)
-    c.restore()
-    dubWord(c,{x:0,y:.19},hits.length>1?'第 2 条':'第 1 条',.43,white)
-    c.restore()
-    for(const hit of hits)duang(c,hit.p,hit.age,z*.88)
-  }
-  c.restore()
-}
-
-export function marketScene(c,kind,origin,fruit,healed,q,size){
-  if(!origin||q<=0||q>=1)return
-  c.save()
-  c.globalAlpha*=clamp((1-q)*7)
-  const tag=(value,color)=>dubWord(c,origin,value,size*.83,color,-.08)
-  if(kind==='split')tag(q<.58?'保熟吗？':'保熟！',q<.58?white:gold)
-  if(kind==='share')tag(healed.length?'开吃！':'生瓜蛋子！',mint)
-  if(kind==='weigh'){
-    c.save()
-    c.translate(origin.x,origin.y)
-    c.scale(size,size)
-    c.fillStyle=ink;c.fillRect(-1.23,-.86,2.46,.95)
-    c.fillStyle='#c6efff';c.fillRect(-1.4,-.04,2.8,.18)
-    dubWord(c,{x:0,y:-.4},q<.46?'15斤':'少秤！',.7,q<.46?mint:gold)
-    const drop=clamp((q-.43)*3.4)
-    c.translate(.84*drop,.32+drop*1.12)
-    c.rotate(drop*1.3)
-    line(c,berry,.25,-.29,-.16,-.29,.36,.29,.36,.29,-.16)
-    for(const x of [-.29,.29])line(c,white,.25,x,-.16,x,-.02)
-    c.restore()
-  }
-  for(const {p,age} of fruit){
-    if(!p||age<0||age>=1)continue
-    c.save()
-    c.translate(p.x,p.y)
-    c.globalAlpha*=clamp(2*(1-age))
-    if(kind==='split'||kind==='share'){
-      for(const k of [-1,1]){
-        c.save()
-        c.translate(k*size*(.28+age*.95),size*(age*age-.52*age))
-        c.rotate(-k*(1.57+age*1.7))
-        c.scale(size*.77,size*.77)
-        slice(c,age)
+    if(t>=.43){
+      const final=t>=1,beat=final?pop:high?(t-.43)/.28:(t-.71)/.29
+      const size=z*(final?.202:.175)*(1+.18*Math.sin(Math.PI*beat))
+      const p={x:head.x-dir*h*pop*.14,y:Math.max(size*.72,head.y-h*(.49+.08*pop))}
+      if(final){
+        c.save();c.translate(head.x,head.y);c.globalAlpha*=1-pop
+        for(let i=0;i<16;i++){
+          c.rotate(Math.PI/8)
+          const r=h*(.27+.43*pop)
+          line(c,i%2?gold:pink,h*.023,r,0,r+h*(i%2?.13:.065),0)
+        }
         c.restore()
       }
-    }else{
-      for(let i=0;i<3;i++)dot(c,0,0,size*(.25+.2*i+age*.72),null,i===1?gold:mint,size*.048)
+      dubWord(c,p,final?'啊！！！':high?'啊↗':'啊↘',size,col,final?-.1:high?-.16:.16)
+    }
+  }
+  c.restore()
+}
+
+import {spaScene,spaTargets,spaHit} from './panda-spa.mjs'
+import {wardPose,wardScene,wardTargets,wardHit} from './panda-ward.mjs'
+import {contact as gateAt,gatePose as pinchPose,gateScene} from './gate-ball.mjs'
+import {flatPass} from './tiger-pass.mjs'
+import {bombScene,bombTime,newborn} from './egg-bomb.mjs'
+// 剑阵只读命中记录。十三道剑气共用一条贯穿路径，剑尖到达每个受击格时才亮剑光。
+export function swordVolley(c,hand,z,hits,t,release,dir){
+  if(!hand||!z||!hits.length||t<=0||t>=1)return
+  const smooth=u=>{u=clamp(u);return u*u*(3-2*u)}
+  const first=hits[0],last=hits.at(-1)
+  const turn=smooth((t-release+.14)/.14),fade=1-smooth((t-release)/.17)
+  c.save()
+  c.translate(hand.x,hand.y);c.scale(z,z)
+  c.lineCap='round';c.lineJoin='round'
+  const path=hits.map(h=>({x:(h.x-hand.x)/z,y:(h.y-hand.y)/z,at:h.at}))
+  const end=path.at(-1)
+  path.push({x:end.x+dir*.94,y:end.y,at:last.at+.115})
+  const beam=(x,y,r,angle)=>{
+    c.save();c.translate(x,y);c.rotate(angle)
+    for(const [scale,color] of [[1,'#18e8ff'],[.74,'#ffffff']]){
+      c.beginPath()
+      for(let k=0;k<4;k++){
+        c.lineTo(r*scale,0);c.lineTo(.14*r*scale,.14*r*scale)
+        c.rotate(tau/4)
+      }
+      c.closePath();paint(c,color)
     }
     c.restore()
   }
-  for(const p of healed){
-    c.save();c.translate(p.x,p.y);c.scale(size*.64,size*.64);slice(c,q);c.restore()
+  if(fade>0){
+    c.save();c.globalAlpha*=fade*smooth(t/.2)
+    for(const radius of [.84,.9]){
+      c.beginPath();c.arc(0,.23,radius,-2.91,-.23)
+      paint(c,null,'#0d566c',.032);paint(c,null,'#87ffff',.013)
+    }
+    beam(0,0,.07+.095*turn,t*4)
+    c.restore()
+  }
+  for(let i=-6;i<=6;i++){
+    const a=i*.211,order=Math.abs(i)/6
+    const rise=smooth((t-order*.15)/.2)
+    const launch=release+order*.046
+    const flight=clamp((t-launch)/(first.at-release))
+    const clock=t-order*.046
+    const opacity=rise*(1-smooth((clock-last.at)/.125))
+    if(!opacity)continue
+    // 后侧飞剑先越过发冠，再向前收束。
+    const back=Math.max(0,-i*dir/6)
+    const x0=Math.sin(a)*(.69+.35*rise),y0=.23-Math.cos(a)*(.57+.47*rise)-.69*back*back*turn
+    let x=x0,y=y0,angle=a-Math.PI/2
+    const aim=Math.atan2(path[0].y-y0,path[0].x-x0)
+    angle+=Math.atan2(Math.sin(aim-angle),Math.cos(aim-angle))*turn
+    if(t>launch){
+      let prev={x:x0,y:y0,at:release}
+      for(const next of path){
+        const u=clamp((clock-prev.at)/(next.at-prev.at))
+        x=prev.x+(next.x-prev.x)*u;y=prev.y+(next.y-prev.y)*u
+        if(clock<=next.at){
+          angle=Math.atan2(next.y-prev.y,next.x-prev.x)
+          break
+        }
+        prev=next
+      }
+      y+=i*.034*flight-.86*back*flight*(1-flight)
+    }
+    c.save();c.globalAlpha*=opacity
+    c.translate(x,y);c.rotate(angle)
+    const length=.27+.21*turn+.18*flight
+    c.translate(-length*flight,0)
+    if(flight>0){
+      line(c,'#03dbff55',.072,-.53*flight,0,length,0)
+      line(c,'#dcffff',.012,-.43*flight,0,length,0)
+    }
+    c.beginPath();c.moveTo(0,-.035);c.lineTo(length-.09,-.027);c.lineTo(length,0)
+    c.lineTo(length-.09,.027);c.lineTo(0,.035);c.closePath()
+    paint(c,'#50e7ff','#123e60',.014)
+    line(c,white,.014,0,-.017,length-.04,0)
+    line(c,'#14475e',.029,-.126,0,0,0)
+    line(c,gold,.025,0,-.068,.018,0,0,.068)
+    const size=.088*(1-.82*turn)
+    if(turn<1){
+      dot(c,0,0,size*1.1,'#aaffff','#15dfff',.014)
+      c.scale(size,size);ball(c,'ball',t+i*.09)
+    }
+    c.restore()
+  }
+  for(const p of path.slice(0,-1)){
+    const age=(t-p.at)/.16
+    if(age<0||age>=1)continue
+    beam(p.x,p.y,(1-age)*.41,.64+age*.54)
+    for(let k=0;k<6;k++){
+      const a=k*tau/6+.28,r=.14+age*.41
+      line(c,'#91ffff',.023*(1-age),Math.cos(a)*r,Math.sin(a)*r,
+        Math.cos(a)*(r+.12),Math.sin(a)*(r+.12))
+    }
   }
   c.restore()
 }
 
-export function dubScene(c,kind,t,singer,mate,targets,size){
-  if(!singer||t<=0||t>=1)return
-  const cyan='#5deaff',pink='#ff98cf',beat=Math.min(4,Math.floor(t*5))
-  const say=(p,text,color=cyan,k=1)=>{
-    if(p)dubWord(c,{x:p.x,y:p.y-size*(.22+.19*Math.sin(5*t*Math.PI)**2)},text,size*k,color,-.09)
-  }
-  c.save()
-  c.globalAlpha*=clamp((1-t)*8)
-  const dest=targets[0]
-  if(kind==='pitch'&&dest){
-    dubWave(c,singer,dest,clamp(t*1.5),size,cyan)
-    if(t<.42)say(singer,'我来配！',cyan,.84)
-    else say(dest,['啊','啊↗','啊↘','啊！'][Math.floor((t-.42)*6.8)],beat%2?pink:gold,1+.23*Math.sin(t*32))
-  }else if(kind==='rewind'){
-    for(const p of targets)say(p,'◀◀',cyan,.77+.19*Math.sin(18*t))
-  }else if(kind==='snap'){
-    const q=t*5-beat
-    say(singer,'啪！',q<.5?cyan:pink,.88+.34*Math.sin(q*Math.PI))
-    if(mate)dubWave(c,mate,singer,q,size,pink)
-  }else if(kind==='whistle'){
-    if(mate&&t<.36)say(mate,'嘀！',gold)
-    else{
-      say(singer,'嘀嘀！')
-      for(const p of targets)dubWave(c,singer,p,clamp((t-.36)*2.5),size,cyan)
-    }
-  }else if(kind==='knock'){
-    if(t<.4)say(mate,'咚！',mint)
-    else if(dest){
-      dubWave(c,singer,dest,clamp((t-.4)*3),size,mint)
-      say(singer,t<.65?'咚——':'熟了！',gold)
-    }
-  }else if(kind==='stereo'&&mate){
-    const [left,right]=singer.x<=mate.x?[singer,mate]:[mate,singer]
-    const side=Math.floor(t*4)%2
-    say(left,'L 啊',cyan,side?.62:1.06)
-    say(right,'R 哈',pink,side?1.06:.62)
-    dubWave(c,side?right:left,side?left:right,t*4%1,size,side?pink:cyan)
-  }
-  c.restore()
-}
-
+import {boostScene} from './goose-boost.mjs'
+import {peckScene} from './goose-peck.mjs'
+import {keepScene} from './keep-take.mjs'
+import {peonyScene,bloomAt} from './peony-stage.mjs'
+import {sandScene,sandTargets,sandBeat,sandLift} from './time-sand.mjs'
+import {duetScene,flatOrbit,chargeBeat} from './time-duet.mjs'
+import {descentEvents,descentScene,descentPose} from './descent.mjs'
+import {signalScene,signalHit} from './signal-loss.mjs'
 export function drawBeat(c,plan,points,t){
   const {main,marks,trails,labels,full,still,motif}=plan
   const origin=points[main.origin]
   if(!origin)return
   const z=Math.min(origin.w,origin.h)
   const source=main.side?'#ff7a96':mint
-  const basic=motif==='hit'
+  const basic=motif==='hit',pitch=main.type==='skill'&&main.moveId===5
   c.save()
   c.lineCap='round';c.lineJoin='round'
   c.globalAlpha=still?1:clamp((1-t)*7)
   const attacks=plan.attacks||[]
   drawAttacks(c,attacks,points,t,still)
+  if(main.airHits){
+    const h=origin.printSize||z
+    airWave(c,t,{x:origin.x,y:origin.y+h*.49},h)
+    if(t>=.65)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===29){
+    const hit=main.events.find(e=>e.type==='wave'&&e.source===main.source)
+    const q=orderTime(t,0,orderImpact,1),pose=orderPose(q,main.side)
+    const h=origin.printSize||z,angle=main.face===29?-pose.lean:0
+    const at=(x,y)=>({x:origin.x+h*(x*Math.cos(angle)-y*Math.sin(angle)),
+      y:origin.y+h*(x*Math.sin(angle)+y*Math.cos(angle)+.066*pose.nod)})
+    orderScene(c,q,h,at(-.019,-.15),at(.236,-.011-.09*pose.palm),hit&&points[hit.to])
+    if(hit&&q>=1)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===26){
+    const h=origin.printSize||z,dir=main.side?-1:1,pose=descentPose(t)
+    const track=descentEvents(main.events,main.source)
+    const home={x:origin.x,y:origin.y-(origin.clockActive?pose.lift*h:0)}
+    if(origin.clockActive){
+      c.save();c.translate(home.x,home.y);c.rotate(pose.lean*dir)
+      c.drawImage(t>.07?origin.clockSheet:origin.clockPrint,-h*4/11,-h*.5,h*8/11,h)
+      c.restore()
+    }
+    const point=(e,head)=>{
+      const p=points[e.to]
+      return p&&{x:p.x,y:p.y-(head?.84:.04)*(p.printSize||z)}
+    }
+    descentScene(c,t,h,home,dir,track,point,!!origin.clockActive)
+    for(const v of labels){
+      const hit=track.balls.find(h=>h.event.to===v.pos)??track.stops.find(h=>h.event.to===v.pos)
+      if(points[v.pos]&&t>=(hit?.end??track.last))tag(c,points[v.pos],v,z,full)
+    }
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===28){
+    const h=origin.printSize||z
+    const targets=main.events.filter(e=>e.type==='bolt'&&e.source===main.source&&points[e.to])
+      .map(e=>({...points[e.to],z:points[e.to].printSize||z}))
+    const pins=main.face===28?[-.074,.074].map(x=>({x:origin.x+x*h,y:origin.y-.451*h})):[]
+    signalScene(c,t,{x:origin.x-.03*h,y:origin.y-.17*h},pins,h,targets,true)
+    if(t>=signalHit)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.timeDuet&&points[main.partner]&&points[main.timeDuet.to]){
+    const partner=points[main.partner],goal=points[main.timeDuet.to]
+    const dir=Math.sign(origin.x-partner.x)||(main.side?1:-1)
+    const chest=flatOrbit(c,partner,partner.printSize||z,t,dir)
+    duetScene(c,t,z,{x:origin.x-.207*z,y:origin.y-(.21+.076*sandLift(t))*z},chest,
+      goal===partner?chest:goal,{x:goal.x,y:goal.y+.41*z},dir)
+    if(t>=chargeBeat)for(const v of labels)if(v.energy&&points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===22){
+    const targets=sandTargets(main.events,main.source)
+    for(const v of targets){
+      const p=points[v.pos]
+      if(p)v.foot={x:p.x,y:p.y+.41*z}
+    }
+    sandScene(c,t,z,{x:origin.x-.207*z,y:origin.y-(.21+.076*sandLift(t))*z},targets)
+    if(t>=sandBeat)for(const v of labels)if(points[v.pos])
+      tag(c,points[v.pos],v.shield&&v.heal?{...v,label:v.text}:v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.face===24&&main.moveId===24){
+    const event=main.events.find(e=>e.source===main.source&&e.type==='ball')
+    const target=points[event?.to],h=origin.printSize||z
+    if(target&&!origin.streetDone&&(!origin.streetImage||origin.streetActive)){
+      const dir=Math.sign(target.x-origin.x)||(main.side?-1:1),pose=buzzerPose(t,dir)
+      const x=origin.x+h*pose.shift,y=origin.y-h*pose.jump
+      if(origin.streetActive){
+        streetBody(origin.streetSheet.getContext('2d'),origin.streetImage,pose)
+        c.save();c.translate(x,y);c.rotate(-pose.lean);c.scale(1,1-.115*pose.load)
+        c.drawImage(origin.streetSheet,-h*160/440,-h*.5,h*320/440,h)
+        c.restore()
+      }
+      const sx=x+h*pose.bx,sy=y+h*(.5-pose.by)
+      const u=t>buzzerHit?0:pose.u,dx=target.x-sx,dy=target.y-sy
+      const arc=Math.min(.85*h,Math.max(0,Math.min(sy,target.y)-.16*h))
+      const p={x:sx+dx*u,y:sy+dy*u-4*u*(1-u)*arc}
+      buzzerLight(c,t,h,{x,y:y-h*.5},target,p,Math.atan2(dy-4*(1-2*u)*arc,dx),event.n>0)
+      if(pose.size){
+        const k=h*.119*pose.size/.142
+        c.save();c.translate(p.x,p.y);c.scale(k,k)
+        drawBasket(c,0,0,-pose.spin,1);c.restore()
+      }
+    }
+    if(t>=buzzerHit)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===18&&main.mate===24){
+    const mate=points[main.partner],h=mate.printSize||z
+    const hits=streetHits(main.events,main.partnerUid,main.source).map(p=>({...p,...points[p.event.to]}))
+    const dir=Math.sign(hits[0]?.x-mate.x)||(main.side?-1:1)
+    const pose=streetPose(t,dir),y=mate.y-h*pose.jump
+    if(mate.streetActive){
+      streetBody(mate.streetSheet.getContext('2d'),mate.streetImage,pose)
+      c.drawImage(mate.streetSheet,mate.x-h*160/440,y-h*.5,h*320/440,h)
+    }
+    if(!mate.streetDone&&(!mate.streetImage||mate.streetActive))streetScene(c,t,h,{x:origin.x+.026*z,y:origin.y-.19*z},
+      {x:mate.x+h*pose.x,y:h*(.5-pose.y)+y},.521,hits,ball)
+    for(const v of labels)if(points[v.pos]&&t>=(hits.find(p=>p.event.target===v.uid)?.at??.655))tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===14&&main.mate===31&&points[main.partner]){
+    const h=.83*z,box=points[main.partner]
+    const guests=eggTargets(main,main.events).map(v=>{
+      const p=points[main.targets.find(m=>m.uid===v.uid)?.pos??v.pos]
+      return {...v,point:p&&{x:p.x,y:p.y-.15*h,z:h}}
+    })
+    eggScene(c,t,{...origin,z:h},{x:box.x-.027*h,y:box.y-.366*h,z:h},guests)
+    if(t>=bathHit)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&origin.parting){
+    const {art,p,pair,dir,z:h}=origin.parting
+    const mate=points[main.partner],aim=points[pair.hit.to]
+    const head={x:aim.x,y:aim.y-.44*h}
+    partingScene(c,p,art,{x:origin.x+.4*h*dir*p.lean,y:origin.y-.4*h},
+      {x:mate.x-.24*h+.14*h*dir*p.lean,y:mate.y-.19*h},head,h,dir)
+    if(t>=.62)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.postpone&&points[main.partner]){
+    const bell=points[main.partner],{shake,bump}=postponePose(t)
+    const dir=Math.sign(bell.x-origin.x)||(main.side?-1:1)
+    const clock={x:bell.x+z*(-.03*shake+.055*dir*bump),y:bell.y-.17*z}
+    const targets=main.events.filter(e=>e.type==='clock'&&e.source===main.partnerUid).map(e=>points[e.to]).filter(Boolean)
+    postponeScene(c,t,z,clock,targets,{x:origin.x+.22*z,y:origin.y-.2*z})
+    if(t>=stampAt)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===13){
+    const hits=directorHits(main.events,main.source)
+    for(const hit of hits){
+      const p=points[hit.event.to]
+      if(p)hit.point={x:p.x,y:p.y-.88*z}
+    }
+    directorScene(c,t,z,{x:origin.x+.015*z,y:origin.y-.37*z},hits)
+    for(const v of labels)if(hits.some(h=>h.event.to===v.pos&&t>=h.time)&&points[v.pos])
+      tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(main.keepTake&&!still&&points[main.partner]){
+    const board=points[main.partner],spots=main.filmCells.map(pos=>points[pos]).filter(Boolean).map(p=>({x:p.x,y:p.y+.38*z}))
+    const dir=spots[0]?.x<origin.x?-1:1
+    keepScene(c,t,z,{x:board.x,y:board.y-.39*z},{x:origin.x+dir*.14*z,y:origin.y-.14*z},spots,main.keepTake[0]?.type==='revive')
+    if(t>=bloomAt)for(const v of labels){
+      const p=points[v.pos]
+      if(p)tag(c,{...p,y:p.y+(p.y<z?.95:-.41)*z},v,z,full)
+    }
+    c.restore()
+    return
+  }
+  if(main.peonies&&!still){
+    const feet=p=>({x:p.x,y:p.y+.39*z}),foot=feet(origin)
+    const team=main.peonies.filter(pos=>points[pos]).map(pos=>pos===main.origin?foot:feet(points[pos]))
+    peonyScene(c,t,foot,{x:origin.x,y:origin.y-.39*z},team,z)
+    if(t>=bloomAt)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===37&&main.mate===23){
+    const roles=shadowPair(main.events,main.source,main.partnerUid)
+    const h=origin.printSize||z,dir=main.side?-1:1
+    const foot=a=>({x:a.x,y:a.y+.45*h})
+    for(const [i,role] of roles.entries()){
+      const home=i?points[main.partner]:origin,p=shadowPose(role,t)
+      shadowScene(c,role,p,foot(home),role.copy&&foot(points[role.copy.to]),role.hit&&points[role.hit.to],
+        {x:home.x-.23*h,y:home.y-.17*h},h,dir,origin.shadows?.[i].image)
+    }
+    for(const v of labels){
+      const role=roles.findLast(a=>a.hit?.target===v.uid||a.copy?.target===v.uid)
+      if(!role||!points[v.pos])continue
+      const p=shadowPose(role,t)
+      if(t>=(role.copy?.target===v.uid?p.birth:p.contact))tag(c,points[v.pos],v,z,full)
+    }
+    c.restore()
+    return
+  }
+  const film=!still&&flatFilm(main,points,t)
+  if(film){
+    const {p,start,center,target,z:h,dir}=film
+    filmScene(c,p,start,{x:center.x-.23*h,y:center.y-.17*h},center,target,h,dir)
+    if(t>=.67)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  const dash=!still&&flatDash(main,points,t)
+  if(dash){
+    const {p,center,target,dir,z:h}=dash
+    const point=k=>({x:center.x+dir*h*k*Math.sin(p.lean),y:center.y-h*k*Math.cos(p.lean)*(1-.15*p.load)})
+    dashLight(c,p,point(.28),point(.39),target,center,h,dir)
+    if(t>=.67)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===14){
+    const {guest,shield}=bathResult(main,main.events)
+    const p=guest&&points[main.targets.find(v=>v.uid===guest.uid)?.pos??guest.pos]
+    const h=origin.printSize||.82*z
+    bathScene(c,t,{x:origin.x,y:origin.y-.41*h},origin,h,p&&{x:p.x,y:p.y+.36*z},.82*z,guest?.stunned,shield)
+    if(t>=bathHit)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===18){
+    const events=main.events.filter(e=>e.type==='ball'&&e.source===main.source)
+    const hits=events.map((e,i)=>({...points[e.to],uid:e.target,at:.67+i*.11/Math.max(1,events.length-1)}))
+    const dir=Math.sign(hits[0]?.x-origin.x)||(main.side?-1:1)
+    const h=origin.printSize||z
+    swordVolley(c,{x:origin.x+.026*h,y:origin.y-.19*h},h,hits,t,.53,dir)
+    for(const v of labels)if(points[v.pos]&&t>=(hits.find(p=>p.uid===v.uid)?.at??.67))tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&motif==='taiSpring'){
+    const dir=main.side?-1:1,h=origin.printSize||.86*z
+    const feet=p=>p&&{x:p.x,y:p.y+.46*h}
+    if(origin.teaching){
+      origin.teacherPaint(0,dir,wardPose(t,dir))
+      const size=h*800/674
+      c.drawImage(origin.teacherSheet,origin.x-size/2,origin.y-.02*h-size/2,size,size)
+    }
+    const group=spaTargets(main.events,main.source,main.partnerUid,e=>feet(points[e.to]))
+    spaScene(c,t,h,feet(origin),feet(points[main.partner]),group,dir)
+    if(t>=spaHit&&t<1)for(const e of main.events)if(e.type==='heal'&&e.source===main.partnerUid&&points[e.to])
+      tag(c,points[e.to],{label:'+'+e.n},z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.boost){
+    const data=main.boost,art=origin.boostArt,h=art?.height||z*.85
+    const feet=p=>p&&{x:p.x,y:p.y+.47*h}
+    const [hit,wall]=data.hits.map(v=>feet(points[v.event.to]))
+    boostScene(c,art,feet(origin),feet(points[main.partner]),hit,wall,data.front.map(u=>feet(points[u.pos])),h,t,data,main.side?-1:1)
+    const strike=data.hits.findLast(v=>t>=v.end)
+    if(strike&&t<strike.end+.19){
+      const {event,damage}=strike
+      tag(c,points[event.to],{damage,label:damage?'−'+damage:event.text||'挡'},z,full)
+    }
+    c.restore()
+    return
+  }
+  if(!still&&main.pecks){
+    const h=origin.printSize||.85*z
+    const hits=main.pecks.map(hit=>({...hit,point:points[hit.event.to]}))
+    peckScene(c,origin.peckArt,{x:origin.x,y:origin.y+.48*h},h,hits,t,1,main.side?-1:1)
+    for(const hit of hits)if(t>=hit.end&&t<hit.end+.2){
+      const n=hit.event.n,heal=hit.heals.reduce((s,e)=>s+e.n,0)
+      tag(c,hit.point,{damage:n,label:n?'−'+n:hit.event.text||'挡'},z,full)
+      if(heal)tag(c,{...origin,x:origin.x+(main.side?1:-1)*z*.52},{label:'+'+heal},z,full)
+    }
+    c.restore()
+    return
+  }
+  if(!still&&main.ward){
+    const dir=main.side?-1:1,h=origin.printSize||.86*z
+    const feet=p=>p&&{x:p.x,y:p.y+.46*h}
+    if(origin.teaching){
+      origin.teacherPaint(0,dir,wardPose(t,dir))
+      const size=h*800/674
+      c.drawImage(origin.teacherSheet,origin.x-size/2,origin.y-.02*h-size/2,size,size)
+    }
+    wardScene(c,t,feet(origin),h,wardTargets(main.events,main.source,e=>feet(points[e.to])),dir)
+    if(t>=wardHit)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&origin.assembly&&main.type==='duet'&&main.face===17&&main.mate===30){
+    const q=flatFusionTime(t),h=z*.87
+    const foot=p=>({x:p.x,y:p.y+.46*h})
+    const targets=main.events.filter(e=>e.type==='shield'&&e.source===main.source&&e.n>0&&points[e.to])
+      .map(e=>({...foot(points[e.to]),pair:e.target===main.source||e.target===main.partnerUid}))
+    fusionScene(c,origin.assembly,foot(origin),foot(points[main.partner]),h,q,targets)
+    if(q>=1)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===17){
+    const q=salvoTime({start:0,impact:.61,finish:1},t)
+    const hits=salvoTargets(main.events,main.source,e=>points[e.to])
+    salvoScene(c,q,z*.86,{x:origin.x,y:origin.y-.05*z},hits,main.side?-1:1,
+      main.events.some(e=>e.type==='shield'&&e.target===main.source))
+    for(const v of labels){
+      const at=hits.find(h=>h.pos===points[v.pos])?.at??1
+      if(q>=at&&points[v.pos])tag(c,points[v.pos],v,z,full)
+    }
+    c.restore()
+    return
+  }
+  if(main.gateBall&&!still){
+    const q=t/gateAt,b=points[main.partner],stars=[]
+    c.globalAlpha=1
+    if(origin.passPaint&&t<1){
+      origin.passPaint(main.side?-1:1,pinchPose(q))
+      c.drawImage(origin.passSheet,origin.x-.47*z,origin.y-.5*z,.94*z,z)
+    }
+    for(const h of main.gateBall)if(t>=h.end){
+      const e=h.event,p=points[e.to]
+      if(h.stun)stars.push({x:p.x,y:p.y-.58*z})
+      if(t<h.end+.094)tag(c,p,{damage:e.n,label:e.n?'−'+e.n:e.text||'挡'},z,full)
+    }
+    gateScene(c,q,{x:b.x,y:b.y+.46*z},z,stars)
+    c.restore()
+    return
+  }
+  if(main.passMax&&!still){
+    c.globalAlpha=1
+    flatPass(c,t,main,points,z)
+    c.restore()
+    return
+  }
+  if(!still&&main.bombCell!=null){
+    const q=bombTime({start:0,impact:.61,finish:1},t)
+    const hatch=main.events.some(e=>newborn(e)&&e.source===main.source)
+    bombScene(c,q,{x:origin.x,y:origin.y+.5*z},points[main.bombCell],z,main.side?-1:1,hatch?1/3:null)
+    if(q>=1)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(plan.night){
+    const hits=plan.night.map(h=>({...h,p:{x:points[h.event.to].x,y:points[h.event.to].y+.26*z}}))
+    nightScene(c,t,z,{x:origin.x-.17*z,y:origin.y-.31*z},points[main.partner],hits,main.nightStick)
+    const seen=new Set()
+    for(const {event,end,damage} of hits.reverse())if(t>=end&&t<end+.11&&!seen.has(event.target)){
+      seen.add(event.target)
+      tag(c,points[event.to],{damage,label:damage?'−'+damage:event.text||'挡'},z,full)
+    }
+    c.restore()
+    return
+  }
+  if(plan.grill){
+    const mate=points[main.partner]
+    const hits=plan.grill.map(h=>({...h,p:{x:points[h.event.to].x,y:points[h.event.to].y+.35*z}}))
+    grillScene(c,t,z,origin,{x:mate.x,y:mate.y-.17*z},hits)
+    for(const {event,end,damage} of hits)if(t>=end&&t<end+.13)
+      tag(c,points[event.to],{damage,label:damage?'−'+damage:event.text||'挡'},z,full)
+    c.restore()
+    return
+  }
+  if(plan.rhyme){
+    const h=origin.printSize||z
+    const hits=plan.rhyme.map(hit=>{
+      const p=points[hit.event.to]
+      return {...hit,point:p&&{x:p.x,y:p.y-.14*z}}
+    })
+    rhymeScene(c,t,origin.rhymeMic||{x:origin.x-.14*h,y:origin.y-.175*h},h,hits)
+    const active=hits.findLast(hit=>hit.end<=t)
+    if(active&&active.point&&t-active.end<.15){
+      const {event,damage}=active
+      tag(c,points[event.to],{damage,label:damage?'−'+damage:event.text||'挡'},z,full)
+    }
+    c.restore()
+    return
+  }
+  if(plan.deck){
+    deckScene(c,t,{x:origin.x,y:origin.y+.43*z},z)
+    for(const {event,end,damage} of plan.deck)if(t>=end&&t<end+.19)
+      tag(c,points[event.to],{damage,label:damage?'−'+damage:event.text||'挡'},z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===8){
+    const hits=dragonHits(main.events,main.source)
+    if(hits){
+      const {first,crash,stun}=hits
+      const target=points[main.events[first].to],wall=crash>=0?points[main.events[crash].to]:null
+      const dir=Math.sign(target.x-origin.x)
+      dragonScene(c,{chest:{x:origin.x,y:origin.y+.04*z},fist:{x:origin.x-.19*z,y:origin.y+.118*z},
+        target,crash:wall&&{x:wall.x+dir*.29*z,y:wall.y},stars:stun&&wall&&{x:wall.x,y:wall.y-.62*z},
+        z,q:clamp(t/.6),r:clamp((t-.6)/.4),age:(t-.74)/.26})
+      if(t>=.6)for(const i of [first,crash]){
+        if(i<0||i===crash&&t<.74||i===first&&crash>=0&&t>=.74)continue
+        const e=main.events[i]
+        tag(c,points[e.to],{damage:e.n,label:e.n?'−'+e.n:e.text||'挡'},z,full)
+      }
+      c.restore()
+      return
+    }
+  }
+  for(const p of attacks)if(p.guardReturn&&t>=p.end&&t<p.finish)
+    returnArc(c,(t-p.end)/(p.finish-p.end),z,points[p.to],points[p.from],points[p.to].horseStar)
+  if(plan.storm){
+    const time=t*stormDuration/flatStormEnd,dir=main.side?-1:1
+    const horse=points[main.partner],size=z*800/674
+    const teacher=teacherPose(time,dir),master=masterPose(time,dir)
+    if(origin.teaching){
+      origin.teacherPaint(0,dir,teacher)
+      c.drawImage(origin.teacherSheet,origin.x-size/2,origin.y-.02*z-size/2,size,size)
+    }
+    if(horse.horseActive){
+      horse.paint(0,dir,master)
+      c.drawImage(horse.paper,horse.x-size/2,horse.y-.02*z-size/2,size,size)
+    }
+    const wrists=(p,pose)=>pose.hands.map(({x,y})=>({x:p.x+x*z,y:p.y+(.5-y)*z}))
+    const hits=plan.storm.map(hit=>{
+      const p=points[hit.event.to]
+      return {...hit,point:{x:p.x,y:p.y-.06*z},head:{x:p.x,y:p.y-.5*z}}
+    })
+    stormScene(c,time,z,wrists(origin,teacher),wrists(horse,master),hits,horse.horseStar)
+    for(const {event,at} of hits)if(time>=at&&time<at+.24)
+      tag(c,points[event.to],{damage:event.n,label:event.n?'−'+event.n:event.text||'挡'},z,full)
+    c.restore()
+    return
+  }
+  if(plan.snap){
+    const time=t*snapDuration/flatSnapEnd,dir=main.side?-1:1
+    if(origin.horseActive){
+      origin.paint(0,dir,whipPose(snapClock(time,plan.snap),dir,plan.snap.whips.length))
+      const size=z*800/674
+      c.drawImage(origin.paper,origin.x-size/2,origin.y-.02*z-size/2,size,size)
+    }
+    const voice=points[main.partner],angle=-dir*snapPose(time,plan.snap)
+    const mic={x:voice.x+z*(-.127*Math.cos(angle)+.009*Math.sin(angle)),
+      y:voice.y+z*(-.127*Math.sin(angle)-.009*Math.cos(angle))}
+    snapScene(c,time,plan.snap,dir,z,(x,y)=>({x:origin.x+x*z,y:origin.y+(.5-y)*z}),mic,
+      (e,h)=>({x:points[e.to].x,y:points[e.to].y+(.5-h)*z}),origin.horseStar)
+    for(const {event,at} of plan.snap.hits)if(time>=at&&time<at+.107){
+      tag(c,points[event.to],{damage:event.n,label:event.n?'−'+event.n:event.text||'挡'},z,full)
+    }
+    c.restore()
+    return
+  }
+  if(plan.guard){
+    const u=clamp(t/guardEnd),dir=main.side?-1:1,frame=guardPose(u,dir)
+    if(origin.horseActive){
+      origin.paint(0,dir,frame)
+      const size=z*800/674
+      c.drawImage(origin.paper,origin.x-size/2,origin.y-.02*z-size/2,size,size)
+    }
+    const hands=frame.hands.map(({x,y})=>({x:origin.x+x*z,y:origin.y+(.5-y)*z}))
+    guardScene(c,u,z,hands,plan.guard.team.map(({pos,shield})=>({point:points[pos],shield})),origin.horseStar)
+    if(u>=guardContact&&u<1)for(const mark of labels)if(mark.shield)tag(c,points[mark.pos],mark,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===8&&main.mate===32&&points[main.partner]){
+    const b=points[main.partner]
+    const hits=takes(main.events,main.source).map(({event,stun},i)=>{
+      const p=points[event.to]
+      return {event,stun,p:{x:p.x,y:p.y-(i?.123:.014)*z},head:{x:p.x,y:p.y-.548*z}}
+    })
+    retakeScene(c,t,z,{x:origin.x+.24*z,y:origin.y-.06*z},{x:b.x,y:b.y-.42*z},hits,null,duang,true)
+    for(const label of labels)if(points[label.pos]&&t>=contacts[hits.findIndex(h=>h.event.to===label.pos)])tag(c,points[label.pos],label,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===8&&main.mate===16&&points[main.partner]){
+    const b=points[main.partner]
+    foamScene(c,t,z,{body:origin,hand:{x:origin.x+.084*z,y:origin.y+.051*z}},
+      {body:b,head:{x:b.x,y:b.y-.411*z},angle:0},duang)
+    if(t>=.72)for(const label of labels)if(points[label.pos])tag(c,points[label.pos],label,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===8&&main.mate===12&&points[main.partner]){
+    const team=[origin,points[main.partner]].map((p,i)=>({
+      body:{x:p.x,y:p.y+.054*z},hand:{x:p.x+(i?-.218:.24)*z,y:p.y-.06*z}
+    }))
+    nationalTeam(c,t,z,...team)
+    if(t>=.66)for(const label of labels)if(points[label.pos])tag(c,points[label.pos],label,z,full)
+    c.restore()
+    return
+  }
+  if(main.blast){
+    const beats=main.blast.map(h=>{
+      const p=points[h.event.to]
+      return {...h,p:{x:p.x,y:p.y+z*.36},head:{x:p.x,y:p.y-z*.58}}
+    })
+    blastScene(c,{q:t,foot:{x:origin.x,y:origin.y+z*.46},z,beats,actor:main.director,width:c.canvas?.clientWidth})
+    for(const h of beats)if(t>=h.end&&t<h.end+.135){
+      if(!h.crash&&beats.some(b=>b.crash&&b.event.target===h.event.target&&t>=b.end))continue
+      const e=h.event
+      tag(c,points[e.to],{damage:e.n,label:e.n?'−'+e.n:e.text||'挡'},z,full)
+    }
+    c.restore()
+    return
+  }
+  if(plan.whip){
+    const u=clamp(t/flatWhipEnd),dir=main.side?-1:1
+    const frame=whipPose(u,dir,plan.whip.length)
+    if(origin.horseActive){
+      origin.paint(0,dir,frame)
+      const size=z*800/674
+      c.drawImage(origin.paper,origin.x-size/2,origin.y-.02*z-size/2,size,size)
+    }
+    const hands=frame.hands.map(({x,y})=>({x:origin.x+x*z,y:origin.y+(.5-y)*z}))
+    const hits=plan.whip.map((hit,i)=>{
+      const pos=points[hit.event.to]
+      return {...hit,point:{x:pos.x,y:pos.y+(.5-whipHeight[i])*z},
+        head:{x:pos.x,y:pos.y-.51*z}}
+    })
+    whipScene(c,u,z,hands,hits,origin.horseStar)
+    for(const {event,at} of hits)if(u>=at&&u<at+.17){
+      tag(c,points[event.to],{damage:event.n,label:event.n?'−'+event.n:event.text||'挡'},z,full)
+    }
+    c.restore()
+    return
+  }
   if(basic&&attacks.some(p=>p.source===main.source)){
     const visible=new Map()
     for(const p of attacks){
@@ -458,6 +1075,197 @@ export function drawBeat(c,plan,points,t){
       if(full||p.source===main.source||p.kind!=='hit'||p.blocked)visible.set(p.to,p)
     }
     for(const p of visible.values())if(points[p.to])tag(c,points[p.to],p,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===2&&main.mate===21){
+    const age=t*1.27,peer=points[main.partner]
+    const hits=tripleBeats(main.events,main.source).filter(Boolean).map(h=>({
+      ...h,x:points[h.to].x,y:points[h.to].y-.08*z
+    }))
+    c.globalAlpha=1
+    if(origin.solo)c.drawImage(origin.solo,origin.x-.72*z,origin.y-.798*z,1.44*z,1.224*z)
+    tripleScene(c,age,z,points[0].x+points[7].x,{x:origin.x-.06*z,y:origin.y-.12*z},
+      {x:peer.x+.27*z,y:peer.y-.2*z},hits,main.side?-1:1,origin.singerStar)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.title==='左右声道'&&points[main.partner]){
+    const dir=Math.sign(points[main.partner].x-origin.x)||(main.side?-1:1)
+    const actor=pos=>{
+      const p=points[pos]
+      if(!p)return null
+      const h=p.printSize||z*.84
+      const role=pos===main.origin?'leftVoice':pos===main.partner?'rightVoice':'team'
+      const lean=stereoPose(t,role).lean*(role==='team'?1:dir)
+      const at=(x,y)=>({x:p.x+h*(x*Math.cos(lean)+(.5-y)*Math.sin(lean)),
+        y:p.y+h*((.5-y)*Math.cos(lean)-x*Math.sin(lean))})
+      return {top:at(0,1),foot:at(0,0),z:h,ears:[at(-.22,.67),at(.22,.67)],
+        mic:role==='leftVoice'?at(-.127,.509):at(-.041,.706)}
+    }
+    const team=main.events.filter(e=>e.type==='energy').map(e=>actor(e.to)).filter(Boolean)
+    stereoScene(c,t,actor(main.origin),actor(main.partner),team)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.title==='听声辨瓜'&&points[main.partner]){
+    const q=ripeTime(t),mate=points[main.partner]
+    const dir=Math.sign(mate.x-origin.x)||(main.side?-1:1)
+    const actor=p=>{
+      if(!p)return null
+      const h=p.printSize||z*.86,lead=p===origin
+      const lean=lead||p===mate?dir*ripeLean(q,!lead):0
+      const pivot=lead?.5:0
+      return {z:h,at:(y,x=0)=>({x:p.x+h*((.5-pivot-y)*Math.sin(lean)+x*Math.cos(lean)),
+        y:p.y+h*(pivot+(.5-pivot-y)*Math.cos(lean)-x*Math.sin(lean))})}
+    }
+    const seller=actor(origin)
+    if(origin.seller){
+      const foot=seller.at(0)
+      c.save();c.translate(foot.x,foot.y);c.rotate(-dir*ripeLean(q,false))
+      c.scale(seller.z/424,seller.z/424);c.translate(-400,-680)
+      melonActor(c,origin.seller,heldMelon(q),dir,false);c.restore()
+    }
+    const hit=main.events.find(e=>e.type==='melon')
+    const receivers=main.events.filter(e=>e.type==='energy'&&(e.to===main.origin||e.to===main.partner))
+      .map(e=>actor(points[e.to]))
+    ripeScene(c,q,seller,actor(mate),actor(points[hit?.to]),
+      main.events.some(e=>e.type==='stun'&&e.target===hit?.target),receivers,dir)
+    if(q>=1)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.title==='哨声循环'){
+    const dir=main.side?-1:1
+    const actor=(pos,role)=>{
+      const p=points[pos]
+      if(!p)return null
+      const h=p.printSize||.84*z,angle=loopPose(t,role)*dir
+      const at=(y,x=0)=>({x:p.x+h*((.5-y)*Math.sin(angle)+x*Math.cos(angle)),
+        y:p.y+h*((.5-y)*Math.cos(angle)-x*Math.sin(angle))})
+      return {top:at(1),z:h,beak:at(.683),chest:at(.398,.012),ears:[at(.67,-.22),at(.67,.22)]}
+    }
+    const targets=type=>main.events.filter(e=>e.type===type).map(e=>actor(e.to,type==='stun'?'dizzy':
+      e.to===main.origin?'singer':'ref')).filter(Boolean)
+    whistleLoop(c,t,actor(main.face===5?main.origin:main.partner,'singer'),
+      actor(main.face===9?main.origin:main.partner,'ref'),targets('stun'),targets('shield'),dir)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='cue'&&main.face===5){
+    const team=[]
+    for(const e of main.events){
+      const p=points[e.to]
+      if(!p||e.type!=='energy'||e.source!==main.source)continue
+      const h=p.printSize||.82*z,lead=e.target===main.source
+      const ears=p.headphones?[-1,1].map(d=>({x:p.x+d*.22*h,y:p.y-.17*h})):null
+      team.push({foot:{x:p.x,y:p.y+h*.5},head:{x:p.x,y:p.y-h*.5},z:h,ears,lead,image:p.tapeImage})
+    }
+    tapeScene(c,tapeTime(t),team,main.side?-1:1)
+    c.restore()
+    return
+  }
+  if(main.boxing?.length&&points[main.partner]){
+    const partner=points[main.partner]
+    const dir=main.side?-1:1,time=t*boutLength
+    const hits=main.boxing.map(h=>{
+      const target=points[h.event.to]
+      return {...h,p:{x:target.x-dir*.17*z,y:target.y-z*(h.index===2?.22:.06)},to:h.heal&&points[h.heal.to]}
+    })
+    const box={flat:true,art:partner.boxingArt,foot:{x:partner.x,y:partner.y+.43*z},
+      shoulders:[-1,1].map(s=>({x:partner.x+s*.1*z,y:partner.y}))}
+    boxingScene(c,time,z,{x:origin.x,y:origin.y-.23*z},box,hits,dir)
+    for(const h of hits)if(time>=h.at&&time<h.at+.216){
+      if(h.event.n)tag(c,points[h.event.to],{damage:h.event.n,label:'−'+h.event.n},z,full)
+      if(h.heal)tag(c,points[h.heal.to],{heal:h.heal.n,label:'+'+h.heal.n},z,full)
+    }
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='cue'&&main.face===7){
+    const feet=p=>({x:p.x,y:p.y+.41*z})
+    const team=main.events.filter(e=>e.type==='heal'&&e.source===main.source&&e.target!==main.source&&points[e.to])
+      .map(e=>feet(points[e.to]))
+    const revive=main.events.find(e=>e.type==='revive'&&e.source===main.source)
+    let guest=null
+    if(revive&&points[revive.to]){
+      const floor=feet(points[revive.to]),{lift,press}=returnPose(t)
+      const foot={x:floor.x,y:floor.y-lift*z}
+      const head={x:foot.x,y:foot.y-(.82-.14*press)*z}
+      guest={floor,foot,head,z}
+    }
+    heavenScene(c,t,z,feet(origin),team,guest)
+    if(t>=returnBeat)for(const v of labels)if(points[v.pos]&&(!v.revive||t>.91))tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='cue'&&main.face===2){
+    const age=t*1.27,dir=main.side?-1:1
+    const row=main.events.filter(e=>e.type==='energy').map(e=>points[e.to]).filter(Boolean)
+    const team=row.map(p=>({center:p,feet:{x:p.x,y:p.y+.4*z}}))
+    if(origin.solo)c.drawImage(origin.solo,origin.x-.72*z,origin.y-.51*z,1.44*z,.936*z)
+    encoreScene(c,age,z,points[7].x+points[0].x,points[0].y-.58*z,
+      {x:origin.x,y:origin.y-.48*z},team,dir,origin.singerStar)
+    c.restore()
+    return
+  }
+  if(main.ruling){
+    const dir=main.side?-1:1,b=points[main.partner],place=points[main.ruling[0]?.to]
+    const angle=rulingPose(t,true).lean*dir,h=z*.86
+    const ref=y=>({x:origin.x+h*(.5-y)*Math.sin(angle),y:origin.y+h*(.5-y)*Math.cos(angle)})
+    if(b)rulingScene(c,t,h,{beak:ref(.683),chest:ref(.398)},
+      {x:b.x+dir*.32*h,y:b.y-h*(.08+rulingPose(t,false).lift)},
+      place&&{x:place.x,y:place.y+.42*h},dir)
+    c.restore()
+    return
+  }
+  if(main.verdict){
+    const dir=main.side?-1:1,angle=verdictPose(t).lean*dir
+    const h=origin.refHeight||z*.86
+    const at=y=>({x:origin.x+h*(.5-y)*Math.sin(angle),y:origin.y+h*(.5-y)*Math.cos(angle)})
+    const heads=main.verdict.map(pos=>points[pos]).filter(Boolean).map(p=>({x:p.x+.22*z,y:p.y-.46*z}))
+    verdictScene(c,t,h,at(0),at(.683),at(.398),heads,dir)
+    if(t>=.65)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.moveId===7){
+    const feet=p=>p&&{x:p.x,y:p.y+.39*z}
+    meadowScene(c,feet(origin),meadowTargets(main.events,main.source,e=>feet(points[e.to])),t,z)
+    if(t>=bloom)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='skill'&&main.face===2&&main.moveId===2){
+    const age=t*1.27,{lean,lift}=concertPose(age),turn=main.side?lean:-lean
+    const foot={x:origin.x,y:origin.y+z*.39}
+    c.globalAlpha=1
+    if(origin.solo){
+      c.save();c.translate(foot.x,foot.y-lift*z);c.rotate(turn)
+      c.drawImage(origin.solo,-.36*z,-.91*z,.72*z,.936*z);c.restore()
+    }
+    const row=main.events.filter(e=>e.type==='wave')
+    const hits=row.map((e,i)=>({x:points[e.to].x,y:points[e.to].y-.12*z,
+      at:.685+i*Math.min(.115,.245/Math.max(1,row.length-1)),drain:!!e.mana}))
+    mainStage(c,age,z,foot,{x:foot.x+(.52*Math.sin(turn)-.06)*z,y:foot.y-(lift+.52*Math.cos(turn))*z},hits,true,origin.singerStar)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===36&&main.mate===1){
+    c.globalAlpha=1
+    flatPopcorn(c,t*1.27,main,points,z)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.face===1&&main.mate===9){
+    c.globalAlpha=1
+    flatPenalty(c,t*1.27,main,points,z)
+    c.restore()
+    return
+  }
+  if(!still&&main.face===1&&(main.type==='cue'||main.type==='skill'&&main.moveId===1)){
+    c.globalAlpha=1
+    flatRoyal(c,t*1.27,origin,main.events,points,z,main.type==='cue')
     c.restore()
     return
   }
@@ -472,46 +1280,155 @@ export function drawBeat(c,plan,points,t){
     bracket(c,b,target.damage||target.stun?gold:sky,false,z)
   }
   const partner=points[main.partner]
-  const market=main.type==='skill'&&main.moveId===6?'split':main.type==='cue'&&main.face===6?'share':
-    motif==='scan'?'weigh':main.title==='听声辨瓜'?'tap':null
-  if(market&&!still){
-    const fruit=main.events.filter(e=>e.type==='melon').map((e,i)=>({p:points[e.to],age:(t-.61-.085*i)/.33}))
-    const healed=t<.61?[]:marks.filter(m=>m.heal).map(m=>points[m.pos]).filter(Boolean)
-    marketScene(c,market,{x:origin.x,y:origin.y-z*.48},fruit,healed,t,z*.32)
-  }
-  const dub=({我来给你配音:'pitch',再来一遍:'rewind',五连复读:'snap',哨声循环:'whistle',听声辨瓜:'knock',左右声道:'stereo'})[main.title]
-  if(!still&&(motif==='taiBolt'||motif==='taiSpring')){
-    const kind=motif==='taiBolt'?'bolt':'shield'
-    const targets=main.events.filter(e=>e.type===kind).map(e=>points[e.to]).filter(Boolean)
-    taijiScene(c,motif,origin,partner,targets,t,z*.26)
-  }else if(!still&&(motif==='foam'||motif==='retake')){
-    const hits=main.events.filter(e=>e.type==='burst'&&e.source===main.source)
-      .map((e,i)=>({p:points[e.to],age:(t-.46-.24*i)/.23})).filter(h=>h.age>=0)
-    stuntScene(c,motif,origin,partner,t,hits,z*.31)
-  }else if(!still&&dub){
-    const upper=p=>p&&({x:p.x,y:p.y-.31*z})
-    const lead=main.mate===5?partner:origin
-    const targets=marks.filter(m=>dub==='rewind'||m.side!==main.side).map(m=>upper(points[m.pos])).filter(Boolean)
-    dubScene(c,dub,t,upper(lead),upper(lead===origin?partner:origin),targets,z*.32)
-  }else if(!still&&['voice','screen','band','scan'].includes(motif)){
-    const tv=motif==='screen',p=tv&&partner?partner:origin
-    if(tv)line(c,sky,.04*z,origin.x,origin.y,p.x,p.y)
-    const label=tv?'¥1999':motif==='band'?'免费送！':motif==='scan'?'保熟吗？':t<.22?'ARE':t<.42?'U':'OK!'
-    c.save();c.fillStyle=gold;c.textAlign='center';c.font='900 '+z*.32+'px sans-serif'
-    if(!market)c.fillText(label,p.x,p.y-z*.42)
-    c.restore()
-    if(motif==='band')dot(c,p.x,p.y,z*(.16+1.5*t),null,mint,z*.04)
-    for(const [i,target] of marks.slice(0,3).entries()){
-      const b=points[target.at]??points[target.pos]
-      if(!b)continue
-      if(motif==='scan'){
-        dot(c,b.x,b.y,z*.33,null,sky,z*.025)
-        if(partner)trace(c,partner,b,'melon',t,z,full,i)
-      }else if(tv||motif==='voice'){
-        const q=clamp(t*1.7)
-        dot(c,p.x+(b.x-p.x)*q,p.y+(b.y-p.y)*q,z*(.08+.39*t),null,colors[motif],z*.04)
+  if(!still&&main.type==='skill'&&main.moveId===0)
+    crest(c,origin.rookieStar,origin,z,(t-.14)/.72)
+  if(!still&&main.type==='skill'&&main.moveId===6){
+    const dir=main.side?-1:1,foot={x:origin.x,y:origin.y+.5*z}
+    const q=melonClock(t,{start:0,release:.45,impact:.61,finish:1})
+    const target=points[main.events.find(e=>e.type==='melon')?.to]
+    if(origin.seller){
+      c.save();c.translate(foot.x,foot.y);c.scale(z/424,z/424);c.translate(-400,-680)
+      melonActor(c,origin.seller,q,dir,false);c.restore()
+    }
+    melonScene(c,q,foot,target,z,dir)
+    if(target&&q>=2){
+      let i=0
+      for(const e of main.events)if(e.type==='seed'&&points[e.to]){
+        const b=points[e.to],u=clamp((t-.61)/(.1+.036*i++))
+        if(u<1)dot(c,target.x+(b.x-target.x)*u,target.y+(b.y-target.y)*u-.14*z*Math.sin(Math.PI*u),.048*z,ink,white,.012*z)
       }
     }
+    if(t>=.61)for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='cue'&&main.face===6){
+    const foot={x:origin.x,y:origin.y+.35*z},dir=main.side?-1:1,rolls=shareRolls(main.events)
+    if(origin.seller){
+      c.save();c.translate(foot.x,foot.y);c.scale(z/424,z/424);c.translate(-400,-680)
+      shareActor(c,origin.seller,t,dir,rolls,false);c.restore()
+    }
+    shareScene(c,t,foot,z,dir,rolls,(pos,h)=>{
+      const p=points[pos]
+      return p&&{x:p.x,y:p.y+(.35-h)*z}
+    },!!origin.seller)
+    for(const v of labels)if(points[v.pos]&&rolls.some(r=>t>=r.hit&&r.to===v.pos))tag(c,points[v.pos],v,z,full)
+    for(const r of rolls){
+      const age=t-r.hit
+      if(age<0||age>.2)continue
+      for(const e of r.allies){
+        const p=points[e.to]
+        if(!p)continue
+        const dx=p===origin?(p.x>z?-1:1)*z*.64:0
+        tag(c,{...p,x:p.x+dx,y:p.y-age*z*1.8},{label:'+'+e.n},z,full)
+      }
+    }
+    c.restore()
+    return
+  }
+  if(!still&&main.type==='duet'&&main.title==='接化发球'&&partner&&origin.shooting){
+    const target=points[main.events.find(e=>e.type==='ball'&&e.source===main.source)?.to]
+    if(target)counter2D(c,origin,partner,target,t*2.23,origin.shotSize||z,main.side)
+  }else if(!still&&main.type==='duet'&&main.title==='唱跳篮球'&&partner&&origin.shooting){
+    const peers=main.events.filter(e=>e.type==='energy'&&e.source===main.source&&e.target!==main.source)
+      .map(e=>points[e.to]).filter(Boolean)
+    const target=points[main.events.find(e=>e.type==='ball'&&e.source===main.source)?.to]
+    if(target)concert2D(c,origin,partner,peers,target,t*2.16,origin.shotSize||z,main.side)
+  }else if(!still&&motif==='hatchBall'&&partner&&origin.shooting){
+    const size=origin.shotSize||z
+    const heads=main.events.filter(e=>e.type==='ball'&&e.source===main.source)
+      .map(e=>points[e.to]).filter(Boolean).map(p=>({x:p.x,y:p.y-size*.55}))
+    if(heads.length){
+      const time=t*(contact(heads.length-1)+.38)
+      const dir=Math.sign(heads[0].x-origin.x)||(main.side?-1:1)
+      const lob={heads,path:flight(time,heads.length)}
+      jump2D(c,origin.body,origin,heads[0],shotPhase(time),0,size,dir,false,lob)
+      const [ox,oy]=staffTip(partner.royalStar,false)
+      gild(c,{x:partner.x+ox*size,y:partner.y+(.5-oy)*size},lob.ball,heads,time,size,partner.royalStar)
+    }
+  }else if(!still&&main.type==='duet'&&main.title==='鹅来运转'&&partner&&origin.shooting){
+    const b=points[main.events.find(e=>e.type==='ball'&&e.target!==main.source)?.to]
+    if(b){
+      const size=origin.shotSize||z
+      alley2D(c,origin,partner,b,t*1.19,size,main.side)
+      alleyStars(c,{x:b.x,y:b.y-size*.5},size,t*1.19-.78,main.events.some(e=>e.type==='stun'))
+    }
+  }else if(!still&&main.type==='cue'&&main.face===0){
+    ironScene(c,origin,marks.map(m=>points[m.pos]).filter(Boolean),t,z,main.side,origin.rookieStar)
+  }else if(!still&&motif==='taiBolt'){
+    const kind='bolt'
+    const targets=main.events.filter(e=>e.type===kind).map(e=>points[e.to]).filter(Boolean)
+    taijiScene(c,motif,origin,partner,targets,t,z*.26)
+  }else if(!still&&pitch){
+    const dest=type=>points[main.events.find(e=>e.source===main.source&&e.type===type)?.to]
+    const b=dest('wave'),mic=main.face===5?{x:origin.x-.127*z,y:origin.y-.009*z}:origin
+    pitchScene(c,pitchTime(t,0,.61,1),mic,{x:origin.x,y:origin.y-.5*z},dest('energy'),
+      b&&{x:b.x,y:b.y-.19*z},z,z)
+  }else if(!still&&motif==='voice'){
+    const hits=voiceHits(main),target=points[main.voiceCell]??points[hits[0]?.event.to]??points[marks[0]?.pos]
+    const time=flatVoiceTime(t),dir=main.side?-1:1
+    const stars=[]
+    for(const {event,end} of hits){
+      const b=points[event.to]
+      if(b&&main.events.some(e=>e.type==='stun'&&e.target===event.target))
+        stars.push({p:{x:b.x,y:b.y-.54*z},at:flatVoiceTime(end)})
+    }
+    c.save()
+    c.translate(origin.x,origin.y+.37*z);c.scale(1,.29)
+    c.globalAlpha*=.6*clamp(time*4)*clamp((2-time)*2)
+    dot(c,0,0,z*.44,null,orange,.056*z)
+    c.restore()
+    voiceScene(c,time,z,{x:origin.x,y:origin.y-.045*z},target,stars,dir,main.face===4)
+    for(const v of labels){
+      const hit=hits.find(h=>h.event.to===v.pos)
+      if(points[v.pos]&&t>=(hit?.end??.67))tag(c,points[v.pos],v,z,full)
+    }
+    c.restore()
+    return
+  }else if(!still&&motif==='band'&&main.band){
+    const age=flatBandTime(t),{lift}=bandPose(age),side=main.side?-1:1
+    const receivers=[],waiting=[]
+    for(const u of main.band.team){
+      const p=points[u.pos]
+      const [x,y]=bandWrist(u.id)
+      if(p)receivers.push({wrist:{x:p.x+x*z,y:p.y+(.63-y)*z},feet:{x:p.x,y:p.y+.35*z}})
+    }
+    for(const {unit,stun} of main.band.rivals){
+      const p=points[unit.pos]
+      if(p)waiting.push({head:{x:p.x,y:Math.max(.12*z,p.y-.43*z)},stun})
+    }
+    const hand={x:origin.x-.27*z,y:origin.y+(.2-.13*lift)*z}
+    bandScene(c,age,z,points[0].x+points[7].x,hand,{x:origin.x,y:origin.y-.45*z},receivers,waiting,side)
+    c.restore()
+    return
+  }else if(!still&&motif==='screen'&&partner&&main.price){
+    const age=flatPriceTime(t),{lift}=pricePose(age)
+    const hits=main.price.map(h=>({...h,p:points[h.event.to]}))
+    priceScene(c,age,z,{x:origin.x-.28*z,y:origin.y+(.2-.08*lift)*z},
+      {x:partner.x-.035*z,y:partner.y-.095*z},{x:origin.x+.245*z,y:origin.y+.165*z},hits)
+    for(const v of labels){
+      const contacts=hits.filter(h=>h.event.target===v.uid)
+      if(contacts.length&&t>=contacts.at(-1).end&&points[v.pos])tag(c,points[v.pos],v,z,full)
+    }
+    c.restore()
+    return
+  }else if(!still&&main.weigh&&partner){
+    const q=flatWeighTime(t),dir=main.side?-1:1,h=z*.95
+    const foot={x:partner.x,y:partner.y+.46*z}
+    if(partner.seller){
+      c.save();c.translate(foot.x,foot.y);c.scale(h/424,h/424);c.translate(-400,-680)
+      weighActor(c,partner.seller,q,dir,false);c.restore()
+    }
+    const {lift,scan}=scanner(q)
+    const hand={x:origin.x+(-.27+lift*.04)*z,y:origin.y+(.2+(.13*scan-.11)*lift)*z}
+    const hits=main.weigh.map(hit=>({...hit,p:points[hit.event.to]}))
+    weighScene(c,q,h,foot,hand,hits,dir)
+    for(const v of labels){
+      const last=hits.findLast(h=>h.event.target===v.uid)
+      if(last&&t>=last.end&&points[v.pos])tag(c,points[v.pos],v,z,full)
+    }
+    c.restore()
+    return
   }else for(const [i,target] of trails.entries()){
     const b=points[target.pos]
     if(!b)continue
@@ -532,6 +1449,6 @@ export function drawBeat(c,plan,points,t){
     }
     c.restore()
   }
-  if(still||t>(basic?.11:.44))for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
+  if(still||(pitch?t>=.61:t>(basic?.11:.44)))for(const v of labels)if(points[v.pos])tag(c,points[v.pos],v,z,full)
   c.restore()
 }

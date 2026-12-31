@@ -1,3 +1,8 @@
+import {rhythmHits} from '../../lobster-deck.mjs'
+import {whipHits} from '../../whip-shot.mjs'
+import {snapSequence} from '../../snap-shot.mjs'
+import {stormHits} from '../../storm-pass.mjs'
+import {tripleBeats,rhymeHits} from '../../sing-shot.mjs'
 const mapUnits=list=>new Map(list.map(u=>[u.uid,u]))
 const stamp=s=>Math.round(s*1000)/1000
 const pose=['charge','rise','lock','release','impact','return']
@@ -28,25 +33,150 @@ function cast(a,source,start,final,live,pace){
   const moveId=a.type==='cast'?(a.fx[0].moveId??source.id):null
   const dunk=moveId===0
   const duet=a.type==='duet'
+  const ward=live&&moveId===12&&source.id===12&&source.boss==null
+  const deck=live&&moveId===15&&source.id===15&&source.boss==null
+  const rhyme=live&&moveId===21?rhymeHits(a.fx,a.uid):null
+  const concert=live&&moveId===2&&source.id===2
+  const whip=live&&moveId===3&&source.id===3&&source.boss==null?whipHits(a.fx,a.uid):null
+  const royal=live&&moveId===1&&source.id===1
   const cinematic=dunk?(final?[.60,.60,.31,.24,.25,.66]:[.44,.52,.19,.19,.30,.52]):
     duet?[.15,.78,.20,.28,.30,.34]:
     moveId===37?[.10,.62,.15,.27,.36,.30]:[.09,.57,.13,.20,.235,.285]
   const rhythm=!live?cinematic:dunk?(final?[.44,.52,.19,.19,.30,.52]:[.30,.36,.14,.16,.22,.38]):
+    rhyme?[.045,.075,.04,.16,.44,.18]:
+    deck?[.04,.08,.05,.065,.535,.17]:
+    a.boxing?[.06,.13,.065,.125,.58,.23]:
+    a.night?[.065,.155,.073,.242,.498,.157]:
+    a.grill?[.07,.16,.09,.263,.472,.135]:
+    a.triple?[.05,.07,.06,.13,.705,.255]:
+    a.blast?[.075,.24,.09,.225,.585,.285]:
+    a.encore?[.07,.21,.165,.345,.14,.34]:
+    concert?[.10,.29,.105,.19,.27,.315]:
+    whip?[.06,.085,.049,.079,.54,.127]:
+    a.popcorn?[.07,.09,.10,.32,.34,.35]:
+    a.penalty?[.06,.17,.10,.115,.405,.42]:
+    a.reinforce?[.07,.14,.06,.32,.37,.31]:
+    royal?[.07,.14,.06,.46,.23,.31]:
+    a.counter?[.11,1.42,.23,.16,.09,.22]:
+    a.song?[.12,1.07,.28,.36,.12,.21]:
+    a.hatchShot?[.09,.26,.10,.26,.08+.245*(a.hatchShot.length-1),.30]:
     a.stunt==='retake'?[.09,.24,.08,.15,.39,.19]:
     a.dub==='snap'?[.09,.21,.08,.10,.64,.18]:
     duet||a.type==='cue'?[.09,.43,.10,.16,.17,.24]:[.06,.36,.08,.13,.13,.18]
-  const scale=dunk||duet||a.type==='cue'||source.boss!=null?1:pace
+  // 接化发球在实战中以双倍动作速度播放，试招由播放器单独降速。
+  const scale=a.counter?.5:concert||royal||dunk||duet||a.type==='cue'||source.boss!=null?1:pace
   let time=start
   const [rise,peak,release,impact,returnAt,finish]=rhythm.map(span=>time=stamp(time+span*scale))
   const at=strikes(a.fx,release,impact,returnAt,live)
+  if(live&&moveId===28){
+    // 同一圈干扰波同时到达，随击触发的反伤等事件仍按日志顺序处理。
+    for(let i=1;i<a.fx.length;i++)at[i]=impact
+  }
+  if(rhyme||deck||a.grill||a.night){
+    const hits=rhyme??a.night??a.grill??rhythmHits(a.fx,a.uid)
+    let contact=release,k=0
+    for(const i of a.fx.keys()){
+      if(i===hits[k]?.i)contact=stamp(start+(finish-start)*hits[k++].end)
+      at[i]=contact
+    }
+  }
+  if(a.blast){
+    let contact=release
+    const hits=new Map(a.blast.map(h=>[h.i,h.end]))
+    for(const i of a.fx.keys()){
+      if(hits.has(i))contact=stamp(start+(finish-start)*hits.get(i))
+      at[i]=contact
+    }
+  }
+  if(a.boxing){
+    // 反伤、吸血、退场和该拳的治疗都跟随触发它的那一拳。
+    let time=release
+    for(const i of a.fx.keys()){
+      const hit=a.boxing.find(h=>h.i===i)
+      if(hit)time=stamp(start+hit.at)
+      at[i]=time
+    }
+  }
+  if(a.triple){
+    const beats=tripleBeats(a.fx,a.uid)
+    let time=release
+    a.fx.forEach((e,i)=>{
+      if(beats[i])time=stamp(start+beats[i].at)
+      at[i]=time
+    })
+  }
+  if(whip){
+    let contact=release,n=0
+    a.fx.forEach((e,i)=>{
+      if(whip[n]?.event===e){
+        const hit=whip[n++]
+        contact=stamp(start+(finish-start)*hit.at)
+        hit.at=(contact-start)/(finish-start)
+      }
+      at[i]=contact
+    })
+  }
+  if(a.popcorn){
+    // 同一次爆开依次结算孵化和全队增益，保留每只小鸡护盾、回能的日志顺序。
+    let time=release
+    a.fx.forEach((e,i)=>{
+      if(e.type==='egg')time=impact
+      if(e.type==='shield'||e.type==='energy')time=returnAt
+      at[i]=time
+    })
+  }
+  if(a.penalty){
+    let time=release
+    a.fx.forEach((e,i)=>{
+      if(e.type==='stun')time=impact
+      if(e.type==='egg')time=returnAt
+      at[i]=time
+    })
+  }
+  if(a.reinforce){
+    let time=release
+    a.reinforce.forEach((offset,i)=>{
+      if(offset!=null)time=stamp(start+offset)
+      at[i]=time
+    })
+  }
+  if(royal){
+    // 破壳与点杖分开。召唤上限、增援数量和护盾对象均以日志为准。
+    let time=release
+    a.fx.forEach((e,i)=>{
+      if(e.type==='egg')time=impact
+      if(e.type==='shield')time=returnAt
+      at[i]=time
+    })
+  }
+  if(a.song){
+    // 传球依次点亮队友，收球后再起跳。回能数值取自原始事件。
+    at[0]=rise
+    const {passes}=a.song
+    for(let i=1;i<at.length;i++){
+      const e=a.fx[i]
+      at[i]=e.type==='energy'&&e.source===a.uid?
+        stamp(start+.55+.64*(passes.indexOf(e)+1)/(passes.length+1)):impact
+    }
+  }
+  if(a.hatchShot){
+    let contact=impact
+    for(let i=1;i<at.length;i++){
+      const n=a.hatchShot.findIndex(h=>h.i===i)
+      if(n>=0)contact=stamp(impact+n*.245)
+      at[i]=contact
+    }
+  }
   if(a.stunt==='retake'){
     const second=a.fx.findIndex((e,i)=>i>1&&e.type==='burst'&&e.source===a.uid)
     if(second>0)for(let i=second;i<at.length;i++)at[i]=stamp(impact+.26)
   }
-  return {...a,kind:dunk?'dunk':a.type,moveId,dunk,start,rise,peak,release,impact,returnAt,finish,at}
+  const snap=a.dub==='snap'?snapSequence(a.fx,a.speaker,a.speaker===a.uid?a.target:a.uid,at.map(v=>v-start)):null
+  const storm=a.taiji==='taiBolt'?stormHits(a.fx,a.uid,at.map(t=>t-start)):null
+  return {...a,ward,deck,royal,rhyme,concert,whip,snap,storm,kind:dunk?'dunk':a.type,moveId,dunk,start,rise,peak,release,impact,returnAt,finish,at}
 }
 
-// 普攻交错推进，镜头一次只跟一记大招。所有时刻为全场绝对秒，跨拍回拖也无需累积 dt。
+// 镜头只选一个主角，其他人的技能、普攻和走位仍各自推进。所有时刻为全场绝对秒。
 function arrange(frame,start,last,live){
   if(frame.still)return {frame,beat:frame.beat,start,end:start,duration:0,actions:[],events:[]}
   const units=mapUnits(frame.after.units)
@@ -54,33 +184,34 @@ function arrange(frame,start,last,live){
   // 实战同拍四人以上开招时压紧普通动作，保留每个独立的提醒与命中时间。
   const density=live?frame.actions.filter(big).length:0
   const pace=density<4?1:Math.max(.67,.84-.043*(density-4))
-  // 实战同拍混有普通动作时，镜头与出手分开排。只有大招占镜头，事件依旧按战斗日志落地。
-  const parallel=density>0&&frame.actions.some(a=>a.type==='attack'||a.type==='advance')
-  const busy=new Map(),landed=new Map(),touched=new Map(),born=new Map()
-  let camera=start,contact=start
+  // 实战允许多人同时起手，命中仍按日志落地。独立样片继续使用原分镜。
+  const parallel=density>0
+  const busy=new Map(),landed=new Map(),touched=new Map(),born=new Map(),casting=new Map()
+  let setup=start,contact=start
   let cursor=!live&&frame.beat===1?1.26:start,until=cursor
   const actions=frame.actions.map(a=>{
     const u=units.get(a.uid)
     const ready=Math.max(busy.get(a.uid)??start,born.get(a.uid)??start,born.get(a.target)??start)
-    // 确保受击时目标已走到记录的位置。致退场的伤害还须等对方完成自己的出手。
+    // 受击时目标应已到达记录的位置，致死伤害不等待大招收势。
     let earliest=contact
     if(parallel)for(const e of a.fx){
       earliest=Math.max(earliest,landed.get(e.target)??start)
-      if(e.type==='out')earliest=Math.max(earliest,busy.get(e.target)??start)
     }
     let out
     if(big(a)){
       if(parallel){
-        const partner=a.type==='duet'?busy.get(a.target):null
+        const partner=a.type==='duet'?Math.max(busy.get(a.target)??start,landed.get(a.target)??start):start
         // 边线扣篮要在腾空前先拉开机位，普通动作不用等镜头。
         const dunk=a.type==='cast'&&(a.fx[0].moveId??u.id)===0
-        const begin=Math.max(camera,ready,partner??start,dunk&&Math.min(a.from,a.to)<8?.07:0)
+        const begin=Math.max(setup,ready,partner,landed.get(a.uid)??start,dunk&&Math.min(a.from,a.to)<8?.07:0)
         out=cast(a,u,begin,last,live,pace)
-        // 允许前一批普攻在升空时命中，但不能越过大招的首个事件。
+        // 前一招只约束本招的释放，不必等对方收势；合拍只占用搭档双方。
         if(out.release<earliest)out=cast(a,u,stamp(begin+earliest-out.release),last,live,pace)
-        camera=out.finish
-        busy.set(a.uid,camera)
-        if(a.type==='duet')busy.set(a.target,camera)
+        // 赛制只有占位主持人，不能因该队员被击倒就中止全场效果。
+        for(const uid of a.type==='duet'?[a.uid,a.target]:[a.uid]){
+          busy.set(uid,out.finish)
+          if(a.type!=='twist')casting.set(uid,out)
+        }
         for(const {uid} of a.slides??[])landed.set(uid,out.impact)
         cursor=out.rise
       }else{
@@ -115,16 +246,30 @@ function arrange(frame,start,last,live){
           landed.set(a.uid,impact)
           clearAt.set(a.from,cursor)
         }
-      }else if(parallel)camera=Math.max(camera,finish)
+      }else if(parallel)setup=Math.max(setup,finish)
       if(hit||walk)cursor=stamp(cursor+(parallel?.052:live?.031:.052))
     }
     for(const [i,e] of a.fx.entries()){
       const time=out.at[i]
       if(e.type==='out')clearAt.set(e.to,stamp(time+.165))
       if(parallel){
-        contact=time
+        // 龙虾按目标记日志，下一名目标会从第一拍开始。后续动作仍要等最晚一次命中。
+        contact=out.deck||out.grill?Math.max(contact,time):time
         touched.set(e.target,time)
+        // 装备复活与致死可能同帧，即使此刻血条已回升，也不能恢复上一条命的动作。
+        if(e.type==='out'||e.type==='revive'){
+          const active=casting.get(e.target)
+          if(active&&time<active.finish&&active.cutAt==null){
+            active.cutAt=time
+            for(const uid of active.type==='duet'?[active.uid,active.target]:[active.uid]){
+              busy.set(uid,time)
+              casting.delete(uid)
+            }
+          }
+        }
         if(e.type==='revive'||e.type==='egg'&&!damaging(e))born.set(e.target,time)
+        // 机甲战鸡收翼后才能衔接同一拍的普攻，出生时刻和伤害日志保持不变。
+        if(e.type==='egg'&&a.ruling?.[0]?.target===e.target)busy.set(e.target,out.finish)
         if(a.pushed?.[i]!=null)landed.set(e.target,time)
         if(e.type==='slash')landed.set(e.source,time)
         // 吸能、扣能记的是当时的绝对余额，后续出手回能必须在该事件之后。
@@ -132,8 +277,9 @@ function arrange(frame,start,last,live){
       }
     }
     until=Math.max(until,out.finish)
-    return {...out,id:u.id,side:u.side,mode:u.range===1?'melee':'ranged',beat:frame.beat}
+    return Object.assign(out,{id:u.id,side:u.side,mode:u.range===1?'melee':'ranged',beat:frame.beat})
   })
+  if(parallel)until=Math.max(start,...actions.map(a=>a.cutAt??a.finish))
   const events=actions.flatMap(action=>action.fx.map((e,i)=>({
     ...e,action,i,time:action.at[i],damage:live?damaging(e):wounds.has(e.type)
   })))
@@ -161,6 +307,12 @@ function snapshots(b){
   const states=[{time:b.start,units}]
   const marks=b.actions.flatMap(a=>a.type==='advance'||a.type==='attack'?
     [{uid:a.uid,type:a.type,to:a.to,time:a.type==='advance'?a.impact:a.release}]:[])
+  for(const a of b.actions){
+    const head=a.fx?.[0]
+    for(const guest of head?.eggGuests??(head?.bath?[head.bath]:[])){
+      if(guest.stunned)marks.push({uid:guest.uid,type:'bathClear',time:a.impact})
+    }
+  }
   for(const a of b.actions)for(const {uid,to} of a.slides??[])marks.push({uid,to,type:'advance',time:a.impact})
   for(const e of [...marks,...b.events].sort((a,b)=>a.time-b.time)){
     if(states.at(-1).time!==e.time){
@@ -175,7 +327,8 @@ function snapshots(b){
       // 增援可能当拍就出手或挨打，不能把拍末战绩带回登场时刻。
       units.set(uid,{...newborn,hp:newborn.max,pos:e.to,mp:0,shield:0,
         damage:0,taken:0,healing:0,kills:0,casts:0,stun:0})
-    }else if(e.type==='advance')units.set(uid,{...u,pos:e.to})
+    }else if(e.type==='bathClear'&&u)units.set(uid,{...u,stun:0})
+    else if(e.type==='advance')units.set(uid,{...u,pos:e.to})
     else if(e.type==='attack')units.set(uid,{...u,mp:gain(u,30+(u.mods.charge||0))})
     else if(e.type==='skill'){
       const caster=units.get(e.source)
@@ -225,13 +378,15 @@ export function createScore(match){
     const units=states[index].findLast(s=>s.time<=time).units
     const alive=[0,0]
     for(const u of units.values())if(u.hp>0&&!u.summon)alive[u.side]++
-    const actions=b.actions.filter(a=>time>=a.start&&time<a.finish)
-    const focus=actions.find(big)??null
+    const actions=b.actions.filter(a=>time>=a.start&&time<(a.cutAt??a.finish)&&
+      (!match.live||!big(a)||a.type==='twist'||units.get(a.uid)?.hp>0&&(a.type!=='duet'||units.get(a.target)?.hp>0)))
+    const casts=actions.filter(big)
+    const focus=casts[0]??null
     const ended=time===duration&&(!match.live||typeof match.result?.won==='boolean')
     const phase=focus?pose[[focus.rise,focus.peak,focus.release,focus.impact,focus.returnAt,focus.finish].findIndex(v=>time<v)]:
       ended?'ended':match.phase==='plan'?'plan':time<beats[0].actions[0]?.start?'intro':'battle'
     const events=allEvents.filter(e=>e.time<=time&&e.time>time-.72)
-    return {match,index,beat,frame,time,duration,t,ended,reduced,units,alive,actions,focus,phase,events,sheet:b}
+    return {match,index,beat,frame,time,duration,t,ended,reduced,units,alive,actions,casts,focus,phase,events,sheet:b}
   }
   return {duration,beats,events:allEvents,at}
 }

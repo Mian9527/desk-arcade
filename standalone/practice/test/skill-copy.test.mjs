@@ -26,6 +26,24 @@ test('队员绝招和双人合拍在图鉴中展示无数值的效果说明',()=
   }
 })
 
+test('合拍竖卡展示简短效果，搭档、完整说明和试招留在详情',()=>{
+  const cards=album({...ui,tab:5}).split('<aside')[0]
+  const hints=new Map([...cards.matchAll(/<b>([^<]+)<\/b><small>([^<]+)<\/small>/g)].map(([,name,hint])=>[name,hint]))
+  assert.equal(hints.size,duets.length)
+  for(const d of duets){
+    const hint=hints.get(d.name)
+    check(d.name,hint)
+    assert.doesNotMatch(hint,/×|undefined/)
+    assert.ok(hint.length<=8,d.name)
+    const detail=album({...ui,tab:5,entry:d.id}).split('<aside')[1]
+    assert.ok(detail.includes(heroes[d.a].name+' × '+heroes[d.b].name),d.name)
+    assert.ok(detail.includes('<p>'+d.text+'</p>'),d.name)
+    assert.ok(detail.includes('data-act="pairSample:'+d.id+'"'),d.name)
+  }
+  assert.match(hints.get('鹅来运转'),/眩晕|罚站/)
+  assert.match(hints.get('这条保了'),/复活/)
+})
+
 test('选人页保留所有队长的救场效果，不写具体参数',()=>{
   for(const leader of leaders){
     const [name,text]=cues[leader]
@@ -48,6 +66,27 @@ test('羁绊图鉴、布阵提示和详情保留触发人数，效果不列数�
     }
   }
   assert.match(traitText.鸡群,/[4四]\s*人.*分裂.*[6六]\s*人.*机甲鸡/)
+})
+
+test('羁绊竖卡改显示简明效果，不写触发人数',()=>{
+  const hints={
+    球场:'弹射更多对手',鸡群:'开场召唤小鸡',唱跳:'普攻额外回能',背带:'减伤反弹普攻',
+    功夫:'增体力，攻击吸血',鬼畜:'复读较弱绝招',机甲:'开场获得护盾',中分:'闪避普攻回能',
+    制作人:'存金提升攻击',时空:'定格全体对手',快攻:'突袭后排，易暴击',后援:'治疗重伤队友'
+  }
+  assert.deepEqual(Object.keys(hints),traits)
+  const cards=album({...ui,tab:1}).split('<aside')[0]
+  assert.doesNotMatch(cards,/2 \/ 4 \/ 6/)
+  for(const [entry,tag] of traits.entries()){
+    const hint=hints[tag]
+    check(tag,hint)
+    assert.ok(hint.length>=6&&hint.length<=8,tag+' 效果短语长度')
+    assert.ok(cards.includes('<b>'+tag+'</b><small>'+hint+'</small>'),tag)
+    const html=album({...ui,tab:1,entry})
+    const tiers=eightText[tag]?'2 / 4 / 6 / 8 人':'2 / 4 / 6 人'
+    assert.ok(html.includes('<div class="bookMeta">'+tiers+'</div>'),tag)
+    assert.ok(html.includes(traitText[tag]),tag)
+  }
 })
 
 test('装备图鉴仍按实际属性展示散件和成品的数值',()=>{

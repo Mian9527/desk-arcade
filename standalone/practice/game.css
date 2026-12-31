@@ -52,6 +52,8 @@ button.iconbtn{min-width:44px;min-height:44px;width:2.5rem;padding:.38rem}
 .face[data-print="1"]{--focus:63% 0%;--zoom:173%;--paper-color:#ffdd25}
 .face[data-print="3"]{--focus:48% 0%;--zoom:175%;--paper-color:#4ae9f6}
 .face[data-print="7"]{--focus:39% 0%;--zoom:128%;--paper-color:#56d2b2}
+.face[data-print="8"]{--focus:50% 0%;--zoom:137%;--paper-color:#ffb52e}
+.token .face[data-print="8"]{--zoom:76.39%;--focus:center}
 .face[data-print="17"]{--focus:50% 3%;--zoom:163%;--paper-color:#38cef7}
 .face[data-print="18"]{--focus:54% 2%;--zoom:186%;--paper-color:#42c4d9}
 .token .face[data-print="18"]{--zoom:100%;--focus:center;border-radius:12%}
@@ -81,17 +83,28 @@ button.iconbtn{min-width:44px;min-height:44px;width:2.5rem;padding:.38rem}
 .gap{flex:1}
 #home{display:grid;min-height:100dvh;align-content:center;justify-items:center;background:
   linear-gradient(0deg,#120a1efa,#160b25a8),url(art/court.png) center/cover}
-.poster{width:min(100%,(100dvh - 4.4rem)*1.7768);position:relative;isolation:isolate}
+.poster{width:100%;position:relative;isolation:isolate}
 .poster img{display:block;width:100%;height:auto}
 .posterTitle{position:absolute;inset:9% auto auto -1%;width:39%;height:46%;background:url(art/title.webp) center/contain no-repeat;transform:rotate(-5deg)}
 .hot svg{display:none}
 @media(width>740px){
   .poster{container-type:inline-size}
-  .poster .hot{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);clip-path:var(--edge);
-    padding:0;min-height:0;border:0;border-radius:0;box-shadow:none;background:var(--ink);color:var(--ink);font-size:2.6cqw;isolation:isolate}
+  .poster .hot{position:absolute;clip-path:var(--edge);
+    padding:0;min-height:0;border:0;border-radius:0;box-shadow:none;background:var(--ink);color:var(--ink);isolation:isolate}
   .poster .hot::before{content:"";position:absolute;inset:.4cqw;clip-path:var(--edge);background:var(--paper);z-index:-1}
-  .poster .play{font-size:4.35cqw}
+  /* 开始练习铺满原双按钮总宽，落在左下 2x2 入口正上方，避开标题。 */
+  .poster .play{left:2.8%;top:56.6%;width:34%;height:16.8%;font-size:4.45cqw}
   .poster .play::before{background:var(--lime)}
+  /* 图鉴与奖章分属两个容器，共用字号和工具条宽度。 */
+  #home{--tool-size:clamp(12px,min(1.08vw,1.92dvh),26px);--tools-width:14.8em}
+  .poster .book{font-size:var(--tool-size);top:calc(2.7% - .45em);right:calc(1.7% + var(--tools-width) + .6em);
+    width:8em;height:3.9em}
+  .poster .book::before{inset:.2em}
+  .poster .book b{font-size:1.72em}
+  .poster .skillMapEntry{right:calc(1.7% + var(--tools-width) + 9em);width:10em}
+  .poster .skillMapEntry::before{background:var(--cyan)}
+  .poster .skillMapEntry b{font-size:1.56em}
+  .poster .skillMapEntry b::before{content:none}
   .hot b{transform:rotate(-4deg) skew(-9deg);-webkit-text-stroke:.04em}
   .hot b::before{content:"▶";font-size:.78em;margin-right:.42em}
   .book b::before{content:"★"}
@@ -102,8 +115,46 @@ button.iconbtn{min-width:44px;min-height:44px;width:2.5rem;padding:.38rem}
 }
 #home footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.65rem;padding:.62rem .45rem}
 #home footer button{font-size:.87rem;min-height:2.5rem}
+.homeTools{display:contents}
+#skillMap{width:100dvw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0;overflow:auto}
 .resume{background:var(--gold);padding:.25em .7em}
 .resume .face{width:2rem;border-radius:50%}
+@media(width>740px){
+  #home{grid-template-columns:min(100%,max(740px,100dvh * 1671 / 941));justify-content:center}
+  #home .poster,#home footer{grid-area:1/1}
+  #home footer{position:relative;container-type:inline-size;width:100%;pointer-events:none;
+    display:grid;grid-template-columns:repeat(2,16.5%);grid-template-rows:repeat(2,10.3%);
+    place-content:end start;align-items:stretch;gap:2% 1.1%;padding:0 0 1.9% 3.6%}
+  #home .homeTools{position:absolute;top:2.7%;right:1.7%;display:flex;align-items:center;gap:.55em;
+    font-size:var(--tool-size);width:var(--tools-width)}
+  #home .homeTools .minor{flex:1}
+  #home .homeTools button{pointer-events:auto;white-space:nowrap;
+    font-size:inherit;min-height:2.8em;padding:.35em .86em;
+    border-radius:.6em;border:solid max(2px,.15em) var(--ink);box-shadow:0 .18em var(--ink)}
+  #home .homeTools :is(.minor,.iconbtn){background:#2b173f;box-shadow:0 .18em var(--ink),inset 0 0 0 .09em #926ca7}
+  #home .homeTools .iconbtn{min-width:2.8em;width:2.8em;padding:.4em}
+  #home .homeTools .ic{color:var(--gold);font-size:1.1em}
+  #home footer>:is(button,.soloOnly){
+    position:relative;isolation:isolate;pointer-events:auto;transform:skew(-6deg);
+    min-height:0;padding:0 .22em;border:max(2px,.27cqw) solid var(--ink);border-radius:.55cqw;
+    color:var(--ink);background:linear-gradient(165deg,#fff5,transparent 57%),var(--tone);
+    box-shadow:.24cqw .36cqw var(--ink),inset 0 .18cqw #fff9,inset 0 -.26cqw #4b14252b;
+    font-size:2.04cqw;letter-spacing:.025em;white-space:nowrap;-webkit-text-stroke:.026em}
+  #home footer>button::before{content:"";position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(#34134352 23%,transparent 25%) 0 0/.42cqw .42cqw;
+    mask-image:linear-gradient(116deg,#000,transparent 23%,transparent 72%,#000)}
+  #home footer>button:enabled:active{transform:translate(.16cqw,.22cqw) skew(-6deg);box-shadow:.08cqw .14cqw var(--ink)}
+  #home footer>button .ic{stroke-width:2.5}
+  #home footer>.resume{--tone:#ffd22f;font-size:1.82cqw;line-height:1.1}
+  #home .resume .face{width:3.6cqw;transform:skew(6deg);border:.16cqw solid var(--ink)}
+  #home .resume .monthDot{display:none}
+  #home .resume .resumeMonth{display:block;font-size:1.5cqw}
+  #home .friendsEntry{--tone:#4ce7ff}
+  #home footer>[data-act="records"]{--tone:#e197ff}
+  #home footer>[data-act="daily"]{--tone:#ff944d}
+  #home footer>:is(.friendsEntry,.soloOnly):first-child{grid-column:1/-1}
+  #home footer>.soloOnly{--tone:var(--paper);display:grid;place-items:center;font-size:1.55cqw}
+}
 .casting{min-height:calc(100dvh - 6rem);display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.24fr);align-items:center;
   gap:clamp(1rem,3.2vw,4.5rem);width:min(90rem,100%,183dvh);margin:auto}
 .setup{display:grid;justify-items:start;gap:clamp(.72rem,2vh,1.6rem)}

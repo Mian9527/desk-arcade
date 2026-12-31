@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { start, step } from '../rules.mjs'
 import { table, synergyInfo, teamInfo } from '../table.mjs'
 import { album } from '../ui.mjs'
+import { traits } from '../roster.mjs'
 
 const plan=()=>step(start('eight-ui',1325,'studio'),'pick',0)
 test('排练保留六个常规阵容，四个八人阵容能直接切换并显示当前选项',()=>{
@@ -24,7 +25,12 @@ test('羁绊区分主力与特招，七人不亮八人档，图鉴只为四项�
   const short=step(s,'move',[s.squad.find(u=>u.id===30).pos,48])
   assert.ok(table(short,{}).includes('7/8'))
   assert.ok(!table(short,{}).includes('>8/8<'))
-  assert.equal(album({tab:1,earned:new Set()}).split('<aside')[0].match(/2 \/ 4 \/ 6 \/ 8/g)?.length,4)
+  const eight=traits.filter((tag,entry)=>{
+    const [cards,detail]=album({tab:1,entry,earned:new Set()}).split('<aside')
+    assert.doesNotMatch(cards,/2 \/ 4 \/ 6/)
+    return detail.includes('2 / 4 / 6 / 8 人')
+  })
+  assert.deepEqual(eight,['球场','鸡群','唱跳','背带'])
 })
 
 test('赛程 7 位鸡群主力可定向特招，买后不再提供购买或返金提示',()=>{

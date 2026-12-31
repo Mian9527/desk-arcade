@@ -19,7 +19,8 @@ test('四种正式赛程只凭有效操作可遇到十二首领及读谱人',t=>
   for(const [mode,interval] of Object.entries({tour:6,rush:2,daily:2,endless:5})){
     const reached=new Map()
     for(let seed=20261201;seed<=20261224&&reached.size<13;seed++){
-      const plan=step(start(mode+seed,seed,mode),'pick',0)
+      const first=start(mode+seed,seed,mode)
+      const plan=step(first,'pick',first.daily?.leaders[0]??0)
       for(const {state:s,action} of pilot(plan,{talent:'strong',limit:interval*5})){
         if(action!=='fight')continue
         const id=s.rival.boss
@@ -55,8 +56,9 @@ test('六种单机模式在大考中途重开存储续局，直到结算后仅�
     let archive=open(),current=start(id,20261204,mode)
     await archive.save(null,current,'start')
     const expected=[plain(current)]
-    const pick=step(current,'pick',0)
-    await archive.save(current,pick,'pick',0)
+    const leader=current.daily?.leaders[0]??0
+    const pick=step(current,'pick',leader)
+    await archive.save(current,pick,'pick',leader)
     expected.push(plain(pick))
     current=pick
     let checkpoint

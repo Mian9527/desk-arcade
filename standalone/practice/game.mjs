@@ -1,5 +1,6 @@
 import {start,step} from './rules.mjs'
-import {heroes, standing, home, bench, traits, daySeed} from './roster.mjs'
+import {guardRoster} from './guard-shot.mjs'
+import {heroes, standing, home, bench, traits, daySeed,dailyPlan} from './roster.mjs'
 import {pairUp, duets, partners} from './duets.mjs'
 import {opponents,twists,stages} from './rivals.mjs'
 import {onAir} from './commentary.mjs'
@@ -11,10 +12,10 @@ import {medals,medalCount} from './honors.mjs'
 import {deriveCollection,openingOptions} from './collection.mjs'
 import {celebration} from './gallery.mjs'
 import {music,flourish,openMusicBox,restoreMusic} from './music.mjs'
-import {btn,icon,soundBtn,homePage,resumeButton,choose,records,album,trip,esc} from './ui.mjs'
+import {btn,icon,soundBtn,homePage,resumeButton,choose,dailyStage,records,album,trip,esc} from './ui.mjs'
 import {header,table,dropPreview,result,dossier,workshop,tradeMenu,synergyInfo,duetInfo,teamInfo,breakdown,castList,rivalList,formatList,perkDescription,scouting} from './table.mjs'
 import {sound,playEffects,clearEffects} from './fx.mjs'
-import {preview as tryMove,stopPreview,toggleSampleSize} from './preview.mjs'
+import {preview as tryMove,previewPreferences,stopPreview,toggleSampleSize} from './preview.mjs'
 import {connectLive} from './live/connect.mjs'
 import {projectBoard} from './live/board.mjs'
 import {createSidelines} from './live/sidelines.mjs'
@@ -28,6 +29,7 @@ const onlinePath=['http:','https:'].includes(location.protocol)&&document.docume
 let online=false
 const sandbox=query.has('sandbox')?'-test-'+query.get('sandbox').replace(/[^a-z0-9_-]/gi,'').slice(0,48):''
 const musicKey='practice-music'+sandbox
+const samplePrefs=previewPreferences(sandbox)
 restoreMusic(musicKey)
 const archive=createArchive(sandbox)
 const desktop=matchMedia('(min-width: 1024px)').matches
@@ -80,7 +82,7 @@ const liveOptions=()=>({paused:paused(),speed:ui.speed,mute:ui.mute,detail:ui.sp
 const byPos=pos=>state?.squad.find(u=>u.pos===pos)
 const ms=()=>beatTime(inBattle()?state.fight:null,ui.speed)
 const motion=(s,hold=false,silent=false)=>ui.view==='2d'&&!sidelines.current()&&playEffects(s.fight,beatTime(s.fight,ui.speed),ui.mute||silent,
-  {detail:ui.speed>=4?'quiet':ui.detail,hold})
+  {detail:ui.speed>=4?'quiet':ui.detail,hold,guardMembers:guardRoster(s.fight,s.leader)})
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 function note(message) {
   clearTimeout(hintTimer)
@@ -150,10 +152,19 @@ window.addEventListener('hashchange',()=>{
   page(route?'album':'home',true)
   if(route)revealEntry()
 })
+function selectDaily(seed){
+  const plan=dailyPlan(seed)
+  ui.dailySeed=seed
+  ui.mode='daily'
+  ui.level=ui.challenge=0
+  if(!plan.leaders.includes(ui.leader))ui.leader=plan.leaders[0]
+}
 function page(name,fromHistory=false) {
   clear()
   ui.bonus={}
   state=watch=null
+  if(name==='daily')selectDaily(daySeed())
+  else if(ui.mode==='daily')ui.mode='tour'
   const albumChange=ui.page==='album'||name==='album'
   ui.page=name
   if(albumChange&&!fromHistory)writeAlbumRoute()
@@ -161,6 +172,7 @@ function page(name,fromHistory=false) {
   window.scrollTo(0,0)
 }
 function frameContent(s,screen){
+  if(s.phase==='pick'&&s.mode==='daily')return dailyStage(ui,s)
   if(s.phase==='pick')return choose({...ui,bonus:s.opening??{},brawl:watch?.frames[1]?.brawl})
   let content
   if(['battle','plan'].includes(s.phase)){
@@ -210,7 +222,7 @@ function draw(){
   if(scene){
     const frame=frameContent(scene,screen)
     html=watch?'<div inert>'+frame+'</div>'+replayControls():frame
-  }else html=({home:homePage,choose,records,album})[ui.page](ui)
+  }else html=({home:homePage,choose,daily:dailyStage,records,album})[ui.page](ui)
   main.className=(scene?.phase||ui.page)+(watch?' watching':'')
   const list=ui.page==='album'?main.querySelector('.bookList'):null
   const offset=list?.dataset?.tab===String(ui.tab)?list.scrollTop:0
@@ -219,7 +231,7 @@ function draw(){
   const host=ui.view==='3d'&&!fast&&main.querySelector('#arena .live-host')
   if(host||screen&&ui.view==='2d')live.show(host||null,previous,state,{...liveOptions(),instant})
   else live.hide()
-  if(ui.view==='3d'&&!state&&ui.page==='choose')live.preload(ui.leader)
+  if(ui.view==='3d'&&!state&&(ui.page==='choose'||ui.page==='daily'))live.preload(ui.leader)
   if(verdict)stamp()
   if(scrubbing)main.querySelector('#scrub')?.focus({preventScroll:true})
   if(key&&!sheet.open&&!guide.open)main.querySelector('[data-act="'+CSS.escape(key)+'"]:not(:disabled)')?.focus({preventScroll:true})
@@ -342,6 +354,7 @@ function seek(pos,play=false) {
 }
 async function load(id,replay) {
   const saved=await archive.read(id)
+  if(saved.frames[0].daily&&!replay)await refresh()
   clear()
   ui.leader=saved.frames[1]?.leader??0
   ui.mode=saved.frames[0].mode==='studio'?'tour':saved.frames[0].mode
@@ -361,7 +374,14 @@ async function load(id,replay) {
 }
 async function activate(studio=false){
   if(saving)return
-  const seed=studio?newSeed():ui.mode==='daily'?daySeed():ui.rematch?.initial??newSeed()
+  const daily=ui.page==='daily'
+  if(daily&&(state||studio))return
+  const seed=daily?daySeed():studio?newSeed():ui.rematch?.initial??newSeed()
+  if(daily&&seed!==ui.dailySeed){
+    selectDaily(seed)
+    draw()
+    return note('今日赛程已更新，请重新确认队长')
+  }
   const id=Date.now()+'-'+newSeed()
   const opening=!studio&&ui.mode!=='daily'&&Object.keys(ui.bonus).length?{...ui.bonus}:undefined
   const initial=start(id,seed,studio?'studio':ui.mode,ui.level,!studio&&ui.mode==='tour'?ui.challenge:0,opening)
@@ -531,17 +551,20 @@ async function command(button) {
   if(watch&&!['records','prev','forward','playback','speed','jump','view','sound','clarity','expand','readBeatReplay','floorInfo','close'].includes(cmd))return
   switch(cmd){
     case 'online':return enterOnline()
+    case 'skillMap':{
+      const {openSkillMap}=await import('./skill-map.mjs')
+      if(ui.page==='home'&&!state)openSkillMap()
+      return
+    }
     case 'home': case 'records': case 'new': case 'daily':
       live.schedule(null,0,{paused:true})
       ui.playing=false
       ui.paused=true
       sheetClose()
       ui.rematch=null
-      if(cmd==='new'||cmd==='daily')await refresh()
-      if(cmd==='daily'){ui.mode='daily';ui.level=0;ui.challenge=0}
-      if(cmd==='new'||cmd==='daily')return page('choose')
+      const returnDaily=watch&&cmd==='records'&&ui.page==='daily'
       await refresh()
-      return page(cmd)
+      return page(returnDaily?'daily':cmd==='new'?'choose':cmd)
     case 'resume':case 'watch':return load(raw,cmd==='watch')
     case 'rematch':{
       const old=ui.rows.find(r=>r.id===raw)
@@ -629,12 +652,12 @@ async function command(button) {
     case 'retire':return showSheet('确认结束本局？','<p>退赛会保留录像，但不能继续本局。</p>'+btn('close','继续练习')+btn('confirmRetire','确认退赛','sell'))
     case 'confirmRetire':return act('retire')
     case 'mode':
+      if(ui.page!=='choose'||raw==='daily')return
       ui.mode=raw
-      if(raw==='daily'){ui.level=0;ui.bonus={}}
       if(raw!=='tour')ui.challenge=0
       if(ui.rematch?.mode!==raw)ui.rematch=null
       break
-    case 'difficulty':ui.level=i;break
+    case 'difficulty':if(ui.page!=='choose')return;ui.level=i;break
     case 'floorInfo':
       return showSheet('挑战 '+state.challenge+' 层 · 规则与对策',floorInfo(state),'floorInfo')
     case 'floors':case 'floor':
@@ -645,6 +668,7 @@ async function command(button) {
       sheetClose()
       break
     case 'leader':
+      if(ui.page==='daily'&&!dailyPlan(ui.dailySeed).leaders.includes(i))return
       ui.leader=i
       if(ui.bonus.buddy!=null&&!openingOptions(ui.rows,i).buddies.some(o=>o.id===ui.bonus.buddy))delete ui.bonus.buddy
       break
@@ -661,12 +685,12 @@ async function command(button) {
       }
       break
     }
-    case 'sample':return tryMove(sheet,showSheet,i,'skill',null,ui.mute,ui.view,live)
-    case 'attack':return tryMove(sheet,showSheet,i,'attack',null,ui.mute,ui.view,live)
+    case 'sample':return tryMove(sheet,showSheet,i,null,null,ui.mute,ui.view,live,samplePrefs)
+    case 'attack':return tryMove(sheet,showSheet,i,'attack',null,ui.mute,ui.view,live,samplePrefs)
     case 'pairSample':{
       const {a,b}=duets[i]
       const id=ui.page==='choose'&&ui.leader===b?b:a
-      return tryMove(sheet,showSheet,id,'duet',i,ui.mute,ui.view,live)
+      return tryMove(sheet,showSheet,id,'duet',i,ui.mute,ui.view,live,samplePrefs)
     }
     case 'start':return activate()
     case 'studio':return activate(true)

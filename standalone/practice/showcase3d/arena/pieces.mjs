@@ -127,7 +127,7 @@ function profile(T,die,tabs){
 function crystal(T,map){
   return new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-    uniforms:{ink:{value:map}},
+    uniforms:{ink:{value:map},sand:{value:new T.Vector2(1,0)}},
     vertexShader:`
       varying vec3 local,n,eye;
       varying vec2 st;
@@ -143,6 +143,7 @@ function crystal(T,map){
       }`,
     fragmentShader:`
       uniform sampler2D ink;
+      uniform vec2 sand;
       varying vec3 local,n,eye;
       varying vec2 st;
       varying float face;
@@ -151,6 +152,7 @@ function crystal(T,map){
         return exp(-t*t);
       }
       void main(){
+        if(sand.x<1. && st.y>sand.x)discard;
         vec3 N=normalize(n),E=normalize(eye);
         vec3 R=reflect(-E,N);
         float roll=1.-abs(dot(N,E));
@@ -203,7 +205,7 @@ function printPaint(T,image){
   map.needsUpdate=true
   const print=new T.ShaderMaterial({
     side:T.DoubleSide,toneMapped:false,alphaToCoverage:true,
-    uniforms:{ink:{value:map}},
+    uniforms:{timeStop:{value:0},signalLoss:{value:0},tvNoise:{value:0},ink:{value:map},sand:{value:new T.Vector2(1,0)}},
     vertexShader:`
       varying vec2 st;
       void main(){
@@ -212,8 +214,17 @@ function printPaint(T,image){
       }`,
     fragmentShader:`
       uniform sampler2D ink;
+      uniform vec2 sand;
+      uniform float tvNoise;
+      uniform float timeStop;
+      uniform float signalLoss;
+      #ifdef SWEET_NOTE
+      uniform vec3 sweet;
+      #endif
       #ifdef RAM_VOICE
-      uniform vec2 voice;
+      uniform vec4 voice;
+      uniform float meadow;
+      uniform float heaven;
       #endif
       #ifdef STUNT_PUNCH
       uniform vec2 stunt;
@@ -221,29 +232,76 @@ function printPaint(T,image){
       varying vec2 st;
       void main(){
         vec2 coord=st;
+        if(sand.x<1. && st.y>sand.x)discard;
+        if(sand.y>0.){
+          float sleeve=1.-smoothstep(.265,.43,st.x);
+          coord.y-=.076*sand.y*sleeve*smoothstep(.33,.55,st.y);
+        }
+        #ifdef SWEET_NOTE
+          vec2 pos=vec2(st.x,1.-st.y);
+          float mic=1.-smoothstep(.58,1.,length((pos-vec2(.27,.393))/vec2(.19,.14)));
+          float braid=smoothstep(.29,.455,abs(pos.x-.5))*smoothstep(.15,.41,pos.y)*(1.-smoothstep(.56,.71,pos.y));
+          coord.y-=.032*mic*sweet.x+.028*braid*sweet.y;
+          coord.x-=.012*mic*sweet.x+.016*braid*sweet.z;
+        #endif
         #ifdef RAM_VOICE
           vec2 face=vec2(st.x,1.-st.y);
           float chin=1.-smoothstep(.65,1.,length((face-vec2(.48,.423))/vec2(.083,.081)));
           float tips=1.-smoothstep(.6,1.,length((vec2(abs(face.x-.47),face.y)-vec2(.114,.272))/vec2(.06,.046)));
           coord.x+=voice.y*.013*chin;
-          coord.y+=voice.y*.008*tips;
+          coord.y+=voice.y*.011*tips;
+          coord.x-=sign(face.x-.47)*voice.w*.019*tips;
+          vec2 mouth=face-vec2(.467,.307);
+          float lip=1.-smoothstep(.45,1.,length(mouth/vec2(.089,.091)));
+          coord.y+=mouth.y*voice.z*.32*lip;
+          // 只抬起原画的外侧掌心，腕口保持连接，按胸的手留在原处。
+          vec2 palm=face-vec2(.847,.474);
+          float fan=1.-smoothstep(.34,1.,length(palm/vec2(.164,.165)));
+          coord.y-=meadow*fan*.038;
+          coord.x-=meadow*fan*.013;
+          // 返场时向外打开按胸的手，袖口和掌心一起移动。
+          vec2 arm=face-vec2(.317,.529);
+          float sleeve=1.-smoothstep(.32,1.,length(arm/vec2(.24,.163)));
+          coord.x+=heaven*sleeve*.064;
+          coord.y-=heaven*sleeve*.024;
         #endif
         #ifdef STUNT_PUNCH
           vec2 portrait=vec2(st.x,1.-st.y);
-          vec2 knuckle=portrait-vec2(.244,.598);
+          vec2 knuckle=portrait-vec2(.25,.62);
           float fist=1.-smoothstep(.24,1.,length(knuckle/vec2(.176,.142)));
           coord-=vec2(knuckle.x+.055,-knuckle.y+.024)*fist*stunt.x*.61;
-          float mane=1.-smoothstep(.38,1.,length((vec2(abs(portrait.x-.462),portrait.y)-vec2(.28,.302))/vec2(.108,.157)));
-          coord.y+=stunt.y*.024*mane;
+          float mane=1.-smoothstep(.38,1.,length((vec2(abs(portrait.x-.5),portrait.y)-vec2(.286,.292))/vec2(.108,.157)));
+          coord.x-=sign(portrait.x-.5)*stunt.y*.028*mane;
+          coord.y-=stunt.y*.043*mane;
         #endif
+        if(tvNoise>0.)coord.x+=.073*tvNoise*sin(floor(st.y*13.)*7.7+floor(tvNoise*7.)*3.);
         vec4 texel=texture2D(ink,coord,-.22);
+        if(tvNoise>0.){
+          vec2 shift=vec2(.058*tvNoise,0.);
+          vec4 red=texture2D(ink,coord-shift);
+          vec4 blue=texture2D(ink,coord+shift);
+          texel.rb=max(texel.rb*(1.-.45*tvNoise),vec2(red.r,blue.b)+.27*tvNoise*vec2(red.a,blue.a));
+          texel.a=max(texel.a,.74*max(red.a,blue.a));
+        }
         if(texel.a<.26)discard;
         vec3 c=min(texel.rgb/texel.a,vec3(1.));
+        if(sand.x<1.)c=mix(c,vec3(1.,.82,.26),smoothstep(sand.x-.09,sand.x,st.y));
         #ifdef RAM_VOICE
           float horn=1.-smoothstep(.80,1.,length((vec2(abs(face.x-.465),face.y)-vec2(.268,.192))/vec2(.154,.18)));
           float yellow=smoothstep(.22,.50,c.r-c.b);
-          c=mix(c,vec3(1.,.98,.46),voice.x*horn*yellow*.92);
+          vec2 curl=vec2(abs(face.x-.465),face.y)-vec2(.268,.192);
+          float turn=atan(curl.y,curl.x)/6.283185+.5;
+          float lit=smoothstep(turn*.66,turn*.66+.34,voice.x);
+          c=mix(c,vec3(1.,.97,.42),lit*horn*yellow*.72);
+          c+=vec3(.26,.19,.07)*horn*yellow*lit*pow(max(0.,cos(18.*(voice.x-turn))),4.);
         #endif
+        if(timeStop>0.)c=vec3(.22+.78*dot(c,vec3(.299,.587,.114)));
+        if(signalLoss>0.){
+          vec2 cell=floor(st*vec2(41.,56.));
+          float grain=fract(sin(dot(cell,vec2(17.3,91.7))+floor(signalLoss*17.))*43758.5);
+          float snow=step(.51,grain)*.84+.09;
+          c=mix(c,vec3(snow),smoothstep(.03,.34,signalLoss));
+        }
         vec3 linear=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));
         gl_FragColor=vec4(linear,smoothstep(.11,.85,texel.a));
         #include <colorspace_fragment>
@@ -376,18 +434,50 @@ function actor(T,image){
 export function createPlateFactory(T){
   const inventory=new Map()
   const bases=[basePaint(T,0),basePaint(T,1)]
-  return function make({id,side},image){
-    if(!inventory.has(id))inventory.set(id,actor(T,image))
-    const source=inventory.get(id)
+  return function make({id,side},image,printKey=id){
+    if(!inventory.has(printKey))inventory.set(printKey,actor(T,image))
+    const source=inventory.get(printKey)
     const model=new T.Group(),print=source.scale.clone()
+    // 印刷稿与透明切边同步压缩，鞋底和底座不参与。
+    if(id===27)for(const name of ['uv-print','acrylic-cut']){
+      const mesh=print.getObjectByName(name),mat=mesh.material
+      if(!mat.uniforms.pressure){
+        mat.uniforms.pressure={value:0}
+        mat.vertexShader=`
+          uniform float pressure;
+          vec3 ballPoint(vec3 p){
+            float k=pressure*smoothstep(.42,.67,uv.y);
+            p.x*=1.+(k<0.?-.2:.054)*k;
+            p.y-=max(0.,uv.y-.44)*.19*k;
+            return p;
+          }`+mat.vertexShader.replace('vec4(position,1.)','vec4(ballPoint(position),1.)')
+      }
+      mesh.onBeforeRender=()=>{
+        mat.uniforms.pressure.value=model.userData.pressure??0
+        mat.uniformsNeedUpdate=true
+      }
+    }
+    if(id===21){
+      const art=print.getObjectByName('uv-print'),mat=art.material
+      mat.defines.SWEET_NOTE=1
+      mat.uniforms.sweet??={value:new T.Vector3()}
+      art.onBeforeRender=()=>{
+        mat.uniforms.sweet.value.set(model.userData.micLift??0,model.userData.braid??0,model.userData.braidSwing??0)
+        mat.uniformsNeedUpdate=true
+      }
+    }
     if(id===7){
       // 同一张印刷稿的镜像和分身各自按出手时刻驱动。
       const artwork=print.getObjectByName('uv-print')
       const mat=artwork.material
       mat.defines.RAM_VOICE=1
-      mat.uniforms.voice??={value:new T.Vector2()}
+      mat.uniforms.heaven??={value:0}
+      mat.uniforms.meadow??={value:0}
+      mat.uniforms.voice??={value:new T.Vector4()}
       artwork.onBeforeRender=()=>{
-        mat.uniforms.voice.value.set(model.userData.hornLight??0,model.userData.vibrato??0)
+        mat.uniforms.heaven.value=model.userData.heaven??0
+        mat.uniforms.meadow.value=model.userData.meadow??0
+        mat.uniforms.voice.value.set(model.userData.hornLight??0,model.userData.vibrato??0,model.userData.open??0,model.userData.spread??0)
         mat.uniformsNeedUpdate=true
       }
     }
@@ -406,6 +496,7 @@ export function createPlateFactory(T){
     model.add(print)
     model.rotation.y=side?-.2:.2
     model.userData={id,side,radius,baseYaw:model.rotation.y,height:source.height*scale,
+      airLayers:id===27?['uv-print','acrylic-cut'].map(name=>print.getObjectByName(name)):null,
       ball:source.ball.clone().multiplyScalar(scale).toArray()}
     return model
   }

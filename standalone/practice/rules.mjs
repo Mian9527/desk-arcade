@@ -1,4 +1,4 @@
-import { leaders, buddies, modes, heroes, rand, take, piece, standing, home, bench, major, roundLimit, num, bonds, traits, eightTraits } from './roster.mjs'
+import { leaders, buddies, modes, heroes, rand, take, piece, standing, home, bench, major, roundLimit, num, bonds, traits, eightTraits, dailyPlan } from './roster.mjs'
 import { version } from './archive.mjs'
 import { challenges, announce, shopPrice, rollPrice, trainPrice, gearLimit, interestCap } from './challenge.mjs'
 import { trainingPace, practiceMonth, fuse, moves, roomFor, scoutFan, fanPreview } from './growth.mjs'
@@ -31,7 +31,11 @@ export function start(id,seed,mode='tour',difficulty=0,challenge=0,opening) {
       insist(Object.hasOwn(groups,key)&&allOpenings[groups[key]].some(item=>item.id===id),'开局选项无效')
     }
   }
+  // 新日赛把选人范围、规则和目标写入首帧。旧局续玩时不重新抽签。
+  const daily=mode==='daily'&&dailyPlan(seed)
+  if(daily)insist(difficulty===0,'每日舞台固定轻松难度')
   return {v:version,game:'practice',sides:['player','cpu'],id,seed:seed>>>0,initial:seed>>>0,mode,difficulty,challenge,phase:'pick',month:1,seq:0,serial:0,
+    ...(daily?{daily,dailyClaimed:false}:{}),
     ...(opening?{opening:{...opening}}:{}),
     hp:100,score:0,gold:10,xp:0,cap:3,squad:[],bag:[],perks:[],shop:[],locked:false,free:0,
     streak:0,wins:0,bosses:0,losses:0,found:0,retake:false,merges:0,crafts:0,rolls:0,earned:0,awards:[]}
@@ -49,6 +53,7 @@ function roll(s) {
 }
 function pick(s,i) {
   insist(leaders.includes(i),'请选择一位队长')
+  if(s.daily)insist(s.daily.leaders.includes(i),'请选择今日限定队长')
   s.leader=i
   if(s.mode==='studio'){
     openStudio(s)
@@ -261,6 +266,50 @@ function prepare(s,action,i) {
   }else throw Error('无效的准备操作')
 }
 
+// 日赛补贴按本场开战阵容计算。目标奖励只入账一次，与当场奖金和积分一起记入录像。
+function settleDaily(s,team){
+  const {daily,fight:f}=s
+  if(!daily)return {gold:0,score:0}
+  let gold=0,extra='',met=false
+  switch(daily.key){
+    case 'quiet':
+      if(f.won&&f.cues===1+num(s,'encore'))gold=4
+      met=gold>0&&major(s)
+      break
+    case 'short':
+      if(f.won&&team.length<s.cap)gold=5
+      met=gold>0&&major(s)
+      break
+    case 'broke':
+      if(f.gold<5){
+        s.free+=2
+        extra='免费刷新 ×2'
+      }
+      met=f.won&&f.gold===0
+      break
+    case 'bench':
+      gold=Math.min(3,s.squad.length-team.length)
+      met=f.won&&gold===3
+      break
+    case 'gear':
+      gold=Math.min(4,team.filter(u=>u.gear.some(id=>id>=10)).length)
+      met=f.won&&gold>=2
+      break
+    case 'risk':
+      if(f.won&&s.risk)gold=5
+      met=gold>0
+      break
+    case 'solo':
+      if(f.won&&!f.duets.length)gold=4
+      met=gold>0&&major(s)
+      break
+  }
+  if(gold)extra=gold+' 金'
+  if(!met||s.dailyClaimed)return {gold,score:0,extra}
+  s.dailyClaimed=true
+  return {gold:gold+daily.gold,score:daily.score,extra,reward:daily.reward}
+}
+
 function settle(s) {
   if(s.mode==='studio')return takeResult(s)
   const f=s.fight,won=f.won
@@ -279,14 +328,17 @@ function settle(s) {
   const streak=Math.min(3,Math.floor(Math.abs(s.streak)/2))
   const producers=[0,1,2,4][Math.min(3,Math.floor(f.bonds[0].制作人/2))]
   const encore=s.risk?(boss?4:2):0
-  const extra=(won?1+2*num(s,'dividend')+encore:0)+(boss&&won?4:0)+producers+(s.boost===8&&won?15:0)+(s.elite&&won?12:0)
+  const daily=settleDaily(s,team)
+  const extra=(won?1+2*num(s,'dividend')+encore:0)+(boss&&won?4:0)+producers+(s.boost===8&&won?15:0)+(s.elite&&won?12:0)+daily.gold
   const total=base+interest+streak+extra
   s.gold+=total
   s.earned+=total
-  const score=won?100+Math.max(0,48-f.beat)*3+(boss?300:0)+(s.risk?150:0)+(s.elite?300:0):25
+  const score=(won?100+Math.max(0,48-f.beat)*3+(boss?300:0)+(s.risk?150:0)+(s.elite?300:0):25)+daily.score
   resolveElite(s)
   s.score+=score
   s.pay={base,interest,streak,extra,total,hpLoss,score}
+  if(daily.extra)s.pay.dailyExtra=daily.extra
+  if(daily.reward)s.pay.dailyReward=daily.reward
   if(won&&s.risk){
     s.risksWon++
     if(boss){

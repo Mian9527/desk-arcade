@@ -13,6 +13,7 @@ test('排行小头像用原图采样，鸡皇沿用立牌，篮球练习生取�
   assert.equal(markup.match(/<img /g)?.length,8)
   assert.match(markup,/data-print="1"[^>]*><img [^>]*src="showcase3d\/arena\/prints\/u1.png"/)
   assert.match(markup,/0% 0%"[^>]*><img [^>]*src="art\/cast.webp"/)
+  assert.match(face(8),/data-print="8".*art\/u8\.webp/)
   assert.doesNotMatch(face(0)+face(1),/<img /)
 })
 

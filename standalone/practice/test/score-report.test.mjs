@@ -50,7 +50,7 @@ test('第三拍篮球风暴和换招同屏，Q 与击倒读谱人都单独记录
     ['篮球练习生','两年半降临','292 伤害 · 退场 1 人']
   ])
   const cue=beatReport(step(third,'cue').fight)
-  assert.equal(cue[0].title,'全场起立')
+  assert.equal(cue[0].title,'只因铁山靠')
   const knockout=beatReport(until(third,5).fight)
   const finisher=knockout.find(r=>r.title==='万球归宗')
   assert.equal(finisher.targets[0].text,'−28 · 退场')

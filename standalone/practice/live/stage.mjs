@@ -1,11 +1,14 @@
+import {clearEgg} from '../royal.mjs'
+import {horsePrint} from '../counter-pass.mjs'
 import {arenaView,contactShadows} from '../showcase3d/arena/scene.mjs'
 import {populateVenue,redrawSpots} from '../showcase3d/arena/venue.mjs'
 import {createPlateFactory} from '../showcase3d/arena/pieces.mjs'
 import {createMotion} from '../showcase3d/arena/motion.mjs'
 import {createEffects} from '../showcase3d/arena/effects.mjs'
 import {createArms} from './arms.mjs'
-import {jersey,letterCut,pincers,wigCut,shortFur,wingPods,sleeves} from './prints.mjs'
+import {printTier,printKey,jersey,letterCut,pincers,wigCut,shortFur,wingPods,mechFists,sleeves} from './prints.mjs'
 import {riceCut,chopCut} from '../attack-art.mjs'
+import {cutArms} from '../jump-shot.mjs'
 
 // 拖动前可直接抓住头部。松开时只看球场平面，否则前排的头会挡住后排的落点。
 export function projectCells(arena,units){
@@ -95,7 +98,7 @@ async function yieldFrame(){
 }
 
 // 在生成刀模之前沿原稿指尖、裤腿和鞋面剔除篮球。印刷面与透明外壳只取一次相同的剪影。
-function playerPrint(image,id){
+function playerPrint(image,id,star){
   if(image.data)return image
   const c=document.createElement('canvas')
   c.width=image.naturalWidth
@@ -134,6 +137,20 @@ function playerPrint(image,id){
     return c
   }
   if(id===17){
+    c.fusionSource=image
+    ctx.save()
+    ctx.globalCompositeOperation='source-atop'
+    ctx.fillStyle='#242942'
+    c.mechFists=mechFists.map(({x,y,cut})=>{
+      const layer=document.createElement('canvas')
+      layer.width=80;layer.height=96
+      const pen=layer.getContext('2d'),path=new Path2D(cut)
+      pen.translate(40-x,48-y)
+      pen.clip(path);pen.drawImage(image,0,0)
+      ctx.fill(path)
+      return layer
+    })
+    ctx.restore()
     c.pods=wingPods.map(({x,y,cut})=>{
       const layer=document.createElement('canvas')
       layer.width=96;layer.height=160
@@ -198,35 +215,14 @@ function playerPrint(image,id){
     return c
   }
   if(id===3){
-    // 沿马抱锅右拳的轮廓裁去锅身和露在拳外的两截柄。
-    ctx.scale(c.width/627,c.height/627)
-    ctx.fill(new Path2D(`M377 268 L404 243 L441 224 L488 181 H620 V454 H480
-      L474 385 Q475 368 443 359 L419 354 L417 348 L389 336 Z
-      M404 444 L415 411 Q432 408 437 427 L431 458 Z`))
-    ctx.globalCompositeOperation='destination-over'
-    ctx.fillStyle='#3b1d28'
-    ctx.strokeStyle='#160e19'
-    ctx.lineWidth=4
-    const hoof=new Path2D('M414 398 Q400 431 441 428 L454 404 Z')
-    ctx.fill(hoof)
-    ctx.stroke(hoof)
+    if(star===1)horsePrint(ctx,c)
     return c
   }
   if(id===1){
-    // 沿 627 像素原稿的金色杖托上沿留口，杖杆与手指仍属印刷面。
-    ctx.scale(c.width/627,c.height/627)
-    ctx.fill(new Path2D('M450 134 H533 V210 L516 216 Q489 208 460 216 L450 206 Z'))
+    if(star===1)clearEgg(ctx,c)
     return c
   }
-  ctx.scale(c.width/1500,c.height/1500)
-  ctx.translate(0,810)
-  ctx.fill(new Path2D(`M60 207 L142 184 Q158 222 183 195
-    Q211 225 231 194 Q238 148 254 146 L259 179
-    C266 216 318 200 316 172 L315 113 L349 110
-    C355 190 432 183 412 125 L405 95
-    Q438 92 457 118 Q475 146 501 135 L484 168
-    L455 201 L458 249 Q394 305 492 337 L508 360 L498 385
-    Q465 388 470 425 L424 460 L345 492 L60 491 Z`))
+  cutArms(c,star)
   return c
 }
 
@@ -281,19 +277,20 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     sampling=1
     resize(width,height)
   }
-  function fetchPrint(id,source){
-    if(!images.has(id)){
+  function fetchPrint(id,source,star=1){
+    const key=printKey(id,star)
+    if(!images.has(key)){
       const entry={ready:false}
-      entry.request=Promise.resolve(source??load(id)).then(image=>{
+      entry.request=Promise.resolve(source??load(id,star)).then(image=>{
         entry.ready=true
-        return [0,1,3,4,13,15,16,17,19,24,31].includes(id)?playerPrint(image,id):image
+        return [0,1,3,4,13,15,16,17,19,24,31].includes(id)?playerPrint(image,id,star):image
       },error=>{
-        if(images.get(id)===entry)images.delete(id)
+        if(images.get(key)===entry)images.delete(key)
         throw error
       })
-      images.set(id,entry)
+      images.set(key,entry)
     }
-    return images.get(id).request
+    return images.get(key).request
   }
   function warm(ids){
     return Promise.all([...new Set(ids)].map(id=>fetchPrint(id)))
@@ -312,13 +309,13 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     const active=()=>!disposed&&ticket===generation
     const roster=score.match.frames.at(-1).after.units
     const next=new Map()
-    const ids=new Set(roster.map(u=>u.id))
-    const waiting=new Set([...ids].filter(id=>!images.get(id)?.ready))
+    const ids=new Map(roster.map(u=>[printKey(u.id,printTier(u)),u]))
+    const waiting=new Set([...ids.keys()].filter(id=>!images.get(id)?.ready))
     if(waiting.size)progress('download')
-    await Promise.all([...ids].map(async id=>{
+    await Promise.all([...ids].map(async ([id,u])=>{
       const source=preloaded?.get(id)
       preloaded?.delete(id)
-      await Promise.race([fetchPrint(id,source),stopped])
+      await Promise.race([fetchPrint(u.id,source,printTier(u)),stopped])
       if(active()&&waiting.delete(id))progress(waiting.size?'download':undefined)
     }))
     if(!active())return false
@@ -326,12 +323,42 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     let start=performance.now()
     for(const u of roster){
       let model=models.get(u.uid)
-      if(!model||model.userData.id!==u.id||model.userData.side!==u.side){
-        const image=await fetchPrint(u.id)
+      if(!model||model.userData.id!==u.id||model.userData.side!==u.side||model.userData.printTier!==printTier(u)){
+        const image=await fetchPrint(u.id,null,printTier(u))
         if(!active())return false
-        model=make(u,image)
+        model=make(u,image,printKey(u.id,printTier(u)))
+        model.userData.rewindPrint=image
+        model.userData.printTier=printTier(u)
         remember(model,owned,renderer)
         arms.prepare(u,model,image)
+        // 镜像队员共用材质，逐个写入当前立牌的返场高度，保留各自的原画回调。
+        for(const name of ['uv-print','acrylic-cut']){
+          const art=model.getObjectByName(name),paint=art.onBeforeRender
+          art.onBeforeRender=function(...args){
+            paint.apply(this,args)
+            const stop=this.material.uniforms.timeStop
+            if(stop&&stop.value!==(model.userData.timeStop||0)){
+              stop.value=model.userData.timeStop||0
+              this.material.uniformsNeedUpdate=true
+            }
+            const loss=this.material.uniforms.signalLoss
+            if(loss&&loss.value!==(model.userData.signalLoss||0)){
+              loss.value=model.userData.signalLoss||0
+              this.material.uniformsNeedUpdate=true
+            }
+            const noise=this.material.uniforms.tvNoise
+            if(noise&&noise.value!==(model.userData.tvNoise||0)){
+              noise.value=model.userData.tvNoise||0
+              this.material.uniformsNeedUpdate=true
+            }
+            const sand=this.material.uniforms.sand.value
+            const {sandReveal=1,sandLift=0}=model.userData
+            if(sand.x!==sandReveal||sand.y!==sandLift){
+              sand.set(sandReveal,sandLift)
+              this.material.uniformsNeedUpdate=true
+            }
+          }
+        }
         progress()
         if(performance.now()-start>16){
           await yieldFrame()
@@ -372,17 +399,41 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     mesh.position.copy(point(pos))
     mesh.position.y=.012
   }
-  function compose(ctx){
-    if(ctx.frame.after.demoAttack){
-      // 试招同排对练。按双方实际格距取景，血条、命中文字和点选共享这份投影。
-      const [left,right]=ctx.frame.after.units
-      const span=Math.abs(left.pos%8-right.pos%8)+3
-      const length=Math.min(width/span,height/3)*20.6
+  function compose(ctx,deckPreview,melonPreview,verdictPreview,dragonPreview,teamPreview,boostPreview){
+    if(dragonPreview||boostPreview){
+      const length=(boostPreview?Math.min(width/7.85,height/5.05):Math.min(width/6.35,height/4.2))*20.6
       const m=camera.projectionMatrix
       m.elements[0]=2*length/width
       m.elements[5]=2*length/height
-      m.elements[8]=(left.pos%8+right.pos%8-7)/span
-      m.elements[9]=.12
+      m.elements[8]=(boostPreview?1:2)*length/(width*20.6)
+      m.elements[9]=.18
+      camera.projectionMatrixInverse.copy(m).invert()
+      closeup=true
+      return
+    }
+    if(deckPreview||melonPreview||verdictPreview){
+      // 试招保留两侧队友和瓜籽落点，给举瓜留出上沿。
+      const length=(deckPreview?Math.min(width/5.4,height/4.1):Math.min(width/6.75,height/4.8))*20.6
+      const m=camera.projectionMatrix
+      m.elements[0]=2*length/width
+      m.elements[5]=2*length/height
+      m.elements[8]=0
+      m.elements[9]=.18
+      camera.projectionMatrixInverse.copy(m).invert()
+      closeup=true
+      return
+    }
+    if(teamPreview||ctx.frame.after.demoAttack){
+      // 试招同排对练。按双方实际格距取景，血条、命中文字和点选共享这份投影。
+      const [left,right]=ctx.frame.after.units
+      const retake=teamPreview&&left.id===8&&right.id===32
+      const span=retake?4.42:Math.abs(left.pos%8-right.pos%8)+(teamPreview?2.25:3)
+      const length=Math.min(width/span,height/(teamPreview?2.4:3))*20.6
+      const m=camera.projectionMatrix
+      m.elements[0]=2*length/width
+      m.elements[5]=2*length/height
+      m.elements[8]=(retake?-1:left.pos%8+right.pos%8-7)*(teamPreview?length/(20.6*width):1/span)
+      m.elements[9]=teamPreview?.08+1.53*length/(20.6*height):.12
       camera.projectionMatrixInverse.copy(m).invert()
       closeup=true
       return
@@ -393,7 +444,7 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     }
     view.frame(models,ctx)
   }
-  function draw(ctx,{selected,hover:over}){
+  function draw(ctx,{selected,hover:over,deckPreview,melonPreview,verdictPreview,dragonPreview,teamPreview,boostPreview}){
     // 结拍时以落盘快照为准，清掉最后一击尚未衰减完的位移、投射物和退场残影。
     if(ctx.time>=ctx.duration&&ctx.events.length)ctx={...ctx,events:[]}
     const plan=ctx.phase==='plan'
@@ -405,7 +456,7 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     // 样板战自带一套通用飞球。只替换其出手，保留受击、援护与大招。
     effects.update(ctx.actions.some(a=>a.type==='attack')?
       {...ctx,actions:ctx.actions.filter(a=>a.type!=='attack')}:ctx)
-    compose(ctx)
+    compose(ctx,deckPreview,melonPreview,verdictPreview,dragonPreview,teamPreview,boostPreview)
     shadow.update()
     renderer.render(scene,camera)
     displayed=ctx.units

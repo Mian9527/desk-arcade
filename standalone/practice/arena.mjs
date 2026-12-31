@@ -1,4 +1,5 @@
 import {leaders,heroes,cues,home,bench,standing,bonds,rank} from './roster.mjs'
+import {guardRoster} from './guard-shot.mjs'
 import {esc,face,item,tags,badge,icon,traitHint} from './ui.mjs'
 import {cell,damage} from './table.mjs'
 import {spotlight} from './broadcast.mjs'
@@ -119,7 +120,8 @@ export function arenaFrame(m,previous){
   const newCue=sameBeat&&f.turns.some(t=>t[1]==='cue')&&
     (JSON.stringify(f.turns)!==JSON.stringify(prior.turns)||JSON.stringify(f.fx)!==JSON.stringify(prior.fx))
   const cues=(prior?.cues??2)-Number(newCue)
-  return {...m.team,id:m.id,month:m.round,seq:m.seq,phase:'battle',fight:{...f,cues},rival:f.rival}
+  const guardMembers=guardRoster(f,m.team?.leader,prior&&prior.beat<=f.beat?previous.guardMembers:[])
+  return {...m.team,id:m.id,month:m.round,seq:m.seq,phase:'battle',fight:{...f,cues},rival:f.rival,guardMembers}
 }
 
 // 重开仍使用同一块画布，避免多次建房耗尽图形上下文。
@@ -298,7 +300,7 @@ export function mountArena(root,send,muted=()=>false){
         }})
     }else{
       live?.hide()
-      if(fight&&changed&&!view.paused&&!view.replay&&root.querySelector('#arena'))playEffects(fight,700,muted())
+      if(fight&&changed&&!view.paused&&!view.replay&&root.querySelector('#arena'))playEffects(fight,700,muted(),{guardMembers:frame.guardMembers})
     }
     previous=frame
   }

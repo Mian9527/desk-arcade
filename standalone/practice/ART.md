@@ -1,5 +1,13 @@
 # 球出道 · 美术与音效
 
+马抱锅以[原稿](showcase3d/arena/prints/u3.png)为参考，用 ImageGen 绘制[二星蓝银雷拳装](art/horse-2.webp)和[三星紫金太极甲](art/horse-3.webp)。高星原画直接保留空拳，独立裁出拳套和护腕。左右开弓、闪电五连鞭、接化发、五连复读、接化发球、闪电接化发分别随本人星级显示蓝白闪电和金色八卦。
+
+赛博主唱的一星沿用[原稿](art/u2.webp)。以原稿为参考，用 ImageGen 制作[二星电音工装](art/voice-2.webp)和[三星琴键燕尾礼服](art/voice-3.webp)。高音破场、全麦开大、全麦返场、一键三连和唱跳篮球随主唱星级分别使用跳格电平和琴键双翼。
+
+鸡皇的一星沿用[原始印刷稿](showcase3d/arena/prints/u1.png)。以原稿为参考，用 ImageGen 制作[二星蓝银仪仗装](art/emperor-2.webp)和[三星日冠凤羽甲](art/emperor-3.webp)，保留红鸡冠、白羽、手杖与站姿，给杖顶的动态宝珠留出空位。[鸡皇演出](royal.mjs)分别裁取两套服装的手臂与衣摆，普攻、御鸡出征、全鸡出动及鸡场执法、球里怎么有鸡、鸡不可失共用[银翼与日芒纹章](regalia.mjs)。
+
+篮球练习生的一星沿用[原始印刷稿](showcase3d/player/standee-print.png)。以原稿为参考，用 ImageGen 保留银色中分、背带与运球姿势，制作[二星红色头带和闪电球](art/rookie-2.webp)与[三星金羽战袍和星纹球](art/rookie-3.webp)。[跳投](jump-shot.mjs)按各自的衣袖、裤腿、手套裁切。[特效](rookie.mjs)按球心和起跳位置绘制，四组合拍沿用各自的传球时间。
+
 [独立版主菜单](art/home-qcd.webp)以[原菜单](art/home.png)为参考，保留持球的蛋形吉祥物、追光舞台、鸡群和三个原有按钮的位置，用 ImageGen 局部改成《球出道》。参考图与生成提示词见[主菜单改名](live/ART.md#主菜单改名)。[球场](art/court.png)与[江边外景](art/river.png)沿用已有画稿。
 
 42 名队员与 13 位首领使用原创漫画造型。3D 球场按[立牌索引](live/prints.mjs)读取 55 张透明全身稿，其中 9 张沿用样板战原画，45 张源自漫画图集，另有一张[读谱人矢量稿](art/u54.svg)。Three.js 在场景里添加亚克力边缘、插脚和底座。详细来源、提示词和逐图核对见[正式棋盘印刷稿](live/ART.md)。
@@ -100,9 +108,10 @@ BOTTOM ROW: 9. Neon blue streamer studio seen from the side with ring light, mob
 
 大鹅、鸡群和两次篮球落地为 Sound 生成的独立音效。游戏版用单声道 24 kHz PCM，剪掉前后空白，缩短两次鹅叫和落球之间的间隔，做了短淡入淡出和音量调整。普通攻击与界面反馈仍用 Web Audio 合成。四倍速略过较长的音效，静音关闭全部音效。
 
+- [这条保了](sfx/keep-take.wav) 为金牌场记的中文喊话，使用本机 Microsoft Kangkang 合成并做扩音器滤波。
 - [大鹅](sfx/goose.wav) 用于「鹅来运转」。
 - [鸡群](sfx/chickens.wav) 用于「球里怎么有鸡」「全鸡出动」和孵鸡相关合拍、赛制。
-- [篮球](sfx/basket.wav) 用于「全场起立」和传球相关合拍。
+- [篮球](sfx/basket.wav) 用于「只因铁山靠」和传球相关合拍。
 
 ## 梗大乱斗首页与三级图鉴
 

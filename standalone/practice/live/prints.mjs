@@ -5,7 +5,12 @@ export const sleeves=[
   'M139 205 Q186 194 222 207 Q259 227 265 303 L256 332 Q241 291 193 280 Q156 269 139 205Z'
 ]
 
-// 原稿的两根红羽以金色炮口为旋转中心。左右各取自己的像素。
+// 以原画指节为中心，切出拳头和红色腕甲。
+export const mechFists=[
+  {x:105,y:264,cut:'M80 227 Q96 209 117 225 L125 249 L123 257 L128 265 L120 282 Q104 295 91 281 L86 266 Q71 256 80 227Z'},
+  {x:279,y:264,cut:'M304 227 Q288 209 267 225 L259 249 L261 257 L256 265 L264 282 Q280 295 293 281 L298 266 Q313 256 304 227Z'}
+]
+// 红羽在破壳时展开，普攻收拳时轻震。
 export const wingPods=[
   {x:51,y:212,cut:'M37 219 L42 205 Q53 190 62 201 Q70 209 56 218 L53 222 L58 236 L54 253 L52 274 L43 301 L40 320 L16 345 L9 335 L9 242 L28 237 Z'},
   {x:333,y:212,cut:'M347 219 L342 205 Q331 190 322 201 Q314 209 328 218 L331 222 L326 236 L330 253 L332 274 L341 301 L344 320 L368 345 L375 335 L375 242 L356 237 Z'}
@@ -36,7 +41,14 @@ export const letterCut='M224 102 L306 75 L327 137 L311 145 Q296 118 283 128 Q280
 // 沿两手指尖补回球衣，街球离手时保留原画的手和外轮廓。
 export const jersey='M108 201 Q128 175 162 178 Q196 178 215 201 Q195 191 197 209 L207 217 Q188 212 198 228 L210 236 Q188 230 198 246 L211 253 Q190 252 201 266 L212 267 Q164 321 111 267 L126 266 Q137 252 114 253 L128 247 Q140 230 116 236 L128 228 Q140 212 116 217 L127 209 Q132 191 108 201Z'
 
-export function printPath(id){
+export const printTier=u=>(u.id===0||u.id===1||u.id===2||u.id===3)&&(u.star===2||u.star===3)?u.star:1
+export const printKey=(id,tier)=>tier===1?id:id+':'+tier
+
+export function printPath(id,star=1){
+  if(id===3&&(star===2||star===3))return 'art/horse-'+star+'.webp'
+  if(id===2&&(star===2||star===3))return 'art/voice-'+star+'.webp'
+  if(id===1&&(star===2||star===3))return 'art/emperor-'+star+'.webp'
+  if(id===0&&(star===2||star===3))return 'art/rookie-'+star+'.webp'
   if(id===54)return 'art/u54.svg'
   if(!Number.isInteger(id)||id<0||id>53)throw new RangeError('未知立牌编号')
   if(id===0)return 'showcase3d/player/standee-print.png'
@@ -44,8 +56,8 @@ export function printPath(id){
 }
 
 // 单文件版用资源表中的 Blob URL。网页版相对模块取图，也可从 /practice/ 子路径进入。
-export async function loadPrint(id,urls={},ImageAsset=Image){
-  const path=printPath(id)
+export async function loadPrint(id,urls={},ImageAsset=Image,star=1){
+  const path=printPath(id,star)
   const image=new ImageAsset()
   image.decoding='async'
   image.src=urls[path]??new URL('../'+path,import.meta.url).href

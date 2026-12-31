@@ -23,6 +23,8 @@ function monitor(t){
   const rects=[],labels=[]
   let viewWidth
   const painter=new Proxy({
+    createRadialGradient(){return {addColorStop(){}}},
+    createLinearGradient(){return {addColorStop(){}}},
     clearRect(){rects.length=labels.length=0},
     setTransform(k){this.zoom=k*viewWidth/canvas.width},
     fillRect(x,y,w,h){rects.push({x,y,w,h,color:this.fillStyle,zoom:this.zoom})},

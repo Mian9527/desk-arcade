@@ -1,4 +1,6 @@
+import {melonFlight} from '../../melon-shot.mjs'
 import {basketball} from './dunk.mjs'
+import {activeCasts} from './motion.mjs'
 import {strokes,clamp,ramp,pulse,tau,band} from './strokes.mjs'
 
 const flight=new Set(['egg','ball','slash','steam','bolt','grill','burst'])
@@ -14,7 +16,7 @@ function ammunition(T,root){
   for(const item of balls)item.name='assist-ball'
   for(const item of eggs)item.name='egg-flight'
   const pellets=new T.InstancedMesh(new T.SphereGeometry(1,14,9),
-    new T.MeshPhongMaterial({shininess:50}),36)
+    new T.MeshPhongMaterial({shininess:50}),128)
   pellets.frustumCulled=false
   pellets.name='impact-props'
   pellets.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -29,8 +31,13 @@ function ammunition(T,root){
     for(const m of eggs)m.visible=false
   }
   function launch(isBall,p,u,s){
-    const obj=isBall?balls[usedBalls++]:eggs[usedEggs++]
-    if(!obj)return
+    const pool=isBall?balls:eggs,index=isBall?usedBalls++:usedEggs++
+    // 并发施法时按同屏峰值扩容，复用原有几何与材质。
+    if(index===pool.length){
+      pool.push(pool[0].clone())
+      root.add(pool[index])
+    }
+    const obj=pool[index]
     obj.visible=true
     obj.position.copy(p)
     obj.scale.set(s,s*(isBall?1:1.33),s)
@@ -187,7 +194,7 @@ function badge(brush,p,kind,u){
 }
 
 export function throws(T,arena,root,cells){
-  const brush=strokes(T,root,'fight-traces',1120,7)
+  const brush=strokes(T,root,'fight-traces',4096,7)
   const props=ammunition(T,root)
   const from=new T.Vector3(),to=new T.Vector3(),tip=new T.Vector3(),tail=new T.Vector3()
   const touched=new Set()
@@ -237,67 +244,21 @@ export function throws(T,arena,root,cells){
   }
   function broadcast(a,ctx){
     const t=ctx.time,u=ramp(t,a.release,a.impact),fade=1-ramp(t,a.returnAt,a.finish)
-    const orange=0xff8129,cyan=0x69faff
-    const phone=arena.models.get(a.uid)?.getObjectByName('held-phone')
-    if(phone)phone.getWorldPosition(from)
-    else startAt(a.uid)
-    from.z+=.12
-    const beam=(dest,p,color)=>{
-      tip.lerpVectors(from,dest,p)
-      brush.ray(from,tip.x-from.x,tip.y-from.y,tip.z-from.z,.027,color,.85*fade)
+    const orange=0xff8129
+    const actor=arena.models.get(a.uid)
+    if(actor?.visible){
+      const h=actor.userData.height
+      actor.localToWorld(from.set(0,.635*h,-.08*h))
+    }else startAt(a.uid)
+    to.copy(cells[a.fx[0].to])
+    to.y=.57
+    to.z+=.18
+    for(let i=0;i<3;i++){
+      const q=clamp(u*1.6-i*.3)
+      tip.lerpVectors(from,to,q)
+      sweep(brush,tip,.1+.12*q,.022,(a.side?Math.PI:0)-1.22,2.44,i===1?0xffdc53:orange,fade*(1-q))
     }
-    if(a.phone==='band'){
-      if(t<a.impact)return
-      const travel=ramp(t,a.impact,a.returnAt)
-      sweep(brush,from,.14+travel*.47,.019,0,tau,orange,fade)
-      for(const [uid,v] of ctx.units){
-        const model=arena.models.get(uid)
-        if(v.side!==a.side||!v.hp||!model?.visible)continue
-        to.copy(model.position)
-        to.y+=.43
-        to.z+=.22
-        tip.lerpVectors(from,to,travel)
-        tip.y+=.9*travel*(1-travel)
-        sweep(brush,tip,.126,.026,0,tau,cyan,fade)
-        line(brush,tip,-.062,.117,.062,.117,.047,0x25173c,fade)
-        line(brush,tip,-.032,.117,.032,.117,.016,orange,fade)
-      }
-      return
-    }
-    if(a.phone==='voice'){
-      to.copy(cells[a.fx[0].to])
-      to.y=.57
-      to.z+=.18
-      for(let i=0;i<3;i++){
-        const q=clamp(u*1.6-i*.3)
-        tip.lerpVectors(from,to,q)
-        sweep(brush,tip,.1+.12*q,.022,(a.side?Math.PI:0)-1.22,2.44,i===1?cyan:orange,fade*(1-q))
-      }
-      if(u===1)brush.ring(to,.085,.16+1.36*ramp(t,a.impact,a.finish),.055,orange,fade)
-      return
-    }
-    const tv=a.phone==='screen'
-    if(tv){
-      to.copy(arena.models.get(a.target).position)
-      to.y+=.59
-      to.z+=.16
-      beam(to,clamp(u*3),cyan)
-      from.copy(to)
-    }
-    for(const [i,e] of a.fx.entries()){
-      if(e.type!==(tv?'wind':'melon'))continue
-      to.copy(cells[e.to])
-      to.y=.48
-      to.z+=.22
-      const q=ramp(t,tv?a.release+.04:a.release,a.at[i])
-      if(tv){
-        beam(to,q,orange)
-        sweep(brush,tip,.11+.25*q,.025,0,tau,cyan,fade)
-      }else{
-        sweep(brush,to,.32-.11*q,.017,0,tau,cyan,fade)
-        line(brush,to,-.24,.2-.4*q,.24,.2-.4*q,.018,orange,fade)
-      }
-    }
+    if(u===1)brush.ring(cells[a.fx[0].to],.085,.16+1.36*ramp(t,a.impact,a.finish),.055,orange,fade)
   }
   function ability(a,t,live){
     const direction=a.side?-1:1
@@ -305,8 +266,82 @@ export function throws(T,arena,root,cells){
     let fruit=null,split=0,seeds=0
     for(let i=0;i<a.fx.length;i++){
       const e=a.fx[i],kind=e.type
+      if(live&&a.type==='cast'&&a.moveId===26&&kind==='ball'&&e.source===a.uid)continue
+      if(live&&a.type==='cast'&&a.moveId===28&&kind==='bolt'&&e.source===a.uid)continue
+      if(live&&a.type==='cast'&&a.moveId===13&&e.source===a.uid&&kind==='clock')continue
+      if(live&&a.postpone&&kind==='clock')continue
+      if(live&&a.fx[0].moveId===17&&e.source===a.uid&&(kind==='egg'||kind==='shield'))continue
+      if(a.shadows?.some(p=>p.born===i||p.strike===i))continue
+      if(a.eggBomb&&kind==='egg'&&e.source===a.uid)continue
+      if(live&&a.type==='cast'&&a.moveId===27&&kind==='ball'&&e.source===a.uid)continue
+      if(a.swordVolley&&kind==='ball'&&e.source===a.uid)continue
+      if(live&&a.type==='cast'&&a.id===24&&a.moveId===24&&kind==='ball'&&e.source===a.uid)continue
+      if(a.streetPass&&kind==='ball'&&(e.source===a.target||e.source===a.uid))continue
+      if((a.gateBall||a.boxing)&&kind==='burst'&&e.source===a.target)continue
+      if(a.boost&&e.source===a.uid&&(kind==='steam'||kind==='burst'))continue
+      if((a.dragon||a.blast||a.pecks||a.takes?.length)&&kind==='burst'&&e.source===a.uid)continue
+      if(a.whip&&kind==='bolt'&&e.source===a.uid)continue
+      if(a.taiji==='taiSpring'&&(kind==='heal'||kind==='shield'))continue
+      if(a.keepTake?.includes(e))continue
+      if((a.peonies||a.pecks)&&kind==='heal'&&e.source===a.uid)continue
+      if((a.ward||a.mechFusion)&&kind==='shield'&&e.source===a.uid)continue
+      if(a.storm&&kind==='bolt'&&e.source===a.uid)continue
+      if(a.snap&&kind==='bolt'&&(e.source===a.snap.horse||e.source===a.snap.singer))continue
+      if(a.night&&kind==='grill')continue
+      if(live&&a.type==='cast'&&a.moveId===29&&kind==='wave'&&e.source===a.uid)continue
+      if((a.rhyme||a.deck||a.grill)&&kind==='wave')continue
+      if((a.concert||a.triple)&&kind==='wave'){
+        const u=ramp(t,a.release,a.at[i])
+        brush.ring(cells[e.to],.06,.48-.16*u,.032,0xf481ff,Math.sin(Math.PI*u))
+        continue
+      }
+      if(a.popcorn&&(kind==='egg'||kind==='shield'||kind==='energy')){
+        const u=ramp(t,a.release,a.at[i])
+        brush.ring(cells[e.to],.06,.43-.14*u,.032,0xffc632,Math.sin(Math.PI*u))
+        continue
+      }
+      if(a.penalty&&(kind==='egg'||kind==='stun')){
+        const u=ramp(t,a.release,a.at[i])
+        brush.ring(cells[e.to],.06,.52-.18*u,.034,kind==='egg'?0xffce32:0xff2741,Math.sin(Math.PI*u))
+        continue
+      }
+      if(a.reinforce&&kind==='egg'){
+        const u=ramp(t,a.release,a.at[i])
+        brush.ring(cells[e.to],.06,.43-.13*u,.032,0x52deff,Math.sin(Math.PI*u))
+        continue
+      }
+      if(a.royal&&(kind==='egg'||kind==='shield')){
+        // 金蛋落地前用地面光圈标出空位，破壳时收拢到落点。
+        if(kind==='egg'&&t<a.impact){
+          const u=ramp(t,a.release,a.impact)
+          brush.ring(cells[e.to],.06,.445-.23*u,.024+.024*u,0xffca27,Math.sin(Math.PI*u))
+        }
+        continue
+      }
+      if((a.counter||a.song)&&kind==='ball')continue
+      if(a.ruling&&kind==='egg'){
+        const u=ramp(t,a.release,a.at[i])
+        const glow=Math.sin(Math.PI*u)
+        brush.ring(cells[e.to],.045,.43-.22*u,.03+.026*u,e.target===a.ruling[0]?.target?0x54e4ff:0xffce54,glow)
+        continue
+      }
+      if(a.hatchShot&&(kind==='ball'||kind==='egg'))continue
+      if((a.shoulder||a.alley)&&kind==='ball')continue
       if(a.phone&&(kind==='wind'||kind==='burst'))continue
-      if(live&&kind==='melon'){fruit=cells[e.to];split=a.at[i]}
+      if(live&&(a.market==='share'||a.market==='weigh')&&kind==='melon')continue
+      if(live&&kind==='melon'){
+        fruit=cells[e.to];split=a.at[i]
+        if(a.market==='split'){
+          const u=ramp(t,a.release,split),actor=arena.models.get(a.uid)
+          if(actor&&u>0&&u<1)for(let j=0;j<2;j++)for(let k=0;k<=8;k++){
+            const s=k/8,v=Math.max(0,u-(1-s)*.31)
+            melonFlight(tip,actor,fruit,v,a.side)
+            const w=(j?.01:.036)*s
+            brush.step(k===0,tip.x,tip.y,tip.z,0,w,-w,j?0xffffad:0x83df36,s*.83)
+          }
+          continue
+        }
+      }
       if(live&&kind==='seed'){
         // 「你这瓜保熟吗」先砸瓜再向邻格甩籽；「丰收」则是由队长直接投喂。
         const start=fruit?split:a.release
@@ -320,6 +355,8 @@ export function throws(T,arena,root,cells){
         seeds++
         continue
       }
+      if((a.dash||a.filmCuts)&&kind==='slash'&&e.source===a.uid)continue
+      if(a.parting&&kind==='slash'&&(i===a.parting.first||i===a.parting.second))continue
       if(!flight.has(kind)&&!(live&&special.has(kind)))continue
       if(kind==='burst'&&a.moveId===40||kind==='egg'&&a.moveId===37)continue
       if(touched.has(e.to))continue
@@ -338,7 +375,7 @@ export function throws(T,arena,root,cells){
         if(u>=1)continue
         const color=kind==='clock'?0xce78ff:kind==='wave'?0xf78ee4:0x77fba1
         trail(u,kind==='melon'?.36:.16,.039,color)
-        symbol(brush,tip,kind==='melon'&&a.market!=='weigh'?'whole':kind,u,Math.atan2(.68*(to.y-from.y)-.73*(to.z-from.z),to.x-from.x))
+        symbol(brush,tip,kind==='melon'?'whole':kind,u,Math.atan2(.68*(to.y-from.y)-.73*(to.z-from.z),to.x-from.x))
       }else if(egg||ball){
         if(u>=1)continue
         flightTrail(u,egg)
@@ -428,17 +465,33 @@ export function throws(T,arena,root,cells){
     brush.begin()
     const live=ctx.match.live
     if(!ctx.reduced&&(!live||ctx.time<ctx.duration)){
-      for(const a of ctx.actions){
-        if(a.type==='attack')basic(a,ctx.time)
-        else if(a===ctx.focus&&!a.dunk&&ctx.time>=a.release&&
-          (!live||a.type!=='twist')){
-          if(a.phone)broadcast(a,ctx)
-          ability(a,ctx.time,live)
+      for(const a of ctx.actions)if(a.type==='attack')basic(a,ctx.time)
+      for(const a of activeCasts(ctx)){
+        if(a.phone==='voice'&&ctx.time>=a.release){
+          const light=ramp(ctx.time,a.release,a.impact)*(1-ramp(ctx.time,a.returnAt,a.finish))
+          const beat=Math.sin(Math.PI*ramp(ctx.time,a.rise,a.impact))
+          brush.ring(cells[a.from],.032,.49+.055*beat,.16,0xff7800,.31*light)
+          brush.ring(cells[a.from],.038,.51+.055*beat,.018,0xffcc54,light)
         }
+        if(a.dunk||ctx.time<a.release||live&&a.type==='twist')continue
+        if(a.phone==='voice')broadcast(a,ctx)
+        ability(a,ctx.time,live)
       }
       touched.clear()
       for(let i=ctx.events.length-1;i>=0;i--){
         const e=ctx.events[i]
+        if(live&&e.action?.fx[0]?.moveId===17&&e.source===e.action.uid&&(e.type==='egg'||e.type==='shield'))continue
+        if(e.type==='stun'&&e.action?.type==='cast'&&e.action.moveId===26&&e.source===e.action.uid)continue
+        if(e.type==='stun'&&e.action?.dragon?.stun&&e.target===e.action.dragon.target)continue
+        if((e.action?.gateBall||e.action?.tigerPass||e.action?.boost)&&e.type==='stun')continue
+        if(e.action?.ruling?.[0]?.target===e.target&&e.type==='egg')continue
+        if(e.action?.popcorn&&['egg','shield','energy'].includes(e.type))continue
+        if(e.action?.keepTake&&(e.type==='revive'||e.type==='heal'))continue
+        if(!ctx.reduced&&e.action?.timeDuet&&e.type==='energy')continue
+        if(!ctx.reduced&&e.action?.moveId===22&&e.source===e.action.uid&&['revive','heal','shield'].includes(e.type))continue
+        if((e.action?.peonies||e.action?.pecks||e.action?.taiji==='taiSpring')&&e.type==='heal')continue
+        if((e.action?.tigerPass||e.action?.mechFusion||e.action?.royal||e.action?.ward||e.action?.taiji==='taiSpring')&&e.type==='shield')continue
+        if(e.action?.night&&e.type==='grill')continue
         if(touched.has(e.target))continue
         if(live&&touched.size>=5)break
         if(live&&support.has(e.type)&&!e.action.dunk){
@@ -456,7 +509,8 @@ export function throws(T,arena,root,cells){
         }
         if(!e.damage&&e.type!=='egg'&&e.type!=='shield'&&e.type!=='miss')continue
         touched.add(e.target)
-        burst(e,ctx.time-e.time)
+        if(e.action?.boost&&(e.type==='steam'||e.type==='burst'))continue
+        if(!(e.action?.blast||e.action?.pecks)||e.type!=='burst')burst(e,ctx.time-e.time)
       }
     }
     brush.end()

@@ -19,6 +19,20 @@ test('首页保留单机入口，网页可进好友联机，离线文件标明�
   }
 })
 
+test('有无续局时首页入口均不重复，右上角只放奖章、音乐盒和音量',()=>{
+  const saved=step(start('home-resume',19,'tour'),'pick',0)
+  const actions=html=>Array.from(html.matchAll(/data-act="([^"]+)"/g),m=>m[1])
+  for(const rows of [[],[saved]]){
+    const html=homePage({...ui,rows},'http:',true)
+    const tools=html.match(/<div class="homeTools">[\s\S]*?<\/div>/)
+    assert.ok(tools)
+    assert.deepEqual(actions(tools[0]),['album:4','jukebox','sound'])
+    assert.deepEqual(actions(html.replace(tools[0],'')),[
+      'new','album','skillMap',...rows.map(s=>'resume:'+s.id),'online','records','daily'
+    ])
+  }
+})
+
 test('可选随机大乱斗，开局与继续时都看得到模式',()=>{
   const html=choose(ui)
   assert.match(html,/data-act="mode:brawl"[^>]*aria-pressed="true"[^>]*>.*随机大乱斗.*每月/)

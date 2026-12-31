@@ -7,14 +7,14 @@ import {printPath} from '../live/prints.mjs'
 const index=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 const ui={rows:[],earned:new Set(),mute:true}
 
-test('首页只保留开始练习和图鉴两个海报入口，局内仍有玩法说明',()=>{
+test('首页提供开始练习、图鉴与技能图谱，局内仍有玩法说明',()=>{
   const home=homePage(ui)
   assert.equal(index.match(/<title>(.*?)<\/title>/)?.[1],'球出道')
   assert.match(index,/<h2[^>]*>球出道 · 玩法/)
   assert.match(index,/<link rel="icon" [^>]*href="data:image\//)
   assert.match(index,/<link rel="preload"[^>]*href="art\/home-qcd\.webp"/)
   assert.match(home,/<img [^>]*src="art\/home-qcd\.webp"[^>]*alt="球出道"/)
-  for(const action of ['new','album'])assert.ok(home.includes('data-act="'+action+'"'),action)
+  for(const action of ['new','album','skillMap'])assert.ok(home.includes('data-act="'+action+'"'),action)
   assert.doesNotMatch(home,/data-act="guide"|hot help/)
 })
 
@@ -26,9 +26,9 @@ test('入口加载正式棋盘，玩法说明能查到视图切换、战斗控�
   }
 })
 
-test('海报两个入口的点击区域与高亮描边共用同一组斜角',()=>{
+test('海报三个入口的点击区域与高亮描边共用同一组斜角',()=>{
   const html=homePage(ui)
-  for(const action of ['new','album']){
+  for(const action of ['new','album','skillMap']){
     const tag=html.match(new RegExp('<button [^>]*data-act="'+action+'"[^>]*class="hot [^]*?</button>'))?.[0]
     assert.ok(tag,action)
     const [,width,height]=tag.match(/viewBox="0 0 (\d+) (\d+)"/)

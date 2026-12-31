@@ -5,6 +5,6 @@ import {loadPrint} from './prints.mjs'
 import {createPlayer} from './play.mjs'
 
 export function createLiveView(options={}){
-  const load=id=>loadPrint(id,options.urls)
+  const load=(id,star)=>loadPrint(id,options.urls,Image,star)
   return createPlayer(canvas=>createStage(T,{canvas,load}),createLiveHUD,options)
 }

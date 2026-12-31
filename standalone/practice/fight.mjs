@@ -353,7 +353,7 @@ function hurt(f,a,b,raw,type='hit') {
   }
 }
 
-function bounce(f,u,t,n,power){
+function bounce(f,u,t,n,power,strike=hurt){
   const seen=new Set([t])
   let from=t
   for(let i=0;i<n;i++){
@@ -361,18 +361,18 @@ function bounce(f,u,t,n,power){
     if(!v)break
     seen.add(v)
     const mark=f.fx.length
-    hurt(f,u,v,power(i+1),'ball')
-    f.fx[mark].from=from.pos
+    try{strike(f,u,v,power(i+1),'ball')}
+    finally{f.fx[mark].from=from.pos}
     from=v
   }
 }
 
-function push(f,u,t,steps,power) {
+function push(f,u,t,steps,power,strike=hurt) {
   const dx=Math.sign(x(t.pos)-x(u.pos)),dy=Math.sign(y(t.pos)-y(u.pos))
   for(let i=0;i<steps&&alive(t);i++){
     const to=t.pos+dx+dy*8
     if(!around[t.pos].includes(to)||occupied(f).has(to)){
-      hurt(f,u,t,power,'burst')
+      strike(f,u,t,power,'burst')
       freeze(f,u,t,1)
       break
     }
@@ -396,9 +396,34 @@ function revive(f,u) {
   effect(f,'revive',u,v,v.hp)
   return true
 }
+// 等本次命中的反击、退场连锁和原地复活结算完，再中止外层招式。
+// 仅截断这一招，不能在 hurt 内跳出，否则会漏记对手退场和死亡被动。
+function resolveSkill(f,type,a,b,text,resolve){
+  const done=actionEffects(f,type,a,b,text)
+  const first=a.revived,partner=type==='duet'?b:null,second=partner?.revived
+  function strike(f,source,target,raw,kind){
+    hurt(f,source,target,raw,kind)
+    if(!alive(a)||a.revived!==first||partner&&(!alive(partner)||partner.revived!==second))
+      throw interrupted
+  }
+  const interrupted=Symbol('技能中断')
+  try{
+    resolve(strike)
+    return true
+  }catch(error){
+    if(error!==interrupted)throw error
+    return false
+  }finally{done()}
+}
 function cast(f,u,t,factor) {
+  const moveId=u.moveId??u.id
+  const skill=u.boss!=null?actor(u).skill:heroes[moveId].skill
+  return resolveSkill(f,'skill',u,t,(factor<1?'复读·':'')+skill,
+    strike=>castEffects(f,u,t,factor,moveId,strike))
+}
+function castEffects(f,u,t,factor,moveId,strike) {
   const atk=u.atk*factor*(1+(u.mods.spell||0)/100)
-  const hit=(v,m,type='burst')=>{if(v)hurt(f,u,v,atk*m,type)}
+  const hit=(v,m,type='burst')=>{if(v)strike(f,u,v,atk*m,type)}
   const rivals=near(living(f,1-u.side),u.pos)
   const friends=byHealth(living(f,u.side))
   const weak=friends[0]
@@ -411,9 +436,6 @@ function cast(f,u,t,factor) {
   const back=v=>v.side?x(v.pos)>5:x(v.pos)<2
   const yell=(r,n)=>{u.taunt=f.beat+n;u.tauntRange=r}
   const multi=(v,n,m,type)=>{for(let i=0;i<n&&alive(v);i++)hit(v,m,type)}
-  const moveId=u.moveId??u.id
-  const skill=u.boss!=null?actor(u).skill:heroes[moveId].skill
-  const done=actionEffects(f,'skill',u,t,(factor<1?'复读·':'')+skill)
   if(u.boss==null)f.fx.at(-1).moveId=moveId
   if(u.boss!=null){
     switch(u.boss){
@@ -423,20 +445,20 @@ function cast(f,u,t,factor) {
       case 3:
         for(const v of rivals)hit(v,.8+.58*area(v.pos).length,'wave')
         break
-      case 4: jump(f,u,far);hit(far,1.8,'slash');push(f,u,far,1,atk);break
+      case 4: jump(f,u,far);hit(far,1.8,'slash');push(f,u,far,1,atk,strike);break
       case 5: for(const v of rivals)freeze(f,u,v,1);shield(f,u,u,3*atk);break
       case 6: multi(strongest(rivals.filter(v=>!v.summon))||strongest(rivals),6,.56,'bolt');break
-      case 7: for(const v of area(u.pos,2)){hit(v,1.3,'burst');push(f,u,v,2,atk)}break
+      case 7: for(const v of area(u.pos,2)){hit(v,1.3,'burst');push(f,u,v,2,atk,strike)}break
       case 8: for(const v of rivals)hit(v,1.15,'ball');break
       case 9: hatch(f,u,2,{center:far.pos});hit(far,1.5,'egg');break
       case 10: u.reflectUntil=f.beat+2;yell(8,2);shield(f,u,u,atk*2);break
       case 11: if(!revive(f,u))hit(t,2.4,'clock');break
       case 12: hit(t,1.6,'wave');break
     }
-    return done()
+    return
   }
   switch(moveId){
-    case 0: hit(t,1.45,'ball');bounce(f,u,t,2+(u.mods.bounce||0),()=>atk*1.45);break
+    case 0: hit(t,1.45,'ball');bounce(f,u,t,2+(u.mods.bounce||0),()=>atk*1.45,strike);break
     case 1:
       hatch(f,u,2)
       for(const v of living(f,u.side))if(v.chick)shield(f,u,v,atk*2)
@@ -463,13 +485,16 @@ function cast(f,u,t,factor) {
       break
     }
     case 7: for(const v of friends.slice(0,3))heal(f,u,v,1.8*atk,true);break
-    case 8: hit(t,2);push(f,u,t,2,atk*2);break
+    case 8: hit(t,2);push(f,u,t,2,atk*2,strike);break
     case 9: yell(2,3);shield(f,u,u,5*atk);break
     case 10: for(const v of area(t.pos))hit(v,1.5,'egg');hatch(f,u,1,{center:t.pos});break
     case 11: for(const v of area(u.pos)){hit(v,1.8);heal(f,u,u,atk)}break
     case 12: for(const v of friends)if(!back(v)||v===u)shield(f,u,v,atk*(v===u?5:4));break
     case 13: for(const v of rivals.slice(-2)){hit(v,1.6,'clock');freeze(f,u,v,2)}break
-    case 14: heal(f,u,weak,2.8*atk);weak.stun=0;shield(f,u,u,2*atk);break
+    case 14:
+      // 满血解晕没有 heal 事件，仍须记下当时的目标，不能按拍末血量重新选人。
+      f.fx.at(-1).bath={uid:weak.uid,pos:weak.pos,stunned:!!weak.stun}
+      heal(f,u,weak,2.8*atk);weak.stun=0;shield(f,u,u,2*atk);break
     case 15: for(const v of area(u.pos))multi(v,3,1.1,'wave');break
     case 16: {
       const v=byHealth([...rivals])[0]
@@ -491,14 +516,14 @@ function cast(f,u,t,factor) {
     case 25: hit(t,3+.7*(u.casts-1),'burst');break
     case 26:
       hit(t,1.8,'ball')
-      bounce(f,u,t,5+(u.mods.bounce||0),i=>atk*Math.max(90,180-20*(i-1))/100)
+      bounce(f,u,t,5+(u.mods.bounce||0),i=>atk*Math.max(90,180-20*(i-1))/100,strike)
       if(u.casts===1)for(const v of rivals)freeze(f,u,v,1)
       break
-    case 27: for(const v of area(u.pos)){hit(v,2.1,'ball');push(f,u,v,1,atk)}break
+    case 27: for(const v of area(u.pos)){hit(v,2.1,'ball');push(f,u,v,1,atk,strike)}break
     case 28: for(const v of rivals.filter(v=>back(v)||v===t)){hit(v,1.7,'bolt');gain(v,-35);recordMana(f,v)}break
     case 29: {
       const v=[...rivals].sort((a,b)=>b.hp-a.hp)[0]
-      hurt(f,u,v,2.5*atk+v.max*.12,'wave');break
+      strike(f,u,v,2.5*atk+v.max*.12,'wave');break
     }
     case 30: yell(8,2);shield(f,u,u,u.max*.35);u.overload=true;break
     case 31:
@@ -543,8 +568,7 @@ function cast(f,u,t,factor) {
       const source=bestEnergy(rivals),amount=Math.min(60,source.mp)
       const receiver=other.sort((a,b)=>a.mp-b.mp)[0]||u
       gain(source,-amount)
-      hit(source,1.95,'bolt')
-      recordMana(f,source)
+      try{hit(source,1.95,'bolt')}finally{recordMana(f,source)}
       charge(f,u,receiver,amount)
       break
     }
@@ -561,7 +585,7 @@ function cast(f,u,t,factor) {
       for(let i=0;i<3;i++){
         const v=near(living(f,1-u.side),u.pos)[0]
         if(!v)break
-        hit(v,.8,'steam');push(f,u,v,1,atk*.8)
+        hit(v,.8,'steam');push(f,u,v,1,atk*.8,strike)
       }
       break
     case 41:{
@@ -571,7 +595,6 @@ function cast(f,u,t,factor) {
       break
     }
   }
-  done()
 }
 
 function move(f,u) {
@@ -591,12 +614,12 @@ function move(f,u) {
     f.turns.push([u.uid,'cast',t.uid])
     u.mp=0
     u.casts++
-    cast(f,u,t,1)
-    if(u.mods.hatch)hatch(f,u,u.mods.hatch)
-    if(alive(u)&&exists(f,1-u.side)&&(u.again||(u.mods.repeat&&u.casts%u.mods.repeat===0)||roll(f,u.mods.echo)))
-      cast(f,u,target(f,u),.6)
+    let complete=cast(f,u,t,1)
+    if(complete&&u.mods.hatch)hatch(f,u,u.mods.hatch)
+    if(complete&&exists(f,1-u.side)&&(u.again||(u.mods.repeat&&u.casts%u.mods.repeat===0)||roll(f,u.mods.echo)))
+      complete=cast(f,u,target(f,u),.6)
     u.again=false
-    if(f.bonds[u.side].唱跳>=8&&starter(u,'唱跳'))relay(f,u)
+    if(complete&&f.bonds[u.side].唱跳>=8&&starter(u,'唱跳'))relay(f,u)
     return
   }
   f.turns.push([u.uid,'attack',t.uid])
@@ -612,10 +635,12 @@ function move(f,u) {
 
 function performDuet(f,pair){
   const a=f.units.find(v=>v.uid===pair.first), b=f.units.find(v=>v.uid===pair.second)
-  const side=a.side,enemy=1-side
-  if(!alive(a)||!alive(b)||!exists(f,enemy)){pair.missed=true;return}
+  if(!alive(a)||!alive(b)||!exists(f,1-a.side)){pair.missed=true;return}
   pair.played=true
-  const done=actionEffects(f,'duet',a,b,duets[pair.id].name)
+  resolveSkill(f,'duet',a,b,duets[pair.id].name,strike=>duetEffects(f,pair,a,b,strike))
+}
+function duetEffects(f,pair,a,b,strike){
+  const side=a.side,enemy=1-side
   const team=living(f,side),enemies=near(living(f,enemy),a.pos)
   const power=(a.atk+b.atk)*.5
   const lowest=byHealth([...enemies]), weak=lowest[0], far=enemies.at(-1)
@@ -623,7 +648,7 @@ function performDuet(f,pair){
   const column=u=>side?7-x(u.pos):x(u.pos)
   const rear=enemies.filter(u=>column(u)>=6)
   const energy=(v,n)=>charge(f,a,v,n)
-  const hit=(v,scale,type='ball',from=a)=>{if(v)hurt(f,from,v,scale*power,type)}
+  const hit=(v,scale,type='ball',from=a)=>{if(v)strike(f,from,v,scale*power,type)}
   switch(pair.id){
     case 0:
       effect(f,'ball',b,a,0,'传球')
@@ -641,7 +666,7 @@ function performDuet(f,pair){
       for(let j=0;j<10;j++)hit(target(f,j%2?a:b),.48,'bolt',j%2?a:b)
       break
     case 4:
-      for(const v of rear.length?rear:[far]){hit(v,1,'wind');push(f,a,v,2,power)}
+      for(const v of rear.length?rear:[far]){hit(v,1,'wind');push(f,a,v,2,power,strike)}
       break
     case 5:
       for(const v of enemies.slice(0,2))freeze(f,b,v,1)
@@ -672,7 +697,7 @@ function performDuet(f,pair){
       for(const v of [a,b]){v.mods.thorns=(v.mods.thorns||0)+60;v.taunt=f.beat+1}
       hit(enemies[0],2);break
     case 12:
-      for(const v of lowest.slice(0,3)){hit(v,1.55,'melon',b);push(f,a,v,1,power)}
+      for(const v of lowest.slice(0,3)){hit(v,1.55,'melon',b);push(f,a,v,1,power,strike)}
       break
     case 13:
       for(const v of team){v.again=true;energy(v,20)}
@@ -681,9 +706,13 @@ function performDuet(f,pair){
     case 15:
       for(const v of enemies){freeze(f,a,v,1);gain(v,-30);effect(f,'clock',b,v);recordMana(f,v)}
       break
-    case 16:
-      for(const v of byHealth(team).slice(0,3)){v.stun=0;heal(f,a,v,v.max*.25,true)}
+    case 16:{
+      const guests=byHealth(team).slice(0,3)
+      // 同一人可同时收到治疗与护盾，也可能只解晕。按选中顺序记录，回放无需重选。
+      f.fx.at(-1).eggGuests=guests.map(v=>({uid:v.uid,pos:v.pos,stunned:!!v.stun}))
+      for(const v of guests){v.stun=0;heal(f,a,v,v.max*.25,true)}
       break
+    }
     case 17:
       for(const v of rear.length?rear:[far]){
         for(const other of enemies)if(y(other.pos)===y(v.pos))hit(v,1.25,'wave')
@@ -696,13 +725,13 @@ function performDuet(f,pair){
     case 19:
       for(const v of team)shield(f,a,v,v.max*(v===a||v===b?.30:.15))
       break
-    case 20:hit(far,2.3,'ball',b);bounce(f,a,far,4,()=>power*1.25);break
+    case 20:hit(far,2.3,'ball',b);bounce(f,a,far,4,()=>power*1.25,strike);break
     case 21:
       if(!revive(f,b))for(const v of team)heal(f,a,v,v.max*.15)
       break
     case 22:{
       const area=enemies.filter(v=>distance(b.pos,v.pos)<=2)
-      for(const v of area.length?area:[enemies[0]]){hit(v,1.5,'burst',b);push(f,b,v,2,power*1.2)}
+      for(const v of area.length?area:[enemies[0]]){hit(v,1.5,'burst',b);push(f,b,v,2,power*1.2,strike)}
       break
     }
     case 23:{
@@ -720,7 +749,7 @@ function performDuet(f,pair){
       for(const v of [a,b]){hatch(f,v,1,{copy:true});hit(far,1.45,'slash',v)}
       break
     case 27:
-      for(const v of enemies){gain(v,-30);hit(v,.75,'bolt');recordMana(f,v)}
+      for(const v of enemies){gain(v,-30);try{hit(v,.75,'bolt')}finally{recordMana(f,v)}}
       for(const v of team){energy(v,35);if(tag(v,'机甲'))shield(f,b,v,power*2)}
       break
     case 28:{
@@ -734,7 +763,7 @@ function performDuet(f,pair){
       break
     }
     case 29:
-      hit(enemies[0],2.2,'steam');push(f,a,enemies[0],3,1.75*power)
+      hit(enemies[0],2.2,'steam');push(f,a,enemies[0],3,1.75*power,strike)
       for(const v of team)if(column(v)>=2)v.haste=f.beat+2
       break
     case 30:
@@ -782,11 +811,10 @@ function performDuet(f,pair){
       break
     case 33:{
       const v=strongest(enemies,'atk')
-      hit(v,1.25,'steam');push(f,a,v,2,power);hit(v,2.25,'burst',b);freeze(f,b,v,2)
+      hit(v,1.25,'steam');push(f,a,v,2,power,strike);hit(v,2.25,'burst',b);freeze(f,b,v,2)
       break
     }
   }
-  done()
 }
 function twist(f,id){
   const teams=[living(f,0),living(f,1)]

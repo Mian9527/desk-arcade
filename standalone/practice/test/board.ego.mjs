@@ -156,7 +156,16 @@ export async function season(page,address,mode,leader=0,difficulty=0,talent='nor
   const studio=mode==='studio'
   const floors=challenge?['floors','floor:'+challenge,'applyFloor']:[]
   const picks=Object.entries(bonus).map(([kind,id])=>'bonus:'+kind+':'+id)
-  for(const action of ['new',...(studio?[]:['mode:'+mode]),'leader:'+leader,...(mode==='daily'?[]:['difficulty:'+difficulty]),...floors,...picks,studio?'studio':'start']){
+  const actions=mode==='daily'?[]:['new',...(studio?[]:['mode:'+mode])]
+  if(mode==='daily'){
+    await page.click('[data-act="daily"]')
+    await page.waitForSelector('main [data-act^="leader:"]')
+    const pool=await page.evaluate(()=>Array.from(document.querySelectorAll('main [data-act^="leader:"]'),
+      el=>Number(el.dataset.act.split(':')[1])))
+    check(new Set(pool).size===3,'今日队长名单不完整')
+    if(!pool.includes(leader))leader=pool[0]
+  }
+  for(const action of [...actions,'leader:'+leader,...(mode==='daily'?[]:['difficulty:'+difficulty]),...floors,...picks,studio?'studio':'start']){
     if(action.startsWith('bonus:'))await page.waitForSelector('[data-act="'+action+'"]')
     await page.evaluate(a=>document.querySelector('[data-act="'+a+'"]').click(),action)
     if(action==='new')await page.waitForSelector('.casting')

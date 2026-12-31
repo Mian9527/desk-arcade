@@ -48,6 +48,12 @@ test('篮球和街球的球缝沿皮面向外弯曲，手中和空中都没有�
   t.after(()=>models.dispose())
   for(const [id,flying] of [[0,false],[0,true],[24,true]]){
     const ball=models.get(weapons[id],flying)
+    if(id===24){
+      const rookie=models.get(weapons[0],true)
+      assert.equal(ball.material,rookie.material)
+      for(const name of ['gloss','color'])assert.deepEqual(ball.geometry.attributes[name].array,rookie.geometry.attributes[name].array)
+      assert.ok(Math.abs(new T.Box3().setFromObject(ball).max.x-.272)<.01)
+    }
     const r=new T.Box3().setFromObject(ball).max.x
     const seam=(x,y)=>{
       const hit=front(ball,x*r,y*r)
