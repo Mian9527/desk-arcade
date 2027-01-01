@@ -68,3 +68,28 @@ test('重开隔离，持久化逐步还原不调用电脑或随机数，拒绝�
   }finally{Rail.run=fn}
  }
 })
+test('教学关实际竞股、夺权、转卖和快线，错答不前进，整局独立可回放',()=>{
+ const normal=RailLog.start(310,1),baseline=JSON.stringify(normal)
+ let log=RailLog.lesson()
+ const inputs=[{0:3},4,{c:1,p:15},{0:9},true,{c:1,p:23},{1:13},1,{}, {sell:{c:0,p:5}},{1:11},true]
+ for(const [j,input] of inputs.entries()){
+  const prior=JSON.stringify(log)
+  assert.throws(()=>RailLog.act(log,{0:-1}))
+  assert.equal(JSON.stringify(log),prior)
+  if(j===1)assert.throws(()=>RailLog.act(log,36))
+  if(j===7)assert.throws(()=>RailLog.act(log,0))
+  RailLog.act(log,input)
+  log=JSON.parse(JSON.stringify(log))
+  const s=RailLog.read(log).state
+  if(j===0)assert.equal(s.dividend[0],4)
+  if(j===5){assert.equal(s.boss[1],0);assert.equal(s.boss[0],2);assert.deepEqual(s.bids[1].map(b=>b.bid),[23,21])}
+  if(j===9)assert.ok(s.deals.some(d=>d.join()==='0,0,1,11'))
+  if(j===10)assert.ok(s.fast[1]&(1<<11))
+ }
+ assert.equal(log.result.reason,'教学完成')
+ assert.deepEqual(log.result.winners,[])
+ assert.equal(log.result.scores[0],98)
+ assert.equal(RailLog.frames(log).length,13)
+ assert.equal(JSON.stringify(normal),baseline)
+ assert.throws(()=>RailLog.act(log,true))
+})

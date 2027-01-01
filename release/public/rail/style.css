@@ -47,3 +47,15 @@ body.rail .panel table{font-size:.96em}
 body.rail #detail{padding:1.2em}body.rail #guide{--guide-surface:#0e2a31}
 @media(max-width:900px){body.rail #home .menu{max-height:none}body.rail #home .cover{max-height:32dvh}body.rail #top{padding:10px 8px}body.rail #top button{padding:6px 10px}}
 @media(max-width:620px){body.rail #play header.hud{padding-left:50px}body.rail #play header.hud .brand{display:none}html[data-cabinet=rail] [data-launch-scene]::before{background-position:48% center!important}}
+.coach{padding:.75em 1em;background:#123d40;color:#fff6df;border-left:5px solid #e4a449;border-radius:.6em}
+.coach h3{font-size:1.28em;color:#ffda87}
+.paper .coach small{color:#bde1d6;letter-spacing:.08em}
+.coach p{color:#fff6df;font-size:.94em;margin-top:.25em}
+.coach progress{accent-color:#ffc562;display:block;width:100%;height:.5em;margin-top:.55em}
+.paper:has(.coach){gap:.55em}
+.paper:has(.coach) .opt{padding:.4em .6em}
+.paper:has(.coach) .actions{gap:.5em}
+.paper:has(.coach) .actions button{white-space:nowrap}
+.paper:has(.coach) .actions button[data-do^="answer"]{padding:.6em .3em}
+.paper [role=status]{color:#982e19}
+@media(max-width:840px){.paper:has(.coach) .actions{margin-top:.25em}.paper:has(.coach) .opt{min-height:44px}}
