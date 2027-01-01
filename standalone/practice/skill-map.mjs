@@ -1,3 +1,4 @@
+import { cueSheet, cueStyle } from './icon-atlas.mjs'
 import { skillData } from './skill-data.mjs'
 import { imageURL } from './ui.mjs'
 
@@ -37,7 +38,7 @@ export function openSkillMap() {
       ? '<i class="i' +
           paths.indexOf(p) +
           '" style="' +
-          (s > 1
+          (p === cueSheet ? cueStyle(k) : s > 1
             ? 'background-size:' +
               s * 100 +
               '% ' +

@@ -1,4 +1,4 @@
-import {iconFrame} from './icon-atlas.mjs'
+import {iconFrame,cueSheet,cueSlot,cueStyle} from './icon-atlas.mjs'
 import {ranks,aliases,parallel,groups,openingBar} from './gallery.mjs'
 import {traits, colors, heroes, leaders, buddies, cues, modes, sheets, traitText, eightText, daySeed,dailyPlan} from './roster.mjs'
 import {dailyRank,dailyTickets} from './archive.mjs'
@@ -51,6 +51,11 @@ export function imageURL(path){
   return typeof localArt==='undefined'?path:localArt[path]
 }
 const newLooks=new Set([1,3,7,8,17,18,37,38,39,40,41,54])
+export function cueIcon(id,large=false){
+  const slot=cueSlot(id)
+  if(slot<0)return ''
+  return '<i aria-hidden="true" class="cueArt'+(large?' face':'')+'" style="background-image:url('+imageURL(cueSheet)+');'+cueStyle(slot)+'"></i>'
+}
 export function face(id,cls='',star=1){
   if((id===2||id===3||id===5||id===6||id===7||id===8||id===9||id===10||id===11)&&(star===2||star===3))return `<span aria-hidden="true" class="face" style="background:transparent url(${imageURL(printPath(id,star))}) center/contain no-repeat"></span>`
   if(id===0&&cls==='shooter')return `<span aria-hidden="true" class="face shooter" style="background:none"><img data-shooter data-tier="${star}" src="${imageURL(printPath(0,star))}" style="width:100%;height:100%;object-fit:contain" alt=""></span>`
@@ -203,7 +208,7 @@ export function dailyStage(ui,replay){
       <article class="dailySkill paper">
         <section>${replay?'':btn('sample:'+id,icon('play')+'试招','trySkill')}
           <h3>${h.name}　${tags(h)}</h3><b>${h.skill}</b><p>${h.desc}</p></section>
-        <section><b>救场 · ${cues[id][0]}</b><p>${cues[id][1]}</p></section>
+        <section><b>${cueIcon(id)}救场 · ${cues[id][0]}</b><p>${cues[id][1]}</p></section>
       </article>
       <div class="dailyStart">${face(buddy.id)}<span>搭档 · ${buddy.name}</span>
         ${replay?'':btn('start',icon('play')+(ranks.length?'再战今日舞台':'挑战今日舞台'),'primary lime')}
@@ -227,7 +232,7 @@ export function choose(ui){
       <article class="profile paper">
         ${face(h.id)}
         <div>${btn('sample:'+h.id,icon('play')+'试招','trySkill',{tip:'试招 · '+h.skill})}<h2>${h.name}</h2><div>${tags(h)}</div><strong>${h.skill}</strong><p>${h.desc}</p></div>
-        <section>${icon('bolt')}救场 · ${cues[h.id][0]}<p>${cues[h.id][1]}</p></section>
+        <section>${cueIcon(h.id)}救场 · ${cues[h.id][0]}<p>${cues[h.id][1]}</p></section>
       </article>
       <div class="launch">${btn('start',icon('play')+(ui.rematch?'挑战同赛程':'带队上场'),'lime primary')}
         ${ui.rematch?'':btn('studio','自由排练 <small>8 人</small>','primary rehearse',{tip:'自由排练 · 直接上场八人，可换队员、首领和赛制'})}</div>
@@ -244,7 +249,7 @@ export function samplePanel(take,arena,loop=true,rate=1){
   const {id,kind,pairId,title,desc}=take
   const attack=btn('tryAttack',face(owners[id].face)+'<span><small>普攻</small>'+weapons[id].name+'</span>','tryMove',{pressed:kind==='attack'})
   const skill=heroes[id]?btn('trySkill',face(id)+'<span><small>绝招</small>'+heroes[id].skill+'</span>','tryMove',{pressed:kind==='skill'}):''
-  const cue=cues[id]?btn('tryCue',icon('bolt')+'<span><small>救场</small>'+cues[id][0]+'</span>','tryMove',{pressed:kind==='cue'}):''
+  const cue=cues[id]?btn('tryCue',cueIcon(id,true)+'<span><small>救场</small>'+cues[id][0]+'</span>','tryMove',{pressed:kind==='cue'}):''
   const pairs=partners(id).map(pair=>btn('tryDuo:'+pair.id,face(pair.other)
     +'<span><small>合拍 · '+heroes[pair.other].name+'</small>'+pair.name+'</span>',
     'tryMove',{pressed:kind==='duet'&&pairId===pair.id})).join('')

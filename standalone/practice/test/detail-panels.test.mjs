@@ -19,10 +19,10 @@ test('排行小头像用原图采样，鸡皇沿用立牌，篮球练习生取�
 
 test('单文件的救场、战报出手与命中头像都使用本地原图，回看保留战报并隐藏救场',t=>{
   const s=rehearsal()
-  globalThis.localArt={'showcase3d/arena/prints/u1.png':'blob:leader','art/cast.webp':'blob:cast'}
+  globalThis.localArt={'art/cues.png':'blob:cue','showcase3d/arena/prints/u1.png':'blob:leader','art/cast.webp':'blob:cast'}
   t.after(()=>{delete globalThis.localArt})
   const live=table(s,{view:'3d'})
-  assert.match(live.match(/data-act="cue".*?<\/button>/)?.[0]||'',/<img [^>]*src="blob:leader".*3 拍后就绪/)
+  assert.match(live.match(/data-act="cue".*?<\/button>/)?.[0]||'',/class="cueArt face".*blob:cue.*3 拍后就绪/)
   const hit=step(step(step(step(start('game',23,'studio'),'pick',0),'eight','球场'),'fight'),'tick')
   const news=fightNews(hit)
   assert.match(news,/<h4><span [^>]*><img alt=""/)

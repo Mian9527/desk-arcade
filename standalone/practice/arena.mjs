@@ -1,6 +1,6 @@
 import {leaders,heroes,cues,home,bench,standing,bonds,rank} from './roster.mjs'
 import {guardRoster} from './guard-shot.mjs'
-import {esc,face,item,tags,badge,icon,traitHint} from './ui.mjs'
+import {esc,face,cueIcon,item,tags,badge,icon,traitHint} from './ui.mjs'
 import {cell,damage} from './table.mjs'
 import {spotlight} from './broadcast.mjs'
 import {sound,playEffects,clearEffects} from './fx.mjs'
@@ -16,7 +16,7 @@ function button(act,body,cls='',disabled=false,title=''){
 function captains(locked,countdown){
   return `<div class="netPick"><h2>选择队长 ${countdown}</h2><div>${leaders.map(id=>{
     const h=heroes[id],[name,text]=cues[id]
-    return button('captain:'+id,face(id,'performer')+`<strong>${h.name}</strong><span>${tags(h)}</span><b>Q · ${name}</b>`,'minor',locked,text)
+    return button('captain:'+id,face(id,'performer')+`<strong>${h.name}</strong><span>${tags(h)}</span><b>${cueIcon(id)}Q · ${name}</b>`,'minor',locked,text)
   }).join('')}</div></div>`
 }
 
@@ -100,7 +100,7 @@ function fightScreen(m,s,me,ui,view){
   const [name,hint]=cues[me.leader]||[]
   const active=m.players.filter(p=>!p.rank)
   const vote=active.filter(p=>view.players.some(v=>v.seat===p.seat&&v.skip)).length+'/'+active.length
-  const cue=button('cue',!f.cues?'已救场':f.beat<3?'第 3 拍可救场':'Q · '+name,'lime',locked||!mayCue(f,me),hint)
+  const cue=button('cue',cueIcon(me.leader)+(!f.cues?'已救场':f.beat<3?'第 3 拍可救场':'Q · '+name),'lime',locked||!mayCue(f,me),hint)
   const controls=done?`<h2>${esc(m.reason)}</h2>`:view.replay?'本轮回放':
     (me.rank?'观战中':cue)+button('skip',(skip?'已同意跳过 ':'全员跳过 ')+vote,'minor',locked||skip||me.rank)
   return `<div class="netGrid netShow">

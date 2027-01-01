@@ -1,3 +1,4 @@
+import { cueSheet, cueSlot } from './icon-atlas.mjs'
 import {
   heroes as H,
   leaders as L,
@@ -74,7 +75,7 @@ export function skillData() {
     link(a, 's' + j, '原生绝招')
     if (C[j]) {
       let [q, d] = C[j]
-      add('q' + j, 2, q, d, face(j), n + '担任队长 · 第 3 拍起按 Q')
+      add('q' + j, 2, q, d, [img(cueSheet), 3, cueSlot(j)], n + '担任队长 · 第 3 拍起按 Q')
       link(a, 'q' + j, '队长救场')
       link('cue', 'q' + j, '救场规则')
     }

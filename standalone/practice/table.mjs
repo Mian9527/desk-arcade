@@ -13,7 +13,7 @@ import { endingScene } from './challenge-ui.mjs'
 import { roomFor, refund, step, canScout, scoutCost } from './rules.mjs'
 import { bands } from './studio.mjs'
 import { dailyRank, dailyTickets } from './archive.mjs'
-import { btn, esc, face, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
+import { btn, esc, face, cueIcon, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
 
 const coins=n=>icon('coin')+n
 const bar=(n,cls='')=>`<span class="meter ${cls}"><i style="width:${Math.min(100,n)}%"></i></span>`
@@ -307,7 +307,7 @@ function fightControls(s,ui) {
     ui.cueUsed?'本拍已按下':left?left+' 拍后就绪':''
   const label=ui.paused?'继续':'暂停'
   return `<section class="cuebar">
-    ${btn('cue',face(s.leader,'panelFace')+'<span><b>'+title+'</b><small>'+(status||text)+'</small></span>','cue',{off:!!status,tip:'Q 救场 · '+title+' · '+text})}
+    ${btn('cue',cueIcon(s.leader,true)+'<span><b>'+title+'</b><small>'+(status||text)+'</small></span>','cue',{off:!!status,tip:'Q 救场 · '+title+' · '+text})}
     ${btn('hold',icon(ui.paused?'play':'pause')+label,'hold',{tip:label+'战斗 · 空格'})}
     ${btn('oneBeat','下一拍','stepBtn',{off:ui.finishing,tip:'暂停并播放下一拍'})}
     ${btn('speed',ui.speed+'×','speed',{tip:'当前 '+ui.speed+' 倍速，点击切换'})}

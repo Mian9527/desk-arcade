@@ -26,6 +26,9 @@ test('技能图谱覆盖游戏名录、合拍双方、装备属性与离线素�
     gear.length,
     Object.keys(perks).length,
   ])
+  leaders.forEach((id, slot) => {
+    assert.deepEqual(nodes['q' + id].i, ['art/cues.png', 3, slot])
+  })
   const links = new Set(edges.map(([a, b]) => a + '>' + b))
   assert.equal(links.size, edges.length)
   for (const [a, b] of edges) assert.ok(nodes[a] && nodes[b], a + '>' + b)
