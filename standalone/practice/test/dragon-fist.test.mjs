@@ -6,6 +6,7 @@ import {sample} from '../showcase.mjs'
 import {createLiveScore} from '../live/score.mjs'
 import {createStage} from '../live/stage.mjs'
 import {createLiveHUD} from '../live/hud.mjs'
+import {blastScene} from '../stunt-blast.mjs'
 import {drawBeat} from '../bursts.mjs'
 import {effectPlan} from '../effects.mjs'
 
@@ -104,6 +105,21 @@ test('加点特效按敌方逐人引爆，撞人和撞墙各有独立伤害，�
     }
     assert.ok(!effectPlan(after.fight,'quiet').main.blast)
     assert.equal(JSON.stringify(after),log)
+  }
+})
+
+test('橙龙升星爆破与眩晕星同帧绘制，火焰和玉鳞不串色',()=>{
+  for(const star of [1,2,3]){
+    const colors=new Set()
+    const c=new Proxy({globalAlpha:1},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{
+      if(k==='fillStyle')colors.add(v)
+      o[k]=v
+      return true
+    }})
+    const p={x:210,y:140}
+    blastScene(c,{q:.57,foot:{x:80,y:100},z:70,star,beats:[{p,end:.5,crash:true,stun:true,head:{x:210,y:62}}]})
+    assert.equal(colors.has('#e71b27'),star===2)
+    assert.equal(colors.has('#20ffe1'),star===3)
   }
 })
 

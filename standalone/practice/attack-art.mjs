@@ -1,3 +1,4 @@
+import {ironPose} from './double-iron.mjs'
 import {starPose,orbitLight} from './orbit-shot.mjs'
 import {hookPose} from './beat-hook.mjs'
 import {flake} from './royal.mjs'
@@ -65,13 +66,52 @@ export function kettleFrame(image,i){
   return canvas
 }
 
-// 沿原画斜金环加速绕行一周，从上沿离环。
-export function cometPose(q,dir){
-  const u=clamp(q/.44),phase=tau*(.36*u+.64*u*u)*dir-Math.PI/2
-  const x=.33*Math.cos(phase),y=.067*Math.sin(phase)
-  const travel=clamp((q-.44)/.56)
-  return {x:.95*x+.312*y,y:-.312*x+.95*y,phase,travel,
-    radius:ease(q/.09)*(.036+.047*ease((q-.34)/.26)),arc:.12*Math.sin(Math.PI*travel)}
+// 所有偏移相对头盔金环中心，纵坐标向下。命中后金环沿原路回收。
+export function cometPose(q,dir,rest=0){
+  const open=ease(q/.29)*(1-ease((rest-.13)/.73)),fuse=ease((q-.38)/.18)
+  const lift=.155*ease(q/.36)*(1-ease((rest-.18)/.75))
+  const phase=dir*tau*(q*2.1+q*q*3.6)
+  const x=dir*.31*open,y=-.275*open,rx=.339+.19*open,ry=.071+.083*open
+  const planets=[]
+  if(fuse<1)for(let i=0;i<3;i++){
+    const a=phase+i*tau/3,u=rx*Math.cos(a),v=ry*Math.sin(a)
+    planets.push({x:x+(.95*u+.312*v)*(1-fuse),y:y+(-.312*u+.95*v)*(1-fuse),
+      radius:[.083,.063,.046][i]*ease(q/.16)*(1-.8*fuse)})
+  }
+  const travel=clamp((q-.61)/.39)**1.45
+  return {open,lift,phase,x,y,rx,ry,planets,travel,arc:.115*Math.sin(Math.PI*travel),
+    radius:.151*ease((q-.52)/.08),nod:beat(q,.53,.77)}
+}
+
+// 只重绘金环遮住的头盔上半部，保留抱臂、披风和原画下半张脸。
+export function cometPrint(c,image,f){
+  c.save()
+  c.setTransform(c.canvas.width/320,0,0,c.canvas.height/424,0,0)
+  c.clearRect(0,0,320,424)
+  c.drawImage(image,0,185,320,239,0,185,320,239)
+  c.translate(0,11*f.nod)
+  c.save()
+  c.beginPath();c.ellipse(163,111,103,102,0,0,tau);c.clip()
+  c.drawImage(image,0,0,320,192,0,0,320,192)
+  c.save()
+  c.beginPath();c.moveTo(50,74);c.lineTo(275,3);c.lineTo(275,69);c.lineTo(50,141);c.closePath();c.clip()
+  const glass=c.createRadialGradient(143,63,8,160,110,104)
+  for(const [u,color] of [[0,'#617cfe'],[.76,'#172e93'],[.92,'#111963'],[.98,'#cadbff'],[1,'#130d3b']])glass.addColorStop(u,color)
+  c.fillStyle=glass;c.fillRect(0,0,320,180)
+  const face=c.createRadialGradient(146,89,5,163,120,70)
+  face.addColorStop(0,'#fff5ec');face.addColorStop(.7,'#d9cde1');face.addColorStop(1,'#9884b1')
+  c.beginPath();c.ellipse(163,132,69,66,0,0,tau);c.fillStyle=face;c.fill()
+  c.lineWidth=4;c.strokeStyle='#22173c';c.stroke()
+  c.restore()
+  c.globalAlpha=f.open
+  c.shadowColor='#a600ff';c.shadowBlur=19
+  for(const side of [-1,1]){
+    c.save();c.translate(163+side*32,142);c.rotate(-side*.57)
+    c.beginPath();c.ellipse(0,0,24,7,0,0,tau);c.fillStyle='#ac36ff';c.fill()
+    c.beginPath();c.ellipse(0,0,19,3.6,0,0,tau);c.fillStyle='#fff1ff';c.fill()
+    c.restore()
+  }
+  c.restore();c.restore()
 }
 // 先到目标上方再下落，收网后向上回弹。闪避直接越过头顶。
 export function rimPose(q,rest,miss){
@@ -91,6 +131,41 @@ export function peck(q,r){
   return {load,thrust,flap:.29*load+.12*thrust,
     lean:-.16*load+.47*thrust-.076*tremor,
     lift:.18*thrust+.022*tremor}
+}
+
+export function bootTuck(q){
+  return ease((q-.2)/.21)*(1-ease((q-.51)/.16))
+}
+
+// u52 原画为 412 × 439。沿裙甲与拳套内缘分出两腿，以髋部为轴收腿。
+export function bootPaint(c,image){
+  const body=new Path2D()
+  body.rect(0,0,412,439)
+  const legs=[-1,1].map(side=>{
+    const outline=new Path2D(),x=u=>206+side*u
+    outline.moveTo(x(101),289)
+    for(const [u,v] of [[82,274],[35,263],[29,311],[0,349],[0,439],[206,439],
+      [206,336],[132,336],[113,316],[108,304]])outline.lineTo(x(u),v)
+    outline.closePath()
+    body.addPath(outline)
+    return {side,outline,hip:x(55)}
+  })
+  return (_,tuck)=>{
+    c.clearRect(0,0,412,439)
+    for(const {side,outline,hip} of legs){
+      c.save()
+      c.translate(hip,278-15*tuck)
+      c.rotate(side*.31*tuck)
+      c.translate(-hip,-278)
+      c.clip(outline)
+      c.drawImage(image,0,0,412,439)
+      c.restore()
+    }
+    c.save()
+    c.clip(body,'evenodd')
+    c.drawImage(image,0,0,412,439)
+    c.restore()
+  }
 }
 
 export function gesture(shape,q,rest){
@@ -160,8 +235,8 @@ export function gesture(shape,q,rest){
       return [0,0,-.18*load+.205*sing-.035*beat(rest,0,.63),.09*load]
     }
     case 'buckle':{
-      const {load,reach}=bucklePose(q,rest)
-      return [0,0,.135*reach-.092*load,.23*(reach-load)]
+      const {load,reach,recoil}=bucklePose(q,rest)
+      return [0,0,.14*reach-.12*load-.24*recoil,.17*(reach-load)-.1*recoil,.105*load]
     }
     case 'pan':{
       const {load,throwing}=bentoMotion(q)
@@ -173,7 +248,10 @@ export function gesture(shape,q,rest){
       const draw=beat(q,0,.58),punch=ease((q-.46)/.32)*(1-ease(rest/.69))
       return [.16*punch-.06*draw,.035*swing,.23*punch-.12*draw,.37*(draw-punch)]
     }
-    case 'rocket':return [0,0,-.125*beat(q,0,.4)+.17*beat(q,.31,.81),.09*wind]
+    case 'rocket':{
+      const f=cometPose(q,1,rest)
+      return [0,f.lift,-.09*beat(q,0,.56)+.18*f.nod,0]
+    }
     case 'scoop':return [0,-.096*beat(q,0,.33)+.128*beat(q,.33,.73),.036*wind,0]
     case 'sickle':{
       const crouch=ease(q/.29)*(1-ease((q-.29)/.23))
@@ -193,8 +271,12 @@ export function gesture(shape,q,rest){
       return [0,0,tilt-.115*beat(q,0,.49)-.088*beat(rest,.14,.77),0]
     }
     case 'pear':{
-      const pull=ease(q/.38)*(1-ease((q-.45)/.36))
-      return [.12*hit-.06*pull,0,.24*hit-.21*pull,.11*(hit-pull)]
+      const jump=clamp((q-.27)/.73),back=clamp((rest-.22)/.70)
+      const land=ease((q-.74)/.26)*(1-ease(rest/.51))
+      const travel=ease(jump)*(1-ease(back))
+      const lift=.58*4*jump*(1-jump)+.26*4*back*(1-back)
+      const crouch=.17*beat(q,0,.34)+.105*land+.058*beat(rest,.84,1)
+      return [travel,lift,.24*land-.095*beat(q,.26,.8),0,crouch]
     }
     case 'whistle':{
       const inhale=ease(q/.27)*(1-ease((q-.27)/.16))
@@ -227,9 +309,9 @@ export function gesture(shape,q,rest){
     }
     case 'key':return [.12*snap,.075*wind-.056*snap,.23*snap,.15*shake]
     case 'weight':{
-      const load=beat(q,0,.23),air=clamp((q-.21)/.46)
-      const land=beat(q,.67,.96)
-      return [0,1.52*air*(1-air),.12*load-.045*Math.sin(Math.PI*air)+.09*land,0,load+.85*land]
+      const load=beat(q,0,.21),air=clamp((q-.21)/.46)
+      const land=beat(q,.67,.96),lift=air<.6?1-(1-air/.6)**2:1-((air-.6)/.4)**2
+      return [0,.83*lift,.18*load-.06*bootTuck(q)+.14*land,0,1.3*load+1.2*land]
     }
     case 'mirror':return [0,0,.039*beat(q,.47,.83)-.025*beat(q,.28,.55),0]
     case 'bulldozer':{
@@ -237,8 +319,8 @@ export function gesture(shape,q,rest){
       return [0,0,.105*press-.064*lift,0]
     }
     case 'barbell':{
-      const {load,drive,sweep,follow}=coachSwing(q,rest)
-      return [drive-.052*load,0,.155*sweep-.13*load,.32*sweep+.21*follow-.53*load,.115*load]
+      const p=ironPose(q,rest)
+      return [0,0,p.lean,.12*p.throwOut]
     }
     case 'stamp':return [.08*snap,.04*swing,.18*wind-.21*snap,.34*wind]
     case 'tuningFork':return [.04*snap,0,.105*snap,.07*wind,.21*beat(q,0,.53)]
@@ -256,90 +338,6 @@ export function gesture(shape,q,rest){
 }
 
 // 400×424 原稿。拳头与护腕一起移动，金色拳影沿两条弧线在同一帧相交。
-export function coachSwing(q,r){
-  return {
-    load:ease(q/.4)*(1-ease((q-.49)/.36)),
-    drive:ease((q-.46)/.47)*(1-ease((r-.21)/.73)),
-    sweep:ease((q-.625)/.375)*(1-ease((r-.22)/.64)),
-    follow:ease(r/.18)*(1-ease((r-.18)/.46))
-  }
-}
-
-const coaches=new WeakMap()
-export function coachArt(image){
-  if(!image?.naturalWidth)return
-  if(coaches.has(image))return coaches.get(image)
-  const left=new Path2D('M0 150H73L105 188L94 196Q113 201 109 219L125 251Q145 242 149 267Q151 298 110 310L94 329H0Z')
-  const right=new Path2D('M370 150H297L265 188L276 196Q257 201 261 219L245 251Q225 242 221 267Q219 298 260 310L276 329H370Z')
-  function layer(mask){
-    const canvas=document.createElement('canvas')
-    canvas.width=370;canvas.height=435
-    const c=canvas.getContext('2d')
-    if(mask)c.clip(mask)
-    c.drawImage(image,0,0,370,435)
-    if(!mask){
-      c.globalCompositeOperation='destination-out'
-      c.fill(left);c.fill(right)
-      c.globalCompositeOperation='destination-over'
-      c.fillStyle='#163778';c.strokeStyle='#1d1422';c.lineWidth=5
-      c.beginPath();c.roundRect(100,224,170,80,23);c.fill();c.stroke()
-    }
-    return canvas
-  }
-  const art={body:layer(),arms:[layer(left),layer(right)]}
-  coaches.set(image,art)
-  return art
-}
-
-export function coachStrike(c,art,at,target,q,r,z,miss,dir){
-  if(!art||!target||!z)return
-  const {load,sweep,follow}=coachSwing(q,r),s=z/435
-  // 双手只绕肩摆动。对手的距离只影响踏步和弧光，不改变手臂长度。
-  const arc=Math.sin(Math.PI*sweep)
-  for(const side of [-dir,dir]){
-    const front=side===dir,px=185+side*97
-    const hand=at(side*97/435+dir*(front?.078*sweep-.126*load:.117*sweep-.04*load),
-      1-235/435+(front?.006*sweep-.06*load-.065*arc+.035*follow:.056*load+.046*sweep))
-    if(!hand)continue
-    c.save()
-    c.translate(hand.x,hand.y)
-    c.rotate(dir*(front?.53*load+.77*sweep+.28*follow:.28*load-.42*sweep))
-    const zoom=1+(front?.18:.035)*sweep
-    c.scale(zoom,zoom)
-    c.drawImage(art.arms[side>0?1:0],-px*s,-235*s,370*s,z)
-    c.restore()
-    if(!front||q<.625||r>=.6)continue
-    const tipX=hand.x+(target.x-hand.x)*sweep
-    const tipY=hand.y+(target.y-hand.y+(miss?.39*z:0))*sweep
-    c.save()
-    c.translate(tipX,tipY);c.scale(dir*z,z)
-    c.globalAlpha*=ease((q-.625)/.23)*(1-ease(r/.6))
-    const span=.2+.88*sweep
-    for(const [color,w] of [['#8dff324d',.18],['#b3ff21',.088],['#ffffd7',.033]]){
-      c.fillStyle=color
-      c.beginPath();c.moveTo(-span,.044)
-      c.bezierCurveTo(-.84*span,.35+w,-.19*span,.26+w,.026,-.04)
-      c.bezierCurveTo(-.19*span,.26-w*.43,-.84*span,.35-w*.26,-span,.044)
-      c.fill()
-    }
-    c.restore()
-  }
-  if(miss||q<1||r>=.66)return
-  c.save()
-  c.translate(target.x,target.y)
-  c.globalAlpha*=1-ease(r/.66)
-  const d=z*(.092+.38*Math.sqrt(r))
-  c.strokeStyle='#c1ff42';c.lineWidth=.022*z
-  c.beginPath();c.ellipse(0,0,d*.69,d,dir*.26,0,tau);c.stroke()
-  for(let i=0;i<9;i++){
-    c.rotate(tau/9)
-    c.fillStyle=i%2?'#ecffb0':'#b1f928'
-    c.beginPath();c.moveTo(d*.58,-.018*z);c.lineTo(d+(i%3===0?.19:.1)*z,0)
-    c.lineTo(d*.6,.022*z);c.fill()
-  }
-  c.restore()
-}
-
 export function gatePose(q,r){
   const load=ease(q/.32)*(1-ease((q-.37)/.22))
   const drive=ease((q-.38)/.32)*(1-ease((r-.08)/.92))
@@ -715,43 +713,89 @@ export function accent(c,w,origin,target,q,rest,size,miss,shot){
       case 'weight':{
         if(q<.67)break
         const front=clamp((q-.67)/.33),age=clamp(.62*front+rest*2)
-        const blue='#51caff',ice='#eaffff'
-        // 固定裂纹的折点，只移动前缘，倒放和重绘不改变碎石轨迹。
-        const crack=(...points)=>{
-          line('#172443',.053,...points)
-          line(blue,.031,...points)
-          line(ice,.012,...points)
+        const fire='#ff8118',sun='#ffcf35',hot='#fff9c1'
+        function shard(px,py,d,angle){
+          c.save()
+          c.translate(px,py)
+          c.rotate(angle)
+          c.fillStyle='#42243a'
+          c.beginPath();c.moveTo(-d,0);c.lineTo(-.3*d,-d);c.lineTo(d,-.48*d)
+          c.lineTo(.57*d,d);c.closePath();c.fill()
+          line(sun,.011,-d,0,-.3*d,-d,d,-.48*d)
+          c.restore()
         }
+        const crack=(...points)=>{
+          line('#391c32',.065,...points)
+          line(fire,.033,...points)
+          line(hot,.013,...points)
+        }
+        // 每条裂纹只延长前端，回拖时保持相同分叉和碎石轨迹。
         const path=[0,0]
         for(let i=1;i<=9;i++){
-          const u=Math.min(i/9,front),j=i%2?1:-1
-          const bend=.052*j*Math.sin(Math.PI*u)*clamp(9*u-i+1)
-          const prev=-.052*j*Math.sin(Math.PI*(i-1)/9)*(1-clamp(9*u-i+1))
-          const px=x*u,py=y*u+bend+prev
+          const u=Math.min(i/9,front),j=i%2?1:-1,f=clamp(9*u-i+1)
+          const bend=.059*j*(Math.sin(Math.PI*i/9)*f-Math.sin(Math.PI*(i-1)/9)*(1-f))
+          const px=x*u,py=y*u+bend
           path.push(px,py)
           if(u<i/9)break
           if(i%2===0)crack(px,py,px+.06*dir,py-.09,px+.14*dir,py-.11)
         }
         crack(...path)
-        oval(x*front,y*front,.14+.19*front,.05+.05*front,ice,.019)
         if(age<1){
           c.save()
-          c.globalAlpha*=1-age
-          oval(0,0,.21+.32*age,.07+.09*age,blue,.038)
+          const spread=Math.sqrt(age),radius=.26+.71*spread
+          c.globalAlpha*=1-age*age
+          oval(0,0,radius,.32*radius,'#ff941427')
+          oval(0,0,radius,.32*radius,fire,.09*(1-age))
+          oval(0,0,radius,.32*radius,hot,.032*(1-age))
+          oval(0,0,.8*radius,.25*radius,sun,.019)
           for(let i=0;i<12;i++){
-            const f=i%2?1:-1,d=.016+.008*(i%3)
-            const px=f*(.1+(.24+i*.035)*age),py=-age*(1-age)*(.44+i%5*.18)
-            oval(px,py,d,d*.68,ink,0,i+age*5)
-            line(ice,.009,px-d,py,px,py-d*.65)
+            const a=i*tau/12+.14,dx=Math.cos(a),dy=.32*Math.sin(a)
+            line(sun,.014,dx*radius,dy*radius,dx*(radius+.15),dy*(radius+.15))
+            if(i%2===0)crack(dx*.18,dy*.18,dx*radius*.56,dy*radius*.56+.038,dx*radius*.83,dy*radius*.83)
+          }
+          for(let i=0;i<18;i++){
+            const f=i%2?1:-1,d=.023+.012*(i%4)
+            const px=f*(.18+(.48+i*.038)*age),py=-age*(1-age)*(.43+i%6*.29)+.08*Math.cos(i)
+            shard(px,py,d,i+age*6)
           }
           c.restore()
         }
         if(q===1&&!miss){
-          oval(x,y,.27+.28*r,.072+.13*r,blue,.03*(1-r))
-          for(const f of [-1,1])for(let i=1;i<=3;i++){
-            const dx=f*(.07*i+.18*r)
-            line(ice,.024*(1-r),x+dx,y-.03,x+dx*1.5,y-(.43-.076*i)*(1-r))
+          c.save()
+          c.globalAlpha*=1-ease((rest-.25)/.48)
+          const height=.43+.29*ease(rest/.14)+.16*rest
+          oval(x,y,.33+.34*r,.09+.13*r,fire,.063*(1-r))
+          oval(x,y,.33+.34*r,.09+.13*r,hot,.022*(1-r))
+          // 光柱底部最亮，升到肩部时散开，保留面部轮廓。
+          for(let i=0;i<18;i++){
+            const u=i/18,v=(i+1)/18
+            c.save()
+            c.globalAlpha*=(1-u)**1.7
+            for(const [width,tint] of [[.36,'#ff8f1166'],[.28,'#ffc11aaf'],[.19,'#ffe976'],[.085,'#ffffdf']]){
+              const d=width*(1-.21*u)
+              c.fillStyle=tint
+              c.fillRect(x-d,y-height*v,2*d,height/18+.003)
+            }
+            c.restore()
           }
+          for(const side of [-1,1]){
+            for(let i=0;i<4;i++){
+              const dx=(.14+.056*i)*side,h=height*(.58+.12*i)
+              line(i%2?hot:sun,.013,x+dx,y,x+dx*1.09,y-h)
+            }
+          }
+          for(let i=0;i<3;i++){
+            const u=(i*.28+rest*.95)%1
+            c.save()
+            c.globalAlpha*=1-u
+            oval(x,y-height*u,.31+.045*u,.07,hot,.021,-.12)
+            c.restore()
+          }
+          for(let i=0;i<12;i++){
+            const dx=(i%2?1:-1)*(.21+.08*(i%4)+.19*r)
+            spark(x+dx,y-(.09+.12*(i%5)+.23*r),.032*(1-r),sun)
+          }
+          c.restore()
         }
         break
       }
@@ -901,45 +945,82 @@ export function accent(c,w,origin,target,q,rest,size,miss,shot){
       break
     case 'orbit':orbitLight(c,x,y,q,rest,miss,shot&&{x:s,y:h});break
     case 'rocket':{
-      const f=cometPose(q,dir),t=f.travel
+      const f=cometPose(q,dir,rest),t=f.travel
       const px=shot?s:f.x*(1-t)+x*t,py=shot?h:f.y*(1-t)+y*t-f.arc
+      // 金环与三颗行星分开绘制，坍缩后只保留一颗陨石。
+      c.save();c.translate(f.x,f.y);c.rotate(-.317)
+      oval(0,0,f.rx,f.ry,'#482047',.041)
+      oval(0,0,f.rx,f.ry,'#ffac20',.029)
+      oval(0,0,f.rx,f.ry,'#fff7b2',.008)
+      for(let i=0;i<3;i++){
+        const a=f.phase+i*tau/3
+        spark(f.rx*Math.cos(a),f.ry*Math.sin(a),.018+.024*f.open)
+      }
+      c.restore()
       if(!rest){
-        c.save()
-        c.globalAlpha*=ease(q/.09)*(1-ease(t/.65))
-        c.rotate(-.317)
-        for(let i=0;i<8;i++){
-          const a=f.phase-dir*i*.22
-          c.beginPath();c.ellipse(0,0,.33,.067,0,a-.115,a+.115)
-          c.strokeStyle=i<2?white:col;c.lineWidth=.022-.0025*i;c.stroke()
+        for(const [i,b] of f.planets.entries()){
+          const color=['#44f2ff','#e386ff','#ffb34d'][i],d=b.radius
+          if(!d)continue
+          oval(b.x,b.y,d*1.4,d*1.4,color+'55')
+          oval(b.x,b.y,d,d,'#231452')
+          oval(b.x-d*.1,b.y-d*.1,d*.86,d*.86,color)
+          oval(b.x-d*.32,b.y-d*.33,d*.33,d*.25,white)
+          if(i===0)oval(b.x,b.y,d*1.45,d*.38,white,.009,-.4)
         }
-        c.restore()
-        const dx=px-f.x,dy=py-f.y,len=Math.hypot(dx,dy)
-        if(t&&len){
-          c.save();c.translate(px,py);c.rotate(Math.atan2(dy,dx))
-          const tail=Math.min(len,.28+.67*t)
-          for(const [width,color] of [[.093,'#376eff99'],[.061,'#35ddff'],[.027,'#ecffff']]){
-            c.beginPath();c.moveTo(0,-width)
-            c.quadraticCurveTo(-tail*.45,-width*.52,-tail,0)
-            c.quadraticCurveTo(-tail*.45,width*.52,0,width)
-            c.closePath();c.fillStyle=color;c.fill()
+        if(!f.radius)break
+        c.save();c.translate(px,py);c.rotate(Math.atan2(y-f.y,x-f.x))
+        const d=f.radius,len=Math.min(1.24,Math.hypot(px-f.x,py-f.y))
+        if(t>0){
+          for(const [w,color] of [[.18,'#7532ff99'],[.113,'#429cff'],[.061,'#e6ffff']]){
+            c.beginPath();c.moveTo(0,-w);c.quadraticCurveTo(-len*.53,-w*.58,-len,0)
+            c.quadraticCurveTo(-len*.53,w*.58,0,w);c.closePath();c.fillStyle=color;c.fill()
           }
+          for(const side of [-1,1]){
+            c.beginPath()
+            for(let j=0;j<=28;j++){
+              const a=j/28,v=side*Math.sin(a*11-22*q)*.163*(1-a*.78)
+              if(j)c.lineTo(-len*a,v);else c.moveTo(0,v)
+            }
+            c.lineWidth=.028;c.strokeStyle=side===1?'#ff91ff':'#92fbff';c.stroke()
+          }
+        }
+        c.scale(d,d)
+        for(let i=0;i<7;i++){
+          const u=(i-3)*.33,flare=1.4+.42*Math.sin(39*q+5*i)+t*1.3
+          c.beginPath();c.moveTo(.44,u-.33)
+          c.quadraticCurveTo(-.43,u-.5,-flare,u*1.32+.24*Math.sin(i+q*43))
+          c.quadraticCurveTo(-.85,u+.13,.56,u+.26)
+          c.fillStyle=i%2?'#83faffca':'#ae48ffdb';c.fill()
+        }
+        oval(0,0,1.18,1.18,'#7cfbffbd')
+        c.rotate(f.phase*.21)
+        c.beginPath();c.moveTo(-.98,-.28)
+        for(const [u,v] of [[-.55,-.91],[.17,-1.05],[.94,-.52],[1,.22],[.38,.91],[-.2,1],[-.93,.51]])c.lineTo(u,v)
+        c.closePath();c.fillStyle='#261944';c.fill()
+        c.strokeStyle='#ecafff';c.lineWidth=.08;c.stroke()
+        oval(-.36,-.34,.39,.27,'#6555a4',0,-.76)
+        oval(.45,.39,.27,.14,'#503784',0,-.58)
+        line('#cc6aff',.16,-.77,.6,-.39,.18,.1,.04,-.04,-.36,.31,-.88)
+        line(white,.064,-.77,.6,-.39,.18,.1,.04,-.04,-.36,.31,-.88)
+        line(col,.084,.1,.04,.5,-.13,.75,.1,1,.07)
+        line('#fe98ff',.077,-.39,.18,-.17,.43,-.24,.88)
+        c.restore()
+      }else if(burst){
+        c.save();c.translate(x,y);c.globalAlpha*=1-ease(rest/.86)
+        const radius=.14+.66*r
+        oval(0,0,radius,radius*.26,'#7134ff99',.095,-.2)
+        oval(0,0,radius,radius*.26,'#7effff',.024,-.2)
+        oval(0,0,radius*.86,radius*.205,'#fc99ff',.016,-.2)
+        for(let i=0;i<14;i++){
+          const a=tau*i/14+.25,d=(.36+.09*(i%4))*r
+          c.save();c.translate(Math.cos(a)*d,Math.sin(a)*d+.09*r*r);c.rotate(a+rest*7)
+          c.scale(1-rest,1-rest)
+          c.beginPath();c.moveTo(-.05,0);c.lineTo(.01,-.06);c.lineTo(.058,.02);c.lineTo(0,.04);c.closePath()
+          c.fillStyle=i%2?'#6130a7':'#321d74';c.fill();c.strokeStyle=col;c.lineWidth=.009;c.stroke()
           c.restore()
         }
-        const d=f.radius
-        oval(px,py,d*1.36,d*1.36,'#57faff55')
-        if(!shot){
-          oval(px,py,d,d,'#288cff')
-          oval(px-d*.15,py-d*.15,d*.77,d*.77,col)
-          oval(px-d*.31,py-d*.32,d*.4,d*.4,white)
-        }
-      }
-      if(burst){
-        c.globalAlpha*=1-ease(rest/.85)
-        oval(x,y,.06+.32*r,.06+.32*r,col,.024*(1-rest))
-        for(let i=0;i<12;i++){
-          const a=tau*i/12+.21,d=(i%2?.32:.51)*r
-          spark(x+Math.cos(a)*d,y+Math.sin(a)*d,.045*(1-r),i%3?col:gold)
-        }
+        spark(0,0,.35*(1-r),white)
+        c.restore()
       }
       break
     }
@@ -1448,74 +1529,88 @@ export function mixerWave(q){
 
 // 煎蛋和筷子从 324 × 418 的同一张印刷面拆出，两套棋盘共用落点。
 // u30 原稿 373 × 418。仅出拳时换底图，合体和静止时仍用完整原画。
-// 左右拳各自沿原画袖口分离，另一手保持护拳。仅在第一次向该方向攻击时分层。
+// 两拳从原画沿袖口分层。手臂随肩膀走，目标距离只影响整个人的跳跃。
 const pearLayers=new WeakMap()
-export function pearArt(image,side){
+export function pearArt(image){
   if(!image?.naturalWidth)return
-  if(!pearLayers.has(image))pearLayers.set(image,new Map())
-  const layers=pearLayers.get(image)
-  if(layers.has(side))return layers.get(side)
-  const cut=new Path2D(side>0
-    ?'M395 330 Q402 299 426 293 L445 259 H556 V448 H408 L398 403 Q415 369 395 330Z'
-    :'M75 219 H199 L227 254 Q261 255 270 285 Q307 301 295 353 Q283 387 232 391 L222 410 H75Z')
-  function layer(fist){
+  if(pearLayers.has(image))return pearLayers.get(image)
+  const cuts=[
+    new Path2D('M75 219 H199 L227 254 Q261 255 270 285 Q307 301 295 353 Q283 387 232 391 L222 410 H75Z'),
+    new Path2D('M395 330 Q402 299 426 293 L445 259 H556 V448 H408 L398 403 Q415 369 395 330Z')
+  ]
+  function layer(cut){
     const canvas=document.createElement('canvas')
     canvas.width=image.naturalWidth
     canvas.height=image.naturalHeight
     const c=canvas.getContext('2d')
     c.drawImage(image,0,0)
-    c.globalCompositeOperation=fist?'destination-in':'destination-out'
-    c.fill(cut)
+    c.globalCompositeOperation=cut?'destination-in':'destination-out'
+    if(cut)c.fill(cut)
+    else{
+      for(const path of cuts)c.fill(path)
+      // 补齐原先藏在拳套下面的梨颊和背心，只填透明部分。
+      c.globalCompositeOperation='destination-over'
+      c.strokeStyle='#301420'
+      c.lineWidth=6
+      const cheek=new Path2D('M208 222 Q179 339 337 337 Q455 339 452 243 Z')
+      const tint=c.createLinearGradient(0,224,0,341)
+      tint.addColorStop(0,'#ffe53b')
+      tint.addColorStop(.6,'#f8c525')
+      tint.addColorStop(1,'#c47c09')
+      c.fillStyle=tint;c.fill(cheek);c.stroke(cheek)
+      const vest=new Path2D('M257 306 Q222 318 232 401 L390 409 Q418 360 393 305Z')
+      c.fillStyle='#234a38';c.fill(vest);c.stroke(vest)
+    }
     return canvas
   }
-  const art={body:layer(false),fist:layer(true)}
-  layers.set(side,art)
+  const art={body:layer(),fists:cuts.map(layer)}
+  pearLayers.set(image,art)
   return art
 }
 
-export function pearPunch(c,art,at,target,q,r,z,miss,side){
-  if(!art||!target||r>=1)return
-  const right=side>0,fx=right?470:179,fy=right?336:309
-  const home=at(fx/627-.5,1-fy/627),shoulder=at(right?.16:-.13,.44)
-  const up=ease(q/.46),out=ease((q-.43)/.39),drop=ease((q-.79)/.21)
-  const back=ease((r-.09)/.87),power=up*(1-back)
-  const tx=target.x+(miss?side*.31*z:0),ty=target.y-(miss?.27:.08)*z
-  const x=home.x+((tx-home.x)*out+side*z*.06*up*(1-out))*(1-back)
-  const y=home.y+((ty-home.y)*out-.41*z*up*(1-drop))*(1-back)-.1*z*Math.sin(Math.PI*back)
+export function pearPunch(c,art,at,ground,q,r,z,miss,side){
+  if(!art||!ground||r>=1)return
+  const guard=ease(q/.24),rise=ease((q-.26)/.37),slam=ease((q-.72)/.28)
+  const back=ease((r-.22)/.51),active=guard*(1-ease((r-.62)/.38))
+  const high=rise*(1-slam),drive=slam*(1-back)
   c.save()
   c.lineCap='round'
-  const elbow={
-    x:shoulder.x+(x-shoulder.x)*.42+side*z*.13*power*(1-out),
-    y:shoulder.y+(y-shoulder.y)*.45+z*power*(.12-.22*out)
-  }
-  const limb=(a,b,width,color)=>{
-    c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)
-    c.strokeStyle=color;c.lineWidth=z*width;c.stroke()
-  }
-  limb(shoulder,elbow,.151,'#241420')
-  limb(elbow,{x,y},.138,'#241420')
-  limb(shoulder,elbow,.126,'#d48409')
-  limb(shoulder,elbow,.084,'#ffd247')
-  limb(elbow,{x,y},.114,'#f6ac0c')
-  limb(elbow,{x,y},.064,'#ffdf4c')
-  const sleeve={x:shoulder.x+.32*(elbow.x-shoulder.x),y:shoulder.y+.32*(elbow.y-shoulder.y)}
-  limb(shoulder,sleeve,.159,'#231926')
-  limb(shoulder,sleeve,.137,'#fff4dc')
-  limb(shoulder,shoulder,.126,'#174538')
-  c.save()
-  c.translate(x,y)
-  c.rotate(side*(-.61*up+2.02*drop)*(1-back))
-  c.scale(1+.29*power,1+.29*power)
-  c.drawImage(art.fist,-fx*z/627,-fy*z/627,z,z)
-  c.restore()
   if(!miss&&q>=1)for(let i=0;i<3;i++){
-    const t=(r-i*.105)/.76
+    const t=(r-i*.095)/.77
     if(t<0||t>=1)continue
-    const radius=z*(.09+.53*(1-(1-t)**2))
+    const radius=z*(.17+.68*(1-(1-t)**2))
     c.beginPath()
-    c.ellipse(target.x,target.y+z*(.025+i*.034),radius,radius*.24,0,0,tau)
+    c.ellipse(ground.x,ground.y,radius,radius*.31,0,0,tau)
     c.strokeStyle=i===1?'#c1fff2':'#32ffcf'
-    c.lineWidth=z*.026*(1-t);c.stroke()
+    c.lineWidth=z*.033*(1-t);c.stroke()
+  }
+  for(const s of [-side,side]){
+    const fx=s>0?470:179,fy=s>0?336:309
+    const home=at(fx/627-.5,1-fy/627),shoulder=at(s*.139,.465)
+    const u=s*(.119+.079*high)+side*drive*.211
+    const v=.43+.559*high-.092*drive
+    const hand=at(u,v)
+    const x=home.x+(hand.x-home.x)*active,y=home.y+(hand.y-home.y)*active
+    const elbow=at(s*(.197+.074*high)+side*.112*drive,.375+.327*high)
+    const limb=(a,b,width,color)=>{
+      c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)
+      c.strokeStyle=color;c.lineWidth=z*width;c.stroke()
+    }
+    if(active>.01){
+      limb(shoulder,elbow,.143,'#301420')
+      limb(elbow,{x,y},.124,'#301420')
+      limb(shoulder,elbow,.119,'#d27914')
+      limb(shoulder,elbow,.084,'#fdc82d')
+      limb(elbow,{x,y},.102,'#ffcb29')
+      limb(elbow,{x,y},.046,'#ffe550')
+    }
+    c.save()
+    c.translate(x,y)
+    c.rotate(-s*.36*high+(side*1.91-s*.55)*drive)
+    const scale=(1+.32*high+.18*drive)*(s<0?1-.166*active:1)
+    c.scale(scale,scale)
+    c.drawImage(art.fists[s>0?1:0],-fx*z/627,-fy*z/627,z,z)
+    c.restore()
   }
   c.restore()
 }
@@ -1527,79 +1622,120 @@ export function buckleArt(image){
     sheet.width=373;sheet.height=418
     return sheet.getContext('2d')
   }
-  const body=layer(),fist=layer()
-  const cut=new Path2D('M15 218 Q18 182 55 175 Q87 169 108 192 Q129 203 124 243 L114 262 Q95 279 57 272 Q17 266 15 218Z')
-  fist.clip(cut);fist.drawImage(image,0,0)
+  const body=layer()
   body.drawImage(image,0,0)
-  // 清掉拳套外圈抗锯齿留下的细边，保留肩甲和腿甲。
-  body.save()
-  body.globalCompositeOperation='destination-out'
-  body.lineWidth=8;body.stroke(cut)
-  body.globalCompositeOperation='source-over'
-  body.clip(cut);body.clearRect(0,0,373,418)
-  body.fillStyle='#291c40'
-  body.beginPath();body.ellipse(87,210,34,38,0,0,tau);body.fill()
-  body.strokeStyle='#9368ac';body.lineWidth=6
-  body.beginPath();body.arc(86,211,24,0,tau);body.stroke();body.restore()
-  return {body:body.canvas,fist:fist.canvas}
+  const fists=[
+    'M15 218 Q18 182 55 175 Q87 169 108 192 Q129 203 124 243 L114 262 Q95 279 57 272 Q17 266 15 218Z',
+    'M260 217 Q269 176 313 172 Q352 169 363 207 Q361 250 324 267 Q293 278 268 252Z'
+  ].map((d,i)=>{
+    const cut=new Path2D(d),hand=layer()
+    hand.clip(cut);hand.drawImage(image,0,0)
+    body.save()
+    body.globalCompositeOperation='destination-out'
+    body.lineWidth=8;body.stroke(cut);body.fill(cut)
+    body.globalCompositeOperation='source-over'
+    body.clip(cut)
+    body.fillStyle='#291c40'
+    body.beginPath();body.ellipse(i?290:87,210,34,38,0,0,tau);body.fill()
+    body.strokeStyle='#9368ac';body.lineWidth=6
+    body.beginPath();body.arc(i?290:86,211,24,0,tau);body.stroke();body.restore()
+    return hand.canvas
+  })
+  return {body:body.canvas,fists}
 }
-function bucklePose(q,r){
-  return {load:ease(q/.42)*(1-ease((q-.45)/.32)),
-    reach:ease((q-.49)/.51)*(1-ease((r-.12)/.75))}
+
+export function bucklePose(q,r){
+  const grab=ease(q/.23)*(1-ease((q-.51)/.23))
+  const load=ease((q-.21)/.28)*(1-ease((q-.55)/.17))
+  const reach=ease((q-.55)/.45)*(1-ease((r-.21)/.55))
+  const recoil=r>=1?0:beat(r,.65,1)
+  return {grab,load,reach,recoil}
 }
+
 export function bucklePunch(c,art,at,target,q,r,z,miss){
   if(!art||!target||!z)return
-  const {load,reach}=bucklePose(q,r),power=load+reach
-  const socket=at(-.24,.51),home=at(-.278,.464)
-  const dir=target.x<home.x?-1:1
-  const x=home.x+(target.x-home.x)*reach-dir*.066*z*load
-  const y=home.y+(target.y-home.y-(miss?.6*z:0))*reach+.042*z*load
-  c.save()
-  c.lineCap='round'
-  const line=(color,width,a,b,u,v)=>{
-    c.strokeStyle=color;c.lineWidth=width*z
-    c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()
-  }
-  c.save()
-  c.globalAlpha*=Math.min(1,power)
-  c.shadowColor='#00cfff';c.shadowBlur=.05*z
-  for(const s of [-1,1]){
-    const a=at(.15*s,.599),b=at(.128*s,.505)
-    line('#169aff',.039,a.x,a.y,b.x,b.y)
-    line('#deffff',.014,a.x,a.y,b.x,b.y)
-  }
-  c.restore()
-  const length=Math.hypot(x-socket.x,y-socket.y)
-  c.save();c.translate(socket.x,socket.y);c.rotate(Math.atan2(y-socket.y,x-socket.x))
-  for(let i=0;i<3;i++){
-    const a=length*i/3,b=length*(i+1)/3,w=.099-i*.018
-    line('#261939',w+.021,a,0,b,0)
-    line(['#79529e','#ad95ce','#dbe6ff'][i],w,a,0,b,0)
-    line('#78faff',.014,a,-.013*z,b,-.013*z)
-  }
-  if(reach>.08){
-    c.translate(length,0)
-    for(const [k,color] of [[1,'#157cff'],[.72,'#47eeff'],[.43,'#fff']]){
-      const h=k*z*reach
-      c.fillStyle=color;c.beginPath();c.moveTo(0,-h*.115)
-      c.lineTo(-.36*h,-.079*h);c.lineTo(-.27*h,-.036*h)
-      c.lineTo(-.52*h,0);c.lineTo(-.28*h,.046*h);c.lineTo(-.35*h,.087*h)
-      c.lineTo(0,.115*h);c.fill()
+  const {grab,load,reach,recoil}=bucklePose(q,r)
+  const root=at(0,.49),dir=target.x<root.x?-1:1
+  const power=Math.min(1,load+reach+recoil*.5)
+  const hands=[-1,1].map((s,i)=>{
+    const x=i?310:70,y=i?220:224
+    const home=at((x-186.5)/418,1-y/418)
+    const grip=at(s*(.146+.249*load),.51-.128*load)
+    const hand={x:home.x+(grip.x-home.x)*grab-dir*z*.048*recoil,
+      y:home.y+(grip.y-home.y)*grab-z*.065*recoil}
+    if(i)hand.y+=z*.135*ease(reach/.28)
+    if(!i){
+      hand.x+=(target.x-hand.x)*reach
+      hand.y+=(target.y-hand.y-(miss?.64*z:0))*reach
     }
+    return {x,y,hand,s}
+  })
+  const tip=hands[0].hand
+  c.save();c.lineCap='round';c.lineJoin='round'
+  const stroke=(color,width)=>{
+    c.strokeStyle=color;c.lineWidth=width*z;c.stroke()
   }
-  c.restore()
-  c.save();c.translate(x,y);c.rotate(-dir*reach*.55)
-  const k=z*(1+.22*reach)/418
-  c.drawImage(art.fist,-70*k,-224*k,373*k,418*k)
-  c.restore()
-  if(!miss&&q>=1&&r<.48){
-    c.translate(target.x,target.y)
-    c.globalAlpha*=1-r/.48
-    for(const [color,width] of [['#147eff',.039],['#abffff',.017]]){
-      c.strokeStyle=color;c.lineWidth=z*width;c.beginPath()
-      c.arc(0,0,z*(.18+.48*r),0,tau);c.stroke()
+  // 背带从肩扣绕过拳背，蓄力时左右拉开，松手后两条带同时牵住右拳。
+  for(const [i,{hand,s}] of hands.entries()){
+    const shoulder=at(.148*s,.594),waist=at(.088*s,.43)
+    const pull=at(s*(.146+.249*load),.51-.128*load)
+    const fly=ease((q-.54)/.13)*(1-ease((r-.62)/.22))
+    const grip=grab+fly*(1-grab)
+    const x=pull.x+(tip.x-pull.x)*fly
+    const y=pull.y+(tip.y-pull.y)*fly+z*s*.093*reach
+    if(i||reach<.025){
+      const a=at(s*.232,.556)
+      c.beginPath();c.moveTo(a.x,a.y);c.lineTo(hand.x,hand.y)
+      stroke('#241337',.108);stroke('#9760bc',.072)
     }
+    c.save();c.globalAlpha*=grip
+    c.beginPath();c.moveTo(shoulder.x,shoulder.y)
+    c.quadraticCurveTo((x+shoulder.x)/2,(y+shoulder.y)/2+s*z*.085*reach,x,y)
+    c.lineTo(waist.x,waist.y)
+    stroke('#110c2d',.058-.024*reach);stroke('#407dfa',.04-.019*reach);stroke('#b1fbff',.015-.006*reach)
+    c.restore()
+    const eye=at(s*.062,.704)
+    c.save();c.globalAlpha*=power
+    c.shadowColor='#ff1528';c.shadowBlur=.066*z
+    c.beginPath();c.moveTo(eye.x-s*.027*z,eye.y+.007*z);c.lineTo(eye.x+s*.038*z,eye.y-.017*z)
+    stroke('#ff0021',.041);stroke('#fff1cd',.013)
+    c.restore()
   }
+  const fist=i=>{
+    const {hand,x,y,s}=hands[i]
+    const k=z*(1+(i?0:1.14*reach))/418
+    c.save();c.translate(hand.x,hand.y)
+    c.rotate(-s*.46*grab-(i?0:dir*.51*reach))
+    c.drawImage(art.fists[i],-x*k,-y*k,373*k,418*k)
+    c.restore()
+  }
+  fist(1)
+  const burn=ease((q-.53)/.21)*(1-ease(r/.26))
+  if(burn>0){
+    c.save();c.translate(tip.x,tip.y)
+    c.rotate(Math.atan2(tip.y-root.y,tip.x-root.x))
+    c.scale(z*burn,z*burn)
+    for(const [k,col] of [[1,'#1641ec'],[.81,'#159fff'],[.62,'#47faff'],[.48,'#efffff']]){
+      c.save();c.scale(k,k);c.fillStyle=col
+      c.beginPath();c.moveTo(0,-.22);c.lineTo(-.64,-.18);c.lineTo(-.46,-.103)
+      c.lineTo(-.91-.07*Math.sin(q*59),0);c.lineTo(-.46,.094)
+      c.lineTo(-.72,.183);c.lineTo(0,.22);c.closePath();c.fill();c.restore()
+    }
+    c.restore()
+  }
+  if(!miss&&q>=1&&r<.65){
+    c.save();c.translate(target.x,target.y)
+    c.globalAlpha*=1-r/.65
+    const radius=.29+.57*r
+    for(let i=0;i<16;i++){
+      c.rotate(tau/16)
+      c.beginPath();c.moveTo(radius*z,0);c.lineTo((radius+(i%2?.078:.21))*z,0)
+      stroke(i%2?'#42cfff':'#eaffff',.017)
+    }
+    c.beginPath();c.arc(0,0,z*radius,0,tau);stroke('#008eff',.058);stroke('#afffff',.021)
+    c.restore()
+  }
+  fist(0)
   c.restore()
 }
 

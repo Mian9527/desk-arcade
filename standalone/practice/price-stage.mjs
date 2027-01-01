@@ -1,3 +1,4 @@
+import {broadcast} from './phone-shot.mjs'
 import {voiceTime as priceTime} from './voice-stage.mjs'
 export {priceTime}
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -116,7 +117,7 @@ function coins(c,p,z,age){
   c.restore()
 }
 
-function wave(c,t,z,tv,hit,primary,collision){
+function wave(c,t,z,tv,hit,primary,collision,star){
   const q=clamp((t-.745)/(hit.at-.745)),age=t-hit.at
   if(q<=0||age>.22)return
   const dx=hit.p.x-tv.x,dy=hit.p.y-tv.y
@@ -126,6 +127,7 @@ function wave(c,t,z,tv,hit,primary,collision){
   const y=tv.y+dy*q-.21*z*pulse(q)+(travel?(collision.p.y-hit.p.y)*travel-.13*z*pulse(travel):0)
   c.save();c.translate(x,y);c.scale(z,z)
   c.globalAlpha*=1-ease(age/.22)
+  if(primary)broadcast(c,star,0,0,.67,t)
   c.save();c.rotate(Math.atan2(dy,dx))
   for(let i=0;i<3;i++){
     const r=.18+i*.105+.21*q
@@ -147,7 +149,7 @@ function wave(c,t,z,tv,hit,primary,collision){
   c.restore()
 }
 
-export function priceScene(c,t,z,hand,tv,finger,hits){
+export function priceScene(c,t,z,hand,tv,finger,hits,star=1){
   if(!hand||!tv||!(z>0)||t<=0||t>=2)return
   const {point}=pricePose(t)
   c.save();c.textAlign='center';c.textBaseline='middle';c.lineCap='round';c.lineJoin='round'
@@ -156,6 +158,7 @@ export function priceScene(c,t,z,hand,tv,finger,hits){
     c.save();c.globalAlpha*=1-ease((t-.57)/.15)
     for(const s of [-1,1])stroke(c,'#ffb43d',z*.015,hand.x,hand.y,
       hand.x+(tv.x-hand.x)*q,hand.y+(tv.y-hand.y+s*.076*z)*q)
+    broadcast(c,star,hand.x,hand.y,z*.23*q,t)
     const u=q*((t*6)%1)
     stroke(c,cream,.044*z,hand.x+(tv.x-hand.x)*u,hand.y+(tv.y-hand.y)*u,
       hand.x+(tv.x-hand.x)*u,hand.y+(tv.y-hand.y)*u+.03*z)
@@ -171,7 +174,7 @@ export function priceScene(c,t,z,hand,tv,finger,hits){
   let primary=true
   for(const h of hits)if(!h.crash&&h.p){
     const collision=hits.find(v=>v.crash&&v.event.target===h.event.target)
-    if(!collision||t<collision.at)wave(c,t,z,tv,h,primary,collision)
+    if(!collision||t<collision.at)wave(c,t,z,tv,h,primary,collision,star)
     primary=false
   }
   for(const h of hits)if(h.crash&&h.p)coins(c,h.p,z,(t-h.at)/.58)

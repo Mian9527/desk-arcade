@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {overlay} from './overlay.mjs'
 import assert from 'node:assert/strict'
 import * as T from '../../../release/public/office/three.js'
 import {createEffects} from '../showcase3d/arena/effects.mjs'
@@ -180,12 +181,20 @@ test('篮球绝招从起跳双色边到弧线拖尾连续过渡，拖尾不跨�
   }
   assert.ok(colors.size>=3)
   const time=a.release+.74*(a.impact-a.release)
-  const flight=draw(score.at(time))
+  // 通用 3D 样板保留网格篮球，正式招式的闪电球由 HUD 绘制。
+  const live=overlay(score.at(time),arena)
+  assert.ok(live.some(([op,,color])=>op==='stop'&&color==='#42d8ff'))
+  assert.ok(live.some(([op,color])=>op==='fillStyle'&&color==='#1b90f6cf'))
+  assert.deepEqual(overlay(score.at(time,true),arena),[])
+  assert.deepEqual(overlay(score.at(score.duration),arena),[])
+  assert.deepEqual(overlay(score.at(time),arena),live)
+  const generic=time=>({...score.at(time),match:{...score.match,live:false}})
+  const flight=draw(generic(time))
   const balls=arena.scene.getObjectsByProperty('name','assist-ball').filter(b=>b.visible)
   assert.ok(balls.length)
   assert.ok(new Set(flight.map(m=>m.color)).size>=2)
   assert.ok(flight.every(({p})=>balls.some(b=>b.position.distanceTo(p)<1.62)))
   assert.equal(draw(score.at(time,true)).length,0)
   draw(score.at(score.duration))
-  assert.deepEqual(draw(score.at(time)),flight)
+  assert.deepEqual(draw(generic(time)),flight)
 })

@@ -1,3 +1,4 @@
+import {dragonWake,dragonKnuckle} from './dragon-fist.mjs'
 const clamp=x=>Math.max(0,Math.min(1,x))
 const step=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
 const ink='#231428',white='#fffbe0',gold='#ffbb16',cyan='#5bfcff'
@@ -74,7 +75,7 @@ function slate(c,q,p,z,twice,flat){
   c.fillText(words,0,.009)
   c.restore()
 }
-function fist(c,art,from,p,z,q,twice){
+function fist(c,art,from,p,z,q,twice,star){
   const {drive,load,second,back}=takePose(q,twice)
   if(!drive&&!load)return
   const dir=p.x<from.x?-1:1
@@ -110,11 +111,13 @@ function fist(c,art,from,p,z,q,twice){
     }
   }
   c.translate(dx,dy);c.scale(dir,1);c.rotate(second?-1.15*drive:-.15)
+  dragonWake(c,star,0,0,(second?.56:.38)*drive,0,q)
   const r=.091+.039*drive+(second?.032*drive:0)
   c.beginPath();c.ellipse(-r*.67,0,.04,r*.84,0,0,Math.PI*2);c.fillStyle=gold;c.fill();c.strokeStyle=ink;c.lineWidth=.014;c.stroke()
   c.beginPath();c.ellipse(0,0,r,r*.87,0,0,Math.PI*2)
   c.fillStyle=white;c.fill();c.stroke();c.clip()
-  if(art?.naturalWidth)c.drawImage(art,46,234,71,66,-r,-r*.89,2*r,1.78*r)
+  if(star>1&&art?.naturalWidth)dragonKnuckle(c,art,star,-r,-r*.89,2*r,1.78*r)
+  else if(art?.naturalWidth)c.drawImage(art,46,234,71,66,-r,-r*.89,2*r,1.78*r)
   else for(let j=-1;j<2;j++)line(c,0,j*.032,r,j*.032,ink,.007)
   c.restore()
 }
@@ -128,7 +131,7 @@ function flash(c,p,z,u){
   }
   c.restore()
 }
-export function retakeScene(c,q,z,hand,board,hits,art,duang,flat=false){
+export function retakeScene(c,q,z,hand,board,hits,art,duang,flat=false,star=1){
   if(!hand||!board||!hits.length||!z||q<=0||q>=1)return
   const twice=hits.length>1
   c.save();c.lineJoin='round';c.lineCap='round'
@@ -136,7 +139,7 @@ export function retakeScene(c,q,z,hand,board,hits,art,duang,flat=false){
   slate(c,q,board,z,twice,flat)
   const {second}=takePose(q,twice)
   const p=hits[second?1:0].p
-  fist(c,art,hand,p,z,q,twice)
+  fist(c,art,hand,p,z,q,twice,star)
   for(const [j,h] of hits.entries()){
     const u=(q-contacts[j])/(j?.204:.104)
     flash(c,h.p,z,u)
@@ -154,7 +157,7 @@ export function retakeScene(c,q,z,hand,board,hits,art,duang,flat=false){
       }
       c.restore()
     }
-    if(j&&u>=0&&u<1&&h.event.n>0)duang(c,{x:h.p.x,y:h.p.y-.785*z},u,.185*z,true)
+    if(j&&u>=0&&u<1&&h.event.n>0)duang(c,{x:h.p.x+(hand.x<h.p.x?-1:1)*.87*z,y:h.p.y-.84*z},u,.185*z,true)
   }
   c.restore()
 }

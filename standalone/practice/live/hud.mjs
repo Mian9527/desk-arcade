@@ -1,5 +1,11 @@
+import {popEvents,popScene} from '../popcorn-return.mjs'
+import {harvestEvents,harvestScene} from '../harvest.mjs'
+import {feedEvents,feedScene} from '../feed-shot.mjs'
+import {sharedCharge} from '../shared-charge.mjs'
 import {fusionScene,fusionTime} from '../mech-fusion.mjs'
 import {airTime,airWave} from '../air-burst.mjs'
+import {chiliScene,chiliRing} from '../chili-rain.mjs'
+import {roastHits,roastScene} from '../soul-grill.mjs'
 import {spicyFire} from '../spicy-shot.mjs'
 import {nightScene} from '../night-market.mjs'
 import {takeTime,retakeScene} from '../retake.mjs'
@@ -10,12 +16,22 @@ import {salvoTime,salvoScene,salvoTargets} from '../mech-salvo.mjs'
 import {guardClock,nationalTeam} from '../national-team.mjs'
 import {deckScene} from '../lobster-deck.mjs'
 import {filmFrame,filmScene} from '../film-cut.mjs'
+import {catFrame,catScene} from '../cat-triple.mjs'
+import {danceRoles,danceScene} from '../cat-dance.mjs'
+import {electricScene} from '../electric-duet.mjs'
 import {dashFrame,dashLight} from '../shiba-dash.mjs'
 import {shadowPose,shadowScene} from '../shadow-pair.mjs'
 import {partingFrame,partingScene} from '../parting.mjs'
 import {stereoTime,stereoScene} from '../stereo-shot.mjs'
+import {fistScene} from '../fist-pair.mjs'
+import {pearScene,pearTime,cheerScene} from '../pear-burst.mjs'
+import {trapScene} from '../pear-trap.mjs'
+import {kettleScene,boundaryScene} from '../kettle-burst.mjs'
 import {blastScene} from '../stunt-blast.mjs'
 import {boxingScene} from '../grass-boxing.mjs'
+import {rainScene} from '../chicken-rain.mjs'
+import {barrageScene} from '../barrage.mjs'
+import {sleepHits,snoozeScene,iceShell} from '../snooze.mjs'
 import {directorHits,directorScene} from '../director-clock.mjs'
 import {postponeTime,postponeScene} from '../postpone.mjs'
 import {ripeScene,ripeTime} from '../ripe-shot.mjs'
@@ -43,7 +59,7 @@ import {rhymeScene,pitchTime,concert,highNote,mainStage,encoreScene,tripleScene,
 import {gild} from '../hatch-shot.mjs'
 import {boostScene,boostTime} from '../goose-boost.mjs'
 import {peckScene} from '../goose-peck.mjs'
-import {alleyStars} from '../alley.mjs'
+import {alleyStars,gooseLob,gooseFlash} from '../alley.mjs'
 import {royalTrail,sealBurst,staffTip} from '../regalia.mjs'
 import {rookieAccent} from '../rookie.mjs'
 import {ironScene} from '../iron-shoulder.mjs'
@@ -55,14 +71,17 @@ import {drawEight,pitchScene,taijiScene,swordVolley,ball as streetBall} from '..
 import {streetScene,streetPose,streetHits,buzzerLight,buzzerTime,buzzerHit} from '../street-pass.mjs'
 import {spaTime,spaScene,spaTargets} from '../panda-spa.mjs'
 import {eggScene,eggTargets} from '../egg-spa.mjs'
+import {lunchScene,lunchGuests} from '../lunch.mjs'
 import {bathScene,bathTime,bathResult} from '../spring-bath.mjs'
 import {springWater} from '../spring-water.mjs'
-import {followVoice,puff,pipBounce,strike,stuntPunch,duang,pistonSteam,mechBurst,flyingSword,peonyDance} from '../flat.mjs'
+import {followVoice,puff,pipBounce,strike,stuntPunch,duang,ramFlare,mechBurst,flyingSword,peonyDance} from '../flat.mjs'
+import {upperScene,upperTime} from '../red-uppercut.mjs'
 import {beatHook} from '../beat-hook.mjs'
 import {pluckStar} from '../pluck-star.mjs'
 import {gateScene} from '../gate-ball.mjs'
 import {passTime,passPose,passGlow} from '../tiger-pass.mjs'
-import {pearPunch,coachStrike} from '../attack-art.mjs'
+import {pearPunch} from '../attack-art.mjs'
+import {throwIron} from '../double-iron.mjs'
 import {rejectShot} from '../reject-shot.mjs'
 import {accent,bento,gatePose,gateLight,bucklePunch} from '../attack-art.mjs'
 import {weapons,weapon,armId,sleeveDance} from '../weapons.mjs'
@@ -163,7 +182,9 @@ function caption({focus:a,units,match}){
   const kind=a.type==='duet'?'合拍':a.type==='cue'?'救场':u.boss!=null?'首领':'绝招'
   const source=a.type==='cue'?heroes[match.leader].name:
     name(u)+(a.type==='duet'?' × '+name(units.get(a.target)):'')
-  const target=destination(a,units)
+  const target=a.fistPair?[...new Set(a.fistPair.flatMap(h=>h.event?[h.event.target]:[]))]
+    .filter(id=>units.has(id)).map(id=>name(units.get(id))).join('、'):
+    a.pearCheer?'己方全队':a.boundary||a.grid?'对方全队':destination(a,units)
   const line=(a.side?'敌方':'我方')+kind+' · '+source+(target?' → '+target:'')
   return {title,line,color:sides[a.side]}
 }
@@ -300,7 +321,8 @@ function bar(c,{u,active,tag},x,y,w,dir){
 }
 
 // 球会盘升、下落和缩小，篮圈也会被压弯。直接投影本帧模型，不另算轨迹。
-function dubbing(c,ctx,arena,scale,width){
+import {challenge,sphere,counterPunch} from '../overload.mjs'
+export function dubbing(c,ctx,arena,scale,width,height){
   if(ctx.reduced||ctx.time>=ctx.duration||!arena.models.size)return
   const at=(id,y,x=0)=>{
     const m=arena.models.get(id)
@@ -311,10 +333,191 @@ function dubbing(c,ctx,arena,scale,width){
     const p=arena.project(v)
     return {x:p.x/scale,y:p.y/scale}
   }
+  for(const [uid,model] of arena.models){
+    const data=model.userData
+    if(data.id!==30||!model.visible||data.combined)continue
+    const cast=casting(ctx).find(a=>a.type==='cast'&&a.uid===uid&&a.moveId===30)
+    const unit=ctx.units.get(uid)
+    const active=unit?.shield>0&&(unit.overload||ctx.sheet.actions.some(a=>a.uid===uid&&a.moveId===30&&ctx.time>=a.impact))
+    const counter=ctx.sheet.events.find(e=>e.overload&&e.source===uid&&ctx.time>=(e.action.at[e.i-1]??e.time)&&ctx.time<e.time+.18)
+    if(!cast&&!active&&!counter)continue
+    const z=Math.abs(at(uid,1).y-at(uid,0).y),p=at(uid,.49)
+    if(cast){
+      const q=(ctx.time-cast.start)/(cast.impact-cast.start)
+      if(data.extending)challenge(c,data.buckleArt,(x,y)=>at(uid,y,x),z,q,cast.side?-1:1)
+      if(q<1&&q>.69)sphere(c,p,z,12*q,Math.min(1,(q-.69)/.31),false)
+    }
+    if(active)sphere(c,p,z,ctx.time*9,1,true)
+    if(counter){
+      const start=counter.action.at[counter.i-1]??counter.time
+      const age=ctx.time-start
+      const t=counter.time===start?age/.18:ctx.time<counter.time?
+        .63*age/(counter.time-start):.63+.37*(ctx.time-counter.time)/.18
+      counterPunch(c,data.buckleArt,p,at(counter.target,.58),z,t)
+    }
+  }
+  for(const e of ctx.events){
+    if(e.type!=='grill'||e.action?.type!=='grill'||!arena.models.get(e.target)?.visible)continue
+    const foot=at(e.target,0),z=Math.abs(at(e.target,1).y-foot.y)
+    chiliRing(c,foot,z,(ctx.time-e.time)/Math.min(.46,ctx.duration-e.time),true)
+  }
+  for(const {id,wake} of ctx.frame.sleeping??[]){
+    if(!arena.models.get(id)?.visible||!ctx.units.get(id)?.hp)continue
+    const p=at(id,0),z=Math.abs(at(id,1).y-p.y)
+    const clear=ctx.sheet.actions.find(a=>a.fx[0]?.bath?.uid===id||a.fx[0]?.eggGuests?.some(u=>u.uid===id))
+    const end=clear?.impact??ctx.duration*.8
+    iceShell(c,p,z,1+ctx.time,wake?(ctx.time-end)/.16:0)
+  }
   for(const a of casting(ctx)){
+    if(a.type==='cast'&&a.moveId===33&&arena.models.get(a.uid)?.visible){
+      const d=a.finish-a.start,z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+      const hits=sleepHits(a.fx,a.uid,i=>(a.at[i]-a.start)/d)
+      for(const h of hits){
+        const id=h.event.target
+        if(!arena.models.get(id)?.visible)continue
+        h.point=at(id,0)
+        h.size=Math.abs(at(id,1).y-h.point.y)
+        if(!ctx.units.get(id)?.hp||ctx.sheet.actions.some(b=>b.impact>=a.start+h.freeze*d&&b.impact<=ctx.time&&
+          (b.fx[0]?.bath?.uid===id||b.fx[0]?.eggGuests?.some(u=>u.uid===id))))h.freeze=Infinity
+      }
+      snoozeScene(c,(ctx.time-a.start)/d,z,at(a.uid,.68,.012),hits,ctx.frame.sleepPreview)
+    }
+    if(a.upper&&arena.models.get(a.uid)?.visible){
+      const goal=a.upper.hit?.to??a.to,point=arena.project(arena.point(goal))
+      const dir=Math.sign(goal%8-a.from%8)||(a.side?-1:1)
+      upperScene(c,upperTime(a,ctx.time),a.upper,arena.models.get(a.uid).userData.boxingArt,
+        (u,v)=>at(a.uid,v,u*dir),Math.abs(at(a.uid,1).y-at(a.uid,0).y),dir,{x:point.x/scale,y:point.y/scale})
+    }
+    if(a.fistPair){
+      const actors=a.fistPair.map(({uid,event},k)=>{
+        const m=arena.models.get(uid)
+        if(!m?.visible)return
+        const side=Math.sign((event?.to??a.from)%8-(k?a.to:a.from)%8)||(a.side?-1:1)
+        const target=event&&at(event.target,k?.69:.52)
+        return {art:k?m.userData.boxingArt:m.userData.pearHand?.art,side,target,
+          at:(u,v)=>at(uid,v,u),z:Math.abs(at(uid,0).y-at(uid,1).y)}
+      })
+      fistScene(c,(ctx.time-a.start)/(a.finish-a.start),a.fistPair,actors)
+    }
+    if(a.pearCheer&&arena.models.get(a.uid)?.visible){
+      const hand=arena.models.get(a.uid).userData.pearHand
+      const team=a.pearCheer.filter(v=>arena.models.get(v.uid)?.visible).map(v=>{
+        const foot=at(v.uid,0)
+        return {...v,...foot,h:Math.abs(foot.y-at(v.uid,1).y)}
+      })
+      cheerScene(c,hand?.art,(u,v)=>at(a.uid,v,u),team,Math.abs(at(a.uid,0).y-at(a.uid,1).y),pearTime(a,ctx.time))
+    }
+    if(a.pear&&arena.models.get(a.uid)?.visible){
+      const hand=arena.models.get(a.uid).userData.pearHand
+      const z=Math.abs(at(a.uid,0).y-at(a.uid,1).y)
+      const p=arena.project(arena.point(a.to))
+      const target=at(a.target,.51)??{x:p.x/scale,y:p.y/scale-.51*z}
+      if(hand)pearScene(c,hand.art,(u,v)=>at(a.uid,v,u),target,z,hand.side,pearTime(a,ctx.time),a.pear)
+    }
+    if(a.boundary&&arena.models.get(a.uid)?.visible){
+      const foot=at(a.uid,0),z=Math.abs(foot.y-at(a.uid,1).y)
+      boundaryScene(c,a.boundary,(ctx.time-a.start)/(a.finish-a.start),z,foot,
+        a.id===40?at(a.uid,.809,-.288):at(a.uid,.68),pos=>{
+          const v=arena.project(arena.point(pos))
+          return {x:v.x/scale,y:v.y/scale}
+        },e=>at(e.target,1.18),a.side)
+    }
+    if(a.trap&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
+      const z=Math.abs(at(a.target,0).y-at(a.target,1).y)
+      const cell=pos=>{
+        const p=arena.project(arena.point(pos))
+        return {x:p.x/scale,y:p.y/scale-.53*z}
+      }
+      trapScene(c,a.trap,(ctx.time-a.start)/(a.finish-a.start),z,at(a.uid,.809,-.288),at(a.uid,.93),
+        (x,y)=>at(a.target,y,x),arena.models.get(a.target).userData.pearHand?.art,cell(a.trap.start),cell(a.trap.end))
+    }
+    if(a.kettle&&arena.models.get(a.uid)?.visible){
+      const foot=at(a.uid,0),z=Math.abs(foot.y-at(a.uid,1).y)
+      kettleScene(c,a.kettle,(ctx.time-a.start)/(a.finish-a.start),z,
+        a.id===40?at(a.uid,.809,-.288):at(a.uid,.68),at(a.uid,.76),e=>{
+          const p=arena.project(arena.point(e.to))
+          return {x:p.x/scale,y:p.y/scale-z*.56}
+        })
+    }
+    if(a.grid&&arena.models.get(a.uid)?.visible){
+      const foot=at(a.uid,0),z=Math.abs(foot.y-at(a.uid,1).y)
+      gridScene(c,gridTime(a,ctx.time),z,at(a.uid,.68,a.grid.owner?-.29:0),foot,a.grid,
+        u=>arena.models.get(u.uid)?.visible?at(u.uid,.37):null)
+    }
+    if(a.popReturn&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
+      const span=a.finish-a.start,feet=at(a.uid,0),mate=at(a.target,0)
+      const events=popEvents(a.fx,a.uid,a.at.map(v=>(v-a.start)/span))
+      const art=id=>arena.models.get(id).userData.popPrint
+      popScene(c,(ctx.time-a.start)/span,Math.abs(feet.y-at(a.uid,1).y),feet,mate,events,e=>{
+        if(arena.models.get(e.target)?.visible)return at(e.target,0)
+        const p=arena.project(arena.point(e.to))
+        return {x:p.x/scale,y:p.y/scale}
+      },art(a.uid),art(a.target))
+    }
+    if(a.harvest&&arena.models.get(a.uid)?.visible){
+      const span=a.finish-a.start,top=at(a.uid,1),z=Math.abs(at(a.uid,0).y-top.y)
+      const events=harvestEvents(a.fx,a.uid,a.at.map(time=>(time-a.start)/span))
+      harvestScene(c,(ctx.time-a.start)/span,z,top,events,e=>{
+        if(e.type==='seed'&&arena.models.get(e.target)?.visible){
+          const base=at(e.target,0)
+          return {...base,h:Math.abs(base.y-at(e.target,1).y)}
+        }
+        const p=arena.project(arena.point(e.to))
+        return {x:p.x/scale,y:p.y/scale}
+      })
+    }
+    if(a.type==='cast'&&a.moveId===36&&arena.models.get(a.uid)?.visible){
+      const span=a.finish-a.start,top=at(a.uid,.975)
+      const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+      const events=feedEvents(a.fx,a.uid,a.at.map(v=>(v-a.start)/span))
+      feedScene(c,(ctx.time-a.start)/span,z,top,events,e=>{
+        if(e.type==='heal'&&arena.models.get(e.target)?.visible)return at(e.target,.52)
+        const p=arena.project(arena.point(e.to))
+        return {x:p.x/scale,y:p.y/scale-.32*z}
+      })
+    }
+    if(a.rain&&arena.models.has(a.uid)&&arena.models.has(a.target)){
+      const z=Math.abs(at(a.uid,0).y-at(a.uid,1).y)
+      rainScene(c,a.rain,(ctx.time-a.start)/(a.finish-a.start),z,at(a.uid,.5),at(a.target,.5),(e,born)=>{
+        if(born&&!ctx.units.get(e.target)?.hp)return null
+        if(born||arena.models.get(e.target)?.visible&&ctx.units.get(e.target)?.hp)return at(e.target,.5)
+        const p=arena.project(arena.point(e.to))
+        return {x:p.x/scale,y:p.y/scale-.5*z}
+      },width,height,a.side?-1:1)
+    }
+    if(a.barrage&&arena.models.get(a.uid)?.visible){
+      const base=at(a.uid,0),z=Math.abs(at(a.uid,1).y-base.y)
+      const hits=a.barrage.map(h=>{
+        const v=arena.project(arena.point(h.event.to))
+        const point=ctx.time<a.at[h.i]&&arena.models.get(h.event.target)?.visible?
+          at(h.event.target,.56):{x:v.x/scale,y:v.y/scale-.56*z}
+        return {...h,point,end:(a.at[h.i]-a.start)/(a.finish-a.start)}
+      })
+      barrageScene(c,(ctx.time-a.start)/(a.finish-a.start),z,{x:base.x,y:base.y-.5*z},hits)
+    }
     if(a.type==='cast'&&a.moveId===27&&arena.models.get(a.uid)?.visible){
       const foot=at(a.uid,0)
       airWave(c,airTime(a,ctx.time),foot,Math.abs(at(a.uid,1).y-foot.y))
+    }
+    if(a.chili&&arena.models.get(a.uid)?.visible){
+      const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+      const tip=arena.models.get(a.uid).userData.nightTip?.()
+      const p=tip&&arena.project(tip)
+      const feet=a.fx.filter(e=>e.type==='grill'&&e.source===a.uid).map(e=>at(e.target,0)).filter(Boolean)
+      chiliScene(c,(ctx.time-a.start)/(a.finish-a.start),z,p?{x:p.x/scale,y:p.y/scale}:at(a.uid,.92,-.22),feet)
+    }
+    if(a.type==='cast'&&a.moveId===39&&arena.models.get(a.uid)?.visible){
+      const duration=a.finish-a.start
+      const {hits,energy}=roastHits(a.fx,a.uid,i=>(a.at[i]-a.start)/duration)
+      const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+      for(const h of hits){
+        const v=arena.project(arena.point(h.event.to))
+        h.p={x:v.x/scale,y:v.y/scale-.35*z}
+      }
+      const tip=arena.models.get(a.uid).userData.nightTip?.()
+      const p=tip&&arena.project(tip)
+      roastScene(c,(ctx.time-a.start)/duration,z,p?{x:p.x/scale,y:p.y/scale}:at(a.uid,.89,-.23),
+        at(a.uid,.49),hits,energy)
     }
     if(a.type==='cast'&&a.moveId===29&&arena.models.get(a.uid)?.visible){
       const i=a.fx.findIndex(e=>e.type==='wave'&&e.source===a.uid)
@@ -379,6 +582,24 @@ function dubbing(c,ctx,arena,scale,width){
       }
       else grillScene(c,t,z,at(a.uid,.47),at(a.target,.69),hits)
     }
+    if(a.electric&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
+      const cell=pos=>{
+        const v=arena.project(arena.point(pos))
+        return {x:v.x/scale,y:v.y/scale}
+      }
+      const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+      const actors=[
+        {foot:cell(a.from),center:at(a.uid,.5),hand:at(a.uid,.47,.295),other:at(a.uid,.52,-.13)},
+        {foot:cell(a.to),center:at(a.target,.5),hand:at(a.target,.4,-.14),other:at(a.target,.44,.31)}
+      ]
+      const enemy=e=>{
+        if(arena.models.get(e.target)?.visible)return at(e.target,.46)
+        const p=cell(e.to)
+        return {x:p.x,y:p.y-.46*z}
+      }
+      electricScene(c,(ctx.time-a.start)/(a.finish-a.start),a.electric,actors,enemy,z,a.side?-1:1,
+        arena.models.get(a.uid).userData.rewindPrint)
+    }
     if(a.shadows){
       const cell=pos=>{
         const point=arena.project(arena.point(pos))
@@ -406,6 +627,34 @@ function dubbing(c,ctx,arena,scale,width){
         partingScene(c,partingFrame(a,ctx.time),art,at(a.uid,.906),at(a.target,.69,-.24),
           head,z,Math.sign(hit.to%8-a.from%8)||(a.side?-1:1))
       }
+    }
+    if(a.catDance){
+      const duration=a.finish-a.start,t=(ctx.time-a.start)/duration
+      const roles=danceRoles(a.fx,i=>(a.at[i]-a.start)/duration)
+      const foot=pos=>{
+        const v=arena.project(arena.point(pos))
+        return {x:v.x/scale,y:v.y/scale}
+      }
+      for(const r of roles)if(r.copy)r.spawn=foot(r.to)
+      const team=[]
+      for(const [uid,u] of ctx.units){
+        const m=arena.models.get(uid)
+        if(!u.hp||u.side!==a.side||!m?.visible)continue
+        team.push({uid,lead:uid===a.uid,cat:u.id===37,foot:foot(u.pos),center:at(uid,.47),
+          z:Math.abs(at(uid,1).y-at(uid,0).y),image:m.userData.rewindPrint})
+      }
+      danceScene(c,t,team,roles,a.side?-1:1)
+    }
+    if(a.cat&&arena.models.get(a.uid)?.visible){
+      const {p,hit,start,copy}=catFrame(a,ctx.time)
+      const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+      const cell=pos=>{
+        const v=arena.project(arena.point(pos))
+        return {x:v.x/scale,y:v.y/scale-.49*z}
+      }
+      catScene(c,p,cell(start),at(a.uid,.49),[at(a.uid,.69,-.006),at(a.uid,.69,.182)],
+        copy&&cell(copy.to),e=>arena.models.get(e.target)?.visible?at(e.target,.46):cell(e.to),
+        z,Math.sign(hit.to%8-hit.from%8)||(a.side?-1:1))
     }
     if(a.filmCuts&&arena.models.get(a.uid)?.visible){
       const p=filmFrame(a,ctx.time),{hit}=p
@@ -435,7 +684,7 @@ function dubbing(c,ctx,arena,scale,width){
       const z=Math.hypot(top.x-foot.x,top.y-foot.y)
       foamScene(c,foamTime(a,ctx.time),z,{body:at(a.uid,.5),hand:at(a.uid,.449,.084),
         left:at(a.uid,.374,-.192),right:at(a.uid,.559,.24)},
-        {body:at(id,.5),head,angle:Math.atan2(top.x-foot.x,foot.y-top.y)},duang)
+        {body:at(id,.5),head,angle:Math.atan2(top.x-foot.x,foot.y-top.y)},duang,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
     }
     if(a.takes?.length&&arena.models.get(a.uid)?.visible&&arena.models.has(a.target)){
       const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
@@ -445,14 +694,14 @@ function dubbing(c,ctx,arena,scale,width){
         const head=stun&&arena.models.get(event.target)?.visible?at(event.target,1.194):null
         return {event,stun,p,head}
       })
-      retakeScene(c,takeTime(a,ctx.time),z,at(a.uid,.56,.24),at(a.target,.988),hits,arena.models.get(a.uid).userData.dragonArt,duang)
+      retakeScene(c,takeTime(a,ctx.time),z,at(a.uid,.56,.24),at(a.target,.988),hits,arena.models.get(a.uid).userData.dragonArt,duang,false,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
     }
     if(a.nationalTeam&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
       const team=[a.uid,a.target].map((id,i)=>{
         const foot=at(id,0),top=at(id,1)
         return {body:at(id,.446),hand:i?at(id,.554,-.218):at(id,.569,.24),z:Math.hypot(top.x-foot.x,top.y-foot.y)}
       })
-      nationalTeam(c,guardClock(a,ctx.time),(team[0].z+team[1].z)/2,...team)
+      nationalTeam(c,guardClock(a,ctx.time),(team[0].z+team[1].z)/2,...team,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
     }
     if(a.blast&&arena.models.get(a.uid)?.visible){
       const foot=at(a.uid,0),z=Math.abs(at(a.uid,1).y-foot.y)
@@ -464,7 +713,7 @@ function dubbing(c,ctx,arena,scale,width){
         return {...h,p,head,end:(a.at[h.i]-a.start)/(a.finish-a.start)}
       })
       const faces=q<.42?[]:[...arena.models].filter(([,m])=>m.visible).map(([id])=>at(id,.745))
-      blastScene(c,{q,foot,z,beats,actor:a.id===8,width,faces})
+      blastScene(c,{q,foot,z,beats,actor:a.id===8,width,faces,star:ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1})
     }
     if(a.boxing?.length&&arena.models.has(a.uid)&&arena.models.has(a.target)){
       const boxer=arena.models.get(a.target),foot=at(a.target,0)
@@ -476,7 +725,7 @@ function dubbing(c,ctx,arena,scale,width){
         const x=p.x/scale,y=p.y/scale,side=Math.sign(x-foot.x)||(a.side?-1:1)
         return {...h,p:{x:x-side*.17*z,y:y-z*(h.index===2?.71:.56),floor:y},to:h.heal&&at(h.heal.target,.26)}
       })
-      boxingScene(c,ctx.time-a.start,z,at(a.uid,.76),box,hits,Math.sign(hits[0].p.x-foot.x)||(a.side?-1:1))
+      boxingScene(c,ctx.time-a.start,z,at(a.uid,.76),box,hits,Math.sign(hits[0].p.x-foot.x)||(a.side?-1:1),ctx.units.get(a.uid)?.id===7?ctx.units.get(a.uid).star:1)
     }
     if(a.triple&&arena.models.has(a.uid)&&arena.models.has(a.target)){
       const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y),hits=[]
@@ -497,7 +746,7 @@ function dubbing(c,ctx,arena,scale,width){
         const pos=arena.project(arena.point(h.event.to))
         h.p={x:pos.x/scale,y:pos.y/scale-.51*z}
       }
-      priceScene(c,priceTime(a,ctx.time),z,hand,tv,at(a.uid,.387,.205),hits)
+      priceScene(c,priceTime(a,ctx.time),z,hand,tv,at(a.uid,.387,.205),hits,ctx.units.get(a.uid)?.star)
     }
     if(a.phone==='band'&&arena.models.get(a.uid)?.visible){
       const actor=arena.models.get(a.uid),phone=actor.getObjectByName('held-phone')
@@ -511,7 +760,7 @@ function dubbing(c,ctx,arena,scale,width){
         return {wrist:at(u.uid,y,x),feet:at(u.uid,.055)}
       })
       const waiting=rivals.map(({unit,stun})=>({head:at(unit.uid,1.14),stun}))
-      bandScene(c,bandTime(a,ctx.time),z,width,hand,top,receivers,waiting,a.side?-1:1)
+      bandScene(c,bandTime(a,ctx.time),z,width,hand,top,receivers,waiting,a.side?-1:1,ctx.units.get(a.uid)?.star)
     }
     if(a.timeDuet&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
       const t=duetTime(a,ctx.time),e=a.timeDuet
@@ -543,7 +792,7 @@ function dubbing(c,ctx,arena,scale,width){
         const p=arena.project(arena.point(e.to)),head=at(e.target,1),feet=at(e.target,0)
         guest={floor:{x:p.x/scale,y:p.y/scale},head,foot:feet,z:Math.abs(feet.y-head.y)}
       }
-      heavenScene(c,heavenTime(a,ctx.time),z,foot,team,guest)
+      heavenScene(c,heavenTime(a,ctx.time),z,foot,team,guest,ctx.units.get(a.uid)?.id===7?ctx.units.get(a.uid).star:1)
     }
     if(a.encore&&arena.models.has(a.uid)){
       const top=at(a.uid,1),z=Math.abs(top.y-at(a.uid,0).y)
@@ -554,7 +803,7 @@ function dubbing(c,ctx,arena,scale,width){
       const p=arena.project(arena.point(3))
       encoreScene(c,ctx.time-a.start,z,width,p.y/scale-.59*z,top,team,a.side?-1:1,ctx.units.get(a.uid)?.star)
     }
-    skillAccent(c,ctx,arena,scale,at,a)
+    skillAccent(c,ctx,arena,scale,at,a,width)
     rookieAccent(c,ctx,arena,scale,at,a)
   }
   basicAccent(c,ctx,arena,scale,at)
@@ -566,12 +815,58 @@ function dubbing(c,ctx,arena,scale,width){
 }
 
 import {wardScene,wardTime,wardTargets} from '../panda-ward.mjs'
-import {bombTime,bombScene,newborn} from '../egg-bomb.mjs'
-import {keepScene} from '../keep-take.mjs'
+import {bombTime,bombScene,newborn,shellRush} from '../egg-bomb.mjs'
+import {keepScene,ngEvents,ngScene,ngTime} from '../keep-take.mjs'
 import {peonyScene,danceTime} from '../peony-stage.mjs'
 import {signalScene,signalHit} from '../signal-loss.mjs'
 import {descentScene,descentTime,descentEvents} from '../descent.mjs'
-function skillAccent(c,ctx,arena,scale,at,a){
+import {gridTime,gridScene} from '../grid-scene.mjs'
+import {powerTime,powerScene} from '../borrow-power.mjs'
+import {farmEvents,farmScene} from '../space-farm.mjs'
+function skillAccent(c,ctx,arena,scale,at,a,width){
+  if(a?.type==='cast'&&a.moveId===35&&arena.models.get(a.uid)?.visible){
+    const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y),duration=a.finish-a.start
+    const hits=farmEvents(a.fx,a.uid,a.fx[0].to)
+    for(const h of hits){
+      const p=arena.project(arena.point(h.event.to))
+      h.point=h.kind==='chick'?at(h.event.target,0):{x:p.x/scale,y:p.y/scale-.48*z}
+      h.end=(a.at[h.i]-a.start)/duration
+    }
+    farmScene(c,(ctx.time-a.start)/duration,z,at(a.uid,.796),hits,width)
+    return
+  }
+  if(a?.type==='cast'&&a.moveId===31&&arena.models.get(a.uid)?.visible){
+    const {guest,chicks,healed}=lunchGuests(a.fx[0],a.fx)
+    const point=(uid,y,x=0)=>{
+      if(!arena.models.get(uid)?.visible)return
+      return {...at(uid,y,x),z:Math.abs(at(uid,1).y-at(uid,0).y)}
+    }
+    lunchScene(c,bathTime(a,ctx.time),point(a.uid,.866,-.027),guest&&point(guest.uid,.64),
+      chicks.map(v=>point(v.uid,.65)).filter(Boolean),healed)
+    return
+  }
+  if(a?.type==='cast'&&a.moveId===32&&arena.models.get(a.uid)?.visible){
+    const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+    const {hit,gift}=ngEvents(a.fx,a.uid)
+    const point=(e,h)=>{
+      if(!e)return
+      if(arena.models.get(e.target)?.visible)return at(e.target,h)
+      const p=arena.project(arena.point(e.to))
+      return {x:p.x/scale,y:p.y/scale-h*z}
+    }
+    ngScene(c,ngTime(a,ctx.time),z,at(a.uid,.595,-.34),point(hit,.53),point(gift,.42))
+    return
+  }
+  if(a?.type==='cast'&&a.moveId===38&&arena.models.get(a.uid)?.visible){
+    const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
+    const point=e=>{
+      if(arena.models.get(e.target)?.visible)return at(e.target,e.type==='energy'?.32:.53)
+      const p=arena.project(arena.point(e.to))
+      return {x:p.x/scale,y:p.y/scale-.53*z}
+    }
+    powerScene(c,powerTime(a,ctx.time),z,at(a.uid,.68,-.29),at(a.uid,.4,-.14),a.fx,a.uid,point)
+    return
+  }
   if(a?.type==='cast'&&a.moveId===26&&arena.models.has(a.uid)){
     const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
     const track=descentEvents(a.fx,a.uid,i=>descentTime(a,a.at[i]))
@@ -640,6 +935,14 @@ function skillAccent(c,ctx,arena,scale,at,a){
     peonyScene(c,danceTime(a,ctx.time),foot,at(a.uid,.91),team,z)
     return
   }
+  if(a?.sharedCharge&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
+    const span=a.finish-a.start
+    const spot=id=>(x,y)=>at(id,y,x)
+    sharedCharge(c,(ctx.time-a.start)/span,Math.abs(at(a.target,0).y-at(a.target,1).y),
+      spot(a.target),spot(a.uid),a.fx,a.at.map(t=>(t-a.start)/span),
+      e=>arena.models.get(e.target)?.visible?at(e.target,.5):null)
+    return
+  }
   if(a?.mechFusion&&arena.models.get(a.uid)?.userData.combined){
     const bird=arena.models.get(a.uid).userData.rewindPrint
     const art={chicken:bird.fusionSource??bird,mech:arena.models.get(a.target).userData.rewindPrint}
@@ -660,7 +963,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       return {x:p.x/scale,y:p.y/scale}
     }
     const front=a.boost.front.map(u=>arena.models.get(u.uid)?.visible&&at(u.uid,0))
-    boostScene(c,art,at(a.uid,0),foot,cell(a.boost.first),cell(a.boost.crash),front,z,boostTime(a,ctx.time),a.boost,a.side?-1:1)
+    boostScene(c,art,at(a.uid,0),foot,cell(a.boost.first),cell(a.boost.crash),front,z,boostTime(a,ctx.time),a.boost,a.side?-1:1,goose.userData.printTier)
     return
   }
   if(a?.pecks&&ctx.time<a.finish&&arena.models.get(a.uid)?.visible){
@@ -669,7 +972,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       const p=arena.project(arena.point(h.event.to))
       return {...h,end:a.at[h.i]-a.start,point:{x:p.x/scale,y:p.y/scale-.57*z}}
     })
-    peckScene(c,arena.models.get(a.uid).userData.rewindPrint,foot,z,hits,ctx.time-a.start,a.finish-a.start,a.side?-1:1)
+    peckScene(c,arena.models.get(a.uid).userData.rewindPrint,foot,z,hits,ctx.time-a.start,a.finish-a.start,a.side?-1:1,arena.models.get(a.uid).userData.printTier)
     return
   }
   if(a?.rhyme&&arena.models.get(a.uid)?.visible){
@@ -738,7 +1041,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
     const foot=at(a.uid,0),z=Math.abs(at(a.uid,1).y-foot.y)
     const p=arena.project(arena.point(a.fx[0].to)),i=a.fx.findIndex(e=>e.source===a.uid&&newborn(e))
     const hatch=i<0?null:Math.max(.33,bombTime(a,a.at[i])-1)
-    bombScene(c,bombTime(a,ctx.time),foot,{x:p.x/scale,y:p.y/scale-.42*z},z,a.side?-1:1,hatch)
+    bombScene(c,bombTime(a,ctx.time),foot,{x:p.x/scale,y:p.y/scale-.42*z},z,a.side?-1:1,hatch,arena.models.get(a.uid).userData.printTier)
     return
   }
   if(a?.dragon&&arena.models.get(a.uid)?.visible){
@@ -762,21 +1065,21 @@ function skillAccent(c,ctx,arena,scale,at,a){
     const fist=at(a.uid,.396,a.id===8?-.198:dir*.19),contact=spot(first)
     if(a.id===8){
       const palm={x:fist.x+(contact.x-fist.x)*.34,y:fist.y+(contact.y-fist.y)*.34}
-      stuntPunch(c,arena.models.get(a.uid).userData.dragonArt,fist,palm,q,r,z,false)
+      stuntPunch(c,arena.models.get(a.uid).userData.dragonArt,fist,palm,q,r,z,false,false,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
     }
     dragonScene(c,{chest:at(a.uid,.458,.025),fist,
-      target:contact,crash:wall,stars:stun&&arena.models.get(target)?.visible?at(target,1.15):null,z,q,r,age})
+      target:contact,crash:wall,stars:stun&&arena.models.get(target)?.visible?at(target,1.15):null,z,q,r,age,star:ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1})
   }
   if(a?.verdict&&arena.models.get(a.uid)?.visible){
     const foot=at(a.uid,0),top=at(a.uid,1)
     const heads=a.verdict.filter(id=>arena.models.get(id)?.visible).map(id=>at(id,.98,.37))
     verdictScene(c,verdictTime(a,ctx.time),Math.hypot(top.x-foot.x,top.y-foot.y),
-      foot,at(a.uid,.683),at(a.uid,.398,.012),heads,a.side?-1:1)
+      foot,at(a.uid,.683),at(a.uid,.398,.012),heads,a.side?-1:1,ctx.units.get(a.uid)?.star)
   }
   if(a?.moveId===7&&a.type==='cast'&&arena.models.get(a.uid)?.visible){
     const foot=at(a.uid,0),top=at(a.uid,1)
     const row=meadowTargets(a.fx,a.uid,e=>arena.models.get(e.target)?.visible&&at(e.target,0))
-    meadowScene(c,foot,row,meadowTime(a,ctx.time),Math.abs(top.y-foot.y))
+    meadowScene(c,foot,row,meadowTime(a,ctx.time),Math.abs(top.y-foot.y),ctx.units.get(a.uid)?.id===7?ctx.units.get(a.uid).star:1)
   }
   if(a?.phone==='voice'&&arena.models.get(a.uid)?.visible){
     const feet=at(a.uid,0),top=at(a.uid,1)
@@ -788,7 +1091,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       if(e.type==='stun'&&arena.models.get(e.target)?.visible)
         stars.push({p:at(e.target,1.13),at:voiceTime(a,a.at[i])})
     })
-    voiceScene(c,voiceTime(a,ctx.time),z,at(a.uid,.635,.002),hit,stars,a.side?-1:1,a.id===4)
+    voiceScene(c,voiceTime(a,ctx.time),z,at(a.uid,.635,.002),hit,stars,a.side?-1:1,a.id===4,a.id===4?ctx.units.get(a.uid)?.star:1)
   }
   if(a?.guard&&arena.models.get(a.uid)?.visible){
     const t=(ctx.time-a.start)/(a.finish-a.start)
@@ -842,7 +1145,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       return {x:(v.x/scale-foot.x)/z,y:(v.y/scale-foot.y)/z}
     })
     rulingScene(c,t,z,{beak:at(a.uid,.683),chest:at(a.uid,.398,.012)},
-      at(a.target,.58,.36*dir),foot,dir,pods)
+      at(a.target,.58,.36*dir),foot,dir,pods,ctx.units.get(a.uid)?.star,arena.models.get(a.target).userData.printTier)
   }
   if(a?.popcorn){
     const z=Math.abs(at(a.target,1).y-at(a.target,0).y)
@@ -873,7 +1176,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
     const star=ctx.units.get(a.uid)?.star
     const egg=arena.models.get(a.uid)?.getObjectByName('held-egg')
     const p=star>1&&egg&&arena.project(egg.getWorldPosition(egg.position.clone()))
-    penaltyScene(c,ctx.time-a.start,z,ref,stun&&at(stun.target,.65),p?{x:p.x/scale,y:p.y/scale}:at(a.uid,.91,.30*dir),drops,dir,star)
+    penaltyScene(c,ctx.time-a.start,z,ref,stun&&at(stun.target,.65),p?{x:p.x/scale,y:p.y/scale}:at(a.uid,.91,.30*dir),drops,dir,star,ctx.units.get(a.target)?.star)
   }
   if(a?.reinforce){
     const top=at(a.uid,1),z=Math.abs(top.y-at(a.uid,0).y)
@@ -938,6 +1241,8 @@ function skillAccent(c,ctx,arena,scale,at,a){
     }
   }
   if(a?.alley){
+    const foot=at(a.target,0),top=at(a.target,1)
+    if(foot&&top&&!ctx.reduced)gooseLob(c,ctx.units.get(a.target)?.star,foot,Math.abs(top.y-foot.y),ctx.time-a.start)
     const id=a.alley.victim,base=at(id,0),head=at(id,1)
     if(base&&head)alleyStars(c,head,Math.abs(head.y-base.y),ctx.time-a.impact,a.fx.some(e=>e.type==='stun'))
   }
@@ -984,7 +1289,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       const p=arena.project(melonFlight(v,arena.models.get(a.uid),cell,u,a.side))
       return {x:p.x/scale,y:p.y/scale}
     }
-    melonScene(c,q,foot,screen(1),Math.abs(foot.y-top.y),a.side?-1:1,q>=1&&q<2?screen(q-1):null)
+    melonScene(c,q,foot,screen(1),Math.abs(foot.y-top.y),a.side?-1:1,q>=1&&q<2?screen(q-1):null,ctx.units.get(a.uid)?.id===6?ctx.units.get(a.uid).star:1)
   }else if(a?.market==='share'){
     const foot=at(a.uid,0),top=at(a.uid,1)
     if(!foot||!top)return
@@ -995,7 +1300,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       return {x:p.x/scale,y:p.y/scale}
     }
     shareScene(c,(ctx.time-a.start)/(a.finish-a.start),foot,Math.abs(foot.y-top.y),
-      a.side?-1:1,shareRolls(a.fx,a),point,arena.models.get(a.uid).userData.id===6)
+      a.side?-1:1,shareRolls(a.fx,a),point,arena.models.get(a.uid).userData.id===6,ctx.units.get(a.uid)?.id===6?ctx.units.get(a.uid).star:1)
   }else if(a?.market==='weigh'){
     const actor=arena.models.get(a.uid),seller=arena.models.get(a.target)
     if(!actor?.visible||!seller?.visible)return
@@ -1011,7 +1316,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       const spot=arena.project(v)
       h.p={x:spot.x/scale,y:spot.y/scale}
     }
-    weighScene(c,weighTime(a,ctx.time),z,foot,hand,hits,dir)
+    weighScene(c,weighTime(a,ctx.time),z,foot,hand,hits,dir,ctx.units.get(a.uid)?.star,ctx.units.get(a.target)?.star)
   }
   if(a?.market==='tap'){
     const actor=id=>{
@@ -1023,7 +1328,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
     const dir=Math.sign(arena.point(a.to).x-arena.point(a.from).x)||(a.side?-1:1)
     const listeners=a.fx.filter(e=>e.type==='energy'&&[seller,a.speaker].includes(e.target)).map(e=>actor(e.target)).filter(Boolean)
     ripeScene(c,ripeTime(ctx.time,a),actor(seller),actor(a.speaker),hit&&actor(hit.target),
-      a.fx.some(e=>e.type==='stun'&&e.target===hit?.target),listeners,dir)
+      a.fx.some(e=>e.type==='stun'&&e.target===hit?.target),listeners,dir,ctx.units.get(a.speaker)?.star,ctx.units.get(seller)?.star)
   }else if(a?.dub==='whistle'){
     const actor=id=>{
       if(!arena.models.get(id)?.visible)return null
@@ -1032,7 +1337,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
     }
     const receivers=type=>a.fx.filter(e=>e.type===type).map(e=>actor(e.target)).filter(Boolean)
     whistleLoop(c,loopTime(a,ctx.time),actor(a.speaker),actor(a.speaker===a.uid?a.target:a.uid),
-      receivers('stun'),receivers('shield'),a.side?-1:1)
+      receivers('stun'),receivers('shield'),a.side?-1:1,ctx.units.get(a.speaker)?.star,ctx.units.get(a.speaker===a.uid?a.target:a.uid)?.star)
   }else if(a?.dub==='rewind'){
     const team=[]
     for(const e of a.fx){
@@ -1043,7 +1348,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       const ears=ctx.units.get(id)?.id===5?[at(id,.67,-.22),at(id,.67,.22)]:null
       team.push({foot,head,z,ears,lead:id===a.uid,image:model.userData.rewindPrint})
     }
-    tapeScene(c,tapeTime(ctx.time,a),team,a.side?-1:1)
+    tapeScene(c,tapeTime(ctx.time,a),team,a.side?-1:1,ctx.units.get(a.uid)?.star)
   }else if(a?.dub==='pitch'){
     const target=type=>a.fx.find(e=>e.type===type&&e.source===a.uid)?.target
     const ally=target('energy'),enemy=target('wave')
@@ -1051,7 +1356,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
     if(!top)return
     const z=Math.abs(top.y-at(a.uid,0).y),h=head?Math.abs(at(enemy,1).y-at(enemy,0).y):0
     const [x,y]=a.id===5?weapons[armId.bottle].origin:[0,.55]
-    pitchScene(c,pitchTime(ctx.time,a.rise,a.impact,a.finish),at(a.uid,y,x),top,at(ally,.51),head,z,h)
+    pitchScene(c,pitchTime(ctx.time,a.rise,a.impact,a.finish),at(a.uid,y,x),top,at(ally,.51),head,z,h,a.id===5?ctx.units.get(a.uid)?.star:1)
   }else if(a?.snap){
     const {horse,singer}=a.snap
     const base=at(horse,0),top=at(horse,1)
@@ -1062,7 +1367,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
         if(arena.models.get(e.target)?.visible)return at(e.target,h)
         const p=arena.project(arena.point(e.to))
         return {x:p.x/scale,y:p.y/scale-z*h}
-      },ctx.units.get(horse)?.star)
+      },ctx.units.get(horse)?.star,ctx.units.get(singer)?.star)
   }else if(a?.dub==='stereo'){
     const actor=id=>{
       if(!arena.models.get(id)?.visible)return null
@@ -1071,7 +1376,7 @@ function skillAccent(c,ctx,arena,scale,at,a){
       return {top,foot,z,mic:at(id,y,x),ears:[at(id,.67,-.22),at(id,.67,.22)]}
     }
     const team=a.fx.filter(e=>e.type==='energy').map(e=>actor(e.target)).filter(Boolean)
-    stereoScene(c,stereoTime(a,ctx.time),actor(a.speaker),actor(a.speaker===a.uid?a.target:a.uid),team)
+    stereoScene(c,stereoTime(a,ctx.time),actor(a.speaker),actor(a.speaker===a.uid?a.target:a.uid),team,ctx.units.get(a.speaker)?.star,ctx.units.get(a.speaker===a.uid?a.target:a.uid)?.star)
   }
 }
 
@@ -1108,7 +1413,7 @@ function basicAccent(c,ctx,arena,scale,at){
           const r=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
           const miss=move.fx[0]?.type==='miss',side=Math.sign(move.to%8-move.from%8)||(move.side?-1:1)
           phoneLight(c,at(move.uid,w.origin[1],w.origin[0]),at(move.target,miss?1.29:.67,-side*.11),
-            {x:p.x/scale,y:p.y/scale},q,r,Math.abs(at(move.uid,1).y-at(move.uid,0).y),miss)
+            {x:p.x/scale,y:p.y/scale},q,r,Math.abs(at(move.uid,1).y-at(move.uid,0).y),miss,ctx.units.get(move.uid)?.star)
         }
       }
       if(w?.shape==='ram'){
@@ -1118,7 +1423,7 @@ function basicAccent(c,ctx,arena,scale,at){
         const q=Math.min(1,(ctx.time-move.start)/(move.impact-move.start))
         const r=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
         if(base&&top)ramWave(c,at(move.uid,w.origin[1],w.origin[0]),at(move.target,.49),q,r,
-          Math.abs(top.y-base.y),move.fx[0]?.type==='miss',point&&{x:point.x/scale,y:point.y/scale})
+          Math.abs(top.y-base.y),move.fx[0]?.type==='miss',point&&{x:point.x/scale,y:point.y/scale},ctx.units.get(move.uid)?.star)
       }
       if(w?.shape==='ladle'&&!ctx.reduced){
         const base=at(move.uid,0),top=at(move.uid,1)
@@ -1143,6 +1448,15 @@ function basicAccent(c,ctx,arena,scale,at){
         const [x,y]=w.origin,base=at(move.uid,0),top=at(move.uid,1)
         const q=Math.min(1,(ctx.time-move.start)/(move.impact-move.start))
         const rest=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
+        if(base&&top&&w.shape==='rake'&&!ctx.reduced&&q>.76&&rest<.55&&move.fx[0].n>0){
+          const p=at(move.target,.47),z=Math.abs(top.y-base.y)
+          if(p){
+            const dir=Math.sign(p.x-base.x)||(move.side?-1:1)
+            gooseFlash(c,ctx.units.get(move.uid)?.star,p.x-dir*.19*z,p.y,z*.43*Math.min(1,(q-.76)/.24)*(1-rest/.55),dir,rest)
+          }
+        }
+        if(base&&top&&w.shape==='eggshell'&&!ctx.reduced)
+          shellRush(c,arena.models.get(move.uid)?.userData.printTier,at(move.uid,.78),at(move.target,.43),q,rest,Math.abs(base.y-top.y),move.fx[0].type==='miss'||move.fx[0].text==='挡')
         if(base&&top&&w.shape==='mirror'){
           const dir=Math.sign(move.to%8-move.from%8)||(move.side?-1:1)
           const miss=move.fx[0].type==='miss'
@@ -1150,35 +1464,45 @@ function basicAccent(c,ctx,arena,scale,at){
             q,rest,Math.abs(top.y-base.y),miss,dir)
         }else if(base&&top&&w.shape==='card'){
           redCard(c,at(move.uid,y,x),at(move.target,.39),q,rest,Math.abs(base.y-top.y),
-            move.fx[0].type==='miss'||move.fx[0].text==='挡')
+            move.fx[0].type==='miss'||move.fx[0].text==='挡',ctx.units.get(move.uid)?.star)
         }else if(base&&top&&w.shape==='stamp'){
           if(!ctx.reduced)rejectShot(c,at(move.uid,.742),at(move.target,.755),q,rest,
             Math.abs(top.y-base.y),move.fx[0].type==='miss')
-        }else if(base&&top&&w.shape==='barbell'){
-          const {coachArt,swingSide}=arena.models.get(move.uid).userData
-          if(swingSide)coachStrike(c,coachArt,(u,v)=>at(move.uid,v,u),at(move.target,.55,-swingSide*.115),
-            q,rest,Math.abs(top.y-base.y),move.fx[0].type==='miss',swingSide)
         }else if(base&&top&&w.shape==='bulldozer'){
           const miss=move.fx[0].type==='miss'
           accent(c,w,at(move.uid,.03,-.29),at(move.target,miss?1.26:.79),q,rest,Math.abs(top.y-base.y),miss)
+        }else if(base&&top&&w.shape==='barbell'){
+          const {ironArt,ironSide}=arena.models.get(move.uid).userData
+          if(ironSide)throwIron(c,ironArt,(u,v)=>at(move.uid,v,u),at(move.target,.54),
+            q,rest,Math.abs(top.y-base.y),move.fx[0].type==='miss',ironSide)
         }else if(base&&top&&w.shape==='pear'){
           const hand=arena.models.get(move.uid).userData.pearHand
-          if(hand)pearPunch(c,hand.art,(u,v)=>at(move.uid,v,u),at(move.target,.91),
+          if(hand)pearPunch(c,hand.art,(u,v)=>at(move.uid,v,u),at(move.target,0),
             q,rest,Math.abs(top.y-base.y),!move.fx[0].n,hand.side)
         }else if(base&&top&&w.shape==='buckle'){
           const m=arena.models.get(move.uid).userData
-          if(m.extending)bucklePunch(c,m.buckleArt,(u,v)=>at(move.uid,v,u),at(move.target,.53),
+          if(m.extending)bucklePunch(c,m.buckleArt,(u,v)=>at(move.uid,v,u),at(move.target,.745),
             q,rest,Math.abs(top.y-base.y),move.fx[0].type==='miss')
         }else if(base&&top&&w.shape==='glove'){
           const art=arena.models.get(move.uid).userData.boxingArt
           const dir=Math.sign(move.to%8-move.from%8)||(move.side?-1:1)
           const shoulders=[-.11,.177].map(x=>at(move.uid,.505,x))
-          beatHook(c,art,shoulders,at(move.target,.66),q,rest,Math.abs(top.y-base.y),move.fx[0].type==='miss'||!move.fx[0].n,dir)
+          beatHook(c,art,shoulders,at(move.target,.735),q,rest,Math.abs(top.y-base.y),move.fx[0].type==='miss'||!move.fx[0].n,dir)
         }else if(base&&top&&w.shape==='halberd'){
           const {span,y}=gatePose(q,rest)
           const hands=[-1,1].map(sign=>at(move.uid,y,.055+sign*span))
           gateLight(c,hands,at(move.target,.55),q,rest,Math.abs(top.y-base.y),move.fx[0].type==='miss')
-        }else if(base&&top&&w.id>=20&&w.shape!=='piston'){
+        }else if(base&&top&&w.shape==='piston'){
+          const model=arena.models.get(move.uid)
+          const dir=Math.sign(move.to%8-move.from%8)||(ctx.units.get(move.uid).side?-1:1)
+          const nozzles=[0,1].map(i=>{
+            const pod=model.getObjectByName('wing-pod-'+i)
+            const v=pod.localToWorld(model.position.clone().set((i?1:-1)*.069,-.274,0))
+            const point=arena.project(v)
+            return {x:point.x/scale,y:point.y/scale}
+          })
+          ramFlare(c,nozzles,at(move.target,.49,-dir*.21),dir,q,rest,Math.abs(base.y-top.y),move.fx[0].type==='miss')
+        }else if(base&&top&&w.id>=20){
           const model=arena.models.get(move.uid),shot=model.userData.flight
           const v=shot?.visible&&shot.name==='attack-shot'?arena.project(shot.getWorldPosition(model.position.clone())):null
           const start=at(move.uid,y,x),z=Math.abs(top.y-base.y),miss=move.fx[0].type==='miss'
@@ -1218,8 +1542,6 @@ function basicAccent(c,ctx,arena,scale,at){
         }else if(base&&top&&w.shape==='sword'){
           flyingSword(c,at(move.uid,y,x),at(move.uid,y),at(move.target,.53),q,rest,
             Math.abs(base.y-top.y),move.fx[0].type==='miss',at(move.uid,.69,.026))
-        }else if(base&&top&&w.shape==='piston'){
-          if(move.fx[0].type!=='miss')pistonSteam(c,at(move.target,.53),rest,Math.abs(base.y-top.y))
         }else if(base&&top&&w.shape==='drill'){
           mechBurst(c,at(move.uid,.55),at(move.target,.53),q,rest,Math.abs(base.y-top.y),move.fx[0].type==='miss')
         }else if(base&&top)strike(c,w,at(move.uid,y,x),at(move.target,.43),q,rest,Math.abs(base.y-top.y),
@@ -1235,7 +1557,7 @@ function basicAccent(c,ctx,arena,scale,at){
       if(base&&top&&target&&fist){
         const z=Math.abs(top.y-base.y),dir=target.x<fist.x?-1:1
         target.x-=dir*z*(move.fx[0].type==='miss'?.42:.16)
-        stuntPunch(c,arena.models.get(move.uid).userData.dragonArt,fist,target,q,r,z,hit)
+        stuntPunch(c,arena.models.get(move.uid).userData.dragonArt,fist,target,q,r,z,hit,false,ctx.units.get(move.uid)?.star)
       }
       if(hit&&q===1)duang(c,at(move.target,demo?1.27:1.4),r,demo?46:25,true)
     }
@@ -1245,9 +1567,9 @@ function basicAccent(c,ctx,arena,scale,at){
       if(!mouth||!base||!top)continue
       const size=Math.abs(base.y-top.y),end=at(move.target,.48)
       const side=Math.sign(end?.x-mouth.x)||(move.side?-1:1)
-      if(ctx.time<move.impact)puff(c,mouth,(ctx.time-move.start)/(move.impact-move.start),size,side)
+      if(ctx.time<move.impact)puff(c,mouth,(ctx.time-move.start)/(move.impact-move.start),size,side,ctx.units.get(move.uid)?.star)
       else if(ctx.time>move.impact&&move.fx[0].type!=='miss')
-        pipBounce(c,end,(ctx.time-move.impact)/(move.finish-move.impact),size,side)
+        pipBounce(c,end,(ctx.time-move.impact)/(move.finish-move.impact),size,side,ctx.units.get(move.uid)?.star)
     }
     if(move.type!=='attack'||move.id!==5||ctx.time<move.start||ctx.time>=move.finish)continue
     const [x,y]=weapons[armId.bottle].origin
@@ -1258,7 +1580,7 @@ function basicAccent(c,ctx,arena,scale,at){
     const miss=move.fx[0].type==='miss'||move.fx[0].text==='挡'
     const z=Math.abs(at(move.uid,1).y-at(move.uid,0).y)
     if(move.fx[0].type==='miss')end.y-=z*.62
-    followVoice(c,start,end,q,rest,z,miss||!move.fx[0].n,at(move.target,1))
+    followVoice(c,start,end,q,rest,z,miss||!move.fx[0].n,at(move.target,1),ctx.units.get(move.uid)?.star)
   }
 }
 
@@ -1366,8 +1688,8 @@ function vitals(c,ctx,arena,scale,width,height,header){
   }
   for(const [uid,m] of arena.models){
     const u=ctx.units.get(uid)
-    if(!u?.hp||!m.visible||m.userData.combined)continue
-    const air=u.id===27&&casts.find(a=>a.uid===uid&&a.type==='cast'&&a.moveId===27)
+    if(!u?.hp||!m.visible||m.userData.combined||m.userData.popHidden)continue
+    const air=u.id===27&&m.userData.airLayers?.length&&casts.find(a=>a.uid===uid&&a.type==='cast'&&a.moveId===27)
     const h=m.userData.height*m.scale.y*(air&&!ctx.reduced?Math.max(.42,m.userData.airLayers[0].scale.y-.12*m.userData.pressure):1)
     const v=m.position.clone()
     v.y+=.70*h
@@ -1438,8 +1760,10 @@ function feedback(c,ctx,arena,scale,reserve){
   const hits=new Map()
   for(const e of ctx.events){
     const heal=e.type==='heal'||e.type==='revive'
-    if(!heal&&!e.damage&&e.type!=='miss'||e.type==='reflect')continue
+    if(!heal&&!e.damage&&e.type!=='miss'||e.type==='reflect'&&!e.overload)continue
     if(e.action?.boost&&e.action.boost.crash>=0&&e.time<e.action.at[e.action.boost.crash]&&ctx.time>=e.action.at[e.action.boost.crash])continue
+    if(e.action?.trap&&!heal&&e.action.trap.hits.some(h=>e.action.at[h.i]>e.time&&e.action.at[h.i]<=ctx.time))continue
+    if(e.action?.kettle?.some(h=>e.action.at[h.i]>e.time&&e.action.at[h.i]<=ctx.time))continue
     if(e.action?.pecks){
       // 只保留当前这次啄击的数字，第二次回血也不会与上一次相加。
       if(e.action.pecks.some(h=>e.action.at[h.i]>e.time&&e.action.at[h.i]<=ctx.time))continue
@@ -1467,7 +1791,7 @@ function feedback(c,ctx,arena,scale,reserve){
     p.y=.9
     const spot=arena.project(p)
     const color=h.heal?'#90ffad':h.type==='miss'?'#73ffe9':!h.total?'#e5c0ff':h.big?gold:white
-    const offset=h.action.pecks?(h.heal?-66:68):ctx.frame?.after.demoAttack?104:48
+    const offset=h.action.pearCheer?(ctx.frame.cheerPreview?125:66):h.action.pecks?(h.heal?-66:68):ctx.frame?.after.demoAttack?104:48
     for(const [dx,dy] of [[offset,0],[-offset,0],[0,-60],[offset,-29],[-offset,-29],[offset,30],[-offset,30],[0,43]]){
       const x=spot.x/scale+dir*dx,y=spot.y/scale+dy-12*progress
       if(!reserve(x,y,Math.min(29,size*.32*value.length+4),size*.68))continue
@@ -1512,7 +1836,7 @@ export function createLiveHUD({canvas,arena}){
     c.textAlign='center'
     c.textBaseline='middle'
     const reserve=vitals(c,ctx,arena,scale,width/scale,height/scale,64*banner/scale)
-    dubbing(c,ctx,arena,scale,width/scale)
+    dubbing(c,ctx,arena,scale,width/scale,height/scale)
     feedback(c,ctx,arena,scale,reserve)
     c.setTransform(w/width*banner,0,0,h/height*banner,0,0)
     teams(c,ctx,width/banner,paint)

@@ -27,7 +27,7 @@ export function shadowPose(role,time,action){
 }
 
 const silhouettes=new WeakMap()
-function shadowPrint(image){
+export function shadowPrint(image){
   if(!image||image.data||!image.width||typeof document==='undefined')return
   if(silhouettes.has(image))return silhouettes.get(image)
   const sheet=document.createElement('canvas')

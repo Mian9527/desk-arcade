@@ -37,7 +37,12 @@ test('每位队员、首领与援军具有独立立体轮廓，握点贴手，�
       assert.ok(g.index.count<15000,label)
       assert.ok(!Array.isArray(mesh.material)&&!mesh.children.length,label)
       if(shot){
-        assert.ok(bounds.getCenter(new T.Vector3()).length()<.15,label)
+        // 混音器的波柱以底部为缩放原点，随节拍向上伸长。
+        const center=bounds.getCenter(new T.Vector3())
+        if(w.shot==='pulse'){
+          assert.ok(Math.abs(bounds.min.y)<.001&&Math.abs(size.y-.625)<.001,label)
+          assert.ok(Math.hypot(center.x,center.z)<.001,label)
+        }else assert.ok(center.length()<.15,label)
         assert.ok(Math.max(size.x,size.y,size.z)>.37,label)
         if(w.shot==='staffNote')assert.ok(size.x>size.y&&size.x>.66,label)
       }else{

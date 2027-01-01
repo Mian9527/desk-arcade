@@ -3,6 +3,7 @@ const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
 const tau=Math.PI*2,ink='#160e27',gold='#ffbf21',white='#fffffa'
 export const reveal=.493
 // 护盾只在日志给盾的那一帧闭合。
+import {dragonWake} from './dragon-fist.mjs'
 export function foamTime(a,t){
   return t<a.impact?.72*clamp((t-a.start)/(a.impact-a.start)):
     .72+.28*clamp((t-a.impact)/(a.finish-a.impact))
@@ -53,7 +54,7 @@ function sleeve(c,start,end,z,dir){
   glove(c,0,0,dir)
   c.restore()
 }
-function lather(c,q,dragon,head,z,dir){
+function lather(c,q,dragon,head,z,dir,star){
   const lead=dragon.hand
   const {rub,punch,wash}=foamPose(q)
   const x=lead.x+dir*z*(.034+.307*punch),y=lead.y-z*.14*punch
@@ -79,6 +80,7 @@ function lather(c,q,dragon,head,z,dir){
     const px=(1-fly)*(x+dx*z*.65)+fly*(head.x+z*(dx*(1.25+burst*2.9)+.03*wash*Math.sin(seed+q*63)))
     const py=(1-fly)*(y+z*(dy-.06))+fly*(head.y+z*(dy-.026-burst*(.12+.14*Math.cos(seed))))-z*.24*Math.sin(Math.PI*fly)
     c.save();c.translate(px,py);c.scale(z,z)
+    if(i%5===0)dragonWake(c,star,0,0,.23*size,Math.atan2(head.y-y,head.x-x),q)
     suds(c,0,0,(.039+.009*(i%5))*size,i)
     c.restore()
   }
@@ -122,7 +124,7 @@ function locks(c,q,head,z,angle){
   }
   c.restore()
 }
-function film(c,q,p,head,z,s){
+function film(c,q,p,head,z,s,tier){
   const arc=ease((q-.587)/.133),fade=1-ease((q-.864)/.134)
   if(!arc)return
   c.save();c.globalAlpha*=fade
@@ -139,6 +141,10 @@ function film(c,q,p,head,z,s){
   c.beginPath();c.arc(0,0,1,0,end)
   c.strokeStyle='#211533';c.lineWidth=.061;c.stroke()
   c.strokeStyle=gold;c.lineWidth=.032;c.stroke()
+  if(tier>1)for(let j=0;j<3;j++){
+    const a=end+j*tau/3+q*4
+    dragonWake(c,tier,Math.cos(a),Math.sin(a),.53*arc,a+Math.PI/2,q)
+  }
   star(c,Math.cos(end),Math.sin(end),.115)
   if(q>=.72){
     bead(c,0,0,.965,'#56ebff16','#86faff',.035)
@@ -156,14 +162,14 @@ function film(c,q,p,head,z,s){
   }
   c.restore()
 }
-export function foamScene(c,q,z,dragon,dog,duang){
+export function foamScene(c,q,z,dragon,dog,duang,star=1){
   if(!dragon||!dog||!z||q<=0||q>=1)return
   const dir=dog.body.x>=dragon.body.x?1:-1
   c.save();c.lineJoin='round';c.lineCap='round'
-  if(q<.63)lather(c,q,dragon,dog.head,z,dir)
+  if(q<.63)lather(c,q,dragon,dog.head,z,dir,star)
   locks(c,q,dog.head,z,dog.angle)
-  film(c,q,dragon.body,dog.head,z,-dir)
-  film(c,q,dog.body,dog.head,z,dir)
+  film(c,q,dragon.body,dog.head,z,-dir,star)
+  film(c,q,dog.body,dog.head,z,dir,star)
   if(q>=reveal&&q<.686)duang(c,{x:dog.head.x+dir*.18*z,y:dog.head.y-.18*z},(q-reveal)/(.686-reveal),.174*z,true)
   c.restore()
 }

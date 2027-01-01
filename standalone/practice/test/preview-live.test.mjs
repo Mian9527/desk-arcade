@@ -131,8 +131,93 @@ test('练习生试招切星保留七种动作、重播与搭档入口，不影�
   }
   await play(1,'duet',9)
   assert.match(dialog().html,/starSample/)
-  await play(4)
+  await play(12)
   assert.doesNotMatch(dialog().html,/starSample/)
+})
+
+test('大鹅中锋切星保留横肘、啄击与两组合拍，篮球练习生同步，退退壶保持原样',async t=>{
+  const {play,dialog,renders,settle}=await setup(t)
+  const check=(id,star)=>assert.equal([...renders.at(-1).units.values()].find(u=>u.id===id&&!u.side).star,star)
+  await play(11)
+  for(const star of [2,3,1]){
+    for(const key of ['starSample','tryAttack','trySkill','tryDuo:0','tryDuo:29','replaySample']){
+      dialog().click(key)
+      await settle()
+      check(11,star)
+      if(key==='tryDuo:0')check(0,star)
+      if(key==='tryDuo:29')check(40,2)
+    }
+  }
+  for(const [id,pair] of [[0,0],[40,29]]){
+    await play(id,'duet',pair)
+    assert.match(dialog().html,id===0?/切换合拍双方星级/:/切换大鹅中锋星级/)
+    for(const star of [2,3]){
+      dialog().click('starSample')
+      await settle()
+      check(11,star)
+      check(id,id===0?star:2)
+    }
+  }
+})
+
+test('蛋壳仔切星覆盖头槌、炸弹与先有鸡，孵化的小鸡保持原样',async t=>{
+  const {play,dialog,renders,settle}=await setup(t)
+  await play(10)
+  for(const star of [2,3,1]){
+    for(const key of ['starSample','tryAttack','trySkill','tryDuo:14','replaySample']){
+      dialog().click(key)
+      await settle()
+      const units=renders.at(-1).frame.after.units.filter(u=>!u.side)
+      assert.equal(units.find(u=>u.id===10&&!u.summon).star,star,key)
+      if(key==='tryDuo:14')assert.equal(units.find(u=>u.id===9).star,star)
+      if(key==='trySkill'){
+        const young=units.filter(u=>u.chick)
+        assert.ok(young.length)
+        for(const chick of young)assert.equal(chick.star,1)
+      }
+    }
+  }
+})
+
+test('黑哨鸡切星覆盖红牌、合盾和三组合拍，双向进入时只升级已接入的队员',async t=>{
+  const {play,dialog,renders,settle}=await setup(t)
+  await play(9)
+  const check=(id,star)=>assert.equal([...renders.at(-1).units.values()].find(u=>u.id===id&&!u.side).star,star)
+  for(const star of [2,3,1]){
+    for(const key of ['starSample','tryAttack','trySkill','tryDuo:1','tryDuo:5','tryDuo:14','replaySample']){
+      dialog().click(key)
+      await settle()
+      check(9,star)
+      if(key==='tryDuo:1')check(1,star)
+      if(key==='tryDuo:5')check(5,star)
+      if(key==='tryDuo:14')check(10,star)
+    }
+  }
+  for(const [mate,pair] of [[1,1],[5,5],[10,14]]){
+    await play(mate,'duet',pair)
+    assert.match(dialog().html,/切换合拍双方星级/)
+    for(const star of [2,3]){
+      dialog().click('starSample')
+      await settle()
+      check(9,star)
+      check(mate,star)
+    }
+  }
+})
+
+test('橙龙切星保留特技拳、金龙、爆破及三组合拍，搭档保持原星级',async t=>{
+  const {play,dialog,renders,settle}=await setup(t)
+  await play(8)
+  for(const star of [2,3,1]){
+    for(const key of ['starSample','tryAttack','trySkill','tryCue','tryDuo:8','tryDuo:34','tryDuo:35','replaySample']){
+      dialog().click(key)
+      await settle()
+      const team=[...renders.at(-1).units.values()].filter(u=>!u.side&&!u.summon)
+      assert.equal(team.find(u=>u.id===8).star,star,key)
+      for(const u of team)if(u.id!==8)assert.equal(u.star,2,key)
+      assert.match(dialog().html,/切换橙龙星级/)
+    }
+  }
 })
 
 test('马抱锅切星后保留拳法、五连鞭、接化发和三组合拍',async t=>{
@@ -149,6 +234,53 @@ test('马抱锅切星后保留拳法、五连鞭、接化发和三组合拍',asy
   }
   await play(12,'duet',36)
   assert.match(dialog().html,/切换马抱锅星级/)
+})
+
+test('瓜保熟切星覆盖吐籽、砸瓜、滚瓜和两组合拍',async t=>{
+  const {play,dialog,renders,settle}=await setup(t)
+  await play(6)
+  for(const star of [2,3,1]){
+    for(const key of ['starSample','tryAttack','trySkill','tryCue','tryDuo:6','tryDuo:12','replaySample']){
+      dialog().click(key)
+      await settle()
+      const team=[...renders.at(-1).units.values()].filter(u=>!u.side&&!u.summon)
+      assert.equal(team.find(u=>u.id===6).star,star,key)
+      if(key.startsWith('tryDuo'))assert.equal(team.find(u=>u.id===(key==='tryDuo:6'?5:4)).star,star)
+    }
+  }
+})
+
+test('歌瓶切星保留普攻、配音、倒带和四组合拍',async t=>{
+  const {play,dialog,renders,settle}=await setup(t)
+  await play(5)
+  for(const star of [2,3,1]){
+    for(const key of ['starSample','tryAttack','trySkill','tryCue','tryDuo:3','tryDuo:5','tryDuo:6','tryDuo:13','replaySample']){
+      dialog().click(key)
+      await settle()
+      const team=[...renders.at(-1).units.values()].filter(u=>!u.side&&!u.summon)
+      assert.equal(team.find(u=>u.id===5).star,star,key)
+      if(key==='tryDuo:3')assert.equal(team.find(u=>u.id===3).star,star)
+    }
+  }
+  await play(6,'duet',6)
+  assert.match(dialog().html,/切换合拍双方星级/)
+})
+
+test('雷菌切星后保留飞来一机、ARE U OK、送手环和两组合拍',async t=>{
+  const {play,dialog,renders,settle}=await setup(t)
+  await play(4)
+  for(const star of [2,3,1]){
+    for(const key of ['starSample','tryAttack','trySkill','tryCue','tryDuo:4','tryDuo:12','replaySample']){
+      dialog().click(key)
+      await settle()
+      const team=[...renders.at(-1).units.values()].filter(u=>!u.side&&!u.summon)
+      assert.equal(team.find(u=>u.id===4).star,star,key)
+    }
+  }
+  await play(28,'duet',4)
+  assert.match(dialog().html,/切换雷菌星级/)
+  await play(6,'duet',12)
+  assert.match(dialog().html,/切换合拍双方星级/)
 })
 
 test('主唱试招切星覆盖高音、全麦、返场和两组合拍',async t=>{
@@ -571,7 +703,8 @@ test('42 个绝招、15 个救场和 38 种合拍均能在同一设备完整播�
     assert.equal(renders.at(-1).focus.fx[0].text,title)
     await advance(190)
     // 慢动作超过常规四秒窗口，分别验证末帧前后。
-    const slow=({'天堂级返场':.28,'草原拳击赛':.26,'先有鸡':.32})[title]
+    const slow=({'天堂级返场':.28,'草原拳击赛':.26,'先有鸡':.32,'关门放球':.30,
+      '全屏鸡幕':.295,'剪出第三个我':.31,'共享充电宝':.29,'给我一拳':.32,'太极养生局':.31})[title]
     if(slow){
       const ms=Math.ceil(renders.at(-1).duration*1000/slow)
       await advance(ms-1)

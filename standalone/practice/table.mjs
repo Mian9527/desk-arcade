@@ -50,7 +50,7 @@ export function token(u,plan,earned){
   const h=actor(u), enemy=!!u.side
   const title=h.name+' · '+u.star+'星'
   return `<span class="token ${enemy?'enemy':'ally'} ${u.boss!=null?'boss':''} ${u.summon?'summoned':''} s${u.star} ${earned?.has('cast'+u.id)&&!enemy?'foiled':''}" title="${title}">
-    ${face(h.id,plan?(h.id===0&&u.star>1?'shooter':''):({0:'shooter',13:'director',14:'performer',15:'lobster',16:'shiba',17:'winged',19:'dancer',24:'streetPlayer'})[h.id]||(h.id>=20||u.chick?'performer':''),u.star)}${u.boss!=null?'<b class="bossflag">首领</b>':stars(u.star)}
+    ${face(h.id,plan?(h.id===0&&u.star>1?'shooter':''):({0:'shooter',13:'director',14:'performer',15:'lobster',16:'shiba',17:'winged',19:'dancer',24:'streetPlayer'})[h.id]||(h.id>=20||u.chick?'performer':''),h.id===10&&(u.chick||u.summon)?1:u.star)}${u.boss!=null?'<b class="bossflag">首领</b>':stars(u.star)}
     ${u.captain?'<i class="captag">'+icon('crown')+'</i>':''}
     ${plan?'<span class="tokenName">'+h.name+'</span>':`<span class="vitals">${bar(u.hp/u.max*100,'life')}${bar(u.mp,'energy')}</span>`}
     ${!plan&&u.shield?'<span class="ward">'+icon('shield')+'</span>':''}

@@ -1,3 +1,4 @@
+import {broadcast} from './phone-shot.mjs'
 import {whole,split,weighPose} from './melon-shot.mjs'
 import {voiceTime as weighTime} from './voice-stage.mjs'
 export {weighTime}
@@ -73,10 +74,10 @@ function magnet(c,t,dir){
   c.restore()
 }
 
-function fragments(c,p,z,u){
+function fragments(c,p,z,u,melonStar){
   if(!p||u<0||u>=1)return
   c.save();c.translate(p.x,p.y);c.scale(z/430,z/430)
-  split(c,u)
+  split(c,u,melonStar)
   c.globalAlpha*=1-ease((u-.52)/.45)
   for(let i=0;i<9;i++){
     const angle=2.4*i,d=(75+128*u)*(1+i%3*.25)
@@ -87,7 +88,7 @@ function fragments(c,p,z,u){
   c.restore()
 }
 
-export function weighScene(c,t,z,foot,hand,hits,dir){
+export function weighScene(c,t,z,foot,hand,hits,dir,star=1,melonStar=1){
   if(!foot||!hand||!(z>0)||t<=0||t>=2)return
   const {x,y,press}=weighPose(t),{scan}=scanner(t)
   const from={x:foot.x+dir*x*z/424,y:foot.y+y*z/424}
@@ -100,7 +101,7 @@ export function weighScene(c,t,z,foot,hand,hits,dir){
   if(dir<0){c.translate(1.06,0);c.scale(-1,1)}
   scale(c,t,press)
   c.restore()
-  if(t<slapAt)whole(c,dir*x/424,y/424,.165,-.18+.48*ease(t/.24))
+  if(t<slapAt)whole(c,dir*x/424,y/424,.165,-.18+.48*ease(t/.24),melonStar)
   if(t>.19&&t<.54){
     c.save();c.scale(dir,1)
     c.globalAlpha*=ease((t-.19)/.05)*(1-ease((t-.486)/.054))
@@ -112,7 +113,8 @@ export function weighScene(c,t,z,foot,hand,hits,dir){
       line(c,'#83ffab94',.007,a,-.72,a,edge)
       if(i*.1<.727*scan)line(c,'#83ffab94',.007,.16,-.72+i*.1,.9,-.72+i*.1)
     }
-    line(c,green,.022,.16,edge,.90,edge)
+    line(c,star===2?'#42eaff':star===3?'#ffcc37':green,.022,.16,edge,.90,edge)
+    broadcast(c,star,.53,edge,.35,t)
     c.restore()
   }
   c.save();c.scale(dir,1);magnet(c,t,dir);c.restore()
@@ -131,11 +133,12 @@ export function weighScene(c,t,z,foot,hand,hits,dir){
       const arc=pulse(q),fan=i-(balls.length-1)/2
       c.save();c.globalAlpha*=fade
       line(c,'#ffdb5a',.027*z,from.x,from.y,from.x+dir*.13*z*arc,from.y-.19*z*arc)
+      broadcast(c,star,from.x+(h.p.x-from.x)*q+dir*fan*.14*z*arc,from.y+(h.p.y-from.y)*q-z*(.49+fan*.23)*arc,.25*z*arc,t)
       whole(c,from.x+(h.p.x-from.x)*q+dir*fan*.14*z*arc,
-        from.y+(h.p.y-from.y)*q-z*(.49+fan*.23)*arc,z*(.165+.022*arc),dir*q*6.4)
+        from.y+(h.p.y-from.y)*q-z*(.49+fan*.23)*arc,z*(.165+.022*arc),dir*q*6.4,melonStar)
       c.restore()
     }
-    for(const h of hits)if(h.crash)fragments(c,h.p,z,(t-h.at)/.59)
+    for(const h of hits)if(h.crash)fragments(c,h.p,z,(t-h.at)/.59,melonStar)
   }
   c.restore()
 }

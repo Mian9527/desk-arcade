@@ -41,10 +41,18 @@ export const letterCut='M224 102 L306 75 L327 137 L311 145 Q296 118 283 128 Q280
 // 沿两手指尖补回球衣，街球离手时保留原画的手和外轮廓。
 export const jersey='M108 201 Q128 175 162 178 Q196 178 215 201 Q195 191 197 209 L207 217 Q188 212 198 228 L210 236 Q188 230 198 246 L211 253 Q190 252 201 266 L212 267 Q164 321 111 267 L126 266 Q137 252 114 253 L128 247 Q140 230 116 236 L128 228 Q140 212 116 217 L127 209 Q132 191 108 201Z'
 
-export const printTier=u=>(u.id===0||u.id===1||u.id===2||u.id===3)&&(u.star===2||u.star===3)?u.star:1
+export const printTier=u=>(u.id===0||u.id===1||u.id===2||u.id===3||u.id===4||u.id===5||u.id===6||u.id===7||u.id===8||u.id===9||u.id===10&&!u.chick&&!u.summon||u.id===11)&&(u.star===2||u.star===3)?u.star:1
 export const printKey=(id,tier)=>tier===1?id:id+':'+tier
 
 export function printPath(id,star=1){
+  if(id===11&&(star===2||star===3))return 'art/goose-'+star+'.webp'
+  if(id===10&&(star===2||star===3))return 'art/shell-'+star+'.webp'
+  if(id===9&&(star===2||star===3))return 'art/referee-'+star+'.webp'
+  if(id===8&&(star===2||star===3))return 'art/dragon-'+star+'.webp'
+  if(id===7&&(star===2||star===3))return 'art/ram-'+star+'.webp'
+  if(id===6&&(star===2||star===3))return 'art/melon-'+star+'.webp'
+  if(id===5&&(star===2||star===3))return 'art/bottle-'+star+'.webp'
+  if(id===4&&(star===2||star===3))return 'art/lei-'+star+'.webp'
   if(id===3&&(star===2||star===3))return 'art/horse-'+star+'.webp'
   if(id===2&&(star===2||star===3))return 'art/voice-'+star+'.webp'
   if(id===1&&(star===2||star===3))return 'art/emperor-'+star+'.webp'

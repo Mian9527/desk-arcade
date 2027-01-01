@@ -1,4 +1,5 @@
-import {whistle} from './red-card.mjs'
+import {shellKit} from './egg-bomb.mjs'
+import {whistle,refereeBadge} from './red-card.mjs'
 
 const clamp=t=>Math.min(1,Math.max(0,t))
 const phase=(t,a,b)=>clamp((t-a)/(b-a))
@@ -36,7 +37,7 @@ function polygon(c,points,col){
   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
   c.closePath();c.fillStyle=col;c.fill()
 }
-function stamp(c,t){
+function stamp(c,t,tier){
   const drop=phase(t,.365,.505),bounce=phase(t,.505,.61)
   if(!drop||bounce===1)return
   c.save();c.globalAlpha*=clamp(drop*4)*(1-ease(bounce))
@@ -46,6 +47,7 @@ function stamp(c,t){
   ring(c,-.027,-.266,.038,'#fff5b3')
   line(c,0,-.18,0,-.09,.14,'#8e341c')
   line(c,0,-.18,0,-.09,.087,'#ffb522')
+  refereeBadge(c,tier,0,-.255,.245)
   c.scale(.01,.01)
   c.fillStyle='#55172a';c.fillRect(-49,-13,98,35)
   c.fillStyle='#ffbe31';c.fillRect(-47,-14,94,32)
@@ -111,7 +113,7 @@ function shellBurst(c,t){
   }
   c.restore()
 }
-function exhaust(c,t,pods){
+function exhaust(c,t,pods,shellTier){
   const {lift,spread}=mechPose(t)
   if(t<hatchBeat||t>=landing)return
   for(const s of [-1,1]){
@@ -120,17 +122,17 @@ function exhaust(c,t,pods){
     c.translate(p?.x??s*(.29+.12*spread),p?.y??(-lift-.17))
     c.rotate(-s*.28*spread)
     const length=(.16+.25*spread+.04*Math.sin(159*t))*clamp((landing-t)/.04)
-    for(const [k,col] of [[1,'#168dff'],[.74,'#48faff'],[.43,'#ffffd6']]){
+    for(const [k,col] of [[1,shellTier===2?'#ff6810':'#168dff'],[.74,shellTier===2?'#ffda42':'#48faff'],[.43,'#ffffd6']]){
       polygon(c,[[-.072*k,0],[0,k*length],[.072*k,0]],col)
     }
     c.restore()
   }
 }
 
-export function rulingScene(c,t,z,ref,wing,foot,dir,pods){
+export function rulingScene(c,t,z,ref,wing,foot,dir,pods,tier=1,shellTier=1){
   if(t<=0||t>=1||!z||!ref||!wing)return
   c.save();c.lineCap='round';c.lineJoin='round'
-  whistle(c,ref.beak,ref.chest,clamp(t*1.24),z,dir)
+  whistle(c,ref.beak,ref.chest,clamp(t*1.24),z,dir,tier)
   if(foot){
     c.save();c.translate(foot.x,foot.y);c.scale(z,z)
     if(t>.115&&t<hatchBeat){
@@ -138,17 +140,17 @@ export function rulingScene(c,t,z,ref,wing,foot,dir,pods){
       c.save()
       c.translate((wing.x-foot.x)/z*(1-q),(wing.y-foot.y)/z*(1-q)-.81*4*q*(1-q))
       c.rotate(-dir*.63*Math.sin(q*tau))
-      c.scale(k,k);shell(c,t);c.restore()
-      stamp(c,t)
+      c.scale(k,k);shell(c,t);shellKit(c,shellTier,0,-.26,.32*(1-ease(phase(t,.51,hatchBeat))),t);c.restore()
+      stamp(c,t,tier)
     }
     machinery(c,t)
     shellBurst(c,t)
-    exhaust(c,t,pods)
+    exhaust(c,t,pods,shellTier)
     if(t>=landing){
       const u=phase(t,landing,1)
       c.globalAlpha*=1-u
       c.beginPath();c.ellipse(0,0,.34+.43*u,.09+.14*u,0,0,tau)
-      c.strokeStyle='#73f6ff';c.lineWidth=.047*(1-u);c.stroke()
+      c.strokeStyle=tier===3?'#ffce32':'#73f6ff';c.lineWidth=.047*(1-u);c.stroke()
       for(const s of [-1,1])for(let i=0;i<5;i++){
         const x=s*(.23+.09*i+.22*u),y=-.18*Math.sin(i+u*2)*u
         line(c,x,y,x+s*.11,y-.07,.018,'#ffda55')
@@ -158,7 +160,7 @@ export function rulingScene(c,t,z,ref,wing,foot,dir,pods){
   }else{
     // 无空位时只宣判，不制造没有写进战斗记录的召唤物。
     c.save();c.translate(ref.beak.x,ref.beak.y-.58*z);c.scale(.81*z,.81*z)
-    stamp(c,t);c.restore()
+    stamp(c,t,tier);c.restore()
   }
   c.restore()
 }

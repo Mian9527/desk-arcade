@@ -72,7 +72,7 @@ function spark(c,u){
   c.restore()
 }
 // 盘龙和两条阴阳鱼同向绕转，盾面共用同一枚金龙头。
-function coil(c,phase){
+function coil(c,phase,star){
   c.save();c.rotate(phase)
   for(let i=0;i<32;i++){
     const t=i/31,a=-4.7+4.7*t,r=.27+.64*t
@@ -81,7 +81,7 @@ function coil(c,phase){
     oval(c,(r+.047*t)*Math.cos(a),(r+.047*t)*Math.sin(a),w*.41,w*.36,light)
   }
   c.translate(.88,0);c.rotate(1.69);c.scale(.42,.42)
-  dragonHead(c,.67)
+  dragonHead(c,.67,star)
   c.restore()
 }
 function fish(c,phase){
@@ -95,7 +95,7 @@ function fish(c,phase){
   }
   c.restore()
 }
-function crest(c,p,z,q){
+function crest(c,p,z,q,star){
   const grow=ease((q-.283)/.154)
   if(!grow||q>=.68)return
   const split=ease((q-.548)/.112)
@@ -110,24 +110,33 @@ function crest(c,p,z,q){
     oval(c,0,0,1.13,1.13,ink,gold,.083)
     fish(c,tau*turn)
     oval(c,0,0,1,1,null,light,.044)
-    coil(c,tau*turn-.54)
+    coil(c,tau*turn-.54,star)
     c.restore()
   }
   c.restore()
 }
-function shield(c,center,z,dragon,dir,q){
+function shield(c,center,z,dragon,dir,q,star){
   const u=ease((q-.558)/.102),shine=clamp((q-.66)/.214)
   if(!u||q>=1)return
   c.save()
   c.translate(center.x,center.y);c.scale(.312*z*u,.312*z*u)
   c.globalAlpha*=u*(1-ease((q-.874)/.126))
-  const rim=dragon?gold:jade
+  const rim=star===3?'#34ffdc':star===2?'#ff5228':dragon?gold:jade
+  if(star>1)for(const s of [-1,1]){
+    c.save();c.scale(s,1)
+    if(star===2)path(c,[.56,-.28,1.27,-1.26,1.13,-.52,1.43,-.71,.74,.53],rim,gold,.06)
+    else for(let i=0;i<3;i++){
+      c.translate(0,.32)
+      path(c,[.54,-1.12,1.39-i*.13,-1.58,.99,-.78,.57,-.62],'#009787',gold,.07)
+    }
+    c.restore()
+  }
   const border=[0,-1.03,.44,-.83,.91,-.71,.85,.23,.62,.7,0,1.15,-.62,.7,-.85,.23,-.91,-.71,-.44,-.83]
   path(c,border,dragon?'#923509aa':'#093d47b5',ink,.15)
   path(c,border,null,rim,.106)
   path(c,border,null,'#fffddd',.036)
   c.save();c.scale(.64,.64)
-  if(dragon)coil(c,-1.24+u*.85)
+  if(dragon)coil(c,-1.24+u*.85,star)
   else{fish(c,-.58);oval(c,0,0,1,1,null,light,.064)}
   c.restore()
   if(shine>0&&shine<1){
@@ -141,7 +150,7 @@ function shield(c,center,z,dragon,dir,q){
   c.restore()
 }
 
-export function nationalTeam(c,q,z,dragon,panda){
+export function nationalTeam(c,q,z,dragon,panda,star=1){
   if(!dragon||!panda||!z||q<=0||q>=1)return
   const {meet,wind,turn}=pairPose(q)
   const dir=dragon.body.x<=panda.body.x?1:-1
@@ -163,11 +172,11 @@ export function nationalTeam(c,q,z,dragon,panda){
     spark(c,(q-palmContact)/.127)
     c.restore()
   }
-  crest(c,center,z,q)
+  crest(c,center,z,q,star)
   for(const [person,s,isDragon] of [[dragon,-dir,true],[panda,dir,false]]){
     const p=mix(center,person.body,ease((q-.552)/.108))
     p.y+=z*.114*turn;p.x+=s*z*.144*turn
-    shield(c,p,z,isDragon,s,q)
+    shield(c,p,z,isDragon,s,q,star)
   }
   c.restore()
 }

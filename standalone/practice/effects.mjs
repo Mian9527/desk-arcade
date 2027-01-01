@@ -1,8 +1,15 @@
+import {roastHits} from './soul-grill.mjs'
 import {nightHits} from './night-market.mjs'
 import {grillHits} from './grill-duet.mjs'
+import {chickenRain} from './chicken-rain.mjs'
+import {barrageHits} from './barrage.mjs'
 import {rhymeHits} from './sing-shot.mjs'
 import {rhythmHits} from './lobster-deck.mjs'
 import {gateHits} from './gate-ball.mjs'
+import {uppercut} from './red-uppercut.mjs'
+import {fistPair} from './fist-pair.mjs'
+import {trapHits} from './pear-trap.mjs'
+import {kettleHits,boundaryEvents} from './kettle-burst.mjs'
 import {blastBeats} from './stunt-blast.mjs'
 import {boutHits} from './grass-boxing.mjs'
 import {rulingEggs} from './first-chicken.mjs'
@@ -82,6 +89,8 @@ function focusAction(f,units,head,events){
     actor:who,face:captain?.id??(source?actor(source).id:0),mate:mate?actor(mate).id:null,
     origin:source?.pos??head.from,partner:mate?.pos,partnerUid:mate?.uid,boss:source?.boss,captain:source?.captain,
     summoned:source?.summon,...(head.bath?{bath:head.bath}:{}),
+    ...(head.lunch?{lunch:head.lunch}:{}),
+    ...(head.type==='skill'&&head.moveId===35?{farmCell:head.to}:{}),
     ...(head.eggGuests?{eggGuests:head.eggGuests}:{}),moveId:head.moveId,title:head.text,summary,targets:list,events}
 }
 
@@ -176,12 +185,34 @@ import {boostHits} from './goose-boost.mjs'
 import {flatPecks} from './goose-peck.mjs'
 import {savedTake} from './keep-take.mjs'
 import {peonyTeam} from './peony-stage.mjs'
+import {danceRoles} from './cat-dance.mjs'
+import {electricHits} from './electric-duet.mjs'
+import {pearCast,cheerTeam} from './pear-burst.mjs'
+import {gridEvents} from './grid-scene.mjs'
 export function effectPlan(f,detail='focus',ms=690,reduced=false,guardMembers){
   const main=focusBeat(f)
   const still=reduced||detail==='quiet'||ms<300
   const full=detail==='full'&&!still
   if(!main)return {main:null,labels:[],trails:[],marks:[],still,full}
   const motif=signature(main)
+  if(!still&&main.type==='duet'&&main.face===37&&main.mate===38)
+    main.electric=electricHits(main.events,main.source,main.partnerUid)
+  if(!still&&main.type==='cue'&&main.face===39)main.chili=main.events.filter(e=>e.type==='grill')
+  if(!still&&f.turns?.some(turn=>turn[1]==='burn')){
+    main.burns=[]
+    for(const e of f.fx){
+      if(e.type!=='grill')break
+      main.burns.push(e)
+    }
+  }
+  if(!still&&main.type==='cue'&&main.face===38)main.grid=gridEvents(main.events,main.source,f.units)
+  if(!still&&main.type==='cue'&&main.face===37){
+    const roles=danceRoles(main.events)
+    const team=f.units.filter(u=>u.hp&&u.side===main.side).map(({uid,id,pos,star})=>
+      ({uid,id,pos,star,lead:uid===main.source,cat:id===37,birth:roles.find(r=>r.copy===uid)?.at??0}))
+    main.catDance={roles,team}
+  }
+  if(!still&&main.type==='skill'&&main.moveId===39)main.roast=roastHits(main.events,main.source)
   if(!still&&main.type==='duet'&&main.face===13&&main.mate===33)main.postpone=true
   if(!still&&main.type==='duet'&&main.face===22&&main.mate===26)
     main.timeDuet=main.events.find(e=>e.type==='energy'&&e.source===main.source)
@@ -191,6 +222,23 @@ export function effectPlan(f,detail='focus',ms=690,reduced=false,guardMembers){
       f.units.filter(u=>u.side===main.side&&u.hp>0).map(u=>u.pos)
   }
   if(!still&&main.type==='skill'&&main.moveId===19)main.peonies=peonyTeam(f,main,main.events).map(u=>u.pos)
+  if(!still&&main.type==='duet'&&main.face===34&&main.mate===35){
+    main.rain=chickenRain(main.events,main.source,main.partnerUid)
+    for(const b of main.rain.births)b.pos=f.units.find(u=>u.uid===b.event.target)?.pos??b.event.to
+  }
+  if(!still&&main.type==='skill'&&main.moveId===34)main.barrage=barrageHits(main.events,main.source)
+  if(!still&&main.type==='cue'&&main.face===40){
+    main.boundary=boundaryEvents(main.events,main.source)
+    main.boundary.pot=f.units.find(u=>u.uid===main.source)?.id===40
+  }
+  if(!still&&main.type==='cue'&&main.face===41){
+    main.pearCheer=cheerTeam(main.events,main.source)
+    main.pearCaptain=f.units.find(u=>u.uid===main.source)?.id===41
+  }
+  if(!still&&main.type==='skill'&&main.moveId===25)main.upper=uppercut(main.events,main.source,f.units)
+  if(!still&&main.type==='skill'&&main.moveId===41)
+    main.pear=pearCast(main.events,f.units.find(u=>u.uid===main.source))
+  if(!still&&main.type==='skill'&&main.moveId===40)main.kettle=kettleHits(main.events,main.source)
   if(!still&&main.type==='skill'&&main.moveId===27){
     main.airHits=main.events.filter(e=>e.source===main.source&&(e.type==='ball'||e.type==='burst'))
       .map(event=>({event,damage:event.n,crash:event.type==='burst',end:event.type==='burst'?.72:.65}))
@@ -202,6 +250,9 @@ export function effectPlan(f,detail='focus',ms=690,reduced=false,guardMembers){
   if(!still&&main.type==='duet'&&main.face===7&&main.mate===25){
     main.boxing=boutHits(main.events,main.source,main.partnerUid)
   }
+  if(!still&&main.type==='duet'&&main.face===41&&main.mate===25)
+    main.fistPair=fistPair(main.events,main.source,main.partnerUid,f.units)
+  if(!still&&main.type==='duet'&&main.face===40&&main.mate===41)main.trap=trapHits(main.events,main.source,main.partnerUid,f)
   if(!still&&main.type==='duet'&&main.face===40&&main.mate===11)main.boost=boostHits(main.events,main.source,main.partnerUid,f)
   if(!still&&main.type==='duet'&&main.face===20&&main.mate===27)main.gateBall=gateHits(main.events,main.partnerUid)
   if(!still&&main.type==='duet'&&main.face===9&&main.mate===10)main.ruling=rulingEggs(main.events)
@@ -261,5 +312,10 @@ export function effectPlan(f,detail='focus',ms=690,reduced=false,guardMembers){
     snap=snapSequence(main.events,main.partnerUid,main.source)
   }
   const storm=!still&&main.type==='duet'&&main.face===12&&main.mate===3?stormHits(main.events,main.source):null
-  return {main,motif,still,full,labels,trails,marks,attacks,rhyme,deck,grill,night,whip,guard,snap,storm}
+  const overload=still?null:f.fx.find(e=>e.overload)
+  if(overload&&main.moveId===30){
+    const path=attacks.find(p=>p.source===overload.target&&p.to===overload.from)
+    if(path)Object.assign(path,{start:.45,end:.68,finish:.79})
+  }
+  return {main,motif,still,full,labels,trails,marks,attacks,rhyme,deck,grill,night,whip,guard,snap,storm,overload}
 }

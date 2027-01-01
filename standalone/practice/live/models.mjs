@@ -333,7 +333,7 @@ function draw({box,rod,ring,poly,oval,ball},w,shot){
       poly(gold,[[-.34,.04],[-.05,.24],[-.04,.085],[.35,.17],[-.11,-.24],[-.087,-.042]],.14)
       return
     case 'droplet':
-      oval(sky,0,0,0,.18)
+      oval(sky,0,0,0,.195)
       oval(ice,-.066,.078,.143,.048,.024,.026)
       return
     case 'sword':

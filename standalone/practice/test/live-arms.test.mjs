@@ -2,7 +2,10 @@ import test from 'node:test'
 import {shooter,release,catchTime} from '../jump-shot.mjs'
 import assert from 'node:assert/strict'
 import * as T from '../../../release/public/office/three.js'
+import {overlay} from './overlay.mjs'
 import {sample} from '../showcase.mjs'
+import {uppercut,upperPose,upperTime,contact as upperAt} from '../red-uppercut.mjs'
+import {effectPlan as upperPlan} from '../effects.mjs'
 import {step} from '../rules.mjs'
 import {attackPreview} from '../attack-preview.mjs'
 import {weapons,wigPose} from '../weapons.mjs'
@@ -13,6 +16,58 @@ import {createScore} from '../showcase3d/arena/score.mjs'
 import {createLiveHUD} from '../live/hud.mjs'
 
 const ink={width:48,height:64,data:new Uint8Array(48*64*4).fill(255)}
+test('宇宙鸡场母舰扫描后轰炸，飞碟随破壳出现，回拖清除',async t=>{
+  const {before,after}=sample(35)
+  const score=createLiveScore(before,after),a=score.beats[0].actions.find(a=>a.moveId===35)
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(920,590)
+  await arena.prepare(score)
+  const colors=[]
+  const c=new Proxy({globalAlpha:1,fill(){colors.push(this.fillStyle)}},{get:(o,k)=>o[k]??(()=>{})})
+  const hud=createLiveHUD({arena,canvas:{getContext:()=>c}})
+  const i=a.fx.findIndex(e=>e.text==='破壳'),chick=arena.models.get(a.fx[i].target)
+  function draw(time){
+    colors.length=0
+    const ctx=score.at(time)
+    arena.draw(ctx,{})
+    hud.update(ctx,{width:920,height:590})
+    return [colors.includes('#bf50ff5c'),colors.includes('#4a3c88'),chick.visible]
+  }
+  const scan=draw(a.finish*.41)
+  assert.deepEqual(scan,[true,false,false])
+  assert.deepEqual(draw(a.at[i]+.02),[false,true,true])
+  const high=chick.position.y
+  assert.deepEqual(draw(a.finish),[false,false,true])
+  assert.ok(high>chick.position.y)
+  assert.deepEqual(draw(a.finish*.41),scan)
+})
+test('加个鸡腿夹取、治疗和两只小鸡加攻同拍，回拖复原',async t=>{
+  const {before,after}=sample(31)
+  const score=createLiveScore(before,after),a=score.beats[0].actions[0]
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(920,590)
+  await arena.prepare(score)
+  const colors=[]
+  const c=new Proxy({globalAlpha:1,createLinearGradient:()=>({addColorStop(){}}),fill(){colors.push(this.fillStyle)}},
+    {get:(o,k)=>o[k]??(()=>{})})
+  const hud=createLiveHUD({arena,canvas:{getContext:()=>c}})
+  const draw=time=>{
+    colors.length=0
+    const ctx=score.at(time)
+    arena.draw(ctx,{})
+    hud.update(ctx,{width:920,height:590})
+    return [!!arena.models.get(a.uid).userData.meal.lunch,ctx.units.get(a.fx[1].target).hp,
+      colors.includes('#37ed8d'),colors.filter(v=>v==='#ffcd21').length]
+  }
+  const start=draw(a.start),lift=draw(a.impact*.46),bite=draw(a.impact+.12)
+  assert.deepEqual(lift,[true,start[1],false,0])
+  assert.deepEqual(bite,[true,start[1]+a.fx[1].n,true,2])
+  assert.equal(draw(a.finish)[0],false)
+  assert.deepEqual(draw(a.impact*.46),lift)
+  assert.deepEqual(draw(a.start),start)
+})
 test('探头轻啄只让召唤小鸡缩身前啄一次，回拖复现且底座水平',async t=>{
   const {before,after}=attackPreview(55)
   const score=createLiveScore(before,after),a=score.beats[0].actions.find(a=>a.type==='attack')
@@ -1173,43 +1228,6 @@ test('套圈出手只套一次，白网收紧后回弹，底座固定，倒放�
   assert.ok(!arena.weapons.some(v=>v.visible&&v.name==='attack-shot'))
 })
 
-test('活塞猛冲只驱动召唤物双拳，同步撞击一次，回拖复原',async t=>{
-  const {before,after}=attackPreview(56)
-  const score=createLiveScore(before,after),a=score.beats[0].actions.find(a=>a.type==='attack')
-  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
-  t.after(()=>arena.dispose())
-  arena.resize(1200,800)
-  await arena.prepare(score)
-  const draw=q=>{
-    const state=score.at(a.start+(a.impact-a.start)*q)
-    arena.draw(state,{})
-    const model=arena.models.get(a.uid)
-    const hands=model.userData.mechArms.map(({fist,rod,joint,cuffs})=>({
-      cap:joint.visible,sleeves:cuffs.every(m=>m.visible),
-      pos:fist.position.toArray(),blue:fist.material.color.b,extended:rod.visible
-    }))
-    return {hands,hp:state.units.get(a.target).hp,scale:model.scale.y,base:model.position.toArray()}
-  }
-  const u=before.fight.units.find(u=>u.chick)
-  assert.ok(u.summon&&u.id===17&&u.range===1)
-  const idle=draw(0),load=draw(.5),hit=draw(1)
-  assert.ok(load.scale<idle.scale)
-  assert.ok(load.hands.every(h=>h.blue>1&&!h.extended&&!h.cap))
-  assert.ok(hit.hands.every(h=>h.extended&&h.cap&&h.sleeves))
-  assert.notDeepEqual(hit.hands[0].pos,hit.hands[1].pos)
-  assert.deepEqual(hit.base,idle.base)
-  assert.equal(a.fx.length,1)
-  assert.equal(draw(.99).hp,idle.hp)
-  assert.equal(hit.hp,idle.hp-a.fx[0].n)
-  assert.equal(draw(1.3).hp,hit.hp)
-  assert.deepEqual(draw(.5),load)
-  assert.deepEqual(draw(0),idle)
-  // 只替换本次试招的受击事件，检查闪避时两拳都掠过目标。
-  a.fx[0]={...a.fx[0],type:'miss',n:0}
-  const miss=draw(1)
-  assert.ok(miss.hands.every((h,i)=>h.pos[1]>hit.hands[i].pos[1]+.2))
-})
-
 test('彗尾发射绕环后单发，命中一次，回拖恢复飞行位置',async t=>{
   const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
   t.after(()=>arena.dispose())
@@ -1222,15 +1240,57 @@ test('彗尾发射绕环后单发，命中一次，回拖恢复飞行位置',asy
     const ctx=score.at(a.start+(a.impact-a.start)*q)
     arena.draw(ctx,{})
     const shots=arena.weapons.filter(m=>m.visible&&m.name==='attack-shot')
-    assert.equal(shots.length,q>1?0:1)
-    return {hp:ctx.units.get(a.target).hp,pos:shots[0]?.position.clone()}
+      assert.equal(shots.length,q>1||q<.55?0:1)
+      const body=arena.models.get(a.uid)
+      return {hp:ctx.units.get(a.target).hp,pos:shots[0]?.position.clone(),height:body.position.y,
+        base:body.getObjectByName('court-base').getWorldPosition(new T.Vector3())}
   }
-  const early=draw(.18),late=draw(.37),flight=draw(.76)
-  assert.ok(early.pos.x>late.pos.x)
-  assert.ok(flight.pos.x>early.pos.x)
+  const early=draw(.18),late=draw(.37),core=draw(.6),flight=draw(.76)
+  assert.ok(late.height>early.height)
+  assert.ok(late.base.distanceTo(early.base)<1e-5)
+  assert.ok(flight.pos.x>core.pos.x)
   assert.equal(early.hp,draw(.99).hp)
   assert.equal(draw(1.12).hp,early.hp-a.fx[0].n)
   assert.ok(draw(.76).pos.distanceTo(flight.pos)<1e-6)
+})
+
+test('活塞猛冲整机推进、底座固定、双拳贴身，单次命中后弹回并可倒放',async t=>{
+  const {before,after}=attackPreview(56)
+  const score=createLiveScore(before,after),a=score.beats[0].actions.find(a=>a.type==='attack')
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(1200,800)
+  await arena.prepare(score)
+  const m=arena.models.get(a.uid)
+  const draw=q=>{
+    const state=score.at(a.start+(a.impact-a.start)*q)
+    arena.draw(state,{})
+    const base=m.getObjectByName('court-base').getWorldPosition(new T.Vector3())
+    const hands=m.userData.mechArms.map(({fist,rod})=>{
+      assert.equal(rod.visible,false)
+      assert.ok(Math.abs(fist.position.x)<.31*m.userData.height)
+      return fist.position.toArray()
+    })
+    return {pos:m.position.clone(),base,hands,wing:m.getObjectByName('wing-pod-0').rotation.z,
+      tilt:arena.models.get(a.target).rotation.z,hp:state.units.get(a.target).hp}
+  }
+  assert.ok(before.fight.units.some(u=>u.id===17&&u.chick&&u.summon))
+  const idle=draw(0),load=draw(.34),hit=draw(1),back=draw(1.6)
+  assert.ok(load.pos.x<idle.pos.x&&hit.pos.x>idle.pos.x+.25)
+  assert.ok(Math.abs(hit.wing)>.45)
+  assert.ok(draw(.9).pos.x-draw(.8).pos.x<draw(1).pos.x-draw(.9).pos.x)
+  assert.ok(draw(1.08).pos.distanceTo(hit.pos)<1e-6)
+  assert.ok(Math.abs(draw(1.13).tilt-idle.tilt)>.2)
+  assert.notDeepEqual(load.hands,idle.hands)
+  for(const frame of [load,hit,back])assert.ok(frame.base.distanceTo(idle.base)<1e-6)
+  assert.ok(back.pos.distanceTo(idle.pos)<1e-6)
+  assert.equal(a.fx.length,1)
+  assert.equal(draw(.99).hp,idle.hp)
+  assert.equal(hit.hp,idle.hp-a.fx[0].n)
+  assert.equal(back.hp,hit.hp)
+  assert.deepEqual(draw(.34),load)
+  a.fx[0]={...a.fx[0],type:'miss',n:0}
+  assert.ok(draw(1).pos.x<hit.pos.x)
 })
 
 test('58 件普攻按原画出手点取舍手持模型，投射与命中可逐帧回看',async t=>{
@@ -1252,7 +1312,7 @@ test('58 件普攻按原画出手点取舍手持模型，投射与命中可逐�
     if(w.id===0){
       assert.ok(arena.models.get(a.uid).getObjectByName('held-ball').visible)
       assert.ok(!start.includes('attack-glow'))
-    }else assert.equal(start.includes('attack-glow'),!['piston','melon','bamboo','claw','comb','sword','silk','pan'].includes(w.shape),w.name)
+    }else assert.equal(start.includes('attack-glow'),!['piston','melon','bamboo','claw','comb','sword','silk','pan','skewer','pear','bell','weight','mirror','bulldozer','feather'].includes(w.shape),w.name)
     const wig=w.shape==='comb'?arena.models.get(a.uid).getObjectByName('held-wig'):null
     const street=w.shape==='hoop'?arena.models.get(a.uid).getObjectByName('held-streetball'):null
     const scale=street?.scale.clone()
@@ -1379,9 +1439,26 @@ test('58 件普攻按原画出手点取舍手持模型，投射与命中可逐�
       draw(1.12)
       draw(.82)
       assert.deepEqual(pose(),pointed)
+    }else if(['weight','mirror','bulldozer','feather'].includes(w.shape)){
+      assert.ok(!flight.includes('attack-arc')&&!flight.includes('attack-shot'))
+      const trace=q=>{draw(q);return overlay(score.at(a.start+q*(a.impact-a.start)),arena)}
+      const contact=trace(1.06)
+      assert.ok(contact.some(([k])=>k==='fill'||k==='stroke'||k==='drawImage'),w.name)
+      assert.notDeepEqual(trace(.2),contact,w.name)
+      assert.deepEqual(trace(1.06),contact,w.name)
     }else if(w.id>=20&&w.melee){
       assert.ok(!flight.includes('attack-arc')&&!flight.includes('attack-shot'))
       assert.ok(draw(1).includes('attack-spark'))
+    }else if(w.shape==='bell'){
+      const words=[]
+      const c=new Proxy({lineTo(x,y){words.push([x,y])},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}},{get:(o,k)=>o[k]??(()=>{})})
+      const hud=createLiveHUD({arena,canvas:{getContext:()=>c}})
+      hud.update(score.at(a.start+.82*(a.impact-a.start)),{width:1200,height:800})
+      // 罗马数字由笔画绘制，确认 X 的两条斜线和 II 的两个竖笔。
+      for(const [x,y] of [[-.054,.093],[-.054,-.093],[.035,.093],[.135,.093]])
+        assert.ok(words.some(([u,v])=>u===x&&v===y),w.name)
+      assert.ok(!flight.includes('attack-shot'))
+      hud.dispose()
     }else assert.ok(flight.includes(w.melee?'attack-arc':'attack-shot'),w.name)
     if(w.id===2){
       assert.equal(start.filter(n=>n==='attack-meter').length,5)
@@ -1681,7 +1758,51 @@ test('一夫当关踏地合门，免疫仍增盾，封顶不加墙，回拖与�
   }
 })
 
-test('节拍勾拳护脸、低位蓄力、转肩出拳，双向命中只扣一次，回拖和闪避不仰头',async t=>{
+test('节奏上勾拳贴身命中一次，腾空翻转、落地、回拖和减弱动态',async t=>{
+  const {before,after}=sample(25)
+  const score=createLiveScore(before,after),a=score.beats[0].actions.find(v=>v.upper)
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(1200,800)
+  await arena.prepare(score)
+  const box=arena.models.get(a.uid),victim=arena.models.get(a.target)
+  const draw=(time,reduced=false)=>{
+    const ctx=score.at(time,reduced)
+    arena.draw(ctx,{})
+    return ctx.units.get(a.target).hp
+  }
+  assert.equal(upperTime(a,a.impact),upperAt)
+  assert.equal(a.at[1],a.impact)
+  assert.equal(a.fx.filter(e=>e.type==='burst').length,1)
+  const initial=draw(a.impact-.001),home=victim.position.clone()
+  assert.equal(initial-draw(a.impact),a.upper.hit.n)
+  assert.ok(box.userData.boxing)
+  const peak=a.start+.69*(a.finish-a.start)
+  assert.equal(draw(peak),initial-a.upper.hit.n)
+  assert.ok(victim.position.y>home.y+victim.userData.height)
+  assert.ok(Math.cos(victim.rotation.z)<-.95)
+  draw(a.finish-.001)
+  assert.ok(victim.position.distanceTo(home)<.06)
+  draw(peak,true)
+  assert.ok(!box.userData.boxing&&victim.position.y<.2)
+  assert.equal(draw(a.start+.01),initial)
+  assert.ok(victim.position.y<.2)
+})
+
+test('节奏上勾拳两种回放共享成长，未命中不击飞',()=>{
+  const {before,after}=sample(25)
+  const a=createLiveScore(before,after).beats[0].actions.find(v=>v.upper)
+  const flat=upperPlan(after.fight,'full',2400,false).main.upper
+  assert.deepEqual(flat,a.upper)
+  const next=uppercut(a.fx,a.uid,[{uid:a.uid,casts:2}])
+  assert.ok(upperPose(.69,next).height>upperPose(.69,flat).height)
+  const miss=uppercut([{type:'miss',source:a.uid}],a.uid,[])
+  assert.equal(upperPose(.69,miss).height,0)
+  assert.equal(upperPose(.49,miss).shake,0)
+  assert.equal(upperPose(.9,miss).smash,0)
+})
+
+test('节拍冲拳护脸、撤拳蓄力、转肩出拳，双向命中只扣一次，回拖和闪避不仰头',async t=>{
   const {before,after}=attackPreview(25)
   assert.equal(after.fight.units[0].mp,30)
   assert.equal(after.fight.fx.filter(e=>e.type==='hit').length,1)
@@ -2477,6 +2598,25 @@ test('信号丢失同步覆盖当前目标和后排，回拖、收招均恢复�
   assert.deepEqual(draw(a.impact+.05),targets)
   assert.deepEqual(draw(a.start),[])
 })
+test('重拍一条场记板开合可回拖，回能队友没有打板动作',async t=>{
+  const {before,after}=sample(32)
+  const score=createLiveScore(before,after),a=score.beats[0].actions[0]
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(1200,800)
+  await arena.prepare(score)
+  const draw=time=>{
+    arena.draw(score.at(time),{})
+    assert.ok(!arena.models.get(a.fx.find(e=>e.type==='energy').target).userData.slate)
+    return arena.models.get(a.uid).userData.slate
+  }
+  assert.equal(draw(a.start),0)
+  assert.equal(draw(a.start+.56*(a.impact-a.start)),4)
+  assert.equal(draw(a.impact),0)
+  assert.equal(draw(a.start+.56*(a.impact-a.start)),4)
+  assert.equal(draw(a.finish),0)
+})
+
 test('开拍甩片合板只命中一次，收势和回拖恢复原画',async t=>{
   const {before,after}=attackPreview(32)
   assert.deepEqual(step(before,'tick'),after)
@@ -2602,4 +2742,61 @@ test('碎壳警告单片飞出，命中一次，底座固定，回拖复现',asy
   frame(1,.38)
   assert.ok(first*model.rotation.z<0)
   assert.deepEqual(frame(.7),flying)
+})
+
+test('影流三连按真实落点交叉挥爪，第三击前腾空，提前击倒不补招',async t=>{
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(1024,680)
+  for(const kill of [false,true]){
+    const {before}=sample(37)
+    if(kill)for(const u of before.fight.units)if(u.side)u.hp=1
+    const score=createLiveScore(before,step(before,'tick'))
+    await arena.prepare(score)
+    const a=score.beats[0].actions.find(a=>a.type==='cast')
+    const draw=time=>{
+      arena.draw(score.at(time),{})
+      const m=arena.models.get(a.uid)
+      const base=m.getObjectByName('court-base')
+      assert.ok(new T.Vector3(0,1,0).applyQuaternion(base.getWorldQuaternion(new T.Quaternion())).y>.999)
+      return [m.rotation.z,m.position.y,m.position.x,m.position.z]
+    }
+    const hits=a.at.filter((_,i)=>a.fx[i].type==='slash')
+    assert.equal(hits.length,kill?1:3)
+    const first=draw(hits[0])
+    if(kill){
+      assert.ok(draw(a.start+.65)[1]<.1)
+    }else{
+      const second=draw(hits[1])
+      assert.ok(first[0]*second[0]<0)
+      assert.ok(draw((hits[1]+hits[2])/2)[1]>.4)
+      assert.ok(draw(hits[2])[1]<.15)
+    }
+    assert.deepEqual(draw(hits[0]),first)
+  }
+})
+
+test('一粒顶两袋按两条出生记录分时破壳，回拖还原，底座不跳',async t=>{
+  const {before,after}=sample(36,'skill')
+  assert.deepEqual(step(before,'tick'),after)
+  const score=createLiveScore(before,after),a=score.beats[0].actions.find(a=>a.moveId===36)
+  const arena=createStage({...T,WebGLRenderer:Display},{canvas:{},load:async()=>ink,venue:new T.Group()})
+  t.after(()=>arena.dispose())
+  arena.resize(920,590)
+  await arena.prepare(score)
+  const eggs=a.fx.filter(e=>e.type==='egg')
+  const born=eggs.map(e=>a.at[a.fx.indexOf(e)])
+  const draw=time=>{
+    arena.draw(score.at(time),{})
+    const source=arena.models.get(a.uid)
+    const base=source.getObjectByName('court-base').getWorldPosition(new T.Vector3())
+    return {base,lean:source.rotation.z,chicks:eggs.map(e=>arena.models.get(e.target).visible)}
+  }
+  const initial=draw(a.start),wind=draw(a.start+.08)
+  assert.ok(Math.abs(wind.lean)>.06)
+  assert.ok(initial.base.distanceTo(wind.base)<.0001)
+  assert.deepEqual(draw(born[0]-.01).chicks,[false,false])
+  assert.deepEqual(draw((born[0]+born[1])/2).chicks,[true,false])
+  assert.deepEqual(draw(born[1]+.07).chicks,[true,true])
+  assert.deepEqual(draw(a.start+.08),wind)
 })

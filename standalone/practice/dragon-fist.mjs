@@ -32,12 +32,42 @@ function oval(c,x,y,w,h,color,angle=0){
 }
 
 // 龙角、眉骨、上下颌与龙须随蓄力张开。局部坐标朝右，朝向由拳与目标的投影决定。
-export function dragonHead(c,open){
+// 二星拳风带火舌，三星沿运动方向展开金边玉鳞。局部坐标朝右。
+export function dragonWake(c,star,x,y,size,angle,phase){
+  if(!(size>0)||(star!==2&&star!==3))return
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);c.lineJoin='round'
+  for(let i=-1;i<=1;i++){
+    c.save();c.rotate(i*.39)
+    const tip=(i?.83:1.19)+.11*Math.sin(phase*19+i)
+    if(star===2){
+      line(c,[-.07,-.1,-.6,-.22,-.49,-.08,-tip,.07,-.55,.1,-.62,.19,-.07,.1],gold,.04,'#eb2531')
+      line(c,[-.14,-.04,-tip*.72,.04,-.14,.05],light,.02,'#ff971a')
+    }else{
+      for(let j=1;j>=0;j--){
+        const d=.28+j*.36
+        line(c,[-d+.18,0,-d,-.16,-d-tip*.34,0,-d,.16],gold,.04,j?'#087e84':'#18e2c0')
+        line(c,[-d+.08,-.02,-d,-.1,-d-.17,-.03],light,.03)
+      }
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+// 拳面中心取自三张立牌，按各自原图比例采样。
+export function dragonKnuckle(c,img,star,x,y,w,h){
+  const sx=star===3?81:89
+  c.drawImage(img,(sx-29)*img.naturalWidth/330,229*img.naturalHeight/432,
+    58*img.naturalWidth/330,52*img.naturalHeight/432,x,y,w,h)
+}
+
+export function dragonHead(c,open,star=1){
+  dragonWake(c,star,-.58,0,.99,0,open)
   for(const [color,width] of [[dark,.15],[gold,.1],[light,.036]]){
     line(c,[-.13,-.25,-.48,-.64,-.92,-.74,-1.16,-.99],color,width)
     line(c,[-.62,-.68,-.71,-.98],color,width)
   }
-  line(c,[-.3,-.37,-1.23,-.54,-.89,-.19,-1.38,.03,-.91,.15,-1.15,.53,-.45,.32,-.06,.51,.36,.16],dark,.055,'#ff7300')
+  line(c,[-.3,-.37,-1.23,-.54,-.89,-.19,-1.38,.03,-.91,.15,-1.15,.53,-.45,.32,-.06,.51,.36,.16],dark,.055,star===3?'#09b5a2':star===2?'#ed2920':'#ff7300')
   line(c,[-.43,-.23,-1,-.31,-.66,-.07,-1.05,.12,-.46,.08,-.75,.33,.06,.07],gold,.055,light)
   c.save();c.translate(-.24,.05);c.rotate(.12+.33*open)
   line(c,[0,0,.94,-.095,.83,.14,.24,.27,-.12,.15],dark,.045,gold)
@@ -74,7 +104,7 @@ function shock(c,p,z,u,crash){
   c.restore()
 }
 
-export function dragonScene(c,{chest,fist,target,crash,stars,z,q,r,age}){
+export function dragonScene(c,{chest,fist,target,crash,stars,z,q,r,age,star=1}){
   if(!chest||!fist||!target||!z||q<=0||r>=1)return
   c.save();c.lineJoin='round';c.lineCap='round'
   const travel=ease((q-.635)/.365),curl=ease(q/.64),back=ease((r-.24)/.69)
@@ -100,11 +130,15 @@ export function dragonScene(c,{chest,fist,target,crash,stars,z,q,r,age}){
     const y=p.y+z*(.112*Math.sin(theta)-.055*travel)*arc
     const w=z*(.019+.053*t)*(.62+.38*curl)
     oval(c,x,y,w*1.15,w,dark)
-    oval(c,x,y,w*1.05,w*.84,gold)
+    oval(c,x,y,w*1.05,w*.84,i%3===0&&star>1?(star===3?'#00d4b4':'#ff3d21'):gold)
     oval(c,x,y-w*.3,w*.82,w*.32,light)
   }
   c.translate(nose.x,nose.y);c.scale(dir*size,size);c.rotate(angle*travel)
-  c.translate(-.61,0);dragonHead(c,travel)
+  c.translate(-.61,0);dragonHead(c,travel,star)
+  if(star===3){
+    line(c,[-.48,-.46,-.64,-1.17,-.26,-.88,-.12,-1.28,.06,-.81,.34,-.99,.14,-.41],gold,.055,'#006963')
+    oval(c,-.14,-.69,.104,.149,light)
+  }
   c.restore()
   if(q>=1&&r>.045)shock(c,target,z,(r-.045)/.4,false)
   if(crash&&age>=0){

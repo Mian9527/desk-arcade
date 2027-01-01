@@ -54,7 +54,8 @@ function sweep(c,t,team,dir){
   }
   c.restore()
 }
-export function tapeScene(c,t,team,dir){
+import {bottleEcho} from './bottle-stage.mjs'
+export function tapeScene(c,t,team,dir,star=1){
   if(!team.length||t<=0||t>=1.5)return
   c.save();c.globalAlpha*=clamp(t*24)*clamp((1.5-t)*13)
   for(const p of team)trail(c,t,p,dir)
@@ -68,7 +69,8 @@ export function tapeScene(c,t,team,dir){
       }
       c.restore()
     }
-    const size=z*.179,y=Math.max(size,head.y-.12*z)
+    const size=z*.179,y=Math.max(size,head.y-(star>1?.39:.12)*z)
+    if(t>.135)bottleEcho(c,star,head.x,y,z*(lead?.325:.229),t<1?-t:t-2)
     if(t>=.135&&t<.32)caption(c,head.x,y,'Ⅱ',size,gold)
     if(t>=.32&&t<1)caption(c,head.x-dir*.035*z*Math.sin(t*34),y,'◀◀',size,cyan)
     if(t>=1){

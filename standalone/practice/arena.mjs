@@ -300,7 +300,9 @@ export function mountArena(root,send,muted=()=>false){
         }})
     }else{
       live?.hide()
-      if(fight&&changed&&!view.paused&&!view.replay&&root.querySelector('#arena'))playEffects(fight,700,muted(),{guardMembers:frame.guardMembers})
+      if(fight&&changed&&!view.paused&&!view.replay&&root.querySelector('#arena'))playEffects(fight,700,muted(),{
+        guardMembers:frame.guardMembers,previousFight:fight.turns.some(([,kind,id])=>kind==='cue'&&id===40)?previous?.fight:undefined
+      })
     }
     previous=frame
   }

@@ -2,10 +2,34 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../../../release/public/office/three.js'
 import {sample} from '../showcase.mjs'
+import {step} from '../rules.mjs'
 import {createLiveScore} from '../live/score.mjs'
 import {createStage} from '../live/stage.mjs'
 import {effectPlan} from '../effects.mjs'
 import {rhythmHits} from '../lobster-deck.mjs'
+
+test('虾仁节拍复读先后发出，两轮各自同拍命中多名对手，仅计一次施法',()=>{
+  const {before}=sample(15)
+  before.fight.units[0].again=true
+  const after=step(before,'tick'),log=structuredClone(after.fight.fx)
+  const score=createLiveScore(before,after)
+  const rounds=score.beats[0].actions.filter(a=>a.deck)
+  assert.equal(rounds.length,2)
+  assert.ok(rounds[1].start>=rounds[0].finish)
+  const times=score.events.map(e=>e.time)
+  assert.deepEqual(times,times.toSorted((a,b)=>a-b))
+  for(const a of rounds){
+    const waves=score.events.filter(e=>e.action===a&&e.type==='wave')
+    assert.equal(waves.length,6)
+    assert.equal(new Set(waves.map(e=>e.time)).size,3)
+    for(const e of waves){
+      const hp=t=>score.at(t).units.get(e.target).hp
+      assert.equal(hp(e.time-.001)-hp(e.time),e.n)
+      assert.equal(score.at(e.time).units.get(a.uid).casts,1)
+    }
+  }
+  assert.deepEqual(after.fight.fx,log)
+})
 
 test('虾仁节拍按目标独立数拍，提前退场不补伤害',()=>{
   const hit=target=>({source:1,type:'wave',target,n:34})

@@ -21,7 +21,7 @@ test('暴扣每弹一次才计入伤害与承伤，倒拖再看仍是当刻的�
   assert.deepEqual(totals(0),[0,0,0,0])
 })
 
-test('五连击逐段吸收 185 点护盾，到第三次命中才破盾扣血',()=>{
+test('弹幕逐段吸收 185 点护盾，到第三次命中才破盾扣血，最后一发只扣剩余体力',()=>{
   const {before}=sample(34)
   before.fight.units.find(u=>u.uid===-1).shield=185
   const after=step(before,'tick')
@@ -34,9 +34,9 @@ test('五连击逐段吸收 185 点护盾，到第三次命中才破盾扣血',(
   }
   assert.deepEqual(gauge(hits[0].time-.001),[185,0,0])
   assert.deepEqual(hits.map(e=>gauge(e.time)),[
-    [107,0,0],[29,0,0],[0,49,49],[0,127,127],[0,205,205]
+    [114,0,0],[43,0,0],[0,28,28],[0,99,99],[0,134,134]
   ])
-  assert.deepEqual(gauge(hits[1].time),[29,0,0])
+  assert.deepEqual(gauge(hits[1].time),[43,0,0])
   assert.deepEqual([...score.at(score.duration).units.values()],after.fight.units)
 })
 
@@ -46,14 +46,15 @@ test('装备复活只算本次实际扣血，等下一击退场才记击倒',()=
   victim.hp=31
   victim.mods.revive=10
   const score=createLiveScore(before,step(before,'tick'))
-  const [one,two]=score.events.filter(e=>e.type==='bolt')
+  const [one,two,three]=score.events.filter(e=>e.type==='bolt')
   const stats=t=>{
     const {units}=score.at(t)
     const u=units.get(one.source),v=units.get(one.target)
     return [u.damage,u.kills,v.taken,v.hp]
   }
   assert.deepEqual(stats(one.time),[31,0,31,74])
-  assert.deepEqual(stats(two.time),[105,1,105,0])
+  assert.deepEqual(stats(two.time),[102,0,102,3])
+  assert.deepEqual(stats(three.time),[105,1,105,0])
   assert.deepEqual(stats(one.time),[31,0,31,74])
 })
 

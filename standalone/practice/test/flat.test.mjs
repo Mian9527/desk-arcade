@@ -19,7 +19,7 @@ test('平面棋盘逐次播放同拍普攻，沿上一目标弹射，跳过大�
   assert.deepEqual(fx,before)
 })
 
-import {weapons} from '../weapons.mjs'
+import {weapons,wigPose,rocketRam} from '../weapons.mjs'
 import {drawAttacks,palmPose} from '../flat.mjs'
 import {gesture,bento,accent} from '../attack-art.mjs'
 test('探头轻啄仅命中时闪出三颗金星，闪避和收势不留星',()=>{
@@ -37,15 +37,21 @@ test('探头轻啄仅命中时闪出三颗金星，闪避和收势不留星',()=
   assert.equal(stars(1,.15),3)
 })
 const points=Array.from({length:48},(_,i)=>({x:i%8*100+50,y:Math.floor(i/8)*100+50,w:100,h:100}))
-test('全梨以赴左右及纵向均只画一只活动拳套，命中三圈、闪避无波纹，回拖一致',()=>{
+test('全梨以赴左右及纵向均双拳各画一次，命中三圈、闪避无波纹，回拖一致',()=>{
   for(const [from,to] of [[17,18],[18,17],[17,25]]){
-    const art={body:{},fist:{}}
+    const art={body:{},fists:[{},{}]}
     points[from].pearArt=art
     const path={from,to,start:0,end:.6,finish:1,weapon:weapons[41]}
     const draw=(t,kind='hit')=>frame([{...path,kind}],t)
     try{
       const hit=draw(.72)
-      assert.equal(hit.filter(([op,img])=>op==='drawImage'&&img===art.fist).length,1)
+      for(const fist of art.fists)assert.equal(hit.filter(([op,img])=>op==='drawImage'&&img===fist).length,1)
+      const body=t=>draw(t).find(([op])=>op==='translate')
+      assert.ok(body(.38)[2]<body(.12)[2])
+      assert.deepEqual(body(.68),body(.6))
+      assert.ok(body(.84)[2]<body(1)[2]||to===25)
+      assert.ok(Math.hypot(body(.6)[1]-body(0)[1],body(.6)[2]-body(0)[2])>30)
+      assert.deepEqual(body(1),body(0))
       assert.equal(hit.filter(([op])=>op==='ellipse').length,3)
       for(const ops of [draw(.31),draw(.72,'miss'),draw(1)])
         assert.ok(!ops.some(([op])=>op==='ellipse'))
@@ -79,9 +85,11 @@ test('猫爪回勾只在命中后留下三道弯痕，闪避和回拖无残留',
     assert.deepEqual(traces(.76),hit)
   }
 })
-test('彗尾发射后仰再前倾，命中绽开星尘，闪避和回拖不残留',()=>{
+test('彗尾发射悬浮点头，命中展开星环，闪避和回拖不残留',()=>{
   assert.ok(gesture('rocket',.21,0)[2]<0)
-  assert.ok(gesture('rocket',.5,0)[2]>0)
+  assert.ok(gesture('rocket',.64,0)[2]>0)
+  assert.ok(gesture('rocket',.42,0)[1]>.1)
+  assert.equal(gesture('rocket',1,1)[1],0)
   for(const [from,to] of [[17,19],[19,17],[17,25]]){
     const path={weapon:weapons[35],from,to,start:0,end:.7,finish:1}
     const draw=(t,kind='hit')=>frame([{...path,kind}],t)
@@ -105,6 +113,18 @@ test('轨道摘星在金环上方起星，摘下回拉再送出，底座全程�
     assert.ok(send[0]>pull[0]+15)
     for(const q of [.12,.3,.46,.6,.83,1])assert.equal(gesture('mirror',q,0)[1],0)
   }
+})
+
+test('轨道摘星蓄力亮起星盘，离手后星核带环，闪避和收招不撕开星空',()=>{
+  const path={weapon:weapons[50],from:19,to:17,start:0,end:.7,finish:1}
+  const draw=(t,kind='hit')=>frame([{...path,kind}],t)
+  const rings=ops=>ops.filter(([op])=>op==='ellipse')
+  assert.ok(rings(draw(.28)).length>rings(draw(.61)).length)
+  assert.ok(rings(draw(.61)).length>=2)
+  assert.ok(draw(.76).some(([op])=>op==='createRadialGradient'))
+  assert.equal(rings(draw(.76,'miss')).length,0)
+  assert.equal(rings(draw(1)).length,0)
+  assert.deepEqual(draw(.76),draw(.76,'crit'))
 })
 
 test('轨道摘星从出手侧飞到目标，只有命中才散开星尘，回拖一致',()=>{
@@ -189,24 +209,27 @@ test('双手胸传平面单球回接，纵向与镜像可重绘，闪避不出�
   }
 })
 
-test('节拍勾拳两只原画拳套只画一遍，红音符只在命中后出现',async()=>{
+test('节拍冲拳双手独立，拳影离手后才放大，闪避无命中文字和音符',async()=>{
   const {beatHook}=await import('../beat-hook.mjs')
   const art={gloves:[{},{}]}
   function frame(q,r,miss=false){
-    const gloves=[],notes=[]
-    const c=new Proxy({globalAlpha:1,drawImage(g){gloves.push(g)},ellipse(...args){notes.push(args)}},
+    const gloves=[],notes=[],words=[]
+    const c=new Proxy({globalAlpha:1,fillText(word){words.push(word)},drawImage(g){gloves.push(g)},ellipse(...args){notes.push(args)}},
       {get:(o,k)=>o[k]??(()=>{})})
     beatHook(c,art,[{x:12,y:100},{x:40,y:100}],{x:135,y:88},q,r,100,miss,1)
-    return [gloves,notes.length]
+    return [gloves,notes.length,words]
   }
   const positions=[]
   const brush=new Proxy({globalAlpha:1,translate(x,y){positions.push([x,y])}},{get:(o,k)=>o[k]??(()=>{})})
   beatHook(brush,art,[{x:12,y:100},{x:40,y:100}],{x:235,y:88},1,0,100,false,1)
   assert.ok(Math.hypot(positions[1][0]-12,positions[1][1]-100)<46,'拳套不随目标距离拉长手臂')
-  assert.deepEqual(frame(.91,0),[[art.gloves[1],art.gloves[0]],0])
+  assert.deepEqual(frame(.54,0),[[art.gloves[1],art.gloves[0]],0,[]])
+  assert.deepEqual(frame(.91,0),[[art.gloves[1],art.gloves[0],art.gloves[0]],0,[]])
+  assert.deepEqual(frame(1,.19)[2],['砰！'])
+  assert.deepEqual(frame(1,.19,true)[2],[])
   assert.equal(frame(1,.19)[1],10)
   assert.equal(frame(1,.19,true)[1],0)
-  assert.deepEqual(frame(1,1),[[],0])
+  assert.deepEqual(frame(1,1),[[],0,[]])
 })
 
 test('泄压冲撞从头顶交替喷气，闪避不出命中环',()=>{
@@ -412,7 +435,7 @@ test('贴脸刷屏双向依次弹字，命中碎成像素，闪避及回拖无�
   }
 })
 
-test('2D 武器在持握时就能靠轮廓区分，反向也可播放到收招',()=>{
+test('2D 武器按立牌动作和画布轮廓区分，反向也可播放到收招',()=>{
   const outlines=new Set()
   for(const weapon of weapons){
     const path={weapon,start:0,end:.7,finish:.98,from:17,to:19}
@@ -420,13 +443,20 @@ test('2D 武器在持握时就能靠轮廓区分，反向也可播放到收招',
       if(reverse){path.from=19;path.to=17}
       for(const t of [.15,.35,.52,.7,.84]){
         const ops=frame([path],t)
-        assert.ok(ops.length>3,weapon.name+' '+t)
+        // 假发和机甲鸡蓄力时移动 SVG，离手后才在画布上画轨迹。
+        if(t===.15&&weapon.shape==='comb')assert.ok(wigPose(t/path.end,0,false).lean<0)
+        else if(t===.15&&weapon.shape==='piston')assert.ok(rocketRam(t/path.end,0,false).guard>0)
+        else assert.ok(ops.length>3,weapon.name+' '+t)
         assert.equal(ops.filter(a=>a[0]==='save').length,ops.filter(a=>a[0]==='restore').length)
       }
     }
-    const shape=frame([path],.15).filter(([k])=>['arc','ellipse','lineTo','quadraticCurveTo','fillRect'].includes(k))
-    assert.ok(shape.length>1,weapon.name)
-    outlines.add(JSON.stringify(shape))
+    const pose=weapon.shape==='comb'?Object.values(wigPose(.15/path.end,0,false)):
+      weapon.shape==='piston'?Object.values(rocketRam(.15/path.end,0,false)):gesture(weapon.shape,.15/path.end,0)
+    const shape=[.15,.35,.52,.7].map(t=>frame([path],t).filter(([k])=>
+      ['arc','ellipse','lineTo','quadraticCurveTo','fillRect','drawImage'].includes(k)))
+    assert.ok(shape[0].length>1||pose?.some(v=>Math.abs(v)>.0001),weapon.name)
+    assert.ok(shape.flat().length>1,weapon.name)
+    outlines.add(JSON.stringify([shape[0],pose]))
   }
   assert.equal(outlines.size,weapons.length)
   assert.deepEqual(frame([],0),[])
@@ -448,6 +478,27 @@ test('橙龙特技拳双向接触后才弹字，闪避与回拖不残留',()=>{
 import {drawBeat} from '../bursts.mjs'
 import {effectPlan} from '../effects.mjs'
 import {sample as ramSample} from '../showcase.mjs'
+
+test('重拍一条先喊卡再落章，只有真实回能才卷片，回拖可复现',()=>{
+  const plan=effectPlan(ramSample(32).after.fight,'full')
+  const read=t=>{
+    const words=[],strips=[]
+    const c=new Proxy({fillText:v=>words.push(v),lineTo:(x,y)=>strips.push([x,y])},{get:(o,k)=>o[k]??(()=>{})})
+    drawBeat(c,plan,points,t)
+    return {words,strips}
+  }
+  assert.ok(read(.15).words.includes('卡！'))
+  assert.ok(read(.57).words.includes('NG'))
+  const reel=read(.73)
+  assert.ok(reel.words.includes('重拍一条！'))
+  assert.ok(reel.strips.length>=32)
+  assert.deepEqual(read(.99).strips,[])
+  assert.deepEqual(read(.73),reel)
+  plan.main.events.find(e=>e.type==='energy').n=0
+  assert.ok(read(.73).strips.length<32)
+  plan.main.events=plan.main.events.filter(e=>e.type!=='energy')
+  assert.ok(read(.73).strips.length<32)
+})
 
 test('鸽子导演平面合拍先翻日历再盖章，极简不出现翻页与印章',()=>{
   const plan=effectPlan(ramSample(13,'duet',15).after.fight,'full')
@@ -481,6 +532,21 @@ test('鸽子导演平面停表只跟随实际命中，单目标不补第二座�
   assert.equal(read(.84),0)
 })
 
+test('影流三连平面两斩交叉，第三击三道紫痕，无召唤记录不画影子',()=>{
+  const plan=effectPlan(ramSample(37).after.fight,'full')
+  const read=t=>{
+    const cuts=[],shadows=[]
+    const c=new Proxy({globalAlpha:1,ellipse:(x,y)=>shadows.push([x,y]),stroke(){cuts.push(this.strokeStyle)}},
+      {get:(o,k)=>o[k]??(()=>{})})
+    drawBeat(c,plan,points,t)
+    return [cuts.filter(x=>x==='#ef83ff').length,shadows.length]
+  }
+  assert.deepEqual(read(.68),[2,2])
+  assert.deepEqual(read(.86),[3,2])
+  assert.deepEqual(read(.68),[2,2])
+  plan.main.events=plan.main.events.slice(0,1)
+  assert.deepEqual(read(.86),[0,0])
+})
 test('剪出第三个我平面只按真实出生格立影，无第二击时不画紫色交叉斩',()=>{
   const plan=effectPlan(ramSample(23,'duet',26).after.fight,'full')
   const copies=plan.main.events.filter(e=>e.type==='egg').map(e=>e.target)

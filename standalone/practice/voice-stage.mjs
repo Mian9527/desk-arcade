@@ -63,7 +63,8 @@ export function dizzy(c,p,z,age){
 }
 
 // 前两声停在拱形路径上方，第三声追上后一起落在原目标格。
-export function voiceScene(c,t,z,mouth,hit,stars,side,showMouth){
+import {broadcast} from './phone-shot.mjs'
+export function voiceScene(c,t,z,mouth,hit,stars,side,showMouth,star=1){
   if(!mouth||!hit||!(z>0)||t<=0||t>=2)return
   const dir=Math.sign(hit.x-mouth.x)||side
   const {open}=voicePose(t)
@@ -99,6 +100,11 @@ export function voiceScene(c,t,z,mouth,hit,stars,side,showMouth){
         c.restore()
       }
       const size=z*[.195,.255,.36][i]*rise*pop*(i===2?1+.23*pulse((t-1)/.28):1-.74*merge)
+      if(star>1){
+        c.save();c.globalAlpha*=alpha*(i===2?smooth((q-.7)/.25):1-smooth((t-.67)/.09))
+        broadcast(c,star,px,py,size*(i===1?.82:1.22),t)
+        c.restore()
+      }
       word(c,text,px,py,size,-.12*dir*(1-merge),alpha)
     }
   }
@@ -107,6 +113,7 @@ export function voiceScene(c,t,z,mouth,hit,stars,side,showMouth){
     c.save()
     c.translate(hit.x,hit.y);c.scale(z,z)
     c.globalAlpha*=1-u
+    broadcast(c,star,0,0,.53+u*.46,t)
     for(let j=0;j<18;j++){
       c.rotate(tau/18)
       c.strokeStyle=j%2?'#fff0a5':'#ff800c';c.lineWidth=j%2?.022:.044

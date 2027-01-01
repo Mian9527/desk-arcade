@@ -266,28 +266,48 @@ export function throws(T,arena,root,cells){
     let fruit=null,split=0,seeds=0
     for(let i=0;i<a.fx.length;i++){
       const e=a.fx[i],kind=e.type
+      if(live&&a.type==='cast'&&a.moveId===32&&e.source===a.uid&&(kind==='clock'||kind==='energy'))continue
+      if(a.popReturn&&e.source===a.uid&&['seed','heal','shield'].includes(kind))continue
+      if(a.harvest&&e.source===a.uid&&['egg','seed','heal'].includes(kind))continue
+      if(live&&a.type==='cast'&&a.moveId===36&&e.source===a.uid&&(kind==='egg'||kind==='heal'))continue
       if(live&&a.type==='cast'&&a.moveId===26&&kind==='ball'&&e.source===a.uid)continue
+      if(a.rain&&kind==='egg'&&(e.source===a.uid||e.source===a.target))continue
+      if(a.barrage&&kind==='bolt'&&e.source===a.uid)continue
+      if(live&&a.grid&&(kind==='bolt'||kind==='energy'))continue
+      if(live&&a.type==='cast'&&a.moveId===38&&e.source===a.uid&&(kind==='bolt'||kind==='energy'))continue
       if(live&&a.type==='cast'&&a.moveId===28&&kind==='bolt'&&e.source===a.uid)continue
-      if(live&&a.type==='cast'&&a.moveId===13&&e.source===a.uid&&kind==='clock')continue
+      if(live&&a.type==='cast'&&(a.moveId===13||a.moveId===33)&&e.source===a.uid&&kind==='clock')continue
       if(live&&a.postpone&&kind==='clock')continue
       if(live&&a.fx[0].moveId===17&&e.source===a.uid&&(kind==='egg'||kind==='shield'))continue
       if(a.shadows?.some(p=>p.born===i||p.strike===i))continue
+      if(a.electric&&(kind==='bolt'||kind==='energy'))continue
+      if(a.boundary&&kind==='steam')continue
+      if(a.catDance&&(kind==='egg'||kind==='shield'))continue
+      if(a.upper&&kind==='burst'&&e.source===a.uid)continue
       if(a.eggBomb&&kind==='egg'&&e.source===a.uid)continue
+      if(live&&a.type==='cast'&&a.moveId===35&&kind==='egg'&&e.source===a.uid)continue
       if(live&&a.type==='cast'&&a.moveId===27&&kind==='ball'&&e.source===a.uid)continue
       if(a.swordVolley&&kind==='ball'&&e.source===a.uid)continue
       if(live&&a.type==='cast'&&a.id===24&&a.moveId===24&&kind==='ball'&&e.source===a.uid)continue
       if(a.streetPass&&kind==='ball'&&(e.source===a.target||e.source===a.uid))continue
       if((a.gateBall||a.boxing)&&kind==='burst'&&e.source===a.target)continue
-      if(a.boost&&e.source===a.uid&&(kind==='steam'||kind==='burst'))continue
+      if(a.pearCheer&&e.source===a.uid&&(kind==='heal'||kind==='cheer'))continue
+      if(a.pear&&e.source===a.uid&&(kind==='burst'||kind==='shield'))continue
+      if(a.fistPair&&(kind==='burst'||kind==='heal')&&(e.source===a.uid||e.source===a.target))continue
+      if(a.trap&&(kind==='steam'||kind==='burst'))continue
+      if((a.boost||a.kettle)&&e.source===a.uid&&(kind==='steam'||kind==='burst'))continue
       if((a.dragon||a.blast||a.pecks||a.takes?.length)&&kind==='burst'&&e.source===a.uid)continue
+      if(a.sharedCharge&&(kind==='bolt'||kind==='shield'||kind==='energy'))continue
       if(a.whip&&kind==='bolt'&&e.source===a.uid)continue
       if(a.taiji==='taiSpring'&&(kind==='heal'||kind==='shield'))continue
       if(a.keepTake?.includes(e))continue
       if((a.peonies||a.pecks)&&kind==='heal'&&e.source===a.uid)continue
+      if(a.moveId===30&&a.id===30&&kind==='shield'&&e.source===a.uid)continue
       if((a.ward||a.mechFusion)&&kind==='shield'&&e.source===a.uid)continue
       if(a.storm&&kind==='bolt'&&e.source===a.uid)continue
       if(a.snap&&kind==='bolt'&&(e.source===a.snap.horse||e.source===a.snap.singer))continue
-      if(a.night&&kind==='grill')continue
+      if(live&&a.type==='cast'&&a.moveId===39&&e.source===a.uid&&(kind==='grill'||kind==='energy'))continue
+      if((a.night||a.chili)&&kind==='grill')continue
       if(live&&a.type==='cast'&&a.moveId===29&&kind==='wave'&&e.source===a.uid)continue
       if((a.rhyme||a.deck||a.grill)&&kind==='wave')continue
       if((a.concert||a.triple)&&kind==='wave'){
@@ -355,7 +375,7 @@ export function throws(T,arena,root,cells){
         seeds++
         continue
       }
-      if((a.dash||a.filmCuts)&&kind==='slash'&&e.source===a.uid)continue
+      if((a.dash||a.filmCuts||a.cat)&&kind==='slash'&&e.source===a.uid)continue
       if(a.parting&&kind==='slash'&&(i===a.parting.first||i===a.parting.second))continue
       if(!flight.has(kind)&&!(live&&special.has(kind)))continue
       if(kind==='burst'&&a.moveId===40||kind==='egg'&&a.moveId===37)continue
@@ -481,17 +501,36 @@ export function throws(T,arena,root,cells){
       for(let i=ctx.events.length-1;i>=0;i--){
         const e=ctx.events[i]
         if(live&&e.action?.fx[0]?.moveId===17&&e.source===e.action.uid&&(e.type==='egg'||e.type==='shield'))continue
+        if(live&&e.type==='stun'&&e.action?.type==='cast'&&e.action.moveId===33&&e.source===e.action.uid)continue
         if(e.type==='stun'&&e.action?.type==='cast'&&e.action.moveId===26&&e.source===e.action.uid)continue
         if(e.type==='stun'&&e.action?.dragon?.stun&&e.target===e.action.dragon.target)continue
         if((e.action?.gateBall||e.action?.tigerPass||e.action?.boost)&&e.type==='stun')continue
+        if(e.action?.cat&&e.type==='egg')continue
+        if(e.action?.electric&&!ctx.reduced&&(e.type==='bolt'||e.type==='energy'))continue
+        if(live&&e.action?.type==='cast'&&e.action.moveId===35&&e.type==='egg'&&e.source===e.action.uid)continue
+        if(e.action?.fistPair&&!ctx.reduced&&(e.type==='burst'||e.type==='heal')&&(e.source===e.action.uid||e.source===e.action.target))continue
+        if(e.action?.trap&&!ctx.reduced&&e.type==='stun')continue
+        if(e.action?.boundary&&!ctx.reduced&&(e.type==='steam'||e.type==='stun'))continue
+        if(live&&!ctx.reduced&&e.action?.grid&&(e.type==='bolt'||e.type==='energy'))continue
+        if(e.action?.catDance&&!ctx.reduced&&(e.type==='egg'||e.type==='shield'))continue
         if(e.action?.ruling?.[0]?.target===e.target&&e.type==='egg')continue
+        if(e.action?.popReturn&&['seed','heal','shield'].includes(e.type))continue
+        if(e.action?.harvest&&['egg','seed','heal'].includes(e.type))continue
         if(e.action?.popcorn&&['egg','shield','energy'].includes(e.type))continue
         if(e.action?.keepTake&&(e.type==='revive'||e.type==='heal'))continue
+        if(live&&!ctx.reduced&&e.action?.type==='cast'&&e.action.moveId===38&&e.source===e.action.uid&&e.type==='energy')continue
+        if(live&&!ctx.reduced&&e.action?.moveId===32&&e.source===e.action.uid&&e.type==='energy')continue
         if(!ctx.reduced&&e.action?.timeDuet&&e.type==='energy')continue
+        if(!ctx.reduced&&e.action?.pearCheer&&e.source===e.action.uid&&['cheer','heal'].includes(e.type))continue
+        if(!ctx.reduced&&e.action?.upper?.hit===e)continue
+        if(!ctx.reduced&&e.action?.pear&&e.source===e.action.uid&&['shield','burst'].includes(e.type))continue
+        if(!ctx.reduced&&e.action?.moveId===30&&e.action.id===30&&e.type==='shield')continue
         if(!ctx.reduced&&e.action?.moveId===22&&e.source===e.action.uid&&['revive','heal','shield'].includes(e.type))continue
         if((e.action?.peonies||e.action?.pecks||e.action?.taiji==='taiSpring')&&e.type==='heal')continue
+        if(!ctx.reduced&&e.action?.sharedCharge&&['bolt','shield','energy'].includes(e.type))continue
         if((e.action?.tigerPass||e.action?.mechFusion||e.action?.royal||e.action?.ward||e.action?.taiji==='taiSpring')&&e.type==='shield')continue
-        if(e.action?.night&&e.type==='grill')continue
+        if(live&&!ctx.reduced&&e.action?.type==='cast'&&e.action.moveId===39&&e.source===e.action.uid&&(e.type==='grill'||e.type==='energy'))continue
+        if((e.action?.night||e.action?.chili||live&&e.action?.type==='grill')&&e.type==='grill')continue
         if(touched.has(e.target))continue
         if(live&&touched.size>=5)break
         if(live&&support.has(e.type)&&!e.action.dunk){
@@ -509,6 +548,8 @@ export function throws(T,arena,root,cells){
         }
         if(!e.damage&&e.type!=='egg'&&e.type!=='shield'&&e.type!=='miss')continue
         touched.add(e.target)
+        if(e.action?.trap&&(e.type==='steam'||e.type==='burst'))continue
+        if(e.action?.kettle&&e.source===e.action.uid&&['stun','steam','burst'].includes(e.type))continue
         if(e.action?.boost&&(e.type==='steam'||e.type==='burst'))continue
         if(!(e.action?.blast||e.action?.pecks)||e.type!=='burst')burst(e,ctx.time-e.time)
       }

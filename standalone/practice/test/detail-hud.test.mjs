@@ -23,11 +23,11 @@ function monitor(t){
   const rects=[],labels=[]
   let viewWidth
   const painter=new Proxy({
-    createRadialGradient(){return {addColorStop(){}}},
-    createLinearGradient(){return {addColorStop(){}}},
+    createRadialGradient(...geometry){return this.createLinearGradient('radial',...geometry)},
+    createLinearGradient(...geometry){return {stops:[geometry],addColorStop(...args){this.stops.push(args)}}},
     clearRect(){rects.length=labels.length=0},
     setTransform(k){this.zoom=k*viewWidth/canvas.width},
-    fillRect(x,y,w,h){rects.push({x,y,w,h,color:this.fillStyle,zoom:this.zoom})},
+    fillRect(x,y,w,h){rects.push({x,y,w,h,color:this.fillStyle?.stops??this.fillStyle,zoom:this.zoom})},
     fillText(text,x,y){labels.push({text,x,y,zoom:this.zoom})}
   },{get:(target,prop)=>target[prop]??(()=>{})})
   const canvas={getContext:()=>painter}

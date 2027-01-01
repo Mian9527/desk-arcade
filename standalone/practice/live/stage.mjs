@@ -1,3 +1,4 @@
+import {upperPose,upperTime} from '../red-uppercut.mjs'
 import {clearEgg} from '../royal.mjs'
 import {horsePrint} from '../counter-pass.mjs'
 import {arenaView,contactShadows} from '../showcase3d/arena/scene.mjs'
@@ -117,7 +118,11 @@ function playerPrint(image,id,star){
     full.getContext('2d').drawImage(image,0,0)
     full.egg=layer
     full.emptyBox=c
-    ctx.fill(sticks);ctx.fill(egg)
+    ctx.fill(sticks)
+    full.noSticks=document.createElement('canvas')
+    full.noSticks.width=c.width;full.noSticks.height=c.height
+    full.noSticks.getContext('2d').drawImage(c,0,0)
+    ctx.fill(egg)
     ctx.globalCompositeOperation='destination-over'
     ctx.fillStyle='#ffeed3'
     ctx.beginPath();ctx.ellipse(150,79,59,22,0,0,Math.PI*2);ctx.fill()
@@ -209,6 +214,7 @@ function playerPrint(image,id,star){
     return c
   }
   if(id===4){
+    if(star>1)return c
     // 遥控器上沿贴着帽檐。沿拇指和指尖抠掉旧道具，手机离手后不留外壳。
     ctx.scale(c.width/317,c.height/425)
     ctx.fill(new Path2D('M38 180 L42 150 Q66 158 96 160 L87 189 L81 194 L76 214 L71 232 L65 232 L68 217 L73 203 L69 196 L72 191 Q66 177 42 185 Z'))
@@ -400,12 +406,55 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     mesh.position.y=.012
   }
   function compose(ctx,deckPreview,melonPreview,verdictPreview,dragonPreview,teamPreview,boostPreview){
+    if(ctx.frame.upperPreview){
+      const length=Math.min(width/4.25,height/3.76),m=camera.projectionMatrix
+      m.elements[0]=2*length*20.6/width
+      m.elements[5]=2*length*20.6/height
+      m.elements[8]=0
+      m.elements[9]=.53
+      camera.projectionMatrixInverse.copy(m).invert()
+      closeup=true
+      return
+    }
+    if(ctx.frame.fistPreview){
+      const m=camera.projectionMatrix,length=Math.min(width/5.2,height/4.55)
+      m.elements[0]=2*length*20.6/width
+      m.elements[5]=2*length*20.6/height
+      m.elements[8]=-length/width
+      m.elements[9]=.24
+      camera.projectionMatrixInverse.copy(m).invert()
+      closeup=true
+      return
+    }
+    if(ctx.frame.cheerPreview){
+      const m=camera.projectionMatrix,length=Math.min(width/4.5,height/3.58)
+      m.elements[0]=2*length*20.6/width
+      m.elements[5]=2*length*20.6/height
+      m.elements[8]=-3*length/width
+      m.elements[9]=.35
+      camera.projectionMatrixInverse.copy(m).invert()
+      closeup=true
+      return
+    }
+    if(ctx.frame.overloadPreview&&ctx.frame.after.units.length===2)teamPreview=true
+    if(melonPreview&&ctx.frame.actions.some(a=>a.type==='cast'&&a.moveId===35)){
+      // 给头顶母舰和后排空投留出空间。
+      const m=camera.projectionMatrix,length=Math.min(width/7.1,height/5.45)*20.6
+      m.elements[0]=2*length/width
+      m.elements[5]=2*length/height
+      m.elements[8]=0
+      m.elements[9]=.58
+      camera.projectionMatrixInverse.copy(m).invert()
+      closeup=true
+      return
+    }
     if(dragonPreview||boostPreview){
-      const length=(boostPreview?Math.min(width/7.85,height/5.05):Math.min(width/6.35,height/4.2))*20.6
+      const kettle=boostPreview&&ctx.frame.actions.some(a=>a.kettle)
+      const length=(kettle?Math.min(width/6.45,height/4.45):boostPreview?Math.min(width/7.85,height/5.05):Math.min(width/6.35,height/4.2))*20.6
       const m=camera.projectionMatrix
       m.elements[0]=2*length/width
       m.elements[5]=2*length/height
-      m.elements[8]=(boostPreview?1:2)*length/(width*20.6)
+      m.elements[8]=(kettle?3:boostPreview?1:2)*length/(width*20.6)
       m.elements[9]=.18
       camera.projectionMatrixInverse.copy(m).invert()
       closeup=true
@@ -433,7 +482,7 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
       m.elements[0]=2*length/width
       m.elements[5]=2*length/height
       m.elements[8]=(retake?-1:left.pos%8+right.pos%8-7)*(teamPreview?length/(20.6*width):1/span)
-      m.elements[9]=teamPreview?.08+1.53*length/(20.6*height):.12
+      m.elements[9]=ctx.frame.overloadPreview?.14:teamPreview?.08+1.53*length/(20.6*height):.12
       camera.projectionMatrixInverse.copy(m).invert()
       closeup=true
       return
@@ -457,6 +506,14 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     effects.update(ctx.actions.some(a=>a.type==='attack')?
       {...ctx,actions:ctx.actions.filter(a=>a.type!=='attack')}:ctx)
     compose(ctx,deckPreview,melonPreview,verdictPreview,dragonPreview,teamPreview,boostPreview)
+    const upper=!ctx.reduced&&ctx.casts?.find(a=>a.upper)
+    if(upper){
+      const {shake}=upperPose(upperTime(upper,ctx.time),upper.upper)
+      const m=camera.projectionMatrix
+      m.elements[9]+=.026*shake
+      camera.projectionMatrixInverse.copy(m).invert()
+      if(shake)closeup=true
+    }
     shadow.update()
     renderer.render(scene,camera)
     displayed=ctx.units

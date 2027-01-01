@@ -1,6 +1,14 @@
+import {popEvents} from './popcorn-return.mjs'
+import {harvestEvents,harvestPose} from './harvest.mjs'
+import {feedEvents,feedPose} from './feed-shot.mjs'
 import {airPose} from './air-burst.mjs'
+import {chiliPose} from './chili-rain.mjs'
+import {roastPose} from './soul-grill.mjs'
 import {flatNight,cutSkewer} from './night-market.mjs'
 import {cuts,contacts,takes} from './retake.mjs'
+import {cheerPrint,shoulder as rainShoulder} from './chicken-rain.mjs'
+import {barrageLean} from './barrage.mjs'
+import {sleepyPose,sleepCarry,iceShell} from './snooze.mjs'
 import {capPose} from './director-clock.mjs'
 import {postponePose} from './postpone.mjs'
 import {flatGrill,batonPainter,recordSwing} from './grill-duet.mjs'
@@ -11,6 +19,8 @@ import {palmContact} from './national-team.mjs'
 import {bombTime,bombPose,newborn} from './egg-bomb.mjs'
 import {flatDeck} from './lobster-deck.mjs'
 import {channels,stereoPose} from './stereo-shot.mjs'
+import {trapPose} from './pear-trap.mjs'
+import {kettlePose,boundaryPose} from './kettle-burst.mjs'
 import {snapAt} from './stunt-blast.mjs'
 import {boutLength,boutPose,boutArt} from './grass-boxing.mjs'
 import {ripeLean,ripeTime,ripeImpact,ripeCues} from './ripe-shot.mjs'
@@ -20,6 +30,8 @@ import {rulingPose,rulingCues,mechPose,hatchBeat} from './first-chicken.mjs'
 import {verdictPose,whistleAt} from './red-card.mjs'
 import {ramPose,meadowPose,heavenPose,returnBeat,returnPose} from './ram-shot.mjs'
 import {descentEvents,descentPrint} from './descent.mjs'
+import {gridPrint} from './grid-scene.mjs'
+import {powerHit,powerPose} from './borrow-power.mjs'
 import {signalHit} from './signal-loss.mjs'
 import {sandReveal,sandLift} from './time-sand.mjs'
 import {flatWeighTime,scanner,slapAt} from './weigh-stage.mjs'
@@ -30,6 +42,9 @@ import {phonePose} from './phone-shot.mjs'
 import {letterPose} from './weapons.mjs'
 import {wigPose} from './weapons.mjs'
 import {flatFilm} from './film-cut.mjs'
+import {flatCat} from './cat-triple.mjs'
+import {followPose} from './cat-dance.mjs'
+import {electricSpot} from './electric-duet.mjs'
 import {flatDash} from './shiba-dash.mjs'
 import {bindShadows,shadowPair,shadowPose} from './shadow-pair.mjs'
 import {bindParting} from './parting.mjs'
@@ -37,6 +52,7 @@ import {rhymePose,pitchTime,pitchCues,pitchPose,bottlePose,replyDelay,vocalPose,
 import {reinforcements,approach,descent,emperorPaint,chickPaint,clearEgg} from './royal.mjs'
 import {spaPose} from './panda-spa.mjs'
 import {serving,cookPose,eggTargets} from './egg-spa.mjs'
+import {riceCut} from './attack-art.mjs'
 import {bathHit} from './spring-bath.mjs'
 import {springPaint} from './spring-water.mjs'
 import {horsePrint,horsePaint} from './counter-pass.mjs'
@@ -52,18 +68,21 @@ import {accent} from './commentary.mjs'
 
 import {effectPlan} from './effects.mjs'
 import {contact} from './hatch-shot.mjs'
-import {boardAt,keepPose,flatSlate} from './keep-take.mjs'
+import {boardAt,keepPose,flatSlate,ngPose,ngSnap,ngEvents,ngHit} from './keep-take.mjs'
 import {courtDance,claps,bloomAt} from './peony-stage.mjs'
 import {drawBeat} from './bursts.mjs'
 import {vitalTracks} from './flat.mjs'
 import {token} from './table.mjs'
-import {pinch,pistonPose,mechCombo,sleeveDance,shellSway} from './weapons.mjs'
+import {pinch,rocketRam,mechCombo,sleeveDance,shellSway} from './weapons.mjs'
 import {contact as gateAt,gatePose as pinchPose,sounds as gateSounds} from './gate-ball.mjs'
 import {flatImpact as passImpact,passSounds} from './tiger-pass.mjs'
-import {pearArt,coachArt} from './attack-art.mjs'
+import {upperPose,contact as upperAt} from './red-uppercut.mjs'
+import {pearHit} from './pear-burst.mjs'
+import {pearArt} from './attack-art.mjs'
+import {ironArt} from './double-iron.mjs'
 import {producerPrint} from './reject-shot.mjs'
 import {drillPaint} from './attack-art.mjs'
-import {lidLift,kettleFrame,gesture,gatePaint,buckleArt,slateClap,slateBeat,penaltyBeat} from './attack-art.mjs'
+import {bootPaint,bootTuck,lidLift,kettleFrame,gesture,gatePaint,buckleArt,slateClap,slateBeat,penaltyBeat} from './attack-art.mjs'
 import {pincers,mechFists,wingPods,printPath} from './live/prints.mjs'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -262,6 +281,27 @@ function geometry(arena){
 import {buzzerHit} from './street-pass.mjs'
 import {peckShake} from './goose-peck.mjs'
 function bindVitals(arena,f,plan,points){
+  const farm=!plan.still&&plan.main.farmCell!=null
+  const ship=farm&&points[plan.main.origin]
+  const alien=farm&&plan.main.face===35&&arena.querySelector('[data-pos="'+plan.main.origin+'"] .token .face')
+  if(alien){
+    ship.farmImage=new Image()
+    ship.farmImage.src=imageURL(printPath(35))
+    ship.farmPrint=document.createElement('canvas')
+    ship.farmPrint.width=320;ship.farmPrint.height=424
+    ship.printSize=alien.clientHeight||ship.h
+  }
+  const pods=farm?plan.main.events.filter(e=>newborn(e)&&e.source===plan.main.source)
+    .map(e=>arena.querySelector('[data-pos="'+e.to+'"] .token .face')).filter(Boolean):[]
+  const overloaded=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===30&&plan.main.face===30
+  const pilot=overloaded&&arena.querySelector('[data-pos="'+plan.main.origin+'"] .token .face')
+  const rocket=f.fx.find(e=>e.overload)
+  const core=pilot||rocket?points[pilot?plan.main.origin:rocket.from]:null
+  if(core){
+    core.overImage=new Image()
+    core.overImage.src=imageURL(printPath(30))
+    if(pilot)core.printSize=pilot.clientHeight||core.h
+  }
   const buzzer=plan.main.type==='skill'&&plan.main.face===24&&plan.main.moveId===24
   const streetPos=buzzer?plan.main.origin:plan.main.partner
   const street=!plan.still&&(buzzer||plan.main.type==='duet'&&plan.main.face===18&&plan.main.mate===24)&&
@@ -274,15 +314,49 @@ function bindVitals(arena,f,plan,points){
     mate.streetSheet.width=320;mate.streetSheet.height=440
     mate.printSize=street.clientHeight||mate.h
   }
+  for(const u of f.units)if(u.id===11&&points[u.pos])points[u.pos].gooseStar=u.star
   const pecks=plan.main.pecks,goose=points[plan.main.origin]
   const pecker=pecks&&arena.querySelector('[data-pos="'+plan.main.origin+'"] .token .face')
   if(pecker){
     goose.peckArt=new Image()
-    goose.peckArt.src=imageURL(printPath(11))
+    goose.peckArt.src=imageURL(printPath(11,goose.gooseStar))
     goose.printSize=pecker.clientHeight||goose.h
   }
   const ruling=plan.main.ruling
   const stand=pos=>arena.querySelector('[data-pos="'+pos+'"] .token')
+  const dancers38=plan.main.electric&&[plan.main.origin,plan.main.partner].map(pos=>stand(pos)?.querySelector('.face'))
+  if(dancers38){
+    const cat=points[plan.main.origin]
+    cat.danceImage=new Image()
+    cat.danceImage.src=imageURL(printPath(37))
+    cat.printSize=dancers38[0]?.clientHeight||cat.h
+  }
+  const followers=plan.main.catDance?.team.map(u=>{
+    const token=stand(u.pos),point=points[u.pos]
+    const el=token?.querySelector('.face')??token
+    point.printSize=el?.clientHeight||point.h
+    if(plan.main.catDance.roles.some(r=>r.uid===u.uid)){
+      point.danceImage=new Image()
+      point.danceImage.src=imageURL(printPath(u.id,u.star))
+    }
+    return {u,token,el,z:point.printSize}
+  })
+  const popcornPair=!plan.still&&plan.main.type==='duet'&&plan.main.face===36&&plan.main.mate===39
+  const pop=popcornPair?popEvents(plan.main.events,plan.main.source):null
+  const popActors=pop&&[plan.main.origin,plan.main.partner].map((pos,i)=>{
+    const el=stand(pos)?.querySelector('.face'),image=new Image()
+    image.src=imageURL(printPath(i?39:36))
+    if(el)points[pos].printSize=el.clientHeight||points[pos].h
+    points[pos].popPrint=image
+    return {el,image}
+  })
+  const harvest=!plan.still&&plan.main.type==='cue'&&plan.main.face===36
+  const feed=harvest?harvestEvents(plan.main.events,plan.main.source):
+    !plan.still&&plan.main.type==='skill'&&plan.main.moveId===36?
+    feedEvents(plan.main.events,plan.main.source):null
+  const farmer=feed&&stand(plan.main.origin)?.querySelector('.face')
+  if(farmer)points[plan.main.origin].printSize=farmer.clientHeight||points[plan.main.origin].h
+  const hatchlings=feed?.eggs.map(({event,end})=>({el:stand(event.to),end}))
   const clockCast=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===26
     ?descentEvents(plan.main.events,plan.main.source):null
   const frozen=clockCast?clockCast.stops.map(h=>({end:h.end,el:stand(h.event.to)?.querySelector('.face')})):[]
@@ -295,6 +369,27 @@ function bindVitals(arena,f,plan,points){
     throne.clockSheet=document.createElement('canvas')
     throne.clockSheet.width=320;throne.clockSheet.height=440
   }
+  const rain=plan.main.rain
+  const fans=rain&&stand(plan.main.origin)?.querySelector('.face')
+  const dancer=rain&&stand(plan.main.partner)?.querySelector('.face')
+  const rainChicks=rain?.births.map(b=>stand(b.pos))
+  const fanArt=fans&&new Image()
+  if(fans){
+    fanArt.src=imageURL(printPath(34))
+    points[plan.main.origin].printSize=fans.clientHeight||points[plan.main.origin].h
+  }
+  const barrageFace=plan.main.barrage&&stand(plan.main.origin)?.querySelector('.face')
+  if(barrageFace)points[plan.main.origin].printSize=barrageFace.clientHeight||points[plan.main.origin].h
+  const borrow=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===38
+  const gridFace=plan.main.grid?.owner&&stand(plan.main.origin)?.querySelector('.face')
+  const gridOwner=points[plan.main.origin]
+  if(gridFace){
+    gridOwner.printSize=gridFace.clientHeight||gridOwner.h
+    gridOwner.gridImage=new Image()
+    gridOwner.gridImage.src=imageURL(printPath(38))
+  }
+  const batteryFace=borrow&&stand(plan.main.origin)?.querySelector('.face')
+  if(batteryFace)points[plan.main.origin].printSize=batteryFace.clientHeight||points[plan.main.origin].h
   const signal=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===28
   const air=plan.main.airHits&&plan.main.face===27&&stand(plan.main.origin)?.querySelector('.face')
   if(air)points[plan.main.origin].printSize=air.clientHeight||points[plan.main.origin].h
@@ -332,6 +427,7 @@ function bindVitals(arena,f,plan,points){
   const parting=!plan.still&&plan.main.type==='duet'&&plan.main.face===16&&plan.main.mate===23?
     bindParting(plan.main,stand,points,id=>imageURL(printPath(id))):null
   const editor=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===23&&stand(plan.main.origin)
+  const cat=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===37&&stand(plan.main.origin)
   const shiba=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===16&&stand(plan.main.origin)
   const hair=shiba&&shiba.querySelector('[data-wig]')
   const parents=ruling&&[plan.main.origin,plan.main.partner].map(pos=>stand(pos)?.querySelector('.face'))
@@ -351,6 +447,7 @@ function bindVitals(arena,f,plan,points){
   const mailActor=plan.main.postpone&&stand(plan.main.origin)?.querySelector('.face')
   const bellActor=plan.main.postpone&&stand(plan.main.partner)?.querySelector('.face')
   const letter=mailActor?.querySelector?.('[data-letter]')
+  const alarm=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===33&&stand(plan.main.origin)?.querySelector('.face')
   const director=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===13&&
     arena.querySelector('[data-pos="'+plan.main.origin+'"] .token .face')
   const meadow=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===7&&
@@ -362,10 +459,41 @@ function bindVitals(arena,f,plan,points){
   const tv=sale&&arena.querySelector('[data-pos="'+plan.main.partner+'"] .token .face')
   const pushes=[]
   const boost=plan.main.boost
+  const pear=plan.main.pear
+  const pearFace=(pear&&plan.main.face===41||plan.main.pearCaptain)&&stand(plan.main.origin)?.querySelector('.face')
+  const pearImage=pearFace&&new Image()
+  if(pearImage){
+    pearImage.src=imageURL(printPath(41))
+    points[plan.main.origin].printSize=pearFace.clientHeight||points[plan.main.origin].h
+  }
+  const wall=plan.main.boundary
+  const caster=wall&&stand(plan.main.origin)?.querySelector('.face')
+  const retreats=wall?.moves.map(e=>({card:stand(e.to),from:points[wall.starts?.get(e.target)],to:points[e.to]}))
+  const stunned=wall?.stuns.map(e=>stand(e.to)?.querySelector('.face'))
+  const upper=plan.main.upper
+  const hitter=upper&&plan.main.face===25&&stand(plan.main.origin)?.querySelector('.face')
+  const redImage=hitter&&new Image()
+  if(redImage)redImage.src=imageURL(printPath(25))
+  const fistActors=plan.main.fistPair?.map((v,k)=>{
+    const pos=k?plan.main.partner:plan.main.origin,face=stand(pos)?.querySelector('.face')
+    const image=new Image()
+    image.src=imageURL(printPath(k?25:41))
+    return {face,image,point:points[pos],split:k?boutArt:pearArt}
+  })
+  const trap=plan.main.trap
+  const boxer=trap&&stand(plan.main.partner)?.querySelector('.face')
+  const gloves=boxer&&new Image()
+  const chased=trap&&stand(trap.end)
+  if(gloves)gloves.src=imageURL(printPath(41))
+  const jets=plan.main.kettle
+  const kettle=(jets||trap)&&plan.main.face===40&&stand(plan.main.origin)?.querySelector('.face')
+  const hot=kettle&&new Image(),lids=[],original=kettle?.style.background
+  if(hot)hot.src=imageURL(printPath(40))
+  let activeLid
   const launchers=boost&&[plan.main.origin,plan.main.partner].map(pos=>stand(pos)?.querySelector('.face'))
   if(launchers?.every(Boolean)){
     const pot=new Image(),goose=new Image()
-    pot.src=imageURL(printPath(40));goose.src=imageURL(printPath(11))
+    pot.src=imageURL(printPath(40));goose.src=imageURL(printPath(11,points[plan.main.partner]?.gooseStar))
     points[plan.main.origin].boostArt={pot,goose,height:launchers[1].clientHeight}
   }
   const knockbacks=boost?.hits||weighing||sale||plan.main.gateBall||plan.main.airHits||plan.main.blast
@@ -386,6 +514,8 @@ function bindVitals(arena,f,plan,points){
   const saved=plan.main.keepTake
   const board=saved&&stand(plan.main.partner)?.querySelector('.face')
   const slate=board&&flatSlate(board,imageURL(printPath(32)))
+  const directorSlate=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===32&&plan.main.face===32&&stand(plan.main.origin)?.querySelector('.face')
+  const clapNG=directorSlate&&flatSlate(directorSlate,imageURL(printPath(32)),t=>ngPose(t).clap)
   const returned=saved?.find(e=>e.type==='revive')
   const returning=returned&&stand(returned.to)
   const lead=(plan.main.peonies||saved)&&stand(plan.main.origin)?.querySelector('.dancer svg')
@@ -433,13 +563,18 @@ function bindVitals(arena,f,plan,points){
   }
   const tasting=!plan.still&&plan.main.type==='duet'&&plan.main.title==='听声辨瓜'
   const listener=tasting&&arena.querySelector('[data-pos="'+plan.main.partner+'"] .token .face')
+  for(const u of f.units)if(u.id===10&&!u.chick&&!u.summon&&points[u.pos])points[u.pos].shellStar=u.star
+  for(const u of f.units)if(u.id===9&&points[u.pos])points[u.pos].refStar=u.star
+  for(const u of f.units)if(u.id===8&&points[u.pos])points[u.pos].dragonStar=u.star
+  for(const u of f.units)if(u.id===7&&points[u.pos])points[u.pos].ramStar=u.star
+  for(const u of f.units)if(u.id===6&&points[u.pos])points[u.pos].melonStar=u.star
   const sellerPos=weighing?plan.main.partner:plan.main.origin
   const seller=!plan.still&&(weighing||tasting||share||plan.main.type==='skill'&&plan.main.moveId===6&&plan.main.face===6)&&
     arena.querySelector('[data-pos="'+sellerPos+'"] .token .face')
   let sellerImage
   if(seller){
     sellerImage=new Image()
-    sellerImage.src=imageURL(printPath(6))
+    sellerImage.src=imageURL(printPath(6,points[sellerPos].melonStar))
   }
   for(const u of f.units)if(u.id===2&&points[u.pos])points[u.pos].singerStar=u.star
   const solo=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===2&&plan.main.face===2
@@ -584,6 +719,9 @@ function bindVitals(arena,f,plan,points){
   const cooking=!plan.still&&plan.main.type==='duet'&&plan.main.face===14&&plan.main.mate===31
   const capyPos=cooking?plan.main.origin:plan.main.partner
   const rice=cooking&&arena.querySelector('[data-pos="'+plan.main.partner+'"] [data-meal]')
+  const lunch=!plan.still&&plan.main.type==='skill'&&plan.main.moveId===31
+  const boxMeal=lunch&&arena.querySelector('[data-pos="'+plan.main.origin+'"] [data-meal]')
+  const fullMeal=boxMeal?.style?.clipPath
   const eggWards=[]
   if(cooking)for(const guest of eggTargets(plan.main,plan.main.events)){
     const unit=f.units.find(u=>u.uid===guest.uid)
@@ -606,6 +744,8 @@ function bindVitals(arena,f,plan,points){
   if(panda)panda.src=imageURL(printPath(12))
   const voiceMate=plan.snap&&arena.querySelector('[data-pos="'+plan.main.partner+'"] .token .face')
   const printsByTier=new Map()
+  for(const u of f.units)if(u.id===5&&points[u.pos])points[u.pos].bottleStar=u.star
+  for(const u of f.units)if(u.id===4&&points[u.pos])points[u.pos].leiStar=u.star
   for(const u of f.units)if(u.id===3&&points[u.pos])points[u.pos].horseStar=u.star
   function horseImage(star){
     if(!printsByTier.has(star)){
@@ -623,13 +763,13 @@ function bindVitals(arena,f,plan,points){
   const shaken=shoulder?[plan.main.origin,...plan.marks.map(m=>m.pos)].map(pos=>
     arena.querySelector('[data-pos="'+pos+'"] .token .face')):[]
   if(!plan.still)for(const path of plan.attacks){
-    if(['ladle','halberd'].includes(path.weapon.shape)&&!path.bounce){
+    if(['ladle','halberd','weight'].includes(path.weapon.shape)&&!path.bounce){
       const el=arena.querySelector('[data-pos="'+path.from+'"] .token .face')
       if(el){
         const a=points[path.from]
         if(!springs.has(el)){
           const image=new Image()
-          image.src=imageURL(printPath(path.weapon.id))
+          image.src=imageURL(printPath(path.weapon.shape==='weight'?52:path.weapon.id))
           a.printSize=el.clientHeight||Math.min(a.w,a.h)
           springs.set(el,{a,image,background:el.style.backgroundImage,paths:[]})
         }
@@ -639,7 +779,7 @@ function bindVitals(arena,f,plan,points){
     if(path.weapon.shape==='duang'&&!path.bounce){
       const a=points[path.from]
       a.dragonArt??=new Image()
-      a.dragonArt.src=imageURL(printPath(8))
+      a.dragonArt.src=imageURL(printPath(8,a.dragonStar))
       a.printSize=arena.querySelector('[data-pos="'+path.from+'"] .token .face')?.clientHeight||a.h
     }
     if(path.weapon.shape==='bamboo'&&!path.bounce){
@@ -658,7 +798,7 @@ function bindVitals(arena,f,plan,points){
         if(!geese.has(el)){
           a.printSize=el.clientHeight||Math.min(a.w,a.h)
           a.goose=new Image()
-          a.goose.src=imageURL(printPath(11))
+          a.goose.src=imageURL(printPath(11,a.gooseStar))
           geese.set(el,{a,paths:[]})
         }
         geese.get(el).paths.push(path)
@@ -673,9 +813,9 @@ function bindVitals(arena,f,plan,points){
         boxers.get(el).paths.push(path)
       }
     }
-    if((path.weapon.shot==='mail'||['mic','ram','bottle','phone','thunderFists','eggshell','rake','halberd','glove','orbit'].includes(path.weapon.shape))&&!path.bounce){
+    if((path.weapon.shot==='mail'||['mic','ram','bottle','phone','thunderFists','eggshell','rake','halberd','glove','orbit','weight'].includes(path.weapon.shape))&&!path.bounce){
       for(const pos of [path.from,path.to]){
-        if(pos===path.from&&['thunderFists','eggshell','rake','halberd','glove','orbit'].includes(path.weapon.shape))continue
+        if(pos===path.from&&['thunderFists','eggshell','rake','halberd','glove','orbit','weight'].includes(path.weapon.shape))continue
         const face=arena.querySelector('[data-pos="'+pos+'"] .token .face')
         if(!face)continue
         if(!vocals.has(face))vocals.set(face,{pos,paths:[]})
@@ -706,13 +846,13 @@ function bindVitals(arena,f,plan,points){
           a.producerImage=new Image()
           a.producerImage.src=imageURL(printPath(44))
         }
+        if(path.weapon.shape==='barbell'&&!a.ironImage){
+          a.ironImage=new Image()
+          a.ironImage.src=imageURL(printPath(43))
+        }
         if(path.weapon.shape==='pear'&&!a.pearImage){
           a.pearImage=new Image()
           a.pearImage.src=imageURL(printPath(41))
-        }
-        if(path.weapon.shape==='barbell'&&!a.coachImage){
-          a.coachImage=new Image()
-          a.coachImage.src=imageURL(printPath(43))
         }
         if(path.weapon.shape==='bulldozer'&&!a.drillImage){
           a.drillImage=new Image()
@@ -726,7 +866,7 @@ function bindVitals(arena,f,plan,points){
           a.boxImage=new Image()
           a.boxImage.src=imageURL(printPath(25))
         }
-        if(['hoop','orbit','mirror'].includes(path.weapon.shape)&&!a.passImage){
+        if(['hoop','orbit','mirror','rocket'].includes(path.weapon.shape)&&!a.passImage){
           const mirror=path.weapon.shape==='mirror'
           a.passImage=new Image()
           a.passImage.src=imageURL(printPath(mirror?53:path.weapon.id))
@@ -819,15 +959,19 @@ function bindVitals(arena,f,plan,points){
     if(item)held.push({item,mail,path,start:path.start+(mail?23/60:royalEgg?.38:0)*(path.end-path.start),end:path.finish})
   }
   const bars=[]
-  const deck=plan.night?flatNight(arena,plan.main,plan.night,imageURL(printPath(39))):
+  const deck=plan.main.chili&&f.units.some(u=>u.uid===plan.main.source&&u.id===39)?
+    flatNight(arena,plan.main,null,imageURL(printPath(39)),chiliPose):
+    plan.main.roast&&plan.main.face===39?flatNight(arena,plan.main,null,imageURL(printPath(39)),roastPose):
+    plan.night?flatNight(arena,plan.main,plan.night,imageURL(printPath(39))):
     plan.grill?flatGrill(arena,plan.main,plan.grill,imageURL(printPath(29))):plan.deck&&flatDeck(arena,plan.main,plan.deck)
   const bath=plan.main.type==='skill'&&plan.main.moveId===14
   const bathShield=bath&&!plan.still&&plan.main.events.find(e=>e.type==='shield'&&e.target===plan.main.source)
   const newWard=bathShield&&f.units.find(u=>u.uid===plan.main.source)?.shield===bathShield.n&&
     arena.querySelector('[data-pos="'+plan.main.origin+'"] .token .ward')
-  const impacts=plan.main.airHits?plan.attacks.concat(plan.main.airHits):ordering?plan.attacks.concat(plan.main.events.filter(e=>e.type==='wave'&&e.source===plan.main.source)
+  const impacts=pop?plan.attacks.concat(pop.tracks):feed?plan.attacks.concat(feed.heals):plan.main.airHits?plan.attacks.concat(plan.main.airHits):ordering?plan.attacks.concat(plan.main.events.filter(e=>e.type==='wave'&&e.source===plan.main.source)
     .map(event=>({event,end:orderImpact,damage:event.n}))):buzzer?plan.attacks.concat(plan.main.events.filter(e=>e.type==='ball'&&e.source===plan.main.source)
     .map(event=>({event,end:buzzerHit,damage:event.n}))):plan.rhyme?plan.attacks.concat(plan.rhyme):boost?plan.attacks.concat(boost.hits):saved?plan.attacks.concat(saved.map(event=>({event,end:bloomAt,damage:event.n}))):
+    lunch?plan.attacks.concat(plan.main.events.filter(e=>e.type==='heal').map(event=>({event,end:bathHit,damage:event.n}))):
     plan.main.peonies?plan.attacks.concat(plan.main.events.filter(e=>e.type==='heal').map(event=>({event,end:bloomAt,damage:event.n}))):
     pecks?plan.attacks.concat(pecks.flatMap(h=>h.impacts)):(bath||cooking)?plan.attacks.concat(plan.main.events.filter(e=>e.type==='heal').map(event=>({event,end:bathHit,damage:event.n}))):
     plan.night||plan.grill||plan.deck?plan.attacks.concat(plan.night??plan.grill??plan.deck):pinch||plan.main.blast?plan.attacks.concat(pinch||plan.main.blast):plan.main.type==='cue'&&plan.main.face===6?plan.attacks.concat(shareImpacts(plan.main.events)):
@@ -835,11 +979,19 @@ function bindVitals(arena,f,plan,points){
     plan.storm?plan.attacks.concat(plan.storm.map(({event,at})=>({event,end:flatStormEnd*at/stormDuration,damage:event.n}))):
     plan.snap?plan.attacks.concat(plan.snap.hits.map(({event,at})=>({event,end:flatSnapEnd*at/snapDuration,damage:event.n}))):
     plan.whip?plan.attacks.concat(plan.whip.map(({event,at})=>({event,end:flatWhipEnd*at,damage:event.n}))):plan.attacks
-  const signalHits=signal?plan.main.events.filter(e=>e.type==='bolt'&&e.source===plan.main.source)
-    .map(event=>({event,end:signalHit,damage:event.n})):[]
+  const signalHits=signal||borrow?plan.main.events.filter(e=>e.type==='bolt'&&e.source===plan.main.source)
+    .map(event=>({event,end:borrow?powerHit:signalHit,damage:event.n})):[]
   const shadowHits=shadows?shadowPair(plan.main.events,plan.main.source,plan.main.partnerUid)
     .filter(role=>role.hit).map(role=>({event:role.hit,end:shadowPose(role,0).contact,damage:role.hit.n})):[]
-  if(!plan.still)for(const track of vitalTracks(f,impacts.concat(shadowHits,signalHits,clockCast?.balls??[]))){
+  const pearDamage=trap?.hits??(pear?.hit?[{event:pear.hit,end:pearHit,damage:pear.hit.n}]:[])
+  if(upper?.hit)pearDamage.push({event:upper.hit,end:upperAt,damage:upper.hit.n})
+  if(plan.main.fistPair)for(const h of plan.main.fistPair){
+    if(h.event)pearDamage.push({event:h.event,end:h.end,damage:h.event.n})
+    pearDamage.push(...h.heals)
+  }
+  if(plan.main.pearCheer)for(const {heal} of plan.main.pearCheer)
+    if(heal)pearDamage.push({event:heal,end:pearHit,damage:heal.n})
+  if(!plan.still)for(const track of vitalTracks(f,impacts.concat(pearDamage,shadowHits,signalHits,clockCast?.balls??[],plan.main.barrage??[],rain?.hits??[],plan.main.roast?.hits??[],jets??[]))){
     const {unit}=track
     const cell=arena.querySelector('[data-pos="'+unit.pos+'"]')
     if(!cell)continue
@@ -853,10 +1005,39 @@ function bindVitals(arena,f,plan,points){
     const fill=card?.querySelector('.life i')
     if(fill)bars.push({track,card,fill,last:NaN})
   }
+  const rocketHits=plan.attacks.filter(p=>['buckle','piston'].includes(p.weapon?.shape)&&!p.bounce&&p.damage>0)
+    .map(p=>[p,arena.querySelector('[data-pos="'+p.to+'"] .token .face')])
   const pearHits=plan.attacks.filter(p=>p.weapon?.shape==='pear'&&!p.bounce&&p.damage>0)
     .map(p=>[p,arena.querySelector('[data-pos="'+p.to+'"] .token .face')])
+  const airborne=upper?.hit&&stand(upper.hit.to)?.querySelector('.face')
   const bitten=pecks?.map(h=>arena.querySelector('[data-pos="'+h.event.to+'"] .token .face'))
   return t=>{
+    if(alien)alien.style.visibility=ship.farmImage.naturalWidth&&t>0&&t<1?'hidden':''
+    for(const pod of pods){
+      const u=Math.min(1,Math.max(0,(t-.71)/.29))
+      pod.style.visibility=t<.71?'hidden':''
+      pod.style.transform=t<1?'translateY('+(-110*(1-u))+'%)':''
+    }
+    if(core){
+      core.overArt??=buckleArt(core.overImage)
+      if(pilot)pilot.style.visibility=core.overArt&&t<.48?'hidden':''
+    }
+    if(popActors){
+      const hide=t>0&&t<1&&popActors.every(p=>p.image.naturalWidth&&p.el)
+      for(const {el} of popActors)if(el)el.style.visibility=hide?'hidden':''
+      points[plan.main.origin].popHidden=hide
+    }
+    if(feed){
+      const pose=harvest?harvestPose(t):feedPose(t)
+      if(farmer){
+        farmer.style.translate=t>=1?'':'0 '+(-100*pose.lift)+'%'
+        farmer.style.rotate=t>=1?'':(plan.main.side?1:-1)*pose.tilt+'rad'
+      }
+      for(const {el,end} of hatchlings)if(el){
+        el.style.visibility=t<end?'hidden':''
+        el.style.translate=t>=end&&t<end+.18?'0 '+(-22*Math.sin(Math.PI*(t-end)/.18))+'%':''
+      }
+    }
     if(fusion){
       const active=t>0&&t<1&&assembly.every(image=>image.naturalWidth)&&pilots.every(Boolean)
       for(const face of pilots)if(face)face.style.visibility=active?'hidden':''
@@ -879,6 +1060,20 @@ function bindVitals(arena,f,plan,points){
       ballFace.style.translate=t>=1?'':'0 '+(-100*pose.lift)+'%'
     }
     if(passShield)passShield.style.visibility=t<passImpact?'hidden':''
+    if(rain){
+      const p=points[plan.main.origin]
+      if(fans&&fanArt.naturalWidth){
+        p.cheer??=cheerPrint(fanArt)
+        p.cheer.paint(t)
+        fans.style.visibility=t<.78?'hidden':''
+      }
+      if(dancer){
+        const {lean,turn}=rainShoulder(t),dir=plan.main.side?-1:1
+        dancer.style.transform=t>=1?'':'rotate('+(-lean*dir)+'rad) rotateY('+turn*dir+'rad)'
+      }
+      for(const el of rainChicks)if(el)el.style.visibility=t<.96?'hidden':''
+    }
+    if(barrageFace)barrageFace.style.rotate=t>=1?'':-barrageLean(t,plan.main.side)+'rad'
     if(rhymeFace){
       const p=points[plan.main.origin],h=p.printSize||Math.min(p.w,p.h)
       const {lean,sway}=rhymePose(t,plan.rhyme)
@@ -910,7 +1105,37 @@ function bindVitals(arena,f,plan,points){
     deck?.(t)
     if(paintOrder)paintOrder(t>=1?null:orderPose(orderTime(t,0,orderImpact,1),plan.main.side))
     shadows?.(t)
+    if(dancers38){
+      const cat=points[plan.main.origin],bat=points[plan.main.partner]
+      dancers38.forEach((el,i)=>{
+        if(!el)return
+        const home=i?bat:cat
+        const p=electricSpot(home,i?cat:bat,t,!i,plan.main.side?-1:1,cat.printSize)
+        el.style.translate=t>=1?'':(p.x-home.x)+'px '+(p.y-home.y)+'px'
+        el.style.rotate=t>=1?'':p.lean+'rad'
+        el.style.scale=t>=1?'':'1 '+p.scale
+      })
+    }
+    if(followers)for(const {u,token,el,z} of followers){
+      if(!el)continue
+      if(u.birth)token.style.visibility=t<u.birth?'hidden':''
+      const p=followPose(t,u.lead,plan.main.side?-1:1)
+      el.style.translate=t>=1?'':p.dx*z+'px '+(-p.lift*z)+'px'
+      el.style.rotate=t>=1?'':p.lean+'rad'
+    }
     parting?.(t)
+    if(cat){
+      const frame=flatCat(plan.main,points,t)
+      if(frame){
+        const {cuts,p,dir,x,y}=frame
+        cat.style.translate=t>=1?'':x+'px '+y+'px'
+        cat.style.rotate=t>=1?'':dir*p.lean+'rad'
+        cat.style.scale=t>=1?'':'1 '+(1-.14*p.load)
+        cat.style.zIndex=t>=1?'':'5'
+        const clone=cuts.copy&&stand(f.units.find(u=>u.uid===cuts.copy.target)?.pos??cuts.copy.to)
+        if(clone)clone.style.opacity=t>=1?'':String(Math.min(1,Math.max(0,(t-cuts.birth)/.12)))
+      }
+    }
     if(editor){
       const frame=flatFilm(plan.main,points,t)
       if(frame){
@@ -951,6 +1176,82 @@ function bindVitals(arena,f,plan,points){
         handset.style.rotate=t>=1?'':(-.21*lift)+'rad'
       }
       if(tv)tv.style.rotate=t>=1?'':-dir*.12*recoil+'rad'
+    }
+    if(upper){
+      const p=upperPose(t,upper),home=points[plan.main.origin]
+      if(redImage){
+        home.upperArt??=boutArt(redImage)
+        home.printSize=hitter.clientHeight||home.h
+        hitter.style.visibility=t<1&&home.upperArt?'hidden':''
+      }
+      if(upper.hit){
+        arena.style.translate=p.shake?'0 '+p.shake*4+'px':''
+        if(airborne){
+          const dir=Math.sign(points[upper.hit.to].x-home.x)||(plan.main.side?-1:1)
+          airborne.style.translate=p.air?dir*14*p.air+'% '+(-100*p.height)+'%':''
+          airborne.style.rotate=p.air?dir*p.spin+'rad':''
+          airborne.style.scale=p.smash?'1 '+(1-.17*p.smash):''
+        }
+      }
+    }
+    if(fistActors)for(const a of fistActors)if(a.face&&a.point){
+      a.art??=a.split(a.image)
+      a.point.pairArt=t<1&&a.art
+      a.point.printSize=a.face.clientHeight||a.point.h
+      a.face.style.visibility=a.point.pairArt?'hidden':''
+    }
+    if(pearImage){
+      const point=points[plan.main.origin]
+      point.rushArt=t<1&&pearArt(pearImage)
+      pearFace.style.visibility=point.rushArt?'hidden':''
+    }
+    if(wall){
+      const {travel,lean,lift,stamp,shock}=boundaryPose(t)
+      if(caster){
+        caster.style.rotate=t>=1?'':lean*(plan.main.side?-1:1)+'rad'
+        caster.style.translate=t>=1?'':'0 '+(-100*lift)+'%'
+        caster.style.scale=t>=1?'':'1 '+(1-.10*stamp)
+      }
+      for(const {card,from,to} of retreats)if(card&&from&&to){
+        card.style.translate=travel>=1?'':(from.x-to.x)*(1-travel)+'px '+(from.y-to.y)*(1-travel)+'px'
+      }
+      for(const face of stunned)if(face)face.style.rotate=shock?.09*shock*Math.sin(t*115)+'rad':''
+    }
+    if(trap){
+      const {slide}=trapPose(trap,t),a=points[trap.start],b=points[trap.end]
+      if(chased&&a&&b)chased.style.translate=slide===1?'':(a.x-b.x)*(1-slide)+'px '+(a.y-b.y)*(1-slide)+'px'
+      if(gloves){
+        const home=points[plan.main.partner]
+        home.trapArt=t<1&&pearArt(gloves)
+        boxer.style.visibility=home.trapArt?'hidden':''
+      }
+    }
+    if(jets||trap){
+      if(kettle){
+        const {lean,tilt,lid,heat}=trap?trapPose(trap,t):kettlePose(jets,t)
+        kettle.style.rotate=t>=1?'':(tilt??lean*(plan.main.side?-1:1))+'rad'
+        kettle.style.filter=t>=1?'':'drop-shadow(0 0 '+heat*6+'px #ff4e1a)'
+        const next=lid&&hot.naturalWidth?(lids[lid]??=kettleFrame(hot,lid)):null
+        if(next!==activeLid){
+          activeLid?.remove()
+          activeLid=next
+          kettle.style.background=next?'none':original
+          if(next){
+            next.style.cssText='display:block;width:100%;height:100%;object-fit:contain'
+            kettle.append(next)
+          }
+        }
+      }
+      if(jets)for(const target of new Set(jets.map(h=>h.event.target))){
+        const u=f.units.find(v=>v.uid===target),card=u&&stand(u.pos)
+        if(!card)continue
+        const steps=jets.filter(h=>!h.crash&&h.event.target===target)
+        const i=Math.max(0,steps.findLastIndex(h=>t>=h.end))
+        const a=points[steps[i].event.to],b=points[steps[i+1]?.event.to??u.pos],end=points[u.pos]
+        if(!a||!b||!end)continue
+        const q=Math.min(1,Math.max(0,(t-steps[i].end)/.105)),k=q*q*(3-2*q)
+        card.style.translate=t>=1?'':(a.x+(b.x-a.x)*k-end.x)+'px '+(a.y+(b.y-a.y)*k-end.y)+'px'
+      }
     }
     if(knockbacks){
       for(const {card,dx,dy,start,end} of pushes){
@@ -1015,6 +1316,7 @@ function bindVitals(arena,f,plan,points){
       })
     }
     if(rice)rice.setAttribute('visibility',serving(t)?'hidden':'visible')
+    if(boxMeal)boxMeal.style.clipPath=serving(t)?"path('"+riceCut+"')":fullMeal
     for(const ward of eggWards)ward.style.visibility=t<bathHit?'hidden':''
     if(newWard)newWard.style.visibility=t<bathHit?'hidden':''
     if(referee)referee.style.rotate=t>=1?'':(plan.main.side?1:-1)*verdictPose(t).lean+'rad'
@@ -1041,12 +1343,21 @@ function bindVitals(arena,f,plan,points){
       if(throne.clockActive)descentPrint(throne.clockSheet.getContext('2d'),throne.clockPrint,plan.main.side?-1:1,t)
     }
     for(const {el,end} of frozen)if(el)el.style.filter=t>=end&&t<1?'grayscale(1) brightness(1.4)':''
+    if(gridFace){
+      if(gridOwner.gridImage.naturalWidth)gridOwner.gridArt??=gridPrint(gridOwner.gridImage)
+      gridFace.style.visibility=gridOwner.gridArt&&t<1?'hidden':''
+    }
+    if(batteryFace)batteryFace.style.rotate=t<1?(plan.main.side?-1:1)*powerPose(t).lean+'rad':''
     for(const face of receivers)face.style.filter=t>=signalHit&&t<1?'grayscale(1)':''
     if(sage)sage.style.rotate=t<1?(.09*sandLift(t))+'rad':''
     if(player)orbiter.style.visibility=t<1&&player.sandPrint.naturalWidth?'hidden':''
     if(restored)restored.style.clipPath=t<.85?'inset('+100*(1-sandReveal(t))+'% 0 0 0)':''
     if(ramSinger)ramSinger.style.rotate=t<1?(plan.main.side?1:-1)*heavenPose(t).lean+'rad':''
     if(slate)slate(t)
+    if(clapNG){
+      clapNG(t)
+      if(t<1)directorSlate.style.rotate=ngPose(t).lean+'rad'
+    }
     if(returning){
       returning.style.visibility=t<bloomAt?'hidden':''
       returning.style.scale=t>=bloomAt&&t<.84?String(.09+.91*Math.min(1,(t-bloomAt)/.17)):''
@@ -1067,6 +1378,11 @@ function bindVitals(arena,f,plan,points){
         letter.style.visibility=reach?'hidden':''
         letter.setAttribute('transform',`rotate(${-17-15*lift} 275 120)`)
       }
+    }
+    if(alarm){
+      const {lean,nod}=sleepyPose(t)
+      alarm.style.rotate=t<1?(plan.main.side?lean:-lean)+'rad':''
+      alarm.style.translate=t<1?'0 '+nod*12+'%':''
     }
     if(director){
       const {pitch,lean}=capPose(t)
@@ -1180,15 +1496,21 @@ function bindVitals(arena,f,plan,points){
       el.style.visibility=a.elbowing?'hidden':''
     }
     for(const [el,{a,image,paths,background}] of springs){
-      const gate=paths[0]?.weapon.shape==='halberd'
+      const gate=paths[0]?.weapon.shape==='halberd',boots=paths[0]?.weapon.shape==='weight'
       if(!a.springPaint&&image.complete&&image.naturalWidth){
         a.springSheet=document.createElement('canvas')
-        a.springSheet.width=gate?400:317;a.springSheet.height=gate?424:430
+        a.springSheet.width=boots?412:gate?400:317;a.springSheet.height=boots?439:gate?424:430
         a.springSheet.style.cssText='width:100%;height:100%;object-fit:contain;display:block'
-        a.springPaint=(gate?gatePaint:springPaint)(a.springSheet.getContext('2d'),image)
+        a.springPaint=(boots?bootPaint:gate?gatePaint:springPaint)(a.springSheet.getContext('2d'),image)
       }
       const bathing=(spa||cooking)&&a===points[capyPos]
       a.springActive=a.springPaint&&t<1&&(bathing&&!gate||paths.some(p=>t>=p.start&&t<(gate?p.finish:p.end)))
+      if(boots&&a.springActive){
+        const p=paths.find(p=>t>=p.start&&t<p.end)
+        const tuck=p?bootTuck((t-p.start)/(p.end-p.start)):0
+        a.springActive=tuck>0
+        if(tuck)a.springPaint(0,tuck)
+      }
       if(bathing&&!gate&&a.springActive)a.springPaint(plan.main.side?-1:1,cooking?cookPose(t):spaPose(t))
       if(a.springActive&&!a.springSheet.parentNode){
         el.style.backgroundImage='none'
@@ -1243,6 +1565,12 @@ function bindVitals(arena,f,plan,points){
       face.style.translate=d?d*Math.cos(14*r)+'px':''
       face.style.filter=d?'drop-shadow('+d+'px 0 #ff264d99) drop-shadow('+-d+'px 0 #187bff99)':''
     }
+    for(const [p,face] of rocketHits)if(face){
+      const r=(t-p.end)/(p.finish-p.end),dir=Math.sign(points[p.to].x-points[p.from].x)||(p.side?-1:1)
+      if(p.weapon.shape==='piston'){
+        face.style.rotate=r>0&&r<1?dir*.36*rocketRam(1,r).kick+'rad':''
+      }else face.style.rotate=r>.14&&r<.95?dir*.43*Math.sin(Math.PI*(r-.14)/.81)+'rad':''
+    }
     for(const [p,face] of pearHits)if(face){
       const r=(t-p.end)/(p.finish-p.end)
       face.style.scale=r>0&&r<.62?'1 '+(1-.12*Math.sin(Math.PI*r/.62)):''
@@ -1269,13 +1597,13 @@ function bindVitals(arena,f,plan,points){
         a.producerArt??=producerPrint(a.producerImage)
         el.style.visibility=p&&a.producerArt?'hidden':''
       }
-      if(a.pearImage){
-        a.pearArt=p&&pearArt(a.pearImage,Math.sign(points[p.to].x-a.x)||(p.side?-1:1))
-        el.style.visibility=a.pearArt?'hidden':''
+      if(a.ironImage){
+        a.ironArt??=ironArt(a.ironImage)
+        el.style.visibility=p&&a.ironArt?'hidden':''
       }
-      if(a.coachImage){
-        a.coachArt??=coachArt(a.coachImage)
-        el.style.visibility=p&&a.coachArt?'hidden':''
+      if(a.pearImage){
+        a.pearArt=p&&pearArt(a.pearImage)
+        el.style.visibility=a.pearArt?'hidden':''
       }
       if(a.drillImage?.naturalWidth){
         if(!a.drillPaint){
@@ -1330,36 +1658,39 @@ function bindVitals(arena,f,plan,points){
       card.style.zIndex=p?'5':''
       const q=p?Math.min(1,(t-p.start)/(p.end-p.start)):0
       const rest=p?Math.max(0,(t-p.end)/(p.finish-p.end)):0
-      const piston=p?.weapon.shape==='piston'
-      const {load,reach,heavy,flutter,lean,press}=(piston?pistonPose:mechCombo)(q,rest)
-      card.style.scale=piston?'1 '+(1-press):''
+      if(paths[0].weapon.shape==='piston'){
+        const {guard,spread,lean,load,travel,lift}=rocketRam(q,rest,p?.kind==='miss')
+        const a=p&&points[p.from],b=p&&points[p.to]
+        const dir=p?(Math.sign(b.x-a.x)||(p.side?-1:1)):1
+        const face=card.querySelector('.winged')
+        if(face){
+          face.style.translate=p?((b.x-a.x)*travel)+'px '+((b.y-a.y)*travel-lift*scale*426)+'px':''
+          face.style.rotate=p?(-dir*lean)+'rad':''
+          face.style.scale=p?'1 '+(1-.13*load):''
+        }
+        hands.forEach((hand,i)=>{
+          const s=i?1:-1,{x,y}=mechFists[i],pod=wingPods[i]
+          const u=x+guard*dir*(s===dir?20:5),v=y-guard*(s===dir?34:24)
+          pods[i].setAttribute('transform','translate('+(-dir*guard*(s===dir?200:5))+' '+(-guard*(s===dir?51:-15))+') rotate('+dir*spread*(s===dir?88:47)+' '+pod.x+' '+pod.y+')')
+          hand.setAttribute('transform','translate('+u+' '+v+') rotate('+(-dir*guard*70)+') scale('+(1+.41*guard)+') translate('+-x+' '+-y+')')
+        })
+        continue
+      }
+      const {load,reach,heavy,flutter,lean}=mechCombo(q,rest)
       const a=p&&points[p.from],b=p&&points[p.to]
       card.style.rotate=p?(-lean*Math.sign(b.x-a.x))+'rad':''
       hands.forEach((hand,i)=>{
         const {x,y}=mechFists[i],s=i?1:-1,k=reach[i],pod=wingPods[i]
         pods[i].setAttribute('transform','rotate('+s*7*flutter+' '+pod.x+' '+pod.y+')')
-        hand.style.filter=piston&&load?'drop-shadow(0 0 '+12*load+'px #71eaff) brightness('+(1+.62*load)+')':''
-        const dir=piston?(Math.sign(b.x-a.x)||1):1
-        let u=x+s*(piston?6:14)*load,v=y-(piston?19:15)*load
+        let u=x+s*14*load,v=y-15*load
         if(k&&scale){
-          const dx=(b.x-a.x)/scale,dy=(b.y-a.y)/scale
-          const rot=piston?lean*dir:0
-          u+=(192+(piston?s*32-dir*29:0)+dx*Math.cos(rot)-dy*Math.sin(rot)-u)*k*(.88+.12*heavy)
-          v+=(213+dy*Math.cos(rot)+dx*Math.sin(rot)+(p.kind==='miss'?(piston?-270:-245):piston?48-s*dir*45:s*16)-v)*k*(.88+.12*heavy)
+          u+=(192+(b.x-a.x)/scale-u)*k*(.88+.12*heavy)
+          v+=(213+(b.y-a.y)/scale+(p.kind==='miss'?-245:s*16)-v)*k*(.88+.12*heavy)
         }
-        const ex=x,ey=piston?y-dir*s*14*k:217
-        const d=k>.015?'M'+ex+' '+ey+' L'+u+' '+v:''
-        const rails=hand.parentNode.querySelectorAll('path')
-        for(const rail of rails)rail.setAttribute('d',d)
-        if(piston){
-          const len=Math.hypot(u-ex,v-ey)
-          rails[0].style.strokeWidth='36'
-          rails[1].style.strokeWidth='23'
-          rails[1].style.strokeDasharray=len*.34+' '+len*.09
-        }
-        const angle=k*Math.atan2(ex-u,v-ey)*180/Math.PI
-        const size=piston?1+.2*load+.72*k:1+.25*k+.24*heavy*k
-        hand.setAttribute('transform','translate('+u+' '+v+') rotate('+angle+') scale('+size+') translate('+-x+' '+-y+')')
+        const d=k>.015?'M'+x+' 217 L'+u+' '+v:''
+        for(const rail of hand.parentNode.querySelectorAll('path'))rail.setAttribute('d',d)
+        const angle=k*Math.atan2(x-u,v-217)*180/Math.PI
+        hand.setAttribute('transform','translate('+u+' '+v+') rotate('+angle+') scale('+(1+.25*k+.24*heavy*k)+') translate('+-x+' '+-y+')')
       })
     }
     if(launcher){
@@ -1410,6 +1741,11 @@ function bindVitals(arena,f,plan,points){
       if(!p){face.style.rotate=face.style.translate='';continue}
       const q=Math.min(1,(t-p.start)/(p.end-p.start)),r=Math.max(0,(t-p.end)/(p.finish-p.end))
       const {lean,reach=0,lift=0}=p.weapon.shot==='mail'?letterPose(q,r):p.weapon.shape==='phone'?phonePose(q,r):(p.weapon.shape==='bottle'?bottlePose:p.weapon.shape==='ram'?ramPose:vocalPose)(q,r),dir=Math.sign(points[p.to].x-points[p.from].x)||1
+      if(p.weapon.shape==='weight'){
+        face.style.rotate=.15*Math.sin(23*r)*(1-r)**2+'rad'
+        face.style.translate=''
+        continue
+      }
       if(p.weapon.shape==='orbit'){
         face.style.rotate=dir*.39*Math.sin(Math.PI*Math.max(0,(r-.13)/.87))+'rad'
         face.style.translate=''
@@ -1472,13 +1808,22 @@ export function clearEffects(){
   active=null
 }
 
-export function playEffects(f,ms,mute,{arena=document.querySelector('#arena'),canvas=document.querySelector('#fx'),detail='focus',hold=false,elapsed,guardMembers}={}){
+export function playEffects(f,ms,mute,{arena=document.querySelector('#arena'),canvas=document.querySelector('#fx'),detail='focus',hold=false,elapsed,guardMembers,previousFight}={}){
   clearEffects()
   if(!arena||!canvas||!f?.fx?.length||document.hidden)return
   const grid=geometry(arena)
   if(!grid)return
   const {r,points}=grid
   const plan=effectPlan(f,detail,ms,detail!=='full'&&reduced.matches,guardMembers)
+  const sleeping=sleepCarry(previousFight,f)
+  if(plan.main?.fistPair&&previousFight)for(const h of plan.main.fistPair){
+    const u=previousFight.units.find(v=>v.uid===h.uid)
+    if(u)h.power=1-u.hp/u.max
+  }
+  if(plan.main?.pearCheer&&previousFight)for(const v of plan.main.pearCheer)
+    v.stunned=previousFight.units.some(u=>u.uid===v.uid&&u.stun>0)
+  if(plan.main?.boundary&&previousFight)plan.main.boundary.starts=new Map(previousFight.units.map(u=>[u.uid,u.pos]))
+  plan.sleepPreview=!!elapsed
   const {main}=plan
   if(!main)return
   const layer=canvas.id==='fx'?null:canvas.parentElement
@@ -1545,6 +1890,7 @@ export function playEffects(f,ms,mute,{arena=document.querySelector('#arena'),ca
         if((q<hatchBeat||main.ruling.length)&&last<q&&t>=q)sound(key,false)
       }
       if(main.verdict&&last<whistleAt&&t>=whistleAt)sound('refereeWhistle',false)
+      if(main.upper?.hit&&last<upperAt&&t>=upperAt)sound('uppercut',false)
       if(main.boxing){
         if(last<.07&&t>=.07)sound('ringBell',false)
         for(const h of main.boxing)if(last<h.at/boutLength&&t>=h.at/boutLength)sound(['jab','hook','uppercut'][h.index],false)
@@ -1554,6 +1900,14 @@ export function playEffects(f,ms,mute,{arena=document.querySelector('#arena'),ca
         if(last<.802&&t>=.802&&main.events.some(e=>e.type==='revive'))sound('softLanding',false)
       }
       if(main.type==='skill'&&main.moveId===7&&last<.32&&t>=.32)sound('meadow',false,null,duration)
+      if(main.type==='skill'&&main.moveId===32){
+        if(last<ngSnap&&t>=ngSnap)sound('slateSnap',false)
+        if(last<ngHit&&t>=ngHit){
+          const {hit,gift}=ngEvents(main.events,main.source)
+          if(hit)sound('stampEgg',false)
+          if(gift)sound('filmWind',false)
+        }
+      }
       if(main.keepTake){
         if(last<boardAt&&t>=boardAt)sound('slateSnap',false)
         if(last<.52&&t>=.52)sound('filmWind',false)
@@ -1619,7 +1973,13 @@ export function playEffects(f,ms,mute,{arena=document.querySelector('#arena'),ca
       last=t
     }
     target.vitals(done?1:t)
-    drawBeat(ctx,plan,points,done?.81:t)
+    drawBeat(ctx,plan,points,done?(main.rain||main.farmCell!=null||main.chili||main.burns||main.type==='duet'&&main.face===36&&main.mate===39?1:.81):t)
+    if(!done)for(const {pos,wake} of sleeping){
+      const p=points[pos]
+      if(!p)continue
+      const z=Math.min(p.w,p.h)
+      iceShell(ctx,{x:p.x,y:p.y+.45*z},z,1+t,wake?(t-.8)/.2:0)
+    }
     if(!done)frame=requestAnimationFrame(draw)
     else if(!hold)expiry=setTimeout(clearEffects,duration)
   }

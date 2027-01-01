@@ -74,7 +74,17 @@ async function setup(t,{reduced=false,gpu=true,prepare=async()=>{}}={}){
     }
   })
   t.after(()=>hooks.deregister())
-  const settle=()=>new Promise(resolve=>setImmediate(resolve))
+  // 跨过第 32 步后会异步压缩或读取录像块。保留真实流处理，等本轮 I/O 完成再发下一次点击。
+  const reads=['arrayBuffer','json'].map(key=>t.mock.method(Response.prototype,key).mock)
+  const settle=async()=>{
+    for(;;){
+      await new Promise(resolve=>setImmediate(resolve))
+      const pending=reads.flatMap(m=>m.calls.map(call=>call.result))
+      if(!pending.length)return
+      for(const m of reads)m.resetCalls()
+      await Promise.all(pending)
+    }
+  }
   const archive=createArchive('-test-wiring',storage,async()=>null)
   await import('../game.mjs?test='+ ++run)
   await settle()
@@ -135,6 +145,8 @@ test('试招固定播放完整动画，重播和换招不覆盖正式对局偏�
   assert.equal(renders.at(-1).reduced,false)
   assert.doesNotMatch(sheet.innerHTML,/sampleClarity|>聚焦<|>极简</)
   assert.match(sheet.innerHTML,/loopSample/)
+  // 同步触发底层页面重绘，模拟试招打开后才返回的收藏数据。
+  await click('sound')
   await advance(190)
   await advance(600)
   assert.ok(renders.at(-1).time>0&&renders.at(-1).focus.dunk)
@@ -373,7 +385,8 @@ test('复盘在扣篮途中切视图、F 放大、读战报、恢复和跳步，
   assert.deepEqual(await read(),saved)
 })
 
-test('从开局、暂停到最后一击、连续复盘和跳步，全部沿用同一份存档',async t=>{
+for(const seed of [1,875])test('从开局、暂停到最后一击、连续复盘和跳步，全部沿用同一份存档 '+seed,async t=>{
+  t.mock.method(crypto,'getRandomValues',values=>values.fill(seed))
   const {click,advance,read,main,renders}=await setup(t)
   await click('new')
   await click('studio')
@@ -391,6 +404,7 @@ test('从开局、暂停到最后一击、连续复盘和跳步，全部沿用�
   await click('hold')
   for(let n=0;n<50&&renders.at(-1).match.result==null;n++)await advance()
   const complete=await read()
+  assert.equal(complete.log.length>32,seed===875)
   assert.equal(complete.frames.at(-1).phase,'result')
   assert.equal(main.className,'battle')
   assert.match(main.innerHTML,/0 胜 0 负/)

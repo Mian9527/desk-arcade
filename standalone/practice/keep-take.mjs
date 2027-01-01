@@ -5,6 +5,77 @@ const tau=2*Math.PI,gold='#ffca42',cream='#fff4bc',ink='#442139'
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=x=>{const v=clamp(x);return v*v*(3-2*v)}
 export const boardAt=.4*bloomAt
+export const ngHit=.57,ngSnap=.31
+export function ngTime(a,time){
+  return time<a.impact?ngHit*clamp((time-a.start)/(a.impact-a.start)):
+    ngHit+(1-ngHit)*clamp((time-a.impact)/(a.finish-a.impact))
+}
+export function ngPose(t){
+  const clap=ease((t-ngSnap+.072)/.072)*(1-ease((t-ngSnap-.075)/.14))
+  const lift=ease(t/.13)*(1-ease((t-.19)/.12))+.78*ease((t-ngHit)/.083)*(1-ease((t-.79)/.19))
+  return {clap,lean:.205*lift-.16*clap}
+}
+export function ngEvents(events,uid){
+  const own=e=>e.source===uid
+  return {hit:events.find(e=>own(e)&&e.type==='clock'),gift:events.find(e=>own(e)&&e.type==='energy'&&e.n>0)}
+}
+export function ngScene(c,t,z,horn,victim,ally){
+  if(t<=0||t>=1||!horn)return
+  c.save()
+  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'
+  const word=(text,size,color)=>{
+    c.font='1000 '+Math.max(12,size)+'px "Arial Black","Microsoft YaHei",sans-serif'
+    c.lineWidth=Math.max(3,.14*size);c.strokeStyle=ink;c.strokeText(text,0,0)
+    c.fillStyle=color;c.fillText(text,0,0)
+  }
+  const call=(from,to,text)=>{
+    if(t<=from||t>=to)return
+    const u=(t-from)/(to-from),s=ease(u/.22)*(1-ease((u-.77)/.23))
+    c.save();c.translate(horn.x,horn.y);c.scale(z,z)
+    c.strokeStyle=gold;c.lineWidth=.028;c.lineCap='round'
+    for(let i=-1;i<=1;i++){
+      c.beginPath();c.moveTo(-.03,.075*i);c.lineTo(-.09-.11*s,.16*i);c.stroke()
+    }
+    c.restore()
+    c.save();c.translate(horn.x+.15*z,horn.y-.86*z)
+    c.rotate(-.095);c.scale(s,s);word(text,.27*z,cream);c.restore()
+  }
+  call(.025,ngSnap,'卡！')
+  if(victim&&t>=ngSnap&&t<.805){
+    const fall=clamp((t-ngSnap)/(ngHit-ngSnap)),r=clamp((t-ngHit)/.235)
+    const size=z*(.67+.33*ease(fall/.35)+.16*Math.sin(Math.PI*r*2))
+    c.save();c.globalAlpha*=ease(fall/.21)*(1-ease((r-.43)/.57))
+    c.translate(victim.x,victim.y-z*(.94*(1-fall**3)+.13*Math.sin(Math.PI*r)))
+    c.rotate(-.14+.32*(1-fall))
+    if(r>0)for(let i=0;i<12;i++){
+      c.save();c.rotate(tau*i/12);c.fillStyle=i%2?cream:gold
+      c.fillRect((.31+.35*r)*z,-.017*z,.18*z*(1-r),.034*z);c.restore()
+    }
+    c.scale(1,1-.21*Math.sin(Math.PI*clamp(r*4)))
+    for(const [color,w,h,y] of [[ink,1.02,.56,.035],[gold,.98,.5,0],[ink,.89,.41,0]]){
+      c.fillStyle=color;c.fillRect(-w*size/2,(y-h/2)*size,w*size,h*size)
+    }
+    word('NG',.42*size,gold)
+    c.restore()
+  }
+  if(ally&&victim&&t>=ngHit+.055){
+    const u=clamp((t-ngHit-.055)/.28),tail=ease((u-.48)/.52),head=ease(u/.8)
+    if(head>tail)film(c,v=>{
+      const q=tail+(head-tail)*v
+      return {x:victim.x+(ally.x-victim.x)*q,y:victim.y+(ally.y-victim.y)*q-z*(.31*(1-q)+.54*Math.sin(Math.PI*q))}
+    },.14*z,7*(1-u))
+    const r=clamp((t-.78)/.22)
+    if(r>0){
+      c.save();c.translate(ally.x,ally.y);c.scale(z,z);c.globalAlpha*=1-r
+      for(let i=0;i<8;i++){
+        c.rotate(tau/8);c.fillStyle=i%2?cream:gold;c.fillRect(.16+.26*r,-.025,.16,.05)
+      }
+      c.restore()
+    }
+  }
+  call(ngHit,.975,'重拍一条！')
+  c.restore()
+}
 export function savedTake(events,lead,slate){
   const guest=events.find(e=>e.type==='revive'&&e.source===slate)
   return guest?[guest]:events.filter(e=>e.type==='heal'&&e.source===lead&&e.n>0)

@@ -63,10 +63,14 @@ export function emperorPaint(c,image,star=1){
   }
 }
 
-export function chickPaint(c,image){
-  const wings=[new Path2D('M188 271 L113 218 L58 239 L83 354 L162 387 L200 357 L223 317Z'),
+export function chickPaint(c,image,tier=1){
+  const pilot=tier>1
+  const wings=pilot?[
+    new Path2D('M208 314 L175 244 L103 233 L94 342 L160 368 L186 336Z'),
+    new Path2D('M420 314 L453 244 L525 233 L534 342 L468 368 L442 336Z')
+  ]:[new Path2D('M188 271 L113 218 L58 239 L83 354 L162 387 L200 357 L223 317Z'),
     new Path2D('M431 271 L512 218 L563 241 L530 383 L438 375 L397 322Z')]
-  const copy=()=>c.drawImage(image,0,0,627,627)
+  const copy=()=>pilot?c.drawImage(image,106,60,414,548):c.drawImage(image,0,0,627,627)
   return (age,raise)=>{
     c.resetTransform();c.clearRect(0,0,800,800)
     c.scale(c.canvas.width/800,c.canvas.width/800)
@@ -76,8 +80,8 @@ export function chickPaint(c,image){
     c.globalCompositeOperation='source-over'
     const flap=raise??.57*Math.sin(3*tau*age/.31)*Math.sin(Math.PI*clamp(age/.31))
     wings.forEach((wing,i)=>{
-      const x=i?424:193
-      c.save();c.translate(x,325);c.rotate((i?1:-1)*flap);c.translate(-x,-325)
+      const x=pilot?(i?438:190):(i?424:193),y=pilot?310:325
+      c.save();c.translate(x,y);c.rotate((i?1:-1)*flap);c.translate(-x,-y)
       c.clip(wing);copy();c.restore()
     })
   }
@@ -362,7 +366,8 @@ export function rescueScene(c,t,z,top,drops,team,star=1){
 }
 
 // 鸡场执法。印章只跟随成功眩晕的目标，墨镜跟随已出生小鸡的脸部。
-export function penaltyScene(c,t,z,ref,victim,tip,drops,dir,star=1){
+import {refereeBadge} from './red-card.mjs'
+export function penaltyScene(c,t,z,ref,victim,tip,drops,dir,star=1,refStar=1){
   if(!(z>0))return
   c.save();c.lineCap=c.lineJoin='round'
   const place=(p,s=1)=>{c.save();c.translate(p.x,p.y);c.scale(z*s,z*s)}
@@ -374,7 +379,7 @@ export function penaltyScene(c,t,z,ref,victim,tip,drops,dir,star=1){
       const u=(t-.045*i)/.16
       if(u<=0||u>=1)continue
       c.globalAlpha=1-u
-      c.beginPath();c.arc(0,0,.09+.47*u,-.51,.51);stroke('#fff594',.049)
+      c.beginPath();c.arc(0,0,.09+.47*u,-.51,.51);stroke(refStar===2?'#47edff':refStar===3?'#ffc42c':'#fff594',.049)
     }
     c.restore()
   }
@@ -385,6 +390,7 @@ export function penaltyScene(c,t,z,ref,victim,tip,drops,dir,star=1){
     c.fillStyle='#ff163e';c.fillRect(-.15,-.44,.3,.44)
     c.strokeStyle='#31122e';c.lineWidth=.051;c.strokeRect(-.15,-.44,.3,.44)
     c.strokeStyle='#ffb66d';c.lineWidth=.016;c.strokeRect(-.13,-.42,.26,.40)
+    refereeBadge(c,refStar,0,-.22,.18)
     flash(c,.14,-.42,.095)
     c.restore()
   }
@@ -406,6 +412,7 @@ export function penaltyScene(c,t,z,ref,victim,tip,drops,dir,star=1){
       c.fillStyle='#fff0c9';c.fillRect(-.54,-.25,1.08,.5)
       c.strokeStyle='#58142a';c.lineWidth=.102;c.strokeRect(-.54,-.25,1.08,.5)
       c.strokeStyle='#ff2534';c.lineWidth=.065;c.strokeRect(-.54,-.25,1.08,.5)
+      for(const side of [-1,1])refereeBadge(c,refStar,side*.59,0,.18)
       c.fillStyle='#e9172c';c.font='1000 42px "Microsoft YaHei",sans-serif'
       c.textAlign='center';c.textBaseline='middle'
       c.scale(.01,.01);c.fillText('罚站',0,2);c.restore()
@@ -469,7 +476,7 @@ export function flatPenalty(c,t,main,points,z){
     return {floor:offset(p,0,.36),eyes:offset(g,0,-h-.16*width),width:width*.75}
   })
   penaltyScene(c,t,z,{mouth:offset(ref,0,.03),hand:offset(ref,.36*dir,-.22)},
-    stun&&offset(points[stun.to],0,-.12),tip,drops,dir,origin.royalStar)
+    stun&&offset(points[stun.to],0,-.12),tip,drops,dir,origin.royalStar,ref.refStar)
 }
 
 // 鸡不可失。玉米沿抛物线飞到实际孵化格，碎屑再汇入每个受益者。

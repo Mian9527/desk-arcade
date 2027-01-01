@@ -1,24 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sampleMotion} from '../live/motion.mjs'
-import {gesture,coachSwing} from '../attack-art.mjs'
+import {ironPose,ironFlight} from '../double-iron.mjs'
 
-test('借力横抡先踏入再转腰，击中后顺势扫过才退回',()=>{
-  const wind=coachSwing(.45,0),step=coachSwing(.72,0),hit=coachSwing(1,0)
-  assert.ok(wind.load>.95&&wind.drive===0)
-  assert.ok(step.drive>step.sweep&&step.sweep>0)
-  assert.equal(hit.drive,1)
-  assert.ok(coachSwing(1,.16).follow>hit.follow)
-  assert.deepEqual(coachSwing(1,1),coachSwing(0,0))
-})
-
-test('借力横抡沉肩反拧后横扫，命中时前伸，回放收势恢复原位',()=>{
-  const frame=(q,r=0)=>gesture('barbell',q,r)
-  const load=frame(.42),hit=frame(1)
-  assert.ok(load[0]<0&&load[3]<0&&load[4]>0)
-  assert.ok(hit[0]>frame(.75)[0]&&hit[3]>0&&hit[4]===0)
-  assert.deepEqual(frame(1,1),frame(0))
-  assert.deepEqual(frame(1),hit)
+test('借力横抡双手弯举，两只哑铃分道同拍命中，弹回双手后亮臂收势',()=>{
+  const hands=[{x:78,y:40},{x:124,y:40}],chest={x:0,y:45}
+  const pair=(q,r=0,miss=false)=>hands.map((hand,i)=>ironFlight(ironPose(q,r),hand,chest,100,i?1:-1,-1,miss))
+  assert.ok(ironPose(.32,0).curl>.95)
+  for(const [q,r] of [[0,0],[.46,0],[1,.55],[1,.8],[1,1]]){
+    pair(q,r).forEach(({x,y,free},i)=>assert.deepEqual({x,y,free},{...hands[i],free:false}))
+  }
+  const [high,low]=pair(.75)
+  assert.ok(high.free&&low.free&&high.y<15&&low.y>65)
+  assert.ok(pair(1).every(p=>p.free&&Math.abs(p.x-chest.x)<19&&p.y===45))
+  assert.ok(pair(1,0,true).every(p=>Math.abs(p.y-chest.y)>40))
+  assert.ok(pair(1,.28).every(p=>p.free))
+  assert.ok(ironPose(1,.75).flex>.95)
+  assert.deepEqual(pair(.75),[high,low])
 })
 import {weapons,punchReach} from '../weapons.mjs'
 
@@ -125,7 +123,7 @@ test('双拳交替出电，竖牌短暂停顿，拳套过线抬高，橙龙收�
 })
 
 test('出手高度从器械开始，命中帧才完成敌我高度差补偿',()=>{
-  for(const [id,start] of [[0,.21],[1,.26],[31,.26],[42,.19]]){
+  for(const [id,start] of [[0,.21],[1,.26],[31,.26],[42,.24]]){
     const flight=t=>sampleMotion({id},t,.55).shot.progress
     assert.equal(flight(start),0)
     assert.ok(flight(.4)>0 && flight(.4)<1)

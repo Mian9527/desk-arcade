@@ -12,13 +12,46 @@ export function ramPose(q,r){
     light,hum,open:push-.57*breath,spread:push+.34*nod}
 }
 
-export function ramWave(c,start,end,q,r,z,miss,shot){
+// 红绸随拍摆动，白羽按乐句展开。仅依据当前帧绘制，回拖无需保留粒子状态。
+export function ramAccent(c,star,x,y,size,beat){
+  if(!(size>0)||(star!==2&&star!==3))return
+  c.save();c.translate(x,y);c.scale(size,size)
+  c.lineJoin='round'
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1)
+    const wind=.16*Math.sin(beat*12+side*.6)
+    if(star===2){
+      c.beginPath();c.moveTo(.08,.015)
+      c.bezierCurveTo(.32,-.48,.54,.2+wind,.96,-.29+wind)
+      c.lineTo(.84,-.015+wind);c.lineTo(1,.056+wind)
+      c.bezierCurveTo(.52,.43+wind,.43,-.19,.08,.17)
+      c.closePath();c.fillStyle='#ef1736';c.fill()
+      c.strokeStyle='#ffce5a';c.lineWidth=.043;c.stroke()
+    }else{
+      for(let i=0;i<4;i++){
+        c.save();c.rotate(-.61+wind+i*.29)
+        const w=1.09-i*.13
+        c.beginPath();c.moveTo(.06,0);c.quadraticCurveTo(.43,-.22,w,-.14)
+        c.quadraticCurveTo(.67,.25,.06,.09);c.closePath()
+        c.fillStyle=i%2?'#bdeaff':'#fffef9';c.fill()
+        c.strokeStyle='#2963de';c.lineWidth=.04;c.stroke();c.restore()
+      }
+    }
+    c.restore()
+  }
+  c.rotate(Math.PI/4);c.fillStyle=star===3?'#1949dc':'#0dd7cf'
+  c.strokeStyle='#ffdf57';c.lineWidth=.06
+  c.fillRect(-.14,-.14,.28,.28);c.strokeRect(-.14,-.14,.28,.28);c.restore()
+}
+
+export function ramWave(c,start,end,q,r,z,miss,shot,star=1){
   if(!start||!end||!z)return
   c.save()
   c.lineCap='round'
   if(shot&&q<1){
     const t=clamp((q-release)/(1-release))
     const length=Math.min(.6*z,Math.hypot(shot.x-start.x,shot.y-start.y)*.76)
+    ramAccent(c,star,shot.x,shot.y,z*.31*ease(t/.21),t)
     c.translate(shot.x,shot.y)
     c.rotate(Math.atan2(shot.y-start.y,shot.x-start.x))
     c.globalAlpha*=ease(t/.26)
@@ -26,7 +59,7 @@ export function ramWave(c,start,end,q,r,z,miss,shot){
       c.beginPath()
       c.moveTo(-length,s*.035*z)
       c.quadraticCurveTo(-length*.55,s*.15*z,-.09*z,s*.1*z)
-      c.strokeStyle='#ffe67d'
+      c.strokeStyle=star===3?'#9feaff':star===2?'#ff4562':'#ffe67d'
       c.lineWidth=.017*z
       c.stroke()
     }
@@ -36,12 +69,13 @@ export function ramWave(c,start,end,q,r,z,miss,shot){
     c.globalAlpha*=(1-t)
     c.beginPath()
     c.arc(0,0,z*(.14+.48*t),0,Math.PI*2)
-    c.strokeStyle='#e88108'
+    c.strokeStyle=star===3?'#3272ff':star===2?'#ef1736':'#e88108'
     c.lineWidth=z*(.064-.04*t)
     c.stroke()
     c.strokeStyle='#fff5a0'
     c.lineWidth*=.54
     c.stroke()
+    ramAccent(c,star,0,0,z*(.22+.33*t),t)
     for(let i=0;i<12;i++){
       c.rotate(Math.PI/6)
       const d=z*(.19+.54*t)
@@ -126,7 +160,7 @@ function ramShield(c,p,z,u){
   c.restore()
 }
 
-export function meadowScene(c,foot,row,t,z){
+export function meadowScene(c,foot,row,t,z,star=1){
   if(!foot||!z||t<=0||t>=1)return
   c.save()
   c.lineCap='round'
@@ -134,6 +168,7 @@ export function meadowScene(c,foot,row,t,z){
   const spread=ease((t-.3)/(bloom-.3)),rise=ease(t/.29)
   const after=clamp((t-bloom)/(1-bloom))
   const sway=Math.sin(18*t)
+  ramAccent(c,star,foot.x,foot.y-.045*z,z*.51*rise*(1-spread),t)
   for(let i=0;i<17;i++){
     const x=(i-8)/8
     grass(c,foot.x+x*z*.34*rise,foot.y+z*(.038-.047*x*x),
@@ -156,6 +191,7 @@ export function meadowScene(c,foot,row,t,z){
         if(i%6===3)daisy(c,x,y-h,z*.024)
       }
       c.translate(foot.x+dx*spread,foot.y+dy*spread)
+      ramAccent(c,star,0,-.14*z,z*.28,spread)
       c.rotate(Math.atan2(dy,dx))
       for(let i=0;i<3;i++){
         c.fillStyle=i===1?'#fff385':'#bdf45b'
@@ -168,6 +204,7 @@ export function meadowScene(c,foot,row,t,z){
     if(after<=0)continue
     if(p.heal){
       const grow=ease(after/.32)
+      ramAccent(c,star,p.x,p.y-z*(.12+.21*after),z*.38*grow,after)
       for(let i=0;i<13;i++){
         const x=(i-6)/6
         const h=z*grow*(.09+.074*Math.sin(i*4)**2)
@@ -259,7 +296,7 @@ function angel(c,head,foot,z,t){
 }
 
 // 云层和光柱只铺在己方受援者上方。翅膀与光环跟随实际投影。
-export function heavenScene(c,t,z,source,team,guest){
+export function heavenScene(c,t,z,source,team,guest,star=1){
   if(!source||!z||t<=0||t>=1)return
   const open=ease((t-.12)/.31),glow=ease((t-.26)/.3)*(1-ease((t-.62)/.26))
   const row=[source,...team,...(guest?[guest.floor]:[])]
@@ -276,6 +313,7 @@ export function heavenScene(c,t,z,source,team,guest){
     }
     c.beginPath();c.ellipse(p.x,p.y,.36*z,.092*z,0,0,Math.PI*2)
     c.strokeStyle='#fff1a1';c.lineWidth=.023*z;c.stroke()
+    ramAccent(c,star,p.x,p.y-.05*z,z*.49*glow,t)
     c.restore()
   }
   if(open>0&&t<.83){
@@ -305,9 +343,10 @@ export function heavenScene(c,t,z,source,team,guest){
       c.quadraticCurveTo(.74,.121,.6,.077)
       c.quadraticCurveTo(.47,.15,.31,.062)
       c.quadraticCurveTo(.2,.105,.08,.026)
-      c.fillStyle='#ffe7a2';c.fill()
+      c.fillStyle=star===3?'#99ceff':star===2?'#ff866c':'#ffe7a2';c.fill()
       c.restore()
     }
+    ramAccent(c,star,mid,sky+.03*z,z*.7*open,t)
     c.restore()
   }
   if(t>.27)for(const p of row){

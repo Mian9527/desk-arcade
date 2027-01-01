@@ -1,5 +1,5 @@
 import {note} from './sing-shot.mjs'
-import {grass} from './ram-shot.mjs'
+import {grass,ramAccent} from './ram-shot.mjs'
 
 const blue='#52eaff',green='#a6fa63',navy='#151231',tau=2*Math.PI
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -78,14 +78,18 @@ function headphones(c,p,z,t){
   note(c,-.022,.04,.177,'#fff49d',.15)
   c.restore()
 }
-export function stereoScene(c,t,left,right,team){
+import {bottleEcho} from './bottle-stage.mjs'
+export function stereoScene(c,t,left,right,team,star=1,ramStar=1){
   if(!left||!right||t<=0||t>=1)return
   const z=(left.z+right.z)*.5,gap=Math.abs(left.top.x-right.top.x)
   const split=Math.max(0,.36*z-gap*.5),dir=left.top.x>right.top.x?-1:1
-  const center={x:(left.top.x+right.top.x)/2,y:Math.max(.38*z,Math.min(left.top.y,right.top.y)-.115*z)}
+  const center={x:(left.top.x+right.top.x)/2,y:Math.max(.38*z,Math.min(left.top.y,right.top.y)-(star>1?.385:.115)*z)}
   c.save();c.lineCap='round';c.lineJoin='round'
   c.globalAlpha*=clamp(t*22)*clamp((1-t)*13)
+  const reply=stereoPose(t,'rightVoice').open
+  ramAccent(c,ramStar,right.foot.x,right.foot.y-.1*z,z*.53*reply,t)
   const loud=stereoPose(t,'leftVoice').open
+  if(t<.55)bottleEcho(c,star,left.top.x,left.top.y-.38*z,z*.27*loud,t)
   for(const ear of left.ears){
     c.save();c.shadowColor=c.fillStyle=blue;c.shadowBlur=z*.06
     c.beginPath();c.ellipse(ear.x,ear.y,left.z*.04,left.z*(.053+.028*loud),0,0,tau);c.fill();c.restore()
@@ -123,6 +127,10 @@ export function stereoScene(c,t,left,right,team){
       note(c,p.top.x+.045*p.z,y-.029*p.z,h,green,.2)
     }
   }
-  if(t>.55&&t<.87)headphones(c,center,z,t)
+  if(t>.55&&t<.87){
+    bottleEcho(c,star,center.x,center.y,z*.56,t)
+    headphones(c,center,z,t)
+    ramAccent(c,ramStar,center.x,center.y+.23*z,z*.59*pulse((t-.55)/.32),t)
+  }
   c.restore()
 }

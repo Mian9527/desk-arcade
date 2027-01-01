@@ -4,6 +4,32 @@ import { heroes, leaders, cues } from '../roster.mjs'
 import { duets } from '../duets.mjs'
 import { step } from '../rules.mjs'
 import { sample } from '../showcase.mjs'
+import {lunchGuests} from '../lunch.mjs'
+import {effectPlan} from '../effects.mjs'
+
+test('加个鸡腿按体力比例选人，区分两格内外，只记录实际受益者',()=>{
+  const {before,after}=sample(31)
+  const [caster,guest]=before.fight.units
+  const [near,far]=before.fight.units.filter(u=>u.chick)
+  const [head,heal]=after.fight.fx
+  assert.equal(heal.target,guest.uid)
+  assert.equal(heal.n,Math.round(caster.atk*2.4))
+  assert.deepEqual(head.lunch.chicks.map(v=>v.uid),[near.uid,far.uid])
+  assert.deepEqual(effectPlan(after.fight).main.lunch,head.lunch)
+  assert.deepEqual(lunchGuests({source:caster.uid},[heal]),{guest:{uid:guest.uid,pos:guest.pos},chicks:[],healed:true})
+  far.pos=39
+  caster.hp=1
+  const next=step(before,'tick').fight
+  assert.equal(next.fx[1].target,caster.uid)
+  assert.deepEqual(next.fx[0].lunch.chicks,[{uid:near.uid,pos:near.pos}])
+  assert.equal(next.units.find(v=>v.uid===near.uid).atk,Math.round(near.atk*1.25))
+  assert.equal(next.units.find(v=>v.uid===far.uid).atk,far.atk)
+  caster.hp=caster.max
+  guest.hp=guest.max
+  const full=step(before,'tick').fight
+  assert.equal(lunchGuests(full.fx[0],full.fx).healed,false)
+  assert.equal(full.fx[0].lunch.chicks.length,1)
+})
 
 test('点图鉴试招，42 名队员各自打出一次真实绝招，切换演示互不影响',()=>{
   for(const h of heroes){

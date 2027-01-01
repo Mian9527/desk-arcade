@@ -1,3 +1,4 @@
+import {gooseFlash} from './alley.mjs'
 import {gooseBody} from './goose-peck.mjs'
 
 // 只读合拍自己的事件段。击退可能被挡住、直接击倒目标或因反击而中断。
@@ -115,7 +116,7 @@ function tailwind(c,p,z,t){
 }
 
 // 两种棋盘都传入投影后的脚底和命中格，旋转壶身的同时绕同一点旋转壶嘴。
-export function boostScene(c,art,pot,goose,hit,wall,front,z,t,data,side){
+export function boostScene(c,art,pot,goose,hit,wall,front,z,t,data,side,tier=1){
   if(!art?.pot?.naturalWidth||!art.goose?.naturalWidth||!z)return
   const {glare,jet,spread,drive,lift}=boostPose(t)
   const dir=Math.sign(goose.x-pot.x)||side,forward=Math.sign(hit.x-goose.x)||side
@@ -137,12 +138,14 @@ export function boostScene(c,art,pot,goose,hit,wall,front,z,t,data,side){
   c.scale(1,1-.042*spread*(1-drive))
   c.rotate(-.13*dir*glare+forward*(.14*drive-.09*lift))
   c.scale(z/432,z/432)
-  gooseBody(c,art.goose,spread,.53*drive)
+  gooseBody(c,art.goose,spread,.53*drive,tier)
   c.save()
   c.translate(3,-228-9*drive)
   c.rotate(-dir*.34*glare-forward*.19*drive)
-  c.drawImage(art.goose,0,0,352,206,-179,-204,352,206)
+  if(tier>1)c.drawImage(art.goose,0,0,art.goose.naturalWidth,art.goose.naturalHeight*166/432,-179,-204,352,166)
+  else c.drawImage(art.goose,0,0,352,206,-179,-204,352,206)
   c.restore();c.restore()
+  if(drive>0)gooseFlash(c,tier,gx-forward*.21*z,gy-.43*z,.61*z*drive,forward,t)
   if(glare>.05){
     // 视线短暂交锋，蒸汽出现前收掉亮点。
     c.save()
@@ -158,6 +161,7 @@ export function boostScene(c,art,pot,goose,hit,wall,front,z,t,data,side){
   }
   if(t>=.58&&t<.71){
     const u=(t-.58)/.13
+    gooseFlash(c,tier,hit.x-forward*.14*z,hit.y-.49*z,z*.52*Math.sin(Math.PI*u),forward,t)
     c.save();c.translate(hit.x-forward*.17*z,hit.y-.51*z);c.scale(z,z)
     c.globalAlpha*=1-u
     c.scale(.64,.64)

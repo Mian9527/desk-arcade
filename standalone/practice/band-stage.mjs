@@ -1,3 +1,4 @@
+import {broadcast} from './phone-shot.mjs'
 import {dizzy,voiceTime} from './voice-stage.mjs'
 
 // 1 为结算帧。提示音和屏幕闪光使用同一对时间点。
@@ -80,7 +81,7 @@ function bracelet(c,x,y,z,angle,lock){
   c.restore()
 }
 
-export function bandScene(c,t,z,width,phone,head,team,rivals,dir){
+export function bandScene(c,t,z,width,phone,head,team,rivals,dir,star=1){
   if(!phone||!head||!(z>0)||t<=0||t>=2)return
   c.save();c.lineCap='round';c.lineJoin='round'
   const panel=Math.min(z,width*.48)
@@ -91,6 +92,7 @@ export function bandScene(c,t,z,width,phone,head,team,rivals,dir){
     const p=(t-beat)/.14
     if(p<0||p>1)continue
     c.save();c.globalAlpha*=1-p
+    broadcast(c,star,phone.x,phone.y,(.19+p*.21)*z,t)
     for(const s of [0,Math.PI]){
       c.beginPath();c.arc(phone.x,phone.y,(.12+p*.135)*z,s-.72,s+.72)
       c.strokeStyle='#ffe889';c.lineWidth=.025*z;c.stroke()
@@ -113,10 +115,11 @@ export function bandScene(c,t,z,width,phone,head,team,rivals,dir){
       c.save();c.translate(feet.x,feet.y);c.scale(z*dir,z)
       for(let j=0;j<3;j++){
         const dx=-.31+.135*j+.21*pulse(t-1)
-        line(c,j===2?'#eaff90':'#49ffac',.036*speed,dx,-.09,dx+.09,-.02,dx,.052)
+        line(c,j===2?'#eaff90':star===2?'#41eaff':star===3?'#ffbe21':'#49ffac',.036*speed,dx,-.09,dx+.09,-.02,dx,.052)
       }
       c.restore()
     }
+    broadcast(c,star,x,y,z*.224*smooth(q*5)*(1+.3*arc),t)
     bracelet(c,x,y,z*smooth(q*5)*(1.04+.36*arc-.26*lock),dir*(.9*arc+tau*q),lock)
   }
   for(const {head,stun} of rivals){

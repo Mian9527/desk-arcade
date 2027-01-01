@@ -1,3 +1,5 @@
+import {ramAccent} from './ram-shot.mjs'
+
 // 草原拳击赛。拳、治疗及反击只认当前合拍的逐条记录。
 export const boutLength=1.19
 const contacts=[.38,.62,.91]
@@ -158,7 +160,7 @@ function arms(c,art,shoulders,pose,z,dir){
     c.restore()
   }
 }
-export function boxingScene(c,t,z,lead,box,hits,dir){
+export function boxingScene(c,t,z,lead,box,hits,dir,star=1){
   if(t<=0||t>=boutLength||!hits.length||!box||!lead||!z)return
   c.save();c.lineCap='round';c.lineJoin='round'
   const pose=boutPose(t,hits)
@@ -171,6 +173,7 @@ export function boxingScene(c,t,z,lead,box,hits,dir){
   arms(c,box.art,box.shoulders,pose,z,dir)
   if(pose.hit&&pose.shout>.01){
     const i=pose.hit.index
+    ramAccent(c,star,lead.x-dir*z*.745,lead.y+.12*z,z*.38*pose.shout,t)
     c.save();c.translate(lead.x-dir*z*.745,lead.y-z*.098)
     c.rotate(-dir*.18);c.globalAlpha*=ease(pose.shout*3)
     c.textAlign='center';c.textBaseline='middle'
@@ -183,6 +186,10 @@ export function boxingScene(c,t,z,lead,box,hits,dir){
     const age=t-h.at
     impact(c,h.p,z,age/.145,h.index)
     leaves(c,h.p,h.to,z,age/.237)
+    if(h.to&&age>0&&age<.237){
+      const u=age/.237,k=ease(u/.76)
+      ramAccent(c,star,h.p.x+(h.to.x-h.p.x)*k,h.p.y+(h.to.y-h.p.y)*k-z*.23*arc(k),z*.31*arc(u),u)
+    }
   }
   c.restore()
 }

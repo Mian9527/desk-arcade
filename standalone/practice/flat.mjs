@@ -1,4 +1,6 @@
-import {elbowPose,elbowPainter} from './alley.mjs'
+import {shellRush} from './egg-bomb.mjs'
+import {dragonWake,dragonKnuckle} from './dragon-fist.mjs'
+import {elbowPose,elbowPainter,gooseFlash} from './alley.mjs'
 import {ramPose,ramWave,release as ramRelease} from './ram-shot.mjs'
 import {kernel} from './royal.mjs'
 import {drillPose} from './attack-art.mjs'
@@ -7,11 +9,12 @@ import {redCard} from './red-card.mjs'
 import {highNote,vocalPose,bottlePose,replyDelay} from './sing-shot.mjs'
 import {royalTrail,sealBurst,staffTip} from './regalia.mjs'
 import {jump2D,drawBasket} from './jump-shot.mjs'
-import {stuntPose,weapon,mechCombo,letterPose,wigPose} from './weapons.mjs'
+import {stuntPose,weapon,rocketRam,mechCombo,letterPose,wigPose} from './weapons.mjs'
 import {fistFrame,fistLight} from './counter-pass.mjs'
 import {beatHook,hookPose} from './beat-hook.mjs'
 import {rimPose,peck} from './attack-art.mjs'
-import {pearPunch,coachStrike} from './attack-art.mjs'
+import {pearPunch} from './attack-art.mjs'
+import {throwIron} from './double-iron.mjs'
 import {rejectShot} from './reject-shot.mjs'
 import {accent,bento,gatePose,gateLight,bucklePunch,gesture} from './attack-art.mjs'
 
@@ -479,7 +482,7 @@ export function dubWord(c,p,text,size,color,tilt=0){
   c.restore()
 }
 // 从 330×432 原稿裁取袖口和拳头。袖口留在肩下，金色拳风追随拳面。
-export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false){
+export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false,star=1){
   if(!a||!b||!z)return
   const {load,reach,mane}=stuntPose(q,r,hit)
   if(flat&&mane&&image?.naturalWidth){
@@ -514,11 +517,12 @@ export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false){
     c.strokeStyle=color;c.lineWidth=width*z;c.stroke()
   }
   if(reach>0){
+    dragonWake(c,star,span,0,Math.min(span,z*.52),0,q+r)
     const wind=(1-.56*clamp(r*2.5))*clamp(reach*4)
     for(let i=-1;i<=1;i++){
       const tail=span*(i?.84:1)
       const y0=i*z*.066,w=z*(i?.023:.057)*wind
-      c.fillStyle=i?'#ffae11':'#ff8315'
+      c.fillStyle=star===3?'#00af99':star===2?'#ed3225':i?'#ffae11':'#ff8315'
       c.beginPath();c.moveTo(span,y0-w)
       c.lineTo(span-tail,y0);c.lineTo(span,y0+w);c.fill()
       c.fillStyle='#fff59c'
@@ -548,7 +552,8 @@ export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false){
   c.moveTo(48,264);c.bezierCurveTo(51,237,93,226,113,252)
   c.bezierCurveTo(130,273,97,298,74,300)
   c.bezierCurveTo(55,299,45,283,48,264);c.clip()
-  if(image?.naturalWidth)c.drawImage(image,0,0,330,432)
+  if(star>1&&image?.naturalWidth)dragonKnuckle(c,image,star,48,234,71,66)
+  else if(image?.naturalWidth)c.drawImage(image,0,0,330,432)
   else{
     c.fillStyle='#ffd35a';c.fill()
     c.fillStyle='#fff2dd';c.beginPath();c.ellipse(82,267,31,25,-.36,0,tau);c.fill()
@@ -594,12 +599,14 @@ export function dubWave(c,a,b,q,size,color){
   c.restore()
   return {x,y}
 }
-export function puff(c,p,q,size,side){
+import {melonBurst} from './melon-shot.mjs'
+export function puff(c,p,q,size,side,star=1){
   if(q<=0||q>=.68)return
   if(q>=1/3){
     const u=clamp((q-1/3)/.34)
     c.save()
     c.globalAlpha*=clamp((1-u)*3)
+    melonBurst(c,star,p.x+side*.19*size,p.y,size*.154,u)
     dubWord(c,{x:p.x+side*(.39+.11*u)*size,y:p.y-(.19+.08*u)*size},'噗！',size*.15,'#f7ff91',-.15)
     c.restore()
     return
@@ -626,13 +633,14 @@ export function puff(c,p,q,size,side){
 }
 
 // 命中帧之后才接手飞行中的那颗籽。短暂停在接触处，再向来路翻落。
-export function pipBounce(c,b,r,size,side){
+export function pipBounce(c,b,r,size,side,star=1){
   if(!b||r<0||r>=1)return
   c.save()
   c.translate(b.x,b.y)
   c.scale(size*side,size)
   c.globalAlpha*=clamp((1-r)*3)
   const u=Math.sqrt(r)
+  melonBurst(c,star,0,0,.26,u)
   for(const [dx,dy] of [[-.34,-.25],[-.17,-.33],[.13,-.26],[.25,-.09],[-.25,.04]]){
     c.save()
     c.translate(dx*u,dy*u+.38*r*r)
@@ -649,9 +657,10 @@ export function pipBounce(c,b,r,size,side){
   c.restore()
 }
 
-export function followVoice(c,a,b,q,rest,z,miss,top){
+import {bottleEcho} from './bottle-stage.mjs'
+export function followVoice(c,a,b,q,rest,z,miss,top,star=1){
   if(q<1/3||!(z>0))return
-  const dir=b.x<a.x?-1:1,blue='#54eaff',gold='#ffdc49'
+  const dir=b.x<a.x?-1:1,blue=star===2?'#50ffcc':star===3?'#fd7df4':'#54eaff',gold='#ffdc49'
   c.save()
   c.lineCap='round'
   if(rest===0){
@@ -660,6 +669,7 @@ export function followVoice(c,a,b,q,rest,z,miss,top){
     // 声纹从话筒送出，字沿上弧越过两张脸。
     c.shadowColor='#168bff';c.shadowBlur=z*.042
     dubWave(c,a,b,u,z*.32,blue)
+    bottleEcho(c,star,tip.x,tip.y,z*.245*peak,q)
     c.translate(tip.x,tip.y)
     c.save();c.rotate(Math.atan2(b.y-a.y,b.x-a.x))
     for(let i=0;i<3;i++){
@@ -685,6 +695,7 @@ export function followVoice(c,a,b,q,rest,z,miss,top){
       c.globalAlpha*=clamp((1-u)*4)
       const point={x:top.x-dir*z*.32,y:Math.max(z*.16,top.y-z*(.025+.085*pop))}
       c.shadowColor='#ff8724';c.shadowBlur=z*.034
+      bottleEcho(c,star,point.x,point.y,z*.31*pop,rest)
       dubWord(c,point,'啊！',z*(.208+.075*pop),gold,.14)
       for(const side of [-1,1]){
         c.save();c.translate(point.x,point.y);c.scale(side,1)
@@ -718,40 +729,54 @@ export function taiji(c,x,y,r,angle,rim,black='#100e1c'){
   c.restore()
 }
 
-export function pistonSteam(c,b,r,z){
-  if(!b||r<=0||r>=.82)return
-  const t=r/.82
-  c.save()
-  c.translate(b.x,b.y+.045*z)
-  c.scale(z,z)
-  c.globalAlpha=(1-t)**2
-  c.strokeStyle='#78f7ff'
-  c.lineWidth=.034*(1-t)
-  c.beginPath()
-  c.ellipse(0,0,.078+.25*t,.16+.36*t,0,0,tau)
-  c.stroke()
-  for(let i=0;i<13;i++){
-    const angle=i*tau/13+.23,d=.105+t*(i%2?.27:.46)
+export function ramFlare(c,nozzles,impact,dir,q,r,z,miss){
+  const {jet}=rocketRam(q,r,miss)
+  if(jet>0)for(const [i,nozzle] of nozzles.entries()){
     c.save()
-    c.rotate(angle)
-    c.fillStyle=i%3?'#ffe795':'#fff'
-    c.beginPath()
-    c.moveTo(d,-.018)
-    c.lineTo(d+.13+.1*(i%2),0)
-    c.lineTo(d,.018)
-    c.fill()
-    c.restore()
-  }
-  for(const s of [-1,1]){
-    for(let i=0;i<8;i++){
-      const u=t-i*.052
-      if(u<=0)continue
-      c.globalAlpha=.68*(1-t)
-      c.fillStyle=i%2?'#e2faff':'#fff'
+    c.translate(nozzle.x,nozzle.y)
+    c.scale(-dir*z,z)
+    c.rotate(.16+i*.09)
+    const length=jet*(.37+.43*Math.min(1,Math.max(0,(q-.55)/.36))+.055*Math.sin(q*36+i*5))
+    for(const [w,l,tint] of [[.076,1,'#147aff'],[.048,.82,'#36ebff'],[.024,.54,'#fff']]){
+      c.fillStyle=tint
       c.beginPath()
-      c.arc(s*(.15+.48*u),-.055-.33*u*u+.024*Math.cos(i*4),.04+.077*u,0,tau)
+      c.moveTo(0,-w*jet)
+      c.quadraticCurveTo(-.045*jet,0,0,w*jet)
+      c.quadraticCurveTo(.13*jet,1.14*w*jet,length*l,0)
+      c.quadraticCurveTo(.13*jet,-1.14*w*jet,0,-w*jet)
+      c.closePath()
       c.fill()
     }
+    c.restore()
+  }
+  if(miss||!impact||q<1||r>=.8)return
+  c.save()
+  c.translate(impact.x,impact.y)
+  c.scale(z,z)
+  const t=r/.8,radius=.105+.53*Math.sqrt(t)
+  // 金环从接触点炸开，尖芒先于圆环消退。
+  if(t<.62){
+    c.save()
+    c.globalAlpha=(1-t/.62)**1.4
+    for(let i=0;i<14;i++){
+      c.rotate(tau/14)
+      const distance=.045+.44*t
+      c.fillStyle=i%2?'#ffb423':'#fff7bf'
+      c.beginPath()
+      c.moveTo(distance,-.035)
+      c.lineTo(distance+(i%3?.18:.34)*(1-t),0)
+      c.lineTo(distance,.035)
+      c.fill()
+    }
+    c.restore()
+  }
+  c.globalAlpha=(1-t)**1.5
+  c.beginPath()
+  c.ellipse(0,0,radius*.62,radius,0,0,tau)
+  for(const [width,color] of [[.06,'#f89313'],[.032,'#ffdf52'],[.011,'#fffbd4']]){
+    c.lineWidth=width*(1-t)
+    c.strokeStyle=color
+    c.stroke()
   }
   c.restore()
 }
@@ -1037,6 +1062,7 @@ export function peonyDance(c,crown,cuff,face,q,rest,z,miss){
 import {springPose,springWater} from './spring-water.mjs'
 import {pluckPrint,pluckStar} from './pluck-star.mjs'
 import {starPose,orbitBody} from './orbit-shot.mjs'
+import {cometPose,cometPrint} from './attack-art.mjs'
 import {streetBody,chestPass} from './street-pass.mjs'
 import {spicyPose,spicyFire} from './spicy-shot.mjs'
 
@@ -1092,6 +1118,15 @@ export function drawAttacks(c,paths,points,t,still=false){
     }
     if(shape==='rocket'&&!p.bounce){
       const miss=p.kind==='miss'
+      if(a.passing){
+        const f=cometPose(q,sign,rest)
+        cometPrint(a.passSheet.getContext('2d'),a.passImage,f)
+        c.save()
+        c.translate(ax,ay)
+        c.rotate(sign*(-.09*Math.sin(Math.PI*clamp(q/.56))+.18*f.nod))
+        c.drawImage(a.passSheet,-z*160/424,-z*.204,z*320/424,z)
+        c.restore()
+      }
       accent(c,p.weapon,{x:ax,y:ay},{x:b.x,y:b.y-(miss?.75:.06)*z},q,rest,z,miss)
       c.restore()
       continue
@@ -1191,7 +1226,7 @@ export function drawAttacks(c,paths,points,t,still=false){
         if(!a.drawElbow){
           a.elbowSheet=document.createElement('canvas')
           a.elbowSheet.width=a.elbowSheet.height=600
-          a.drawElbow=elbowPainter(a.elbowSheet.getContext('2d'),a.goose)
+          a.drawElbow=elbowPainter(a.elbowSheet.getContext('2d'),a.goose,a.gooseStar)
         }
         a.drawElbow(pose)
         const k=600*z/432,reach=.49*pose.drive-.07*pose.load
@@ -1203,6 +1238,20 @@ export function drawAttacks(c,paths,points,t,still=false){
         c.drawImage(a.elbowSheet,-k/2,-k/2,k,k)
         c.restore()
       }
+      // 收肘时的护腕动线也可在贴图加载前绘制。
+      if(q>0&&rest<.55){
+        c.save()
+        c.translate(a.x+sign*z*(.32+.41*pose.drive),a.y+.08*z)
+        c.scale(sign*z,z)
+        c.globalAlpha*=Math.min(1,q*5)*(1-rest/.55)
+        c.strokeStyle=a.gooseStar===2?'#d8fd25':a.gooseStar===3?'#ffd23c':color
+        c.lineWidth=.022
+        for(const y of [-.08,.02]){
+          c.beginPath();c.moveTo(-.11,y+.11);c.quadraticCurveTo(.13,y+.13,.105,y-.06);c.stroke()
+        }
+        c.restore()
+      }
+      if(q>.76&&rest<.55&&p.kind!=='miss'&&!p.blocked)gooseFlash(c,a.gooseStar,b.x-sign*z*.19,b.y,z*.43*pose.drive,sign,rest)
       if(q>.76&&rest<.55&&p.kind!=='miss'){
         c.translate(b.x-(vertical?.34:.13)*z*sign,b.y-(vertical?dy*.42:.025)*z)
         if(vertical)c.rotate(dy*sign*.7)
@@ -1233,12 +1282,12 @@ export function drawAttacks(c,paths,points,t,still=false){
     }
     if(!still&&shape==='phone'&&!p.bounce){
       const miss=p.kind==='miss'
-      if(q>0&&rest<1)flatPhone(c,a.phoneGrip??{x:ax,y:ay},{x:b.x-sign*.11*z,y:b.y-z*(miss?.79:.17)},q,rest,z,sign,miss)
+      if(q>0&&rest<1)flatPhone(c,a.phoneGrip??{x:ax,y:ay},{x:b.x-sign*.11*z,y:b.y-z*(miss?.79:.17)},q,rest,z,sign,miss,a.leiStar)
       c.restore()
       continue
     }
     if(!still&&shape==='duang'&&!p.bounce){
-      stuntPunch(c,a.dragonArt,{x:ax,y:ay},{x:bx,y:by},q,rest,z,p.damage>0,true)
+      stuntPunch(c,a.dragonArt,{x:ax,y:ay},{x:bx,y:by},q,rest,z,p.damage>0,true,a.dragonStar)
       if(q>=1&&p.damage>0)duang(c,{x:b.x,y:b.y-.51*z},rest,.22*z,true)
       c.restore()
       continue
@@ -1250,7 +1299,7 @@ export function drawAttacks(c,paths,points,t,still=false){
       continue
     }
     if(shape==='card'&&!p.bounce){
-      if(!still)redCard(c,{x:ax,y:ay},{x:b.x,y:b.y+.11*z},q,rest,z,p.kind==='miss'||p.blocked)
+      if(!still)redCard(c,{x:ax,y:ay},{x:b.x,y:b.y+.11*z},q,rest,z,p.kind==='miss'||p.blocked,a.refStar)
       c.restore()
       continue
     }
@@ -1284,38 +1333,38 @@ export function drawAttacks(c,paths,points,t,still=false){
       continue
     }
     c.globalAlpha*=still?1:clamp((1-rest)*2)
-    if(!still&&shape==='barbell'&&!p.bounce&&a.coachArt){
-      const [reach,,lean,,dip]=gesture(shape,q,rest),angle=sign*lean
-      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1
-      const step=reach<0?reach*z:reach*Math.max(0,d-.585*z)
-      const x=a.x+dx*step/d,y=a.y+.5*z+dy*step/d,co=Math.cos(angle),si=Math.sin(angle)
-      const h=z*(1-dip)
-      const at=(u,v)=>({x:x+u*z*co+v*h*si,y:y+u*z*si-v*h*co})
+    if(!still&&shape==='barbell'&&!p.bounce&&a.ironArt){
+      const angle=sign*gesture(shape,q,rest)[2],co=Math.cos(angle),si=Math.sin(angle)
+      const at=(u,v)=>({x:a.x+z*(u*co+v*si),y:a.y+z*(.5+u*si-v*co)})
       c.globalAlpha=1
-      c.save();c.translate(x,y);c.rotate(angle)
-      c.drawImage(a.coachArt.body,-185*z/435,-h,370*z/435,h);c.restore()
-      coachStrike(c,a.coachArt,at,{x:b.x,y:b.y-.05*(b.printSize||z)},q,rest,z,p.kind==='miss',sign)
+      c.save();c.translate(a.x,a.y+.5*z);c.rotate(angle)
+      c.drawImage(a.ironArt.body,-185*z/435,-z,370*z/435,z);c.restore()
+      throwIron(c,a.ironArt,at,{x:b.x,y:b.y-.04*(b.printSize||z)},q,rest,z,p.kind==='miss',sign)
       c.restore()
       continue
     }
     if(!still&&shape==='pear'&&!p.bounce&&a.pearArt){
-      const [reach,,lean]=gesture(shape,q,rest),angle=sign*lean
-      const x=a.x+sign*reach*z,y=a.y+.5*z,co=Math.cos(angle),si=Math.sin(angle)
-      const at=(u,v)=>({x:x+z*(u*co+v*si),y:y+z*(u*si-v*co)})
+      const [travel,lift,lean,,dip]=gesture(shape,q,rest),angle=sign*lean
+      const dx=b.x-a.x,dy=b.y-a.y,miss=p.kind==='miss'||p.blocked
+      const step=travel*Math.max(0,1-(miss?.8:.22)*z/(Math.hypot(dx,dy)||1))
+      const x=a.x+dx*step,y=a.y+dy*step+(.5-lift)*z,h=z*(1-dip)
+      const co=Math.cos(angle),si=Math.sin(angle)
+      const at=(u,v)=>({x:x+z*u*co+h*v*si,y:y+z*u*si-h*v*co})
       c.globalAlpha=1
       c.save();c.translate(x,y);c.rotate(angle)
-      c.drawImage(a.pearArt.body,-.5*z,-z,z,z);c.restore()
-      pearPunch(c,a.pearArt,at,{x:b.x,y:b.y-.41*(b.printSize||z)},q,rest,z,p.kind==='miss'||p.blocked,sign)
+      c.drawImage(a.pearArt.body,-.5*z,-h,z,h);c.restore()
+      pearPunch(c,a.pearArt,at,{x:b.x,y:b.y+.45*(b.printSize||z)},q,rest,z,miss,sign)
       c.restore()
       continue
     }
     if(!still&&shape==='buckle'&&!p.bounce&&a.buckleArt){
       c.globalAlpha=1
-      const angle=sign*gesture(shape,q,rest)[2],co=Math.cos(angle),si=Math.sin(angle)
-      const at=(u,v)=>({x:a.x+z*(u*co+v*si),y:a.y+z*(.5+u*si-v*co)})
-      c.save();c.translate(a.x,a.y+.5*z);c.rotate(angle)
+      const [,,lean,,dip]=gesture(shape,q,rest),height=1-dip
+      const angle=sign*lean,co=Math.cos(angle),si=Math.sin(angle)
+      const at=(u,v)=>({x:a.x+z*(u*co+v*height*si),y:a.y+z*(.5+u*si-v*height*co)})
+      c.save();c.translate(a.x,a.y+.5*z);c.rotate(angle);c.scale(1,height)
       c.drawImage(a.buckleArt.body,-373*z/836,-z,373*z/418,z);c.restore()
-      bucklePunch(c,a.buckleArt,at,{x:b.x,y:b.y-.03*z},q,rest,z,p.kind==='miss')
+      bucklePunch(c,a.buckleArt,at,{x:b.x,y:b.y-.245*z},q,rest,z,p.kind==='miss')
       c.restore()
       continue
     }
@@ -1329,7 +1378,7 @@ export function drawAttacks(c,paths,points,t,still=false){
         c.save();c.translate(x,y);c.rotate(angle)
         c.drawImage(a.hookArt.body,-.374*z,-h,.748*z,h);c.restore()
       }
-      beatHook(c,a.hookArt,shoulders,{x:b.x,y:b.y-.16*z},q,rest,z,p.kind==='miss'||p.blocked,sign)
+      beatHook(c,a.hookArt,shoulders,{x:b.x,y:b.y-.235*z},q,rest,z,p.kind==='miss'||p.blocked,sign)
       c.restore()
       continue
     }
@@ -1342,7 +1391,12 @@ export function drawAttacks(c,paths,points,t,still=false){
       continue
     }
     if(shape==='piston'){
-      if(!still&&p.kind!=='miss')pistonSteam(c,b,rest,z)
+      if(!still){
+        const miss=p.kind==='miss',pose=rocketRam(q,rest,miss)
+        const x=a.x+(b.x-a.x)*pose.travel,y=a.y+(b.y-a.y)*pose.travel-z*pose.lift
+        ramFlare(c,[-1,1].map(s=>({x:x+z*(s*.31-sign*(s===sign?.75:.24)*pose.guard),y:y+z*(.03-s*sign*.15*pose.guard)})),
+          {x:b.x-sign*.19*z,y:b.y},sign,q,rest,z,miss)
+      }
       c.restore()
       continue
     }
@@ -1440,7 +1494,7 @@ export function drawAttacks(c,paths,points,t,still=false){
         c.beginPath();c.arc(start.x+side*z*.235,start.y-z*.106,z*.135,Math.PI,Math.PI*2);c.stroke()
       }
       c.restore()
-      ramWave(c,start,end,q,rest,z,miss,u>0?note:null)
+      ramWave(c,start,end,q,rest,z,miss,u>0?note:null,a.ramStar)
       if(u>0&&rest<(miss?0.001:.24)){
         const k=size*(.58+.64*clamp(u*3.4))*clamp((.24-rest)/.15)
         c.translate(note.x,note.y)
@@ -1452,9 +1506,9 @@ export function drawAttacks(c,paths,points,t,still=false){
       continue
     }
     if(shot==='pip'&&!still){
-      puff(c,{x:ax,y:ay},q,z,sign)
+      puff(c,{x:ax,y:ay},q,z,sign,a.melonStar)
       if(t>=p.end){
-        if(p.kind!=='miss')pipBounce(c,{x:bx,y:by},rest,z,sign)
+        if(p.kind!=='miss')pipBounce(c,{x:bx,y:by},rest,z,sign,a.melonStar)
         c.restore()
         continue
       }
@@ -1474,7 +1528,7 @@ export function drawAttacks(c,paths,points,t,still=false){
           c.beginPath();c.arc(a.x+z*(i*.22-.17*lean*sign),a.y-.17*z,z*.06*clamp((q-(i>0?.12:.02))/.12)*clamp((1-rest)*3),0,tau);c.fill()
         }
         followVoice(c,{x:ax,y:ay},{x:b.x,y:b.y-z*(p.kind==='miss'?.75:.11)},q,rest,z,
-          p.kind==='miss'||p.blocked||p.damage===0,{x:b.x,y:b.y-z*.5})
+          p.kind==='miss'||p.blocked||p.damage===0,{x:b.x,y:b.y-z*.5},a.bottleStar)
       }
       c.restore()
       continue
@@ -1528,6 +1582,7 @@ export function drawAttacks(c,paths,points,t,still=false){
           c.lineTo(x+i*.14*z,y-z*(.16+.08*Math.sin(6*u)));c.stroke()
         }
       }
+      if(shape==='eggshell'&&!still)shellRush(c,a.shellStar,{x:ax,y:ay},{x:bx,y:by},q,rest,z,p.kind==='miss'||p.blocked)
       if(shape==='eggshell'&&!still&&q>=.38&&q<1){
         const u=clamp((q-.44)/.56)**2
         c.save()

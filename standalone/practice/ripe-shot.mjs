@@ -1,4 +1,4 @@
-import {melonPose,taps,whole} from './melon-shot.mjs'
+import {melonPose,taps,whole,melonBurst} from './melon-shot.mjs'
 
 const clamp=v=>Math.min(1,Math.max(0,v))
 const ease=v=>{const u=clamp(v);return u*u*(3-2*u)}
@@ -53,13 +53,13 @@ function seed(c,x,y,r,angle,star=false){
   c.strokeStyle=star?ink:gold;c.lineWidth=.16;c.stroke()
   c.restore()
 }
-function wave(c,a,b,u,z){
+function wave(c,a,b,u,z,melonStar){
   const x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u-z*.33*Math.sin(u*Math.PI)
   const r=z*(.082+.164*u)
   c.save();c.translate(x,y)
   c.shadowColor=green;c.shadowBlur=.04*z
   c.globalAlpha*=.69
-  whole(c,0,0,r,-.35+.58*u)
+  whole(c,0,0,r,-.35+.58*u,melonStar)
   c.globalAlpha*=1.35
   c.rotate(Math.atan2(b.y-a.y,b.x-a.x))
   for(let i=0;i<3;i++){
@@ -68,16 +68,18 @@ function wave(c,a,b,u,z){
   }
   c.restore()
 }
-export function ripeScene(c,t,seller,singer,victim,stun,receivers,dir){
+import {bottleEcho} from './bottle-stage.mjs'
+export function ripeScene(c,t,seller,singer,victim,stun,receivers,dir,star=1,melonStar=1){
   if(!seller||!singer||t<=0||t>=1.5)return
   const z=singer.z,{x,y}=melonPose(heldMelon(t))
   const fruit=seller.at(-y/424,dir*x/424),ear=singer.at(.67,-dir*.22)
-  const top=singer.at(1.15),origin=singer.at(.509,-.127)
+  const top=singer.at(star>1?1.42:1.15),origin=singer.at(.509,-.127)
   c.save();c.lineCap='round';c.globalAlpha*=clamp((1.5-t)*11)
   for(const [q] of ripeCues.slice(0,2)){
     const u=(t-q)/.212
     if(u<0||u>1)continue
-    word(c,seller.at(1.13),'咚！',z*(.145+.052*pulse(u)),gold,-.14)
+    melonBurst(c,melonStar,fruit.x,fruit.y,.28*z,u)
+    word(c,seller.at(melonStar>1?1.4:1.13),'咚！',z*(.145+.052*pulse(u)),gold,-.14)
     for(let j=0;j<=19;j++){
       const k=j/19,h=z*(.013+.052*Math.sin(k*13-u*9)**2)
       const xx=fruit.x+(ear.x-fruit.x)*k,yy=fruit.y+(ear.y-fruit.y)*k-.067*z*Math.sin(k*Math.PI)
@@ -92,12 +94,17 @@ export function ripeScene(c,t,seller,singer,victim,stun,receivers,dir){
     c.beginPath();c.ellipse(ear.x,ear.y,z*.039,z*.081,0,0,tau);c.fill();c.restore()
   }
   if(t>=.565&&t<1.17){
+    bottleEcho(c,star,top.x,top.y,z*.425,t)
     word(c,top,'熟了！',z*(.19+.07*pulse((t-.565)/.26)),gold,.07)
     seal(c,seller.at(1.17),seller.z,t)
   }
   if(victim){
     const end=victim.at(.98)
-    if(t>=.69&&t<1)wave(c,origin,end,(t-.69)/.31,z)
+    if(t>=.69&&t<1){
+      const q=(t-.69)/.31
+      wave(c,origin,end,q,z,melonStar)
+      bottleEcho(c,star,origin.x+(end.x-origin.x)*q,origin.y+(end.y-origin.y)*q,z*.23,t)
+    }
     if(t>=1){
       const u=(t-1)*2
       for(let i=0;i<10;i++){

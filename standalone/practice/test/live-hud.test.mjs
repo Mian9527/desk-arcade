@@ -240,6 +240,22 @@ test('鸽子导演和迟到闹钟合拍只盖一次延期章，能量按命中�
   assert.doesNotMatch(draw(a.finish).text,/延期/)
 })
 
+test('再睡五分逐人冰封，抵挡不入睡，回拖清除睡意',()=>{
+  const {before,after}=sample(33)
+  const count=(score,t)=> (court(score)(t).text.match(/Zzz/g)??[]).length
+  const score=createLiveScore(before,after)
+  const a=score.beats[0].actions.find(a=>a.moveId===33)
+  const [first,last]=a.fx.flatMap((e,i)=>e.type==='stun'?[a.at[i]]:[])
+  assert.equal(count(score,first+.04),1)
+  assert.equal(count(score,last+.04),2)
+  assert.equal(count(score,first-.01),0)
+  const target=a.fx.find(e=>e.type==='stun').target
+  before.fight.units.find(u=>u.uid===target).stunGuard=true
+  const guarded=step(before,'tick')
+  assert.equal(guarded.fight.fx.filter(e=>e.type==='clock').length,2)
+  assert.equal(count(createLiveScore(before,guarded),last+.04),1)
+})
+
 test('鸽子导演的两座钟分别按实战落点停表，倒放清除印字',()=>{
   const {score,action}=trial(13),draw=court(score)
   const hits=action.fx.flatMap((e,i)=>e.type==='clock'?[action.at[i]]:[])
@@ -345,7 +361,11 @@ test('命中才显示伤害或治疗，三连只累加已中段，群攻同时�
   const {score,action:a}=trial(37),at=court(score)
   assert.deepEqual(numbers(at(a.impact-.001)),[])
   assert.deepEqual(numbers(at(a.impact)),['−77'])
-  assert.deepEqual(numbers(at(a.impact+.071)),['−231'])
+  const hits=a.fx.flatMap((e,i)=>e.type==='slash'?[a.at[i]]:[])
+  assert.equal(hits.length,3)
+  assert.deepEqual(numbers(at(hits[1]-.001)),['−77'])
+  assert.deepEqual(numbers(at(hits[1])),['−154'])
+  assert.deepEqual(numbers(at(hits[2])),['−231'])
   assert.deepEqual(numbers(at(score.duration)),[])
   const medic=trial(7)
   assert.ok(numbers(court(medic.score)(medic.action.impact)).includes('+90'))

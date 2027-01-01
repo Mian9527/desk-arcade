@@ -93,6 +93,8 @@ test('先有鸡平面演出只在真实落点盖印破壳，回拖不累积前�
   const {drawBeat}=await import('../bursts.mjs')
   const {after}=sample(9,'duet',14)
   const plan=effectPlan(after.fight,'full',3600)
+  // 同拍的其他普攻也绘制闭合路径，单独断言巨蛋的落点和破壳。
+  plan.attacks=[]
   const points=Array.from({length:48},(_,i)=>({x:50+i%8*100,y:50+Math.floor(i/8)*100,w:100,h:100}))
   const paint=t=>{
     const calls=[]

@@ -13,12 +13,43 @@ export function phonePose(q,r){
     flip:Math.PI*(ease(q/.16)+2*out-3*back)}
 }
 
-export function phoneLight(c,hand,hit,phone,q,r,z,miss){
+// 雷菌的耳机声纹与发布会灯冠。相位只依赖当前播放时间。
+export function broadcast(c,star,x,y,r,t){
+  if(!(star>1&&r>0))return
+  c.save();c.translate(x,y);c.scale(r,r)
+  c.lineCap='round';c.lineJoin='round'
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1)
+    if(star===2){
+      for(let i=0;i<3;i++){
+        c.beginPath();c.arc(0,0,.72+i*.24,-.68,.68)
+        c.strokeStyle='#071f56';c.lineWidth=.178;c.stroke()
+        c.strokeStyle=i===1?'#ff8721':'#53eeff'
+        c.lineWidth=.075+.051*Math.sin(t*29-i)**2;c.stroke()
+      }
+    }else{
+      for(let i=0;i<3;i++){
+        const dx=.64+i*.21,dy=.48+.28*i+.13*Math.sin(22*t+i)
+        c.beginPath();c.moveTo(dx,.32);c.lineTo(dx,-dy+.24);c.lineTo(dx+.27,-dy)
+        c.strokeStyle='#572004';c.lineWidth=.195;c.stroke()
+        c.strokeStyle=i===1?'#ff9e00':'#ffec67';c.lineWidth=.106;c.stroke()
+        c.fillStyle='#62ffff';c.fillRect(dx+.17,-dy-.1,.2,.2)
+      }
+      c.beginPath();c.moveTo(.58,.13);c.lineTo(1.48,-.21);c.lineTo(1.12,.22);c.lineTo(1.32,.19);c.lineTo(.72,.66);c.lineTo(.94,.27);c.closePath()
+      c.strokeStyle='#702607';c.lineWidth=.1;c.stroke();c.fillStyle='#ffbf25';c.fill()
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+export function phoneLight(c,hand,hit,phone,q,r,z,miss,star=1){
   if(!hand||!hit||!phone||!(z>0))return
   const {travel,load,back}=phonePose(q,r)
   c.save()
   c.translate(phone.x,phone.y)
   c.scale(z,z)
+  broadcast(c,star,0,0,.22*Math.min(1,load+travel*5),q+r)
   if(load>.01){
     c.globalAlpha*=load
     c.fillStyle='#fff9c9'
@@ -36,7 +67,7 @@ export function phoneLight(c,hand,hit,phone,q,r,z,miss){
       c.moveTo(-.052,y)
       c.quadraticCurveTo(-length*.45,y*1.6,-length,y+.09)
       c.quadraticCurveTo(-length*.45,y*1.3,-.052,y-.036)
-      c.fillStyle=s<0?'#ff6900':'#ffbd39'
+      c.fillStyle=s<0?'#ff6900':star===2?'#36eaff':star===3?'#ffec56':'#ffbd39'
       c.fill()
     }
   }
@@ -47,6 +78,7 @@ export function phoneLight(c,hand,hit,phone,q,r,z,miss){
   c.scale(z,z)
   const u=r/.76,k=1-(1-u)**3
   c.globalAlpha*=1-ease((u-.47)/.53)
+  broadcast(c,star,0,0,.29+.33*k,q+r)
   for(let i=0;i<12;i++){
     c.save()
     c.rotate(i*Math.PI/6+.23)
@@ -76,7 +108,7 @@ export function phoneLight(c,hand,hit,phone,q,r,z,miss){
   c.restore()
 }
 
-export function flatPhone(c,hand,hit,q,r,z,sign,miss){
+export function flatPhone(c,hand,hit,q,r,z,sign,miss,star=1){
   const f=phonePose(q,r)
   if(hand.size){
     const a=-sign*f.lean,cos=Math.cos(a),sin=Math.sin(a)
@@ -85,13 +117,13 @@ export function flatPhone(c,hand,hit,q,r,z,sign,miss){
   }
   const x=hand.x+(hit.x-hand.x)*f.travel
   const y=hand.y+(hit.y-hand.y)*f.travel-z*f.arc
-  phoneLight(c,hand,hit,{x,y},q,r,z,miss)
+  phoneLight(c,hand,hit,{x,y},q,r,z,miss,star)
   c.save()
   c.translate(x,y)
   c.rotate(.25+sign*f.roll)
   const face=Math.cos(f.flip)
   c.scale(z*Math.max(.16,Math.abs(face)),z)
-  c.fillStyle='#241b34'
+  c.fillStyle=star===3?'#ffde46':star===2?'#21cbff':'#241b34'
   c.fillRect(-.084,-.154,.168,.308)
   c.fillStyle='#ff6900'
   c.fillRect(-.074,-.144,.148,.288)

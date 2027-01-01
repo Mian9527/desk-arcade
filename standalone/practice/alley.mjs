@@ -13,17 +13,67 @@ export function elbowPose(q,r,dir){
   return {dir,load,tuck,drive,lean:.17*drive-.09*load}
 }
 
-export function wingPaths(){
+// 黑绿护肘用双箭，紫金护肘展开三片翼甲。
+export function gooseFlash(c,tier,x,y,r,dir,phase){
+  if(!(tier>1&&r>0))return
+  c.save();c.translate(x,y);c.scale(dir*r,r);c.lineJoin='round'
+  for(const s of [-1,1]){
+    c.save();c.scale(1,s)
+    if(tier===2){
+      for(let j=0;j<2;j++){
+        const u=.26-j*.43
+        c.beginPath();c.moveTo(u,0);c.lineTo(u-.59,-.54);c.lineTo(u-.38,-.54);c.lineTo(u+.25,0)
+        c.fillStyle=j?'#a3da0a':'#e4ff43';c.fill()
+        c.strokeStyle='#2c4516';c.lineWidth=.035;c.stroke()
+      }
+    }else{
+      for(let j=0;j<3;j++){
+        const v=.2+j*.24
+        c.beginPath();c.moveTo(.14,0);c.quadraticCurveTo(-.14,-v,-.92+j*.19,-v-.13)
+        c.quadraticCurveTo(-.45,-.045,.14,0);c.closePath()
+        c.fillStyle=j===1?'#ffab14':'#ffe563';c.fill()
+        c.strokeStyle='#591897';c.lineWidth=.049;c.stroke()
+      }
+    }
+    c.restore()
+  }
+  c.rotate(phase*5)
+  c.beginPath()
+  for(let i=0;i<8;i++){
+    const a=i*tau/8,d=i%2?.093:.35
+    c.lineTo(d*Math.cos(a),d*Math.sin(a))
+  }
+  c.closePath();c.fillStyle='#fffbd6';c.fill()
+  c.restore()
+}
+
+export function gooseLob(c,tier,foot,z,t){
+  if(!(tier>1)||t<=.09||t>=.57)return
+  const k=between(t,.1,.3),fade=1-between(t,.32,.57)
+  for(const s of [-1,1]){
+    c.save();c.translate(foot.x+s*.33*z,foot.y-z*(.37+.47*k))
+    c.rotate(-Math.PI/2+s*.27)
+    gooseFlash(c,tier,0,0,z*.33*k*fade,1,t)
+    c.restore()
+  }
+}
+
+export function wingPaths(tier=1){
+  if(tier>1)return [
+    new Path2D('M110 174 Q127 194 118 224 L97 243 L114 277 Q132 308 91 326 L62 319 L12 272 L9 216 Z'),
+    new Path2D('M242 174 Q225 194 234 224 L255 243 L238 277 Q220 308 261 326 L290 319 L340 272 L343 216 Z')
+  ]
   return [
     new Path2D('M119 195 Q89 216 74 214 L8 239 L15 315 L65 337 Q105 342 120 304 L111 275 L96 269 Q146 251 119 195Z'),
     new Path2D('M241 198 Q276 219 293 213 L349 236 L348 327 L284 336 Q244 333 239 307 L249 275 L265 268 Q224 254 241 198Z')
   ]
 }
 
-export function elbowPainter(c,image){
+export function elbowPainter(c,image,tier=1){
   // 原画护腕和拳头连在一起，转动前臂时保留腕带和完整指节。
-  const fist=new Path2D('M262 271 Q281 247 312 263 Q336 287 309 315 L298 321 Q277 338 262 324 Q251 323 248 311 Q230 297 248 280Z')
-  const cut=new Path2D('M119 194 Q132 240 112 254 L94 269 Q131 295 112 311 L96 325 L66 332 L46 317 H8 V188Z M242 194 Q228 243 247 254 L266 269 Q230 291 245 307 L265 326 L294 331 L317 314 H352 V189Z')
+  const fist=tier>1?new Path2D('M256 256 Q275 242 307 265 L292 306 Q268 336 243 310 Q221 289 256 256Z'):new Path2D('M262 271 Q281 247 312 263 Q336 287 309 315 L298 321 Q277 338 262 324 Q251 323 248 311 Q230 297 248 280Z')
+  const cut=tier>1?new Path2D(wingPaths(tier)[0]):new Path2D('M119 194 Q132 240 112 254 L94 269 Q131 295 112 311 L96 325 L66 332 L46 317 H8 V188Z M242 194 Q228 243 247 254 L266 269 Q230 291 245 307 L265 326 L294 331 L317 314 H352 V189Z')
+  if(tier>1)cut.addPath(wingPaths(tier)[1])
   return ({dir,tuck,drive})=>{
     c.setTransform(1,0,0,1,124,84)
     c.clearRect(-124,-84,600,600)
@@ -40,8 +90,8 @@ export function elbowPainter(c,image){
       // 补齐原画拳头遮住的膝盖、短裤和袖口。
       c.globalCompositeOperation='destination-over'
       for(const [fill,d] of [
-        ['#b50f24','M238 250 Q275 261 293 304 Q269 299 244 328 L225 305Z'],
-        ['#fff1e1','M238 335 Q269 298 303 308 L305 321 Q270 316 242 350Z'],
+        [tier===3?'#5216a1':tier===2?'#201e25':'#b50f24','M238 250 Q275 261 293 304 Q269 299 244 328 L225 305Z'],
+        [tier===3?'#ffcb37':tier===2?'#bbef03':'#fff1e1','M238 335 Q269 298 303 308 L305 321 Q270 316 242 350Z'],
         ['#fce7d8','M242 339 Q267 304 292 320 L295 347 L253 356Z']
       ]){
         const patch=new Path2D(d)
@@ -55,12 +105,12 @@ export function elbowPainter(c,image){
       c.beginPath();c.moveTo(246,223)
       c.quadraticCurveTo(274,220+16*(1-push),x,y)
       c.lineTo(wristX,wristY)
-      for(const [width,color] of [[52,'#1c0e17'],[45,'#eccbbb'],[37,'#fff4e9']]){
+      for(const [width,color] of [[52,'#1c0e17'],[45,tier===3?'#be6411':tier===2?'#14121c':'#eccbbb'],[37,tier===3?'#ffce30':tier===2?'#393543':'#fff4e9']]){
         c.strokeStyle=color;c.lineWidth=width;c.stroke()
       }
       c.translate(wristX,wristY)
       c.rotate(angle)
-      c.translate(-302,-273)
+      c.translate(tier>1?-289:-302,-273)
       c.clip(fist)
       c.drawImage(image,0,0,352,432)
       c.restore()
@@ -75,7 +125,8 @@ export function gooseWings(T,model,image,assets){
   const canvas=document.createElement('canvas')
   canvas.width=600;canvas.height=600
   const c=canvas.getContext('2d')
-  const paths=wingPaths(),elbow=elbowPainter(c,image)
+  const tier=model.userData.printTier
+  const paths=wingPaths(tier),elbow=elbowPainter(c,image,tier)
   const copy=()=>c.drawImage(image,0,0,352,432)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter

@@ -52,7 +52,7 @@ export function imageURL(path){
 }
 const newLooks=new Set([1,3,7,8,17,18,37,38,39,40,41,54])
 export function face(id,cls='',star=1){
-  if((id===2||id===3)&&(star===2||star===3))return `<span aria-hidden="true" class="face" style="background:transparent url(${imageURL(printPath(id,star))}) center/contain no-repeat"></span>`
+  if((id===2||id===3||id===5||id===6||id===7||id===8||id===9||id===10||id===11)&&(star===2||star===3))return `<span aria-hidden="true" class="face" style="background:transparent url(${imageURL(printPath(id,star))}) center/contain no-repeat"></span>`
   if(id===0&&cls==='shooter')return `<span aria-hidden="true" class="face shooter" style="background:none"><img data-shooter data-tier="${star}" src="${imageURL(printPath(0,star))}" style="width:100%;height:100%;object-fit:contain" alt=""></span>`
   if(cls==='performer'){
     const src=imageURL(printPath(id))
@@ -97,6 +97,10 @@ export function face(id,cls='',star=1){
   if(newLooks.has(id)){
     const print=imageURL(printPath(id))
     return `<span aria-hidden="true" class="face ${cls}" data-print="${id}" style="--print:url(${print})">${layer(print)}</span>`
+  }
+  if(id===4&&(star===2||star===3)){
+    const tone=star===2?'#159aff':'#ffc034'
+    return `<span aria-hidden="true" class="face ${cls}" style="position:relative;background:transparent url(${imageURL(printPath(id,star))}) center/contain no-repeat"><svg viewBox="0 0 425 425" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><g data-handset transform="translate(15 9) rotate(13 121 180)"><rect x="93" y="127" width="62" height="109" rx="10" fill="#fc6609" stroke="#22132c" stroke-width="7"/><rect x="96" y="130" width="56" height="103" rx="8" fill="none" stroke="${tone}" stroke-width="5"/><rect x="102" y="135" width="42" height="34" rx="8" fill="#14172d"/><circle cx="114" cy="146" r="7" fill="${tone}"/><circle cx="131" cy="157" r="7" fill="${tone}"/><path fill="white" d="M126 176L109 199H123L117 218L140 191H126Z"/></g><path d="M94 198 Q98 170 124 169 Q143 168 136 183 Q148 194 135 201 Q139 211 129 215 Q110 230 94 213Z" fill="#f8ddd5" stroke="#231531" stroke-width="4"/><path d="M97 197 Q102 172 125 172 Q139 170 135 181 Q127 178 114 184 Q138 178 139 191 L138 196 Q128 191 112 199 Q135 194 132 207 Q116 217 100 208Z" fill="#fff8f2"/><path d="M136 183 Q126 179 114 185 M135 201 Q128 194 114 200" stroke="#3c2331" fill="none" stroke-width="3"/></svg></span>`
   }
   const phone=id===4?'<svg aria-hidden="true" viewBox="0 0 200 200" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path d="M36 145L40 125Q56 122 65 131L61 150L54 158L44 187H30Z" fill="#ffe9c7"/><g data-handset transform="rotate(15 46 151)"><rect x="27" y="108" width="38" height="74" rx="5" fill="#ff6900" stroke="#23162d" stroke-width="3"/><rect x="30" y="112" width="23" height="22" rx="4" fill="#241931"/><path stroke="white" stroke-width="3" fill="none" d="M37 170v-10h11v10m-6-8v8m12-12v12"/><circle cx="37" cy="119" r="4" fill="#83d6ff"/><circle cx="37" cy="128" r="4" fill="#83d6ff"/><circle cx="47" cy="119" r="3" fill="white"/></g><path d="M18 148Q29 133 47 143Q55 155 33 152Q52 156 42 165Q25 161 18 169" fill="#ffddae" stroke="#28162f" stroke-width="2"/></svg>':''
   const sheet=imageURL('art/'+sheets[Math.floor(id/9)]+'.webp')
@@ -289,7 +293,7 @@ const duetCardHint={
   这秤有问题:'击退残血目标',左右声道:'全队回能复读',先有鸡:'孵出机甲战鸡',
   明天一定:'全体罚站减能',温泉蛋:'回血解晕转盾',电音烧烤:'灼烧敌方后排',
   一刀中分:'夹击高攻对手',机甲合体:'全队获得护盾',人球合一:'远投连续弹射',
-  这条保了:'复活或全队回血',关门放球:'爆气击退，碰撞追加伤害和眩晕',再练两年半:'回满能量并复读',
+  这条保了:'复活或全队回血',关门放球:'爆气击退眩晕',再练两年半:'回满能量并复读',
   全屏鸡幕:'全屏空投鸡蛋',鸡不可失:'孵鸡加盾回能',剪出第三个我:'分身合击远敌',
   共享充电宝:'敌方减能我方回能',夜市加班:'逐排灼烧溅射',鹅壶相争:'击退并加速前排',
   给我一拳:'残血重拳并回血',爆米花返场:'群攻治疗队友',带电蹦迪:'连锁电击回能',

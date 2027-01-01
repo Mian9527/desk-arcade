@@ -104,15 +104,15 @@ export function nightArm(T,model,image,assets){
   }
 }
 
-export function flatNight(arena,main,hits,src){
-  const fan=flatDeck(arena,{origin:main.partner},hits)
+export function flatNight(arena,main,hits,src,pose){
+  const fan=!pose&&flatDeck(arena,{origin:main.partner},hits)
   const face=arena.querySelector('[data-pos="'+main.origin+'"] .token .face')
   const image=new Image()
   image.src=src
   let art,sheet
   const background=face?.style.backgroundImage,position=face?.style.position
   return t=>{
-    fan(t,nightPose(t,false))
+    if(fan)fan(t,nightPose(t,false))
     if(!face)return
     if(!art&&image.complete&&image.naturalWidth){
       art=cutSkewer(image)
@@ -126,13 +126,13 @@ export function flatNight(arena,main,hits,src){
     }
     if(!art)return
     if(t>=1){face.style.position=position;face.style.backgroundImage=background;sheet.remove();return}
-    const {lean,turn,reach}=nightPose(t,true,main.side?-1:1)
+    const {lean,turn,reach,lift=0}=pose?pose(t,main.side):nightPose(t,true,main.side?-1:1)
     const c=sheet.getContext('2d')
     c.clearRect(0,0,810,810)
     c.save()
     c.translate(405,405);c.rotate(-lean);c.translate(-313,-313)
     c.drawImage(art.body,0,0)
-    c.translate(229,358);c.rotate(turn);c.scale(1,1-.07*reach)
+    c.translate(229,358-627*lift);c.rotate(turn);c.scale(1,1-.07*reach)
     c.drawImage(art.arm,-229,-358)
     c.restore()
   }

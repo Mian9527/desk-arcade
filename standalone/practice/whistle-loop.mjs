@@ -1,4 +1,4 @@
-import {whistle,verdictTime} from './red-card.mjs'
+import {whistle,verdictTime,refereeBadge} from './red-card.mjs'
 
 const clamp=x=>Math.min(1,Math.max(0,x))
 const tau=Math.PI*2,cyan='#5ef9ff',gold='#ffdf50',purple='#bf8aff',ink='#23153b'
@@ -78,16 +78,19 @@ function shield(c,{chest,z},u){
 }
 
 // 两种棋盘共用实战事件筛出的目标。声波命中后再折返，免晕者不出现眩晕星。
-export function whistleLoop(c,t,singer,ref,enemies,guards,dir){
+import {bottleEcho} from './bottle-stage.mjs'
+export function whistleLoop(c,t,singer,ref,enemies,guards,dir,star=1,refStar=1){
   if(!singer||!ref||t<=0||t>=1)return
   const z=singer.z,ear=singer.ears[ref.top.x<singer.top.x?0:1]
   const mouth={x:ref.beak.x+dir*.075*ref.z,y:ref.beak.y+.06*ref.z}
-  const header={x:singer.top.x,y:Math.max(.165*z,singer.top.y-.16*z)}
+  const header={x:singer.top.x,y:Math.max(.165*z,singer.top.y-(star>1?.39:.16)*z)}
   c.save();c.lineJoin='round';c.lineCap='round';c.globalAlpha*=clamp((1-t)*12)
-  whistle(c,ref.beak,ref.chest,Math.min(1,t/.3),ref.z,dir)
+  whistle(c,ref.beak,ref.chest,Math.min(1,t/.3),ref.z,dir,refStar)
   if(t>=.102&&t<.29){
     text(c,{x:ref.top.x,y:ref.top.y-.105*ref.z},'嘀！',.183*ref.z,gold,-.13)
-    packet(c,mouth,ear,(t-.102)/.18,z,gold)
+    const progress=clamp((t-.102)/.18)
+    packet(c,mouth,ear,(t-.102)/.18,z,refStar===2?cyan:gold)
+    refereeBadge(c,refStar,mouth.x+(ear.x-mouth.x)*progress,mouth.y+(ear.y-mouth.y)*progress,z*.19*Math.sin(Math.PI*progress))
   }
   if(t>.125&&t<.29)text(c,header,'● REC',z*.131,'#ff5268')
   if(t>.125&&t<.74){
@@ -97,6 +100,7 @@ export function whistleLoop(c,t,singer,ref,enemies,guards,dir){
     }
   }
   if(t>=.29&&t<.69){
+    bottleEcho(c,star,header.x,header.y,z*.235,t)
     loopIcon(c,header,z,t)
     for(let i=1;i<=3;i++){
       const u=(t-loopSounds[i][0])/.11
@@ -113,6 +117,8 @@ export function whistleLoop(c,t,singer,ref,enemies,guards,dir){
       const from=enemies[i%enemies.length]?.chest??singer.ears[1]
       packet(c,from,guard.chest,u/.33,z,cyan)
       shield(c,guard,(u-.26)/.74)
+      if(u>.26)refereeBadge(c,refStar,guard.chest.x,guard.chest.y+.21*z,z*.25*Math.sin(Math.PI*(u-.26)/.74))
+      if(u>.26)bottleEcho(c,star,guard.chest.x,guard.chest.y,z*.39*Math.sin(Math.PI*(u-.26)/.74),t)
     }
     if(u>.25)text(c,{x:ref.top.x,y:ref.top.y-.146*ref.z},'？',.22*ref.z,gold,.21)
   }

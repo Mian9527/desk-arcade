@@ -82,7 +82,7 @@ const liveOptions=()=>({paused:paused(),speed:ui.speed,mute:ui.mute,detail:ui.sp
 const byPos=pos=>state?.squad.find(u=>u.pos===pos)
 const ms=()=>beatTime(inBattle()?state.fight:null,ui.speed)
 const motion=(s,hold=false,silent=false)=>ui.view==='2d'&&!sidelines.current()&&playEffects(s.fight,beatTime(s.fight,ui.speed),ui.mute||silent,
-  {detail:ui.speed>=4?'quiet':ui.detail,hold,guardMembers:guardRoster(s.fight,s.leader)})
+  {detail:ui.speed>=4?'quiet':ui.detail,hold,previousFight:previous?.fight,guardMembers:guardRoster(s.fight,s.leader)})
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 function note(message) {
   clearTimeout(hintTimer)
@@ -230,7 +230,8 @@ function draw(){
   if(offset)main.querySelector('.bookList').scrollTop=offset
   const host=ui.view==='3d'&&!fast&&main.querySelector('#arena .live-host')
   if(host||screen&&ui.view==='2d')live.show(host||null,previous,state,{...liveOptions(),instant})
-  else live.hide()
+  // 直达图鉴时，存档可能晚于试招首帧加载。底页重绘不能取消弹窗借用的播放器。
+  else if(!sheet.open||ui.panel!=='sample')live.hide()
   if(ui.view==='3d'&&!state&&(ui.page==='choose'||ui.page==='daily'))live.preload(ui.leader)
   if(verdict)stamp()
   if(scrubbing)main.querySelector('#scrub')?.focus({preventScroll:true})

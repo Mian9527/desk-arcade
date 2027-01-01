@@ -1,5 +1,10 @@
+import {harvestPose} from '../../harvest.mjs'
+import {farmPose} from '../../space-farm.mjs'
+import {feedPose} from '../../feed-shot.mjs'
 import {peck} from '../../attack-art.mjs'
 import {airPose,airTime} from '../../air-burst.mjs'
+import {chiliPose} from '../../chili-rain.mjs'
+import {roastPose} from '../../soul-grill.mjs'
 import {nightPose} from '../../night-market.mjs'
 import {takeTime,takePose} from '../../retake.mjs'
 import {foamTime,foamPose} from '../../glossy-hair.mjs'
@@ -12,6 +17,9 @@ import {elbowPose} from '../../alley.mjs'
 import {stereoPose,stereoTime} from '../../stereo-shot.mjs'
 import {directorPose as stuntDirectorPose} from '../../stunt-blast.mjs'
 import {boutPose} from '../../grass-boxing.mjs'
+import {shoulder as rainShoulder} from '../../chicken-rain.mjs'
+import {barrageLean} from '../../barrage.mjs'
+import {sleepyPose} from '../../snooze.mjs'
 import {capPose} from '../../director-clock.mjs'
 import {postponeTime,postponePose} from '../../postpone.mjs'
 import {ripeLean,ripeTime} from '../../ripe-shot.mjs'
@@ -19,7 +27,7 @@ import {loopTime,loopPose} from '../../whistle-loop.mjs'
 import {snapPose} from '../../snap-shot.mjs'
 import {dragonPose} from '../../dragon-fist.mjs'
 import {tapePose,tapeTime} from '../../rewind-shot.mjs'
-import {stuntPose,pistonPose,mechCombo,shellSway,letterPose} from '../../weapons.mjs'
+import {stuntPose,rocketRam,mechCombo,shellSway,letterPose} from '../../weapons.mjs'
 import {rulingPose,rulingTime,mechPose} from '../../first-chicken.mjs'
 import {refereeLean,verdictPose,verdictTime} from '../../red-card.mjs'
 import {ramPose,meadowPose,meadowTime,heavenPose,heavenTime,returnPose} from '../../ram-shot.mjs'
@@ -30,10 +38,13 @@ import {pricePose,priceTime} from '../../price-stage.mjs'
 import {bandPose,bandTime} from '../../band-stage.mjs'
 import {voicePose,voiceTime} from '../../voice-stage.mjs'
 import {phonePose} from '../../phone-shot.mjs'
-import {keepPose} from '../../keep-take.mjs'
+import {keepPose,ngTime,ngPose} from '../../keep-take.mjs'
 import {courtDance,danceTime} from '../../peony-stage.mjs'
 import {wigPose,sleeveDance} from '../../weapons.mjs'
 import {filmFrame} from '../../film-cut.mjs'
+import {catFrame} from '../../cat-triple.mjs'
+import {followPose} from '../../cat-dance.mjs'
+import {electricSpot} from '../../electric-duet.mjs'
 import {dashFrame} from '../../shiba-dash.mjs'
 import {shadowPose} from '../../shadow-pair.mjs'
 import {partingFrame} from '../../parting.mjs'
@@ -47,12 +58,18 @@ const mix=(a,b,p)=>a+(b-a)*p
 const circle=2*Math.PI
 
 // 镜头主角只管取景。立牌、随身武器和投射物都按当前正在出手的整组动作采样。
+import {upperPose,upperTime} from '../../red-uppercut.mjs'
 import {hookPose} from '../../beat-hook.mjs'
 import {gatePose as pinchPose} from '../../gate-ball.mjs'
 import {passTime,passPose} from '../../tiger-pass.mjs'
 import {descentPose,descentTime} from '../../descent.mjs'
 import {streetPose,buzzerPose,buzzerTime} from '../../street-pass.mjs'
 import {bombTime,bombPose,newborn} from '../../egg-bomb.mjs'
+import {powerPose,powerTime} from '../../borrow-power.mjs'
+import {fistPose} from '../../fist-pair.mjs'
+import {pearRush,pearTime,cheerPose} from '../../pear-burst.mjs'
+import {trapPose} from '../../pear-trap.mjs'
+import {kettlePose,boundaryPose} from '../../kettle-burst.mjs'
 export function activeCasts(ctx){
   return ctx.casts??(ctx.focus?[ctx.focus]:[])
 }
@@ -144,18 +161,24 @@ function stride(model,a,t,cells){
     model.position.y=(a.leap?1.45:.065)*pulse(u)
     model.rotation.y+=.18*dx/distance*pulse(u)
   }else if(a.type==='attack'){
+    if(model.userData.strike?.shape==='piston')return
     if(['buckle','shield','battery'].includes(model.userData.strike?.shape)){
-      const [, ,lean,turn]=model.userData.gesture(model.userData.strike.shape,ramp(t,a.start,a.impact),ramp(t,a.impact,a.finish))
+      const [, ,lean,turn,dip]=model.userData.gesture(model.userData.strike.shape,ramp(t,a.start,a.impact),ramp(t,a.impact,a.finish))
+      if(model.userData.strike.shape==='buckle')model.scale.y*=1-dip
       model.rotation.z-=lean*dx/distance
       model.rotation.x+=lean*dz/distance
       model.rotation.y+=turn*(dx<0?-1:1)
       return
     }
-    if(model.userData.strike?.shape==='piston'){
-      const {lean,press}=pistonPose(ramp(t,a.start,a.impact),ramp(t,a.impact,a.finish))
+    if(model.userData.strike?.shape==='pear'){
+      const [travel,lift,lean,,dip]=model.userData.gesture('pear',ramp(t,a.start,a.impact),ramp(t,a.impact,a.finish))
+      const h=model.userData.height
+      const gap=a.fx[0]?.n ? .22 : .8
+      model.position.lerpVectors(from,to,travel*Math.max(0,1-gap*h/distance))
+      model.position.y+=h*lift
+      model.scale.y*=1-dip
       model.rotation.z-=lean*dx/distance
       model.rotation.x+=lean*dz/distance
-      model.scale.y*=1-press
       return
     }
     if(model.userData.strike?.shape==='glove'){
@@ -335,20 +358,6 @@ function stride(model,a,t,cells){
       const q=ramp(t,a.start,a.impact),rest=ramp(t,a.impact,a.finish)
       const [reach,lift,lean,turn,crouch]=model.userData.gesture(w.shape,q,rest)
       if(w.shape==='weight')model.scale.y*=1-.13*crouch
-      if(w.shape==='barbell'){
-        const h=model.userData.height
-        // 底座只滑到接近对手的位置，最后一段探身在底座避让完成后应用。
-        const step=reach<0?reach*h:reach*Math.max(0,distance-.54*h)
-        const slide=Math.min(step,Math.max(0,distance-.88))
-        model.userData.coachLean=step-slide
-        model.position.x+=slide*dx/distance
-        model.position.z+=slide*dz/distance
-        model.scale.y*=1-crouch
-        model.rotation.z-=lean*dx/distance
-        model.rotation.x+=lean*dz/distance
-        model.rotation.y+=turn*(dx<0?-1:1)
-        return
-      }
       if(w.shape==='tuningFork')model.rotation.x+=crouch
       model.position.x+=reach*dx/distance
       model.position.z+=reach*dz/distance
@@ -428,6 +437,10 @@ function react(model,uid,events,time,cells){
     if((e.type==='egg'&&!e.damage)||e.type==='revive'){
       const u=ramp(time,e.time,e.time+.20)
       if(e.action?.shadows&&e.type==='egg')continue
+      if(e.action?.cat&&e.type==='egg'){
+        model.scale.setScalar(.05+.95*smooth(ramp(time,e.time,Math.min(e.time+.12,e.action.finish))))
+        continue
+      }
       if(e.action?.heaven&&e.type==='revive')continue
       if(e.action?.moveId===22&&e.type==='revive'&&e.source===e.action.uid){
         model.userData.sandReveal=sandReveal(sandTime(e.action,time))
@@ -467,14 +480,17 @@ function react(model,uid,events,time,cells){
     }
     if(e.damage)hit=e
     if(e.pushedTo!=null&&e.pushedTo!==e.to){
-      first??=e
+      if(e.action?.kettle)first=e
+      else first??=e
       last=e
     }
   }
   const collision=last?.action?.phone==='screen'||last?.action?.phone==='scan'
     ?last.action.fx.findIndex(e=>e.type==='burst'&&e.target===last.target)
     :(last?.action?.gateBall??last?.action?.blast)?.find(h=>h.crash&&h.event.target===last.target)?.i??last?.action?.boost?.crash??last?.action?.dragon?.crash
-  const landing=collision>=0?last.action.at[collision]:last?.time+.16
+  const landing=last?.action?.trap?last.time+.22*(last.action.finish-last.action.start):
+    collision>=0?last.action.at[collision]:last?.time+(last?.action?.kettle?
+    (last.action.finish-last.action.start)*.105:.16)
   if(last&&time<landing){
     const hold=first.action?.dragon?Math.min(.025,(landing-first.time)*.24):0
     const u=ramp(time,first.time+hold,landing)
@@ -562,10 +578,9 @@ export function createMotion(THREE,arena){
       const unit=units.get(uid)
       if(model.userData.id===27){
         model.userData.pressure=0
-        for(const art of model.userData.airLayers)art.scale.setScalar(1)
+        for(const art of model.userData.airLayers??[])art.scale.setScalar(1)
       }
       if(model.userData.id===11)model.userData.elbowReach=0
-      if(model.userData.strike?.shape==='barbell')model.userData.coachLean=0
       if(model.userData.gateBase){
         model.userData.gateBase.scale.copy(model.userData.gateScale)
         model.userData.gateBase=null
@@ -649,6 +664,16 @@ export function createMotion(THREE,arena){
         model.rotation.z=dir*lean
         model.rotation.y-=dir*lean*.68
         model.rotation.x+=.13*nod
+      }else if(cast?.electric){
+        const cat=uid===cast.uid,home=cells[cat?cast.from:cast.to],other=cells[cat?cast.to:cast.from]
+        const p=electricSpot(home,other,ramp(time,cast.start,cast.finish),cat,cast.side?-1:1,1)
+        if(p.finish>0)mobility.set(model,0)
+        model.position.x=p.x
+        model.position.z=mix(home.z,(home.z+other.z)/2,Math.max(p.meet,p.finish))
+        model.position.y=p.lift
+        model.rotation.z-=p.lean
+        model.rotation.y+=p.turn
+        model.scale.y*=p.scale
       }else if(cast?.shadows){
         const role=cast.shadows[uid===cast.uid?0:1]
         const {rush,lean,lift,turn,arc}=shadowPose(role,time,cast)
@@ -683,6 +708,11 @@ export function createMotion(THREE,arena){
         model.rotation.z+=uid===cast.uid?dir*lean:.095*shake-dir*.16*bump
         model.rotation.x+=uid===cast.uid?-.14*lift:.18*bump
         mobility.set(model,0)
+      }else if(cast?.moveId===32&&uid===cast.uid&&unit.id===32){
+        const pose=ngPose(ngTime(cast,time))
+        model.rotation.z-=pose.lean
+        model.rotation.x+=.18*pose.clap
+        mobility.set(model,0)
       }else if(cast?.keepTake){
         const {raise,clap,send}=keepPose(danceTime(cast,time))
         model.rotation.x+=uid===cast.uid?.12*send:.22*clap-.12*raise
@@ -714,11 +744,24 @@ export function createMotion(THREE,arena){
         model.position.x+=dir*(.052*meet+.105*turn)
         model.scale.y*=1-.064*wind
         mobility.set(model,0)
+      }else if(cast?.grid){
+        mobility.set(model,0)
+      }else if(ctx.match?.live&&cast?.type==='cast'&&cast.moveId===38&&uid===cast.uid){
+        const {lean,turn}=powerPose(powerTime(cast,time))
+        const dir=Math.sign(cast.to%8-cast.from%8)||(cast.side?-1:1)
+        model.rotation.z-=dir*lean
+        model.rotation.y+=dir*turn
+        mobility.set(model,0)
+      }else if((cast?.harvest||cast?.type==='cast'&&cast.moveId===36)&&uid===cast.uid){
+        const pose=(cast.harvest?harvestPose:feedPose)((time-cast.start)/(cast.finish-cast.start))
+        model.rotation.z+=(unit.side?-1:1)*pose.tilt
+        model.position.y+=pose.lift
+        mobility.set(model,0)
       }else if(cast?.type==='cast'&&cast.moveId===27&&uid===cast.uid){
         const {fill,sx,sy}=airPose(airTime(cast,time))
         if(unit.id===27){
           model.userData.pressure=-1.85*fill
-          for(const art of model.userData.airLayers)art.scale.set(sx,sy,1)
+          for(const art of model.userData.airLayers??[])art.scale.set(sx,sy,1)
         }
         mobility.set(model,0)
       }else if(cast?.blast&&unit.id===8){
@@ -772,6 +815,71 @@ export function createMotion(THREE,arena){
         model.rotation.z=dir*(.075*load-.155*point)
         model.rotation.y+=dir*(.19*point-.16*load)
         mobility.set(model,0)
+      }else if(cast?.pearCheer&&uid===cast.uid&&unit.id===41){
+        const {lift,lean}=cheerPose(pearTime(cast,time))
+        model.rotation.x-=lean
+        model.position.y+=lift*model.userData.height
+        mobility.set(model,0)
+      }else if(cast?.upper&&uid===cast.uid){
+        const p=upperPose(upperTime(cast,time),cast.upper)
+        const from=cells[cast.from],goal=cells[cast.upper.hit?.to??cast.to]
+        const dir=Math.sign(goal.x-from.x)||(cast.side?-1:1),z=model.userData.height
+        model.position.lerpVectors(from,goal,p.dash)
+        model.position.x+=dir*z*(.065*p.sway-.54*p.dash)
+        model.position.y+=z*p.lift
+        model.rotation.z-=p.lean*dir
+        model.rotation.y+=dir*(.28*p.punch-.24*p.dip)
+        model.scale.y*=1-.2*p.dip
+        mobility.set(model,0)
+      }else if(cast?.pear&&uid===cast.uid){
+        const {drive,lean,dip}=pearRush(pearTime(cast,time))
+        const from=cells[cast.from],to=cells[cast.to],gap=from.distanceTo(to)||1
+        model.position.lerpVectors(from,to,drive*Math.max(0,1-.32*model.userData.height/gap))
+        model.rotation.z-=lean*(to.x-from.x)/gap
+        model.rotation.x+=lean*(to.z-from.z)/gap
+        model.scale.y*=1-dip
+        mobility.set(model,0)
+      }else if(cast?.boundary){
+        const p=boundaryPose((time-cast.start)/(cast.finish-cast.start))
+        model.rotation.z-=(unit.side?-1:1)*p.lean
+        model.position.y+=p.lift
+        model.scale.y*=1-.1*p.stamp
+        mobility.set(model,0)
+      }else if(cast?.fistPair){
+        const k=uid===cast.uid?0:1,h=cast.fistPair[k]
+        const p=fistPose((time-cast.start)/(cast.finish-cast.start),h)
+        const from=cells[k?cast.to:cast.from],other=cells[k?cast.from:cast.to]
+        const goal=h.event?cells[h.event.to]:from,gap=from.distanceTo(goal)||1
+        const dir=Math.sign(goal.x-from.x)||(cast.side?-1:1)
+        model.position.lerpVectors(from,goal,p.drive)
+        model.position.x-=dir*.52*model.userData.height*p.drive
+        model.position.lerp(other,p.tap*.13)
+        model.rotation.y+=(k?-1:1)*.17*p.tap
+        model.rotation.z-=p.lean*dir
+        model.rotation.x+=p.lean*(goal.z-from.z)/gap*(1-p.drive)
+        model.scale.y*=1-p.dip
+        if(k){
+          model.position.y+=model.userData.height*(.075*p.strike-.115*p.load)
+          model.rotation.y+=(goal.x<from.x?-1:1)*(.31*p.strike-.23*p.load)
+        }
+        mobility.set(model,0)
+      }else if(cast?.trap){
+        const d=cast.trap,p=trapPose(d,(time-cast.start)/(cast.finish-cast.start))
+        if(uid===cast.uid)model.rotation.z-=p.tilt
+        else{
+          const h=model.userData.height
+          model.position.lerpVectors(cells[cast.to],cells[d.end],p.drive)
+          model.position.x+=d.dir*h*p.drive*(d.blocked?-.45:.69)
+          model.position.z+=h*(p.arc*.43+(d.blocked?d.flank*.51*p.drive:0))
+          model.position.y+=Math.abs(p.arc)*.13
+          model.rotation.z-=p.lean
+          model.scale.y*=1-p.dip
+        }
+        mobility.set(model,0)
+      }else if(cast?.kettle){
+        const {lean}=kettlePose(cast.kettle,(time-cast.start)/(cast.finish-cast.start))
+        model.rotation.z-=(unit.side?-1:1)*lean
+        mobility.set(model,0)
       }else if(cast?.pecks||cast?.boost){
         mobility.set(model,0)
       }else if(cast?.gateBall){
@@ -785,6 +893,9 @@ export function createMotion(THREE,arena){
         const p=passPose(passTime(cast,time),cast.fx,uid,unit.max)
         model.position.y=p.lift
         model.scale.y*=1-p.press
+        mobility.set(model,0)
+      }else if(cast?.type==='cast'&&cast.moveId===35&&cast.uid===uid){
+        model.position.y+=model.userData.height*farmPose((time-cast.start)/(cast.finish-cast.start)).lift
         mobility.set(model,0)
       }else if(cast?.eggBomb){
         const {load,toss}=bombPose(bombTime(cast,time))
@@ -879,6 +990,11 @@ export function createMotion(THREE,arena){
         const {lean}=verdictPose(verdictTime(cast,time))
         model.rotation.z=(cast.side?-1:1)*lean
         mobility.set(model,0)
+      }else if(cast?.type==='cast'&&cast.moveId===33){
+        const {lean,nod}=sleepyPose(ramp(time,cast.start,cast.finish))
+        model.rotation.z=(unit.side?-1:1)*lean
+        model.rotation.x+=.41*nod
+        mobility.set(model,0)
       }else if(cast?.type==='cast'&&cast.moveId===13){
         const {lean,pitch}=capPose(ramp(time,cast.start,cast.finish))
         model.rotation.z=(unit.side?-1:1)*lean
@@ -889,6 +1005,17 @@ export function createMotion(THREE,arena){
         model.rotation.z=(unit.side?-1:1)*lean
         model.rotation.x-=lift*1.45
         model.position.y+=lift*model.userData.height*.42
+      }else if(cast?.type==='cast'&&cast.moveId===30&&unit.id===30){
+        const t=(time-cast.start)/(cast.impact-cast.start)
+        model.scale.y*=1-.072*(pulse(ramp(t,.08,.22))+pulse(ramp(t,.3,.44)))
+        model.rotation.y+=(unit.side?-1:1)*.22*pulse(ramp(t,.4,.88))
+        mobility.set(model,0)
+      }else if(cast?.sharedCharge){
+        const t=ramp(time,cast.start,cast.finish),side=cast.side?-1:1
+        const strain=pulse(ramp(t,.17,.58)),lash=pulse(ramp(t,.54,.79))
+        model.rotation.z+=side*(uid===cast.uid?.032*strain*Math.sin(t*119):.11*strain-.165*lash)
+        model.rotation.y+=side*.15*lash
+        mobility.set(model,0)
       }else if(cast?.mechFusion||cast?.fx[0]?.moveId===17||cast?.whip||cast?.guard||cast?.ward){
         // 转腰、举臂均在原画内完成，底座保持在格心。
         mobility.set(model,0)
@@ -898,8 +1025,30 @@ export function createMotion(THREE,arena){
         const toss=pulse(ramp(t,.39,.685)),star=pulse(ramp(t,.685,1.07))
         model.rotation.z=(cast.side?-1:1)*(lead?.14*call-.21*like+.15*star:.15*call-.235*toss)
         model.position.y=lead?.045*like+.15*star:.105*call+.087*toss
+      }else if(cast?.rain){
+        const q=(time-cast.start)/(cast.finish-cast.start),dir=cast.side?-1:1
+        if(uid===cast.target){
+          const pose=rainShoulder(q)
+          model.rotation.z=dir*pose.lean
+          model.rotation.y+=dir*pose.turn
+          model.position.x+=dir*.19*pose.push
+        }else model.rotation.z=dir*.075*pulse(ramp(q,0,.34))
+        mobility.set(model,0)
+      }else if(cast?.barrage&&uid===cast.uid){
+        model.rotation.z=barrageLean((time-cast.start)/(cast.finish-cast.start),cast.side)
+        mobility.set(model,0)
       }else if(cast?.moveId===29&&cast.type==='cast'&&uid===cast.uid){
         const pose=orderPose(orderTime(time,cast.start,cast.impact,cast.finish),cast.side)
+        model.rotation.z=pose.lean
+        model.rotation.x+=pose.nod
+        mobility.set(model,0)
+      }else if(cast?.chili&&uid===cast.uid&&unit.id===39){
+        const pose=chiliPose((time-cast.start)/(cast.finish-cast.start),cast.side)
+        model.rotation.z=pose.lean
+        model.rotation.x+=pose.nod
+        mobility.set(model,0)
+      }else if(ctx.match?.live&&cast?.moveId===39&&cast.type==='cast'&&uid===cast.uid){
+        const pose=roastPose((time-cast.start)/(cast.finish-cast.start),cast.side)
         model.rotation.z=pose.lean
         model.rotation.x+=pose.nod
         mobility.set(model,0)
@@ -913,6 +1062,8 @@ export function createMotion(THREE,arena){
         const {lean,lift}=concertPose(time-cast.start)
         model.rotation.z=(cast.side?-1:1)*lean
         model.position.y=lift*model.userData.height
+      }else if(cast?.popReturn){
+        mobility.set(model,0)
       }else if(cast?.popcorn){
         const t=time-cast.start
         if(uid===cast.uid){
@@ -999,6 +1150,15 @@ export function createMotion(THREE,arena){
         model.rotation.z=side*(.113*sway-.232*drive)
         model.scale.y-=.095*pulse(ramp(q,.39,.605))
         model.position.x+=side*(.28*drive-.11*pulse(ramp(q,.39,.57)))
+      }else if(cast?.cat){
+        const {p,start,hit}=catFrame(cast,time)
+        const dir=Math.sign(hit.to%8-hit.from%8)||(cast.side?-1:1)
+        model.position.lerpVectors(cells[start],cells[hit.from],p.travel)
+        model.position.x+=dir*p.reach
+        model.position.y=p.lift
+        model.rotation.y+=dir*p.turn
+        model.rotation.z-=dir*p.lean
+        model.scale.y*=1-.14*p.load
       }else if(cast?.filmCuts){
         const {start,hit,travel,turn,lean}=filmFrame(cast,time)
         const dir=Math.sign(hit.to%8-hit.from%8)||(cast.side?-1:1)
@@ -1017,10 +1177,20 @@ export function createMotion(THREE,arena){
         model.rotation.x+=.21*lean*dz/d
         model.scale.y-=.15*load
       }else if(cast){
-        launch(model,cast,time,cells)
+        // 全员跟跳在棋子避让之后统一带动队长和队员。
+        if(!cast.catDance)launch(model,cast,time,cells)
       }else{
         for(const a of ctx.actions)if(a.uid===uid)stride(model,a,time,cells)
         react(model,uid,events,time,cells)
+        const drop=unit.summon&&events.find(e=>e.target===uid&&e.action?.moveId===35&&e.action.type==='cast'&&newborn(e)&&time>=e.time&&time<e.action.finish)
+        if(drop&&!ctx.actions.some(a=>a.uid===uid&&a.start<=time)){
+          const u=smooth(ramp(time,drop.time,drop.action.finish))
+          model.position.copy(cells[drop.to])
+          model.position.y+=1.18*(1-u)
+          model.scale.setScalar(.77+.23*u)
+          groundBase(model,cells[drop.to])
+          continue
+        }
         const shell=events.find(e=>e.target===uid&&e.action?.eggBomb&&newborn(e)&&time>=e.time&&time<e.action.finish)
         if(shell&&!ctx.actions.some(a=>a.uid===uid&&a.start<=time)){
           const u=ramp(time,shell.time,shell.action.finish)
@@ -1055,27 +1225,84 @@ export function createMotion(THREE,arena){
       }
       visible.push(model)
     }
-    giveWay(visible,mobility)
-    if(!reduced)for(const a of ctx.actions)if(a.type==='attack'&&time>=a.start&&time<a.finish){
-      const actor=models.get(a.uid),lean=actor?.userData.coachLean
-      if(!actor?.visible||!lean)continue
-      const base=actor.position.clone().setY(0)
-      const direction=cells[a.to].clone().sub(cells[a.from]).normalize()
-      actor.position.addScaledVector(direction,lean)
-      groundBase(actor,base)
+    // 贴身出拳时保持下巴在拳路上，避免模型避让把目标提前推开。
+    if(!reduced)for(const a of casts)if(a.upper?.hit){
+      const target=models.get(a.upper.hit.target)
+      if(target?.visible)mobility.set(target,0)
     }
-    if(!reduced)for(const a of casts)if(a.parting||a.shadows){
+    giveWay(visible,mobility)
+    if(!reduced)for(const a of casts)if(a.type==='cast'&&a.moveId===35&&models.get(a.uid)?.visible)
+      groundBase(models.get(a.uid),cells[a.from])
+    if(!reduced)for(const a of casts)if(a.boundary){
+      const actor=models.get(a.uid)
+      if(actor?.visible)groundBase(actor,cells[a.from])
+      const q=(time-a.start)/(a.finish-a.start)
+      for(const e of a.boundary.stuns){
+        const victim=models.get(e.target)
+        if(!victim?.visible)continue
+        victim.rotation.z+=.09*boundaryPose(q).shock*Math.sin(q*115)
+        groundBase(victim,cells[e.to])
+      }
+    }
+    if(!reduced)for(const a of casts)if(a.catDance){
+      const q=ramp(time,a.start,a.finish)
+      for(const [uid,u] of units){
+        const m=models.get(uid)
+        if(!m?.visible||!u.hp||u.side!==a.side)continue
+        const p=followPose(q,uid===a.uid,a.side?-1:1)
+        m.position.copy(cells[u.pos])
+        m.position.x+=p.dx
+        m.position.y=p.lift
+        m.rotation.z=-p.lean
+        m.rotation.y+=p.turn
+        m.scale.setScalar(1)
+        groundBase(m,cells[u.pos])
+      }
+    }
+    if(!reduced)for(const a of casts)if(a.parting||a.shadows||a.electric){
       for(const id of [a.uid,a.target]){
         const m=models.get(id)
         if(m?.visible)groundBase(m,cells[id===a.uid?a.from:a.to])
       }
     }
+    if(!reduced)for(const a of casts)if((a.pear||a.pearCheer)&&models.get(a.uid)?.visible)groundBase(models.get(a.uid),cells[a.from])
+    if(!reduced)for(const a of casts)if(a.upper){
+      const actor=models.get(a.uid),e=a.upper.hit
+      if(actor?.visible)groundBase(actor,cells[a.from])
+      const m=e&&models.get(e.target)
+      if(!m?.visible||time<a.impact||castOf(casts,e.target))continue
+      const p=upperPose(upperTime(a,time),a.upper)
+      const dir=Math.sign(cells[e.to].x-cells[a.from].x)||(a.side?-1:1)
+      const z=m.userData.height,angle=dir*p.spin
+      // 绕身体中心翻转，底座留在原格。
+      m.rotation.z-=angle
+      m.position.x+=z*(dir*.14*p.air-.5*Math.sin(angle))
+      m.position.y+=z*(p.height+.5*(1-Math.cos(angle)))
+      m.scale.y*=1-.17*p.smash
+      groundBase(m,cells[e.to])
+    }
+    if(!reduced)for(const a of casts)if(a.fistPair){
+      for(const [uid,pos] of [[a.uid,a.from],[a.target,a.to]])
+        if(models.get(uid)?.visible)groundBase(models.get(uid),cells[pos])
+    }
+    if(!reduced)for(const a of casts)if(a.trap){
+      for(const [uid,pos] of [[a.uid,a.from],[a.target,a.to]]){
+        const m=models.get(uid)
+        if(m?.visible)groundBase(m,cells[pos])
+      }
+    }
+    if(!reduced)for(const a of casts)if(a.kettle&&models.get(a.uid)?.visible)groundBase(models.get(a.uid),cells[a.from])
     if(!reduced)for(const a of casts)if(a.pecks){
       for(const h of a.pecks){
         const target=models.get(h.event.target)
         if(target?.visible&&time>=a.at[h.i]&&time<a.at[h.i]+.145&&!castOf(casts,h.event.target))
           groundBase(target,new THREE.Vector3(target.position.x,0,target.position.z))
       }
+    }
+    if(!reduced)for(const a of casts)if(a.cat){
+      const m=models.get(a.uid)
+      const {p,start,hit}=catFrame(a,time)
+      if(m?.visible)groundBase(m,cells[start].clone().lerp(cells[hit.from],p.travel))
     }
     if(!reduced)for(const a of casts)if(a.filmCuts){
       const m=arena.models.get(a.uid)
@@ -1095,6 +1322,8 @@ export function createMotion(THREE,arena){
         if(target)target.userData.timeStop=1
       }
     }
+    if(!reduced)for(const a of casts)if(a.type==='cast'&&a.moveId===38&&models.get(a.uid)?.visible)
+      groundBase(models.get(a.uid),cells[a.from])
     if(!reduced)for(const cast of casts)if(cast.moveId===28&&time>=cast.impact&&time<cast.finish){
       for(const e of cast.fx)if(e.type==='bolt'&&e.source===cast.uid){
         const target=models.get(e.target)
@@ -1144,8 +1373,45 @@ export function createMotion(THREE,arena){
     }
     if(!reduced)for(const a of ctx.actions)if(a.type==='attack'){
       const model=models.get(a.uid)
-      if(model?.visible&&['shield','feather','battery','piston'].includes(model.userData.strike?.shape))groundBase(model,cells[a.from])
-      if(model?.visible&&['teapot','net','weight','whistle'].includes(model.userData.strike?.shape)&&time>=a.start&&time<a.finish)groundBase(model,cells[a.from])
+      // 整机前扑是演出位移，避让完成后再应用，不推走对手或底座。
+      if(model?.visible&&model.userData.strike?.shape==='piston'&&time>=a.start&&time<a.finish&&!castOf(casts,a.uid)){
+        const from=cells[a.from],to=cells[a.to]
+        const {travel,lean,lift,load,kick}=rocketRam(ramp(time,a.start,a.impact),ramp(time,a.impact,a.finish),a.fx[0]?.type==='miss')
+        const dx=to.x-from.x,dz=to.z-from.z,len=Math.hypot(dx,dz)||1
+        model.position.x+=dx*travel
+        model.position.z+=dz*travel
+        model.position.y+=model.userData.height*lift
+        model.rotation.z-=lean*dx/len
+        model.rotation.x+=lean*dz/len
+        model.scale.y*=1-.13*load
+        groundBase(model,from)
+        const target=models.get(a.target)
+        if(kick&&a.fx[0]?.n>0&&target?.visible&&!castOf(casts,a.target)){
+          target.rotation.z-=.36*kick*dx/len
+          target.rotation.x+=.36*kick*dz/len
+          groundBase(target,new THREE.Vector3(target.position.x,0,target.position.z))
+        }
+      }
+      if(model?.visible&&['shield','feather','battery'].includes(model.userData.strike?.shape))groundBase(model,cells[a.from])
+      if(model?.visible&&model.userData.strike?.shape==='buckle'&&time>=a.start&&time<a.finish){
+        groundBase(model,cells[a.from])
+        const target=models.get(a.target),r=ramp(time,a.impact,a.finish)
+        if(target?.visible&&r>0&&a.fx[0]?.n>0&&!castOf(casts,a.target)){
+          const kick=.43*pulse(ramp(r,.14,.95))
+          const from=cells[a.from],to=cells[a.to],angle=Math.atan2(to.z-from.z,to.x-from.x)
+          target.rotation.z-=kick*Math.cos(angle)
+          target.rotation.x+=kick*Math.sin(angle)
+          groundBase(target,new THREE.Vector3(target.position.x,0,target.position.z))
+        }
+      }
+      if(model?.userData.strike?.shape==='weight'&&a.fx[0]?.n>0&&time>=a.impact&&time<a.finish){
+        const target=models.get(a.target),r=ramp(time,a.impact,a.finish)
+        if(target?.visible&&!castOf(casts,a.target)){
+          target.rotation.z+=.15*Math.sin(23*r)*(1-r)**2
+          groundBase(target,new THREE.Vector3(target.position.x,0,target.position.z))
+        }
+      }
+      if(model?.visible&&['teapot','net','weight','whistle','barbell','rocket'].includes(model.userData.strike?.shape)&&time>=a.start&&time<a.finish)groundBase(model,cells[a.from])
     }
     if(!reduced)for(const a of ctx.actions)if(a.type==='attack'&&a.id===41&&time>=a.start&&time<a.finish){
       const pear=models.get(a.uid),target=models.get(a.target)
@@ -1165,7 +1431,7 @@ export function createMotion(THREE,arena){
         base.scale.divide(ball.scale)
       }
     }
-    if(!reduced)for(const a of casts)if((a.deck||a.blast||a.dragon||a.tigerPass||a.eggBomb||a.rhyme||a.swordVolley||a.market==='split'||a.market==='share'||a.encore||a.phone==='voice'||a.phone==='band')&&models.get(a.uid)?.visible)groundBase(models.get(a.uid),cells[a.from])
+    if(!reduced)for(const a of casts)if((a.harvest||a.moveId===36||a.deck||a.blast||a.dragon||a.tigerPass||a.eggBomb||a.rhyme||a.swordVolley||a.market==='split'||a.market==='share'||a.encore||a.phone==='voice'||a.phone==='band')&&models.get(a.uid)?.visible)groundBase(models.get(a.uid),cells[a.from])
     if(!reduced)for(const a of casts)if(a.timeDuet||a.streetPass||a.dub==='whistle'||a.snap||a.storm||a.market==='tap'){
       for(const id of [a.uid,a.target]){
         const model=models.get(id)
@@ -1256,7 +1522,15 @@ export function createMotion(THREE,arena){
       guest.scale.x*=1+.082*press
       groundBase(guest,cells[e.to])
     }
-    if(!reduced)for(const a of casts)if(a.night||a.concert||a.deck||a.grill||a.moveId===29){
+    if(!reduced)for(const a of casts)if(a.rain){
+      groundBase(models.get(a.uid),cells[a.from])
+      groundBase(models.get(a.target),cells[a.to])
+      for(const b of a.rain.births){
+        const child=models.get(b.event.target)
+        if(child&&time>=a.at[b.i]&&time<a.start+.96*(a.finish-a.start))child.visible=false
+      }
+    }
+    if(!reduced)for(const a of casts)if(a.night||a.concert||a.deck||a.grill||a.moveId===29||a.barrage){
       groundBase(models.get(a.uid),cells[a.from])
       for(const e of events)if(e.action===a&&e.type===(a.night?'grill':'wave')&&time-e.time<.145){
         const target=models.get(e.target)

@@ -46,7 +46,8 @@ export function snapPose(t,{voices}){
 }
 
 // 文字沿声波飞到该次攻击的落点，保留话筒至目标的方向，字形不翻转。
-function shout(c,age,i,z,mic,end){
+import {bottleEcho} from './bottle-stage.mjs'
+function shout(c,age,i,z,mic,end,bottleStar){
   const lead=i===4?.098:.078,tail=i===4?.12:.055
   if(!end||!mic||age < -lead||age>=tail)return
   const q=clamp(1+age/lead),r=clamp(age/tail)
@@ -55,6 +56,7 @@ function shout(c,age,i,z,mic,end){
   const angle=Math.atan2(end.y-mic.y,end.x-mic.x)
   c.save();c.globalAlpha*=ease(q*4)*(1-r*r)
   const p=dubWave(c,mic,end,q,size*1.13,color)
+  bottleEcho(c,bottleStar,p.x,p.y,size*.84,age+i)
   const count=i===2?4:i===4?5:2
   c.save();c.translate(p.x,p.y);c.rotate(angle);c.lineCap='round'
   for(let j=0;j<count;j++){
@@ -78,7 +80,7 @@ function shout(c,age,i,z,mic,end){
   c.restore()
 }
 
-export function snapScene(c,t,snap,dir,z,handAt,mic,aim,star=1){
+export function snapScene(c,t,snap,dir,z,handAt,mic,aim,star=1,bottleStar=1){
   if(!(z>0)||t<=0||t>=snapDuration)return
   const clock=snapClock(t,snap),frame=whipPose(clock,dir,snap.whips.length)
   const hands=frame.hands.map(({x,y})=>handAt(x,y))
@@ -96,6 +98,6 @@ export function snapScene(c,t,snap,dir,z,handAt,mic,aim,star=1){
     c.restore()
   }
   for(const {at,index,event} of snap.voices){
-    if(Math.abs(t-at)<.121)shout(c,t-at,index,z,mic,aim(event,.61))
+    if(Math.abs(t-at)<.121)shout(c,t-at,index,z,mic,aim(event,.61),bottleStar)
   }
 }

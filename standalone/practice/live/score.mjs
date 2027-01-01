@@ -1,13 +1,22 @@
 import {nightHits} from '../night-market.mjs'
 import {takes} from '../retake.mjs'
+import {chickenRain} from '../chicken-rain.mjs'
 import {grillHits} from '../grill-duet.mjs'
 import {boostHits} from '../goose-boost.mjs'
 import {peckHits} from '../goose-peck.mjs'
 import {filmCuts} from '../film-cut.mjs'
+import {electricHits} from '../electric-duet.mjs'
+import {catCuts} from '../cat-triple.mjs'
 import {dashHit} from '../shiba-dash.mjs'
 import {shadowPair} from '../shadow-pair.mjs'
 import {partingHits} from '../parting.mjs'
 import {gateHits} from '../gate-ball.mjs'
+import {pearCast,cheerTeam} from '../pear-burst.mjs'
+import {uppercut} from '../red-uppercut.mjs'
+import {fistPair} from '../fist-pair.mjs'
+import {trapHits} from '../pear-trap.mjs'
+import {kettleHits,boundaryEvents} from '../kettle-burst.mjs'
+import {sleepCarry} from '../snooze.mjs'
 import {blastBeats} from '../stunt-blast.mjs'
 import {boutHits} from '../grass-boxing.mjs'
 import {dragonHits} from '../dragon-fist.mjs'
@@ -77,7 +86,15 @@ function actionsOf({units,turns,fx}){
       i++
       while(i<fx.length&&!startsTurn(fx[i]))i++
     }
-    append(type,fx.slice(start,i))
+    // 龙虾的每次复读都重新选敌，可能命中前一轮最后一拍才孵出的队员。
+    if(type==='cast'&&fx[start]?.moveId===15&&team.get(uid).id===15){
+      let first=start
+      for(let j=start+1;j<=i;j++)if(j===i||fx[j].type==='skill'&&fx[j].source===uid){
+        append(type,fx.slice(first,j))
+        if(first!==start)actions.at(-1).echoDeck=true
+        first=j
+      }
+    }else append(type,fx.slice(start,i))
     support()
   }
   return actions
@@ -88,6 +105,7 @@ import {peonyTeam} from '../peony-stage.mjs'
 
 // 一拍内可能先击退、再走位、又跳斩。倒读下一次记载的真实格子即可确定
 // 击退停在哪里，不重走寻路，不用拍末位置代替中间的起手位置。
+import {gridEvents} from '../grid-scene.mjs'
 function locateMoves({before,after,actions},twist){
   const pos=new Map(after.units.map(u=>[u.uid,u.pos]))
   for(let i=actions.length-1;i>=0;i--){
@@ -110,6 +128,10 @@ function locateMoves({before,after,actions},twist){
     }
     // 从出招记录识别招式，兼容借招、替补救场和合拍的双方。
     if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===0))a.shoulder=true
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===39))a.chili=true
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===38))
+      a.grid=gridEvents(a.fx,a.uid,after.units)
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===37))a.catDance=true
     if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===2))a.encore=true
     if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===8)){
       a.blast=blastBeats(a.fx,a.uid)
@@ -119,7 +141,9 @@ function locateMoves({before,after,actions},twist){
       a.returning=a.fx.find(e=>e.type==='revive'&&e.source===a.uid)
     }
     if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===3))a.guard=true
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===36))a.harvest=true
     if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===1))a.reinforce=reinforcements(a.fx)
+    if(a.type==='cast'&&a.fx[0].moveId===25)a.upper=uppercut(a.fx,a.uid,after.units)
     if(a.type==='cast'&&a.fx[0].moveId===19)a.peonies=peonyTeam(after,a.fx[0],a.fx).map(u=>u.uid)
     if(a.type==='cast'&&a.fx[0].moveId===4)a.phone='voice'
     if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===4))a.phone='band'
@@ -133,8 +157,12 @@ function locateMoves({before,after,actions},twist){
     if(a.type==='duet'){
       const first=after.units.find(u=>u.uid===a.uid)?.id
       const second=after.units.find(u=>u.uid===a.target)?.id
+      if(first===34&&second===35)a.rain=chickenRain(a.fx,a.uid,a.target)
       if(first===13&&second===33)a.postpone=true
+      if(first===41&&second===25)a.fistPair=fistPair(a.fx,a.uid,a.target,before.units)
+      if(first===40&&second===41)a.trap=trapHits(a.fx,a.uid,a.target,after)
       if(first===40&&second===11)a.boost=boostHits(a.fx,a.uid,a.target,after)
+      if(first===38&&second===30)a.sharedCharge=true
       if(first===17&&second===30)a.mechFusion=true
       if(first===14&&second===31)a.eggSpa=true
       if(first===22&&second===26)a.timeDuet=a.fx.find(e=>e.type==='energy'&&e.source===a.uid)
@@ -142,10 +170,12 @@ function locateMoves({before,after,actions},twist){
       if(first===7&&second===25)a.boxing=boutHits(a.fx,a.uid,a.target)
       if(first===18&&second===24)a.streetPass=true
       if(first===37&&second===23)a.shadows=shadowPair(a.fx,a.uid,a.target)
+      if(first===37&&second===38)a.electric=electricHits(a.fx,a.uid,a.target)
       if(first===16&&second===23)a.parting=partingHits(a.fx,a.uid,a.target)
       if(first===39&&second===15)a.night=nightHits(a.fx,a.uid,a.target)
       if(first===15&&second===29)a.grill=grillHits(a.fx,a.uid)
       if(first===2&&second===21)a.triple=true
+      if(first===36&&second===39)a.popReturn=true
       if(first===36&&second===1)a.popcorn=true
       if(first===20&&second===27)a.gateBall=gateHits(a.fx,a.target)
       if(first===9&&second===10)a.ruling=rulingEggs(a.fx)
@@ -184,6 +214,14 @@ function locateMoves({before,after,actions},twist){
       }
     }
     if(a.type==='cast'&&a.fx[0].moveId===8)a.dragon=dragonHits(a.fx,a.uid)
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===40))
+      a.boundary=boundaryEvents(a.fx,a.uid)
+    if(a.type==='cue'&&after.turns.some(([uid,kind,id])=>uid===a.uid&&kind==='cue'&&id===41))
+      a.pearCheer=cheerTeam(a.fx,a.uid,before.units)
+    if(a.type==='cast'&&a.fx[0].moveId===41){
+      a.pear=pearCast(a.fx,before.units.find(u=>u.uid===a.uid)??after.units.find(u=>u.uid===a.uid))
+    }
+    if(a.type==='cast'&&a.fx[0].moveId===40)a.kettle=kettleHits(a.fx,a.uid)
     if(a.type==='cast'&&a.fx[0].moveId===11&&after.units.some(u=>u.uid===a.uid&&u.id===11&&u.boss==null))
       a.pecks=peckHits(a.fx,a.uid)
     if(a.type==='cast'&&a.fx[0].moveId===20)a.tigerPass=true
@@ -195,6 +233,7 @@ function locateMoves({before,after,actions},twist){
     if(a.dub==='knock')a.market='tap'
     a.jump=a.type==='cast'&&a.fx.some(e=>e.type==='slash'&&e.source===a.uid)
     if(a.jump&&a.fx[0].moveId===23)a.filmCuts=filmCuts(a.fx,a.uid)
+    if(a.jump&&a.fx[0].moveId===37)a.cat=catCuts(a.fx,a.uid)
     if(a.jump&&a.fx[0].moveId===16&&a.fx.filter(e=>e.type==='slash'&&e.source===a.uid).length===1)
       a.dash=dashHit(a.fx,a.uid)
     for(let j=a.fx.length-1;j>=0;j--){
@@ -236,7 +275,13 @@ export function createLiveScore(previous,current){
   const frame={beat:after.beat,before,after,fx:open||play?after.fx:[],turns:play?after.turns:[],
     actions:open?opening(before,after):play?actionsOf(after):[],still:!open&&!play}
   if(play){
+    frame.sleeping=sleepCarry(before,after)
+    frame.sleepPreview=current.id==='showcase'
     locateMoves(frame,current.rival.twist)
+    frame.upperPreview=current.id==='showcase'&&frame.actions.some(a=>a.upper)
+    frame.fistPreview=current.id==='showcase'&&frame.actions.some(a=>a.fistPair)
+    frame.cheerPreview=current.id==='showcase'&&frame.actions.some(a=>a.pearCheer)
+    frame.overloadPreview=current.id==='showcase'&&frame.actions.some(a=>a.type==='cast'&&a.fx[0]?.moveId===30)
     const returns=guardReturns(after,current.guardMembers??guardRoster(before,current.leader))
     for(const a of frame.actions)if(a.type==='attack'&&returns.has(a.fx[0]))a.guardReturn=true
   }

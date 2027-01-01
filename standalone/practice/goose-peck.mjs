@@ -1,4 +1,4 @@
-import {wingPaths} from './alley.mjs'
+import {wingPaths,gooseFlash} from './alley.mjs'
 
 // 每次实际啄击取一条主伤害，反伤和被动触发不会生成额外的攻击目标。
 export function peckHits(events,uid){
@@ -47,8 +47,9 @@ export function peckShake(age){
 }
 
 let wings,patches
-export function gooseBody(c,image,spread,proud){
+export function gooseBody(c,image,spread,proud,tier=1){
   wings??=wingPaths()
+  const cuts=tier>1?wingPaths(tier):wings
   patches??=[
     ['#fff0dd',new Path2D('M238 338 Q268 298 294 316 L292 348 L253 352Z')],
     ['#fff8ee',new Path2D('M230 274 L259 262 L301 319 Q278 307 236 348Z')],
@@ -64,18 +65,18 @@ export function gooseBody(c,image,spread,proud){
     if(s<0){c.translate(360,0);c.scale(-1,1)}
     c.strokeStyle='#241219';c.lineWidth=4
     for(const [color,patch] of patches){
-      c.fillStyle=color;c.fill(patch);c.stroke(patch)
+      c.fillStyle=color==='#c71429'&&tier>1?(tier===2?'#201e25':'#501287'):color;c.fill(patch);c.stroke(patch)
     }
     c.restore()
   }
   c.save()
-  c.beginPath();c.rect(0,182,352,250);c.clip()
+  c.beginPath();c.rect(0,tier>1?160:182,352,272);c.clip()
   const torso=new Path2D()
   torso.rect(0,0,352,432)
-  for(const path of wings)torso.addPath(path)
+  for(const path of cuts)torso.addPath(path)
   c.clip(torso,'evenodd');copy()
   c.restore()
-  for(const [i,path] of wings.entries()){
+  for(const [i,path] of cuts.entries()){
     const x=i?246:113
     c.save()
     c.translate(x,225)
@@ -120,7 +121,7 @@ function accents(c,x,y,age,heal,dir){
   c.restore()
 }
 
-export function peckScene(c,image,foot,z,hits,t,finish,side){
+export function peckScene(c,image,foot,z,hits,t,finish,side,tier=1){
   if(!image?.naturalWidth||!z||!hits.length)return
   const pose=peckPose(hits.map(h=>h.end),t,finish)
   const {reach,open,twist,spread,proud}=pose
@@ -136,7 +137,8 @@ export function peckScene(c,image,foot,z,hits,t,finish,side){
   const neckX=bx+26*Math.sin(turn),neckY=by-26*Math.cos(turn)
   c.save()
   c.translate(foot.x,foot.y);c.scale(z/432,z/432)
-  gooseBody(c,image,spread,proud)
+  for(const s of [-1,1])gooseFlash(c,tier,s*158,-208,108*spread*(1-.5*reach),-s,t)
+  gooseBody(c,image,spread,proud,tier)
   c.lineCap='round'
   c.beginPath();c.moveTo(4,-221-14*proud)
   c.bezierCurveTo(4,-252-76*reach,neckX-dir*reach*89,neckY-24*reach,neckX,neckY)
@@ -145,13 +147,18 @@ export function peckScene(c,image,foot,z,hits,t,finish,side){
   }
   c.save()
   c.translate(bx,by);c.rotate(turn);c.translate(-179,-146)
-  c.drawImage(image,0,0,352,146,0,0,352,146)
+  // 新球衣的喙线在设计图第 130 行，单独裁下下喙以便随啄击张口。
+  const sx=tier>1?image.naturalWidth/352:1,sy=tier>1?image.naturalHeight/432:1
+  const jaw=tier>1?130:146
+  c.drawImage(image,0,0,352*sx,jaw*sy,0,146-jaw,352,jaw)
   c.fillStyle='#521621';c.beginPath();c.ellipse(179,146+8*open,24,3+12*open,0,0,Math.PI*2);c.fill()
-  c.drawImage(image,149,146,60,10,149,146+18*open,60,10)
+  c.drawImage(image,149*sx,jaw*sy,60*sx,10*sy,149,146+18*open,60,10)
   c.restore()
   for(const [i,h] of hits.entries()){
     const p=contacts[i]
-    accents(c,p.x,p.y,t-h.end,h.heals.length,p.dir)
+    const age=t-h.end
+    if(age>=0&&age<.205)gooseFlash(c,tier,p.x,p.y,184*Math.sin(Math.PI*age/.205),p.dir,age)
+    accents(c,p.x,p.y,age,h.heals.length,p.dir)
   }
   c.restore()
 }

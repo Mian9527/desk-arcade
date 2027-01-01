@@ -290,7 +290,7 @@ function freeze(f,a,b,n){
   effect(f,'stun',a,b)
 }
 
-function hurt(f,a,b,raw,type='hit') {
+function hurt(f,a,b,raw,type='hit',overload=false) {
   if(!alive(b))return
   const bonus=a.side?0:(f.beat<=4?num(f,'early')*.5:f.beat>=10?num(f,'late')*.65:0)
   const intense=1+Math.max(0,f.beat-22)*.16+bonus
@@ -312,6 +312,7 @@ function hurt(f,a,b,raw,type='hit') {
   b.taken+=loss
   gain(b,8)
   effect(f,type,a,b,loss,loss?'':'挡')
+  if(overload)f.fx.at(-1).overload=true
   if(blocked)f.fx.at(-1).blocked=blocked
   const rage=f.rage?.[a.side]>=f.beat&&starter(a,'背带')
   const drain=(a.mods.drain||0)+(rage?35:0)
@@ -320,7 +321,7 @@ function hurt(f,a,b,raw,type='hit') {
   if(direct&&thorns&&alive(a))hurt(f,b,a,damage*thorns/100,'reflect')
   if(b.overload&&!b.shield){
     b.overload=false
-    if(alive(a))hurt(f,b,a,b.atk*4,'reflect')
+    if(alive(a))hurt(f,b,a,b.atk*4,'reflect',true)
   }
   if(loss&&b.hp*2<=b.max&&f.bonds[b.side].背带>=8&&!f.rage?.[b.side]&&starter(b,'背带'))snap(f,b)
   if(!alive(b)&&b.mods.revive&&!b.revived){
@@ -526,10 +527,14 @@ function castEffects(f,u,t,factor,moveId,strike) {
       strike(f,u,v,2.5*atk+v.max*.12,'wave');break
     }
     case 30: yell(8,2);shield(f,u,u,u.max*.35);u.overload=true;break
-    case 31:
+    case 31:{
+      const chicks=friends.filter(v=>v.chick&&distance(v.pos,u.pos)<=2)
+      const guest=v=>({uid:v.uid,pos:v.pos})
+      f.fx.at(-1).lunch={guest:guest(weak),chicks:chicks.map(guest)}
       heal(f,u,weak,2.4*atk)
-      for(const v of friends)if(v.chick&&distance(v.pos,u.pos)<=2)v.atk=Math.round(v.atk*1.25)
+      for(const v of chicks)v.atk=Math.round(v.atk*1.25)
       break
+    }
     case 32: {
       hit(t,1.8,'clock')
       const v=strongest(other)

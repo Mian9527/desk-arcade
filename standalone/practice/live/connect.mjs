@@ -12,7 +12,7 @@ import {bandPings} from '../band-stage.mjs'
 import {taps,biteAt} from '../melon-shot.mjs'
 import {replyDelay,pitchCues} from '../sing-shot.mjs'
 import {accent} from '../commentary.mjs'
-import {boardAt} from '../keep-take.mjs'
+import {boardAt,ngHit,ngSnap,ngEvents} from '../keep-take.mjs'
 import {claps,bloomAt} from '../peony-stage.mjs'
 import {loadPrint} from './prints.mjs'
 
@@ -210,6 +210,12 @@ function playFrame(sound,clip,{sheet,time},previous,speed=clip.options.speed??1)
       const at=a.start+u*(a.impact-a.start)
       if((a.cutAt==null||at<a.cutAt)&&crossed(at))sound(key,false)
     }
+    if(a.type==='cast'&&a.moveId===32){
+      const {hit,gift}=ngEvents(a.fx,a.uid)
+      if(crossed(a.start+ngSnap/ngHit*(a.impact-a.start)))sound('slateSnap',false)
+      if(hit&&crossed(a.impact))sound('stampEgg',false)
+      if(gift&&crossed(a.impact))sound('filmWind',false)
+    }
     if(a.keepTake){
       if(crossed(a.start+boardAt/bloomAt*(a.impact-a.start)))sound('slateSnap',false)
       if(crossed(a.release))sound('filmWind',false)
@@ -284,6 +290,7 @@ function playFrame(sound,clip,{sheet,time},previous,speed=clip.options.speed??1)
         if(crossed(a.start+start*span))sound(key,false,null,1000*span*(end-start)/speed)
       }
     }
+    if(a.upper?.hit&&crossed(a.impact))sound('uppercut',false)
     if(a.boxing){
       if(crossed(a.start+.083))sound('ringBell',false)
       for(const h of a.boxing)if(crossed(a.at[h.i]))sound(['jab','hook','uppercut'][h.index],false)

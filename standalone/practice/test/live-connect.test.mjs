@@ -257,6 +257,19 @@ test('一夫当关碰拳、怒吼、踏地依次各响一次，静音时不发�
   }
 })
 
+test('重拍一条只响一次打板、砸章和胶片回卷，静音不响',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  const {before,after}=sample(32)
+  for(const mute of [false,true]){
+    const {live,host,advance,sounds}=runtime()
+    await live.show(host(),before,after,{mute})
+    for(let i=0;i<32;i++)advance(50)
+    const cues=sounds.map(([key])=>key).filter(k=>['slateSnap','stampEgg','filmWind'].includes(k))
+    assert.deepEqual(cues,mute?[]:['slateSnap','stampEgg','filmWind'])
+    live.hide()
+  }
+})
+
 test('这条保了喊话、打板、倒带各一次，静音不触发',async()=>{
   const {sample}=await import('../showcase.mjs')
   const {before,after}=sample(19,'duet',21)

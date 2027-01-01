@@ -1,5 +1,6 @@
 // 两种棋盘都按原日志顺序点火，同一个目标的第二次 burst 才是碰撞。
 export const snapAt=.27
+import {dragonWake} from './dragon-fist.mjs'
 export function blastBeats(events,uid){
   const seen=new Set(),beats=[]
   for(const [i,e] of events.entries()){
@@ -48,7 +49,8 @@ function caption(c,value,size,fill){
   c.lineWidth=size*.12;c.strokeText(value,0,0)
   c.fillStyle=fill;c.fillText(value,0,0)
 }
-function seal(c,q,radius){
+function seal(c,q,radius,tier){
+  const accent=tier===3?'#04ecc5':tier===2?'#ff4321':gold
   const show=ease((q-.23)/.12)*(1-ease((q-.51)/.23))
   if(!show)return
   c.save();c.scale(1,.51);c.globalAlpha*=show
@@ -57,14 +59,14 @@ function seal(c,q,radius){
     c.save();c.globalAlpha*=.88*(1-wave)
     for(const k of [1,.93]){
       c.beginPath();c.arc(0,0,.53+wave*radius*k,0,tau)
-      c.strokeStyle=k===1?white:gold;c.lineWidth=k===1?.036:.075;c.stroke()
+      c.strokeStyle=k===1?white:accent;c.lineWidth=k===1?.036:.075;c.stroke()
     }
     c.restore()
   }
   c.rotate(.8*q);c.scale(.69*show,.69*show)
   for(const r of [.66,1.06,1.13]){
     c.beginPath();c.arc(0,0,r,0,tau)
-    c.lineWidth=.043;c.strokeStyle=r===1.13?gold:white;c.stroke()
+    c.lineWidth=.043;c.strokeStyle=r===1.13?accent:white;c.stroke()
   }
   // 乾、兑、离、震、坤、艮、坎、巽。由内向外读取三爻。
   for(const trigram of [7,3,5,1,0,4,2,6]){
@@ -120,7 +122,7 @@ function hands(c,q){
     c.restore()
   }
 }
-function cloud(c,t,crash){
+function cloud(c,t,crash,tier){
   if(t<0||t>=1)return
   c.save()
   const pop=ease(t/.19),fade=1-ease((t-.39)/.61)
@@ -137,7 +139,8 @@ function cloud(c,t,crash){
   c.translate(0,-.115-.13*t)
   c.scale(pop,pop*.79)
   c.save();c.rotate(.17)
-  star(c,13,.58,.273,'#ff590c',ink,.026)
+  if(tier===3)star(c,8,.78,.41,'#007672',gold,.034)
+  star(c,13,.58,.273,tier===3?'#20ffe1':tier===2?'#e71b27':'#ff590c',ink,.026)
   star(c,13,.5,.19,gold,white,.014)
   c.restore()
   for(let i=0;i<7;i++){
@@ -154,12 +157,12 @@ function cloud(c,t,crash){
   c.restore()
 }
 
-export function blastScene(c,{q,foot,z,beats,actor=true,width,faces=[]}){
+export function blastScene(c,{q,foot,z,beats,actor=true,width,faces=[],star:tier=1}){
   if(q<=0||q>=1||!foot||!z)return
   c.save();c.lineJoin='round';c.lineCap='round'
   c.save();c.translate(foot.x,foot.y);c.scale(z,z)
   const radius=beats.reduce((r,h)=>Math.max(r,Math.hypot(h.p.x-foot.x,2*(h.p.y-foot.y))/z),1)
-  seal(c,q,radius)
+  seal(c,q,radius,tier)
   if(actor)hands(c,q)
   c.restore()
   if(q>.115&&q<.45){
@@ -183,7 +186,11 @@ export function blastScene(c,{q,foot,z,beats,actor=true,width,faces=[]}){
       if(Math.abs(x)>.96||Math.abs(y+.16)>.91)continue
       c.beginPath();c.rect(-2,-2,4,4);c.moveTo(x+.29,y);c.ellipse(x,y,.29,.224,0,0,tau);c.clip('evenodd')
     }
-    cloud(c,age/(h.crash?.206:.15),h.crash)
+    const u=age/(h.crash?.206:.15)
+    if(u<1&&tier>1)for(const side of [-1,1]){
+      dragonWake(c,tier,side*.09,-.12,.72*Math.sin(Math.PI*u),Math.PI/2+side*.91,u)
+    }
+    cloud(c,u,h.crash,tier)
     c.restore()
     if(h.stun&&h.head){
       c.translate((h.head.x-h.p.x)/z,(h.head.y-h.p.y)/z)

@@ -22,7 +22,50 @@ function oval(c,x,y,w,h,color,line=0){
   c.fillStyle=color;c.fill()
   if(line){c.lineWidth=line;c.strokeStyle=ink;c.stroke()}
 }
-export function whole(c,x,y,r,angle){
+// 瓜上的扎巾和叶冠随果实转动，撞击时按原命中时刻散开。
+function crest(c,star){
+  if(star<2)return
+  c.save();c.lineJoin='round'
+  const shape=(points,fill)=>{
+    c.beginPath()
+    for(const [x,y] of points)c.lineTo(x,y)
+    c.closePath();c.strokeStyle=ink;c.lineWidth=6;c.stroke();c.fillStyle=fill;c.fill()
+  }
+  if(star===2){
+    shape([[-69,-48],[0,-60],[70,-48],[83,-17],[0,-26],[-79,-17]],'#f03232')
+    shape([[-71,-38],[-116,-64],[-105,-34],[-127,-13],[-78,-20]],'#ff514c')
+    for(const x of [-26,0,26])shape([[x,-54],[x+10,-43],[x,-31],[x-10,-43]],'#fffbcb')
+  }else{
+    shape([[-58,-56],[-78,-104],[-36,-80],[-29,-113],[0,-87],[29,-113],[36,-80],[78,-104],[58,-56],[0,-44]],'#ffc227')
+    shape([[0,-128],[25,-83],[0,-49],[-25,-83]],'#ff4a32')
+    oval(c,0,-81,7,12,ink)
+    c.beginPath();c.arc(0,0,79,.18,Math.PI-.18)
+    c.strokeStyle=gold;c.lineWidth=8;c.stroke()
+  }
+  c.restore()
+}
+export function melonBurst(c,star,x,y,r,u){
+  if(!(star>1&&u>=0&&u<1))return
+  c.save();c.translate(x,y);c.scale(r,r);c.globalAlpha*=1-u
+  const count=star===3?8:5
+  for(let i=0;i<count;i++){
+    c.rotate(tau/count)
+    c.save();c.translate(.58+u*.81,0);c.rotate(.45+u*2)
+    if(star===3){
+      c.beginPath();c.moveTo(-.23,0);c.quadraticCurveTo(0,-.27,.28,0);c.quadraticCurveTo(0,.23,-.23,0)
+      c.fillStyle=i%2?'#ffe44e':'#83ec37';c.fill()
+      c.strokeStyle='#6c490e';c.lineWidth=.032;c.stroke()
+      c.fillStyle='#bb3b15';c.fillRect(-.12,-.017,.26,.034)
+    }else{
+      c.fillStyle='#ff304a';c.fillRect(-.17,-.07,.34,.14)
+      c.fillStyle='#fffbd7';c.fillRect(-.054,-.055,.108,.11)
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+export function whole(c,x,y,r,angle,star=1){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(r/80,r/80)
   oval(c,0,0,83,77,'#98d538',6)
   c.save();c.clip()
@@ -42,13 +85,15 @@ export function whole(c,x,y,r,angle){
   c.restore()
   c.beginPath();c.moveTo(0,-75);c.quadraticCurveTo(-8,-101,19,-90)
   c.lineWidth=9;c.strokeStyle=ink;c.stroke();c.lineWidth=4;c.strokeStyle='#76bf2e';c.stroke()
+  crest(c,star)
   c.restore()
 }
-function arm(c,k,x,y){
+function arm(c,k,x,y,star){
   const sx=k*76,sy=-194
   c.beginPath();c.moveTo(sx,sy)
   c.quadraticCurveTo(k*167,(sy+y)*.5+55,x,y)
-  for(const [width,col] of [[61,ink],[49,'#283362'],[29,'#465583']]){
+  const colors=star===2?['#991531','#ec3341']:star===3?['#ffbf22','#006e51']:['#283362','#465583']
+  for(const [width,col] of [[61,ink],[49,colors[0]],[29,colors[1]]]){
     c.lineWidth=width;c.strokeStyle=col;c.stroke()
   }
 }
@@ -62,7 +107,7 @@ function glove(c,x,y,k){
   }
   c.restore()
 }
-export function melonActor(c,img,q,dir,clear=true){
+export function melonActor(c,img,q,dir,clear=true,star=1){
   if(clear)c.clearRect(0,0,800,720)
   c.save();c.translate(400,680);c.scale(dir,1);c.lineCap='round';c.lineJoin='round'
   const {x,y,raise,tap,back,nod,lean}=melonPose(q)
@@ -73,10 +118,10 @@ export function melonActor(c,img,q,dir,clear=true){
     c.translate(0,-232);c.rotate(.06*nod);c.scale(1,1-.12*nod);c.translate(0,232)
     art();c.restore();return
   }
-  c.save();c.beginPath();c.rect(-160,-113,320,119);c.clip();art();c.restore()
+  c.save();c.beginPath();c.rect(-160,star===3?-132:-113,320,138);c.clip();art();c.restore()
   c.save();c.rotate(lean*.35)
   // 保留原画鞋、背带裤与头部，瓜瓣挡住的右脸用对应的左脸补齐。
-  c.beginPath();c.rect(-66,-234,132,131);c.clip();art()
+  c.beginPath();c.rect(-66,star>1?-247:-234,132,144);c.clip();art()
   c.restore()
   // 敲瓜的手从左脸外侧绕到瓜底，接稳后再双手送出。
   const reach=ease((q-.43)/.14),grip=ease((raise-.72)/.28)
@@ -84,11 +129,11 @@ export function melonActor(c,img,q,dir,clear=true){
   const ly=mix(y-8,y+34,reach)
   const left=[mix(lx,-121,ease(back*2.4)),mix(ly,-149,ease((back-.32)/.68))]
   const right=[mix(x+47+25*raise,124,back),mix(y+66-32*raise,-187,back)]
-  arm(c,1,...right)
-  if(reach>.98)arm(c,-1,...left)
-  melonHead(c,art,lean,Math.sin(Math.PI*ease((q-.38)/.23)))
-  if(reach<=.98)arm(c,-1,...left)
-  if(q<1)whole(c,x,y,80,-.16+.18*tap+.43*raise)
+  arm(c,1,...right,star)
+  if(reach>.98)arm(c,-1,...left,star)
+  melonHead(c,art,lean,Math.sin(Math.PI*ease((q-.38)/.23)),star)
+  if(reach<=.98)arm(c,-1,...left,star)
+  if(q<1)whole(c,x,y,80,-.16+.18*tap+.43*raise,star)
   glove(c,...left,-1);glove(c,...right,1)
   if(tap>.2){
     c.globalAlpha=tap;c.strokeStyle=gold;c.lineWidth=7
@@ -100,7 +145,13 @@ export function melonActor(c,img,q,dir,clear=true){
   c.restore()
 }
 
-function melonHead(c,art,lean,squint){
+function melonHead(c,art,lean,squint,star){
+  if(star>1){
+    c.save();c.rotate(lean);c.translate(0,-242);c.scale(1,1-.085*squint);c.translate(0,242)
+    c.save();c.beginPath();c.rect(-160,-424,320,130);c.rect(-100,-295,131,45);c.rect(-54,-251,85,11);c.clip();art();c.restore()
+    c.scale(-1,1);c.beginPath();c.rect(-100,-295,70,44);c.rect(-54,-252,24,11);c.clip();art();c.restore()
+    return
+  }
   c.save();c.rotate(lean)
   c.translate(0,-230);c.scale(1,1-.085*squint);c.translate(0,230)
   c.beginPath();c.rect(-160,-425,320,131);c.rect(-119,-296,200,59);c.rect(-67,-245,133,20);c.clip();art()
@@ -118,20 +169,20 @@ export function weighPose(q){
   return {x,y,press,load,lift,slap,returning}
 }
 
-export function weighActor(c,img,q,dir,clear=true){
+export function weighActor(c,img,q,dir,clear=true,star=1){
   if(clear)c.clearRect(0,0,800,720)
   c.save();c.translate(400,680);c.scale(dir,1)
   const art=()=>c.drawImage(img,-160,-424,320,424)
   if(q<.02||q>=1.9){art();c.restore();return}
   const {x,y,load,lift,slap,press,returning}=weighPose(q)
   c.lineJoin='round';c.lineCap='round'
-  c.save();c.beginPath();c.rect(-160,-113,320,119);c.rect(-66,-234,132,131);c.clip();art();c.restore()
+  c.save();c.beginPath();c.rect(-160,star===3?-132:-113,320,138);c.rect(-66,star>1?-247:-234,132,144);c.clip();art();c.restore()
   const lean=.07*load-.19*lift+.32*slap-.20*returning
   const handX=mix(mix(x-68,121,ease((q-.24)/.12)),119,returning)
   const handY=mix(y+31,-167,ease((q-.24)/.12))-128*lift+149*slap+12*press-25*returning
-  arm(c,-1,-118,-170)
-  melonHead(c,art,lean,.7*lift*(1-returning))
-  arm(c,1,handX,handY)
+  arm(c,-1,-118,-170,star)
+  melonHead(c,art,lean,.7*lift*(1-returning),star)
+  arm(c,1,handX,handY,star)
   glove(c,-118,-170,-1)
   glove(c,handX,handY,1)
   c.restore()
@@ -160,16 +211,18 @@ export function melonRig(T,model,image,assets){
     print.visible=rim.visible=!active
     layer.visible=active
     if(active){
-      if(weigh)weighActor(ctx,image,q,dir)
-      else if(rolls)shareActor(ctx,image,q,dir,rolls)
-      else melonActor(ctx,image,q,dir)
+      const star=model.userData.printTier
+      if(weigh)weighActor(ctx,image,q,dir,true,star)
+      else if(rolls)shareActor(ctx,image,q,dir,rolls,true,star)
+      else melonActor(ctx,image,q,dir,true,star)
       map.needsUpdate=true
     }
   }
 }
 
-export function split(c,u){
+export function split(c,u,star=1){
   c.save();c.globalAlpha*=1-ease((u-.58)/.32)
+  melonBurst(c,star,0,0,167,u)
   for(let i=0;i<13;i++){
     const angle=i*2.4,d=(64+19*(i%5))*Math.sqrt(u)
     c.save();c.rotate(angle)
@@ -199,7 +252,7 @@ export function melonFlight(out,actor,target,u,side){
   out.y+=.37*u+4*u*(1-u)*.67
   return out
 }
-export function melonScene(c,q,foot,to,z,dir,flight){
+export function melonScene(c,q,foot,to,z,dir,flight,star=1){
   if(!foot||q<=0||q>=3)return
   c.save();c.translate(foot.x,foot.y);c.scale(z/424,z/424)
   c.lineJoin='round';c.lineCap='round'
@@ -217,9 +270,9 @@ export function melonScene(c,q,foot,to,z,dir,flight){
       const u=q-1,p=melonPose(1)
       const x=mix(dir*p.x,dx,u),y=mix(p.y,dy,u)-4*u*(1-u)*166
       whole(c,flight?(flight.x-foot.x)*424/z:x,flight?(flight.y-foot.y)*424/z:y,
-        80+18*Math.sin(Math.PI*u),dir*(.27+tau*u))
+        80+18*Math.sin(Math.PI*u),dir*(.27+tau*u),star)
     }else{
-      c.translate(dx,dy);split(c,q-2)
+      c.translate(dx,dy);split(c,q-2,star)
     }
   }
   c.restore()
@@ -247,9 +300,9 @@ export function shareImpacts(events){
   return shareRolls(events).flatMap(r=>[r.event,...r.allies].map(event=>({event,end:r.hit,damage:event.n})))
 }
 export const biteAt=.907
-function wedge(c,x,y,r,angle,bitten=false){
+function wedge(c,x,y,r,angle,bitten=false,star=1){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(r/80,r/80)
-  for(const [radius,col] of [[83,ink],[78,'#228f47'],[68,'#ecffa0'],[60,'#ff3047']]){
+  for(const [radius,col] of [[83,ink],[78,star===3?'#ffc531':star===2?'#e43043':'#228f47'],[68,'#ecffa0'],[60,'#ff3047']]){
     c.beginPath();c.arc(0,0,radius,0,Math.PI)
     if(bitten)c.arc(0,0,28,Math.PI,0,true)
     c.closePath();c.fillStyle=col;c.fill()
@@ -266,22 +319,22 @@ function servingPose(q,rolls){
   return {x,y,tap,lower,push,rise,bite}
 }
 
-export function shareActor(c,img,q,dir,rolls,clear=true){
+export function shareActor(c,img,q,dir,rolls,clear=true,star=1){
   if(clear)c.clearRect(0,0,800,720)
   c.save();c.translate(400,680);c.scale(dir,1);c.lineCap='round';c.lineJoin='round'
   const {x,y,tap,lower,push,rise,bite}=servingPose(q,rolls)
   const art=()=>c.drawImage(img,-160,-424,320,424)
   const bend=lower*(1-rise),lean=.133*bend+.055*push-.045*bite
-  c.save();c.beginPath();c.rect(-160,-113,320,119);c.clip();art();c.restore()
-  c.save();c.rotate(lean*.35);c.beginPath();c.rect(-66,-234,132,131);c.clip();art();c.restore()
+  c.save();c.beginPath();c.rect(-160,star===3?-132:-113,320,138);c.clip();art();c.restore()
+  c.save();c.rotate(lean*.35);c.beginPath();c.rect(-66,star>1?-247:-234,132,144);c.clip();art();c.restore()
   const left=[mix(6+51*tap,-198,lower)+90*rise,mix(-209,-162,lower)-87*bend]
   const right=[mix(171-78*lower+45*push,121-112*bite,rise),mix(-153,-88,lower)-97*rise-40*bite]
-  arm(c,1,...right)
-  if(lower>.89)arm(c,-1,...left)
-  melonHead(c,art,lean,1.1*tap+.68*bite)
-  if(lower<=.89)arm(c,-1,...left)
-  if(q<.39)whole(c,x,y,74-18*lower,-.23+lower*2.2)
-  if(rise>0)wedge(c,right[0]-6,right[1]-57,79*rise,-.31*(1-bite),q>=biteAt)
+  arm(c,1,...right,star)
+  if(lower>.89)arm(c,-1,...left,star)
+  melonHead(c,art,lean,1.1*tap+.68*bite,star)
+  if(lower<=.89)arm(c,-1,...left,star)
+  if(q<.39)whole(c,x,y,74-18*lower,-.23+lower*2.2,star)
+  if(rise>0)wedge(c,right[0]-6,right[1]-57,79*rise,-.31*(1-bite),q>=biteAt,star)
   glove(c,...left,-1);glove(c,...right,1)
   if(q>=biteAt){
     const v=(q-biteAt)/.08
@@ -303,7 +356,7 @@ function peel(c,x,y,u,z){
   }
   c.restore()
 }
-export function shareScene(c,q,foot,z,dir,rolls,point,actor=true){
+export function shareScene(c,q,foot,z,dir,rolls,point,actor=true,star=1){
   if(!foot||!z||q<=0||q>=1)return
   c.save()
   c.lineCap='round';c.lineJoin='round';c.textAlign='center';c.textBaseline='middle'
@@ -329,18 +382,19 @@ export function shareScene(c,q,foot,z,dir,rolls,point,actor=true){
       const x=mix(lane-dir*z*(queue*.29+(1-span)*.35),target.x,u)
       const y=mix(base+z*.22*Math.min(queue,1),target.y,u)
       oval(c,x,y+.112*z,z*.15*span,z*.04*span,'#11193488')
-      whole(c,x,y,.132*z*span,dir*(span*2+u*9))
+      whole(c,x,y,.132*z*span,dir*(span*2+u*9),star)
       continue
     }
+    melonBurst(c,star,target.x,target.y,z*.26,age/.15)
     if(age<.15)peel(c,target.x,target.y,age/.15,z)
     if(!r.down||age>=.19)continue
     const u=age/.19,home={x:foot.x-dir*z*(.52+i*.18),y:foot.y-.28*z}
-    c.save();c.translate(home.x,home.y);c.scale(z/510,z/510);split(c,u);c.restore()
+    c.save();c.translate(home.x,home.y);c.scale(z/510,z/510);split(c,u,star);c.restore()
     for(const e of r.allies){
       const to=point(e.to,.36)
       if(!to)continue
       const v=ease((u-.08)/.87)
-      wedge(c,mix(home.x,to.x,v),mix(home.y,to.y,v)-z*.13*Math.sin(Math.PI*v),.141*z*(1-ease((u-.83)/.17)),dir*(v-.5)*1.4)
+      wedge(c,mix(home.x,to.x,v),mix(home.y,to.y,v)-z*.13*Math.sin(Math.PI*v),.141*z*(1-ease((u-.83)/.17)),dir*(v-.5)*1.4,false,star)
     }
   }
   c.restore()
