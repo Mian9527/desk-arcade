@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#062438">
+<title>珊瑚潮汐</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/hall-return.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="reef">
+<header><a id="hall" href="/" class="hallReturn">‹ 返回街机厅</a><button class="btn" id="back" hidden>‹ 返回上一级</button>
+<nav><button id="help">玩法</button><button id="sound">音效开</button><button id="pause" hidden>暂停</button></nav></header>
+<main>
+<section id="home">
+<img class="cover" src="/art/reef-cover.webp" alt="游过珊瑚丛的小海龟">
+<div class="menu">
+<p class="eyebrow">原创策略　/　单人</p>
+<h1>珊瑚潮汐</h1>
+<p class="tagline">让珊瑚顺流繁衍，让海草为新礁遮住烈日。</p>
+<div id="levels" class="seg" role="group" aria-label="选择海域"></div>
+<p id="record"></p>
+<div class="actions"><button class="primary" id="start">开始育礁</button></div>
+</div></section>
+<section id="play" hidden>
+<div class="hud panel"><strong class="gameTitle" id="name"></strong><b id="tide"></b><b class="gold" id="cash"></b></div>
+<div class="sea">
+<div id="board" role="group" aria-label="礁盘，方向键移动，回车投放"></div>
+<section class="log">
+<div id="forecast"></div>
+<div id="timeline" aria-label="各潮预报"></div>
+<div id="goal"></div>
+<div id="tools" role="group" aria-label="选择投放的生物"></div>
+<div id="hint" role="status"></div>
+<div id="report"></div>
+<div class="controls"><button class="btn" id="clear">撤回</button><button class="btn" id="preview" aria-pressed="false">预演</button><button class="primary" id="go">推进一潮</button></div>
+</section></div>
+</section></main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">珊瑚潮汐 · 玩法</h2>
+<ul>
+<li><strong>终潮调查</strong>最后一潮结束时，红色成礁达到目标格数，同时至少有一丛海草和一只清洁虾。幼苗和白化礁不算成礁。</li>
+<li><strong>每潮一次</strong>选生物再点空地，点别处改投，再点同格撤回。预演可查看潮后整片海域，点格查看变化。推进才扣经费，不投就是观望。经费用完仍可推进。</li>
+<li><strong>顺流育礁</strong>成礁沿箭头向空地播一格幼苗。新生苗下潮才生长。投放的幼苗当潮即可长大。金色光点是富养地，幼苗在富养地或上下左右有海草、成礁时长大。</li>
+<li><strong>热浪与退潮</strong>海草庇护上下左右。无庇护时，热浪伤害所有珊瑚，退潮只伤普通地上的珊瑚。四邻至少三格成礁也会争食，邻虾可化解。受伤变白，再受伤消失，安全一潮恢复成幼苗。</li>
+<li><strong>藻毯与虾</strong>紫藻抢先蔓延到四邻富养空地。清洁虾可投在藻上，清除四邻藻并阻止它们占据虾的四邻。深沟不能投放。每潮按投放后的局面同时演化。</li>
+<li><strong>计分</strong>成礁每格 100 分，幼苗 20 分，剩余经费每点 10 分，达标加 300 分。各海域只保留本机最高通关分。</li>
+<li><strong>键盘</strong>数字 1、2、3 选择生物，方向键移格，回车投放，P 预演，N 推进，Esc 暂停。</li>
+</ul>
+<button class="primary close" id="guideClose">知道了</button></dialog>
+<dialog id="sheet" aria-labelledby="heading"><h2 id="heading"></h2><p id="summary"></p>
+<div class="col"><button class="primary" id="resume">继续育礁</button><button class="btn" id="again">再来一局</button><button class="btn" id="menu">返回菜单</button></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>
