@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>风筝解线师</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="rigging">
+<header>
+<a class="hallReturn" id="back" href="/">‹ 返回街机厅</a>
+<nav><button id="guideBtn">玩法</button><button id="sound">音效开</button></nav>
+</header>
+<main>
+<section id="home">
+<img class="cover" src="/art/rigging-cover.webp" alt="春日山坡上的风筝与交错的线">
+<div class="menu">
+<p class="eyebrow">原创馆 · 单人解谜</p>
+<h1>风筝解线师</h1>
+<p class="tagline">移一移线轴，让每一根风筝线都自在舒展。</p>
+<div id="chapters" class="seg"><button>初风</button><button>林梢</button><button>高空</button></div>
+<div class="row" id="levels"></div>
+<p id="best"></p>
+<div class="actions"><button id="start" class="primary">开始解线</button></div>
+</div>
+</section>
+<section id="play" hidden>
+<div class="hud panel"><h2 class="windTitle" id="name"></h2><div id="stats" aria-live="polite"></div><button class="btn" id="pause">暂停</button></div>
+<div id="sky" role="group" aria-label="风筝线场，方向键切换，回车选择">
+<svg viewBox="0 0 600 440" aria-hidden="true">
+<defs>
+<radialGradient id="leaf" cx=".3" cy=".2" r=".85"><stop stop-color="#b9d85a"/><stop offset=".6" stop-color="#4b994d"/><stop offset="1" stop-color="#206551"/></radialGradient>
+<g id="knot"><circle r="11" fill="#c02939" stroke="#fff3cc" stroke-width="2"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="white" stroke-width="3" stroke-linecap="round"/></g>
+</defs>
+<g id="net"></g><path id="ghost" fill="none" stroke-width="4" stroke-dasharray="7 4"/>
+</svg>
+<div id="pins"></div>
+</div>
+<div id="tools"><p id="note" role="status"></p>
+<div class="row"><button id="undo">撤销</button><button id="hint">提示</button><button id="reset">重开</button></div>
+</div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">风筝解线师 · 玩法</h2>
+<h3>让风筝起飞</h3><p>红叉标出相交的两根线。移动带数字的线轴，消除全部交叉就能放飞。连在同一根柱上的线可以在柱心相会。</p>
+<h3>选轴，改挂</h3><p>拖动线轴，或先点线轴再点空钩。铜色纸鸢钉固定不动。绿色空圈可以挂，灰叉表示不可挂。第一关把右上的 1 号轴移到下方空圈。</p>
+<p>方向键依次切换线轴，回车或空格选中，再用方向键切换可用空钩并确认。再选原轴或按 Esc 取消，Z 撤销，H 提示。暂停时可继续或重开。</p>
+<h3>穿林与限长</h3><p>同一钩只能挂一根柱。落下时线不能压住或擦过其他柱子。第 7 关起不能碰树冠，第 13 关起金色虚线还有长度上限。拖动途中可越过障碍，只看落点。</p>
+<h3>少走几步</h3><p>每次有效改挂计一步，可以暂时增加交叉。撤销退回一步，重开清零。提示先标线轴，再按一次显示推荐落点。不限时、不限步，本机保留各关最少步数，达到目标即为最优。</p>
+<button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="sheet" aria-labelledby="result"><h2 id="result"></h2><p id="summary"></p>
+<div class="row"><button id="resume" class="primary">继续</button><button id="again">重开本关</button><button id="menu">返回上一级</button></div>
+</dialog>
+</body></html>
