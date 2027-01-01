@@ -1,3 +1,4 @@
+import {printPath} from '../../live/prints.mjs'
 // 牌根位于底座底面，根节点矩阵由对战轨迹控制。向后的小倾角保留俯视时的脸部细节。
 const lean=-.17,seat=.076,lens=.025
 
@@ -519,8 +520,7 @@ export async function loadPrints(match,baseURL=import.meta.url,ImageAsset=Image)
   const ids=[...new Set(match.frames.at(-1).after.units.map(u=>u.id))]
   const urls=typeof baseURL==='string'||baseURL instanceof URL
   return new Map(await Promise.all(ids.map(async id=>{
-    const file=id===0?'../player/standee-print.png':'./prints/u'+id+'.png'
-    const src=urls?new URL(file,baseURL).href:baseURL[id]
+    const src=urls?new URL('../../'+printPath(id),baseURL).href:baseURL[id]
     if(!src)throw Error('缺少立牌画稿 '+id)
     const image=new ImageAsset()
     image.decoding='async'

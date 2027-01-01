@@ -9,6 +9,7 @@ const mime={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.js'
 
 function assetMap(){
   const files=new Map()
+  files.set('/live/prints.mjs',fs.readFileSync(path.join(__dirname,'../../live/prints.mjs')))
   for(const [url,bytes] of assets()){
     if(/^\/[a-z]+\.mjs$/.test(url)||[
       '/showcase3d/three.js','/showcase3d/THREE-LICENSE','/showcase3d/match.mjs',

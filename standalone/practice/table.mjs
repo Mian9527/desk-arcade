@@ -13,7 +13,7 @@ import { endingScene } from './challenge-ui.mjs'
 import { roomFor, refund, step, canScout, scoutCost } from './rules.mjs'
 import { bands } from './studio.mjs'
 import { dailyRank, dailyTickets } from './archive.mjs'
-import { btn, esc, face, cueIcon, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
+import { btn, esc, face, cueIcon, duetIcon, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
 
 const coins=n=>icon('coin')+n
 const bar=(n,cls='')=>`<span class="meter ${cls}"><i style="width:${Math.min(100,n)}%"></i></span>`
@@ -179,7 +179,7 @@ export function duetInfo(s){
   return '<p>开场站在相邻格（含斜角），队长优先配对，搭档不能重复。各组依次登台，搭档都在场才能发动。</p>'+
     '<div class="pairList">'+list.map(d=>`<article class="${d.pair?'linked':''}">
       ${[d.a,d.b].map(id=>`<div class="${team.some(u=>u.id===id)?'':'missing'}">${face(id)}<small>${heroes[id].name}</small></div>`).join('')}
-      <section><b>${d.name}</b><small>${d.pair?'第 '+d.pair.beat+' 拍':d.count===2?'调整站位':'缺 '+(2-d.count)+' 人'}</small>
+      <section>${duetIcon(d.id)}<b>${d.name}</b><small>${d.pair?'第 '+d.pair.beat+' 拍':d.count===2?'调整站位':'缺 '+(2-d.count)+' 人'}</small>
       <p>${d.text}</p></section></article>`).join('')+'</div>'
 }
 function synergy(s,ui) {

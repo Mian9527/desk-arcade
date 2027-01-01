@@ -7,7 +7,6 @@ import {
   traits as T,
   eightText as E,
   traitText as TT,
-  sheets,
 } from './roster.mjs'
 import { duets as D } from './duets.mjs'
 import { gear as G } from './gear.mjs'
@@ -38,9 +37,7 @@ export function skillData() {
     relations.get(key).labels.add(t)
   }
   function face(i) {
-    return [1, 3, 7, 17, 18, 37, 38, 39, 40, 41, 54].includes(i)
-      ? [img(printPath(i)), 1, 0]
-      : [img('art/' + sheets[Math.floor(i / 9)] + '.webp'), 3, i % 9]
+    return [img(printPath(i)), 1, 0]
   }
   function icon(k, i) {
     return [img('art/book-' + k + '-' + Math.floor(i / 16) + '.webp'), 4, i % 16]

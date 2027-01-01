@@ -46,6 +46,7 @@ button.iconbtn{min-width:44px;min-height:44px;width:2.5rem;padding:.38rem}
   border-radius:8px;overflow:hidden}
 /* 立牌的脸各自偏向不同位置。圆形小图也让眼睛靠中，武器与道具留在两侧。 */
 .face[data-print]{
+  --focus:50% 0%;--zoom:135%;--paper-color:#8055cf;
   background:var(--print) var(--focus)/var(--zoom) auto no-repeat,
     radial-gradient(circle,#29124459 23%,transparent 29%) 50% 50%/max(3px,2.6%) max(3px,2.6%),
     repeating-conic-gradient(from 4deg at 50% 54%,#2a0b493b 0deg .8deg,transparent 1deg 5deg),

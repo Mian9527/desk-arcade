@@ -1,3 +1,4 @@
+import { printPath } from '../live/prints.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { skillData } from '../skill-data.mjs'
@@ -11,6 +12,7 @@ import { readFileSync } from 'node:fs'
 
 test('技能图谱覆盖游戏名录、合拍双方、装备属性与离线素材', () => {
   const { nodes, edges, counts, paths } = skillData()
+  for (const {id} of heroes) assert.deepEqual(nodes['h'+id].i, [printPath(id), 1, 0])
   const files = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)))
   for (const file of [...paths, 'skill-map.mjs', 'skill-data.mjs']) assert.ok(files.includes(file), file)
   assert.deepEqual(counts.slice(0, 11), [

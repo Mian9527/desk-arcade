@@ -298,6 +298,7 @@ button.purchase.dragging{cursor:grabbing;outline:3px solid var(--lime)}
 .pairList article{display:grid;align-items:center;grid-template-columns:4rem 4rem 1fr;gap:.55rem;
   padding:.51rem .62rem;background:#190d24;border:1px solid #66487d;border-radius:.62rem}
 .pairList .face{width:100%}
+.pairList .bookSprite{float:left;width:2.5rem;margin:0 .5rem .2rem 0;border-radius:.4rem}
 .pairList .missing .face{opacity:.57;filter:saturate(.48)}
 .pairList .linked{border-color:var(--gold);background:#43274f}
 .pairList .linked b{color:var(--lime)}

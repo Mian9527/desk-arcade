@@ -41,7 +41,7 @@ test('海报三个入口的点击区域与高亮描边共用同一组斜角',()=
 
 test('离线菜单、九宫格头像、三处外景共用随文件带入的图片',t=>{
   const localArt={
-    'art/home-qcd.webp':'blob:poster','art/cast.webp':'blob:actors','art/river.png':'blob:river',
+    'art/home-qcd.webp':'blob:poster','showcase3d/player/standee-print.png':'blob:actors','art/river.png':'blob:river',
     'art/market.webp':'blob:market','art/lane.webp':'blob:lane'
   }
   globalThis.localArt=localArt
@@ -53,12 +53,10 @@ test('离线菜单、九宫格头像、三处外景共用随文件带入的图�
   }
 })
 
-test('鸡皇、马抱锅、机甲战鸡与五位换装嘉宾的头像直接沿用场上立牌，其他队员和首领使用漫画头像',t=>{
-  const printed=[1,3,17,18,37,38,39,40,41]
-  for(let id=0;id<54;id++){
+test('全部角色头像与场上立牌共用同一原画',t=>{
+  for(let id=0;id<55;id++){
     const markup=face(id)
-    if(printed.includes(id))assert.ok(markup.includes('url('+printPath(id)+')'),id+' 号造型不一致')
-    else assert.match(markup,/url\(art\/\w+\.webp\)/)
+    assert.ok(markup.includes('url('+printPath(id)+')'),id+' 号造型不一致')
   }
   globalThis.localArt={'showcase3d/arena/prints/u38.png':'blob:electric'}
   t.after(()=>{delete globalThis.localArt})
