@@ -92,7 +92,7 @@
   <p>摸到底。七对 ×4，豪华一至三组分别 ×8、16、64，没财再翻倍。大对子、大吊车各 ×2，清一色 ×8，暗杠开 ×4。乱风（全字）×64，正风（全字大对子）、天胡、地胡 ×128。未有吃碰杠时庄起手、闲首摸成牌算天地胡。无副露从首张连打十张字或财可选十风 ×2，延后每多连打一张翻倍。字一色、天地胡和十风独算。胡家每杠每家再加 1 分，单家封顶 128。</p>
   <h3>本作选用的桌规</h3>
   <p>以上为民间玩法组合。简化翻牌为随机揭一张，末张只判胡，财后再打财由后者接续限制。无抢杠、一炮多响或杠即结算。多重承包先算直接承包，反包取座次在前者。八局茶会按总分排名，同分并列。</p>
-  </div>`,btn(prev==='pause'||screen==='table'&&!s.result?'paused':s?.result?'result':'menu','知道了','gold'));
+  </div>`,btn(prev==='pause'?'paused':s?.result?'result':'resume','知道了','gold'));
   window.ArcadeSolo?.guide?.('#heading');
  }
  function tile(t,j,extra=''){
@@ -219,7 +219,12 @@
    case 'resume':resume();break;
    case 'paused':popup='';pause();break;
    case 'result':results();break;
-   case 'menu':menu();break;
+   case 'menu':
+    if(popup==='pause'){
+     overlay('leave','回到选桌？','<p>对局尚未结束。返回后可从选桌页继续，重新开同一局长的桌会覆盖原局。</p>',
+      btn('paused','取消','gold')+btn('menu','保留进度并返回'));
+    }else menu();
+    break;
    case 'again':enter(G.deal(mode,s.limit));break;
    case 'next':enter(G.next(s));break;
    case 'sound':sound=!sound;write('sound',sound?'on':'off');status();tone();break;
@@ -239,9 +244,17 @@
   if(!opts.length)return;
   if(e.code==='KeyH')advise();
   else if(e.code==='Space'){
-   const k=opts.findIndex(x=>x.kind==='过');if(k<0)return;
+   const k=opts.findIndex(x=>x.kind==='过');
+   if(k<0){
+    e.preventDefault();
+    $('controls').querySelector('.prompt').textContent='现在不能过牌，请选择手牌打出';
+    return;
+   }
    go(k);
-  }else if(e.code==='Enter'&&selected>=0)select(selected);
+  }else if(e.code==='Enter'){
+   if(selected>=0)select(selected);
+   else{hint=s.phase==='play'?'请先选择一张手牌再出牌':'请选择应答动作或按空格过牌';$('controls').innerHTML=controls()}
+  }
   else if(['ArrowLeft','ArrowRight'].includes(e.code)&&s.phase==='play'){
    const n=myHand().hand.length;
    select(s.lock!==null?n-1:(selected<0?(e.code==='ArrowLeft'?n-1:0):(selected+n+(e.code==='ArrowLeft'?-1:1))%n));

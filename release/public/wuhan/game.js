@@ -132,7 +132,7 @@
     } else msg=auto?'托管中 · 随时可接管':W.mouths(p)?'留意牌河，开口与杠也会放大失分':'等上家出牌可吃，任一家出牌可碰';
     $('rack').innerHTML='<div class="mine">'+seat(0)+'<div class="shown">'+exposed(p,0)+'</div><div class="tools">'+tools+'</div></div>'+
       '<div class="decision"><div class="tip" role="status">'+(hint||msg)+'</div><div class="calls">'+buttons+'</div></div>'+
-      '<div class="hand">'+display.map((t,i)=>btn('pick'+i,tile(t), (selected===i?'selected ':'')+(can&&s.drawn!==null&&i===display.length-1?'drawn':''),'aria-label="'+face(t)+(t===s.wild?'赖子':s.fixed.includes(t)?'单杠':'')+'" '+(can?'':'disabled'))).join('')+'</div>';
+      '<div class="hand">'+display.map((t,i)=>btn('pick'+i,tile(t), (selected===i?'selected ':'')+(mine&&s.phase==='play'&&s.drawn!==null&&i===display.length-1?'drawn':''),'aria-label="'+face(t)+(t===s.wild?'赖子':s.fixed.includes(t)?'单杠':'')+'" '+(can?'':'disabled'))).join('')+'</div>';
   }
   function scoreList() {
     const order=[0,1,2,3].sort((a,b)=>s.scores[b]-s.scores[a]);
@@ -181,6 +181,7 @@
     let html='';
     if(panel==='help') html=help();
     else if(panel==='record') html=record();
+    else if(panel==='leave') html='<h2>返回主菜单？</h2><p>本局尚未结束。返回后，可在本页选择继续游戏。</p><div class="row">'+btn('back','取消')+btn('leave','返回主菜单')+'</div>';
     else if(panel==='confirm') html='<h2>重新开桌？</h2><p>会替换'+(pending===8?'八局赛':'短局')+'尚未结束的本机进度。</p><div class="row">'+btn('back','取消')+btn('confirm','确认开局','major')+'</div>';
     else if(mode==='pause') html='<h2>暂歇片刻</h2>'+info(s.key,s.min)+scoreList()+'<div class="row">'+btn('continue','继续游戏','major')+btn('restart','重新开局')+btn('menu','主菜单')+'</div>';
     else if(mode==='end') html=results();
@@ -257,7 +258,8 @@
     else if(c==='help'||c==='record') {panel=c;auto=false}
     else if(c==='pause') return pause();
     else if(c==='continue') mode='play';
-    else if(c==='menu') {mode='home';s=null;auto=false}
+    else if(c==='menu'&&mode==='pause') panel='leave';
+    else if(c==='menu'||c==='leave') {panel='';mode='home';s=null;auto=false}
     else if(c==='confirm'||c==='again') return enter(W.start(key,c==='again'?s.rounds:pending,min));
     else if(c==='restart'||c.startsWith('start')) {
       pending=c==='restart'?s.rounds:n;

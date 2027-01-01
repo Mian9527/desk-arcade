@@ -55,7 +55,7 @@
 
   globalThis.window?.ArcadeSolo?.track?.('board',()=>game);
   let game=null,preview=new Match(),cursor=0,paused=false,flipped=false,selected=-1,tip='',last=0;
-  let task,worker,token=0,setupMode='classic',prefs={level:2,time:0,side:1},id=0;
+  let task,worker,token=0,setupMode=null,prefs={level:2,time:0,side:1},id=0;
   const board=$('board'),cells=[];
   $('carvings').innerHTML=Wood.symbols;
   for(let i=0;i<64;i++){
@@ -86,10 +86,9 @@
     }
     sheet.showModal();sheet.scrollTop=0;
   }
-  const back='<button class="back" data-act="menu">‹ 返回</button>';
   const unfinished=mode=>slots[mode]&&!slots[mode].over;
   function menu(){
-    stop();store();game=null;paused=false;cursor=0;tip='';selected=-1;
+    stop();store();game=null;setupMode=null;paused=false;cursor=0;tip='';selected=-1;
     $('menu').hidden=false;$('live').hidden=true;document.body.classList.add('menu');
     preview=new Match();flipped=false;
     const choices=[
@@ -111,7 +110,7 @@
     setupMode=mode;
     const prior=slots[mode],puzzle=mode==='puzzle',p=C.puzzles[id];
     preview=new Match({...prefs,mode,id});flipped=preview.options.side<0;
-    let body=`<div class="row">${back}<small>${puzzle?'已解 '+solved.size+' / 9':'本机对弈'}</small></div><h2>${titles[mode]}</h2>`;
+    let body=`<div class="row"><small>${puzzle?'已解 '+solved.size+' / 9':'本机对弈'}</small></div><h2>${titles[mode]}</h2>`;
     if(prior){
       const desc=prior.problem?.title??(levels[prior.options.level]+' · 第 '+prior.last.g.full+' 回合');
       body+=`<button class="full" data-act="resume">${prior.over?'复盘上局':'继续对局'}　·　${desc}</button>`;
@@ -133,7 +132,6 @@
     const {act,k,v}=el.dataset;
     if(k){prefs[k]=+v;setup(setupMode);return}
     if(el.dataset.id!==undefined){id=+el.dataset.id;setup('puzzle');return}
-    if(act==='menu')menu();
     if(act in titles){
       if(act==='puzzle')id=Math.max(0,C.puzzles.findIndex((_,i)=>!solved.has(i)));
       setup(act);
@@ -237,7 +235,12 @@
       modal('兵的升变','<p>选择升变棋子，棋钟继续计时。</p>',possible.map(m=>[Wood.icon(g.side*m.p)+names[m.p],()=>commit(C.coord(m))]));
       return;
     }
-    selected=g.board[i]*g.side>0&&i!==selected?i:-1;
+    if(g.board[i]*g.side<=0){
+      $('message').textContent=selected<0?'请先选择'+color(g.side)+'方棋子。':
+        '所选棋子不能走到 '+C.sq(i)+'。请选择标记格或换子。';
+      return;
+    }
+    selected=i!==selected?i:-1;
     paint();message();
   }
 
@@ -345,7 +348,18 @@
   };
   $('flip').onclick=()=>{flipped=!flipped;paint()};
   $('pause').onclick=()=>paused?resume():pause();
-  $('home').onclick=()=>{pause();menu()};
+  function leave(done){
+    pause();
+    if(game.over){done();return}
+    modal('离开对局？','<p>本局将暂停。'+(error||'可在原模式中继续对局。')+'</p>',[['取消'],['离开',done]]);
+  }
+  $('home').onclick=()=>leave(menu);
+  $('parentLink').onclick=e=>{
+    if(!game&&!setupMode)return;
+    e.preventDefault();
+    if(!game)menu();
+    else leave(()=>location.assign($('parentLink').href));
+  };
   $('actions').onclick=e=>{
     const act=e.target.dataset.act;
     if(act==='return')resume();

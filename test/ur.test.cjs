@@ -184,6 +184,24 @@ function harness(blocked=false,random=()=>0.12){
   };
   return {click,tick,nodes,store,queue,logs,window,document};
 }
+test('ur: invalid shortcuts and cancelled exits keep the pending turn',()=>{
+  const {click,tick,nodes,window,store,queue}=harness();
+  click('quick');click('roll');tick();
+  const before=store.get('ur.round');
+  window.events.keydown({key:'8',target:{}});
+  assert.match(nodes.guide.textContent,/没有第 8/);
+  click('pause');click('rules');click('backPause');
+  assert.match(nodes.panel.innerHTML,/已暂停/);
+  click('leave');click('backPause');click('resume');
+  let prevented=false;
+  nodes.page.events.click({target:{closest:()=>({dataset:{do:'exit'}})},preventDefault(){prevented=true}});
+  assert.ok(prevented);
+  assert.match(nodes.panel.innerHTML,/离开/);
+  click('resume');
+  assert.equal(queue.size,0);
+  assert.equal(store.get('ur.round'),before);
+  assert.match(nodes.actions.innerHTML,/营 → 1/);
+});
 test('ur: pause in mid-throw, preserve pending dice, stop AI callback, resume exactly once',()=>{
   const {click,tick,nodes,store,queue,logs,window,document}=harness();
   click('quick');assert.equal(logs.at(-1),true);
@@ -192,7 +210,7 @@ test('ur: pause in mid-throw, preserve pending dice, stop AI callback, resume ex
   window.events['arcade-pause']();
   assert.equal(logs.at(-1),false);assert.equal(queue.size,0);
   assert.match(nodes.panel.innerHTML,/已经掷出 1 点/);
-  click('home');click('round');
+  click('leave');click('home');click('round');
   assert.match(nodes.actions.innerHTML,/营 → 1/);
   click('move0');
   window.events.blur();
@@ -210,12 +228,12 @@ test('ur: slots coexist, multi-leg route and opponent settings work, storage den
   for(const blocked of [true,false]){
     const {click,tick,nodes,window}=harness(blocked);
     click('style');click('ai2');
-    click('full');click('pause');click('home');
+    click('full');click('pause');click('leave');click('home');
     click('tour');click('rules');click('resume');click('leg1');
     assert.match(nodes.white.innerHTML,/风印/);
     click('roll');tick();click('wind');
     assert.doesNotMatch(nodes.white.innerHTML,/风印/);
-    window.events.blur();click('home');
+    window.events.blur();click('leave');click('home');
     assert.match(nodes.continue.innerHTML,/继续七子正局/);
     assert.match(nodes.continue.innerHTML,/继续双河远征/);
     click('journey');assert.doesNotMatch(nodes.white.innerHTML,/风印/);

@@ -90,9 +90,11 @@
 
   $('#board').addEventListener('click', e => {
     const cell = e.target.closest('.cell');
-    if (!cell || !state || state.over || busy || !isHumanTurn()) return;
+    if (!cell || !state || state.over) return;
+    if (busy || !isHumanTurn()) return toast('请等待电脑落子');
     const i = Number(cell.dataset.i);
-    if (!Reversi.legal(state.board, state.turn).includes(i)) return;
+    if (state.board[i]) return toast('这里已有棋子，请选有圆点的空格');
+    if (!Reversi.legal(state.board, state.turn).includes(i)) return toast('这里无法夹住对方棋子，请选有圆点的空格');
     doMove(i);
   });
 
@@ -108,7 +110,24 @@
   });
   $('#start').onclick = () => { beep(560, 0.05); start(); };
   $('#again').onclick = () => start();
-  $('#restart').onclick = () => start();
+  function confirmLoss(label, action) {
+    if (!state || state.over) return action();
+    const dialog = $('#leave');
+    $('#confirmLeave').textContent = label;
+    $('#confirmLeave').onclick = () => {
+      dialog.close();
+      action();
+    };
+    dialog.showModal();
+  }
+  $('#cancelLeave').onclick = () => $('#leave').close();
+  const parentLink = $('header a');
+  parentLink.onclick = e => {
+    if (!state || state.over || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    confirmLoss('返回上一级', () => location.assign(parentLink.href));
+  };
+  $('#restart').onclick = () => confirmLoss('重新开局', start);
   $('#undo').onclick = () => {
     if (busy) return;
     if (!history.length) return toast('没有可以悔的棋');
@@ -118,7 +137,7 @@
     beep(300, 0.04);
     render();
   };
-  $('#backHome').onclick = () => backHome();
+  $('#backHome').onclick = () => confirmLoss('返回菜单', backHome);
   $('#toHome').onclick = () => backHome();
   function backHome() {
     state = null; busy = false;

@@ -144,4 +144,12 @@ aside p+p{margin-top:12px}
  .controls button{font-size:13px;white-space:nowrap}
  #play #message{font-size:13px;line-height:1.4}
 }
+html[data-cabinet] #home .poster{display:none}
+html[data-cabinet] #home :is(label,small){color:#ffe09a}
+html[data-cabinet] #modes button{background:#123635;color:#fff4d6}
+html[data-cabinet] #modes button:hover{background:#245650}
+html[data-cabinet] #modes button[aria-pressed=true]{background:#ffe09a;color:var(--ink)}
+@media(min-width:761px) and (min-height:541px){
+ #home #start{min-height:58px;font-size:22px}
+}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}

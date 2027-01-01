@@ -126,9 +126,13 @@
     if(mode!=='play') return;
     setMode('paused');save();locked=false;render();pausePanel();
   }
+  function confirmReturn() {
+    modal('<h2>返回菜单？</h2><p>本局将暂停，可在设置页选择「继续飞行」回到当前对局。</p>',
+      [['取消',pausePanel],['确认返回',menu]]);
+  }
   function pausePanel() {
     modal(`<h2>航班暂停</h2><p>${tableName(g.c)} · 第 ${g.round} 局 · ${title(g.turn)}${g.die?'已掷出 '+g.die+' 点':'待掷骰'}</p><p>${summary(g.c)}</p>`,
-     [['继续飞行',resume],['玩法',rules],['重开本局',()=>modal('<h2>重开本局？</h2><p>保留此前各局积分，本局从机库重新出发。</p>',[['取消',pausePanel],['确认重开',()=>begin(E.restart(g))]])],['返回菜单',menu]]);
+     [['继续飞行',resume],['玩法',rules],['重开本局',()=>modal('<h2>重开本局？</h2><p>保留此前各局积分，本局从机库重新出发。</p>',[['取消',pausePanel],['确认重开',()=>begin(E.restart(g))]])],['返回菜单',confirmReturn]]);
   }
   function rules() {
     if(mode==='play') pause();

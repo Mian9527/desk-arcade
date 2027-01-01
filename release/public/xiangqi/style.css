@@ -134,3 +134,11 @@ dialog::backdrop{background:#0c242187;backdrop-filter:blur(4px)}
 @media(max-aspect-ratio:1/1){
  #home:before{bottom:auto;height:min(90vw,49dvh);background-position:79% center;mask-image:linear-gradient(#000 58%,transparent)}
 }
+
+#content .start{background:linear-gradient(#ffda87,#e09b3d);color:#2b1c05;border-color:#be812c;box-shadow:0 3px 8px #71280e25;font-weight:700}
+@media(min-width:1024px) and (min-height:691px){
+ #content .start{min-height:58px;font-size:22px}
+}
+@media(max-width:760px){
+ #modal{max-width:calc(100% - 32px)!important}
+}

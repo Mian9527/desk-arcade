@@ -190,10 +190,18 @@ test('巡游累计分、牌迹返回与取消重开，单局结算再来一轮',
  const window={Daban:E,scrollTo(){},addEventListener:bind,ArcadeSolo:{active(x){window.active=x}}};
  const document={getElementById:el,addEventListener:bind,querySelector:()=>null};
  const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
- let timer,readTable,showdowns=0;
- const sandbox={window,document,localStorage,ArcadeShowdown:{solo(){showdowns++}},ArcadeTable:{watch(fn){readTable=fn}},Math:Object.assign(Object.create(Math),{random:()=>4/4294967296}),
+ let timer,readTable,showdowns=0,shownTotals;
+ const sandbox={window,document,localStorage,ArcadeShowdown:{solo(g,engine,names,options){showdowns++;shownTotals=options?.totals}},ArcadeTable:{watch(fn){readTable=fn}},Math:Object.assign(Object.create(Math),{random:()=>4/4294967296}),
   clearTimeout(){timer=null},setTimeout(cb){timer=cb;return 1}};
  sandbox.Cards=require('./deck-fixture.cjs')('daban',sandbox.window);
+ // Replay a tour with different round and running scores, including a draw.
+ const tour=E.create(4,false,1,5);
+ for(const seed of [4,1,3]){
+  if(tour.games.at(-1).result)E.next(tour,seed);
+  simulate(tour.games.at(-1),false);
+ }
+ const expected=tour.games[0].result.points.map((_,i)=>tour.games.reduce((n,g)=>n+g.result.points[i],0));
+ data.set('daban.tour5',E.save(tour));
  vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/daban/game.js'),'utf8'),sandbox);
  const press=key=>handlers.click({target:{closest:selector=>selector==='button[data-do]'?{dataset:{do:key}}:null}});
  function finishRound(){
@@ -204,7 +212,10 @@ test('巡游累计分、牌迹返回与取消重开，单局结算再来一轮',
    else press('play');
   }
  }
- press('new5');
+ press('load5');
+ assert.deepEqual(Array.from(shownTotals),expected);
+ press('next');assert.deepEqual(Array.from(readTable().scores),expected);
+ press('pause');press('menu');press('new5');press('confirm');showdowns=0;
  assert.deepEqual(Array.from(readTable().scores),[0,0,0,0,0]);
  assert.equal(readTable().scoreUnit,'分');
  assert.match(el('app').innerHTML,/bidd3/);press('bidd3');
@@ -212,6 +223,7 @@ test('巡游累计分、牌迹返回与取消重开，单局结算再来一轮',
  assert.match(el('app').innerHTML,/下一局/);
  const points=E.restore(data.get('daban.tour5')).games[0].result.points;
  assert.ok(points.some(Boolean));
+ assert.deepEqual(Array.from(shownTotals),points);
  press('record');press('back');assert.equal(showdowns,1);
  press('next');
  assert.deepEqual(Array.from(readTable().scores),points);
@@ -222,6 +234,7 @@ test('巡游累计分、牌迹返回与取消重开，单局结算再来一轮',
  assert.match(el('app').innerHTML,/再来一轮/);
  assert.equal(window.active,false);
  assert.ok(E.restore(data.get('daban.tour1')).games[0].result);
+ assert.equal(shownTotals,undefined);
  press('again');assert.equal(window.active,true);
  assert.equal(E.restore(data.get('daban.tour1')).games[0].history.length,0);
 });

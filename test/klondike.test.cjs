@@ -190,6 +190,23 @@ function cardScripts(){
   for(const name of ['../gdy/rules.js','../gdy/cards.js','faces.js'])vm.runInContext(file(name),ctx);
   return vm.runInContext('({Cards,KlondikeFaces})',ctx);
 }
+test('矮横屏登录只左移纸牌接龙的可见面板，给主角双眼留出空间',()=>{
+  const css=file('../online.css');
+  const scope='body[data-table-entry] #gate > #roomCover[src="/art/klondike-cover.webp"] + #entry.roomPanel.login:not([hidden])';
+  const start=css.indexOf(scope);
+  assert.notEqual(start,-1,'缺少纸牌接龙专用登录规则');
+  const media=css.slice(css.lastIndexOf('@media',start),start).replace(/\s/g,'');
+  assert.equal(media,'@media(min-width:761px)and(max-width:880px)and(max-height:430px)and(orientation:landscape){');
+  const rule=css.slice(start+scope.length,css.indexOf('}',start)+1);
+  const margin=rule.match(/^\s*\{\s*margin-left:\s*([\d.]+)vw;\s*\}$/);
+  assert.ok(margin,'只允许改变登录面板左边距');
+  // 入口内边距 2vw，面板宽 376px。左侧避开返回按钮，右侧止于原画眼角之前。
+  for(const w of [761,844,880]){
+    const left=w*(2+Number(margin[1]))/100;
+    assert.ok(left>=w*.04+106,`${w}px 下登录面板不能压住返回按钮圆角`);
+    assert.ok(left+376<=w*.68-4,`${w}px 下登录面板不能遮挡主角眼角`);
+  }
+});
 test('全部 52 张明牌直接使用干瞪眼牌面，牌背不暴露牌值',()=>{
   const {Cards,KlondikeFaces:F}=cardScripts();
   const order=['3','4','5','6','7','8','9','10','J','Q','K','A','2'];

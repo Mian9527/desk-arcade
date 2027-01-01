@@ -263,7 +263,7 @@
   function bestChain(){
     return game.log.reduce((max,m,j)=>game.cfg.seat==='both'||game.cfg.seat===game.states[j].side?Math.max(max,m.taken.length):max,0);
   }
-  function playPanel(){
+  function playPanel(feedback){
     if(M.result(game)&&!locked){finish();return;}
     const c=game.cfg,t=M.current(game),part=game.part,n=game.log.length;
     const turn=locked?'落子中…':!M.human(game)?'电脑思考中…':tone(t.side)+'走棋';
@@ -274,13 +274,18 @@
     const canUndo=!locked&&(part.length>1||n>=(c.seat==='both'||!M.human(game)?1:2));
     panel.className='paper playing';
     panel.innerHTML=title(c.title,'pause','暂停')+counts(visible())+
-      '<div class="turn" role="status">'+bar('<b>'+turn+'</b><span>'+status+'</span>')+'<p>'+text+'</p></div>'+
+      '<div class="turn" role="status">'+bar('<b>'+turn+'</b><span>'+status+'</span>')+(feedback?'<p class="move-error">'+feedback+'</p>':'<p>'+text+'</p>')+'</div>'+
       '<p>'+(c.limit?(hint?c.tip:c.theme)+(c.mode==='rush'&&!game.assisted?' 不用提示和悔棋可摘冠。':''):c.seat==='both'?'红方向数字增大的方向进攻，白方相反。':'你执'+tone(c.seat)+'。'+(c.mode==='league'?c.tip:'吃光或困住对手即可取胜。'))+'</p>'+
       log(n)+cards(row(tag('undo','悔棋','btn',canUndo?'':'disabled')+tag('hint',mine()&&pending?'思考中':'提示','btn',mine()&&!pending?'':'disabled')+tag('review','复盘','btn',n&&!locked?'':'disabled')))+
       '<div class="rule">'+bar(link('flip','翻转棋盘')+link(c.mode==='league'?'league':'restart',c.mode==='league'?'联赛进度':'重新开局')+link('menu',writeFailed?'返回菜单':'存档返回'))+'</div>';
+    if(feedback){
+      // A new turn or screen replaces this node, so its timer cannot change the next message.
+      const line=$('#panel .move-error');
+      setTimeout(()=>{if(line.isConnected){line.className='';line.textContent=text;}},1600);
+    }
   }
-  function refresh(){
-    draw();playPanel();activity();
+  function refresh(feedback){
+    draw();playPanel(feedback);activity();
     clearTimeout(aiTimer);
     if(!paused&&inPlay()&&!locked&&!M.human(game)){
       const token=epoch,background=!game.cfg.limit&&!localOnly;
@@ -345,12 +350,17 @@
     focusIndex=i;
     const b=M.current(game).board,n=game.part.length;
     const m=M.options(game).find(x=>x.path[n]===i);
+    if(n===1&&!m&&!M.current(game).legal.some(move=>move.path[0]===i)){
+      playPanel('这里不能落子，请点金色落点。');
+      return;
+    }
     if(hint&&hint.path[n]!==i)hint=null;
+    let feedback;
     if(!M.tap(game,i)){
-      notify(n>1?'连跳尚未结束，请点金色落点。':M.current(game).legal[0].taken.length?'有吃必跳，请先选金圈中的棋子。':'请选金圈中的棋子。',1600);
+      feedback=n>1?'连跳尚未结束，请点金色落点。':M.current(game).legal[0].taken.length?'有吃必跳，请先选金圈中的棋子。':'请选金圈中的棋子。';
     }else if(n&&m){afterMove(b,m,n,n,true);return;}
     else pluck(480,.064,0,.044);
-    persist();refresh();
+    persist();refresh(feedback);
   }
   function review(g,at){
     game=g;reviewAt=Math.max(0,Math.min(at,g.log.length));const c=g.cfg;
@@ -377,7 +387,9 @@
     panel.innerHTML=hero+'<h2 class="center">对局暂停</h2><p class="center">'+game.cfg.title+' · 已走 '+game.log.length+' 手。'+(writeFailed?'当前进度仅在本页有效。':'进度已保存在本机。')+'</p>'+
       cards(primary('close','继续对局')+row(tag('help','玩法帮助')+tag('menu','主菜单')));
   }
+  let keepPaused=false;
   function help(){
+    keepPaused=paused;
     if(inPlay()&&!paused) suspend();
     modal('玩法帮助',`
       <h3>吃光或困住对手</h3><p>只用深色格。红方先手，朝第 8 行前进，白方朝第 1 行。选金圈中的棋子，再点金色圆点。兵每次向前斜走一格。</p>
@@ -391,26 +403,38 @@
   function close(){
     if(sheet.open)sheet.close();
     confirmAction=null;
+    if(keepPaused){keepPaused=false;return;}
     if(paused){paused=false;refresh();}
   }
   function confirm(t,info,fn){
+    keepPaused=paused;
     if(inPlay()&&!paused)suspend();
     confirmAction=fn;
     modal(t,'<p>'+info+'</p>',row(tag('close','取消')+primary('yes','确认')));
   }
+  function leave(next){
+    if(!inPlay()&&!(view==='review'&&!M.result(game)))return next();
+    confirm('离开当前对局',writeFailed?'当前进度未能保存，离开可能丢失进度。':'当前对局将暂停，稍后可从对应模式继续。',next);
+  }
+  const backLink=$('.rail a');
+  backLink.addEventListener('click',e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||view==='menu')return;
+    e.preventDefault();
+    leave(()=>window.location.assign(backLink.href));
+  });
   function action(a){
     const [cmd,key,v]=a.split('-');
     if(cmd==='close'){close();return;}
     if(cmd==='help'){help();return;}
     if(cmd==='yes'){
-      const run=confirmAction;confirmAction=null;sheet.close();paused=false;run?.();return;
+      const run=confirmAction;confirmAction=null;keepPaused=false;sheet.close();paused=false;run?.();return;
     }
-    if(cmd==='menu'){if(sheet.open)sheet.close();menu();return;}
+    if(cmd==='menu'){leave(menu);return;}
     if(cmd==='pause'){pause();return;}
     if(cmd==='resume'){enter(key==='league'?league.games.at(-1):slots[key]);return;}
     if(cmd==='reviewSlot'){review(slots[key],0);return;}
     if(cmd==='round'){review(league.games[+key],0);return;}
-    if(cmd==='league'){leagueMenu();return;}
+    if(cmd==='league'){leave(leagueMenu);return;}
     if(cmd==='season'){
       confirm('重开联赛','本赛季全部棋谱和积分将被替换，最高分保留。',()=>{
         Object.assign(league,M.season([]));save('league',[]);leagueMenu();

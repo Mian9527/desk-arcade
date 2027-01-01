@@ -185,13 +185,41 @@ test('同屏电脑回合读档与暂停均先遮挡手牌，确认后仅展示�
   const code=require('node:fs').readFileSync(require.resolve('../release/public/changma/game.js'),'utf8');
   require('node:vm').runInNewContext(code,sandbox);
   const command=cmd=>click({target:{closest:()=>({dataset:{cmd}})}});
+  const link={dataset:{},hasAttribute:()=>false,focus(){focused=true;}};
+  let dialog,focused;
+  document.body={append:el=>{dialog=el;}};
+  document.getElementById=id=>id==='stage'?stage:id==='bar'?bar:dialog;
+  const cancel={},exit={};
+  document.createElement=()=>({
+    setAttribute(){},querySelectorAll:()=>[cancel,exit],
+    showModal(){this.open=true;},close(){this.onclose();},remove(){dialog=null;}
+  });
+  function checkReturn(guarded){
+    const before=stage.innerHTML;
+    let blocked=false;
+    focused=false;
+    click({button:0,target:{closest:selector=>selector.startsWith('header')?link:null},preventDefault(){blocked=true;}});
+    assert.equal(blocked,guarded);
+    if(guarded){
+      assert.ok(dialog.open);
+      cancel.onclick();
+      assert.ok(focused);
+      assert.equal(dialog,null);
+      assert.equal(stage.innerHTML,before);
+      assert.doesNotMatch(stage.innerHTML,/class="rack"/);
+    }
+  }
+  checkReturn(false);
   for(const cmd of ['load1','resume']){
     command(cmd);
     assert.match(stage.innerHTML,/请交给 玩家甲/);
     assert.doesNotMatch(stage.innerHTML,/class="rack"/);
+    checkReturn(true);
     command('reveal');
+    checkReturn(false);
     const rack=stage.innerHTML.split('class="rack">')[1];
     assert.deepEqual([...rack.matchAll(/<button [^>]*aria-label="([^"]+)"/g)].map(m=>m[1]),s.hands[0].map(M.name));
     command('pause');
+    checkReturn(true);
   }
 });

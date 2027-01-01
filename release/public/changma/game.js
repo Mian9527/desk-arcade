@@ -232,7 +232,29 @@
     if(a.type==='kong') hint+=' · 会锁手';
     refreshRack();
   }
+  // The shared table guards play. These panels replace the table entirely.
+  function guardPanelExit(e){
+    if(!['pass','paused','journal'].includes(screen)&&
+       !(['guide','confirm'].includes(screen)&&back==='paused')) return;
+    if(!s||s.phase==='end'||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+    const link=e.target.closest?.('header a[href="./"]');
+    if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self')) return;
+    e.preventDefault();
+    if(document.getElementById('arc-table-leave')) return;
+    const dialog=document.createElement('dialog');
+    dialog.id='arc-table-leave';
+    dialog.setAttribute('aria-labelledby','arc-leave-title');
+    dialog.innerHTML='<h2 id="arc-leave-title">离开牌桌？</h2><p>本局尚未结束。返回上一级会离开当前牌桌。</p>'+
+      '<div><button autofocus>取消</button><button>确认离开</button></div>';
+    const [cancel,exit]=dialog.querySelectorAll('button');
+    cancel.onclick=()=>dialog.close();
+    exit.onclick=()=>{exit.disabled=true;location.assign(link.href);};
+    dialog.onclose=()=>{dialog.remove();link.focus({preventScroll:true});};
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   document.addEventListener('click',e=>{
+    guardPanelExit(e);
     const el=e.target.closest?.('[data-cmd]');
     if(!el||el.disabled||(!stage.contains(el)&&!$('bar').contains(el))) return;
     const cmd=el.dataset.cmd, n=Number(cmd.at(-1));

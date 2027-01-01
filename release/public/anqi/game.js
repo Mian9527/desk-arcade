@@ -126,9 +126,14 @@
     run();
   }
   $('resume').onclick=enter;
-  function help(){
+  function help(fromPause=false){
     const playing=$('home').hidden,k=mode,t=E.tables[k];
-    const back=playing?(state().result?review:pauseMenu):options;
+    const back=fromPause?()=>{
+      pauseMenu();
+      // The shared guide restores focus first. The pause buttons were rebuilt.
+      const trigger=$('choices').children[1];
+      requestAnimationFrame(()=>{if(popup.open&&trigger.isConnected)trigger.focus({preventScroll:true});});
+    }:playing?(state().result?review:pauseMenu):options;
     modal(t.name,[
       summary(k),
       ...(k==='yue'?[
@@ -144,12 +149,21 @@
       '双方共 '+t.quiet+' 手不吃不翻判和。快局自定先取三子即胜，40 手比取子数，相同则和。正常胜负优先。',
       '自定积分 · 负方 0 分。四局棋会打满四局，轮换先手，看总分。重开只洗本局。每手自动存档。',
       '金圈选中，绿点可走，红框可吃，青框是提示。方向键移动焦点，回车选择。'
-    ],[[back===pauseMenu?'返回暂停':'知道了',back]],back,'双 人 规 则　 /　'+(k==='yue'?'全盘':'半盘'));
+    ],[['知道了',back]],back,'双 人 规 则　 /　'+(k==='yue'?'全盘':'半盘'));
     window.ArcadeSolo?.guide?.('#heading');
   }
   $('help').onclick=()=>{if(!popup.open)help();};
+  function leaveGame(onLeave=home){
+    modal('返回菜单？',['本局尚未结束，返回菜单后可点「继续上局」恢复。新开局会替换这份进度。'],[['取消',pauseMenu],['确认返回',onLeave]],pauseMenu);
+  }
+  $('back').onclick=event=>{
+    if(!$('home').hidden||state().result)return;
+    event.preventDefault();
+    if(popup.open)popup.close();
+    leaveGame(()=>location.assign($('back').href));
+  };
   function pauseMenu(){
-    modal('暂停中',[E.tables[mode].name+' · '+format()+' · '+state().ply+' 手',scores(),'手动继续后才会行棋。'],[['继续对局',run],['玩法',help],['返回菜单',home]],null);
+    modal('暂停中',[E.tables[mode].name+' · '+format()+' · '+state().ply+' 手',scores(),'手动继续后才会行棋。'],[['继续对局',run],['玩法',()=>help(true)],['返回菜单',()=>leaveGame()]],null);
   }
   function pause(){if(live)pauseMenu();}
   $('pause').onclick=pause;

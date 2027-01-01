@@ -75,8 +75,8 @@
       <div class="numbers"><span>牌桌人数</span>${[2,3,4].map(v=>button('n'+v,v+'人',v===n?'chosen':'',mode==='km'&&v<4)).join('')}</div>
       <div class="begin">${button('new1','快速开局','gold')}${button('new8','八局茶会')}</div>
       <div class="note">单人对 ${n-1} 位电脑 · 两种赛程各自自动存档</div>
-      ${resume}</div></section>
-      <div class="lesson"><b>入桌三步</b><span>壹　单击选牌，再按打出</span><span>贰　有牌可接时选吃、碰或过</span><span>叁　全成组且胡数达标就胡牌</span></div>`;
+      ${resume}
+      <div class="lesson"><b>入桌三步</b><span>壹　单击选牌，再按打出</span><span>贰　有牌可接时选吃、碰或过</span><span>叁　全成组且胡数达标就胡牌</span></div></div></section>`;
   }
   function summary(){
     const a=E.analyze(state.players[0].hand,state.mode,state.players[0].melds);
@@ -201,6 +201,12 @@
       body='<p>已暂停 · '+E.rules[s.mode].name+' · 第 '+s.records.length+' 局</p>';
       close=button('close','继续游戏','gold')+button('restart','重新开赛')+button('menu','回到茶楼');
     }
+    if (which==='leave') {
+      title='回到茶楼？';
+      const resume=s.limit===8?'继续八局赛':'继续单局';
+      body='<p>本局将暂停，进度保留在本页。回到茶楼后可点「'+resume+'」接着打。</p>';
+      close=button('close','取消')+button('leave','确认离桌','gold');
+    }
     if (which==='restart'||which.startsWith('replace')) {
       title='重新开赛？';
       body='<p>将替换当前赛程的进度，另一种赛程的存档会保留。</p>';
@@ -216,6 +222,7 @@
     table.inert=false;shade.hidden=true;shade.innerHTML='';modal='';
   }
   function close(){
+    if (modal==='leave') return show('pause');
     const old=modal;
     clearPanel();
     if (old==='restart'||(state&&!state.result&&document.hidden)) return show('pause');
@@ -266,7 +273,8 @@
       prefs.sound=!prefs.sound;savePrefs();sound('tap');$('sound').textContent=prefs.sound?'音效开':'音效关';return;
     }
     if (act==='close') return close();
-    if (act==='menu') {clearPanel();menu();return}
+    if (act==='menu'&&state&&!state.result) return show('leave');
+    if (act==='menu'||(act==='leave'&&modal==='leave')) {clearPanel();menu();return}
     if (act==='confirm') {
       const limit=modal==='restart'?state.limit:Number(modal.at(-1));
       return enter(E.start(mode,n,limit));
@@ -317,7 +325,9 @@
   window.addEventListener('keydown',e=>{
     if (e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.repeat||
       e.target.closest?.('#arcade-chat,input,textarea,select,[contenteditable=true],dialog')||
-      document.querySelector('dialog[open]')||modal||!state||state.result) return;
+      document.querySelector('dialog[open]')) return;
+    if (modal==='leave'&&e.key==='Escape') {e.preventDefault();return close()}
+    if (modal||!state||state.result) return;
     const t=E.turn(state),k=e.key;
     if (k==='p'||k==='P'||k==='Escape') {e.preventDefault();return pause()}
     if (t.seat!==0) return;

@@ -162,7 +162,11 @@
  function handOrder() {
    const hand=game.players[player].hand;
    const list=hand.map((t,j)=>({t,j}));
-   if (sorted) list.sort((a,b)=>a.t-b.t);
+   if (sorted) {
+     const drawn=game.phase==='turn'&&game.actor===player&&game.tile!=null?list.pop():null;
+     list.sort((a,b)=>a.t-b.t);
+     if (drawn) list.push(drawn);
+   }
    return list;
  }
  function actionText(a) {
@@ -253,8 +257,21 @@
    }
    play();
    switch (what) {
-     case 'menu': menu(); break;
-     case 'cancel': case 'back': close(); game?cycle():menu(); break;
+     case 'menu':
+       if (pane==='pass'||pane==='pause') {
+         show(pane==='pass'?'leavePass':'leavePause','离开牌桌？','<p>本局尚未结束。返回主菜单会离开牌桌，未完成的应答可能丢失。</p>',
+           btn('cancel','取消','primary')+btn('leave','确认离开'));
+       } else menu();
+       break;
+     case 'leave': menu(); break;
+     case 'cancel': case 'back': {
+       const paused=pane==='leavePause';
+       close();
+       if (paused) pause();
+       else if (game) cycle();
+       else menu();
+       break;
+     }
      case 'old': case 'clean': config=E.rules(what); menu(); break;
      case 'custom': settings(); break;
      case 'apply':
@@ -275,7 +292,7 @@
      case 'pause': pause(); break;
      case 'speed': fast=!fast; document.querySelector('[data-do=speed]').textContent=fast?'快速':'常速'; break;
      case 'reveal': close(); revealed=true; cycle(); break;
-     case 'sort': sorted=true; focus=-1; tip='已按万、筒、索、字整理，新摸牌有金色标记。'; renderHand(); break;
+     case 'sort': sorted=true; focus=-1; tip='已按万、筒、索、字整理。'; renderHand(); break;
      case 'hint': hint(); break;
      case 'tile':
        if (focus===Number(x)) dispatch('discard');

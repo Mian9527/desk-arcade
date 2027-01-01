@@ -102,6 +102,7 @@ button.piece.start:not(:first-child){margin-left:clamp(2px,.34vw,6px)}
 .row>:last-child{text-align:right}
 .row>div{display:flex;gap:2px}
 #shade{position:fixed;inset:0;background:#031317cc;display:grid;place-items:center;z-index:100;padding:12px}
+#shade:has([data-act="menu"],[data-act="leave"],[data-act="confirm"]){background:#031317}
 .panel{width:min(100%,650px);max-height:90dvh;display:flex;flex-direction:column;animation:flip .18s ease-out}
 .scroll{overflow-y:auto;overscroll-behavior:contain;padding-right:.5em}
 .scroll p,.receipt p{margin:.66em 0}
@@ -200,3 +201,10 @@ button.piece.start:not(:first-child){margin-left:clamp(2px,.34vw,6px)}
  .controls{padding-right:40px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 公共入口已提供全屏背景和可滚动的设置面板。 */
+.welcome[data-launch-scene]{display:contents}
+.intro .lesson{flex-direction:column;align-items:flex-start;gap:.25em;padding:1em 0 0;font-size:.9em}
+@media(min-width:761px) and (min-height:561px){
+ .intro[data-launch-title] .begin button{min-height:58px;font-size:22px;padding:.4em .5em}
+}

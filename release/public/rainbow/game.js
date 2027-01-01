@@ -154,6 +154,20 @@
     show('pause', '已暂停', `<p>${mode(goal)} · 第 ${s.round} 轮 · ${n} 人</p>
       <div class="stack">${button('resume', '继续游戏', 'primary')}${button('help', '玩法')}${button('restart', '重新开局')}${button('menu', '返回菜单')}</div>`);
   }
+  const backLink = document.querySelector('header a');
+  function confirmLeave(parent = false) {
+    const destination = parent ? '上一级' : '菜单';
+    const kind = parent ? 'leaveParent' : modal === 'pause' ? 'leavePause' : 'leaveMenu';
+    show(kind, '返回' + destination + '？',
+      '<p>本局尚未结束。离开后对局将暂停，可从本机存档继续。若保存失败，未保存的进度会丢失。</p>' +
+      '<div class="launch">' + button('close', '取消') + button('leave', '确认返回', 'primary') + '</div>');
+  }
+  backLink.addEventListener('click', e => {
+    if (screen === 'live' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      confirmLeave(true);
+    }
+  });
   let guideFromPause = false;
   function closePanel() {
     if (modal === 'help') {
@@ -167,6 +181,16 @@
     const last = modal;
     hide();
     pending = null;
+    if (last === 'leavePause') {
+      pause();
+      sheet.querySelector('[data-act="menu"]').focus();
+      return;
+    }
+    if (last === 'leaveParent' || last === 'leaveMenu') {
+      render();
+      (last === 'leaveParent' ? backLink : app.querySelector('[data-act="menu"]')).focus({preventScroll: true});
+      return;
+    }
     if (screen === 'live') {
       if (last === 'wild' || last === 'pause') render();
       else pause();
@@ -362,7 +386,11 @@
     }
     if (action === 'close' || action === 'resume') return closePanel();
     if (action === 'pause') return pause();
-    if (action === 'menu') return menu();
+    if (action === 'menu') return screen === 'live' ? confirmLeave() : menu();
+    if (action === 'leave') {
+      if (modal === 'leaveParent') return location.assign(backLink.href);
+      if (modal === 'leavePause' || modal === 'leaveMenu') return menu();
+    }
     if (action === 'log') return history();
     if (action === 'restart' || action === 'new') {
       if (action === 'new' && (!saves.has(goal) || saves.get(goal).result?.final)) return fresh();
@@ -418,7 +446,10 @@
     if (s.turn) return;
     const legal = R.legal(s);
     if (e.code === 'KeyD') {
-      if (!legal.length && s.drawn === null) { e.preventDefault(); act('draw'); }
+      e.preventDefault();
+      if (!legal.length && s.drawn === null) act('draw');
+      else if (s.alert !== 0 || shoutRemaining <= 0) app.querySelector('.message').textContent = s.drawn !== null
+        ? '已摸过牌，请打出亮牌或选择留下不出。' : '有可出的牌，不能摸牌。请打出亮牌。';
     } else if (['ArrowLeft', 'ArrowRight'].includes(e.key) && legal.length) {
       e.preventDefault();
       const dir = e.key === 'ArrowRight' ? 1 : -1;

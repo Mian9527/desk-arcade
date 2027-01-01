@@ -107,9 +107,9 @@ test('拒绝损坏存档、伪造牌堆和非法动作',()=>{
 });
 
 // Only controller callbacks are exercised here. No rendering or browser is involved.
-function controller(blocked=false){
-  const nodes=new Map(), listeners={}, storage=new Map();
-  let timer,active,table;
+function controller(blocked=false,storage=new Map()){
+  const nodes=new Map(), listeners={};
+  let timer,active,table,summary;
   function node(id){
     if(!nodes.has(id))nodes.set(id,{
       classList:{toggle(){}},focus(){},addEventListener(k,f){listeners[k]=f}
@@ -117,6 +117,7 @@ function controller(blocked=false){
     return nodes.get(id);
   }
   const context={
+    ArcadeShowdown:{solo(state,engine,names,options){summary=options}},
     Wakeng:W,ArcadeTable:{watch(read){table=read}},
     document:{querySelector:node,addEventListener:node('doc').addEventListener},
     window:{ArcadeSolo:{active(v){active=v}},addEventListener:node('win').addEventListener},
@@ -129,7 +130,7 @@ function controller(blocked=false){
   const src=require('node:fs').readFileSync(require.resolve('../release/public/wakeng/game.js'),'utf8');
   context.Cards=require('./deck-fixture.cjs')('wakeng',context.window);
   require('node:vm').runInNewContext(src,context);
-  return {node,listeners,storage,table,get active(){return active},get timer(){return timer},
+  return {node,listeners,storage,table,get summary(){return summary},get active(){return active},get timer(){return timer},
     click(cmd,card){listeners.click({target:{closest:()=>({dataset:{do:cmd,card}})}})}};
 }
 test('电脑定时器在失焦时停止，手动恢复，拒写仍能页内续玩和重开',()=>{
@@ -191,4 +192,21 @@ test('桌心在黑挖前不摆牌，叫分只露牌背，开坑后显示坑牌�
   assert.match(center(),/坑主.*3 分/);
   assert.deepEqual(ui.table().scores,[0,0,0]);
   assert.equal(ui.table().info(ui.table().state.owner),'坑主');
+});
+test('单人六局赛结算传递真实累计，单局不重复展示',()=>{
+  for(const rounds of [6,1]){
+    const m=W.match('xian',rounds,false,deck);
+    for(let i=0;i<(rounds===6?2:1);i++){
+      if(i)W.advance(m,deck);
+      const s=m.games.at(-1);
+      while(s.phase!=='end')W.act(s,s.phase==='bid'?3:W.robot(W.view(s)));
+    }
+    const save=JSON.parse(W.encode(m));
+    save.games.at(-1).actions.pop();
+    const ui=controller(false,new Map([['wakeng.v1.'+rounds,JSON.stringify(save)]]));
+    ui.click('resume'+rounds);ui.click('hint');ui.click('play');
+    assert.match(ui.node('#sheet').innerHTML,/首先出完/);
+    assert.deepEqual(ui.summary?.totals,rounds===6?[12,-6,-6]:undefined);
+    assert.equal(ui.node('#sheet').innerHTML.includes('<th>累计</th>'),rounds===6);
+  }
 });

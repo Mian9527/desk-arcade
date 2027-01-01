@@ -143,7 +143,18 @@
     pause();
     modal('本局重开？',[['重新布阵','本局棋谱将清空，已结算的前几局保留。']],[['重开',()=>{E.rewind(t);enter(t)}],['取消']]);
   }
-  $('back').onclick=$('leave').onclick=home;
+  function confirmLeave(exit){
+    if(!g||g.result)return exit();
+    pause();
+    modal('离开当前对局？',[['尚未结束','将离开棋盘。若本地存档写入失败，关闭页面会丢失进度。']],
+      [['取消'],['确认离开',exit]]);
+  }
+  $('back').onclick=$('leave').onclick=()=>confirmLeave(home);
+  $('parentLink').onclick=e=>{
+    if(!g||g.result)return;
+    e.preventDefault();
+    confirmLeave(()=>location.assign($('parentLink').href));
+  };
   $('restart').onclick=$('again').onclick=restart;
   $('resume').onclick=resume;
   $('pause').onclick=()=>g.result?settle():pause();

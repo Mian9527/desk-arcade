@@ -169,3 +169,7 @@ h1{font-size:2rem;margin:0}
 .tools{min-height:2rem}
 .rack{--size:8.9vh;padding-top:.48rem}
 }
+
+/* The shared entry already paints the full cover behind the settings. */
+.hero[data-launch-scene]{display:block;background:none;border:0;box-shadow:none}
+.hero[data-launch-scene]>.scene{display:none}

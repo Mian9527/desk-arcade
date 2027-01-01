@@ -47,6 +47,8 @@ test('纯 Node 控制器 · 损坏和拒写、暂停撤销电脑定时器、手�
   nodes.board.children[0].onclick();
   assert.match(nodes.warning.textContent,/仅本次/);assert.ok(task);
   listeners['arcade-pause']();assert.ok(!active&&!task);
+  choose('返回菜单');assert.match(nodes.heading.textContent,/返回菜单/);
+  choose('取消');assert.equal(nodes.heading.textContent,'暂停中');assert.ok(!active&&!task);
   choose('继续对局');task();assert.match(nodes.step.textContent,/第 2 手/);
   listeners.blur();assert.ok(!active);choose('继续对局');
   nodes.restart.onclick();choose('重开本局');assert.match(nodes.step.textContent,/第 0 手/);
@@ -57,6 +59,14 @@ test('纯 Node 控制器 · 损坏和拒写、暂停撤销电脑定时器、手�
   nodes.board.children[45].onclick();assert.match(nodes.step.textContent,/第 1 手/);
   ctx.document.hidden=true;listeners.visibilitychange();assert.ok(!active);
   ctx.document.hidden=false;listeners.visibilitychange();assert.ok(!active);
+  choose('返回菜单');choose('取消');choose('继续对局');
+  assert.ok(active);assert.match(nodes.step.textContent,/第 1 手/);
+  let prevented=false;
+  nodes.back.onclick({preventDefault(){prevented=true;}});
+  assert.ok(prevented&&!active);choose('取消');choose('继续对局');
+  nodes.pause.onclick();choose('返回菜单');choose('确认返回');
+  assert.ok(!active&&!nodes.home.hidden&&!nodes.resume.hidden);
+  nodes.resume.onclick();assert.ok(active);assert.match(nodes.step.textContent,/第 1 手/);
 });
 test('首翻定色，即使先手是乙方且翻到黑棋也正确轮换',()=>{
   const g=E.newGame('taiwan',false,1,()=>.999);

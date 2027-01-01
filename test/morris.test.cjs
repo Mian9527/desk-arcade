@@ -351,7 +351,7 @@ test('控制器模拟：菜单、待提续玩、关卡提示、胜利复盘与�
   h.act('again');
   assert.equal(h.page(),'play');
   assert.equal(JSON.parse(data.get('morris.v1.slot0')).actions.length,0);
-  h.act('restart');h.act('again');h.act('leave');
+  h.act('restart');h.act('again');h.act('leave');h.node('confirmLeave').fire('click');
   for(let i=1;i<solutions.length;i++) {
     h.act('p'+i);
     for(const [from,to] of solutions[i]) {
@@ -380,9 +380,9 @@ test('控制器模拟：失焦与随手记拦截电脑定时器，规则、续�
   h.tick();h.document.hidden=false;h.act('continue');h.tick();
   assert.match(h.html(),/第 2 手/);
   h.node('guide').fire('click');assert.equal(h.page(),'paused');
-  h.node('closebook').fire('click');h.act('leave');h.act('resume');
+  h.node('closebook').fire('click');h.act('leave');h.node('confirmLeave').fire('click');h.act('resume');
   assert.match(h.html(),/第 2 手/);
-  h.act('leave');h.act('local');h.act('begin');h.cell(0);h.cell(1);
+  h.act('leave');h.node('confirmLeave').fire('click');h.act('local');h.act('begin');h.cell(0);h.cell(1);
   h.act('undo');assert.match(h.html(),/第 2 手/);
   h.act('pause');assert.equal(h.active(),false);
 });
@@ -477,4 +477,20 @@ test('控制器模拟：刷新后侍从沿用待提目标，旧版或非法目�
     assert.ok(!('aiTake' in after));
     assert.equal(E.restore(after).states.at(-1).turn,2);
   }
+});
+
+test('设置返回、同屏离场取消与暂停返回保护',()=>{
+  const h=harness();
+  const back=()=>h.node('parent').fire('click',{preventDefault(){}});
+  h.act('setup');back();assert.equal(h.page(),'home');
+  h.act('local');h.act('begin');h.cell(0);h.cell(0);
+  assert.match(h.html(),/已有棋子/);
+  h.act('leave');assert.equal(h.node('exit').open,true);
+  h.node('stay').fire('click');assert.equal(h.page(),'play');
+  assert.match(h.html(),/第 2 手/);
+  h.act('pause');back();assert.equal(h.node('exit').open,true);
+  h.node('exit').fire('cancel',{preventDefault(){}});
+  assert.equal(h.page(),'paused');
+  h.act('leave');h.node('confirmLeave').fire('click');
+  assert.equal(h.page(),'home');h.act('resume');assert.match(h.html(),/第 2 手/);
 });

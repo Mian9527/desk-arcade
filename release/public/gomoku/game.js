@@ -118,7 +118,15 @@
   click('normal',()=>begin({}));
   click('short',()=>begin({n:9,level:0}));
   click('resume',()=>start(E.restore(data.match)));
-  click('home',home);
+  function confirmHome() {
+    if (!game || game.result) return home();
+    const cancel=phase==='review'?()=>{hide();$('home').focus();}:phase==='pause'?pause:resume;
+    if (phase==='play') state('pause');
+    const info=$('storage').hidden?'本局已保存，稍后可继续。':'当前无法保存，离开可能丢失进度。';
+    sheet('回棋室？','<p>将离开当前对局。'+info+'</p>',
+      [primary('取消',cancel),action('确认返回',home)],cancel);
+  }
+  click('home',confirmHome);
   click('setup',()=>{
     const config={kind:'solo',n:15,exact:false,human:1,swap:false,level:1};
     function render() {
@@ -207,7 +215,7 @@
     if (!['play','pause'].includes(phase)) return;
     state('pause');
     sheet('棋局暂停','<p>'+mode(game)+' · '+rule(game)+'　已落 '+game.moves.length+' 手</p>',
-      [primary('继续对弈',resume),action('查看玩法',rules),action('回棋室',home)],resume);
+      [primary('继续对弈',resume),action('查看玩法',rules),action('回棋室',confirmHome)],resume);
   }
   click('pause',pause);
   for (const type of ['arcade-pause','blur']) window.addEventListener(type,()=>{if (phase==='play') pause();});

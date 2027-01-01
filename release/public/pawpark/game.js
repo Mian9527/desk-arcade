@@ -224,7 +224,7 @@
    for(const id of ['prefs','setup','settingsTitle'])if($(id))$(id).textContent='行动设置';
    window.ArcadeRender=({g,submit,can,room})=>{
      me=room.me;
-     seatNames=[];
+     seatNames=g.park.finish&&room.finalNames?room.finalNames.map((name,i)=>name&&(i+1)+' 号 · '+name):[];
      for(const u of room.users)seatNames[u.seat]=(u.seat+1)+' 号 · '+u.name;
      $('status').hidden=true;$('field').hidden=false;$('console').hidden=true;
      paint($('field'),{...g.park,finish:g.finish},can,data=>submit('answer',{data}));

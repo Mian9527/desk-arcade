@@ -82,6 +82,14 @@
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>
+<dialog id="leave" aria-labelledby="leaveTitle" aria-describedby="leaveImpact">
+  <h2 id="leaveTitle">对局尚未结束</h2>
+  <p id="leaveImpact">当前棋局将丢失，无法继续。</p>
+  <div class="row">
+    <button id="cancelLeave" autofocus>取消</button>
+    <button id="confirmLeave"></button>
+  </div>
+</dialog>
 <div id="toast" role="status"></div>
 </body>
 </html>

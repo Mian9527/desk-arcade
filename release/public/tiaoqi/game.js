@@ -191,7 +191,14 @@
   };
   function pausePanel(){
     dialog('棋局暂停','<p>已记下最近一步。返回后手动继续。</p>',[
-      ['继续对局',()=>enter(true)],['玩法',()=>rules(pausePanel)],['回菜单',menu]]);
+      ['继续对局',()=>enter(true)],['玩法',()=>rules(()=>{
+        pausePanel();$('buttons').children[1].focus();
+      })],['回菜单',()=>leave(menu)]]);
+  }
+  function leave(exit){
+    const paused=view==='pause';
+    if(!paused){stop();view='pause';paintPieces()}
+    confirm('离开棋局','棋局尚未结束。离开会中断对局，未确认的连跳不会保留。',exit,paused?pausePanel:()=>enter(true));
   }
   function rules(back){
     dialog('一子过银河',`
@@ -351,13 +358,19 @@
     },pausePanel);
   };
   $('help').onclick=$('details').onclick=()=>{
-    if(view==='play'){stop();view='pause';paintPieces();rules(pausePanel)}
+    if(view==='play'){stop();view='pause';paintPieces();rules(()=>enter(true))}
     else rules(menu);
   };
   $('audio').onclick=()=>{
     sound=!sound;store('sound',sound?'on':'off');wake();tone(7);$('audio').textContent=sound?'音效开':'音效关';
   };
-  $('home').onclick=menu;$('pause').onclick=pause;
+  document.querySelector('header a').onclick=e=>{
+    if(view!=='play')return;
+    e.preventDefault();
+    const href=e.currentTarget.href;
+    leave(()=>location.assign(href));
+  };
+  $('home').onclick=()=>leave(menu);$('pause').onclick=pause;
   $('start').onclick=()=>begin('single');$('quick').onclick=()=>begin('quick');
   $('cup').onclick=()=>begin('cup');$('resume').onclick=()=>enter();
   for(const event of ['arcade-pause','blur','pagehide'])window.addEventListener(event,pause);

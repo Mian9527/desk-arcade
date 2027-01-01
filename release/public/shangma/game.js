@@ -81,7 +81,7 @@
       <h3>${modes[mode]}</h3><p>${desc[mode]} ${rules[mode]}</p>
       <p>共 144 张，春夏秋冬梅兰竹菊作花，敲麻和百搭另将中发白作花。摸花、杠均从尾部补摸，补摸胡按杠开。风刻计一花，箭刻两花，明杠再加一花。暗杠通常加两花，清混碰数牌暗杠加一花。门清允许暗杠。</p>
       <p>每番翻倍。无承包时自摸各付一份，接炮由放铳者付一份，抢补杠每份乘三。清混碰和百搭桌荒庄后下一局翻倍，赢家接庄，荒庄连庄。八局累计积分高者胜。提示只看自己的手牌和桌上明牌。</p>
-      <p>点牌预览，再点一次或回车打出。敲听需点按钮。方向键换牌，H 提示，空格过，Esc 暂停，B 随手记。牌河显示末十二张，明牌簿可看全部。</p>`);
+      <p>点牌预览，再点一次或回车打出。敲听需点按钮。方向键换牌，H 提示，空格过，Esc 暂停，B 随手记。明牌簿可查看各家完整牌河。</p>`);
     window.ArcadeSolo?.guide?.('#heading');
   }
   function pause(){
@@ -132,7 +132,7 @@
       <div class="rack">${h.map((v,i)=>{
         const can=list.some(a=>a.k==='knock'&&a.t===v),draw=own&&v===g.draw&&i===h.lastIndexOf(v);
         const tag=(v===g.w?'百搭':can?'敲':draw?'摸':'')+name(v);
-        return `<button data-do="pick${i}" aria-label="${tag}" class="piece ${sel===i?'selected':''} ${can?'fresh':''}" ${own&&list.some(a=>a.k==='out'&&a.t===v)?'':'disabled'}>${tile(v,v===g.w?'wild':'')}<small>${tag}</small></button>`;
+        return `<button data-do="pick${i}" aria-label="${tag}" class="piece ${sel===i?'selected':''} ${can?'fresh':''} ${draw?'drawn':''}" ${own&&list.some(a=>a.k==='out'&&a.t===v)?'':'disabled'}>${tile(v,v===g.w?'wild':'')}<small>${tag}</small></button>`;
       }).join('')}</div><div class="keys">← → 选牌　回车打出　H 提示　Esc 暂停　B 随手记</div></section>`;
     if(!mine)timer=setTimeout(()=>move(E.choose(E.view(g))),fast?180:630);
     else if(p.ready&&list.length===1&&list[0].k==='out')timer=setTimeout(()=>move(list[0]),fast?220:690);
@@ -170,7 +170,9 @@
     if(a==='guide')return guide();
     if(a==='pause')return pause();
     if(a==='sound'){audio=!audio;write('sound',audio?'on':'off');sound();note();return}
-    if(a==='home')return home();
+    if(a==='home'&&playing)return open('离开牌桌？','<p>本局尚未结束。返回选桌后可继续已保存的进度。</p>',
+      btn('back','取消','gold')+btn('leave','确认离开'));
+    if(a==='home'||a==='leave')return home();
     if(a==='back'){sheet.close();if(playing)show();return}
     if(Object.hasOwn(modes,a)){mode=a;home();return}
     if(a==='bao'){bao=!bao;home();return}
@@ -207,8 +209,15 @@
     if(E.actor(g)!==0)return;
     if(e.code==='KeyH')respond('hint');
     else if(e.target.closest?.('button,a')&&['Enter',' '].includes(e.key))return;
-    else if(e.code==='Space')move(E.legal(g).find(m=>m.k==='pass'));
+    else if(e.code==='Space'){
+      const pass=E.legal(g).find(m=>m.k==='pass');
+      if(pass)move(pass);
+      else{hint='当前不能过，请按可用操作行牌';show()}
+    }
     else if(e.key==='Enter'&&sel>=0)select(sel,true);
+    else if(e.key==='Enter'){
+      hint=g.phase==='play'?'请先选择可打出的手牌':'请先选择应答操作';show();
+    }
     else if(['ArrowRight','ArrowLeft'].includes(e.key)){
       const h=hand(),dir=e.key==='ArrowRight'?1:-1;
       const start=sel<0?(dir===1?-1:0):sel;

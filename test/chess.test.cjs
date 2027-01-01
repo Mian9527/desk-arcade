@@ -215,7 +215,8 @@ test('禁用本机存储仍能开始同屏快棋并结算，弹窗期间失焦�
   for(const s of 'f2 f3 e7 e5 g2 g4 d8 h4'.split(' '))tap(s);
   assert.equal(all.turn.textContent,'黑方获胜');
   click('actions','again');assert.equal(all.count.textContent,'0 / 0 手');
-  all.home.onclick();click('menu','puzzle');click('menu',{id:'3'});click('menu','go');
+  all.home.onclick();all.answers.children[1].onclick();
+  click('menu','puzzle');click('menu',{id:'3'});click('menu','go');
   tap('f7');tap('f8');listeners.blur();
   assert.equal(all.sheet.open,false);assert.equal(all.turn.textContent,'对局暂停');
 });
@@ -245,4 +246,25 @@ test('棋谱处理同型子消歧、易位、过路兵和将军',()=>{
   assert.equal(san(C.position('4k3/8/8/8/8/R7/8/R3K3 w - -'),'a3a2'),'R3a2');
   assert.equal(san(C.position('5k2/8/8/8/8/8/8/4K2R w K -'),'e1g1'),'O-O+');
   assert.equal(san(C.position('4k3/8/8/1Pp5/8/8/8/4K3 w - c6'),'b5c6'),'bxc6');
+});
+
+test('设置返回、无效落点保留选择、暂停离场可取消',()=>{
+  const {all,click,tap,cell}=page();
+  click('menu','quick');
+  all.parentLink.onclick({preventDefault(){}});
+  assert.doesNotMatch(all.menu.innerHTML,/data-act="go"/);
+  click('menu','classic');click('menu','go');
+  tap('e5');assert.match(all.message.textContent,/先选/);
+  tap('e2');tap('e5');
+  assert.match(all.message.textContent,/不能/);
+  assert.match(cell('e4').className,/target/);
+  all.pause.onclick();
+  all.parentLink.onclick({preventDefault(){}});
+  assert.ok(all.sheet.open);
+  all.answers.children[0].onclick();
+  assert.equal(all.turn.textContent,'对局暂停');
+  all.home.onclick();
+  assert.ok(all.sheet.open);
+  all.answers.children[1].onclick();
+  assert.equal(all.menu.hidden,false);
 });

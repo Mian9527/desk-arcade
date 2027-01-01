@@ -217,10 +217,15 @@
   popup('pause','牌局暂停',`<p>${tables[state.table].title}　${caption(state)} · ${state.length===6?'联赛进度自动保留':'单局离桌后结束'}</p>`,
    btn('menu','回到菜单')+btn('restart','重新开局')+btn('continue','继续游戏','primary'));
  }
+ function confirmExit(back){
+  const effect=state.length===6?'联赛可从本页菜单继续，离开页面后只能恢复已保存的进度。':'离开后本局结束，无法继续。';
+  popup(back?'back':'leave',back?'返回上一级？':'回到菜单？','<p>本局尚未结束。'+effect+'</p>',
+   btn('dismiss','取消')+btn(back?'back':'leave','确认离开'));
+ }
  function dismiss(){
   const was=modal;close();
   if(page==='paused'){
-   if(was==='pause'||was==='guide'||was==='log')play();
+   if(was==='back'||was==='pause'||was==='guide'||was==='log')play();
    else pause();
   }
  }
@@ -256,11 +261,16 @@
    case 'restart':popup('restart','重新开局？','<p>将重新洗牌，'+(state.length===6?'本次联赛积分和进度清零。':'放弃本局。')+'</p>',btn('dismiss','取消')+btn('again','确认重开','primary'));break;
    case 'again':close();launch(E.start(state.table,state.length,state.bonus));break;
    case 'next':launch(E.next(state));break;
-   case 'menu':close();menu();break;
+   case 'menu':if(page==='paused')confirmExit(false);else menu();break;
+   case 'leave':close();menu();break;
+   case 'back':location.assign(document.querySelector('header a').href);break;
   }
  }
  function click(e){
   const b=e.target.closest('button[data-act]');
+  if(!b&&page==='play'&&e.target.closest('a[href]')&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+   e.preventDefault();confirmExit(true);return;
+  }
   if(!b||b.disabled)return;
   handle(b.dataset.act,b.dataset.n,Number(b.dataset.copy||0));
  }

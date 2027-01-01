@@ -69,22 +69,42 @@ test('台湾十六张 · 一圈小聚四次换庄，连庄不扣局数',()=>{
 test('台湾十六张 · 三档独立、聊天不抢快捷键、随手记暂停和继续',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),nodes={},events={},data=new Map();
  const el=id=>nodes[id]??={addEventListener(k,f){this[k]=f},querySelectorAll:()=>[],innerHTML:''};
- const document={getElementById:el,querySelector:()=>null};
+ let modal,destination;
+ const buttons=[{},{}],location={assign(url){destination=url}};
+ const document={getElementById:el,querySelector:()=>modal,body:{append(d){modal=d}},
+   createElement:()=>({setAttribute(){},querySelectorAll:()=>buttons,showModal(){},
+     close(){this.onclose()},remove(){modal=null}})};
  const localStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
  const window={MJTiles:require('./helpers/mahjong-faces.cjs'),addEventListener:(k,f)=>events[k]=f};
  const TwMah={...E,start:(r,n)=>E.start(r,n,rng(104))};
  const boot=()=>vm.runInNewContext(fs.readFileSync(require.resolve('../release/public/twmah/app.js'),'utf8'),
-   {TwMah,document,localStorage,window,clearTimeout,setTimeout:()=>1});
+   {TwMah,document,location,localStorage,window,clearTimeout,setTimeout:()=>1});
  const click=op=>nodes.stage.click({target:{closest:()=>({dataset:{op}})}});
+ const home=()=>{click('home');assert.equal(modal.id,'arc-table-leave');buttons[1].onclick()};
+ function back(){
+  let prevented=false;
+  const link={href:'./',hasAttribute:()=>false};
+  events.click({button:0,target:{closest:()=>link},preventDefault(){prevented=true}});
+  return prevented;
+ }
  boot();click('region:open');click('start:4');
  const page=nodes.stage.innerHTML;
+ assert.equal(back(),false);
+ nodes.pause.onclick();
+ assert.equal(back(),true);
+ buttons[0].onclick();
+ assert.equal(destination,undefined);
+ assert.doesNotMatch(nodes.stage.innerHTML,/data-op="pick:/);
+ click('continue');assert.equal(nodes.stage.innerHTML,page);
  events.keydown({code:'KeyH',target:{closest:()=>true}});
  assert.equal(page,nodes.stage.innerHTML);
  click('hint');assert.match(nodes.stage.innerHTML,/建议打出/);click('drop');
  events['arcade-pause']();assert.match(nodes.stage.innerHTML,/茶歇一下/);
- click('continue');click('record');assert.match(nodes.stage.innerHTML,/你 打出/);click('home');
- click('start:1');events['arcade-pause']();click('home');
- click('start:16');events['arcade-pause']();click('home');boot();
+ click('continue');click('record');assert.match(nodes.stage.innerHTML,/你 打出/);
+ assert.equal(back(),true);buttons[0].onclick();home();
+ click('start:1');events['arcade-pause']();home();
+ click('start:16');events['arcade-pause']();home();boot();
  for(const n of [1,4,16])assert.ok(E.decode(data.get('twmah.v1.'+n)));
  click('load:4');assert.match(nodes.stage.innerHTML,/北部宽平桌 · 一圈小聚/);
+ nodes.pause.onclick();assert.equal(back(),true);buttons[1].onclick();assert.equal(destination,'./');
 });

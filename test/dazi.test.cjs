@@ -198,7 +198,7 @@ test('Node 模拟拒写、提示出牌、随手记暂停、手动恢复与重开
   },setTimeout(fn){jobs.add(fn);return fn},clearTimeout(fn){jobs.delete(fn)}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../release/public/dazi/app.js'),'utf8'),context);
   function click(op,v=''){
-    const target={dataset:{do:op,v},closest(){return this}};
+    const target={dataset:{do:op,v},closest(q){return q==='button[data-do]'?this:null}};
     events.get((node('#sheet').open?'#sheet':'main')+'click')({target});
   }
   const page=()=>node('main').innerHTML;
@@ -217,5 +217,13 @@ test('Node 模拟拒写、提示出牌、随手记暂停、手动恢复与重开
   document.hidden=true;events.get('docvisibilitychange')();
   document.hidden=false;events.get('docvisibilitychange')();
   assert.equal(activity.at(-1),false);assert.equal(node('#sheet').open,true);
-  click('menu');assert.match(page(),/继续对局/);
+  click('menu');assert.match(node('#sheet').innerHTML,/存档写入失败/);
+  click('close');assert.match(node('#sheet').innerHTML,/继续游戏/);
+  assert.equal(activity.at(-1),false);
+  let blocked=false;
+  events.get('headerclick')({target:{closest:q=>q==='header a'?{}:null},preventDefault(){blocked=true}});
+  assert.ok(blocked);assert.match(node('#sheet').innerHTML,/确认离开/);
+  events.get('#sheetcancel')({preventDefault(){}});
+  assert.match(node('#sheet').innerHTML,/继续游戏/);
+  click('menu');click('leave');assert.match(page(),/继续对局/);
 });

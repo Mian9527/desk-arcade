@@ -183,12 +183,22 @@
     freeze();
     const show=()=>{
       if(E.done(g)) {end();return}
-      popup('棋局暂停','<p class="center">已走 '+g.moves.length+' 手　 ·　进度保留</p>',[['继续对局',resume],['主菜单',home]],resume);
+      popup('棋局暂停','<p class="center">已走 '+g.moves.length+' 手　 ·　进度保留</p>',[['继续对局',resume],['主菜单',()=>askLeave(home,show)]],resume);
     };
     const memo=document.querySelector('dialog[open]:not(#dialog)');
     if(memo) memo.addEventListener('close',show,{once:true});
     else show();
   }
+  function askLeave(leave,cancel=resume) {
+    if(view==='play') freeze();
+    popup('离开当前对局？','<p class="center">对局尚未结束。离开后可从本机存档续玩，未能保存的进度会丢失。</p>',
+      [['取消',cancel],['确认离开',leave]],cancel);
+  }
+  $('parentLink').onclick=e=>{
+    if(!g||E.done(g)||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    askLeave(()=>location.assign($('parentLink').href),view==='review'?close:resume);
+  };
   function askRestart() {
     if(view!=='play')return;
     if(E.done(g)) {end();return}
@@ -476,7 +486,7 @@
   $('sound').onclick=changeSound;
   $('guide').onclick=rules;
   $('pause').onclick=pause;
-  $('menu').onclick=()=>E.done(g)?end():home();
+  $('menu').onclick=()=>E.done(g)?end():askLeave(home);
   $('undo').onclick=undo;
   $('commit').onclick=()=>animating?land():commit();
   $('speed').onclick=()=>{

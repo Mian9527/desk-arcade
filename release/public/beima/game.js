@@ -73,7 +73,7 @@
       <p class="info">${t.info}　<span>庄家收付翻倍</span></p>
       <div class="row">${button('quick','开一局','main')}${button('series','八局赛','accent')}
       ${saved?button('resume',`${saved.phase==='end'&&saved.round===8?'查看战绩':'继续八局赛'} · ${saved.round}/8`):''}${button('help','新手教学')}</div>
-      <footer>八局赛自动存档，短局单独玩。${saved?'已存 · '+E.tables[saved.mode].name:'各桌为玩法选编，计分按本桌约定。'}</footer>
+      <footer><span class="solo-info">一人对三家电脑 · 家庭娱乐积分<br></span>八局赛自动存档，短局单独玩。${saved?'已存 · '+E.tables[saved.mode].name:'各桌为玩法选编，计分按本桌约定。'}</footer>
       </div></section>`;
   }
   function help() {
@@ -155,7 +155,7 @@
       <div class="own">${river(v,0)}</div></div>
       <div class="mine">${caption(0)}<div class="melds">${melds(v.melds)}</div><span>${s.total===8?'八局赛':'短局'}</span></div>
       <div class="message" aria-live="polite"><strong>${status}</strong><span>${detail}</span></div>
-      <div class="hand">${list.map((t,i)=>`<button data-act="pick${i}" class="piece ${i===selected?'picked':''} ${v.drawn!==null && i===list.length-1?'drawn':''}" aria-label="${E.name(t)}${t===v.wild?' 混儿':''}" ${actions.includes('d'+t)?'':'disabled'}>${tile(t,'',t===v.wild)}</button>`).join('')}</div>
+      <div class="hand">${list.map((t,i)=>`<button data-act="pick${i}" class="piece ${i===selected?'picked':''} ${v.drawn!==null && i===list.length-1?'drawn':''}" aria-label="${E.name(t)}${t===v.wild?' 混儿':''}" ${actions.includes('d'+t)?'':play&&t===v.wild?'aria-disabled="true"':'disabled'}>${tile(t,'',t===v.wild)}</button>`).join('')}</div>
       <div class="row controls">${button('sort',arranged?'原序':'理牌')}${button('hint','提示','',!act)}${act?call:''}${play?button('discard',selected<0?'打出':'打出 '+E.name(list[selected]),'main',selected<0):''}</div>
       </section>`;
     if(s.phase==='end')return end();
@@ -212,7 +212,13 @@
       if(back==='paused'){modal='';return pause()}
       return render();
     }
-    if(a==='menu')return menu();
+    if(a==='menu'&&modal==='paused') {
+      showLayer('leave','离开牌桌？',`<p>${s.total===8?'八局赛进度已在本页保留，可从菜单继续。':'当前短局尚未结束，回菜单后无法继续。'}</p>
+        <div class="row">${button('cancel','取消','main')}${button('leave','确认离开')}</div>`);
+      $('layer').querySelector('[data-act=cancel]').focus();
+      return;
+    }
+    if(a==='menu'||a==='leave')return menu();
     if(a==='cancel'){if(!s)return menu();modal='';return pause()}
     if(a==='continue')return render();
     if(a==='pause')return pause();
@@ -238,7 +244,10 @@
     }
     if(a.startsWith('pick')) {
       const k=+a.slice(4);
-      if(!opts.includes('d'+list[k]))return;
+      if(!opts.includes('d'+list[k])) {
+        if(list[k]===v.wild)$('main').querySelector('.message span').textContent='混儿不能打出，请选其他牌';
+        return;
+      }
       if(selected===k)return advance('d'+list[k]);
       selected=k;tip='';return render();
     }
@@ -252,6 +261,7 @@
     input(b.dataset.act);
   });
   document.addEventListener('keydown',e=>{
+    if(modal==='leave'&&e.key==='Escape'){e.preventDefault();input('cancel');return}
     if(!s||modal||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||
       document.querySelector('dialog[open]')||e.target.closest('#arcade-chat,input,textarea,select,[contenteditable],dialog,[role="dialog"]'))return;
     const v=E.view(s,0),opts=E.options(v),list=hand(v);

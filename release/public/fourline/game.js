@@ -58,7 +58,7 @@
 
   function drop(c) {
     if (!state || state.over || busy || !isHumanTurn()) return;
-    if (FourLine.dropRow(state.cells, c) < 0) return;
+    if (FourLine.dropRow(state.cells, c) < 0) return toast('这一列已满，请选其他列');
     history.push(snap());
     if (history.length > 50) history.shift();
     FourLine.play(state, c);
@@ -113,7 +113,24 @@
   });
   $('#start').onclick = () => { beep(560, 0.05); start(); };
   $('#again').onclick = () => start();
-  $('#restart').onclick = () => start();
+  const leave = $('#leave');
+  function confirmLeave(label, action) {
+    if (!state || state.over) return action();
+    $('#proceed').textContent = label;
+    $('#proceed').onclick = () => {
+      leave.close();
+      action();
+    };
+    leave.showModal();
+  }
+  $('#stay').onclick = () => leave.close();
+  $('header a').addEventListener('click', e => {
+    if (!state || state.over) return;
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    confirmLeave('返回上一级', () => location.assign(href));
+  });
+  $('#restart').onclick = () => confirmLeave('重新开局', start);
   $('#undo').onclick = () => {
     if (busy) return;
     if (!history.length) return toast('没有可以悔的棋');
@@ -123,7 +140,7 @@
     beep(300, 0.04);
     render();
   };
-  $('#backHome').onclick = () => backHome();
+  $('#backHome').onclick = () => confirmLeave('返回菜单', backHome);
   $('#toHome').onclick = () => backHome();
   function backHome() {
     state = null; busy = false;

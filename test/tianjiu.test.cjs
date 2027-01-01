@@ -184,8 +184,22 @@ test('离线控制器：拒写仍可出牌，暂停清除计时，重开与同�
   assert.equal(active,true);assert.match(node('#rack').innerHTML,/领出/);
   document.hidden=true;events.visibilitychange();document.hidden=false;events.visibilitychange();
   assert.equal(active,false);
-  click('menu');click('humans','2');click('start');click('confirm');
+  function checkExit(){
+    const masked=node('#game').innerHTML;
+    click('menu');
+    assert.equal(node('#panel').open,true);
+    assert.match(node('#panel').innerHTML,/取消/);
+    click('close');
+    assert.equal(node('#panel').open,false);
+    assert.equal(node('#game').innerHTML,masked);
+    assert.equal(timers.size,0);
+  }
+  checkExit();
+  click('menu');click('leaveMenu');
+  assert.match(node('#game').innerHTML,/继续存档/);
+  click('humans','2');click('start');click('confirm');
   assert.equal(active,false);assert.match(node('#game').innerHTML,/请交给玩家1/);
+  checkExit();
   click('reveal');click('hint');click('play');
   assert.equal(active,false);assert.match(node('#game').innerHTML,/请交给玩家2/);
   assert.doesNotMatch(node('#game').innerHTML,/data-do="tile"/);

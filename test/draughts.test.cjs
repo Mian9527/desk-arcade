@@ -236,7 +236,7 @@ test('table controller resumes mid-jump, pauses for notes, delays AI, completes 
   assert.equal(h.active(),false);assert.match(h.html(),/短局挑战/);
   h.click('rush');assert.equal(h.active(),true);
   h.square('c3');h.square('e5');assert.equal(h.read('rush').part.length,2);
-  h.click('menu');h.click('rush');assert.match(h.html(),/同一枚/);
+  h.click('menu');h.click('yes',true);h.click('rush');assert.match(h.html(),/同一枚/);
   h.square('c7');h.window.send('arcade-pause');
   assert.equal(h.active(),false);assert.equal(h.el['#sheet']?.open||false,false);
   assert.equal(h.tick(),false);h.click('close');assert.ok(h.tick());
@@ -246,6 +246,31 @@ test('table controller resumes mid-jump, pauses for notes, delays AI, completes 
   h.click('next');assert.match(h.html(),/c3×e5×c7/);h.click('return');h.click('new-rush-1');
   assert.match(h.html(),/封岸/);
 });
+test('invalid destination retains selection and cancelled exits preserve the pause and seat',()=>{
+  const h=tableHarness();
+  h.click('duo');h.click('new-duo-0');h.square('c3');h.square('a1');
+  assert.deepEqual(h.read('duo').part,[E.idx('c3')]);
+  h.square('d4');h.click('pause');
+  h.click('menu');assert.ok(h.el['#sheet'].open);
+  h.el['#sheet'].send('cancel');assert.match(h.html(),/对局暂停/);
+  h.click('help');h.click('close',true);assert.match(h.html(),/对局暂停/);
+  h.click('close');assert.equal(h.active(),true);
+  h.el['.rail a'].send('click');h.click('close',true);
+  assert.equal(h.active(),true);assert.equal(h.read('duo').paths.length,1);
+});
+
+test('illegal move messages stay in the turn panel and disappear on correction or exit',()=>{
+  const h=tableHarness();
+  h.click('rush');h.square('c3');h.square('a1');
+  assert.match(h.html(),/这里不能落子/);
+  h.square('e5');assert.doesNotMatch(h.html(),/这里不能落子/);
+  h.square('a1');assert.match(h.html(),/连跳尚未结束/);
+  assert.deepEqual(h.read('rush').part,[E.idx('c3'),E.idx('e5')]);
+  h.click('menu');h.click('yes',true);h.click('duo');
+  assert.doesNotMatch(h.html(),/连跳尚未结束/);
+  assert.notEqual(h.el['#notice']?.hidden,false);
+});
+
 test('assisted clears unlock the next challenge but do not award crowns',()=>{
   const h=tableHarness();
   h.click('levels');h.click('new-rush-0');h.click('hint');
@@ -258,12 +283,12 @@ test('table controller covers league choice, restart, solo, same-screen, puzzles
   const h=tableHarness();
   h.click('league');h.click('new-league-1');assert.equal(h.read('league')[0].id,1);
   h.window.send('blur');assert.equal(h.tick(),false);h.click('close');assert.ok(h.tick());
-  h.click('league');h.click('resume-league');h.click('league');h.click('season');h.click('yes',true);
+  h.click('league');h.click('yes',true);h.click('resume-league');h.click('league');h.click('yes',true);h.click('season');h.click('yes',true);
   assert.deepEqual(h.read('league'),[]);
   h.click('menu');h.click('solo');h.click('level-0');h.click('seat-w');h.click('new-solo-4');
-  assert.ok(h.tick());h.click('menu');h.click('duo');h.click('new-duo-0');h.square('c3');h.square('d4');
+  assert.ok(h.tick());h.click('menu');h.click('yes',true);h.click('duo');h.click('new-duo-0');h.square('c3');h.square('d4');
   assert.equal(h.read('duo').paths.length,1);h.click('undo');assert.equal(h.read('duo').paths.length,0);
-  h.click('menu');h.click('problem');h.click('new-problem-0');
+  h.click('menu');h.click('yes',true);h.click('problem');h.click('new-problem-0');
   h.document.hidden=true;h.document.send('visibilitychange');assert.equal(h.active(),false);
   h.document.hidden=false;h.click('close');h.click('hint');assert.match(h.html(),/a1×c3×e5×g7/);
   h.click('restart');h.click('yes',true);assert.equal(h.read('problem').assisted,false);

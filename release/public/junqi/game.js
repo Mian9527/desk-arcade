@@ -85,13 +85,25 @@ function restart(){
  const {mode,fast,table,local,start}=s;
  m.games[m.games.length-1]=J.create({mode,fast,table,local,start});enter();
 }
-function pause(){
- if(live)modal('行军暂停',$('warning').textContent||'本局已存。重新开局会重置本局，保留已完成的联赛成绩。',[['继续对局',resume],['重新开局',restart],['返回选桌',home]]);
+function confirmLeave(label,action){
+ const impact=action===restart?'将重置本局，保留已完成的联赛成绩。':
+  $('warning').textContent?'当前进度未保存，离开页面后会丢失。':'本局尚未结束，之后可从「继续存档」恢复。';
+ modal(label+'？',impact,[['取消',resume],['确认'+label,action]]);
 }
+function pause(){
+ if(live)modal('行军暂停',$('warning').textContent||'本局已存。',[['继续对局',resume],
+  ['重新开局',()=>confirmLeave('重新开局',restart)],['返回选桌',()=>confirmLeave('返回选桌',home)]]);
+}
+document.querySelector('header a').addEventListener('click',e=>{
+ if(!live)return;
+ e.preventDefault();
+ const url=e.currentTarget.href;
+ confirmLeave('离开对局',()=>location.assign(url));
+});
 $('pause').onclick=pause;
 $('help').onclick=()=>{
  const running=live;
- modal('行军手册',$('manual').content.cloneNode(true),[[running?'继续对局':'知道了',running?resume:close]]);
+ modal('行军手册',$('manual').content.cloneNode(true),[['知道了',running?resume:close]]);
  window.ArcadeSolo?.guide?.('#caption');
 };
 for(const ev of ['arcade-pause','blur','pagehide'])window.addEventListener(ev,pause);
@@ -199,7 +211,7 @@ function click(i){
  if(p?.down){act([-1,i]);return}
  if(!s.setup&&sel>=0&&J.targets(v,sel).includes(i)){act([sel,i]);return}
  if(p&&p.side===side){
-  if(s.setup&&sel>=0){note='无法交换，请检查军旗、地雷和炸弹的位置。';sel=-1}
+  if(s.setup&&sel>=0){note='无法交换，请检查军旗、地雷和炸弹的位置。再次点击已选棋子可取消。'}
   else{
    sel=i;
    const dest=J.targets(v,i);

@@ -192,3 +192,4 @@ td,th{text-align:center;padding:.23em}
  .command .actions{padding:0;flex-shrink:0;max-width:60%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#sheet .danger{background:#742c21;border-color:#f3aa87;color:#fff5de}

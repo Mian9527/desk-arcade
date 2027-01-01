@@ -154,3 +154,4 @@ h1{font-size:2rem;margin:0 0 .3rem}
 #layer article:has(>.sheetHeading){padding-top:0}
 .sheetHeading{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5em;background:#0f3544;padding:.65em 0;border-bottom:var(--rim)}
 .sheetHeading .close{flex:none}
+@media(min-width:951px) and (min-height:600px){#starts button{height:58px;font-size:22px;padding:0 .4em}}

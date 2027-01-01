@@ -325,7 +325,12 @@ test('page flow: first puzzle, local promotion, pause, recovery, review and stor
   els.back.click();assert.equal(ctx.playing,true);
   const other=page();other.els.resume.click();assert.match(other.els.count.textContent,/3 手/);
   other.els.undo.click();assert.match(other.els.count.textContent,/2 手/);
-  other.ctx.listeners.blur();other.action('主菜单');assert.equal(other.els.resume.hidden,false);
+  other.ctx.listeners.blur();other.action('主菜单');
+  assert.equal(other.els.heading.textContent,'离开棋局？');
+  other.action('取消');assert.equal(other.els.heading.textContent,'棋局暂停');
+  other.action('继续对局');assert.match(other.els.count.textContent,/2 手/);
+  other.els.pause.click();other.action('主菜单');other.action('确认离开');
+  assert.equal(other.els.resume.hidden,false);
   other.els.resume.click();other.els.finish.click();other.action('确认');other.action('主菜单');
   assert.equal(other.els.resume.hidden,true);
   const archive=page();
