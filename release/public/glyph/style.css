@@ -1,0 +1,70 @@
+body.glyph{--accent:#266459;--scene:url("/art/glyph-cover.webp");--brush:"STKaiti","KaiTi","SimSun",serif}
+.glyph button{touch-action:manipulation}
+.glyph button:focus-visible{outline:3px solid #55e8d7;outline-offset:2px}
+#levels{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:48dvh;overflow:auto;padding:5px}
+#levels button{white-space:pre;line-height:1.35;border:1px solid #ffdfaa59;border-radius:9px;padding:7px 0}
+#levels .done{color:#ffd88b;background:#18554f}
+#play{max-width:1050px;margin:auto;align-items:stretch;text-align:center;gap:clamp(10px,2dvh,24px)}
+#play .hud{font-size:clamp(14px,1.3vw,19px)}
+#stage,#tip{color:#ffdf9e}
+.scroll{position:relative;background:radial-gradient(ellipse,#fff9df 10%,transparent 82%),repeating-linear-gradient(99deg,#813e1008 0 1px,transparent 1px 6px),#ecd29f;color:#36332b;padding:clamp(14px,3dvh,36px) 12px;box-shadow:inset 0 0 26px #864a1e65,0 18px 24px #0004;border-inline:12px solid #753c22;border-radius:5px}
+.scroll:before,.scroll:after{content:"";position:absolute;inset:-7px auto -7px -14px;width:17px;background:linear-gradient(90deg,#592d18,#c58446 35%,#712d13 80%,#381a0f);border-block:7px solid #c18a49;border-radius:4px;box-shadow:2px 3px 4px #38160270}
+.scroll:after{right:-14px;left:auto}
+#line{font:900 clamp(26px,min(5.8dvh,6.6vw),68px)/1.25 var(--brush);letter-spacing:.08em}
+#line b{color:#ae3423}
+#clue{font:600 clamp(15px,2dvh,22px)/1.6 var(--brush);color:#705238;margin:8px auto 0}
+#frames{display:flex;justify-content:center;gap:clamp(7px,3vw,30px);margin-top:clamp(12px,2.5dvh,26px)}
+#frames>div{width:clamp(90px,min(19dvh,25vw),196px);aspect-ratio:1;display:flex;gap:2px;outline:3px double #aa6b43;outline-offset:2px;background:linear-gradient(45deg,transparent 49.5%,#99502940 50%,transparent 50.5%),linear-gradient(-45deg,transparent 49.5%,#99502940 50%,transparent 50.5%)}
+#frames .vertical{flex-direction:column}
+#frames button{flex:1;min-width:0;min-height:0;padding:0;border:1px dashed #a66a46;background:#f0d89b66;color:#826349;font-size:clamp(15px,2.5dvh,22px)}
+#frames button[aria-pressed=true]{background:#fff8cc;color:#b33322;border:3px solid #b33322;box-shadow:0 0 12px #c44a2340}
+#frames button.filled{font:900 clamp(29px,min(7dvh,9vw),68px) var(--brush);background:#315951;color:#ffefbf;border:1px solid #386054;text-shadow:0 2px #0c2926}
+#tip{font-size:clamp(14px,1.8dvh,19px);min-height:1.6em;text-shadow:0 2px 4px #000}
+#tray{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(6px,1vw,18px);align-self:center;min-width:55%;border:7px ridge #a56536;background:repeating-linear-gradient(5deg,#381b10 0 2px,#412015 3px 6px);padding:clamp(10px,2vw,25px);border-radius:10px;box-shadow:inset 0 4px 16px #130905,0 7px 0 #4b291a,0 16px 23px #0006}
+#tray>div{display:flex;gap:3px;width:clamp(94px,12vw,144px)}
+#tray button{flex:1;padding:0;min-width:0;border:1px solid #ffdf94;border-radius:5px;height:clamp(60px,10dvh,110px);background:repeating-linear-gradient(92deg,#7d42100c 0 1px,transparent 2px 5px),linear-gradient(145deg,#ffe8ab,#d99758);color:#482712;font:900 clamp(28px,3.5vw,49px) var(--brush);text-shadow:0 2px 1px #fff3bb;box-shadow:inset 0 0 0 3px #ae693955,0 4px #945125,0 7px 4px #0a0703}
+#tray .whole{font-size:clamp(34px,5vw,66px);position:relative}
+.whole:after{content:"拆";position:absolute;bottom:4px;right:4px;font:700 12px sans-serif;color:#a1341b;border:1px solid;border-radius:3px;padding:1px}
+#tray button:disabled{opacity:.3;box-shadow:none}
+#tray button:enabled:hover{filter:brightness(1.13)}
+#tray button:enabled:active{transform:translateY(4px)}
+.tools{display:flex;justify-content:center;gap:10px;margin-top:9px}
+.tools button{min-width:clamp(80px,12vw,144px)}
+#sheet{width:min(92vw,430px);text-align:center;background:linear-gradient(155deg,#1c4a44,#0a2126);border:2px solid #c99960}
+#sheet h2{font:900 32px var(--brush);color:#ffecb9}
+#sheet p{margin:14px auto}
+@media(prefers-reduced-motion:no-preference){
+ #tray button:not(.whole):enabled,#frames .filled{animation:lay .19s ease-out}
+ #sheet[open]{animation:lay .22s ease-out}
+ @keyframes lay{from{transform:translateY(-5px) scale(1.04)}}
+}
+@media(max-width:700px){
+ #play .hud{gap:4px;padding:7px 9px;font-size:13px}
+ #tray{padding:10px 5px 13px;gap:9px 5px;min-width:0}
+ #tray>div{width:clamp(90px,25vw,115px)}
+ #frames{gap:10px}
+ .scroll{padding-inline:4px}
+ #frames>div{width:min(25vw,130px)}
+ .tools button{padding:10px}
+ header{padding:10px;gap:4px}
+ header nav button,#back{padding:8px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ header{padding-block:5px}
+ #play{gap:9px;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ #play .hud{grid-column:1/-1;padding:3px 10px}
+ .scroll{grid-row:2/5;align-self:stretch;display:grid;align-content:center}
+ #tray{min-width:0;padding:5px 3px 8px;gap:7px 4px}
+ #tray>div{width:29%}
+ #tray button{height:46px;font-size:26px}
+ #frames>div{width:10vw}
+ #frames{gap:10px}
+ #line{font-size:3vw}
+ .tools button{min-width:0;padding:7px 14px}
+}/* 竖屏把印坊留在上半页，选关面板仍可单独滚动。 */
+@media(orientation:portrait) and (max-width:760px){
+ .glyph #home[data-launch-scene]::before{
+   background:linear-gradient(#05192080,transparent 12%,transparent 50%,#071f21 66%),var(--cabinet-art) 76% top/auto 66dvh no-repeat,#071f21!important
+ }
+ .glyph #home .menu[data-launch-title]{inset-block:auto 28px!important}
+}

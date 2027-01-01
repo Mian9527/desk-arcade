@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>偏旁工坊</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="glyph">
+<header>
+<a href="/" class="hallReturn">‹ 返回街机厅</a>
+<button id="back" class="btn" hidden>‹ 返回上一级</button>
+<nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
+</header>
+<main>
+<section id="home">
+  <img class="cover" src="/art/glyph-cover.webp" alt="小熊猫学徒在木格盘中拼排活字">
+  <div class="menu">
+    <p class="eyebrow">活字印坊 · 单人益智</p>
+    <h1>偏旁工坊</h1>
+    <p class="tagline">拆开旧字，拼出新字，为缺字的书页盖印。</p>
+    <div class="actions" id="mainActions">
+      <button id="start" class="primary">开始排字</button>
+      <button id="select" class="choice">选择关卡</button>
+    </div>
+    <div id="levels" class="levelGrid" hidden></div>
+    <p class="gold" id="record"></p>
+  </div>
+</section>
+<section id="play" hidden>
+  <div class="hud panel"><strong id="stage"></strong><span id="stats"></span><button class="btn" id="pause">暂停</button></div>
+  <article class="scroll">
+    <div id="line"></div><p id="clue"></p>
+    <div id="frames"></div>
+  </article>
+  <p id="tip" role="status"></p>
+  <div id="tray"></div>
+  <div class="tools">
+    <button class="btn" id="clear">拆回全部</button>
+    <button class="btn" id="hint">提示</button>
+    <button class="primary" id="print">盖印</button>
+  </div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">偏旁工坊 · 玩法</h2>
+  <h3>拆活字</h3><p>看书页上的缺字和线索。点木盘中的整字，拆出两枚部件。例如拆「休」和「村」，各取一个「木」。</p>
+  <h3>排字补句</h3><p>点部件放入高亮格，按左到右或上到下自动推进。也能先点空格指定位置。两个「木」左右并排就是「林」。部件只用一次，可以剩余。</p>
+  <h3>校对与盖印</h3><p>点已放部件退回，或拆回全部。填满后盖印，符合词句和线索即过关。每空提示先给首件，再给整字。每关起始三印，每次提示或错印扣一印，通关至少一印。本机保留每关最高印数。</p>
+  <h3>键盘</h3><p>Tab 移动焦点，回车或空格操作。排字时按 Esc 暂停。</p>
+  <button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="sheet" aria-labelledby="heading">
+  <h2 id="heading"></h2><p id="explain"></p><p class="gold" id="marks"></p>
+  <div class="col"><button id="go" class="primary" autofocus>继续</button>
+  <button class="btn" id="again">重开本关</button><button class="btn" id="menu">返回菜单</button></div>
+</dialog>
+</body>
+</html>
