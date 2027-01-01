@@ -138,7 +138,7 @@
   }
   $('guideClose').onclick=()=>$('guide').close();
   function help(){
-    if(['captain','spy','pawpark','highrise'].includes(slug))return window.ArcadeRender.guide();
+    if(['captain','spy','pawpark','highrise','rail'].includes(slug))return window.ArcadeRender.guide();
     renderRules();
     $('guide').showModal();
     window.ArcadeSolo.guide('#guideTitle','#guideClose');
@@ -401,7 +401,7 @@
     }
     if(m.type==='info'){
       info=m;$('create').disabled=$('join').disabled=false;
-      if(!['captain','spy','pawpark','highrise'].includes(slug)&&$('guide').open)renderRules();
+      if(!['captain','spy','pawpark','highrise','rail'].includes(slug)&&$('guide').open)renderRules();
       let saved;
       try{saved=JSON.parse(localStorage.getItem('arcade-options:'+slug))}catch{}
       for(const [key,[,choices]] of Object.entries(m.options||{})){

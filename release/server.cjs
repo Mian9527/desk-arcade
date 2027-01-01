@@ -130,7 +130,7 @@ for(const {id,title,category} of [...catalog,{id:"dungeon",title:"小小地下�
   const spec=onlineGames[id];
   if(!spec)continue;
   const url='/'+id+'/',local=assets.get(url+'index.html').buf.toString();
-  if(id!=='highrise')addAsset(url+'index.html',Buffer.from(local.replace('src="/solo.js"','src="/solo.js" data-online')),'.html');
+  if(!['highrise','rail'].includes(id))addAsset(url+'index.html',Buffer.from(local.replace('src="/solo.js"','src="/solo.js" data-online')),'.html');
   if(spec.kind==='shared'||spec.frameScript){
     const bootstrap=spec.frameScript||'/online-clock.js';
     const embedded=local.replace(/<script[^>]+src="\/(?:chat|solo)\.js"[^>]*><\/script>/g,'')
@@ -141,10 +141,10 @@ for(const {id,title,category} of [...catalog,{id:"dungeon",title:"小小地下�
   const scripts=spec.kind==='flight'?['engine.js','map.js']:spec.kind==='tiles'?['/mahjong/tiles.js','/online-table.js']:spec.scripts||[];
   const guide=spec.guide?local.match(/<dialog id="guide"[\s\S]*?<\/dialog>/)?.[0]:'';
   const template=category==='table'?roomPage.replace('<body>','<body data-table-entry>'):roomPage;
-  const page=template.replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
+  const page=(spec.onlineOnly?template.replace(/<a class="gold" href="\.\/\?solo=1">[\s\S]*?<\/a>/,''):template).replaceAll('{{title}}',title).replaceAll('{{cover}}',cover)
     .replace(/<dialog id="guide"[\s\S]*?<\/dialog>/,fallback=>guide||fallback)
     .replace('<!-- canvas -->',spec.canvas?`<canvas id="sheet" width="${spec.canvas[0]}" height="${spec.canvas[1]}" aria-label="${title}"></canvas>`:'')
-    .replace('<!-- renderer -->',(['captain','spy','pawpark','highrise'].includes(id)?'<link rel="stylesheet" href="style.css">':'')+scripts.map(s=>`<script defer src="${s}"></script>`).join(''));
+    .replace('<!-- renderer -->',(['captain','spy','pawpark','highrise','rail'].includes(id)?'<link rel="stylesheet" href="style.css">':'')+scripts.map(s=>`<script defer src="${s}"></script>`).join(''));
   addAsset(url+'online.html',Buffer.from(page),'.html');
 }
 // Match real deck families, including the classics listed outside the regional catalog.
@@ -250,7 +250,7 @@ const httpServer=http.createServer({maxHeaderSize:8192,requestTimeout:15000,head
   if(resource.endsWith('/index.html')){
     const entry=resource.slice(0,-'index.html'.length)+'online.html';
     const query=new URLSearchParams(req.url.split('?')[1]);
-    if(assets.has(entry)&&((resource!=='/highrise/index.html'&&!query.has('solo'))||query.has('room')||query.has('online')))resource=entry;
+    if(assets.has(entry)&&((!['/highrise/index.html','/rail/index.html'].includes(resource)&&!query.has('solo'))||query.has('room')||query.has('online')))resource=entry;
   }
   const file=assets.get(resource);
   if(!file)return reject(404);

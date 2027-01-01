@@ -2,7 +2,7 @@
 // Each record is the post-action state. Replay never runs AI, timers or randomness.
 const MatchSteps=(()=>{
   const schema=1
-  const ids=['highrise','pawpark','planes','probe','accord','colorcode','yacht']
+  const ids=['rail','highrise','pawpark','planes','probe','accord','colorcode','yacht']
   const fresh=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')
   function writer(game,mode,append,id=fresh(),version=1){
     let seq=0,closed=false,at=0

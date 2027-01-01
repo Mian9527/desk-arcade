@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const $=id=>document.getElementById(id),root=$('play'),dlg=$('guide')
+const $=id=>document.getElementById(id),network=!!$('field'),root=network?document.createElement('div'):$('play'),dlg=$('guide')
 const P=[0,1,2,3],C=['朱雀','沧海','青松','紫辰'],col=['#cf4936','#217bb0','#25805d','#8655a8'],N=['石岚','栖霞','松岭','东港','河西','云都','金谷','风车','南湾','陶溪','榆城','白帆'],xy=[[97,95],[344,68],[603,111],[847,74],[141,243],[367,224],[558,274],[801,219],[80,405],[298,370],[595,419],[852,385]],E=Rail.E
 let game=null,s,people=1,draft={},company,focusOrder=null,nextOrders=false,notice='',gate=false
 const logo='<svg class="seal" viewBox="0 0 64 44"><path d="M2 8h60M6 14h52M11 20h42M14 26h36"/><circle fill="#103039" cx="32" cy="21" r="18"/><path d="M24 24V11h16v13zm0-7h16m-14 8-5 7h22l-5-7m-10-4h2m4 0h2"/></svg>'
@@ -48,9 +48,9 @@ function init(){
    const all=db.transaction('games').objectStore('games').getAll()
    all.onerror=unavailable
    all.onsuccess=()=>{
-    for(const a of all.result)try{RailLog.read(a);archive.push(a)}catch{notice='部分记录缺失步骤或版本不兼容，无法还原。'}
+    for(const a of all.result)try{const valid=RailLog.migrate(a);archive.push(valid)}catch{notice='部分记录缺失步骤或版本不兼容，无法还原。'}
     archive.sort((a,b)=>b.updated-a.updated)
-    game=archive.find(a=>!a.result&&!a.lesson)||null
+    game=null
     people=game?.people||1;menu()
    }
   }
@@ -76,31 +76,46 @@ function coaching(){
 }
 function graduate(){
  const z=s.history.at(-1)
- root.innerHTML='<div class="end"><h1 class="gold">教学完成</h1><p>四轮实练结束。正式对局共八轮，按个人资产排名。</p><div class="panel"><h2>你的铁路账单</h2><p>第 1 轮　建成栖霞支线，收到 '+fmt(s.history[0].dividend[0])+' 元分红。</p><p>第 3 轮　接管沧海，失去朱雀控制权。</p><p>第 4 轮　卖股收回 11 元，修快线后分红 '+fmt(z.dividend[0])+' 元。</p><h3>现金 '+fmt(z.cash[0])+' ＋ 持股市值 '+fmt(z.scores[0]-z.cash[0])+' ＝ '+fmt(z.scores[0])+' 元</h3></div><div class="railrow">'+btn('返回菜单','home')+btn('再练一次','lesson')+btn('开始单人对局','solo','primary')+'</div></div>'
+ root.innerHTML='<div class="end"><h1 class="gold">教学完成</h1><p>四轮实练结束。正式对局共八轮，按个人资产排名。</p><div class="panel"><h2>你的铁路账单</h2><p>第 1 轮　建成栖霞支线，收到 '+fmt(s.history[0].dividend[0])+' 元分红。</p><p>第 3 轮　接管沧海，失去朱雀控制权。</p><p>第 4 轮　卖股收回 11 元，修快线后分红 '+fmt(z.dividend[0])+' 元。</p><h3>现金 '+fmt(z.cash[0])+' ＋ 持股市值 '+fmt(z.scores[0]-z.cash[0])+' ＝ '+fmt(z.scores[0])+' 元</h3></div><div class="railrow">'+btn('返回菜单','home')+btn('再练一次','lesson')+btn('创建联机房间','solo','primary')+'</div></div>'
 }
 function menu(){
  review=-1;gate=false;root.hidden=true;root.replaceChildren();$('home').hidden=$('top').hidden=false
  ArcadeSolo.active(false)
- game=archive.find(a=>!a.result&&!a.lesson)||null
- $('choices').innerHTML='<div class="stack"><div class="railrow between"><b>同屏人数</b><small>其余席位由电脑接管</small></div><div class="seg">'+P.map(i=>btn((i+1)+' 人','people:'+i,people===i+1?'sel':'','aria-pressed="'+(people===i+1)+'"')).join('')+'</div><div class="actions">'+btn('开始新局','new','primary')+btn(archive.some(a=>a.lesson&&!a.result)?'继续教学':'教学关 · 四轮实练','learn')+(game?btn('继续上局 · '+game.people+' 人','resume'):'')+(archive.length?btn('对局记录 · '+archive.length,'archive'):'')+'</div><small role="status">'+(notice||'4 席 · 8 轮 · 本机自动存档')+'</small></div>'
+ game=null
+ $('choices').innerHTML='<div class="stack"><p>2～4 人各用自己的设备，空席由电脑补齐。</p><div class="actions">'+btn('创建房间','room-create','primary')+btn('加入房间','room-join')+btn(archive.some(a=>a.lesson&&!a.result)?'继续教学':'教学关 · 四轮实练','learn')+(archive.length?btn('历史记录','archive'):'')+'</div><small role="status">'+(notice||'四席 · 八轮 · 联机经营')+'</small></div>'
+
 }
 function showArchive(){
  popup('对局记录',archive.map((a,i)=>'<p>'+new Date(a.created).toLocaleString()+' · '+a.mode+' · '+a.people+' 人 · '+a.last+' 步</p>'+btn(a.result?'逐步回看':'继续本局','open:'+i,'fill')).join(''))
+}
+function recordedDetails(z,e){
+ let text=''
+ if(e){
+  const a=e.action
+  let input=typeof a==='number'?'回答 '+a:typeof a==='boolean'?'确认结算':e.phase==='bid'?(a.c==null?'不投':C[a.c]+' '+a.p+' 元'):e.phase==='build'?Object.entries(a).map(([c,v])=>C[c]+' '+(v<0?'暂缓':line(v))).join('；'):['sell','buy'].filter(k=>a[k]).map(k=>(k==='sell'?'卖出':'求购')+C[a[k].c]+' '+a[k].p+' 元').join('；')||'跳过转卖'
+  text='<p>本步操作　'+input+'</p>'
+ }
+ if(z.phase==='report'){
+  text+='<h3>运输与公司账本</h3>'+P.map(c=>'<p>'+dot(c)+'　'+(z.made[c]<0?'未施工':line(z.made[c])+'　建设 −'+z.newCost[c])+'　运费 +'+fmt(z.last[c])+'　维护 −'+fmt(z.charges[c])+'</p>').join('')
+  text+='<p>个人分红　'+P.map(i=>player(i)+' +'+fmt(z.dividend[i])).join('　')+'</p><details><summary>承运明细 · '+z.routes.length+' 单</summary>'+z.routes.map(o=>'<p>'+route(o.k)+'　'+o.car.map(c=>C[c]).join('、')+'　运费 '+o.v+'</p>').join('')+'</details>'
+ }
+ return text
 }
 function showFrame(){
  const frames=RailLog.frames(game)
  s=frames[review]
  const e=game.steps[review-1],z=s.phase==='final'?s.history.at(-1):s
- root.innerHTML='<div class="end"><div class="railrow between"><h2>第 '+(z.t+1)+' 轮 · '+(stages[s.phase]||'终局')+'</h2>'+btn('退出回看','home')+'</div><p>步骤 '+review+' / '+game.last+'　'+(e?player(e.actor)+' · '+stages[e.phase]+' 已确认':'初始局面')+'</p><div class="railrow">'+btn('上一步','prev','grow',review?'':'disabled')+btn('下一步','next','grow',review<game.last?'':'disabled')+'</div>'+holdings(z)+'<div class="panel">'+market(z)+(s.phase==='final'?'<strong>'+(game.lesson?'':'获胜　')+(game.lesson?'教学完成':game.result.winners.map(player).join('、'))+'</strong>':'')+'</div></div>'
- if(s.phase!=='final')root.querySelector('.end').insertAdjacentHTML('beforeend',map())
+ root.innerHTML='<div class="end"><div class="railrow between"><h2>第 '+(z.t+1)+' 轮 · '+(stages[s.phase]||'终局')+'</h2>'+btn('退出回看','home')+'</div><p>步骤 '+review+' / '+game.last+'　'+(e?player(e.actor)+' · '+stages[e.phase]+' 已确认':'初始局面')+'</p><div class="railrow">'+btn('上一步','prev','grow',review?'':'disabled')+btn('下一步','next','grow',review<game.last?'':'disabled')+'</div>'+holdings(z)+'<div class="panel">'+recordedDetails(z,e)+market(z)+(s.phase==='final'?'<strong>'+(game.lesson?'':'获胜　')+(game.lesson?'教学完成':game.result.winners.map(player).join('、'))+'</strong>':'')+'</div></div>'
+ const selected=s;s=z;root.querySelector('.end').insertAdjacentHTML('beforeend',map());s=selected
+ root.querySelectorAll('.edge').forEach(el=>{el.removeAttribute('data-do');el.removeAttribute('tabindex');el.removeAttribute('role')})
 }
 
 function help(){popup('铁路合伙人 · 玩法',`
-<h3>教学关</h3><p>在四轮固定局面中按提示操作，答对分红和控制权问题即可结业。教学可从菜单继续，进度独立，不计普通对局排名。</p><h3>怎样获胜</h3><p>八轮结束时，个人资产最高者胜，同分共享胜利。每人有 57 元现金和一家公司的 1 股。公司有独立的 30 元工程款。你可以持有对手的股票，享受他们修路带来的分红。</p>
+<h3>教学关</h3><p>在四轮固定局面中按提示操作，答对分红和控制权问题即可结业。教学可从菜单继续，进度独立，不计普通对局排名。</p><h3>怎样获胜</h3><p>2～4 人各自设备联机，空席电脑补齐。八轮结束时，个人资产最高者胜，同分共享胜利。每人有 57 元现金和一家公司的 1 股。公司有独立的 30 元工程款。你可以持有对手的股票，享受他们修路带来的分红。</p>
 <h3>① 竞拍一股</h3><p>第 2、3、4、6、7 轮各公司增发额度加一，上限 6 股。未用额度顺延，每家公司每轮至多交易 1 股。可投一家，也可不投。报价取整数，不能低于底价或超过现金。参考估值考虑订单和建设机会，不保证收益。</p><p>同一公司最高报价往下 3 元内均入围，封标后独立抽顺位，排最前者按自己的报价付给市场。例如报 17、15、13 元，只有 17 和 15 入围。持股数严格超过现任才能夺权，平手保留原控制人。</p>
 <h3>② 股份转卖</h3><p>第 4 轮起，未发新股的公司可转卖。可挂卖一股，没买到新股还可求购另一家公司一股。买价覆盖卖价才成交，按价差从大到小撮合，成交价为均价向下取整。电脑可为多个标的询价，每人每轮至多各成交一买一卖。平手按公开顺位。</p>
 <h3>③ 铺轨</h3><p>每家公司的控制人可用公司资金修一条与本公司相连的线路。点地图价格牌或工程单，确认后统一施工。撞线按公开顺位，若同一人则按公司排列，落选不扣钱。第 5 轮解锁封闭路段。</p><p>第 4 轮起，可在其他公司普线旁建快线，单段用时从 2 降至 1。每段最多一条快线，每家公司最多两条。能缩短对手上轮承运且本轮仍有效订单的用时，造价 12 元，否则 30 元。</p>
-<h3>④ 运货与分红</h3><p>订单每轮按列表顺序发运，需同一家公司的线路全程连通。最快者收运费，同速平分。每站 6 份货源，耗尽后第 3 轮补 2 份。第 5 轮起，星标城市到货加 6 元，另有不耗库存的区域单。显示金额已含加价。</p><p>每股分本轮运费的 1/9，其余入公司，每段维护费 2 元，最多扣完公司资金。每股账面价为公司资金 ÷ 6 ＋ 最近两轮运费之和 ÷ 9。个人资产为现金与持股市值之和，显示保留一位小数，按原值结算。</p><p>多人同屏请轮流操作，交接时请其他人回避。每次确认后本机自动保存，可从对局记录逐步回看已完成的对局。</p>`)}
+<h3>④ 运货与分红</h3><p>订单每轮按列表顺序发运，需同一家公司的线路全程连通。最快者收运费，同速平分。每站 6 份货源，耗尽后第 3 轮补 2 份。第 5 轮起，星标城市到货加 6 元，另有不耗库存的区域单。显示金额已含加价。</p><p>每股分本轮运费的 1/9，其余入公司，每段维护费 2 元，最多扣完公司资金。每股账面价为公司资金 ÷ 6 ＋ 最近两轮运费之和 ÷ 9。个人资产为现金与持股市值之和，显示保留一位小数，按原值结算。</p><p>多人只使用各自设备联机，未公开报价仅本座可见。每次确认后本机自动保存，可从对局记录逐步回看已完成的对局。</p>`)}
 function map(){
  let art='',paths='',labels='',tags='',trains='',r=37
  const rnd=n=>((r=Math.imul(r,16807)>>>0)%n)
@@ -214,6 +229,7 @@ function finish(){
  root.innerHTML='<div class="end"><div class="railrow between gold">'+logo+' 河湾铁路局　/　终局结算'+btn('完整账本','log')+'</div><h1 class="center gold">'+w.map(player).join('、')+(w.length>1?' 共同获胜':' 获胜')+'</h1><p class="center">最高资产 '+fmt(best)+' 元　·　现金 + 全部持股市值</p><div class="panel">'+holdings(a)+'</div><div class="panel"><div class="railrow between"><b>八轮资产走势</b>'+P.map(i=>'<span style="--c:'+col[i]+'"><i class="dot"></i>'+player(i)+'</span>').join('')+'</div><svg viewBox="0 0 760 210">'+s.history.map((z,j)=>'<path d="M'+(30+100*j)+' 5v170" stroke="#ffffff22"/><text text-anchor="middle" x="'+(30+100*j)+'" y="202" fill="white">'+(j+1)+'</text>').join('')+P.map(i=>'<polyline stroke="'+col[i]+'" stroke-width="5" fill="none" points="'+s.history.map((z,j)=>(30+j*100)+','+(178-z.scores[i]*165/mx)).join(' ')+'"/>').join('')+'</svg></div><div class="railrow">'+btn('返回菜单','home')+btn('同图重赛','retry','grow')+btn('随机新局','again','primary grow')+'</div></div>'
 }
 function draw(){
+ if(network){root.innerHTML=map()+panel();return}
  if(s.phase==='final')return game.lesson?graduate():finish()
  if(gate){root.innerHTML='<div class="handoff"><b class="label gold">第 '+(s.t+1)+' 轮　·　'+stages[s.phase]+'</b><h1>请交给'+player(s.player)+'</h1><p>其他合伙人请暂时回避</p>'+btn('我是'+player(s.player)+'，开始决策','ready','primary')+'</div>';return}
  let before=$('list')?.scrollTop||0
@@ -234,19 +250,28 @@ function start(seed){game=RailLog.start(seed||1+Math.floor(Math.random()*9999999
 function act(command){
  const [cmd,arg]=command.split(':'),k=+arg
  if(cmd==='close')return document.querySelector('dialog[open]')?.close()
+ if(cmd==='room-create'){location.href='?online=1';return}
+ if(cmd==='room-join'){location.href='?online=1';return}
  if(cmd==='help')return help()
+ if(network&&cmd==='commit'){
+  for(const el of root.querySelectorAll('input'))if(!el.reportValidity())return
+  netSend?.('answer',{data:{key:s.key,action:s.phase==='report'?true:draft}})
+  return
+ }
+ if(network&&['home','new','retry','again','learn','lesson','solo','open','archive','resume'].includes(cmd))return
+
  if(cmd==='home'){notice='';return menu()}
- if(cmd==='people'){people=k+1;return menu()}
+
  if(cmd==='learn'||cmd==='lesson'){
   game=(cmd==='learn'&&archive.find(a=>a.lesson&&!a.result))||RailLog.lesson()
   notice='';save();return advance()
  }
- if(cmd==='solo'){people=1;return start()}
+ if(cmd==='solo'){location.href='?online=1';return}
  if(cmd==='archive')return showArchive()
- if(cmd==='open'){$('detail').close();game=archive[k];review=game.result?0:-1;draft={};focusOrder=null;nextOrders=false;return advance()}
+ if(cmd==='open'){$('detail').close();game=archive[k];if(!game.result&&!game.lesson){notice='旧同屏存档仅供历史回看';return menu()}review=game.result?0:-1;draft={};focusOrder=null;nextOrders=false;return advance()}
  if(cmd==='next'||cmd==='prev'){review+=cmd==='next'?1:-1;return showFrame()}
  if(cmd==='sound'){sound=!sound;$('sound').textContent=sound?'音效开':'音效关';return}
- if(cmd==='go'||cmd==='new'||cmd==='again'||cmd==='retry'){dlg.close();if(cmd==='retry'||cmd==='again')people=game.people;return start(cmd==='retry'?game.seed:0)}
+ if(cmd==='never'){dlg.close();if(cmd==='retry'||cmd==='again')people=game.people;return start(cmd==='retry'?game.seed:0)}
  if(cmd==='resume')return advance()
  if(cmd==='log')return records()
  if(cmd==='info')return popup(C[k]+' 铁路','<p>控制人　'+player(s.boss[k])+'　·　已发 '+s.sold[k]+' / '+s.cap+' 股</p><p>工程款 '+fmt(s.bank[k])+'　每股账面价 '+fmt(s.book[k])+'　上次运费 '+s.last[k]+'</p><h3>已开通线路</h3>'+E.map((_,e)=>s.m[k]>>e&1?'<p>'+line(e)+(s.fast[k]>>e&1?'　⚡ 快线':'')+'</p>':'').join('')+holdings(s))
@@ -259,7 +284,7 @@ function act(command){
   draw();root.querySelector('[role=status]')?.scrollIntoView({block:'nearest'});return
  }
  notice=''
- try{RailLog.act(game,input)}catch{notice='请核对报价与可用资金';return draw()}
+ try{RailLog.act(game,input)}catch(e){notice=e.message==='记录不完整或版本不兼容，无法还原'?'记录缺失或与当前规则不一致，无法继续本局。可返回菜单查看记录。':'请核对报价与可用资金';return draw()}
  save();return advance()
  }
  if(cmd==='more'||cmd==='less'){let el=$(arg);el[cmd==='more'?'stepUp':'stepDown']();el.dispatchEvent(new Event('input',{bubbles:true}));return}
@@ -284,6 +309,30 @@ function act(command){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b){tick();act(b.dataset.do)}})
 document.addEventListener('keydown',e=>{if(e.target.matches('g.edge')&&['Enter',' '].includes(e.key)){e.preventDefault();act(e.target.dataset.do)}})
 root.addEventListener('input',e=>{const el=e.target;(el.id==='bid'?draft:draft[el.id]).p=el.valueAsNumber})
-ArcadeSolo.track('strategy',()=>({day:(s?.t??0)+1,money:s?.cash?.[0]??0}))
-init()
+ArcadeSolo.track?.('strategy',()=>({day:(s?.t??0)+1,money:s?.cash?.[0]??0}))
+let netSend
+if(network){
+ document.body.classList.add('rail')
+ root.id='rail-online-play';if(!document.getElementById('detail')){const d=document.createElement('dialog');d.id='detail';d.setAttribute('aria-labelledby','detail-heading');document.body.append(d)}
+ $('field').append(root)
+ window.ArcadeRender=({g,room,can,submit,name})=>{
+  if(!g.rail)return
+  netSend=submit;game={people:g.railPeople,lesson:false};s=g.rail
+  $('field').hidden=false
+  $('rack').hidden=true
+  const priorKey=root.dataset.phase
+  company=s.cs?.[0]??null
+  if(priorKey!==s.key)draft=s.phase==='build'&&s.cs?Object.fromEntries(s.cs.map(c=>[c,-1])):{}
+  root.dataset.phase=s.key||'end'
+  gate=false
+  if(s.phase==='final'){root.innerHTML='<div class="panel"><h2>本局结束</h2><p>'+s.end.map((v,i)=>'座位 '+(i+1)+'　'+fmt(v)+' 元').join('　')+'</p></div>';return}
+  if(can){
+   root.innerHTML=map()+panel()
+  }else{
+   root.innerHTML=map()+'<div class="panel"><h3>等待座位 '+(s.player+1)+' 行动</h3>'+holdings(s)+'</div>'
+  }
+  root.querySelectorAll('[data-do="log"]').forEach(b=>b.hidden=true)
+ }
+ Object.assign(window.ArcadeRender,{guide:help,stop(){draft={};netSend=null;root.innerHTML='<p role="status">连接中断，等待恢复座位。</p>'}})
+}else init()
 })()

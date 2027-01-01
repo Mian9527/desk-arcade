@@ -59,3 +59,50 @@ body.rail #detail{padding:1.2em}body.rail #guide{--guide-surface:#0e2a31}
 .paper:has(.coach) .actions button[data-do^="answer"]{padding:.6em .3em}
 .paper [role=status]{color:#982e19}
 @media(max-width:840px){.paper:has(.coach) .actions{margin-top:.25em}.paper:has(.coach) .opt{min-height:44px}}
+
+/* Keep all rail overrides local. Match the common colorcode launch card. */
+html[data-cabinet=rail] body.rail #home .menu{
+ max-height:calc(100dvh - 130px)!important;overflow-y:auto!important;
+}
+html[data-cabinet=rail] body.rail #home [data-launch-title] .actions{
+ position:static!important;display:grid!important;gap:10px!important;
+}
+html[data-cabinet=rail] body.rail #home [data-launch-title] button{min-height:44px}
+html[data-cabinet=rail] body.rail #home [data-launch-title] h1{
+ font-size:clamp(34px,3.4vw,64px)!important;line-height:1.25!important;
+}
+@media(min-width:901px){
+ html[data-cabinet=rail] body.rail #home::before{background-position:63% center!important}
+ html[data-cabinet=rail] body.rail #home [data-launch-title]{
+  left:max(5vw,calc((100vw - 1520px)/2))!important;
+  width:clamp(376px,29vw,467px)!important;
+ }
+}
+@media(max-width:700px) and (orientation:portrait){
+ html[data-cabinet=rail] body.rail #home{padding-top:39dvh!important;min-height:100dvh!important}
+ html[data-cabinet=rail] body.rail #home::before{
+  background:linear-gradient(0deg,#071e28 0%,transparent 22%),var(--cabinet-art) 65% top/auto 44dvh no-repeat!important;
+ }
+ html[data-cabinet=rail] body.rail #home [data-launch-title]{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:calc(100vw - 28px)!important;max-width:none!important;margin:0 auto 18px!important;
+  max-height:58dvh!important;overflow-y:auto!important;padding:18px!important;
+ }
+ html[data-cabinet=rail] body.rail #home [data-launch-title] h1{font-size:36px!important}
+ body.rail #home .cover{visibility:hidden}
+}
+body.rail #play .end details{padding:.6em 0}
+@media(max-width:700px) and (orientation:portrait){html[data-cabinet=rail] body.rail #home{display:block!important;min-height:0!important;padding-top:31dvh!important;padding-bottom:14px!important}html[data-cabinet=rail] body.rail #home .cover{display:none!important}html[data-cabinet=rail] body.rail #home [data-launch-title]{max-height:calc(69dvh - 90px)!important;margin-bottom:0!important}}
+html[data-cabinet=rail] body.rail #home[hidden]{display:none!important}@media(max-width:700px) and (orientation:portrait){html[data-cabinet=rail] body.rail:has(#home:not([hidden])) main{padding-bottom:8px!important}}
+
+body.rail #game:has(#rail-online-play){display:block;max-width:1700px;margin:auto}
+body.rail #game:has(#rail-online-play) #surface{display:block}
+body.rail #rail-online-play{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px}
+body.rail #rail-online-play .paper{min-height:0}
+body.rail #rail-online-play .panel{color:#ffefd1}
+body.rail #rail-online-play>.panel{align-self:start}
+body.rail #game:has(#rail-online-play) #panel{margin-top:12px}
+body.rail #game:has(#rail-online-play) #console{display:none}
+body.rail #rail-online-play [data-do=hint]{display:none}
+@media(max-width:840px){body.rail #rail-online-play{grid-template-columns:1fr}}
+body.rail #rail-online-play>.map{align-self:start}
