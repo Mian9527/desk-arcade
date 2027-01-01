@@ -91,10 +91,27 @@ function point(event,mode){
   hud.classList.toggle('dragging',!!(appFlags&32768));
   dirty=true;
 }
+// Both F1 and the canvas button select panel 12 in game.wasm.
+const manual=$('islandManual');
+const manualPanel=12;
 function listen(){
+  manual.querySelector('button').onclick=()=>manual.close();
+  manual.onclose=()=>{
+    if(((appFlags>>3)&31)!==manualPanel)return;
+    game.keys(27,1);
+    appFlags=game.keys(27,0);
+    dirty=true;
+  };
   const keyCodes={ShiftLeft:16,ShiftRight:16,Space:32,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,
     Escape:27,Tab:9,Enter:13,F1:112,F8:119};
   function key(ev){
+    if(manual.open){
+      if(ev.code==='F1'){
+        ev.preventDefault();
+        if(ev.type==='keydown'&&!ev.repeat)manual.close();
+      }
+      return;
+    }
     if(ev.isComposing||ev.ctrlKey||ev.altKey||ev.metaKey)return;
     const down=ev.type==='keydown',code=ev.code;
     if(hidden){
@@ -181,6 +198,9 @@ function draw(t){
     hud.dataset.scene=['island','pier','aquarium'][appFlags&7];
     hud.dataset.phase=['aim','charge','cast','wait','strike','fight','land','caught','lost'][(appFlags>>8)&15];
     hud.dataset.panel=String((appFlags>>3)&31);
+    if(((appFlags>>3)&31)===manualPanel){
+      if(!manual.open){manual.showModal();manual.scrollTop=0;}
+    }else if(manual.open)manual.close();
     hud.dataset.paused=String(!!(appFlags&4096));
   }
 }

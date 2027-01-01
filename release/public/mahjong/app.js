@@ -53,7 +53,7 @@
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)D.close();
   });
   function rules(){
-    modal('四川麻将玩法','<label class="motionRow">牌面动效<select aria-label="牌面动效" id="motion">'+window.MJMotion.options()+'</select></label><div class="rules">'+
+    modal('四川麻将玩法','<label class="motionRow" data-manual>牌面动效<select aria-label="牌面动效" id="motion">'+window.MJMotion.options()+'</select></label><div class="rules">'+
       '<p><b>血战到底</b>　胡牌后退场，其余人继续，直到三家胡牌或摸完牌墙。</p>'+
       '<p><b>血流成河</b>　胡后锁定手牌，能多次接炮和自摸。继续摸打时只能打刚摸的牌，可杠但不能改变听口。</p>'+
       '<p><b>换三张</b>　庄家 14 张，其他人 13 张。各选三张同花色牌，四家确认后统一随机顺时针、逆时针或对家交换，再选一门定缺。</p>'+

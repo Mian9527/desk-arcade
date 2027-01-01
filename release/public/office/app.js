@@ -63,7 +63,7 @@
  }
  function help(){
   popup('help','怎么玩',
-   '<div class="help"><img src="cat.svg" alt=""><div><b>员工 · 偷偷摸鱼</b>点任务前往绿圈，停留片刻。按空格装忙可摆脱追查。露馅后要先离开主管视野。</div></div>'+
+   '<div class="help"><img src="cat.svg" alt=""><div><b data-manual>员工 · 偷偷摸鱼</b>点任务前往绿圈，停留片刻。按空格装忙可摆脱追查。露馅后要先离开主管视野。</div></div>'+
    '<div class="help"><img src="chief.svg" alt=""><div><b>主管 · 揪出摸鱼的人</b>按 Q 巡查附近。点红鱼标或按空格追查，黄叹号仅代表可疑。误查冷却 '+O.RULES.wrong+' 秒。</div></div>'+
    '<p>90 秒内有一人完成全部任务，员工就赢。平时 3 件，6 人以上 4 件。</p>'+
    '<p class="keys"><kbd>WASD</kbd>移动 <kbd>空格</kbd>行动 <kbd>Esc</kbd>菜单 <kbd>B</kbd>随手记</p>'+

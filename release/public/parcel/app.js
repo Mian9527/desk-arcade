@@ -79,7 +79,7 @@ function dismiss(){
  panel='';veil.hidden=true;home.inert=match.inert=!pad.hidden;dialog.innerHTML='';delete dialog.dataset.screen;
 }
 function help(){
- modal('快递员手册','help',`<div class="manual">
+ modal('快递员手册','help',`<div class="manual" data-manual>
  <div>${icon('heart')}<p><b>守住邮局</b>每人有 20 点生命。撑过七波，生命最多的获胜。并列时依次比较攻破点数、寄件花费和消灭数。场上只剩一人就提前决胜。</p></div>
  <div>${icon('tower')}<p><b>建塔与升级</b>选底部的塔，再点地图上的 ＋。也可以先选地块。点击已有的塔可升级或出售，升至 3 级解锁特效。按 1 至 5 选塔。</p></div>
  <div>${icon('box')}<p><b>寄怪给对手</b>点右侧昵称选择对手，按住 Q 侦察。点怪物即可寄出。每 5 秒结算一次收入，寄怪能永久提高本局收入，最高 87。突破对方邮局每扣 1 点再赚 5 金币。</p></div>
