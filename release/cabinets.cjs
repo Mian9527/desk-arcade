@@ -163,6 +163,7 @@ const entries=[
   ['bigtwo','大老二','港式扑克','粤语牌桌','table','regional','cards','dle big two 香港 锄大D 锄大地 粤语 联机 多人 黑桃2'],
   ['flood','洪峰之前','救援策略','开闸救援','strategy','original'],
   ['museum','闭馆疑云','合作推理','调查失窃案','puzzle','original'],
+  ['lander','月背着陆','航天驾驶','反推软着陆','action','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));
