@@ -20,7 +20,7 @@ async function peer(t){
 }
 
 
-test('四位真人入场、房主权限、服务器判定与分身同步、满员限制与掉线接管',async t=>{
+test('四位真人入场、房主权限、服务器判定与分身同步、满员限制与主动离开接管',async t=>{
  const users=await Promise.all(Array.from({length:5},()=>peer(t)));
  const [a,b,c,d,extra]=users;
  a.send('create',{name:'白昼',map:1});const {code}=await a.wait('lobby');
@@ -71,7 +71,7 @@ test('四位真人入场、房主权限、服务器判定与分身同步、满�
  const play=await b.wait('frame',f=>f.view.loop===2&&f.view.phase==='play'&&f.view.frame>1,6200);
  assert.equal(play.view.players[1].used,false);assert.equal(play.view.bodies.length,8);
  assert.ok(play.view.bodies.find(a=>a.id===5).x<play.view.bodies.find(a=>a.id===1).x);
- a.ws.close();await once(a.ws,'close');
+ a.send('leave');a.ws.close();await once(a.ws,'close');
  const migrated=await b.wait('frame',f=>f.host&&f.view.players[0].bot);
  assert.equal(migrated.me,1);assert.equal(migrated.view.players[1].name,'影子1');
  d.send('again');
@@ -102,4 +102,27 @@ test('房间内切换补位、无效房号、等待区接任与真人开局门�
  b.send('start');
  const seats=(await b.wait('frame')).view.players;
  assert.deepEqual(seats.map(p=>p.bot),[false,false,true,true]);
+});
+
+test('时间分身断线冻结并恢复原座，拒绝冒名和旧票',async t=>{
+ const [a,b,c]=await Promise.all([peer(t),peer(t),peer(t)]);
+ a.send('create',{name:'白昼'});
+ const {code}=await a.wait('lobby');
+ b.send('join',{name:'夜晚',code});await b.wait('lobby');
+ a.send('start');
+ const {ticket}=await b.wait('ticket');
+ await b.wait('frame');
+ b.ws.close();await once(b.ws,'close');
+ await a.wait('waiting',m=>m.waiting);
+ c.send('join',{name:'夜晚',code});await c.wait('error');
+ c.send('resume',{code,ticket});
+ const f=await c.wait('frame');
+ assert.equal(f.me,1);
+ assert.equal(f.view.players[1].bot,false);
+ await a.wait('waiting',m=>!m.waiting);
+ await c.wait('frame',m=>m.view.tick>f.view.tick);
+ const d=await peer(t);
+ d.send('resume',{code,ticket});await d.wait('error');
+ c.send('leave');await a.wait('frame',m=>m.view.players[1].bot);
+ a.send('leave');
 });

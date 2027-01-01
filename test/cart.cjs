@@ -51,7 +51,7 @@ test('cart lobby, capacity, map selection, server controls, host migration and s
  b.send('control',{cmd:{steer:x>0?-1:1}});
  await a.wait('frame',f=>Math.abs(f.view.cars[1].x-x)>1);
  b.send('control',{cmd:{steer:0}});
- a.ws.close();await once(a.ws,'close');
+ a.send('leave');a.ws.close();await once(a.ws,'close');
  const migrated=await b.wait('frame',f=>f.host&&f.view.cars[0].bot);
  assert.equal(migrated.me,1);assert.equal(migrated.view.cars[1].name,'车手1');
  await b.wait('frame',f=>f.view.time>3.3);

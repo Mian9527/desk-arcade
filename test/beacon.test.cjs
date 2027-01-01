@@ -445,7 +445,8 @@ test('beacon: a forged mortar saves and resolves its delayed explosion exactly o
 });
 
 // Narrow contract for shared keyboard / pause integration. Canvas calls are stubbed, no browser is opened.
-test('beacon: notebook, chat and blur do not steal keys or advance the paused run',()=>{
+for(const shared of [true,false])
+test(shared?'beacon: shared menu identifies cooperation':'beacon: notebook, chat and blur do not steal keys or advance the paused run',()=>{
   const vm=require('node:vm');
   const read=name=>fs.readFileSync(path.join(__dirname,'../release/public/beacon',name),'utf8');
   const noop=()=>{},listeners={},storage=new Map();
@@ -477,9 +478,13 @@ test('beacon: notebook, chat and blur do not steal keys or advance the paused ru
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
     window:{addEventListener:listen,scrollTo:noop,ArcadeSolo:{active:on=>{playing=on}}},
     document:{body:new Element(),addEventListener:listen,createElement:()=>new Element(),getElementById:id=>el[id],
-      querySelector:()=>aside,querySelectorAll:()=>modes}
+      querySelector:q=>q==='script[data-shared]'?(shared?{}:null):aside,querySelectorAll:()=>modes}
   });
   for(const js of ['engine.js','art.js','game.js'])vm.runInContext(read(js),sandbox,{filename:js});
+  assert.equal(el.watchMode.textContent,shared?'协 作':'单 人');
+  if(shared)return;
+  assert.match(read('index.html'),/<link rel="icon" href="cover\.svg">/);
+  assert.ok(read('cover.svg').includes('<svg'));
   const save=()=>JSON.parse(storage.get('beacon.watch'));
   modes[1].click();el.daily.click();el.start.click();
   assert.equal(playing,true);assert.equal(save().seed,save().day);

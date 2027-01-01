@@ -92,13 +92,13 @@ function connect(){
  if(duplicate)return;
  const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/arena/play');
  window.ArcadeChat?.attach(s);
- s.onopen=()=>s.send(JSON.stringify({op:'hello',key:store.read('link','',true)||store.read('ticket','')}));
+ s.onopen=()=>s.send(JSON.stringify({op:'hello',link:store.read('link','',true),key:store.read('ticket','')}));
  s.onmessage=evt=>{
   if(ws!==s)return;
   const m=JSON.parse(evt.data);
   if(m.type==='user'){
     const binding=online&&!user?.bound&&m.bound;user=m;online=true;nextAttempt=0;$('#connection').hidden=true;
-    store.set('link',m.key,true);if(m.bound)store.set('ticket',m.key);
+    store.set('link',m.link,true);if(m.bound)store.set('ticket',m.key);
     if(!room)home();
     if(binding){closePop();if(wantsRoom==='joinNow')joinBox();else if(wantsRoom==='hostNow')post('create');else if(wantsRoom)friends();else toast('昵称已绑定');wantsRoom=false;}
   }

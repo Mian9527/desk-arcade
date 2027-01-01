@@ -116,4 +116,8 @@
     last=0;tick(g);
   }
   window.ArcadeRender=Object.assign(render,{tick,stop});
+  if(window.location?.pathname.startsWith('/hoops/')){
+    window.ArcadeRender.lobbyLabels={wait:'等待对手'};
+    document.getElementById('setup').textContent='比赛设置';
+  }
 })();

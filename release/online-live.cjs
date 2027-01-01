@@ -123,7 +123,7 @@ live('rally',[920,720],'paint','同一条赛道同时发车，自动给油。左
       return s.done;
     },
     frame:()=>({status:`${t.name} · ${(s.tick/60).toFixed(1)} 秒`,scores:s.cars.map(c=>c.time?'冲线':Math.floor(c.s/t.L*100)+'%'),
-      details:s.cars.map(c=>Math.round(c.v*3.6)+' km/h · 能量 '+Math.floor(c.charge)),
+      details:s.cars.map(c=>Math.round(Math.abs(c.v)*1.2)+' km/h · 能量 '+Math.floor(c.charge)),
       ...(s.done&&finish(e.positions(s)[0].i))})
   };
 },{max:4,seats:(_,n)=>Math.max(n,2)});

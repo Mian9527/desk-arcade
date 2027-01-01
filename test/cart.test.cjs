@@ -130,14 +130,14 @@ test('room state, takeover, replay and teardown work past the finish line',()=>{
   for(const [name,ws] of [['同伴',b],['队友',c]])rooms.message(ws,{op:'join',name,code});
   rooms.message(b,{op:'start'});assert.ok(!a.cart.game);
   rooms.message(a,{op:'start'});const room=a.cart;
-  rooms.logout(a);assert.equal(b.last.host,true);assert.ok(room.game.cars[0].bot);
+  rooms.message(a,{op:'leave'});assert.equal(b.last.host,true);assert.ok(room.game.cars[0].bot);
   room.started=performance.now()-200000;
   for(let i=0;i<850&&room.game.phase!=='end';i++)rooms.step(room);
   assert.equal(room.timer,null);assert.equal(c.last.view.phase,'end');assert.deepEqual(b.last.view,c.last.view);
   rooms.message(b,{op:'again'});assert.equal(b.last.type,'lobby');assert.equal(b.last.me,0);
   rooms.message(b,{op:'map',map:2});rooms.message(b,{op:'start'});
   assert.equal(c.last.turn,2);assert.equal(c.last.view.map,2);assert.equal(c.last.me,1);
-  rooms.logout(b);rooms.logout(c);assert.equal(rooms.rooms.size,0);
+  rooms.message(b,{op:'leave'});rooms.message(c,{op:'leave'});assert.equal(rooms.rooms.size,0);
  }finally{rooms.close()}
 });
 
@@ -161,4 +161,57 @@ test('race grids are randomized with unique slots, and AI cannot reassign user c
   C.input(g,2,{steer:1});assert.equal(g.cars[2].control.steer,0);
  }
  assert.ok(ranks.size>2);
+});
+
+test('cart reserves disconnected seats, freezes inputs and expires after 30 seconds',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const rooms=new CartRooms(),peer=()=>({readyState:1,send(s){this.last=JSON.parse(s)}});
+ t.after(()=>rooms.close());
+ const a=peer(),b=peer(),back=peer(),other=peer();
+ rooms.message(a,{op:'create',name:'甲'});
+ const {code}=a.last;
+ rooms.message(b,{op:'join',code,name:'乙'});
+ const ticket=b.last.ticket,hostTicket=a.last.ticket;
+ assert.ok(ticket&&ticket!==a.last.ticket);
+ rooms.message(a,{op:'start'});
+ const r=a.cart;
+ rooms.message(a,{op:'control',cmd:{steer:1,trap:true}});
+ rooms.logout(b);
+ r.started-=1000;rooms.step(r);
+ assert.equal(r.game.tick,0);
+ rooms.message(a,{op:'control',cmd:{steer:1}});
+ assert.deepEqual(r.game.cars[0].control,{steer:0});
+ assert.throws(()=>rooms.message(other,{op:'resume',code,ticket:'wrong'}));
+ assert.throws(()=>rooms.message(other,{op:'join',code,name:'乙'}));
+ t.mock.timers.tick(29999);
+ rooms.message(back,{op:'resume',code,ticket});
+ assert.equal(back.last.me,1);assert.equal(back.last.view.cars[1].bot,false);
+ assert.throws(()=>rooms.message(other,{op:'resume',code,ticket}));
+ rooms.step(r);assert.ok(r.game.tick>0);
+ rooms.logout(a);rooms.logout(back);
+ t.mock.timers.tick(30000);
+ assert.equal(rooms.rooms.size,0);
+ assert.throws(()=>rooms.message(other,{op:'resume',code,ticket:hostTicket}));
+});
+
+test('cart refresh before close invalidates old host and migrates only on timeout',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const rooms=new CartRooms(),peer=()=>({readyState:1,send(s){this.last=JSON.parse(s)}});
+ t.after(()=>rooms.close());
+ const a=peer(),b=peer(),back=peer();
+ rooms.message(a,{op:'create',name:'甲'});
+ const {code,ticket}=a.last;
+ rooms.message(b,{op:'join',code,name:'乙'});
+ rooms.message(a,{op:'start'});
+ rooms.message(a,{op:'control',cmd:{steer:1}});
+ rooms.message(back,{op:'resume',code,ticket});
+ rooms.logout(a);
+ rooms.message(a,{op:'control',cmd:{steer:1}});
+ assert.equal(back.cart.game.cars[0].control.steer,0);
+ assert.equal(back.last.host,true);
+ rooms.logout(back);
+ t.mock.timers.tick(29999);assert.equal(b.last.paused,true);
+ t.mock.timers.tick(1);assert.equal(b.last.host,true);
+ assert.equal(b.last.view.cars[0].bot,true);
+ rooms.message(b,{op:'leave'});assert.equal(rooms.rooms.size,0);
 });

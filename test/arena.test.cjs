@@ -124,3 +124,24 @@ test('turn control state survives an overlay, inputs only unlock when it closes'
  assert.equal(sandbox.canAct(),false);
  assert.equal(guard.disabled,true);
 });
+test('arena persistent identity cannot replace a tab or occupy a second seat',t=>{
+ const tables=new Tables(':memory:');t.after(()=>tables.close());
+ const connect=credentials=>{
+   const ws={readyState:1,close(){this.closed=true},send(raw){
+     const m=JSON.parse(raw);if(m.type==='user')this.profile=m;
+   }};
+   tables.message(ws,{op:'hello',...credentials});return ws;
+ };
+ const a=connect();tables.bind(a.user,'甲',0);tables.open(a.user,false);
+ const {key,link}=a.profile,room=a.user.room;
+ assert.ok(key&&link&&key!==link);
+ const other=connect({key,link:key});
+ assert.equal(other.user.id,a.user.id);assert.equal(other.user.room,null);
+ assert.ok(!a.closed);assert.ok(other.profile.link!==link);
+ assert.throws(()=>tables.join(other.user,room.code),/已在/);
+ const back=connect({link});
+ assert.ok(a.closed);assert.equal(back.user.room,room);assert.equal(room.host,back.user);
+ assert.throws(()=>tables.message(a,{op:'leave'}),/重新连接/);
+ tables.logout(back);const fresh=connect({key});
+ assert.equal(fresh.user.room,null);assert.equal(connect({link}).user.room,room);
+});

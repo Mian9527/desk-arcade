@@ -126,7 +126,27 @@ function recordProgress(){
  if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.players.map(p=>({hp:p.hp,cash:p.cash,income:p.income}))}});
 }
 setInterval(recordProgress,2000);
+const seatKey='parcel-seat';
+let seat=null,retryTimer,retryUntil=0;
+function saveSeat(value){
+ seat=value;
+ try{
+  if(value)sessionStorage.setItem(seatKey,JSON.stringify(value));
+  else sessionStorage.removeItem(seatKey);
+ }catch{}
+}
+function restoreSeat(){
+ try{seat=JSON.parse(sessionStorage.getItem(seatKey))}catch{}
+ if(seat?.ticket&&seat.code)reconnect();
+}
+function reconnect(){
+ retryUntil||=Date.now()+30000;
+ if(Date.now()>=retryUntil){stop();notice('重连超时，请重新进入房间');return}
+ modal('正在重连','connecting','<div class="sub">正在恢复原座位…</div>');
+ socket({op:'bind',code:seat.code,ticket:seat.ticket});
+}
 function disconnect(){
+ clearTimeout(retryTimer);
  if(!ws)return;
  const prev=ws;ws=null;
  prev.onclose=prev.onmessage=prev.onerror=prev.onopen=null;prev.close();
@@ -140,10 +160,21 @@ function socket(enter){
  s.onmessage=e=>{
   if(ws!==s)return;
   const msg=JSON.parse(e.data);
+  if(msg.ticket){
+   roomCode=msg.code;saveSeat({code:roomCode,ticket:msg.ticket});retryUntil=0;
+  }
   if(msg.type==='error'){
+   if(panel==='connecting'&&enter.op==='bind'){stop();notice(msg.message);return}
    if(panel==='connecting')online(enter.code);notice(msg.message);return;
   }
   if(msg.type==='lobby'){lobby(msg);return}
+  if(msg.type==='waiting'){
+   if(msg.paused){
+    reset();targetOverride=-1;
+    modal('等待同事重连','waiting','<div class="sub">已暂停，断线保座 30 秒</div><button class="ridge" data-act="home">退出房间</button>','');
+   }else if(panel==='waiting')dismiss();
+   return;
+  }
   if(msg.type!=='frame')return;
   if(msg.snap)msg.view=SharedFrame.unpack(msg.snap,state);
   host=msg.host;
@@ -154,9 +185,15 @@ function socket(enter){
   state=msg.view;latest=performance.now();
   if(state.phase==='end'){draw(.03);finish()}
  };
- s.onclose=()=>{
+ s.onclose=e=>{
   if(ws!==s)return;ws=null;
   if(enter.op==='state')return;
+  if(e.code===4001){stop();notice('座位已在其他连接恢复');return}
+  if(seat){
+   roundOff();turn=0;
+   modal('连接中断','connecting','<div class="sub">正在尝试重连…</div>');
+   retryTimer=setTimeout(reconnect,800);return;
+  }
   stop();notice('联机已断开，请重新进入房间');
  };
 }
@@ -178,6 +215,8 @@ function roundOff(){
  home.hidden=false;match.hidden=true;last=rest=0;tip.hidden=inspector.hidden=true;
 }
 function stop(){
+ if(seat)send({op:'leave'});
+ saveSeat(null);retryUntil=0;
  disconnect();roundOff();turn=0;host=false;roomCode='';me=0;
  dismiss();setup();
 }
@@ -604,8 +643,8 @@ $('textarea').oninput=e=>set('hall-notes',e.target.value);
 window.addEventListener('resize',()=>{if(state){scene.resize();padKey='';tip.hidden=true;draw(.016)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&game.phase==='play'&&!panel)pause()});
 window.addEventListener('pagehide',()=>{disconnect()});
-window.addEventListener('pageshow',e=>{if(e.persisted)stop()});
+window.addEventListener('pageshow',e=>{if(e.persisted){roundOff();turn=0;dismiss();restoreSeat()}});
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
 setup();soundUI();
 const query=new URLSearchParams(location.search).get('room');
-if(/^\d{4}$/.test(query||'')){online(query);history.replaceState(null,'',location.pathname)}
+if(/^\d{4}$/.test(query||'')){saveSeat(null);online(query);history.replaceState(null,'',location.pathname)}else restoreSeat()

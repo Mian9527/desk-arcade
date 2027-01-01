@@ -29,7 +29,7 @@ class Accounts{
     check(!this.busy.get(canon),'这个昵称已被绑定，换一个试试');
     const key=secret(),ticket=hash(key);
     this.add.run(name,canon,ticket,face);
-    return {...this.account.get(ticket),key};
+    return {...this.account.get(ticket),ticket:key};
   }
   finish(room){
     this.db.exec('BEGIN IMMEDIATE');
@@ -49,23 +49,24 @@ class Tables{
     this.accounts=new Accounts(file);this.rooms=new Map();this.users=new Map();
     this.timer=setInterval(()=>this.tick(),60);this.timer.unref();
   }
-  hello(ws,key){
+  profile(u){
+    send(u.ws,{type:'user',name:u.name,face:u.face,bound:!!u.id,key:u.ticket,link:u.key});
+  }
+  hello(ws,link,ticket){
     check(!ws.user,'已经连接');
-    let person=null;
-    if(typeof key==='string'&&/^[\w-]{32}$/.test(key)){
-      person=this.users.get(key);
-      if(!person){
-        const record=this.accounts.account.get(hash(key));
-        if(record)person={...record,key,room:null};
-      }
+    // Only the tab link indexes live seats. A saved ticket restores the profile alone.
+    let person=this.users.get(link);
+    if(!person){
+      const record=typeof ticket==='string'&&/^[\w-]{32}$/.test(ticket)&&this.accounts.account.get(hash(ticket));
+      person={key:secret(),name:'游客',face:0,id:null,room:null};
+      if(record)Object.assign(person,record,{ticket});
     }
-    if(!person)person={key:secret(),name:'游客',face:0,id:null,room:null};
     if(person.ws&&person.ws!==ws){
       this.cancelPull(person);
       const old=person.ws;old.user=null;old.close(4001,'another tab');
     }
     this.users.set(person.key,person);person.ws=ws;person.offline=0;ws.user=person;
-    send(ws,{type:'user',name:person.name,face:person.face,bound:!!person.id,key:person.key});
+    this.profile(person);
     if(person.room)this.sync(person.room);else send(ws,{type:'home'});
     this.onActivity?.();
   }
@@ -73,8 +74,8 @@ class Tables{
     check(!user.room&&!user.id,'请先返回大厅');
     check(Number.isInteger(face)&&face>=0&&face<4,'请选择机甲');
     const account=this.accounts.create(name,face);
-    this.users.delete(user.key);Object.assign(user,account);this.users.set(user.key,user);
-    send(user.ws,{type:'user',name:user.name,face:user.face,bound:true,key:user.key});
+    this.users.delete(user.key);Object.assign(user,account,{key:secret()});this.users.set(user.key,user);
+    this.profile(user);
   }
   open(user,solo){
     check(!user.room,'你已在房间里');
@@ -91,6 +92,7 @@ class Tables{
     const room=this.rooms.get(code);
     check(room&&!room.solo,'没有找到这个房间');
     check(!room.game,'对局已开始');
+    check(!room.members.some(p=>p.id===user.id),'该昵称已在房间里');
     check(room.members.length<4,'房间已满');
     user.room=room;user.left=false;room.members.push(user);this.sync(room);
   }
@@ -148,7 +150,7 @@ class Tables{
   }
   message(ws,m){
     check(m&&typeof m.op==='string','操作无效');
-    if(m.op==='hello')return this.hello(ws,m.key);
+    if(m.op==='hello')return this.hello(ws,m.link,m.key);
     const u=ws.user;
     check(u&&u.ws===ws,'请重新连接');
     const r=u.room;
@@ -156,7 +158,7 @@ class Tables{
       check(!r&&Number.isInteger(m.face)&&m.face>=0&&m.face<4,'开局前才能更换机甲');
       u.face=m.face;
       if(u.id)this.accounts.db.prepare('UPDATE pilots SET face=? WHERE id=?').run(u.face,u.id);
-      return send(ws,{type:'user',name:u.name,face:u.face,bound:!!u.id,key:u.key});
+      return this.profile(u);
     }
     if(m.op==='bind')return this.bind(u,m.name,m.face);
     if(m.op==='board')return send(ws,{type:'board',solo:!!m.solo,rows:this.accounts.leaderboard.all(Number(!!m.solo))});

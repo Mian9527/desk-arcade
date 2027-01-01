@@ -1,6 +1,7 @@
 'use strict';
 (() => {
   const B=Beacon, $=id=>document.getElementById(id);
+  $('watchMode').textContent=document.querySelector('script[data-shared]')?'协 作':'单 人';
   const modal=$('modal'), ocean=$('ocean');
   globalThis.window?.ArcadeSolo?.track?.('strategy',()=>state);
   let state=null, map=0, mode='short', daily=false, speed=1, screen='', tick=0, last=0, animation=0, clock=0;

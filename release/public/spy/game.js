@@ -187,7 +187,7 @@
       const bots=s.pos.map((_,i)=>i!==me?S.bot(S.view(s,i)):null);
       paint($('mission'),S.view(s,me),data=>{
         S.submit(s,me,data);
-        bots.forEach((plan,i)=>{if(i)S.submit(s,i,{round:data.round,plan})});
+        bots.forEach((plan,i)=>{if(i!==me)S.submit(s,i,{round:data.round,plan})});
         save(s,'中断');
         if(sound)ArcadeKit.beep();
         render(true);

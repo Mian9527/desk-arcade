@@ -136,7 +136,26 @@ function recordProgress(){
  if(game&&ws?.readyState===1)send({op:'journal',data:{phase:game.phase,map:game.map,time:Math.floor(game.time),wave:game.wave,loop:game.loop,winner:game.winner,players:game.cars.map(p=>({lap:p.lap,s:Math.floor(p.s),finish:p.finish,rank:p.rank}))}});
 }
 setInterval(recordProgress,2000);
+let seat=null,retryTimer,retryUntil=0;
+function saveSeat(value){
+ seat=value;
+ try{
+  if(value)sessionStorage.setItem('cart-seat',JSON.stringify(value));
+  else sessionStorage.removeItem('cart-seat');
+ }catch{}
+}
+function restoreSeat(){
+ try{seat=JSON.parse(sessionStorage.getItem('cart-seat'))}catch{}
+ if(!seat?.ticket||!/^\d{4}$/.test(seat.code))return;
+ retryUntil=Date.now()+30000;
+ reconnect();
+}
+function reconnect(){
+ modal('正在恢复座位','connecting','<div class="sub">正在重新连接房间…</div>');
+ socket({op:'resume',code:seat.code,ticket:seat.ticket});
+}
 function disconnect(){
+ clearTimeout(retryTimer);
  if(!ws)return;
  const prev=ws;ws=null;
  prev.onclose=prev.onmessage=prev.onerror=prev.onopen=null;prev.close();
@@ -149,7 +168,18 @@ function socket(enter){
  s.onmessage=e=>{
   if(ws!==s)return;
   const msg=JSON.parse(e.data);
+  if(msg.type==='lobby'||msg.type==='seat'){
+   retryUntil=0;roomCode=msg.code;
+   if(msg.ticket)saveSeat({code:msg.code,ticket:msg.ticket});
+  }
+  if(msg.type==='pause'){
+   keys.clear();scene?.lookBack(false);
+   if(msg.paused)notice('比赛暂停，等待断线车手回座（最多 30 秒）');
+   else if(state)notice('比赛继续');
+   return;
+  }
   if(msg.type==='error'){
+   if(enter.op==='resume'&&panel==='connecting'){stop();notice(msg.message);return}
    if(panel==='connecting')online(enter.code);notice(msg.message);return;
   }
   if(msg.type==='lobby'){lobby(msg);return}
@@ -163,9 +193,17 @@ function socket(enter){
   state=msg.view;latest=performance.now();
   if(state.phase==='end')finish();
  };
- s.onclose=()=>{
+ s.onclose=e=>{
   if(ws!==s)return;ws=null;
   if(enter.op==='state')return;
+  if(seat&&e.code!==4001){
+   retryUntil||=Date.now()+30000;
+   if(Date.now()<retryUntil){
+    roundOff();turn=0;
+    modal('连接中断','connecting','<div class="sub">正在尝试回座…</div>');
+    retryTimer=setTimeout(reconnect,1000);return;
+   }
+  }
   stop();notice('联机已断开，请重新进入房间');
  };
 }
@@ -185,6 +223,7 @@ function roundOff(){
  home.hidden=false;race.hidden=true;last=rest=0;
 }
 function stop(){
+ send({op:'leave'});saveSeat(null);retryUntil=0;
  disconnect();roundOff();turn=0;host=false;roomCode='';me=0;
  dismiss();setup();
 }
@@ -432,7 +471,8 @@ function blur(){keys.clear();control();if(game&&!panel&&pad.hidden)pause()}
 $('textarea').oninput=()=>set('hall-notes',$('textarea').value);
 window.addEventListener('blur',blur);
 window.addEventListener('resize',()=>{if(!race.hidden)scene?.resize()});
-window.addEventListener('pagehide',stop);
+window.addEventListener('pagehide',()=>{disconnect();roundOff();turn=0});
+window.addEventListener('pageshow',e=>{if(e.persisted)restoreSeat()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()});
 field.addEventListener('webglcontextlost',e=>{
  e.preventDefault();stop();scene=null;notice('绘图连接中断，请重新开跑');
@@ -441,4 +481,5 @@ all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.datase
 $('#bomb .token').innerHTML=token('bomb');
 setup();soundUI();
 const code=new URLSearchParams(location.search).get('room');
-if(/^\d{4}$/.test(code||'')){online(code);history.replaceState(null,'',location.pathname)}
+if(/^\d{4}$/.test(code||'')){saveSeat(null);online(code);history.replaceState(null,'',location.pathname)}
+else restoreSeat();

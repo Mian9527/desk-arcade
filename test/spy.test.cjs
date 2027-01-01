@@ -171,3 +171,31 @@ test('单机压缩记录保留电脑实际行动，非一号玩家与中断记�
  play(a,'RRD','LLL');
  assert.equal(S.restore({...a.record,interruption:{reason:'中断',step:3}}).interruption.step,3);
 });
+test('单机各座位锁定三步后进入下一轮，记录可回放',()=>{
+  const source=require('node:fs').readFileSync(require.resolve('../release/public/spy/game.js'),'utf8');
+  for(const n of [2,3,4])for(let me=0;me<n;me++){
+    const elements={},getElementById=id=>elements[id]??={};
+    const mode={dataset:{count:n}},timers=[];
+    let saved;
+    require('node:vm').runInNewContext(source,{
+      Spy:S,Math:{floor:Math.floor,random:()=>(me+0.5)/n},
+      document:{getElementById,querySelector:()=>null,querySelectorAll:()=>[mode]},
+      location:{search:''},URLSearchParams,
+      ArcadeRoomEntry:{decorate(){},facePicker(){},nickname:()=>''},
+      ArcadeSolo:{active(){},track(){}},ArcadeKit:{beep(){}},
+      localStorage:{setItem:(_,value)=>{saved=JSON.parse(value)}},
+      clearTimeout(){},setTimeout:fn=>timers.push(fn)
+    });
+    mode.onclick();
+    for(const key of ['W','W','W','lock']){
+      elements.mission.onclick({target:{closest:()=>({dataset:{key}})}});
+    }
+    while(timers.length)timers.shift()();
+    assert.match(elements.mission.innerHTML,/第 2 \/ 12 轮/);
+    const record=S.restore(saved);
+    assert.equal(record.me,me);
+    assert.equal(record.steps.length,3);
+    assert.equal(record.rounds[0].plans[me],'WWW');
+    assert.deepEqual(record.rounds[0].order.slice().sort(),Array.from({length:n},(_,i)=>i));
+  }
+});

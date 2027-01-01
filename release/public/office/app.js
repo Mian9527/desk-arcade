@@ -78,7 +78,17 @@
   if(keys.size)input({type:'axis',x:0,y:0});
   keys.clear();
  }
- function stop(){
+ function saveSeat(value){
+  try{
+   if(value)sessionStorage.setItem('office-seat',JSON.stringify({code:value.code,ticket:value.ticket}));
+   else sessionStorage.removeItem('office-seat');
+  }catch{}
+ }
+ function savedSeat(){
+  try{return JSON.parse(sessionStorage.getItem('office-seat'))}catch{return null}
+ }
+ function stop(keep=false){
+  if(keep!==true){send({op:'leave'});saveSeat(null)}
   resetKeys();started=false;state=game=null;turn=-1;paused=false;role='';rest=0;
   if(ws){const old=ws;ws=null;old.close()}
   lobby=null;host=false;
@@ -194,12 +204,27 @@ function room(code='',preferred){
   try{await ready()}catch(e){console.error(e);fail();return}
   if(mode!=='room')return;
   if(ws){const old=ws;ws=null;old.close()}
+  socket({op,name,face:ArcadeLobby.face(),code});
+ }
+ async function restore(){
+  const seat=savedSeat();
+  if(!seat?.ticket)return room();
+  popup('load','正在恢复座位…','');
+  try{await ready()}catch(e){fail();return}
+  if(mode==='load')socket({op:'resume',code:seat.code,ticket:seat.ticket});
+ }
+ function socket(request){
   const conn=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/office/play');
   window.ArcadeChat?.attach(conn);
-  conn.onopen=()=>{if(ws===conn)send({op,name,face:ArcadeLobby.face(),code})};
+  conn.onopen=()=>{if(ws===conn)send(request)};
   conn.onclose=()=>{
    if(conn!==ws)return;
    ws=null;
+   if(savedSeat()?.ticket){
+    stop(true);
+    popup('error','连接中断','<p>断线后座位保留 30 秒。</p>'+ask('restore','重新连接','gold'),'home');
+    return;
+   }
    if(mode==='room')for(const el of $$('#dialog .row button'))el.disabled=false;
    error('房间连接已中断，请重新加入。');
   };
@@ -209,10 +234,15 @@ function room(code='',preferred){
    if(data.type==='error'){
     if(mode==='room'){ws=null;conn.close();for(const el of $$('#dialog .row button'))el.disabled=false}
     error(data.message);
+   }else if(data.type==='seat'){
+    saveSeat(data);lobby={code:data.code};
    }else if(data.type==='lobby'){
+    saveSeat(data);
     lobby=data;waiting();
    }else if(data.type==='frame'){
     host=data.host;
+    data.view.paused=data.paused;
+    if(data.paused)keys.clear();
     if(turn!==data.turn||!started){turn=data.turn;begin(data.view)}
     else{state=data.view;changed=true}
     if(state.round==='end')conclude();
@@ -346,6 +376,7 @@ function room(code='',preferred){
    else if(s.scanLeft>0&&!msg){msg='主管正在巡查';warn=true}
   }
   if(!msg&&s.t<4.2)msg=staff?'避开主管，完成 '+s.tasks+' 个任务':'抓住 '+s.total+' 个摸鱼员工 · 点红鱼标追查';
+  if(s.paused){msg='同事断线，已暂停，最多等待 30 秒';warn=true}
   notice.hidden=!msg;put(notice,msg);notice.classList.toggle('warn',warn);
  }
  function render(dt){
@@ -369,7 +400,7 @@ function room(code='',preferred){
  }
  requestAnimationFrame(tick);
  function canInput(){
-  return started&&state?.round==='play'&&pad.hidden&&!mode&&!state.people[state.id].caught;
+  return started&&!state?.paused&&state?.round==='play'&&pad.hidden&&!mode&&!state.people[state.id].caught;
  }
  function walk(x,y){
   if(!canInput())return;
@@ -432,7 +463,7 @@ function room(code='',preferred){
    input({type:'axis',x,y});
  }
  const actions={
-   staff:()=>solo('staff'),chief:()=>solo('chief'),home:stop,help,room:()=>room(),pause,
+   staff:()=>solo('staff'),chief:()=>solo('chief'),home:()=>stop(),restore,help,room:()=>room(),pause,
    replay:()=>solo(role),resume:()=>{paused=false;last=performance.now();dismiss()},
    guide,use:()=>action(),track:el=>action(Number(el.dataset.index)),audio:()=>{sound=!sound;set('office-sound',sound?'1':'0');soundUI();note(784)},
    pad:()=>notes(true),back:()=>notes(false),
@@ -474,7 +505,8 @@ function room(code='',preferred){
  }
  window.addEventListener('blur',blur);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()});
- window.addEventListener('pagehide',()=>{if(ws)stop()});
+ window.addEventListener('pagehide',()=>{if(ws)stop(true)});
  const code=new URLSearchParams(location.search).get('room');
  if(/^\d{4}$/.test(code||'')){room(code);history.replaceState(null,'',location.pathname)}
+ else if(savedSeat()?.ticket)restore();
 })();

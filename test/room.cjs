@@ -6,7 +6,7 @@ const {once}=require('node:events');
 const origin=require('./test-origin.cjs');
 const stamp=Date.now().toString(36);
 const sockets=[];
-async function connect(key){
+async function connect(link){
   const ws=new Ws(origin.replace('http:','ws:')+'/arena/play',{origin});
   const a={ws,events:[],user:null,state:null};
   sockets.push(a);
@@ -26,7 +26,7 @@ async function connect(key){
     if(e.type==='room')a.state=e;
     if(e.type==='user')a.user=e;
   });
-  await once(ws,'open');a.send('hello',{key});await a.wait(x=>x.user);
+  await once(ws,'open');a.send('hello',{link});await a.wait(x=>x.user);
   return a;
 }
 const all=(clients,fn)=>Promise.all(clients.map(c=>c.wait(fn)));
@@ -58,7 +58,7 @@ test('4 pilots, private aim, replay, reconnect and settlement',async t=>{
   }
   ps[0].act('brace');await ps[0].wait(p=>p.events.at(-1)?.type==='error');
   const old=ps[0];old.ws.close();await once(old.ws,'close');
-  ps[0]=await connect(old.user.key);await ps[0].wait(p=>p.state?.game);
+  ps[0]=await connect(old.user.link);await ps[0].wait(p=>p.state?.game);
   assert.equal(ps[0].state.code,code);
   assert.deepEqual(ps[0].state.game.own,v);
   for(let round=1;round<=10;round++){
