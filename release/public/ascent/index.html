@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>绝壁攀登</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="/arcade-new.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="wall.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body class="ascent">
+<header>
+<a href="/" class="hallReturn">‹ 返回街机厅</a><button class="btn" hidden id="back">‹ 返回上一级</button>
+<nav><button id="help">玩法</button><button id="sound">音效开</button></nav>
+</header>
+<main>
+<section id="home">
+<img class="cover" src="/art/ascent-cover.webp" alt="雪豹在绝壁上伸爪抓向金色岩点">
+<div class="menu">
+<p class="eyebrow">雪线之上　/　单人攀岩</p>
+<h1>绝壁攀登</h1>
+<p class="tagline">换脚、移重心，双手抓住金色岩点。</p>
+<label for="route">选择路线</label><select id="route"></select>
+<div id="record"></div>
+<div class="actions"><button id="start" class="primary">开始攀登</button></div>
+</div></section>
+<section id="play" hidden>
+<div class="hud panel">
+<b id="name"></b><span id="stats"></span><button id="pause" class="btn">暂停</button>
+</div>
+<div id="cliff">
+<canvas id="wall" aria-label="攀爬岩壁，可直接点选四肢与岩点，或使用旁边的操作按钮"></canvas>
+<div id="controls">
+<div class="gauge"><strong>耐力 <span id="energy"></span></strong><progress id="bar" max="100" aria-label="耐力"></progress></div>
+<div id="limbs"><button>左手</button><button>右手</button><button>左脚</button><button>右脚</button></div>
+<div id="lean" aria-label="移动重心"><button>左倾</button><button>居中</button><button>右倾</button></div>
+<p id="hint" role="status"></p>
+<div class="moves"><button id="cycle">换点</button><button class="primary" id="grip">落点</button><button id="rest">休息</button></div>
+<small>1–4 选四肢　← → 移重心<br>↑ ↓ 换点　空格落点　R 休息</small>
+</div></div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">绝壁攀登 · 玩法</h2>
+<ul>
+<li><strong>登顶</strong>双手分别抓住最上方两个金点。首关先抬左脚、右脚，再伸左手、右手，各上移一格，重复两轮。</li>
+<li><strong>换点</strong>点四肢或按 1、2、3、4 选左手、右手、左脚、右脚，再点亮圈。再点同一肢体可取消。↑ ↓ 或「换点」切换目标，空格落到实线圈。每点只容一肢，不能伸得太远或把其余关节拉直过度。</li>
+<li><strong>三点支撑</strong>换点时另三肢承重。← → 将重心移向支撑侧，减小偏离。紫色窄点支撑较弱，落上去多耗 7。红圈会滑落，先调重心、换肢或休息。</li>
+<li><strong>休息</strong>消耗耐力后居中，双脚踩稳普通点，高差约一层以内，腰在两脚中间附近，按 R 或休息可回满并设置保护点。</li>
+<li><strong>保护绳与纪录</strong>偏离超过 36 或耐力不足会滑落，前两次恢复至上次休息处或起点，第三次挑战失败。落点、滑落、休息各计一步，移重心免费。各路线保留本机最少登顶步数。P 暂停。</li>
+</ul>
+<button class="primary close" id="guideClose">知道了</button>
+</dialog>
+<dialog id="result" aria-labelledby="title"><h2 id="title"></h2><p id="summary"></p>
+<button id="resume" class="primary">继续攀登</button><button id="next" class="primary">下一条路线</button>
+<button class="btn" id="retry">再来一局</button><button class="btn" id="menu">返回菜单</button>
+</dialog>
+</body></html>
