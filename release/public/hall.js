@@ -106,7 +106,7 @@ function within({id,series,family,online}){
  if(view==='regional')return !!family;
  return true;
 }
-const newest=["pottery","lander","papercut","glyph","sheep","fireworks","reef","rigging","ascent","clockbot","museum","flood","bigtwo","indigo","highrise","pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
+const newest=["rail","pottery","lander","papercut","glyph","sheep","fireworks","reef","rigging","ascent","clockbot","museum","flood","bigtwo","indigo","highrise","pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
 const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
 function rank(row){
  if(inTiles())return tileOrder.indexOf(row.id);

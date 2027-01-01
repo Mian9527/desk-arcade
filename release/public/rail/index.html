@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>铁路合伙人</title>
+<link rel="icon" href="cover.svg">
+<link rel="stylesheet" href="/arcade-new.css">
+<link rel="stylesheet" href="/hall-return.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="journal.js"></script>
+<script defer src="game.js"></script>
+</head><body class="rail">
+<header id="top"><a href="/" class="hallReturn">‹ 返回街机厅</a><nav><button data-do="help">玩法</button><button id="sound" data-do="sound">音效开</button></nav></header>
+<main>
+<section id="home">
+<img class="cover" src="/art/rail-cover.webp" alt="货运列车驶过港区高架桥">
+<div class="menu">
+<p class="eyebrow">河湾铁路局 · 经营桌游</p><h1>铁路合伙人</h1>
+<p class="tagline">抢股份，修铁路。让对手的列车也为你赚钱。</p>
+<div id="choices"></div>
+</div></section>
+<section id="play" hidden></section>
+</main>
+<dialog id="guide" aria-labelledby="heading" class="arcade-guide-scroll"></dialog>
+<dialog id="detail" aria-labelledby="detail-heading"></dialog>
+</body></html>

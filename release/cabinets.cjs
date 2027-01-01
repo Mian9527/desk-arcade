@@ -173,6 +173,7 @@ const entries=[
   ['rigging','风筝解线师','绳网解谜','移桩解线','puzzle','original'],
   ['ascent','绝壁攀登','四肢攀岩','换手登顶','sport','original'],
   ['clockbot','发条远行','程序规划','编程探路','strategy','original'],
+  ['rail','铁路合伙人','铁路经营','竞股修路','sim','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));
