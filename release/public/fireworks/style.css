@@ -1,0 +1,70 @@
+body.fireworks{--accent:#544191;background:radial-gradient(ellipse at 55% 0,#352851,#11142e 54%,#080f21);min-height:100dvh}
+#level{font:inherit;color:#fff0cd;background:#101528dd;border:1px solid #ffdc9977;border-radius:12px;padding:12px;width:100%}
+.fireworks :focus-visible{outline:3px solid #fff3c3;outline-offset:1px}
+dialog:modal,dialog::backdrop{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden}
+#result p{margin:16px 0}
+#play .hud{color:#ffe3a6}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 364px;gap:18px;align-items:start}
+.theatre,aside{border-radius:20px;background:linear-gradient(145deg,#28254a,#0d152d);border:1px solid #b996e14a;box-shadow:0 14px 40px #0004;min-width:0}
+.theatre{overflow:hidden;padding-bottom:12px}
+#stage{display:block;width:100%;height:auto}
+aside{padding:16px;display:grid;gap:12px}
+aside h3{color:#ffdc96;font-size:18px}
+#brief{border-bottom:1px solid #ffe3ab40;padding-bottom:12px}
+#hint,#math{color:#dfd9ee;font-size:14px;line-height:1.7;margin:5px 0}
+#math{text-align:center;color:#ffe6b3;font-variant-numeric:tabular-nums}
+.bar,#edit>div,#tools{display:flex;align-items:center;gap:6px}
+.theatre .bar{margin:6px 14px}
+#clock{min-width:66px;color:#fff5e4;font-variant-numeric:tabular-nums}
+#play .desk button:not(.primary){min-height:42px;background:#ffffff0c;border:1px solid #aeb4f032;border-radius:10px;padding:5px;color:var(--inkColor,#f5efff);font-weight:600;font-size:14px}
+#play .desk button:not(.primary):hover{background:#ffffff19}
+#play .desk button[aria-pressed=true]:not(.primary){background:#f5be5726;border-color:var(--inkColor,#ffda92);box-shadow:inset 0 -3px var(--inkColor,#ffda92)}
+.bar button,#tools button,#edit button{flex:1}
+#play .bar .primary{min-height:44px;padding:6px;font-size:15px}
+#edit>div{font-size:14px;color:#cbc6e5;margin:5px 0}
+#goals,#tracks{max-height:194px;overflow-y:auto;scrollbar-color:#695e91 transparent;scrollbar-width:thin;padding:4px}
+#goals button{display:block;width:100%;margin-bottom:4px;font-variant-numeric:tabular-nums}
+#tracks{padding:3px 14px}
+#tracks>div,.axes{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:4px 0}
+.axes{grid-template-columns:44px 1fr 44px;text-align:center;font-size:13px;color:#c8c3e1;padding:0 14px;margin-top:12px}
+.axes div{display:flex;justify-content:space-between;padding-inline:8px}.axes span{width:0;white-space:nowrap;display:flex;justify-content:center}
+#tracks output{text-align:center;color:var(--col);font-variant-numeric:tabular-nums}
+#tracks button{--inkColor:var(--col)}
+.desk input{width:100%;min-width:0;height:36px;margin:0;accent-color:var(--col,#ffd890);cursor:ew-resize}
+@media(max-width:1000px){
+ .desk{grid-template-columns:minmax(0,1fr) 320px;gap:8px}
+ aside{padding:10px;gap:6px}
+ #edit>div{gap:3px}
+}
+@media(max-width:740px){
+ .desk{display:flex;flex-direction:column}
+ .desk>*{width:100%}aside .bar{grid-row:2}aside{grid-template-columns:minmax(0,1fr)}
+ .fireworks main,.fireworks header{padding-inline:9px}
+ .fireworks header{padding-block:8px;gap:2px}
+ #play .hud{font-size:14px;padding:6px 10px;gap:5px}
+ #play{gap:8px}
+ #goals,#tracks{max-height:108px}
+ .theatre .bar{margin:2px 8px}
+ .theatre{padding-bottom:4px}
+ .axes{margin-top:4px}
+ #home .cover{object-position:70% center}
+}
+@media(max-height:500px) and (min-width:741px){
+ .fireworks header{padding-block:4px}
+ .fireworks main{padding-inline:10px}
+ #play .hud{padding:3px 12px}
+ #play{gap:5px}
+ .theatre .bar{margin:1px 10px}
+ #goals,#tracks{max-height:105px}
+}
+@media(orientation:portrait) and (max-width:740px){
+ html[data-cabinet] #home [data-launch-title]{margin-block:auto 0!important;gap:9px!important}
+ html[data-cabinet] body.fireworks [data-launch-scene]:has(>[data-launch-title]:not([hidden]))::before{
+   background:linear-gradient(180deg,#050a1b55,transparent 18%,transparent 42%,#0b1228 62%),var(--cabinet-art) 88% top/auto 62dvh no-repeat,#0b1228!important
+ }
+}
+@media(max-height:500px){
+ #home .tagline{display:none}
+ #home .menu .actions{gap:5px}
+}
