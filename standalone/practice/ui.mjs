@@ -247,8 +247,8 @@ export function choose(ui){
 }
 export function samplePanel(take,arena,loop=true,rate=1){
   const {id,kind,pairId,title,desc}=take
-  const attack=btn('tryAttack',face(owners[id].face)+'<span><small>普攻</small>'+weapons[id].name+'</span>','tryMove',{pressed:kind==='attack'})
-  const skill=heroes[id]?btn('trySkill',face(id)+'<span><small>绝招</small>'+heroes[id].skill+'</span>','tryMove',{pressed:kind==='skill'}):''
+  const attack=btn('tryAttack',weaponArt(id)+'<span><small>普攻</small>'+weapons[id].name+'</span>','tryMove',{pressed:kind==='attack'})
+  const skill=heroes[id]?btn('trySkill',bookIcon('skill',id)+'<span><small>绝招</small>'+heroes[id].skill+'</span>','tryMove',{pressed:kind==='skill'}):''
   const cue=cues[id]?btn('tryCue',cueIcon(id,true)+'<span><small>救场</small>'+cues[id][0]+'</span>','tryMove',{pressed:kind==='cue'}):''
   const pairs=partners(id).map(pair=>btn('tryDuo:'+pair.id,face(pair.other)
     +'<span><small>合拍 · '+heroes[pair.other].name+'</small>'+pair.name+'</span>',
@@ -323,7 +323,7 @@ function bookEntries(ui,c,seen){
   switch(ui.tab){
     case 0:
       return heroes.map(h=>({
-        name:h.name,art:face(h.id),meta:(h.tags.includes(h.role)?'':chip(h.role))+tags(h),price:h.cost,skillArt:weaponArt(h.id),
+        name:h.name,art:face(h.id),meta:(h.tags.includes(h.role)?'':chip(h.role))+tags(h),price:h.cost,skillArt:bookIcon('skill',h.id),
         title:h.skill,text:h.desc,action:'sample:'+h.id
       }))
     case 1:return traits.map(t=>({

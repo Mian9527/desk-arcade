@@ -71,7 +71,7 @@ export function skillData() {
     let { id: j, name: n, skill, desc, tags } = h,
       a = 'h' + j
     add(a, 0, n, desc, face(j), h.role + '  /  ' + tags.join(' · '))
-    add('s' + j, 1, skill, desc, icon('weapon', j), n + ' · ' + star)
+    add('s' + j, 1, skill, desc, icon('skill', j), n + ' · ' + star)
     link(a, 's' + j, '原生绝招')
     if (C[j]) {
       let [q, d] = C[j]
@@ -113,7 +113,7 @@ export function skillData() {
       link('t' + j, 'e' + j, '8 人解锁')
     }
   }
-  for (let { id: j, name, face: f, skill, desc } of R) {
+  for (let { id: j, name, skill, desc } of R) {
     add(
       'b' + j,
       7,
@@ -133,7 +133,8 @@ export function skillData() {
         desc,
         desc,
       ][j],
-      face(f),
+      // 前六位首领紧接队员绝招，后六位使用普攻图集末尾空格，读谱人单图。
+      j < 6 ? icon('skill', 42 + j) : j < 12 ? icon('weapon', 58 + j - 6) : [img('art/book-skill-3.webp'), 1, 0],
       star,
     )
     link('b' + j, 'cast', '满能施法')

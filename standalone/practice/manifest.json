@@ -1,5 +1,6 @@
 [
   "art/cues.png",
+  "art/book-skill-0.webp", "art/book-skill-1.webp", "art/book-skill-2.webp", "art/book-skill-3.webp",
   "fist-pair.mjs",
   "pear-trap.mjs",
   "space-farm.mjs", "mothership.mjs",

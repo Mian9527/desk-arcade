@@ -25,14 +25,15 @@
 .tryList{display:grid;gap:.5rem}
 .tryMove{min-width:0;padding:.4rem .72rem;gap:.65rem;justify-content:start;min-height:44px;border-color:#745087;
   background:#39244d;color:var(--paper);text-align:left}
-.tryMove .face,.tryMove>.ic{width:2.48rem;height:2.48rem;border:2px solid var(--edge);border-radius:.42rem}
+.tryMove .face,.tryMove>.bookSprite,.tryMove>.ic{width:2.48rem;height:2.48rem;border:2px solid var(--edge);border-radius:.42rem}
+.tryMove>.bookSprite{flex:none}
 .tryMove>.ic{padding:.23rem;background:#ff9746;color:var(--ink)}
 .tryMove small{display:block;margin-bottom:.19rem;font-weight:600;font-size:.8rem}
 .tryMove[aria-pressed=false] small{color:#dec5f4}
 @media(max-width:980px){
   .tryList{gap:.54rem}
   .tryMove{font-size:.92rem;gap:.48rem;padding:.44rem}
-  .tryMove .face,.tryMove>.ic{width:2.45rem;height:2.45rem}
+  .tryMove .face,.tryMove>.bookSprite,.tryMove>.ic{width:2.45rem;height:2.45rem}
 }
 @media(max-width:650px){
   .showcase{display:flex;flex-direction:column;align-items:stretch}
@@ -56,7 +57,7 @@
   .tryList{grid-column:2;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start;gap:.46rem}
   .tryMove{padding:.32rem .4rem;font-size:.83rem;gap:.4rem}
   .tryMove small{font-size:.73rem}
-  .tryMove .face,.tryMove>.ic{width:2.15rem;height:2.15rem}
+  .tryMove .face,.tryMove>.bookSprite,.tryMove>.ic{width:2.15rem;height:2.15rem}
 }
 #sheet[data-sample-full]:has(.showcase){
   width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden
