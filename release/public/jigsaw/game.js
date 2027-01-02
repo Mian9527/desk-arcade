@@ -9,7 +9,10 @@
     { id: 'harvest', name: '月兔农场' }, { id: 'beacon', name: '灯塔守夜' }, { id: 'brass', name: '百械斗场' },
     { id: 'bazaar', name: '锦市行会' }, { id: 'fable', name: '灵兽山谷' }, { id: 'convoy', name: '蒸汽商队' }
   ];
-  let picIdx = 0, n = 3, showGhost = false;
+  let picIdx = PICS.findIndex(p => p.id === store.get('picture', 'harvest'));
+  if (picIdx < 0) picIdx = 0;
+  let n = store.get('size', 3), showGhost = false;
+  if (![3,4,5].includes(n)) n = 3;
   let puzzle = null, pieces = [], placed = 0, moves = 0, seconds = 0, timer = null, started = 0, finished = false;
   const CELL = 160, TAB = 0.24;
 
@@ -19,6 +22,7 @@
     PICS.forEach((p, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.i = i;
+      b.setAttribute('aria-pressed', String(i === picIdx));
       b.className = i === picIdx ? 'sel' : '';
       b.innerHTML = '<img src="/art/' + p.id + '-thumb.webp" alt=""><span>' + p.name + '</span>';
       box.append(b);
@@ -215,11 +219,11 @@
 
   $('#pics').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    picIdx = Number(b.dataset.i); renderHome();
+    picIdx = Number(b.dataset.i); store.set('picture', PICS[picIdx].id); renderHome();
   });
   $('#sizes').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    n = Number(b.dataset.n); renderHome();
+    n = Number(b.dataset.n); store.set('size', n); renderHome();
   });
   $('#start').onclick = () => { beep(560, 0.05); startPuzzle(); };
   $('#restart').onclick = () => { clearInterval(timer); startPuzzle(); };
@@ -248,8 +252,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').setAttribute('aria-pressed', String(sound));
+    if (!$('#soundBtn').hasAttribute('aria-label')) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').setAttribute('aria-pressed', String(sound));
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   renderHome();
   window.ArcadeSolo?.track?.('puzzle', () => puzzle && {

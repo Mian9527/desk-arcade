@@ -822,7 +822,8 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').ariaPressed = String(sound);
+    if (!$('#soundBtn').ariaLabel) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
   function syncFxBtn() {
     const b = $('#fxBtn');
@@ -839,6 +840,7 @@
     syncFxBtn();
     beep(520, 0.04, 'triangle', 0.03);
   };
+  $('#soundBtn').ariaPressed = String(sound);
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   syncFxBtn();
   showHome();

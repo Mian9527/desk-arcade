@@ -119,3 +119,31 @@ test('九个无解种子在死局时自动重排，保留进度且无额外扣�
     assert.ok(fixed);
   }
 });
+
+test('三消入口显示全部关卡，按首个未过关推荐，通关后回到首关', () => {
+  const window = {};
+  const element = () => ({
+    dataset: {}, children: [],
+    append(...items) { this.children.push(...items); }
+  });
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(
+    require.resolve('../release/public/matchthree/levels.js'), 'utf8'
+  ), { window, MatchThree: M, document: { createElement: element } });
+  const grid = element();
+  assert.equal(window.renderGemLevels(grid, [1, 3], { 1: 560 }), 2);
+  assert.equal(grid.children.length, 10);
+  assert.equal(grid.children[0].children[1].textContent, '✓ 560');
+  assert.equal(grid.children[1].className, 'sel');
+  assert.equal(grid.children[9].children[1].textContent, '目标 ' + M.LEVELS[9].target);
+  const choices = [];
+  const picker = element();
+  window.renderGemLevels(picker, [1], {}, n => choices.push(n));
+  assert.equal(picker.children[1].ariaPressed, 'true');
+  picker.children[9].onclick();
+  picker.children[3].onclick();
+  assert.deepEqual(choices, [10, 4]);
+  assert.equal(picker.children[3].ariaPressed, 'true');
+  assert.equal(picker.children.filter(b => b.className.includes('sel')).length, 1);
+  assert.equal(picker.children[9].ariaPressed, 'false');
+  assert.equal(window.renderGemLevels(element(), M.LEVELS.map((_, i) => i + 1), {}), 1);
+});

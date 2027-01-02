@@ -101,13 +101,17 @@
   $('#modes').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     mode = b.dataset.mode;
+    if (mode !== 'two') store.set('mode', mode);
     for (const x of $('#modes').children) x.classList.toggle('sel', x === b);
   });
   $('#levels').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     level = Number(b.dataset.level);
+    store.set('level', level);
     for (const x of $('#levels').children) x.classList.toggle('sel', x === b);
   });
+  for (const button of $('#modes').children) if (button.dataset.mode === store.get('mode', mode)) button.click();
+  for (const button of $('#levels').children) if (Number(button.dataset.level) === store.get('level', level)) button.click();
   $('#start').onclick = () => { beep(560, 0.05); start(); };
   $('#again').onclick = () => start();
   function confirmLoss(label, action) {
@@ -151,8 +155,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').setAttribute('aria-pressed', String(sound));
+    if (!$('#soundBtn').hasAttribute('aria-label')) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').setAttribute('aria-pressed', String(sound));
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   window.ArcadeSolo?.track?.('board', () => state && {
     mode, status: state.over ? 'over' : 'playing', board: [...state.board], turn: state.turn, moves: history.length

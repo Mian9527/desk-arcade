@@ -17,10 +17,11 @@
 <script defer src="engine.js"></script>
 <script defer src="cards.js"></script>
 <script defer src="game.js"></script>
+<link rel="stylesheet" href="/hall-return.css">
 </head>
 <body class="zhajinhua">
 <header>
-  <a href="/">‹ 返回街机厅</a>
+  <a class="hallReturn" href="/">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
 </header>
 <main>
@@ -87,7 +88,7 @@
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle">炸金花 · 玩法</h2>
   <ul>
-    <li><strong>发牌与牌型</strong>单机 4 人，联机 2 至 4 人，每人 3 张牌，开局各下 1 筹码底注。牌型从大到小：豹子（三张同点）＞顺金（同花顺）＞金花（同花）＞顺子＞对子＞单张。A-2-3 是最小的顺子。</li>
+    <li><strong>发牌与牌型</strong>单机和联机均支持 2 至 4 人，每人 3 张牌，开局各下 1 筹码底注。牌型从大到小：豹子（三张同点）＞顺金（同花顺）＞金花（同花）＞顺子＞对子＞单张。A-2-3 是最小的顺子。</li>
     <li><strong>闷牌与看牌</strong>所有人都从闷牌开始，跟注只需当前注额。轮到你时可以先看牌，之后跟注要付 2 倍注额。</li>
     <li><strong>下注与比牌</strong>轮到你时可以选择：跟注、加注（闷注 +1，最高 5 倍注）、弃牌，或比牌。比牌需要付 2 倍当前注，输的一方出局，平局算发起方输；第一轮过后才能比牌。</li>
     <li><strong>结算</strong>只剩一人时他赢走底池；达到 36 手仍未分出胜负则自动摊牌。结算时亮出所有人的牌，已弃牌者不参与比大小。筹码只是本局计分，不涉及任何真实交易。</li>

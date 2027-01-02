@@ -247,7 +247,7 @@ export function split(c,u,star=1){
 export function melonFlight(out,actor,target,u,side){
   const p=melonPose(1),k=actor.userData.height/424
   const y=-p.y*k/Math.hypot(1,.16)
-  actor.localToWorld(out.set((side?-1:1)*p.x*k,y,-.16*y))
+  actor.localToWorld(actor.userData.melonLaunch?out.copy(actor.userData.melonLaunch):out.set((side?-1:1)*p.x*k,y,-.16*y))
   out.lerp(target,u)
   out.y+=.37*u+4*u*(1-u)*.67
   return out

@@ -48,7 +48,11 @@ function createSeatPlayer(api){
     });
   }
   async function switchSeat(rev,initial=false){
-    const {id,film,time}=session;
+    const {id,film}=session;
+    // The two Rummikub seat snapshots can arrive a few ms apart.
+    // Keep a completed round at settlement when changing seats.
+    const atEnd=!initial&&film.game==='rummikub'&&session.cursor===session.count-1;
+    const time=atEnd?film.duration:session.time;
     const s=session={id,film,time,seat:Number(seats.value),cache:new Map()};
     renderer=null;screen.replaceChildren();
     const {index}=await api('replay',{id:s.id,seat:s.seat,index:true});
@@ -127,6 +131,8 @@ function createSeatPlayer(api){
   }
   async function jump(rev,time,exact){
     const s=session;
+    // A later first packet must not leave an empty table at time zero.
+    if(s.film.game==='rummikub'&&exact==null&&(time===0||time<s.index[0].first))exact=0;
     s.batch=null;
     await mount(s,rev);
     if(rev!==revision)return;

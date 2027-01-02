@@ -21,7 +21,8 @@ test('新合成三星与两位神话上场各自亮相，复盘一致且不会�
   assert.equal(celebration(team(26),team(26,1,18)),null)
 })
 
-import {album} from '../ui.mjs'
+import {album,badge} from '../ui.mjs'
+import {skillData} from '../skill-data.mjs'
 import {deriveCollection,allOpenings} from '../collection.mjs'
 const view=(tab,awards=[])=>({tab,earned:new Set(),collection:deriveCollection([{mode:'tour',phase:'end',awards}])})
 test('四档卡册按终局累计，八张异画仅在隐藏卡达成后揭晓',()=>{
@@ -155,5 +156,44 @@ test('装备与合成材料可以双向查询，同种散件保留两份',()=>{
     const detail=album({...view(3),entry:g.id}).split('<aside')[1]
     const ids=Array.from(detail.matchAll(/data-act="recipe:(\d+)"/g),m=>Number(m[1]))
     assert.deepEqual(ids,g.id>=10?g.parts:gear.filter(o=>o.id>=10&&o.parts.includes(g.id)).map(o=>o.id))
+  }
+})
+
+test('阵容徽章、羁绊图鉴和技能图谱共用十二枚图标',()=>{
+  const {nodes}=skillData()
+  const cards=album(view(1))
+  for(const [i,t] of traits.entries()){
+    const [path,cols,slot]=nodes['t'+i].i
+    const html=badge(t)
+    assert.ok(html.includes(path),t)
+    assert.ok(cards.includes(html.split('>')[1]+'>'),t)
+    if(cols>1)assert.ok(html.includes('data-trait-icon="'+slot+'"'),t)
+  }
+})
+
+test('队员、羁绊和合拍详情每格至少 512 像素，卡片与详情使用同一格',()=>{
+  const files=new Map()
+  const dims=path=>{
+    if(!files.has(path)){
+      const bytes=readFileSync(new URL('../'+path,import.meta.url))
+      const extended=bytes.toString('ascii',12,16)==='VP8X'
+      files.set(path,extended?[bytes.readUIntLE(24,3)+1,bytes.readUIntLE(27,3)+1]:[bytes.readUInt16LE(26)&16383,bytes.readUInt16LE(28)&16383])
+    }
+    return files.get(path)
+  }
+  for(const [tab,count] of [[0,42],[1,12],[5,38]]){
+    const seen=new Set()
+    for(let entry=0;entry<count;entry++){
+      const [cards,detail]=album({...view(tab),entry}).split('<aside')
+      const path=detail.match(/art\/[\w-]+\.webp/)[0]
+      const pos=detail.match(/background-position:([^";]+)/)?.[1]??''
+      const [cols,rows]=tab===0?[3,2]:path.includes('book-')?[4,4]:[1,1]
+      const [w,h]=dims(path)
+      assert.ok(w>=512*cols&&h>=512*rows,path)
+      assert.ok(cards.includes(path))
+      if(tab===0)assert.ok(detail.includes('data-profile="'+entry+'"'))
+      seen.add(path+' '+pos)
+    }
+    assert.equal(seen.size,count)
   }
 })

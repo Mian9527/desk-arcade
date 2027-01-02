@@ -7,6 +7,33 @@ import {pairUp} from '../duets.mjs'
 import {record,history} from '../archive.mjs'
 
 const open=(i=0)=>step(start('rehearsal',25,'studio'),'pick',i)
+test('旧版试演录像仍可还原，试用队员显示为篮球练习生',()=>{
+  let s=open(),replay=open()
+  const actions=[['spriteDuel'],['fight']]
+  for(const [action,input] of actions)s=step(s,action,input)
+  assert.equal(actor(s.fight.units.find(u=>u.spriteRookie)).name,'篮球练习生')
+  while(s.phase==='battle'){s=step(s,'tick');actions.push(['tick'])}
+  for(const [action,input] of JSON.parse(JSON.stringify(actions)))replay=step(replay,action,input)
+  assert.deepEqual(replay,s)
+  assert.ok(s.fight.units.find(u=>u.spriteRookie).damage>0)
+  assert.throws(()=>step(step(start('normal',25),'pick',0),'spriteDuel'))
+})
+test('篮球练习生亲自救场，四位搭档逐一合拍，录像保留选择',()=>{
+  for(const [id,name] of [[11,'鹅来运转'],[1,'球里怎么有鸡'],[2,'唱跳篮球'],[3,'接化发球']]){
+    const actions=[['traineeDuel',id],['fight'],['tick'],['tick'],['tick'],['cue']]
+    const replay=logs=>logs.reduce((s,[cmd,arg])=>step(s,cmd,arg),open())
+    const s=replay(actions)
+    const rookie=s.fight.units.find(u=>!u.side&&u.id===0)
+    assert.ok(!s.fight.units.some(u=>u.spriteRookie))
+    assert.ok(rookie.captain)
+    assert.equal(s.fight.turns[0][0],rookie.uid)
+    assert.equal(s.fight.fx[0].text,'只因铁山靠')
+    const next=step(s,'tick')
+    assert.equal(next.fight.fx[0].text,name)
+    assert.deepEqual(next,replay(JSON.parse(JSON.stringify([...actions,['tick']]))))
+  }
+  assert.throws(()=>step(open(),'traineeDuel',9),/合拍搭档/)
+})
 function inspect(s){
   assert.equal(standing(s).length,8)
   assert.equal(new Set(s.squad.map(u=>u.id)).size,8)

@@ -145,7 +145,7 @@ class OnlineRooms{
       if(this.recordSteps){
         // All five adapters accept primitive values, arrays or a small fixed object.
         const data=m.data;
-        const input=spec.kind==='turnGuess'?data.balls:spec.kind==='yacht'?
+        const input=this.id==='rummikub'?data:spec.kind==='turnGuess'?data.balls:spec.kind==='yacht'?
           {roll:data.roll,hold:data.hold,pick:data.pick}:data;
         r.game.lastAction={type:op,seat:u.seat,input};
       }

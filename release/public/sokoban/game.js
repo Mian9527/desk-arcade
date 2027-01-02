@@ -7,7 +7,7 @@
   const toast = (msg, ms) => ArcadeKit.toast(msg, ms);
   let level = 0, state = null, cleared = store.get('cleared', []), bests = store.get('best', {});
   const ratings = store.get('stars', {});
-  let challenge = false;
+  let challenge = store.get('pack', 'classic') === 'challenge';
   const DIRS = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
 
   function renderLevels() {
@@ -20,14 +20,19 @@
     }
     const first = Sokoban.LEVELS.findIndex((lv,i)=>!!lv.par === challenge && !cleared.includes(i));
     const next = first < 0 ? Sokoban.LEVELS.findIndex(lv=>!!lv.par === challenge) : first;
-    $('#start').dataset.next = next;
-    $('#start').textContent = (challenge ? '挑战第 ' : '开始第 ') + (next + 1) + ' 关';
+    const start = $('#start');
+    delete start.dataset.picked;
+    start.dataset.next = next;
+    start.dataset.label = (challenge ? '挑战第 ' : '开始第 ') + (next + 1) + ' 关';
+    if (!start.classList.contains('gdyStart')) start.textContent = start.dataset.label;
     Sokoban.LEVELS.forEach((lv, i) => {
       if (!!lv.par !== challenge) return;
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.level = i;
-      b.className = (cleared.includes(i) ? 'done ' : '') + (i === level ? 'sel' : '');
+      b.classList.toggle('done', cleared.includes(i));
+      b.classList.toggle('sel', i === next);
+      b.setAttribute('aria-pressed', String(i === next));
       b.innerHTML = (i + 1) + '<small>' + (ratings[i] ? '★'.repeat(ratings[i]) : lv.name) + '</small>';
       b.title = lv.name + (lv.par ? ' · 三星目标 ' + lv.par + ' 推' : '');
       grid.append(b);
@@ -125,17 +130,25 @@
     const b=e.target.closest('button');
     if (!b) return;
     challenge=b.dataset.pack==='challenge';
+    store.set('pack', b.dataset.pack);
     renderLevels();
   };
   $('#levels').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    level = Number(b.dataset.level);
-    startLevel(level);
+    const start = $('#start');
+    if (!start.classList.contains('gdyStart')) return startLevel(Number(b.dataset.level));
+    start.dataset.picked = b.dataset.level;
+    for (const button of $('#levels').children) {
+      button.classList.toggle('sel', button === b);
+      button.setAttribute('aria-pressed', String(button === b));
+    }
   });
   $('#start').onclick = () => {
     beep(560, 0.05);
-    startLevel(Number($('#start').dataset.next));
+    const start = $('#start');
+    const { picked, next } = start.dataset;
+    startLevel(Number(start.classList.contains('gdyStart') ? picked ?? next : next));
   };
   $('#undo').onclick = () => undo();
   $('#reset').onclick = () => reset();
@@ -160,8 +173,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').setAttribute('aria-pressed', String(sound));
+    if (!$('#soundBtn').hasAttribute('aria-label')) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').setAttribute('aria-pressed', String(sound));
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   renderLevels();
   window.ArcadeSolo?.track?.('puzzle', () => state && {

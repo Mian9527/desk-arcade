@@ -1,0 +1,43 @@
+body:has(.gdyScene:not([hidden])>.gdyEntry:not([hidden]),#home:not([hidden])>.welcome[data-launch-title]){
+  --bar-top:max(env(safe-area-inset-top),clamp(12px,2.4vh,32px));
+  --bar-side:max(4vw,calc(54vw - 800px));
+  & header:has(>.hallReturn){
+    position:fixed!important;inset:var(--bar-top) var(--bar-side) auto!important;
+    width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;
+    padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;
+    border:none!important;backdrop-filter:none!important;display:flex;align-items:center;z-index:6;
+  }
+  & header:has(>.hallReturn)::before,& header>.hallReturn+strong{display:none!important}
+  & header a.hallReturn:not([hidden]){position:static!important;transform:none!important}
+  & header:has(>.hallReturn) :is(nav,.boardTools){margin-left:auto;gap:9px;flex-wrap:nowrap}
+  & header :is(nav,.boardTools) :is(button,.entryLesson):not([hidden]){
+    box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;
+    height:41px!important;min-height:41px!important;min-width:46px!important;width:auto!important;
+    border:1px solid #d5ae678c!important;border-radius:12px!important;gap:8px!important;
+    padding:8px 13px!important;background:#052829e8!important;color:#fff3d5!important;
+    font:700 15px/1.45 system-ui,sans-serif!important;text-decoration:none;white-space:nowrap;
+    box-shadow:0 3px 9px #04161b41;
+  }
+  & header :is(nav,.boardTools) :is(button,.entryLesson):hover{background:#165450!important}
+  & header :is(nav,.boardTools) :is(button,.entryLesson):focus-visible{outline:2px solid #ffd782;outline-offset:3px}
+  & header :is(nav,.boardTools) :is([data-do=help],.arcadeGuideTrigger,[data-do=notes]) span{display:inline!important}
+  & header :is(nav,.boardTools) button svg{
+    width:18px!important;height:18px!important;flex:none;fill:none;stroke:currentColor;
+    stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  }
+  & header :is(nav,.boardTools) :is([data-do=sound],#audio,#sound,#soundBtn):not([hidden]){
+    width:46px!important;padding:0!important;
+  }
+  & header :is(nav,.boardTools) .entryLesson{order:-2}
+  & header :is(nav,.boardTools) #chatBtn[hidden]{display:none!important}
+}
+
+/* Online menus lack the single-player notepad. Match the GDY return bar and editor. */
+html body dialog.entryMemo[open]{
+  display:flex;flex-direction:column;position:fixed;inset:0;margin:0;padding:0;
+  width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;
+  background:white;color:#333;font:14px system-ui,sans-serif;text-align:left;
+}
+.entryMemo>div{display:flex;align-items:center;justify-content:space-between;padding:9px 20px;background:#f7f8fa;border-bottom:1px solid #ddd}
+html body dialog.entryMemo button{font:inherit;color:inherit;background:none;border:0;box-shadow:none;text-shadow:none;padding:7px;min-height:32px}
+html body dialog.entryMemo textarea{flex:1;width:100%;box-sizing:border-box;resize:none;padding:24px;font:inherit;line-height:1.7;border:0;outline:none;background:white;color:#222}

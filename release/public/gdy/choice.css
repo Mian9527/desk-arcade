@@ -1,0 +1,67 @@
+/* 干瞪眼、四川麻将首页与等待房共用：桌面足够宽高时的分段选择。选中为玉绿细金线，不抢金色开局主按钮。 */
+@media (min-width:768px) and (min-height:600px){
+ .gdLaunch .cabinetChoice{margin-top:16px}
+ .room .cabinetChoice{margin-bottom:16px}
+ .cabinetChoice:not([hidden]){
+  display:flex;flex-direction:column;gap:7px;box-sizing:border-box;min-width:0;width:100%
+ }
+ .cabinetChoice .choiceCaption{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0
+ }
+ .cabinetChoice .choiceCaption span:first-child{
+  flex:none;color:#e8c878;font-size:13px;font-weight:700;letter-spacing:.04em;white-space:nowrap
+ }
+ .cabinetChoice .choiceCaption span:last-child{
+  min-width:0;color:#b9d8ce;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right
+ }
+ /* 深绿凹槽，内宽按面板最小 306px 仍能一排放下 2 至 5 项。 */
+ .cabinetChoice .choiceItems{
+  display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;box-sizing:border-box;min-width:0;width:100%;
+  padding:3px;border-radius:11px;border:1px solid #0a3330;
+  background:linear-gradient(180deg,#021618,#042824);
+  box-shadow:inset 0 2px 7px #000a,inset 0 0 0 1px #011110,0 1px 0 #ffffff14
+ }
+ /* 覆盖 entry-panel、房间和入口模板对按钮尺寸、换行与金色选中态的高优先级。 */
+ .cabinetChoice .choiceItems button[type=button]:not([hidden]){
+  box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;
+  height:44px!important;min-height:44px!important;max-height:46px!important;
+  margin:0!important;padding:0 4px!important;gap:0!important;border-radius:8px!important;
+  border:1px solid transparent!important;background:transparent!important;
+  color:#d4e6df!important;font-weight:700!important;font-size:16px!important;line-height:1!important;
+  letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important;overflow-wrap:normal!important;
+  text-shadow:none!important;box-shadow:none!important;cursor:pointer;user-select:none;
+  transition:filter .14s,transform .14s,background .14s,color .14s,border-color .14s
+ }
+ .cabinetChoice .choiceItems:has(>button:nth-child(5)) button[type=button]:not([hidden]){
+  padding-inline:2px!important;font-size:15px!important
+ }
+ .cabinetChoice .choiceItems button[type=button][aria-pressed=true]:not([hidden]){
+  border-color:#e4c57a!important;
+  background:linear-gradient(180deg,#297c70,#165746)!important;
+  color:#fff0b4!important;
+  box-shadow:inset 0 1px 0 #e8fff066,0 1px 4px #00161466!important;
+  text-shadow:0 1px 1px #053028!important
+ }
+ @media (hover:hover){
+  .cabinetChoice .choiceItems button[type=button]:enabled:not([aria-pressed=true]):not([hidden]):hover{
+   background:#0e4540!important;color:#fff4d6!important;filter:none!important
+  }
+  .cabinetChoice .choiceItems button[type=button][aria-pressed=true]:enabled:not([hidden]):hover{
+   filter:brightness(1.06)!important
+  }
+ }
+ .cabinetChoice .choiceItems button[type=button]:enabled:not([hidden]):active{
+  transform:translateY(1px)!important;filter:brightness(.94)!important
+ }
+ .cabinetChoice .choiceItems button[type=button]:focus-visible{
+  outline:2px solid #ffd782!important;outline-offset:-2px!important
+ }
+ .cabinetChoice .choiceItems button[type=button]:disabled{
+  opacity:.48!important;cursor:default!important;transform:none!important;filter:none!important
+ }
+ @media (prefers-reduced-motion:reduce){
+  .cabinetChoice .choiceItems button[type=button]{transition:none!important}
+  .cabinetChoice .choiceItems button[type=button]:enabled:active{transform:none!important}
+ }
+}

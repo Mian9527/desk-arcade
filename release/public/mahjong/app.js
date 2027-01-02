@@ -12,6 +12,10 @@
   let face=ArcadePortraits.valid(Number(read('face')))?Number(read('face')):0,fast=read('fast')==='1',sound=read('sound')!=='0';
   let state=null,socket,joining,away=false,retry,sel=[],pending=false,toastTimer,audio;
   const me=()=>state.game.players[state.me];
+  const directChoices=window.CabinetChoice;
+  function modes(before,value,choose){
+    directChoices.mount(before,{label:'游戏玩法',choices:Object.entries(R.modes),value,choose});
+  }
   const auto=()=>!!state.users.find(u=>u.seat===state.me)?.auto;
   function notice(text){
     const t=$('#toast');
@@ -68,7 +72,12 @@
   function home(){
     $('#face').innerHTML=avatar(face);
     $('#red').checked=prefs.red;
+    directChoices.mount($('#solo'),{
+      label:'红中癞子',choices:[[false,'关闭'],[true,'开启']],value:prefs.red,
+      choose:red=>preferences({red})
+    });
     for(const el of document.querySelectorAll('#modes button'))el.setAttribute('aria-pressed',String(el.dataset.mode===prefs.mode));
+    modes($('#modeAnchor'),prefs.mode,mode=>preferences({mode}));
   }
   function preferences(changes){
     prefs={...prefs,...changes};
@@ -91,10 +100,31 @@
   }
   function lobby(){
     const {opts,users,code,host}=state;
+    const direct=directChoices.viewport.matches;
     $('#lobby').innerHTML=ArcadeLobby.render({code,host,me:state.me,users,fill:4,copy:'invite',
       fields:{mode:['玩法',opts.mode,R.modes],red:['红中癞子',+opts.red,['无癞子','红中癞子']]},
-      summary:['换三张','定缺'],apply:({mode,red})=>send('settings',{mode,red:red==='1'})});
+      summary:['换三张','定缺'],setup:direct?'roomRules':undefined,
+      apply:({mode,red})=>send('settings',{mode,red:red==='1'})});
+    if(host)modes($('#lobby .gdRules'),opts.mode,mode=>send('settings',{mode}));
   }
+  function roomRules(){
+    if(!state?.host||state.game)return;
+    const code=state.code;
+    const box=document.createElement('dialog');
+    const {field,form}=window.cabinetSettings(box,'牌桌设置','mahjongRoomRules');
+    const red=field('红中癞子',[[0,'关闭'],[1,'开启']],null,+state.opts.red);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(state?.host&&state.code===code&&!state.game&&send('settings',{red:red.value==='1'}))box.close();
+    };
+    box.onclose=()=>box.remove();
+    document.body.append(box);box.showModal();
+  }
+  function closeRoomRules(){$('#mahjongRoomRules')?.closest('dialog').close()}
+  directChoices.viewport.addEventListener('change',()=>{
+    closeRoomRules();
+    if(!state)home();else if(!state.game)lobby();
+  });
   function breakdown(g){
     const log=g.log.map(ev=>{
       const who=esc(g.players[ev.seat].name),from=ev.from.map(i=>esc(g.players[i].name)).join('、');
@@ -151,6 +181,7 @@
     document.title=hint+'四川麻将';
   }
   function clearRoom(){
+    closeRoomRules();
     window.MJMotion.stop();
     state=null;sel=[];pending=false;joining=null;
     save('ticket','',true);save('selection','',true);
@@ -180,6 +211,11 @@
     const prev=state,old=prev?.game,g=m.game;
     const boundary=!old||!g||old.step!==g.step||m.handNo!==prev.handNo;
     state=m;joining=null;pending=false;
+    if(g||!m.host)closeRoomRules();
+    if(!g&&m.host&&prev?.host&&!old&&directChoices.viewport.matches&&
+      (m.opts.mode!==prev.opts.mode||m.opts.red!==prev.opts.red)){
+      preferences({mode:m.opts.mode,red:m.opts.red});
+    }
     if(m.ticket!==prev?.ticket)save('ticket',m.ticket,true);$('#offline').hidden=true;
     if(!prev||Boolean(old)!==Boolean(g)||prev.handNo!==m.handNo||!g&&D.className==='join')D.close();
     if(boundary||!g?.actions||auto())sel=[];
@@ -277,7 +313,7 @@
     $('#audio').setAttribute('aria-pressed',sound);
   }
   const handlers={
-    mode:b=>preferences({mode:b.dataset.mode}),avatar:chooseFace,
+    mode:b=>preferences({mode:b.dataset.mode}),avatar:chooseFace,roomRules,
     solo:()=>enter('solo'),create:()=>enter('create'),join:()=>joinDialog(),invite,
     start:()=>send('start'),again:()=>send('again'),lobby:()=>send('lobby'),leave,
     close:()=>D.close(),help:rules,

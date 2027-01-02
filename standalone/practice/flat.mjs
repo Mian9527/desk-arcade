@@ -482,7 +482,7 @@ export function dubWord(c,p,text,size,color,tilt=0){
   c.restore()
 }
 // 从 330×432 原稿裁取袖口和拳头。袖口留在肩下，金色拳风追随拳面。
-export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false,star=1){
+export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false,star=1,animated=false){
   if(!a||!b||!z)return
   const {load,reach,mane}=stuntPose(q,r,hit)
   if(flat&&mane&&image?.naturalWidth){
@@ -512,7 +512,7 @@ export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false,star=1){
   const span=Math.hypot(b.x-a.x,b.y-a.y)*reach
   c.translate(a.x,a.y);c.rotate(angle)
   // 短袖口盖住原画的静止拳面，收拳时拳风随距离收短。
-  for(const [color,width] of [['#130c1d',.161],['#43243a',.138],['#201626',.112]]){
+  if(!animated)for(const [color,width] of [['#130c1d',.161],['#43243a',.138],['#201626',.112]]){
     c.beginPath();c.moveTo(-z*.016,0);c.lineTo(z*.055*reach,0)
     c.strokeStyle=color;c.lineWidth=width*z;c.stroke()
   }
@@ -543,6 +543,7 @@ export function stuntPunch(c,image,a,b,q,r,z,hit,flat=false,star=1){
       c.closePath();c.fill();c.stroke();c.restore()
     }
   }
+  if(animated){c.restore();return}
   c.rotate(-angle)
   c.translate(x-a.x,y-a.y)
   c.scale(size/432,size/432)

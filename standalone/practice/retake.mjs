@@ -75,7 +75,7 @@ function slate(c,q,p,z,twice,flat){
   c.fillText(words,0,.009)
   c.restore()
 }
-function fist(c,art,from,p,z,q,twice,star){
+function fist(c,art,from,p,z,q,twice,star,animated){
   const {drive,load,second,back}=takePose(q,twice)
   if(!drive&&!load)return
   const dir=p.x<from.x?-1:1
@@ -84,11 +84,11 @@ function fist(c,art,from,p,z,q,twice,star){
   c.save();c.translate(from.x,from.y);c.scale(z,z)
   c.globalAlpha*=clamp((drive+load)*5)
   const rewind=twice&&!second&&back>0
-  for(const [color,w] of [[ink,.168],['#da570e',.14],['#ffb523',.098]]){
+  if(!animated)for(const [color,w] of [[ink,.168],['#da570e',.14],['#ffb523',.098]]){
     c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(dx*.68,dy*.48+(second?.178:.025)*drive,dx,dy)
     c.lineWidth=w;c.strokeStyle=color;c.stroke()
   }
-  if(drive>.14){
+  if(!animated&&drive>.14){
     c.save()
     c.translate(dx*.22,dy*.22+(second?.061:.009)*drive)
     c.rotate(Math.atan2(dy+(second?.21:.025)*drive,dx))
@@ -112,6 +112,7 @@ function fist(c,art,from,p,z,q,twice,star){
   }
   c.translate(dx,dy);c.scale(dir,1);c.rotate(second?-1.15*drive:-.15)
   dragonWake(c,star,0,0,(second?.56:.38)*drive,0,q)
+  if(animated){c.restore();return}
   const r=.091+.039*drive+(second?.032*drive:0)
   c.beginPath();c.ellipse(-r*.67,0,.04,r*.84,0,0,Math.PI*2);c.fillStyle=gold;c.fill();c.strokeStyle=ink;c.lineWidth=.014;c.stroke()
   c.beginPath();c.ellipse(0,0,r,r*.87,0,0,Math.PI*2)
@@ -131,7 +132,7 @@ function flash(c,p,z,u){
   }
   c.restore()
 }
-export function retakeScene(c,q,z,hand,board,hits,art,duang,flat=false,star=1){
+export function retakeScene(c,q,z,hand,board,hits,art,duang,flat=false,star=1,animated=false){
   if(!hand||!board||!hits.length||!z||q<=0||q>=1)return
   const twice=hits.length>1
   c.save();c.lineJoin='round';c.lineCap='round'
@@ -139,7 +140,7 @@ export function retakeScene(c,q,z,hand,board,hits,art,duang,flat=false,star=1){
   slate(c,q,board,z,twice,flat)
   const {second}=takePose(q,twice)
   const p=hits[second?1:0].p
-  fist(c,art,hand,p,z,q,twice,star)
+  fist(c,art,hand,p,z,q,twice,star,animated)
   for(const [j,h] of hits.entries()){
     const u=(q-contacts[j])/(j?.204:.104)
     flash(c,h.p,z,u)

@@ -146,7 +146,12 @@
  function report(){
    if(socket?.readyState!==WebSocket.OPEN)return;
    const active=playing&&!away&&!document.hidden&&!memo.open;
-   if(last!==active){if(!active)watch(false);last=active;socket.send(JSON.stringify({op:'state',active}));if(active)watch(true)}
+   if(last!==active){
+     if(!active)watch(false);
+     last=active;socket.send(JSON.stringify({op:'state',active}));
+     if(active)watch(true);
+     window.PuzzleArchive?.connect(active?socket:null);
+   }
  }
  function pause(){window.dispatchEvent(new Event('arcade-pause'));report()}
  function connect(){

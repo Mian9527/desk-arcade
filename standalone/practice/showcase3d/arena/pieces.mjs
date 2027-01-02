@@ -192,7 +192,7 @@ function mount(T,parent,name,geometry,material){
   return mesh
 }
 
-function printPaint(T,image){
+export function printPaint(T,image){
   const map=image.data?new T.DataTexture(image.data,image.width,image.height):new T.Texture(image)
   map.flipY=true
   // 原稿是 sRGB 漫画。先按覆盖率预乘，再用色码生成缩略层，

@@ -238,7 +238,15 @@ export async function exercise(page,url,names='all',width=1920) {
         if(id==='freecell')await page.fill('#seedInput','1');
         if(id==='minesweeper')await click('#levels button');
         if(id==='huarong')await click('#layouts button');
-        await click(id==='sokoban'?'#levels button':'#start');
+        if(id==='sokoban'){
+          if(await count('[data-choice="classic"]'))await click('[data-choice="classic"]');
+          else await click('[data-pack="classic"]');
+          await click('#levels button');
+          if(await count('#start.gdyStart')){
+            check(await count('#play[hidden]'),'selection must not start play');
+            await click('#start');
+          }
+        }else await click('#start');
         check(await count('#play:not([hidden])'),'start');
         await tests[id]();
         await click('#restart,#reset');

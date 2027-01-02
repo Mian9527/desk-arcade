@@ -71,9 +71,14 @@ export function preview(sheet,showSheet,id,kind,pairId,mute,view,live,prefs){
   return playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,saved)
 }
 
-function playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,{loop=true,rate=1,star=1}={}){
+const movesFor=id=>[['attack',null],['skill',null],['cue',null],
+  ...duets.filter(d=>d.a===id||d.b===id).map(d=>['duet',d.id])]
+
+function playTake(sheet,showSheet,key,kind,pairId,mute,view,live,prefs,{loop=true,rate=1,star=1,playlist=-1}={}){
   stopPreview()
+  const id=key,moves=movesFor(id)
   const take=sample(id,kind,pairId)
+  take.playingAll=playlist>=0
   // 仅覆盖试招画面，保持原有陪练血量、命中顺序和时长。
   const featured=take.before.fight.units.filter(u=>!u.side&&!u.summon&&(u.id===0||u.id===1||u.id===2||u.id===3||u.id===4||u.id===5||u.id===6||u.id===7||u.id===8||u.id===9||u.id===10&&!u.chick||u.id===11))
   if(featured.length){
@@ -96,10 +101,11 @@ function playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,{loop=true
     clearEffects()
     sound('toggle',true)
   }
-  const play=(next,pair=null,who=id)=>playTake(sheet,showSheet,who,next,pair,mute,view,live,prefs,
-    who===id?{loop,rate,star}:prefs?.read(who)??{loop,rate,star})
+  const play=(next,pair=null,who=key)=>playTake(sheet,showSheet,who,next,pair,mute,view,live,prefs,
+    who===key?{loop,rate,star}:prefs?.read(who)??{loop,rate,star})
+  const playAll=index=>playTake(sheet,showSheet,key,...moves[index],mute,view,live,prefs,{loop,rate,star,playlist:index})
   function select(next,pair=null){
-    prefs?.save(id,{kind:next,pairId:pair})
+    prefs?.save(key,{kind:next,pairId:pair})
     play(next,pair)
   }
   const rain=kind==='duet'&&pairId===24
@@ -115,6 +121,14 @@ function playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,{loop=true
       return resume()
     }
     ended=true
+    if(playlist>=0&&sheet.open&&panel.isConnected){
+      if(playlist+1<moves.length)return playAll(playlist+1)
+      if(loop)return playAll(0)
+      playlist=-1
+      const control=panel.querySelector('[data-act="allSample"]')
+      control.textContent='全部连播'
+      control.setAttribute('aria-pressed','false')
+    }
     if(loop&&sheet.open&&panel.isConnected){
       if(repeat)repeat()
       else play(kind,pairId)
@@ -126,15 +140,22 @@ function playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,{loop=true
     e.stopPropagation()
     const [action,value]=button.dataset.act.split(':')
     if(action==='fullSample')return toggleSampleSize(sheet)
+    if(action==='allSample'&&(id===0||id===1||id===2||id===3||id===6||id===7||id===8)){
+      if(playlist<0)return playAll(0)
+      playlist=-1
+      button.textContent='全部连播'
+      button.setAttribute('aria-pressed','false')
+      return
+    }
     if(action==='starSample'){
       star=star%3+1
-      prefs?.save(id,{star})
+      prefs?.save(key,{star})
       return play(kind,pairId)
     }
     if(action==='speedSample'){
       const previous=rate
       rate=rates[(rates.indexOf(rate)+1)%rates.length]
-      prefs?.save(id,{rate})
+      prefs?.save(key,{rate})
       button.textContent=rate+'×'
       button.title='切换试招速度，当前 '+rate+'×'
       button.setAttribute('aria-label',button.title)
@@ -143,7 +164,7 @@ function playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,{loop=true
     }
     if(action==='loopSample'){
       loop=!loop
-      prefs?.save(id,{loop})
+      prefs?.save(key,{loop})
       button.setAttribute('aria-pressed',String(loop))
       if(loop&&ended)play(kind,pairId)
       return
@@ -193,7 +214,7 @@ function playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,{loop=true
   if(!court)return start(flat)
   // 选人、图鉴与对局互斥。借用同一台播放器，首帧可见后再开始计时。
   const host=panel.querySelector('.sampleStage')
-  const attackSpeed=[0,2,3,4,5,6,9,16,17,18,19,20,25,31].includes(id)?.21:id>=20?.29:.46
+  const attackSpeed=[0,1,2,3,4,5,6,9,16,17,18,19,20,25,31].includes(id)?.21:id>=20?.29:.46
   const baseSpeed=kind==='skill'&&id===25?.5:kind==='duet'&&pairId===30?.32:kind==='cue'&&id===41?.33:kind==='duet'&&pairId===27?.29:kind==='duet'&&pairId===33?.4:kind==='skill'&&id===35?.29:rain?.295:kind==='duet'&&pairId===32?.35:kind==='skill'&&id===30?.36:kind==='skill'&&id===41?.33:kind==='cue'&&id===38?.31:kind==='cue'&&id===40?.39:chili?.385:kind==='skill'&&id===33?.28:kind==='skill'&&id===31?.29:kind==='skill'&&id===32?.29:kind==='skill'&&id===40?.36:kind==='skill'&&id===39?.275:kind==='skill'&&id===38?.245:kind==='skill'&&id===34?.305:kind==='skill'&&id===26?.255:kind==='skill'&&id===27?.34:kind==='skill'&&id===28?.31:kind==='skill'&&id===29?.29:kind==='duet'&&pairId===23?.31:kind==='duet'&&pairId===26?.31:kind==='skill'&&id===22?.31:kind==='skill'&&id===21?.32:kind==='skill'&&id===24?.31:kind==='skill'&&id===23?.31:kind==='duet'&&pairId===15?.32:kind==='duet'&&pairId===22?.30:kind==='duet'&&pairId===19?.31:kind==='duet'&&pairId===29?.32:kind==='duet'&&pairId===20?.32:kind==='skill'&&id===13?.32:kind==='duet'&&pairId===21?.34:kind==='duet'&&pairId===18?.32:kind==='duet'&&pairId===16?.335:kind==='duet'&&pairId===35?.30:kind==='skill'&&id===20?.28:kind==='skill'&&id===19?.30:kind==='skill'&&id===11?.31:kind==='skill'&&id===16?.34:kind==='skill'&&id===14?.34:kind==='duet'&&(pairId===17||pairId===28)?.34:kind==='skill'&&id===17?.32:kind==='skill'&&id===18?.32:kind==='skill'&&id===10?.32:kind==='duet'&&(pairId===8||pairId===34)?.37:kind==='skill'&&id===15?.35:kind==='attack'?attackSpeed:kind==='duet'&&pairId===13?.35:weighing?.31:kind==='cue'&&id===8?.43:ruling?.32:kind==='duet'&&pairId===6?.42:sale?.34:kind==='duet'&&pairId===5?.42:kind==='skill'&&id===8?.32:giveaway?.39:kind==='cue'&&id===6?.32:kind==='cue'&&id===5?.42:verdict?.33:boxing?.26:heaven?.28:spa?.31:ward?.30:meadow?.29:kind==='skill'&&id===4?.38:kind==='skill'&&id===6?.29:kind==='skill'&&id===5?.4:kind==='duet'&&(pairId===1||pairId===2||pairId===25)?.45:royal?.39:kind==='duet'&&pairId===0?.48:kind==='duet'&&pairId===9?.56:kind==='duet'&&pairId===10?.62:kind==='duet'&&pairId===11?.40:.68
   const resume=()=>live.schedule(finish,0,{paused:false,speed:(burns?.60:baseSpeed)*rate})
   const render=(state,paused)=>live.show(host,take.before,state,{mute,deckPreview:kind==='duet'&&pairId===27||rain||kind==='skill'&&(id===33||id===34||id===27||id===29||id===15||id===11||id===24),teamPreview:kind==='skill'&&id===41||kind==='duet'&&(pairId===23||pairId===8||pairId===34||pairId===35),boostPreview:kind==='duet'&&pairId===33||kind==='skill'&&id===40||kind==='duet'&&(pairId===22||pairId===29),dragonPreview:kind==='skill'&&id===8,melonPreview:kind==='skill'&&id===35||kind==='skill'&&id===32||kind==='duet'&&pairId===26||kind==='skill'&&id===22||kind==='skill'&&id===21||kind==='skill'&&id===23||kind==='duet'&&pairId===18||kind==='skill'&&id===20||kind==='skill'&&id===16||kind==='duet'&&(pairId===17||pairId===28)||kind==='skill'&&id===10||(kind==='skill'||kind==='cue')&&id===6,verdictPreview:verdict||ruling,detail:'focus',speed:baseSpeed*rate,paused,
@@ -210,8 +231,8 @@ function playTake(sheet,showSheet,id,kind,pairId,mute,view,live,prefs,{loop=true
       start(flat)
     }
   })
-  // 跳投循环复用画布，换一次播放状态即可从头播放。
-  if(kind==='attack'&&id===0)repeat=()=>{
+  // 连续普攻复用画布，换一次播放状态即可从头播放。
+  if(kind==='attack'&&(id===0||id===1||id===2||id===3||id===6||id===7||id===8))repeat=()=>{
     ended=false
     render({...take.after},false)
     resume()

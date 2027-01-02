@@ -214,7 +214,7 @@ test('围棋 · 禁用存储仍可完成触屏习题、同屏数子和当页续�
   a.ids.learn.onclick();
   a.click('1　最后一气');
   a.tap(400,600,'touch');
-  assert.match(a.ids.note.textContent,/已选 D4/);
+  assert.match(a.ids.turnNote.textContent,/已选 D4/);
   a.tap(400,600,'touch');
   assert.equal(a.ids.status.textContent,'解对了');
   a.click('回主菜单');

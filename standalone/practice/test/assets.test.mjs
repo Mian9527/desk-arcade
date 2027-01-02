@@ -76,7 +76,28 @@ test('只有独立服务的两个入口提供联机脚本和样式，单机清�
   assert.ok(!solo.get('index.html').includes('data-online'))
   const built=require('../portable.cjs').build(online)
   assert.match(built,/<html [^>]*data-online="\.\/online\.mjs"/)
-  const {modules,css}=JSON.parse(built.match(/id="bundle">([\s\S]*?)<\/script>/)[1])
+  const {modules,css,images}=JSON.parse(built.match(/id="bundle">([\s\S]*?)<\/script>/)[1])
+  for(const [kind,start,end] of [['profile',0,54],['trait',0,12],['duet',0,38],['weapon',0,58],['parallel',0,16],['perk',24,106]]){
+    for(let id=start;id<end;id++){
+      const name='art/full-'+kind+'-'+id+'.webp'
+      const webp=online.get(name)
+      assert.equal(webp?.toString('ascii',8,12),'WEBP',name)
+      const extended=webp.toString('ascii',12,16)==='VP8X'
+      const width=extended?webp.readUIntLE(24,3)+1:webp.readUInt16LE(26)&0x3fff
+      const height=extended?webp.readUIntLE(27,3)+1:webp.readUInt16LE(28)&0x3fff
+      assert.deepEqual([width,height],[1254,1254],name)
+      assert.ok(!Object.hasOwn(images,name),name+' 不应嵌入首页')
+    }
+  }
+  for(const [kind,count] of [['perk',24],['gear',65]]){
+    assert.ok(html.includes('data-hd-'+kind+'="'+count+'"'))
+    for(let i=0;i<count;i++){
+      const name='art/full-'+kind+'-'+i+'.png'
+      const png=online.get(name)
+      assert.ok(png?.readUInt32BE(16)>=1024 && png.readUInt32BE(16)===png.readUInt32BE(20),name)
+      assert.ok(!Object.hasOwn(images,name),name+' 不应嵌入首页')
+    }
+  }
   for(const file of ['online.mjs','arena.mjs','online.css','arena.css']){
     assert.ok(!solo.has(file),file)
     assert.ok(online.get(file)?.length,file)

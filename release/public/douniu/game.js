@@ -259,6 +259,7 @@
   }
   function start() {
     unlock();
+    if ($('start').classList.contains('gdyStart')) rounds = Number($('start').dataset.soloValue) === 16 ? 16 : 8;
     s = D.tournament(rounds);
     $('home').hidden = true;
     $('play').hidden = $('record').hidden = false;
@@ -361,7 +362,11 @@
     if (can) g.actions.forEach((a,i)=>action(a.label,()=>{note(410,.15);act(i)},i===g.actions.length-1));
   }
 
-  function soundLabel() { $('soundBtn').textContent = sound ? '音效开' : '音效关'; }
+  function soundLabel() {
+    const button = $('soundBtn');
+    button.ariaPressed = String(sound);
+    if (!button.ariaLabel) button.textContent = sound ? '音效开' : '音效关';
+  }
   $('soundBtn').onclick = () => {
     sound = !sound;
     store.set('sound',sound);

@@ -37,7 +37,7 @@
   }
   defaults();
   let sound = read('sound') !== '0';
-  function soundLabel() { $('sound').setAttribute('aria-pressed', String(sound)); $('sound').textContent = sound ? '音效开' : '音效关'; }
+  function soundLabel() { $('sound').setAttribute('aria-pressed', String(sound)); if (!$('sound').ariaLabel) $('sound').textContent = sound ? '音效开' : '音效关'; }
   soundLabel();
   function unlock() {
     if (!sound) return;
@@ -110,11 +110,32 @@
     $('join').onclick = () => roomEntry.join({name:nick.value, submit:roomEntry.launch});
     rooms.hidden = false;
   }
+  let home;
   function menu() {
     hide();
     screen = 'menu';
     active(false);
     const saved = saves.get(goal), resumed = saved && !saved.result?.final;
+    const summary = saved ? (resumed ? '存档' : '上场') + ' · ' + saved.n + ' 人 · 第 ' + saved.round + ' 轮 · ' + saved.scores.join(' / ') : '';
+    // Keep the launch controls and their event bindings across games.
+    if (home) {
+      if (!home.isConnected) app.replaceChildren(home);
+      home.hidden = false;
+      const values = {mode:goal, size:n, style};
+      for (const b of home.querySelectorAll('.seg button')) {
+        const selected = values[b.dataset.act] === Number(b.dataset.val);
+        b.classList.toggle('sel', selected);
+        b.ariaPressed = String(selected);
+      }
+      home.querySelectorAll('.line b')[1].replaceChildren(n === 2 ? '对手' : '首位对手');
+      home.querySelector('.blurb').innerHTML = '<strong>' + rivals[style][1] + '</strong>　' + rivals[style][2];
+      home.querySelector('#resume').hidden = !resumed;
+      const record = home.querySelector('.record');
+      record.hidden = !saved;
+      record.textContent = summary;
+      home.dispatchEvent(new Event('choices'));
+      return;
+    }
     const opt = (act, v, t, choice) => '<button class="' + (v === choice ? 'sel' : '') + '" data-act="' + act + '" data-val="' + v + '" aria-pressed="' + (choice === v) + '">' + t + '</button>';
     app.innerHTML = `<section id="home">
       <img class="cover" src="/art/rainbow-cover.webp" alt="虹彩接牌封面">
@@ -127,16 +148,18 @@
         <div class="line"><b>${n === 2 ? '对手' : '首位对手'}</b><div class="seg">${rivals.map(([who], x) => opt('style', x, who, style)).join('')}</div></div>
         <div class="blurb muted"><strong>${rivals[style][1]}</strong>　${rivals[style][2]}</div>
         <div class="actions">
-          ${button('new', '单人游戏', 'primary')}
-          ${resumed ? button('load', '继续游戏', 'choice') : ''}
+          <button id="start" class="primary" data-act="new">单人游戏</button>
+          <button id="resume" class="choice" data-act="load" ${resumed ? '' : 'hidden'}>继续游戏</button>
         </div>
-        ${saved ? '<div class="record">' + ((resumed ? '存档' : '上场') + ' · ' + saved.n + ' 人 · 第 ' + saved.round + ' 轮 · ' + saved.scores.join(' / ')) + '</div>' : ''}
+        <div class="record" ${saved ? '' : 'hidden'}>${summary}</div>
       </div>
     </section>`;
     if (!rooms.hidden && roomEntry) app.querySelector('.menu').append(rooms);
+    home = app.querySelector('#home');
   }
   function enter(state) {
     hide();
+    if (home) home.hidden = true;
     if (s !== state) shoutMove = -1;
     s = state;
     goal = s.goal; n = s.n; style = s.style;

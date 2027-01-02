@@ -411,7 +411,14 @@
     });
   }
   // The Android host shares only the current seat's public room code.
-  window.ArcadeChat={attach,get room(){return ready?info.room||'':''}};
+  window.ArcadeChat={attach,get room(){return ready?info.room||'':''},
+    // Entry menus share the floating launcher. Keep the actual channel permissions intact.
+    entryLauncher(enabled){
+      if(nativeButton)nativeButton.hidden=enabled;
+      if(globalOnly)open.querySelector('span').textContent=enabled?'聊天':'全局';
+      dock();
+    }
+  };
   window.addEventListener('pagehide',()=>{
     away=true;clearTimeout(retry);if(standalone)socket?.close();
   });

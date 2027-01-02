@@ -84,7 +84,7 @@
   }
 
   function render() {
-    $('#aiSeats').innerHTML = [1, 2, 3].map(i => '<div class="' + seatClass(i) + '">' + seatInner(i) + '</div>').join('');
+    $('#aiSeats').innerHTML = state.players.slice(1).map((_, index) => '<div class="' + seatClass(index + 1) + '">' + seatInner(index + 1) + '</div>').join('');
     const meEl = $('#meSeat');
     meEl.className = seatClass(0);
     meEl.innerHTML = seatInner(0);
@@ -166,7 +166,8 @@
 
   function start() {
     clearTimeout(aiTimer);
-    state = Z.create();
+    state = Z.create(Number($('#start').dataset.soloValue));
+    compareOpen = false;
     Z.deal(state, Math.random);
     $('#home').hidden = true; $('#play').hidden = false;
     render();
@@ -233,8 +234,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').ariaPressed = String(sound);
+    if (!$('#soundBtn').ariaLabel) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').ariaPressed = String(sound);
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   window.ArcadeSolo?.track?.('cards', () => state && {
     mode: '炸金花', status: state.phase === 'over' ? 'over' : 'playing', winner: state.winner, pot: state.pot, chips: state.players[0].chips,

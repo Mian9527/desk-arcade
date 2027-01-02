@@ -121,6 +121,7 @@
     $('play').hidden=$('menu').hidden=$('caption').hidden=true;
     $('lobby').hidden=$('hall').hidden=false;
     board.replaceChildren();refresh();
+    if(window.BoardEntry)$('lobby').querySelector('article').dispatchEvent(new Event('boardmenu'));
   }
   function resume() {
     if(!game)return;
@@ -512,5 +513,23 @@
       $('daily').dataset.day=date();refresh();
     }
   },1000);
+  function setDraw(v){
+    draw=+v.draw;
+    write('draw',String(draw));refresh();
+  }
+  window.BoardSolo={
+    pending:v=>!!saved({mode:v.mode,draw:+v.draw}),
+    resume:v=>{setDraw(v);next(v.mode)},
+    start:v=>{
+      setDraw(v);
+      const current=saved({mode:v.mode,draw});
+      if(!current)return next(v.mode);
+      modal('重新发牌？','<p>重新开始会覆盖当前题目的未完进度。</p>',
+        [['继续本局',()=>start(current)],['重新开始',()=>start(E.create(current.spec))],['取消',refresh]],label(current.spec),refresh);
+    },
+    daily:()=>choose(E.daily(date())),book:v=>{setDraw(v);book()},
+    free:v=>{setDraw(v);$('free').click()},
+    setSound:on=>{sound=on;audioLabel()}
+  };
   audioLabel();lobby();
 })();

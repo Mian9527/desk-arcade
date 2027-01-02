@@ -226,7 +226,7 @@ test('静态入口、共享脚本顺序、资源和交互目标完整',()=>{
   const read=file=>fs.readFileSync(path.join(dir,file),'utf8');
   const html=read('index.html'),js=read('game.js');
   assert.match(html,/<title>非洲播棋<\/title>/);
-  assert.match(html,/<a id="parentLink" href="\/">/);
+  assert.match(html,/<a class="hallReturn" id="parentLink" href="\/">/);
   assert.doesNotMatch(html,/\son\w+=|<script(?! defer src=)|https?:/i);
   assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]),['/chat.js','/solo.js','engine.js','game.js']);
   for(const match of js.matchAll(/\$\('([a-z]+)'\)/g)) assert.ok((html+js).includes('id="'+match[1]+'"'),match[1]);

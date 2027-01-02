@@ -158,3 +158,23 @@ test('电脑自动对局能正常结束，筹码总额始终为 800', () => {
     }
   }
 });
+
+test('单人桌 2 至 4 人按实际座位发牌、收底注、轮转和结算，下一局保留人数', () => {
+  for (const count of [2,3,4]) {
+    const s = Z.create(count);
+    for (let hand = 1; hand <= 2; hand++) {
+      Z.deal(s, seeded(10 * count + hand));
+      assert.equal(s.players.length, count);
+      assert.equal(s.pot, count * Z.ANTE);
+      assert.equal(new Set(s.players.flatMap(p => p.cards.map(Z.cardText))).size, count * 3);
+      for (let i = 0; i < count - 1; i++) {
+        assert.equal(s.turn, i);
+        assert.ok(Z.act(s, { type: 'fold' }).ok);
+      }
+      assert.equal(s.phase, 'over');
+      assert.equal(s.winner, count - 1);
+      assert.equal(s.players.reduce((sum,p) => sum + p.chips, 0), count * Z.START_CHIPS);
+    }
+  }
+  for (const invalid of [1, 5, 2.5, '2', null]) assert.equal(Z.create(invalid).players.length, 4);
+});

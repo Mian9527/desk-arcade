@@ -29,7 +29,7 @@ export const aliases=['轨道投手','日冕王座','星云主唱','雷霆锅侠
   '听泉客','一刀青','长啸山君','金穗庄主','奔雷镖师','炭火剑客','云蒸掌门','铁哨判官']
 export function parallel(id){
   const index=altIds.indexOf(id),i=index%8,path=index<8?'art/parallel.png':'art/jianghu.png'
-  return `<span class="parallel" aria-hidden="true" style="background-image:url(${typeof localArt==='undefined'?path:localArt[path]});background-position:${i%4/3*100}% ${i<4?0:100}%"></span>`
+  return `<span class="parallel" data-parallel-id="${index}" aria-hidden="true" style="background-image:url(${typeof localArt==='undefined'?path:localArt[path]});background-position:${i%4/3*100}% ${i<4?0:100}%"></span>`
 }
 
 export const groups=[['buddies','buddy','搭档'],['gears','gear','散件'],['tactics','tactic','战术']]

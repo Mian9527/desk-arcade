@@ -64,8 +64,9 @@ const Zhajinhua = (() => {
     return Math.max(0, Math.min(1, base + extra));
   }
 
-  function create() {
-    const players = NAMES.map((name, i) => ({ name, chips: START_CHIPS, cards: [], seen: false, folded: false, bet: 0, last: '' }));
+  function create(count = 4) {
+    if (![2, 3, 4].includes(count)) count = 4;
+    const players = NAMES.slice(0, count).map((name, i) => ({ name, chips: START_CHIPS, cards: [], seen: false, folded: false, bet: 0, last: '' }));
     return { players, pot: 0, level: 1, turn: 0, turnCount: 0, phase: 'ready', log: [], winner: -1, reveal: false, hand: 0, dealt: 0 };
   }
 

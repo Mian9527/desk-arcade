@@ -226,8 +226,11 @@
   $('#suits').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     suits = Number(b.dataset.suits);
+    store.set('suits', suits);
     for (const x of $('#suits').children) x.classList.toggle('sel', x === b);
   });
+  const savedSuits = store.get('suits', 1);
+  if ([2, 4].includes(savedSuits)) $('#suits [data-suits="' + savedSuits + '"]').click();
   $('#start').onclick = () => { beep(560, 0.05); start(); };
   $('#restart').onclick = () => askLeave('重开', start);
   $('#undo').onclick = () => {
@@ -284,8 +287,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').ariaPressed = String(sound);
+    if (!$('#soundBtn').ariaLabel) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').ariaPressed = String(sound);
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   showHome();
   window.ArcadeSolo?.track?.('cards', () => state && {

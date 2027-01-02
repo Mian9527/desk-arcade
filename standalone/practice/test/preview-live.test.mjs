@@ -62,6 +62,96 @@ async function setup(t,{reduced=false,prepare=async()=>{}}={}){
   return {play,sheet,dialog:()=>dialog,advance,frames,renders,sounds,settle,close:stopPreview}
 }
 
+import {emperorFrame} from '../live/emperor-sprites.mjs'
+test('鸡皇六招分别走完八帧后回到待机',async()=>{
+  const {sample}=await import('../showcase.mjs')
+  const {createLiveScore}=await import('../live/score.mjs')
+  for(const [kind,id,name] of [['attack',null,'attack'],['skill',null,'skill'],['cue',null,'cue'],['duet',1,'penalty'],['duet',9,'hatch'],['duet',25,'corn']]){
+    const {before,after}=sample(1,kind,id)
+    const a=createLiveScore(before,after).beats[0].actions[0]
+    const frames=new Set()
+    for(let t=a.start;t<a.finish;t+=.01){
+      const [move,index]=emperorFrame(a,t)
+      assert.equal(move,name)
+      frames.add(index)
+    }
+    assert.equal(frames.size,8)
+    if(kind==='attack'){
+      for(const [progress,empty] of [[.25,false],[.27,true],[.6,true],[.92,true],[.94,false]]){
+        const t=progress<=.6?a.start+(a.impact-a.start)*progress/.6:a.impact+(a.finish-a.impact)*(progress-.6)/.4
+        assert.equal(emperorFrame(a,t)[2],empty)
+      }
+    }
+    assert.equal(emperorFrame(a,a.finish)[0],'idle')
+  }
+})
+
+test('赛博主唱连播五招，手动选合拍退出连播',async t=>{
+  const {play,dialog,settle,advance}=await setup(t)
+  await play(2,'skill')
+  dialog().click('allSample')
+  await settle()
+  for(const action of ['tryAttack','trySkill','tryCue','tryDuo:2','tryDuo:10']){
+    assert.match(dialog().html,new RegExp(action+'"[^>]+aria-pressed="true"'))
+    assert.match(dialog().html,/停止连播/)
+    await advance(200)
+    await advance(15000)
+    await advance(10)
+  }
+  assert.match(dialog().html,/tryAttack"[^>]+aria-pressed="true"/)
+  dialog().click('tryDuo:2')
+  await settle()
+  assert.match(dialog().html,/全部连播/)
+})
+
+test('篮球练习生全部连播按顺序展示七招，循环回到普攻，手动选招退出连播',async t=>{
+  const {play,dialog,settle,advance}=await setup(t)
+  await play(0,'skill')
+  dialog().click('allSample')
+  await settle()
+  for(const action of ['tryAttack','trySkill','tryCue','tryDuo:0','tryDuo:9','tryDuo:10','tryDuo:11']){
+    assert.match(dialog().html,new RegExp(action+'"[^>]+aria-pressed="true"'))
+    assert.match(dialog().html,/停止连播/)
+    await advance(200)
+    await advance(15000)
+    await advance(10)
+  }
+  assert.match(dialog().html,/tryAttack"[^>]+aria-pressed="true"/)
+  dialog().click('tryDuo:10')
+  await settle()
+  assert.match(dialog().html,/全部连播/)
+})
+
+test('篮球练习生沿用原有偏好与正式对手，切招和重播保留身份',async t=>{
+  const {play,dialog,settle,close,renders}=await setup(t)
+  const {previewPreferences}=await import('../preview.mjs')
+  const prefs=previewPreferences('-rookie',{})
+  await play(0,'attack',null,'3d',true,prefs)
+  assert.equal(dialog().title,'篮球练习生 · 试招')
+  assert.match(dialog().html,/tryAttack"[^>]+aria-pressed="true"/)
+  for(const action of ['speedSample','trySkill','replaySample']){
+    dialog().click(action)
+    await settle()
+    const units=[...renders.at(-1).units.values()]
+    assert.equal(units.filter(u=>!u.side&&u.id===0).length,1)
+    assert.ok(units.some(u=>u.side===1))
+  }
+  assert.match(dialog().html,/trySkill"[^>]+aria-pressed="true"/)
+  assert.equal(prefs.read(0).kind,'skill')
+  for(const [action,name] of [['tryCue',cues[0][0]],...duets.filter(d=>d.a===0||d.b===0).map(d=>['tryDuo:'+d.id,d.name])]){
+    assert.ok(dialog().html.includes('data-act="'+action+'"'))
+    dialog().click(action)
+    await settle()
+    const {kind,pairId}=prefs.read(0)
+    assert.equal(kind,action==='tryCue'?'cue':'duet')
+    assert.equal(pairId,action==='tryCue'?null:Number(action.split(':')[1]))
+    assert.equal(renders.at(-1).focus.fx[0].text,name)
+    assert.ok([...renders.at(-1).units.values()].some(u=>!u.side&&u.id===0&&!u.spriteRookie))
+  }
+  assert.equal(prefs.read(0).rate,1.5)
+  close()
+})
+
 test('试招按角色记住倍速、循环、星级和合拍，指定入口优先，刷新仍可还原',async t=>{
   const {play,dialog,settle,close}=await setup(t)
   const {previewPreferences}=await import('../preview.mjs')
@@ -316,9 +406,36 @@ test('鸡皇试招切星覆盖金蛋、御鸡、救场和三组合拍，共同�
   assert.match(dialog().html,/切换鸡皇星级/)
 })
 
-test('跳投循环复用同一块球场，第二次播放从起手开始',async t=>{
+for (const [title, id, manual, ...pairs] of [
+  ['瓜保熟', 6, 6, 6, 12],
+  ['藤歌儿', 7, 7, 7, 13],
+  ['橙龙', 8, 34, 8, 34, 35],
+]) {
+  test(`${title}全部连播按顺序展示所有招式，循环回到普攻，手动选合拍退出连播`, async t => {
+    const {play, dialog, settle, advance} = await setup(t)
+    await play(id, 'skill')
+    dialog().click('allSample')
+    await settle()
+    for (const action of ['tryAttack', 'trySkill', 'tryCue', ...pairs.map(pair=>`tryDuo:${pair}`)]) {
+      assert.match(dialog().html, new RegExp(action + '"[^>]+aria-pressed="true"'))
+      assert.match(dialog().html, /停止连播/)
+      await advance(200)
+      await advance(15000)
+      await advance(10)
+    }
+    assert.match(dialog().html, /tryAttack"[^>]+aria-pressed="true"/)
+    assert.match(dialog().html, /停止连播/)
+    dialog().click(`tryDuo:${manual}`)
+    await settle()
+    assert.match(dialog().html, new RegExp(`tryDuo:${manual}"[^>]+aria-pressed="true"`))
+    assert.doesNotMatch(dialog().html,/tryAttack"[^>]+aria-pressed="true"/)
+    assert.match(dialog().html, /全部连播/)
+  })
+}
+
+for(const id of [0,1,2,3,6,7,8])test(({0:'跳投',1:'鸡冠权杖',2:'赛博话筒',3:'左右开弓',6:'吐瓜籽',7:'金角歌喉',8:'特技拳'})[id]+'循环复用同一块球场，第二次播放从起手开始',async t=>{
   const {play,dialog,advance,renders}=await setup(t)
-  await play(0,'attack')
+  await play(id,'attack')
   const panel=dialog()
   for(let i=0;i<2;i++){
     await advance(200)
@@ -354,7 +471,7 @@ test('试招全屏跟随原生退出，受限时仍保留视口放大',async t=>
 
 test('循环可持续重放，切换保留，关掉后播完停止，关闭弹窗取消后续播放',async t=>{
   const {play,dialog,advance,close,settle}=await setup(t)
-  await play(2,'attack')
+  await play(4,'attack')
   const run=async()=>{
     const current=dialog()
     await advance(200)
@@ -379,7 +496,7 @@ test('循环可持续重放，切换保留，关掉后播完停止，关闭弹�
   await settle()
   close()
   assert.equal(await run(),false)
-  await play(1,'attack')
+  await play(9,'attack')
   assert.equal(await run(),true)
 })
 
@@ -778,4 +895,22 @@ test('关闭试招在 10 毫秒内淡出残音和已排队的合成音，快速�
   await play(2)
   sound('hit',false)
   assert.ok(audibleAt(sources.at(-1),.01))
+})
+
+test('马抱锅全部连播按顺序展示六招，循环回到普攻，手动选合拍退出连播',async t=>{
+  const {play,dialog,settle,advance}=await setup(t)
+  await play(3,'skill')
+  dialog().click('allSample')
+  await settle()
+  for(const action of ['tryAttack','trySkill','tryCue','tryDuo:3','tryDuo:11','tryDuo:36']){
+    assert.match(dialog().html,new RegExp(action+'"[^>]+aria-pressed="true"'))
+    assert.match(dialog().html,/停止连播/)
+    await advance(200)
+    await advance(15000)
+    await advance(10)
+  }
+  assert.match(dialog().html,/tryAttack"[^>]+aria-pressed="true"/)
+  dialog().click('tryDuo:3')
+  await settle()
+  assert.match(dialog().html,/全部连播/)
 })

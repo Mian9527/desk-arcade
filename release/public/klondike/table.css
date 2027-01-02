@@ -154,3 +154,9 @@ h2{font-size:2em;margin:.4em 0}
 /* Keep shared chat and notes above a paused table without moving focus. */
 #away{position:absolute;inset:0;z-index:20;display:grid;align-content:center;justify-items:center;gap:1em;background:#001d18c9;backdrop-filter:blur(7px)}
 #backtoplay{padding:.75em 2em;font-weight:bold;background:var(--gold);color:var(--shade);border-radius:12px}
+/* 战绩按钮保留节点、数据和原点击，页面上不展示；hidden 不被公共顶栏 display 盖掉。 */
+#journal[hidden]{display:none!important}
+/* 仅入口大厅可见且达到平板尺寸时，三项练习一行等宽。按钮外观沿用公共样式。 */
+@media (min-width:768px) and (min-height:600px){
+  #lobby.gdyScene:not([hidden]) .boardExtras:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}

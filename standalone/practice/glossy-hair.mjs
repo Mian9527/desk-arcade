@@ -62,7 +62,7 @@ function lather(c,q,dragon,head,z,dir,star){
   const left=dragon.left||{x:lead.x-.28*z,y:lead.y+.076*z}
   const right=dragon.right||{x:lead.x+.156*z,y:lead.y-.115*z}
   const reach=ease(q/.094)*(1-ease((q-.283)/.091))
-  if(gather||reach){
+  if(!dragon.animated&&(gather||reach)){
     c.save()
     c.globalAlpha*=clamp(5*gather)
     sleeve(c,left,{x:left.x+(lead.x-.065*z-left.x)*gather,y:left.y+(lead.y+(.016+.041*rub)*z-left.y)*gather},z,1)

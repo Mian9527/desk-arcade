@@ -22,7 +22,7 @@
   });
   for(const mode of Object.keys(slots)) slots[mode]=load(mode);
   muted=!!load('mute');
-  function soundLabel() { $('sound').textContent=muted?'音效关':'音效开'; }
+  function soundLabel() { $('sound').setAttribute('aria-pressed',String(!muted)); $('sound').textContent=muted?'音效关':'音效开'; }
   function initSound() {
     try {
       if(muted) return;
@@ -363,5 +363,16 @@
   panel.addEventListener('cancel',e=>{e.preventDefault();back();});
   for(const type of ['arcade-pause','blur','pagehide']) window.addEventListener(type,pause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
+  window.BoardSolo={
+    pending:v=>slots[v.mode]&&!G.over(slots[v.mode]),
+    resume:v=>handle('load'+v.mode),start:v=>request(v.mode),
+    learn:()=>{
+      const examples=[...$('guide').content.querySelectorAll('.example')];
+      dialog('help','试着组牌','<article class="guide">'+examples.map(el=>el.outerHTML).join('')+
+        examples.at(-1).nextElementSibling.outerHTML+'</article>'+btn('back','知道了','gold'));
+      window.ArcadeSolo?.guide?.('#heading');
+    },
+    setSound:on=>{muted=!on;soundLabel()}
+  };
   soundLabel();menu();
 })();

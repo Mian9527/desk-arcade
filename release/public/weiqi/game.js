@@ -49,8 +49,8 @@
     } catch {}
   }
   function soundLabel() {
-    $('sound').textContent='音效 '+(sound?'开':'关');
     $('sound').setAttribute('aria-pressed',String(sound));
+    if (!$('sound').ariaLabel) $('sound').textContent='音效 '+(sound?'开':'关');
   }
   $('sound').onclick=()=>{
     sound=!sound;
@@ -139,6 +139,7 @@
     playing();
     const mask=counter('solved',63);
     say('record','人机胜局 '+counter('wins')+' / '+counter('games')+'　·　习题 '+mask.toString(2).replaceAll('0','').length+' / 6');
+    window.BoardEntry?.render();
     window.scrollTo(0,0);
   }
   function enter(game,index=null) {
@@ -155,6 +156,10 @@
     const old=loadGame(n);
     const fresh=()=>enter(E.create(n,human));
     if (!old) return fresh();
+    if (window.BoardEntry && window.CabinetChoice.viewport.matches) {
+      if (old.winner) return fresh();
+      return popup('另开新局？',['将替换'+titles[n]+'的未完棋局。'],[['取消',close],['确认开局',fresh,'primary full']]);
+    }
     popup('已有'+titles[n]+'棋谱',[desc(old)+'。另开新局会替换这份本机棋谱。'],[
       [old.winner?'查看终局':'继续上局',()=>enter(old),'primary full'],['另开新局',fresh],['取消',close]
     ]);
@@ -168,7 +173,7 @@
   document.querySelectorAll('[data-size]').forEach(el=>{el.onclick=()=>start(Number(el.dataset.size),side);});
   function confirmLeave(leave) {
     const impact=training()?'离开后需要重新挑战本题。':
-      !$('notice').hidden?'本机存储不可用，离开页面会丢失当前进度。':'已保存的棋谱可从「续局与复盘」继续。';
+      !$('notice').hidden?'本机存储不可用，离开页面会丢失当前进度。':'回到菜单后可选择对应路数继续。';
     popup('离开当前对局？',['本局尚未结束。'+impact],[
       ['取消',close,'primary'],['确认离开',leave]
     ]);
@@ -324,7 +329,7 @@
       ]),'full',bot());
     }
     say('status',title);
-    say('note',text);
+    say('turnNote',text);
     say('guide',guide);
     draw();
   }
@@ -477,6 +482,11 @@
   });
   paint.bowl($('black'),1);
   paint.bowl($('white'),2);
+  window.BoardSolo={
+    pending:({n})=>{const old=loadGame(+n);return old&&old.human&&!old.winner},
+    resume:({n})=>enter(loadGame(+n)),
+    start:({n,side})=>start(+n,+side),learn:chooseLesson
+  };
   soundLabel();
   menu();
 })();

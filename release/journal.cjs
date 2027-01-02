@@ -1,4 +1,5 @@
 'use strict';
+const PuzzleFrames=require('./public/tatham/frames.js');
 // Private, bounded event journal. Never serialize sockets, profiles or complete client messages.
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID}=require('node:crypto');
@@ -198,9 +199,44 @@ function openJournal(file,version){
       const {kind,id,side,to,target,path,type}=ev;
       write(s,'order',{kind,id,side,to,target,path,type});
     }),
+    bridgeSteps:protect((room,frames)=>{
+      let s=sessions.get(room);
+      const projected=PuzzleFrames.games.includes(s?.name);
+      if(!room?.solo||(!projected&&s?.name!=='bridges')||!Array.isArray(frames)||frames.length>6)return;
+      for(const f of frames){
+        if(!f||!Number.isInteger(f.seq)||f.seq<0||f.seq>50000||
+          !['easy','normal','hard'].includes(f.level)||!['playing','won','assisted','abandoned'].includes(f.status)||
+          !['start','pointer','key','undo','redo','solve','abandon'].includes(f.action)||
+          !Number.isSafeInteger(f.elapsed)||f.elapsed<0)return;
+        if(projected?!PuzzleFrames.valid(s.name,f):typeof f.grid!=='string'||
+          f.grid.length!==(f.level==='hard'?400:196)||!/^(?:[0-8][01][0-3]{2})+$/.test(f.grid))return;
+        if(!f.seq){
+          if(f.action!=='start'||f.status!=='playing'||f.elapsed!==0)return;
+          if(s.nextFrame){
+            end(room,s,'replaced');
+            s=begin(s.name,room,room.game,{source:'client',solo:true});
+          }
+          s.nextFrame=0;s.level=f.level;
+        }
+        if(s.ended||f.seq!==s.nextFrame||f.level!==s.level||f.elapsed<(s.elapsed||0)||f.seq&&f.action==='start')return;
+        const {seq,level,grid,status,action,elapsed}=f;
+        if(projected){
+          const board=PuzzleFrames.advance(s.board,f);
+          if(!board)return;
+          const cost=JSON.stringify(board).length;
+          if((s.boardBytes||0)+cost>8*1024*1024)return;
+          s.boardBytes=(s.boardBytes||0)+cost;s.board=board;
+          archive.append(s,0,{type:'table',seq,level,status,action,elapsed,...board},{});
+        }else archive.append(s,0,{type:'table',seq,level,grid,status,action,elapsed},{});
+        s.nextFrame++;s.elapsed=elapsed;
+        const done=status!=='playing';
+        write(s,'client',{level,moves:seq,status,action});
+        if(done){write(s,'result',{status,moves:seq});s.ended=true;archive.finish(s)}
+      }
+    }),
     sample:protect((room,msg)=>{
       let s=sessions.get(room);
-      if(!s||!room.solo)return;
+      if(!s||!room.solo||s.nextFrame)return;
       const detail=clean(msg),body=JSON.stringify(detail);
       if(!detail||typeof detail!=='object'||Array.isArray(detail)||body==='{}'||body===s.sample)return;
       const finished=!!outcome(s.name,detail,true);

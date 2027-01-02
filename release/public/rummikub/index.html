@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星桥拉密</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/arcade-new.css"><link rel="stylesheet" href="/hall-return.css"><link rel="stylesheet" href="style.css">
+<script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+<script defer src="/solo.js"></script><script defer src="/arcade-new.js"></script><script defer src="/puzzle-sound.js"></script>
+<script defer src="engine.js"></script><script defer src="journal.js"></script><script defer src="desk.js"></script><script defer src="game.js"></script><script defer src="tutorial.js"></script>
+</head><body class="star">
+<header><a class="hallReturn" href="/">‹ 返回街机厅</a><strong class="deskTitle">星桥拉密</strong><nav><button id="help" class="arcadeGuideTrigger" title="玩法规则" aria-label="玩法" aria-haspopup="dialog" aria-controls="guide"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/guide-help.svg#help"/></svg><span>玩法</span></button><button id="sound" aria-label="音效"></button></nav></header>
+<main>
+<section id="home"><img class="cover" src="/art/rummikub-cover.webp" alt="红色七八九顺子和三张不同颜色的十一">
+<div class="menu"><h1>星桥拉密</h1><p class="tagline">同色隔一也能成组，试试用 3、5、7 搭一座星桥。</p>
+<div class="seg" aria-label="电脑对手"><button data-n="2" class="sel" aria-pressed="true">1 名电脑</button><button data-n="3" aria-pressed="false">2 名电脑</button><button data-n="4" aria-pressed="false">3 名电脑</button></div>
+<div class="actions"><button class="primary" id="start">开始游戏</button><button class="btn" id="resume" hidden>继续本局</button><button class="btn" id="tutorial">新手教学 · 4 关</button></div></div></section>
+<section id="lesson" hidden aria-labelledby="lessonTitle">
+ <div class="lessonHead"><button class="btn" id="lessonExit">‹ 返回上一级</button>
+ <div aria-live="polite"><h2 id="lessonTitle">新手教学</h2><p id="lessonHint"></p></div></div>
+ <div id="lessonNotice" role="alert"></div>
+ <div id="lessonDesk"></div>
+ <div class="row lessonBar"><label for="lessonStep" id="lessonCount">回看</label><input type="range" id="lessonStep" min="0" value="0" max="0">
+ <button class="btn" id="lessonLive" hidden>回到当前步骤</button><button class="btn" id="lessonAgain" hidden>重新学习</button><button class="primary" id="lessonStart" hidden>开始人机对局</button></div>
+</section>
+<section id="play" hidden><div class="hud panel"><strong id="status"></strong><span id="seats"></span><button class="btn" id="menu">菜单</button></div>
+<div id="desk"></div>
+<div id="result" hidden class="panel"><h2 id="outcome"></h2><p id="scores"></p><div class="row"><button id="again" class="primary">再来一局</button><button id="back">返回菜单</button></div></div></section>
+<p id="error" role="alert"></p></main>
+<dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">星桥拉密 · 玩法</h2>
+<ul><li><strong>新手教学</strong>按金色标记选牌，逐关练习。教学自动保存，拖动回看条可复习，回到最新一步继续。</li><li><strong>先出完手牌</strong>每人 14 张。红蓝橙黑各有两套 1 到 13，另有两张百搭。每组至少三张。</li>
+<li><strong>三种组合</strong>同数异色成组，同色连号成顺子，同色隔一成星桥（如 3、5、7）。13 不接 1。百搭可补前两种，优先判同数组，顺子按最小起点计算。</li>
+<li><strong>首次出牌</strong>只用手牌新建一组或多组，合计至少 30 点。百搭按所代数字计点。</li>
+<li><strong>重排</strong>开门后可拆分重组，百搭也可移用。原公共牌必须全部留在桌上，每次至少出一张手牌。拖牌或点选多张后新建或放入牌组。建议摆牌可以修改，点完成出牌才提交。</li>
+<li><strong>摸牌与计分</strong>摸一张即结束回合。先出完者赢取对手余牌点数，百搭罚 30。空库后全桌连续过牌，最低者平分其他人的罚分差，输家扣相应分数。</li><li><strong>联机</strong>2 至 4 人各用一台设备，房主开局。掉线时暂停，30 秒内在原标签页回座。离开或超时结束本局。仅提交后的牌组对全桌可见。</li></ul>
+<button class="primary close" id="guideClose">知道了</button></dialog>
+
+<dialog id="pause"><h2>已暂停</h2><p>本局和未提交的摆牌已保存，可在菜单点「继续本局」恢复。</p><div class="row"><button class="primary" id="continueBtn">继续游戏</button><button id="exit">返回菜单</button></div></dialog>
+<div id="toast" role="status"></div></body></html>

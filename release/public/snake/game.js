@@ -223,8 +223,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').ariaPressed = String(sound);
+    if (!$('#soundBtn').ariaLabel) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').ariaPressed = String(sound);
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   showHome();
   window.ArcadeSolo?.track?.('action', () => state && {

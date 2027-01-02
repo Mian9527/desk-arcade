@@ -7,6 +7,7 @@
 <title>围棋</title>
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/hall-return.css">
 <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
 <script defer src="engine.js"></script>
 <script defer src="paint.js"></script>
@@ -14,7 +15,7 @@
 </head>
 <body>
 <header>
-  <a href="/" id="back" class="back">回街机厅</a>
+  <a href="/" id="back" class="back hallReturn">‹ 返回街机厅</a>
   <div class="tools">
     <button id="help">玩法说明</button>
     <button id="sound" aria-pressed="true">音效 开</button>
@@ -52,7 +53,7 @@
     </div>
     <section aria-live="polite" aria-atomic="true">
       <h2 id="status"></h2>
-      <p id="note"></p>
+      <p id="turnNote"></p>
     </section>
     <div id="count" hidden></div>
     <input id="slider" type="range" min="0" max="1" value="0" aria-label="复盘进度" hidden>

@@ -68,7 +68,8 @@ button.iconbtn{min-width:44px;min-height:44px;width:2.5rem;padding:.38rem}
 .face[data-print="54"]{--focus:50% 5%;--zoom:121%;--paper-color:#59eae7}
 .stars{color:#ffdb32;font-size:.87em;text-shadow:0 1px var(--ink),1px 0 var(--ink),-1px 0 var(--ink),0 -1px var(--ink);letter-spacing:-.04em}
 .badge{display:inline-grid;place-items:center;font-size:1em;line-height:1;color:var(--ink);font-style:normal;font-weight:1000;
-  width:1.65em;height:1.65em;flex:none;background:var(--tag);clip-path:polygon(50% 0,98% 24%,98% 76%,50% 100%,2% 76%,2% 24%)}
+  width:1.65em;height:1.65em;flex:none;background:var(--ink);overflow:hidden;border-radius:.35em;box-shadow:0 0 0 1px var(--tag)}
+.badge>.bookSprite,.badge>.traitIcon{display:block;width:100%;height:100%;min-width:0;object-fit:cover}
 .tag{display:inline-flex;align-items:center;font-size:.75rem;font-weight:900;color:var(--ink);background:var(--tag);border-radius:.25rem;
   padding:.16em .4em;line-height:1.2;margin:.18em .3em .15em 0;white-space:nowrap}
 .item{background:linear-gradient(145deg,#daeeff,#9285ca);border:2px solid #9c82ae;position:relative;display:inline-grid;
@@ -217,6 +218,8 @@ button.iconbtn{min-width:44px;min-height:44px;width:2.5rem;padding:.38rem}
 .choice:nth-child(2) .illustration{background:repeating-conic-gradient(#6cf2ed 0deg 9deg,#418ad5 9deg 18deg)}
 .choice:nth-child(3) .illustration{background:repeating-conic-gradient(#d599fa 0deg 9deg,#803db4 9deg 18deg)}
 .illustration .face{width:100%;position:absolute;top:-8%}
+.choice .illustration>[data-perk-icon]{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:100%;aspect-ratio:1}
+.choice .illustration:has(>[data-perk-icon])+strong{margin-top:.25em}
 .illustration .ic,.illustration .badge{font-size:clamp(4rem,7.5vw,9rem);filter:drop-shadow(.04em .05em var(--ink))}
 .choice strong{font-size:1.35rem;align-self:center;background:var(--gold);border:3px solid var(--ink);transform:skew(-8deg) rotate(-2deg);padding:.25em .8em;margin-top:-.6em}
 .choice>span:last-child{padding:.7em .8em .1em;font-size:.95rem;line-height:1.5}

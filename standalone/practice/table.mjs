@@ -13,7 +13,7 @@ import { endingScene } from './challenge-ui.mjs'
 import { roomFor, refund, step, canScout, scoutCost } from './rules.mjs'
 import { bands } from './studio.mjs'
 import { dailyRank, dailyTickets } from './archive.mjs'
-import { btn, esc, face, cueIcon, duetIcon, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
+import { btn, esc, face, bookFace, cueIcon, duetIcon, icon, item, tags, stars, badge, guideBtn, soundBtn, traitColor, traitTiers, traitHint, travelNote, brawlNotice } from './ui.mjs'
 
 const coins=n=>icon('coin')+n
 const bar=(n,cls='')=>`<span class="meter ${cls}"><i style="width:${Math.min(100,n)}%"></i></span>`
@@ -207,7 +207,7 @@ export function dossier(s,u,preview){
   if(s.phase==='plan'&&u.uid&&!preview)preview=forecast(s,u.uid)
   const p=u.max?u:preview?.unit||stats(s,u,u.side)
   return `<div class="dossier">
-    <div class="idcard${u.star===3?' gilded':''}">${face(h.id)}<div>${u.captain?icon('crown'):''}${stars(u.star)}<h3>${h.name}</h3><small>${h.role} · 射程 ${p.range}</small></div></div>
+    <div class="idcard${u.star===3?' gilded':''}">${btn('zoomArt',bookFace(h.id),'portraitZoom',{tip:'查看大图 · '+h.name})}<div>${u.captain?icon('crown'):''}${stars(u.star)}<h3>${h.name}</h3><small>${h.role} · 射程 ${p.range}</small></div></div>
     <div>${tags(h)}${u.hair?'<small> 已理发</small>':''}</div>
     <div class="statline"><span title="体力">${icon('heart')}${p.hp}</span><span title="攻击">${icon('swords')}${p.atk}</span><span title="护甲">${icon('shield')}${p.armor}</span></div>
     ${preview?'<small class="projected">'+(p.pos!==u.pos?'跃至后排 · ':'')+(openingHint(s,u,preview)||(preview.targets.length?'开场可攻击 '+preview.targets.length+' 人':'开场需先移动'))+'</small>':''}

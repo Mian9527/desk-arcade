@@ -149,7 +149,7 @@ const entries=[
   ['breakout','打砖块','街机动作','挡板弹球','action','classic'],
   ['snake','贪吃蛇','街机动作','吃果变长','action','classic'],
   ['rainbow','虹彩接牌','纸牌接龙','四色出牌','table','original'],
-  ['hexland','星屿拓荒','版图拓荒','掷骰建城','strategy','original'],
+  ['hexland','星屿拓荒','版图拓荒','掷骰建城','table','original'],
   ['planes','炸飞机','纸笔推理','暗布机群','puzzle','classic'],
   ['accord','默契行动','合作扑克','暗号排序','table','original'],
   ['probe','星际探针','光学推理','光谱寻星','puzzle','original'],
@@ -174,6 +174,12 @@ const entries=[
   ['ascent','绝壁攀登','四肢攀岩','换手登顶','sport','original'],
   ['clockbot','发条远行','程序规划','编程探路','strategy','original'],
   ['rail','铁路合伙人','铁路经营','竞股修路','sim','original'],
+  ['bridges','连桥','数字架桥','群岛相连','puzzle','classic',null,'bridges 西蒙 逻辑谜题'],
+  ['net','旋转接线','线路推理','转动接通','puzzle','classic',null,'net 西蒙 逻辑谜题'],
+  ['lightup','点灯','灯光推理','照亮走廊','puzzle','classic',null,'lightup 西蒙 逻辑谜题'],
+  ['loopy','数回','回路推理','闭合一圈','puzzle','classic',null,'loopy 西蒙 逻辑谜题'],
+  ['galaxies','对称分区','中心对称','星点划界','puzzle','classic',null,'galaxies 西蒙 逻辑谜题'],
+  ['rummikub','星桥拉密','数字骨牌','隔数搭桥','table','original'],
 ];
 module.exports=entries.map(([id,title,genre,summary,category,series,family,keywords])=>
   ({id,title,genre,summary,category,series,family,keywords}));

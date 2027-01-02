@@ -56,7 +56,8 @@
     }catch{}
   }
   function prefs(){
-    $('sound').textContent=sound?'音效开':'音效关';
+    $('sound').setAttribute('aria-pressed',String(sound));
+    if(!$('sound').ariaLabel)$('sound').textContent=sound?'音效开':'音效关';
     $('marks').textContent=marks?'方向开':'方向关';
   }
   $('sound').onclick=()=>{sound=!sound;write('sound',sound?'on':'off');prefs();tone('tap')};
@@ -88,13 +89,14 @@
     $('home').hidden=false;$('table').hidden=true;
     $('pause').hidden=true;document.querySelector('.brand').hidden=true;
     $('resume').hidden=!saved;
+    window.BoardEntry?.render();
     $('archive').hidden=!archived;
     if(saved)$('resume').querySelector('small').textContent=labels[saved.mode]+' · '+saved.moves.length+' 手';
     $('short').classList.toggle('primary',!saved);
     $('short').querySelector('small').textContent='短局 · '+stats.solved.length+' / '+E.lessons.length;
     $('record').textContent=stats.games?'电脑对局　'+stats.games+' 局　'+stats.wins+' 胜':'首次来访，推荐从「银护金」开始';
   }
-  function help(){
+  function help(lesson=false){
     const was=phase;
     if(was==='play')phaseTo('hold');
     const back=()=>was==='play'?play():was==='menu'?menu():was==='review'?review(step):pauseView();
@@ -124,7 +126,7 @@
       modal('新手入门',intro,[['棋驹走法',more],['进阶规则',rules],was==='menu'?['试试第一题',()=>start(new E.Match('lesson',1,0)),'primary']:['返回',back,'primary']],back);
       window.ArcadeSolo?.guide?.('#heading',()=>{close();back()});
     };
-    first();
+    if(lesson===true)first();else if(window.BoardEntry&&window.CabinetChoice.viewport.matches)rules();else first();
   }
   function levelSelect(){
     menu();
@@ -448,5 +450,14 @@
     const cells=$('board').children;
     cells[i].tabIndex=-1;cells[square(cursor)].tabIndex=0;cells[square(cursor)].focus();
   });
+  window.BoardSolo={
+    pending:()=>saved&&saved.mode!=='local'&&!saved.end,
+    resume:()=>start(saved),short:levelSelect,learn:()=>help(true),
+    start:({level,side})=>{
+      const begin=()=>start(new E.Match(level,+side));
+      if(!saved)return begin();
+      modal('另开新局？',['将替换已有的 '+saved.moves.length+' 手棋谱。'],[['取消',menu],['确认开局',begin,'primary']],menu);
+    }
+  };
   prefs();menu();
 })();

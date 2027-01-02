@@ -11,6 +11,7 @@ import {perks} from './perks.mjs'
 import {medals,medalCount} from './honors.mjs'
 import {deriveCollection,openingOptions} from './collection.mjs'
 import {celebration} from './gallery.mjs'
+import {gallerySource} from './icon-atlas.mjs'
 import {music,flourish,openMusicBox,restoreMusic} from './music.mjs'
 import {btn,icon,soundBtn,homePage,resumeButton,choose,dailyStage,records,album,trip,esc} from './ui.mjs'
 import {header,table,dropPreview,result,dossier,workshop,tradeMenu,synergyInfo,duetInfo,teamInfo,breakdown,castList,rivalList,formatList,perkDescription,scouting} from './table.mjs'
@@ -48,7 +49,8 @@ const live=connectLive({sound,urls:typeof localArt==='undefined'?{}:localArt,
     projectBoard(cells,host)
     host.parentElement.dataset.live='ready'
   },
-  onError(){
+  onError(error){
+    console.warn('球场加载失败',error)
     ui.view='2d'
     instant=true
     draw()
@@ -57,11 +59,11 @@ const live=connectLive({sound,urls:typeof localArt==='undefined'?{}:localArt,
 const inBattle=()=>ui.finishing||state?.phase==='battle'
 const canExpand=()=>desktop&&ui.view==='3d'&&inBattle()
 const shownFight=()=>sidelines.current()?.fight??state.fight
-const paused=()=>document.hidden||guide.open||sheet.open||(watch?!ui.playing:ui.paused)
+const paused=()=>document.hidden||guide.open||sheet.open||!!document.querySelector('.artViewer[open]')||(watch?!ui.playing:ui.paused)
 let audioReady=false
 function syncMusic(){
   if(!audioReady)return
-  const stopped=document.hidden||guide.open||sheet.open&&['menu','sample','conflict'].includes(ui.panel)
+  const stopped=document.hidden||guide.open||!!document.querySelector('.artViewer[open]')||sheet.open&&['menu','sample','conflict'].includes(ui.panel)
   music({mute:ui.mute,paused:stopped||(watch?!ui.playing:ui.paused)})
 }
 const premiereTime=2500
@@ -224,7 +226,7 @@ function draw(){
     html=watch?'<div inert>'+frame+'</div>'+replayControls():frame
   }else html=({home:homePage,choose,daily:dailyStage,records,album})[ui.page](ui)
   main.className=(scene?.phase||ui.page)+(watch?' watching':'')
-  const list=ui.page==='album'?main.querySelector('.bookList'):null
+  const list=!scene&&ui.page==='album'?main.querySelector('.bookList'):null
   const offset=list?.dataset?.tab===String(ui.tab)?list.scrollTop:0
   main.innerHTML=html
   if(offset)main.querySelector('.bookList').scrollTop=offset
@@ -237,6 +239,48 @@ function draw(){
   if(scrubbing)main.querySelector('#scrub')?.focus({preventScroll:true})
   if(key&&!sheet.open&&!guide.open)main.querySelector('[data-act="'+CSS.escape(key)+'"]:not(:disabled)')?.focus({preventScroll:true})
   schedule()
+}
+function showArt(button){
+  if(document.querySelector('.artViewer'))return
+  const viewer=document.createElement('dialog')
+  viewer.className='artViewer'
+  viewer.setAttribute('aria-labelledby','art-viewer-title')
+  const title=button.getAttribute('aria-label')?.replace(/^查看大图 · /,'')||'图片'
+  viewer.innerHTML=`<header><h2 id="art-viewer-title">${esc(title)}</h2><button type="button" aria-label="关闭大图">×</button></header><div class="bookArt">${button.innerHTML}</div>`
+  const art=viewer.querySelector('.bookArt')
+  // 武器的持有者和右下角武器分别升级，保留原有叠放和矢量图层。
+  for(const tile of art.querySelectorAll('.bookSprite,.traitIcon,.parallel,[data-print]')){
+    const src=gallerySource(tile.dataset,document.documentElement.dataset)
+    if(!src)continue
+    const image=new Image()
+    image.alt=title
+    image.src=src
+    image.decode().then(()=>{
+      if(!viewer.open)return
+      if(tile.hasAttribute('data-print')){
+        tile.style.setProperty('--print','none')
+        tile.append(image)
+      }else if(tile.hasAttribute('data-weapon-icon')){
+        tile.style.backgroundImage='none'
+        tile.append(image)
+      }else if(tile.parentElement.classList.contains('item')){
+        tile.parentElement.replaceWith(image)
+      }else tile.replaceWith(image)
+    }).catch(()=>{
+      if(viewer.open)viewer.querySelector('h2').textContent=title+'（大图加载失败，显示预览）'
+    })
+  }
+  viewer.querySelector('button').addEventListener('click',()=>viewer.close())
+  viewer.addEventListener('click',e=>{
+    e.stopPropagation()
+    if(e.target!==viewer)return
+    const r=viewer.getBoundingClientRect()
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close()
+  })
+  viewer.addEventListener('close',()=>{viewer.remove();syncMusic()},{once:true})
+  document.body.append(viewer)
+  viewer.showModal()
+  syncMusic()
 }
 function showSheet(title,body,type='info'){
   live.schedule(null,0,{paused:true})
@@ -723,6 +767,7 @@ async function command(button) {
       return showSheet('第 5 拍 · '+title,'<p>'+line+'</p><h3>'+(state.brawl?.text??info)+'</h3><p>'+stages[state.rival.stage].join(' · ')+'</p>')
     }
     case 'breakdown':return showSheet('本场战报',breakdown(state))
+    case 'zoomArt':return showArt(button)
     case 'bio':return showSheet('队员资料',dossier(state||{mode:ui.mode,month:1,difficulty:0},{id:i,star:1,gear:[]}))
     case 'details':return showSheet('队员资料',dossier(state,byPos(i)))
     case 'trait':
@@ -816,6 +861,7 @@ document.addEventListener('click',e=>{
   command(button).catch(fail)
 })
 document.addEventListener('keydown',e=>{
+  if(document.querySelector('.artViewer[open]'))return
   if(online)return
   if(sheet.open&&ui.panel==='sample'&&e.code==='KeyF'&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
     e.preventDefault()

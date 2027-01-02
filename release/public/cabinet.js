@@ -17,7 +17,7 @@
     curling:'#home .intro',sail:'#view .menu',colony:'#app .hero:has(h1)',club:'.hero .poster',
     cadence:'#menu .hero',bazaar:'.home .intro',signal:'#home .welcome',safari:'#menu .intro',
     fable:'.home .lead',stack:'#home #menu',xiangqi:'#home .intro',weiqi:'#menu .intro',
-    chess:'#menu',shogi:'#home>article',draughts:'#panel:has(.route)',gomoku:'#menu .welcome',
+    chess:'#menu',shogi:'#home>article',draughts:'#panel:has(h1)',gomoku:'#menu .welcome',
     morris:'#panel:has(h1)',oware:'#home .poster',tavli:'#desk #menu',ur:'#home .splash',
     pegs:'#home',tangram:'#home .intro',fifteen:'#ticket #home',hanoi:'#home #menu',
     dots:'#menu',klondike:'#lobby>article',hearts:'.menu .intro',cribbage:'.home .intro',

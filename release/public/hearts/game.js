@@ -391,6 +391,17 @@
       }
     }
   });
+  window.BoardSolo={
+    pending:()=>g&&g.phase!=='done',
+    resume:()=>action('resume'),
+    start:v=>{level=+v.level;action(v.mode)},
+    learn:()=>{
+      const example=$('#rules').content.querySelector('[data-example]');
+      show('rules',example.textContent,'<div class="copy">'+example.nextElementSibling.outerHTML+'</div>');
+      window.ArcadeSolo?.guide?.('#sheettitle');
+    },
+    setSound:on=>{sound=on;header()}
+  };
   load();
   menu();
 })();

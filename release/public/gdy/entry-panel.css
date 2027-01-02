@@ -1,0 +1,197 @@
+/* 三款试点二级页：只美化 .gdyEntryPanel 内的控件。外框、标题、顶栏、背景和定位由入口样式处理。 */
+
+/* 原生 hidden 必须保持不渲染、不占位。后续 display 规则一律排除 [hidden]。 */
+html body .gdyEntryPanel [hidden]{display:none!important}
+
+/* 面板内可操作控件统一盒模型与字体，不改面板自身。 */
+html body .gdyEntryPanel :is(button,a,input,select,label){
+ box-sizing:border-box;max-width:100%;min-width:0
+}
+html body .gdyEntryPanel :is(button,a,input,select){
+ font:inherit;touch-action:manipulation
+}
+
+/* 次按钮与次链接：对齐干瞪眼深绿渐变、12px 圆角和按下反馈。 */
+html body .gdyEntryPanel :is(button,a):not(.faceBtn):not(#face):not(#prefs):not([hidden]){
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ border:1px solid #8cc2b1a1;background:linear-gradient(#1d635c,#104840);
+ color:#fff4d6;font-weight:700;min-height:45px;border-radius:12px;
+ padding:10px 17px;cursor:pointer;text-decoration:none;white-space:nowrap;
+ box-shadow:inset 0 2px #ffffff12,0 3px #022b29,0 5px 11px #00131142;
+ text-shadow:0 1px 2px #071e22;user-select:none;
+ transition:filter .14s,transform .14s
+}
+html body .gdyEntryPanel button:disabled{
+ opacity:.5;cursor:default;transform:none;filter:none
+}
+@media(hover:hover){
+ html body .gdyEntryPanel :is(button:enabled,a):not(.faceBtn):not(#face):not(#prefs):hover{filter:brightness(1.18)}
+}
+html body .gdyEntryPanel :is(button:enabled,a):not(.faceBtn):not(#face):not(#prefs):active{transform:translateY(2px)}
+
+/* 主按钮：干瞪眼暖金渐变、深棕字。开始、单人开局和当前模式/人数都走这一套。 */
+html body .gdyEntryPanel :is(button,a):is(.gold,.primary,.start,#solo,#start):not(:disabled):not([hidden]),
+html body .gdyEntryPanel :is(.modes,.seg) button:is([aria-pressed=true],.sel):not([hidden]){
+ border-color:#ffeaab!important;
+ background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e)!important;
+ color:#57320f!important;
+ box-shadow:inset 0 2px #fff5bc,0 3px #ad571d,0 5px 14px #0e170d4a!important;
+ text-shadow:0 1px #ffe9a2!important
+}
+html body .gdyEntryPanel :is(#solo,#start,a.gold,.primary,.start):not([hidden]){
+ width:100%;font-size:22px;min-height:58px;letter-spacing:.08em;font-weight:800
+}
+/* 去掉街机模板主按钮上的箭头伪元素，避免和干瞪眼主按钮不一致。 */
+html body .gdyEntryPanel .primary::after{content:none!important;display:none!important}
+
+/* 并排次操作：创建/加入、对局记录等保持原顺序，等宽铺满。 */
+html body .gdyEntryPanel :is(.duo,.row) :is(button,a):not([hidden]){
+ flex:1;min-width:0;min-height:49px;padding-inline:7px
+}
+html body .gdyEntryPanel > :is(button,a):not([hidden]),
+html body .gdyEntryPanel .actions > :is(button,a):not([hidden]){width:100%}
+
+/* 房间设置：干瞪眼无底透明文字按钮。hidden 时仍不显示。 */
+html body .gdyEntryPanel button#prefs:not([hidden]){
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ border:0;background:none;box-shadow:none;text-shadow:none;
+ font-size:14px;min-height:28px;color:#d5e4d8;padding:4px 0;font-weight:700;
+ cursor:pointer
+}
+@media(hover:hover){
+ html body .gdyEntryPanel #prefs:not([hidden]):hover{color:#ffd782;filter:none}
+}
+
+/* 头像按钮：圆形金边，右下角保留更换提示。内部头像铺满圆形，不改选图逻辑。 */
+html body .gdyEntryPanel :is(.faceBtn,#face):not([hidden]){
+ position:relative;display:flex;align-items:center;justify-content:center;
+ width:56px;height:56px;min-width:56px;min-height:0;padding:0;flex:none;
+ border-radius:50%;border:2px solid #ffd782;background:linear-gradient(#1d635c,#104840);
+ box-shadow:inset 0 2px #ffffff12,0 3px #022b29;overflow:visible
+}
+html body .gdyEntryPanel :is(.faceBtn,#face):not([hidden]):after{
+ content:'⌄';display:grid;place-content:center;width:19px;height:19px;
+ background:#ffd782;color:#4f2c12;font:bold 16px/1 Arial;border-radius:50%;
+ position:absolute;right:-3px;bottom:-2px;text-shadow:none;pointer-events:none
+}
+html body .gdyEntryPanel :is(.faceBtn,#face) :is(.avatar,.roomAvatar){
+ display:block;width:100%;height:100%;aspect-ratio:1;border-radius:50%;
+ background-size:300% 300%;flex-shrink:0
+}
+
+/* 昵称、难度下拉：干瞪眼深底、浅字、聚焦金边。开关和隐藏文件框排除在外。 */
+html body .gdyEntryPanel :is(input,select):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([role=switch]):not([hidden]){
+ width:100%;min-width:0;min-height:51px;background:#031c1eba;color:#fff4d6;
+ border-radius:11px;padding:12px 14px;border:1px solid #9ddcc468;outline:none
+}
+html body .gdyEntryPanel input::placeholder{color:#aec8c4}
+html body .gdyEntryPanel :is(input,select):focus{border-color:#ffd782}
+html body .gdyEntryPanel select:not([hidden]){cursor:pointer;color:#fff7dc}
+html body .gdyEntryPanel option{background:#092d2c;color:#fff7dc}
+html body .gdyEntryPanel .diffLabel{
+ color:#b9d8ce;font-size:13px;font-weight:700;letter-spacing:.04em
+}
+
+/* 身份行：头像与昵称并排，间距对齐干瞪眼 .who。 */
+html body .gdyEntryPanel :is(.who,.identity){
+ display:flex;align-items:center;gap:13px;min-width:0
+}
+html body .gdyEntryPanel :is(.who,.identity) input:not([hidden]){
+ flex:1;font-size:17px;min-height:51px
+}
+html body .gdyEntryPanel .identity{
+ background:none;border:0;padding:0;box-shadow:none
+}
+html body .gdyEntryPanel .identity input#nick{
+ border:1px solid #9ddcc468;background:#031c1eba;font-weight:700
+}
+
+/* 模式、人数、双按钮行：保留原选项，只统一间距与未选项外观。 */
+html body .gdyEntryPanel :is(.modes,.seg,.duo,.row,.optionRow,.redOption){
+ display:flex;align-items:center;gap:13px;min-width:0
+}
+html body .gdyEntryPanel :is(.modes,.seg){
+ padding:5px;border:1px solid #8cc2b1a1;border-radius:12px;
+ background:#031c1eba;gap:6px
+}
+html body .gdyEntryPanel :is(.modes,.seg) button:not([hidden]){
+ flex:1;min-width:0;min-height:45px;padding:8px 6px;white-space:normal
+}
+html body .gdyEntryPanel .optionRow{
+ justify-content:space-between;color:#d2e3dc;font-size:14px;font-weight:700;padding:4px 0
+}
+html body .gdyEntryPanel .redOption{cursor:pointer;gap:8px;color:#fff4d6}
+html body .gdyEntryPanel .actions{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+/* 红中癞子开关：保留原生 checkbox 行为，颜色改到干瞪眼金绿。 */
+html body .gdyEntryPanel input[role=switch]:not([hidden]){
+ appearance:none;-webkit-appearance:none;flex:none;
+ width:2.8em;height:1.6em;min-height:0;margin:0 0 0 .25em;padding:0;
+ border-radius:2em;border:1px solid #9ddcc468;background:#031c1e;
+ position:relative;cursor:pointer
+}
+html body .gdyEntryPanel input[role=switch]:not([hidden]):before{
+ content:'';position:absolute;left:.18em;top:50%;width:1.14em;aspect-ratio:1;
+ border-radius:50%;background:#c5d3c8;transform:translateY(-50%)
+}
+html body .gdyEntryPanel input[role=switch]:checked:not([hidden]){
+ background:#1d635c;border-color:#ffd782
+}
+html body .gdyEntryPanel input[role=switch]:checked:not([hidden]):before{
+ background:#ffd782;transform:translate(1.18em,-50%)
+}
+
+/* 按钮内图标：描边跟随文字色，尺寸对齐干瞪眼。红中牌面图标保持原尺寸。 */
+html body .gdyEntryPanel :is(button,a) svg{
+ width:1.18em;height:1.18em;fill:none;stroke:currentColor;
+ stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none
+}
+
+/* 键盘焦点：仅 :focus-visible 显示干瞪眼金色描边。 */
+html body .gdyEntryPanel :is(button,a,input,select):focus-visible{
+ outline:3px solid #fff38f;outline-offset:3px
+}
+
+/* 短屏：压缩控件高度和间距，避免面板内按钮被裁切。 */
+@media(max-height:730px){
+ html body .gdyEntryPanel :is(button,a):not(.faceBtn):not(#face):not(#prefs):not([hidden]){
+  min-height:42px;padding-block:7px
+ }
+ html body .gdyEntryPanel :is(#solo,#start,a.gold,.primary,.start):not([hidden]){
+  min-height:49px;font-size:20px
+ }
+ html body .gdyEntryPanel :is(.who,.identity) input:not([hidden]),
+ html body .gdyEntryPanel :is(input,select):not([type=checkbox]):not([role=switch]):not([hidden]){
+  min-height:44px
+ }
+ html body .gdyEntryPanel :is(.faceBtn,#face):not([hidden]){width:48px;height:48px;min-width:48px}
+ html body .gdyEntryPanel .actions{gap:8px}
+ html body .gdyEntryPanel :is(.modes,.seg,.duo,.row,.who,.identity){gap:9px}
+}
+/* 超宽屏：控件尺寸封顶，避免 1920–2560 下按钮被拉得过高。 */
+@media(min-width:1920px){
+ html body .gdyEntryPanel :is(#solo,#start,a.gold,.primary,.start):not([hidden]){
+  font-size:22px;min-height:58px
+ }
+ html body .gdyEntryPanel :is(button,a):not(.faceBtn):not(#face):not(#prefs):not(.gold):not(.primary):not(.start):not(#solo):not(#start):not([hidden]){
+  min-height:45px
+ }
+}
+
+@media(prefers-reduced-motion:reduce){
+ html body .gdyEntryPanel :is(button,a,input){transition:none}
+ html body .gdyEntryPanel :is(button:enabled,a):active{transform:none}
+}
+
+/* 平板试点主按钮：仅 .gdyStart 及其直接子元素 svg.gdyStartIcon。尺寸、描边、对齐间距、字重和高度对齐干瞪眼 .login .start 与 button svg，并覆盖麻将 #solo、拉密 #entry a.gold。 */
+@media(min-width:768px) and (min-height:600px){
+ html body .gdyEntryPanel .gdyStart:not([hidden]){
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  font-weight:700!important;font-size:22px!important;letter-spacing:normal!important;min-height:58px!important
+ }
+ html body .gdyEntryPanel .gdyStart>svg.gdyStartIcon{
+  position:static!important;right:auto!important;width:1.18em!important;height:1.18em!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:2!important;
+  stroke-linejoin:round!important;stroke-linecap:round!important;flex:none!important
+ }
+}

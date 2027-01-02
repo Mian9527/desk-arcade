@@ -37,8 +37,15 @@
       });
     }catch{}
   }
+  function soundLabel(){
+    $('sound').setAttribute('aria-pressed',String(sound));
+    if(!$('sound').ariaLabel)$('sound').textContent=sound?'音效开':'音效关';
+  }
+  try{sound=storage.getItem('xiangqi.sound')!=='off'}catch{}
+  soundLabel();
   $('sound').onclick=()=>{
-    sound=!sound;$('sound').textContent=sound?'音效开':'音效关';
+    sound=!sound;soundLabel();
+    try{storage.setItem('xiangqi.sound',sound?'on':'off')}catch{}
     if(sound)tone('pick');
   };
   function element(tag,label,parent=$('content'),cls=''){
@@ -71,6 +78,7 @@
     $('records').textContent=data.wins||data.solved.length||data.path.length||data.tours?
       '人机胜 '+data.wins+'　·　破题 '+data.solved.length+'/7　·　'+(data.path.length&&data.path.length<5?'过关 '+data.path.length+'/5':'通关 '+data.tours):'一局对弈，七道残局，五关山河';
     $('resume').hidden=!data.last;
+    window.BoardEntry?.render();
     if(data.last)$('resume').textContent='续弈　'+modeTitle(data.slots[data.last])+'　›';
     window.scrollTo(0,0);
   }
@@ -343,5 +351,11 @@
     if(x>=0&&x<=8&&y>=0&&y<=9)cursor=y*9+x;
     draw();
   });
+  window.BoardSolo={
+    pending:()=>['solo','puzzle','trail'].some(k=>data.slots[k]),
+    resume:()=>resume(data.last!=='pair'&&data.last||['solo','puzzle','trail'].find(k=>data.slots[k])),
+    start:({level,side})=>confirmNew('solo',()=>begin(X.create('solo',0,+level,+side)),home),
+    puzzle:puzzles,trail
+  };
   home();
 })();

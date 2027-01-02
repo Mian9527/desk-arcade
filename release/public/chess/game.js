@@ -49,7 +49,7 @@
   }
   document.addEventListener('pointerdown',unlock,{passive:true});
   document.addEventListener('keydown',unlock);
-  function soundLabel(){$('sound').textContent=sound?'音效开':'音效关';$('sound').setAttribute('aria-pressed',sound)}
+  function soundLabel(){$('sound').setAttribute('aria-pressed',String(sound));if(!$('sound').ariaLabel)$('sound').textContent=sound?'音效开':'音效关'}
   $('sound').onclick=()=>{sound=!sound;put('sound',sound?'on':'off');soundLabel();unlock();note(660)};
   soundLabel();
 
@@ -100,6 +100,7 @@
       <h2>选择棋局</h2><p>白方先行。将军并封住对手所有解围的路，即为将死。</p>`+
       choices.map(([mode,p,desc])=>`<button class="choice" data-act="${mode}" aria-label="${titles[mode]}">${Wood.icon(p)}<span><b>${titles[mode]}</b><small>${unfinished(mode)?'有未完棋局 · 可继续':desc}</small></span><em>›</em></button>`).join('')+
       '<small>开局后点选棋子　·　B 随手记　·　本机自动保存</small>';
+    if(window.BoardEntry)$('menu').dispatchEvent(new Event('boardmenu'));
     paint();window.scrollTo(0,0);
   }
   function segment(label,k,options){
@@ -108,10 +109,11 @@
   }
   function setup(mode){
     setupMode=mode;
+    $('menu').classList.remove('boardCard');
     const prior=slots[mode],puzzle=mode==='puzzle',p=C.puzzles[id];
     preview=new Match({...prefs,mode,id});flipped=preview.options.side<0;
     let body=`<div class="row"><small>${puzzle?'已解 '+solved.size+' / 9':'本机对弈'}</small></div><h2>${titles[mode]}</h2>`;
-    if(prior){
+    if(prior&&(!prior.over||!window.CabinetChoice?.viewport.matches)){
       const desc=prior.problem?.title??(levels[prior.options.level]+' · 第 '+prior.last.g.full+' 回合');
       body+=`<button class="full" data-act="resume">${prior.over?'复盘上局':'继续对局'}　·　${desc}</button>`;
     }
@@ -422,5 +424,20 @@
       if(performance.now()-savedAt>2000){savedAt=performance.now();store()}
     }
   },100);
+  const modeFor=({time})=>time==='60'?'quick':'classic';
+  window.BoardSolo={
+    pending:opts=>unfinished(modeFor(opts))&&slots[modeFor(opts)].options.level,
+    resume:opts=>enter(slots[modeFor(opts)]),
+    puzzle:()=>{
+      id=Math.max(0,C.puzzles.findIndex((_,i)=>!solved.has(i)));
+      setup('puzzle');
+    },
+    start:opts=>{
+      const mode=modeFor(opts);
+      const begin=()=>enter(new Match({mode,level:+opts.level,side:+opts.side,time:+opts.time}));
+      if(unfinished(mode))modal('开始新局？','<p>将替换此模式的未完棋局。其他模式进度保留。</p>',[['取消'],['开始新局',begin]]);
+      else begin();
+    }
+  };
   menu();
 })();

@@ -55,7 +55,27 @@
     const name=$('nick').value.trim();
     if(!name){notice('请先输入昵称');$('nick').focus();return}
     try{localStorage.setItem('arcade-online-name',name)}catch{}
-    pending=send(op,{name,code,face:getFace(),opts:op==='create'?prefs:undefined});
+    let opts;
+    if(op==='create'){
+      opts=prefs;
+      const size=Number($('entry').dataset.boardSize);
+      if(slug==='weiqi'&&[9,13,19].includes(size))opts={...prefs,n:size};
+      if(slug==='gomoku'&&[9,15].includes(size)){
+        const {exact,swap}=$('entry').dataset;
+        opts={...prefs,n:size,exact:exact==='1',swap:swap==='1'};
+      }
+      const {wrap,mode,draw}=$('entry').dataset;
+      if(slug==='klondike'&&['short','full'].includes(mode)&&['1','3'].includes(draw))
+        opts={...prefs,mode,draw:Number(draw)};
+      if(slug==='cribbage'&&['31','121'].includes(mode))opts={...prefs,mode};
+      if(slug==='snake'&&(wrap==='0'||wrap==='1'))opts={...prefs,wrap:Number(wrap)};
+      if(slug==='rainbow'&&(mode==='0'||mode==='100'))opts={...prefs,mode};
+      if(slug==='douniu'){
+        const rounds=Number($('entry').dataset.rounds);
+        if(rounds===8||rounds===16)opts={...prefs,rounds};
+      }
+    }
+    pending=send(op,{name,code,face:getFace(),opts});
   }
   function launchFromMenu(){
     const {code}=launch;
@@ -296,6 +316,25 @@
     }
     return el;
   }
+  // Only replace the dialog when the entire option set is covered.
+  const directKeys={klondike:['mode','draw'],cribbage:['mode'],gomoku:['n','exact','swap'],weiqi:['n'],douniu:['rounds'],zhajinhua:['fill'],snake:['mode','wrap'],rainbow:['mode']}[slug];
+  function directRoomChoice(){
+    return directKeys && window.CabinetChoice?.viewport.matches &&
+      Object.keys(info?.options||{}).length===directKeys.length && directKeys.every(k=>info.options[k]);
+  }
+  function syncSettings(){
+    const direct=directRoomChoice();
+    $('prefs').hidden=!!direct||!Object.keys(prefs).length;
+    if(direct)$('roomSettings').close();
+  }
+  if(directKeys)window.addEventListener('DOMContentLoaded',()=>{
+    function update(){
+      syncSettings();
+      if(room&&!room.game)lobby();
+    }
+    window.CabinetChoice?.viewport.addEventListener('change',update);
+    update();
+  });
   function lobby(){
     $('roomCode').textContent=room.code;
     const capacity=info.modeSeats?.[room.opts.mode]??info.max;
@@ -305,7 +344,25 @@
       .map(([k,[label,choices]])=>node('span',choices.find(([v])=>v===room.opts[k])?.[1]||label));
     $('conditions').replaceChildren(...summary);
     $('hostActions').hidden=!room.host;
-    $('setup').hidden=!summary.length;
+    const direct=directRoomChoice();
+    $('setup').hidden=!!direct||!summary.length;
+    if(direct&&room.host){
+      $('conditions').replaceChildren();
+      for(const key of directKeys){
+        const [label,options]=info.options[key],selected=room.opts[key];
+        const choices=options.filter(([v])=>key!=='fill'||!v||v===selected||v>=room.users.length);
+        const anchor=node('span');
+        anchor.hidden=true;
+        $('conditions').append(anchor);
+        window.CabinetChoice.mount(anchor,{
+          label,choices:choices.map(([n,text])=>[String(n),text]),value:String(selected),
+          choose:value=>{
+            const choice=choices.find(([v])=>String(v)===value);
+            if(choice&&room?.host&&!room.game)send('settings',{opts:{[key]:choice[0]}});
+          }
+        });
+      }
+    }
     if(!room.host)$('roomSettings').close();
     $('start').disabled=!room.ready||!room.host;
     const labels=slug==='rally'?{wait:'等待车手'}:window.ArcadeRender?.lobbyLabels||{};
@@ -407,7 +464,7 @@
       for(const [key,[,choices]] of Object.entries(m.options||{})){
         prefs[key]=choices.find(([v])=>v===saved?.[key])?.[0]??choices[0][0];
       }
-      $('prefs').hidden=!Object.keys(prefs).length;
+      syncSettings();
       if(!seat)$('connection').hidden=true;
       if(launch&&!seat)launchFromMenu();
       else if(invite){joinBox(invite);invite=''}

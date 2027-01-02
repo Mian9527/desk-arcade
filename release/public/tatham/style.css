@@ -1,0 +1,483 @@
+@import url("/guide-trigger.css");
+body[data-game] {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: #f4efe6;
+  background: #12141a;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+body[data-game] [hidden] {
+  display: none !important;
+}
+
+body[data-game] .tathamHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(12, 14, 20, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body[data-game] .tathamHead button,
+body[data-game] #home .menu button,
+body[data-game] #home .menu select,
+body[data-game] .hud button,
+body[data-game] .localControls button,
+body[data-game] .localControls input[type="range"],
+body[data-game] .tathamDialog button,
+body[data-game] .tathamDialog input,
+body[data-game] #guide [data-close] {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #242833;
+  color: #f7f1e6;
+  font: inherit;
+  cursor: pointer;
+}
+
+body[data-game] .tathamHead button:focus-visible,
+body[data-game] #home .menu button:focus-visible,
+body[data-game] #home .menu select:focus-visible,
+body[data-game] .hud button:focus-visible,
+body[data-game] .localControls button:focus-visible,
+body[data-game] .localControls input:focus-visible,
+body[data-game] .tathamDialog button:focus-visible,
+body[data-game] #guide [data-close]:focus-visible,
+body[data-game] #puzzlecanvas:focus-visible,
+body[data-game] .hallReturn:focus-visible {
+  outline: 3px solid #f0c36a;
+  outline-offset: 2px;
+}
+
+body[data-game] #message {
+  min-height: 1.4em;
+  margin: 0;
+  padding: 8px 16px;
+  color: #f3d48a;
+  background: #1a1d26;
+}
+
+body[data-game] .tathamMain,
+body[data-game] main {
+  width: min(1480px, 100%);
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 0 24px;
+  box-sizing: border-box;
+}
+
+body[data-game] #home {
+  position: relative;
+  min-height: calc(100vh - 92px);
+  overflow: hidden;
+  background: #0c0e14;
+}
+
+body[data-game] #home .cover {
+  display: block;
+  width: 100%;
+  height: min(72vh, 820px);
+  object-fit: cover;
+  object-position: center;
+}
+
+body[data-game] #home .menu {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  bottom: 24px;
+  width: min(380px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 20px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(14, 16, 24, 0.92), rgba(14, 16, 24, 0.82));
+  border: 1px solid rgba(240, 195, 106, 0.28);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  overflow: auto;
+}
+
+body[data-game] #home .menu h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: 0.04em;
+}
+
+body[data-game] #home .tagline,
+body[data-game] #loading {
+  margin: 0;
+  color: #d8d0c2;
+  line-height: 1.5;
+}
+
+body[data-game] .diffLabel {
+  font-size: 14px;
+  color: #efe6d6;
+}
+
+body[data-game] #home .menu select {
+  width: 100%;
+}
+
+body[data-game] #start:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+body[data-game] #play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+body[data-game] .hud.panel {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  background: #1c202b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+}
+
+body[data-game] .hudStat {
+  margin: 0;
+  color: #cfc6b6;
+}
+
+body[data-game] .hudStat strong {
+  color: #fff8ea;
+  font-size: 1.05em;
+}
+
+body[data-game] .hudActions {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body[data-game] #boardHost.boardPanel,
+body[data-game] #puzzle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  background: #f4f1ea;
+  color: #222;
+  border-radius: 16px;
+}
+
+body[data-game] #puzzlecanvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+  touch-action: none;
+  background: rgb(230, 230, 230);
+}
+
+body[data-game] #statusbar {
+  width: 100%;
+  margin-top: 8px;
+  color: #333;
+  text-align: center;
+}
+
+body[data-game] .localControls {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-game] #lock[aria-pressed="true"] {
+  background: #3d4f2f;
+  border-color: #c6e08a;
+}
+
+body[data-game] #replayRange {
+  width: min(280px, 100%);
+  accent-color: #e0b45a;
+}
+
+body[data-game] #replayStep {
+  color: #efe6d6;
+}
+
+body[data-game] #gamemenu {
+  margin: 0;
+  padding: 0;
+}
+
+body[data-game] .tathamDialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(80vh, 720px);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #1b1f2a;
+  color: #f4efe6;
+  overflow: auto;
+}
+
+body[data-game] .tathamDialog::backdrop {
+  background: rgba(6, 8, 12, 0.72);
+}
+
+body[data-game] .tathamDialog h2 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 16px 18px 12px;
+  background: #1b1f2a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body[data-game] .tathamDialog p,
+body[data-game] .historyList,
+body[data-game] .dialogActions {
+  padding: 0 18px 16px;
+}
+
+body[data-game] .historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46vh;
+  overflow: auto;
+}
+
+body[data-game] .historyList > * {
+  padding: 12px;
+  border-radius: 10px;
+  background: #252a36;
+  color: #f4efe6;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body[data-game] .dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 18px;
+}
+
+body[data-game] #guide[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-game] #guide h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+body[data-game] #guide .guideBody {
+  overflow: auto;
+  max-height: min(56vh, 480px);
+}
+
+body[data-game] #guide [data-close] {
+  width: 100%;
+  margin-top: auto;
+  background: linear-gradient(180deg, #e8c36a, #c8963e);
+  color: #2a1d08;
+  border: 0;
+  font-weight: 700;
+}
+
+@media (min-width: 1920px) {
+  body[data-game] #home .cover {
+    height: min(78vh, 980px);
+  }
+
+  body[data-game] #home .menu {
+    left: 40px;
+    top: 40px;
+    bottom: 40px;
+    width: 420px;
+    padding: 28px 24px;
+  }
+
+  body[data-game] #play {
+    padding: 24px 32px 40px;
+    gap: 20px;
+  }
+}
+
+@media (min-width: 2560px) {
+  body[data-game] .tathamMain,
+  body[data-game] main {
+    max-width: 1480px;
+  }
+
+  body[data-game] #home .cover {
+    height: min(80vh, 1120px);
+  }
+
+  body[data-game] #home .menu {
+    width: 460px;
+  }
+}
+
+@media (max-width: 390px), (max-height: 844px) and (max-width: 430px) {
+  body[data-game] .tathamHead {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  body[data-game] #home {
+    min-height: calc(100vh - 80px);
+  }
+
+  body[data-game] #home .cover {
+    height: 34vh;
+    min-height: 180px;
+  }
+
+  body[data-game] #home .menu {
+    position: relative;
+    left: 0;
+    top: 0;
+    bottom: auto;
+    width: 100%;
+    border-radius: 0;
+    min-height: auto;
+  }
+
+  body[data-game] #play {
+    padding: 10px;
+  }
+
+  body[data-game] .hudActions {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  body[data-game] #boardHost.boardPanel,
+  body[data-game] #puzzle {
+    padding: 8px;
+  }
+
+  body[data-game] .localControls button,
+  body[data-game] .hud button {
+    flex: 1 1 calc(50% - 8px);
+  }
+}
+
+body[data-game] #home .menu h1,body[data-game] #guide strong{color:#ffda87}
+body[data-game] #guide:not([open]){display:none!important}
+body[data-game] #guide{background:#0d2532;color:#f5efdf;border:0;border-radius:18px;width:min(94vw,680px);padding:20px;max-height:92dvh;overflow:auto}
+body[data-game] #guide [data-close]{font:800 16px/28px system-ui;padding:12px 22px;border-radius:14px;background:linear-gradient(#ffda87,#e09b3d);color:#2b1c05;box-shadow:0 8px 22px #ffc96338}
+body[data-game] #guide .guideBody{max-height:none;overflow:visible}
+body[data-game] #historyList button{margin:4px;padding:8px;background:#26465b;border:0;border-radius:10px}
+body[data-game] #message.error{color:#ffad98}
+@media(min-width:700px){body[data-game] #home .menu{bottom:auto;top:50%;transform:translateY(-50%);max-height:94%}}
+
+/* 摸鱼街机厅五款谜题：局内主色、可读性、按钮状态与窄屏增量，不改 guide.css */
+
+body[data-game] {
+  --tatham-gold: #ffda87;
+  --tatham-gold-deep: #e0b45a;
+  --tatham-ink: #f7f1e6;
+  --tatham-muted: #e4dccf;
+  --tatham-focus: #ffda87;
+  --tatham-accent: #c9b48a;
+  --tatham-accent-strong: #f0d7a0;
+  --tatham-edge: rgba(240, 195, 106, 0.42);
+  --tatham-edge-soft: rgba(240, 195, 106, 0.22);
+  --tatham-panel: #1c202b;
+  --tatham-btn: #2a2f3c;
+  --tatham-btn-on: #3a4254;
+  --tatham-btn-text: #fff8ea;
+  overflow-x: hidden;
+  color: #f7f1e6;
+}
+
+body[data-game="bridges"] {
+  --tatham-accent: #3d8fbf;
+  --tatham-accent-strong: #8ec8ea;
+  --tatham-edge: #2f74a0;
+  --tatham-edge-soft: rgba(61, 143, 191, 0.45);
+  --tatham-panel: #152430;
+  --tatham-btn: #1c3d52;
+  --tatham-btn-on: #245f82;
+}
+
+body[data-game="net"] {
+  --tatham-accent: #1ec8b8;
+  --tatham-accent-strong: #7aefe4;
+  --tatham-edge: #14998c;
+  --tatham-edge-soft: rgba(30, 200, 184, 0.42);
+  --tatham-panel: #122826;
+  --tatham-btn: #184844;
+  --tatham-btn-on: #1a6a62;
+}
+
+body[data-game="lightup"] {
+  --tatham-accent: #e0a11a;
+  --tatham-accent-strong: #f3c65a;
+  --tatham-edge: #c48916;
+  --tatham-edge-soft: rgba(224, 161, 26, 0.42);
+  --tatham-panel: #2a2314;
+  --tatham-btn: #4a3a18;
+  --tatham-btn-on: #6d541c;
+}
+
+body[data-game="loopy"] {
+  --tatham-accent: #e36a5c;
+  --tatham-accent-strong: #f3a397;
+  --tatham-edge: #c45348;
+  --tatham-edge-soft: rgba(227, 106, 92, 0.42);
+  --tatham-panel: #2a1c1a;
+  --tatham-btn: #52302c;
+  --tatham-btn-on: #743c36;
+}
+
+body[data-game="galaxies"] {
+  --tatham-accent: #8d6dcc;
+  --tatham-accent-strong: #c2b0ee;
+  --tatham-edge: #6d54a8;
+  --tatham-edge-soft: rgba(141, 109, 204, 0.45);
+  --tatham-panel: #1e1a2c;
+  --tatham-btn: #342c4e;
+  --tatham-btn-on: #4c3d72;
+}
+
+
+body[data-game] #play{width:100%;box-sizing:border-box;max-width:1230px;margin:auto;padding:8px;gap:12px}
+body[data-game] #boardHost.boardPanel{background:var(--tatham-panel);padding:10px;border:1px solid var(--tatham-edge);width:min(100%,864px);box-shadow:0 8px 30px #0004}
+body[data-game] #puzzle{padding:0;width:auto;overflow:hidden;border-radius:9px;background:#e6e6e6}
+body[data-game] .hud.panel,body[data-game] .localControls{box-sizing:border-box;border:1px solid var(--tatham-edge-soft);background:var(--tatham-panel);border-radius:16px;padding:12px}
+body[data-game] #play button{background:var(--tatham-btn);border:1px solid var(--tatham-edge-soft);min-height:44px;color:#fff8ea;font:600 16px system-ui;border-radius:10px;padding:8px 13px;cursor:pointer}
+body[data-game] #play button:enabled:hover{background:var(--tatham-btn-on)}
+body[data-game] #play button[aria-pressed=true]{background:var(--tatham-accent-strong);color:#101921;border-color:transparent;box-shadow:inset 0 -3px #0002}
+body[data-game] #play button[aria-pressed=true]::before{content:'✓ '}
+body[data-game] #play button:disabled{color:#b4b9c3;background:#19212a;cursor:default}
+body[data-game] #play :focus-visible{outline:3px solid #ffda87;outline-offset:3px}
+body[data-game] #play .hudStat strong{color:var(--tatham-accent-strong)}
+body[data-game] .boardTitle{grid-column:1/-1;margin:0;color:var(--tatham-accent-strong);font:800 24px/1.4 system-ui}
+@media(max-width:999px){body[data-game] .boardTitle{font-size:17px}body[data-game] #play .hudActions{width:auto}}
+body[data-game] #replayRange{accent-color:var(--tatham-accent-strong)}

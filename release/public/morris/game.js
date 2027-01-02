@@ -220,6 +220,10 @@
         action('again','再来一局',!p || win!==1?'gold':'')+row(action('replay','复盘'),action('leave',p?'选关':'主菜单'));
     }
     panel.innerHTML = html;
+    if(window.BoardEntry){
+      panel.classList.toggle('boardCard',page==='home'&&CabinetChoice.viewport.matches);
+      if(page==='home')panel.dispatchEvent(new Event('boardmenu'));
+    }
   }
 
   function change(next,animate = false) {
@@ -411,6 +415,7 @@
   });
   $('closebook').addEventListener('click',()=>book.close());
   const updateSound = () => {
+    $('sound').setAttribute('aria-pressed',String(sound));
     $('sound').textContent = sound?'音效开':'音效关';
     $('sound').setAttribute('aria-label',sound?'关闭音效':'开启音效');
   };
@@ -457,6 +462,16 @@
   window.addEventListener('arcade-pause',pause);
   window.addEventListener('blur',pause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
+  window.BoardSolo={
+    pending:()=>slots.get(-1)?.human&&!slots.get(-1).states.at(-1).result,
+    resume:()=>dispatch('resume'),list:()=>change('list'),
+    start:v=>{
+      const old=slots.get(-1);
+      if(old&&!old.states.at(-1).result&&!window.confirm('开始新局将替换未完成的常规棋，继续吗？'))return;
+      start(-1,+v.side,+v.level);
+    },
+    setSound:on=>{sound=on;updateSound()}
+  };
   updateSound();
   change('home');
 })();

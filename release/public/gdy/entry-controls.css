@@ -1,0 +1,184 @@
+/* The server loads this sheet on desktop and tablet entry pages. */
+[data-launch-title]{
+ --launch-gap:17px;
+}
+@media (max-height:730px){
+ [data-launch-title]{--launch-gap:13px}
+}
+html body [data-launch-title] .gdLaunch.gdyEntryPanel:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr);
+}
+html body [data-launch-title] :is(.login,.gdLaunch,.actions):not([hidden]),
+html body [data-launch-title].gdyEntryPanel:not([hidden]){
+ gap:var(--launch-gap)!important;
+}
+html body [data-launch-title] :is(#solo,#start,.start,.gdyStart,.cabinetChoice,.entryOptions,.duo){
+ margin-block:0!important;
+}
+html body [data-launch-title] :is(.who,.identity,.row,.duo):not([hidden]){
+ display:flex;align-items:center;gap:13px;min-width:0;
+}
+html body [data-launch-title] :is(.faceBtn,#face):not([hidden]){
+ width:56px;height:56px;min-width:56px;min-height:56px;padding:0;flex:none;
+}
+html body [data-launch-title] :is(.who,.identity) input#nick:not([hidden]){
+ flex:1;min-width:0;height:51px;min-height:51px;font-size:17px;font-weight:400;
+}
+html body [data-launch-title] :is(.start,.gdyStart):not([hidden]){
+ display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:58px;
+ min-height:58px;padding-block:0;font-size:22px;font-weight:700;letter-spacing:normal;box-sizing:border-box;
+}
+html body [data-launch-title] .cabinetChoice .choiceItems button[type=button]:not([hidden]){
+ font-size:15px!important;font-weight:700!important;
+}
+html body [data-launch-title] :is(.row button,.duo button,#resume,a[href*="entry=resume"]):not([hidden]){
+ height:46px;min-height:46px;padding-block:0;font-size:16px;font-weight:700;gap:9px;box-sizing:border-box;
+}
+html body [data-launch-title] :is(#prefs,button.entryOptions):not([hidden]){
+ height:30px;min-height:30px!important;padding-block:0;font-size:14px!important;font-weight:700!important;gap:9px;
+}
+
+html body #home .gdyEntryPanel .bestline{color:#bedad2;font-size:14px;text-align:center;line-height:1.5}
+html body.huarong #home .gdyEntryPanel .choiceItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+html body.merge #home .gdyEntryPanel #resumeInfo{font-size:13px;color:#c5e5db;white-space:nowrap}
+@media(max-height:680px){
+ html[data-cabinet=sokoban] #home .gdyEntryPanel{--launch-gap:8px;padding-block:12px}
+}
+
+html body.jigsaw #home #pics button[data-i]:not([hidden]){
+ padding:0;min-width:0;width:100%;min-height:0;height:auto;aspect-ratio:1.45;display:block;border:2px solid #467367
+}
+html body.jigsaw #home #pics button[data-i].sel:not([hidden]){border-color:#ffda83;box-shadow:0 0 8px #ffcf6744}
+html body.jigsaw #home #pics button img{display:block;width:100%;height:100%;object-fit:cover}
+html body.jigsaw #home #pics button span{font-size:12px;line-height:1.3;text-align:center}
+@media(max-height:680px){
+ html:is([data-cabinet=reversi],[data-cabinet=fourline],[data-cabinet=matchthree]) #gate #entry.gdyEntryPanel{--launch-gap:8px;padding-block:12px}
+}
+
+/* Keep the shared segmented control colors, hover, focus and pressed states. */
+html:is([data-cabinet=matchthree],[data-cabinet=sokoban]) #levels.choiceItems{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;max-height:none
+}
+html:is([data-cabinet=matchthree],[data-cabinet=sokoban]) #levels.choiceItems button[data-level]:not([hidden]){
+ flex-direction:column;font-size:13px!important;gap:4px!important
+}
+html:is([data-cabinet=matchthree],[data-cabinet=sokoban]) #levels.choiceItems button small{
+ font-size:10px;font-weight:500;line-height:1.1;color:inherit
+}
+html:is([data-cabinet=matchthree],[data-cabinet=sokoban]) #levels.choiceItems button.done small{color:#ffe28c}
+html[data-cabinet=matchthree] #gate #entry{--launch-gap:11px}
+@media(max-height:680px){
+ html[data-cabinet=matchthree] #gate #entry.gdyEntryPanel{--launch-gap:6px}
+}
+html[data-cabinet=freecell] #home .seedRow{
+ display:grid;grid-template-columns:var(--label-width) minmax(0,1fr) auto;gap:10px;align-items:center
+}
+html[data-cabinet=freecell] #home .seedRow label{
+ color:#e8c878;font-size:13px;font-weight:700;letter-spacing:.04em
+}
+html[data-cabinet=freecell] #home .seedRow #randomSeed{font-size:15px}
+html[data-cabinet=douniu] #home .gdyEntryPanel>:is(small,h2,p,.choices){display:none!important}
+
+
+html[data-cabinet=breakout]:has(#home.gdyScene:not([hidden])) #fxBtn,
+html[data-cabinet=rainbow] .gdyEntryPanel :is(.line,.blurb,.record),
+html:is([data-cabinet=pingpong],[data-cabinet=breakout],[data-cabinet=snake]) .gdyEntryPanel .bestline{display:none!important}
+
+@media(max-height:800px){
+ html[data-cabinet=rainbow] #gate #entry.gdyEntryPanel{gap:9px!important;padding-block:16px!important}
+}
+@media(max-height:660px){
+ html[data-cabinet=rainbow] #gate #entry.gdyEntryPanel{gap:6px!important;padding-block:12px!important}
+}
+
+/* Classic board menus retain the native controls below the tablet breakpoint. */
+html[data-cabinet] [data-launch-title].boardCard:not(#entry)>:not(.boardChoices){display:none!important}
+html[data-cabinet] .boardChoices.boardEntry:not([hidden]){
+ display:flex;flex-direction:column;gap:var(--launch-gap);width:100%;min-width:0
+}
+html[data-cabinet] .boardEntry .boardActions:not([hidden]){display:grid;gap:var(--launch-gap)}
+body:not(:has(.gdyScene:not([hidden])>.boardCard:not([hidden]))) header .boardTools .entryLesson{display:none!important}
+body:has(.gdyScene:not([hidden])>.boardCard:not([hidden])) header .brand{display:none!important}
+body:has(.gdyScene:not([hidden])>.boardCard:not([hidden])) header .boardTools{
+ display:flex;align-items:center;pointer-events:auto
+}
+body:has(.gdyScene:not([hidden])>.boardCard:not([hidden])) header .boardTools>*{margin:0!important}
+body:has(.gdyScene:not([hidden])>.boardCard:not([hidden])) header .boardTools .arcadeGuideTrigger{order:-1}
+@media(max-height:830px){
+ html[data-cabinet] #gate #entry.boardEntry{gap:9px!important;padding-block:15px!important}
+}
+@media(max-height:690px){
+ html[data-cabinet] #gate #entry.boardEntry{gap:6px!important;padding-block:12px!important}
+ html[data-cabinet] [data-launch-title].boardCard .boardChoices{gap:7px}
+ html[data-cabinet] .boardEntry .boardActions:not([hidden]){gap:6px}
+ html:is([data-cabinet=chess],[data-cabinet=shogi]) .boardEntry .boardActions:has([data-board-action=resume]:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+html:is([data-cabinet=morris],[data-cabinet=gomoku]):has(.boardCard:not([hidden])) header .boardTools button{letter-spacing:normal}
+html[data-cabinet=gomoku]:has(#menu:not([hidden])) header .boardTools{padding:0;border:0;background:none}
+@media(max-height:850px){
+ html[data-cabinet=gomoku] #gate #entry.boardEntry .boardActions:has([data-board-action=resume]:not([hidden])){grid-template-columns:1fr 2fr}
+ html[data-cabinet=gomoku] #gate #entry.boardEntry .boardExtras:not([hidden]){gap:6px!important}
+}
+@media(max-height:690px){
+ html[data-cabinet=draughts] main #panel.boardCard:not([hidden]){padding-block:12px!important}
+}
+
+/* Only launch cards use the wider two-column layout. Room controls keep their own layout. */
+html[data-cabinet]{
+ --entry-width:clamp(420px,37vw,580px);
+ --label-width:clamp(76px,6vw,94px);
+}
+html[data-cabinet] :is(.gdyScene,#home[data-launch-scene]){
+ --launch-width:var(--entry-width)!important;
+}
+html[data-cabinet] body :is(.gdyScene,#home[data-launch-scene]) > [data-launch-title]:not([hidden]){
+ width:var(--entry-width)!important;
+}
+@media(orientation:portrait) and (max-width:900px){
+ html[data-cabinet]{--entry-width:min(540px,88vw)}
+}
+html[data-cabinet] [data-launch-title] .cabinetChoice:not([hidden]){
+ flex-direction:row;align-items:center;gap:10px
+}
+html[data-cabinet] [data-launch-title] .choiceCaption{
+ flex:0 0 var(--label-width);flex-direction:column;gap:2px
+}
+html[data-cabinet] [data-launch-title] .choiceCaption span:last-child{
+ white-space:normal;text-align:left;line-height:1.3;text-wrap:balance;overflow:visible
+}
+html[data-cabinet] [data-launch-title] .choiceItems{flex:1;min-width:0}
+html[data-cabinet=jigsaw] #home #pics{
+ grid-template-columns:var(--label-width) repeat(3,minmax(0,1fr));column-gap:10px
+}
+html[data-cabinet=jigsaw] #home #pics::before,
+html[data-cabinet=sokoban] #home .cabinetChoice:has(>#levels)::before{
+ color:#e8c878;font-size:13px;font-weight:700;letter-spacing:.04em;align-self:center
+}
+html[data-cabinet=jigsaw] #home #pics::before{content:'图片';grid-row:1/3}
+html[data-cabinet=sokoban] #home .cabinetChoice:has(>#levels)::before{content:'关卡';flex:0 0 var(--label-width)}
+
+/* Five groups on one card. Keep the room actions within the short tablet viewport. */
+@media(max-height:990px){
+ html[data-cabinet=gdy] #home .welcome .login{gap:8px!important}
+ html[data-cabinet=gomoku] #gate #entry.boardEntry{gap:8px!important}
+}
+@media(max-height:760px){
+ html:is([data-cabinet=gdy],[data-cabinet=gomoku]) body :is(#home,#gate,#menu) [data-launch-title]:not([hidden]){
+   padding:10px 15px!important;gap:5px!important;--launch-gap:5px
+ }
+ html[data-cabinet=gdy] #home .welcome .login{gap:5px!important}
+ html[data-cabinet=gomoku] body #gate #entry.boardEntry{gap:4px!important;padding:10px 15px!important}
+ html:is([data-cabinet=gdy],[data-cabinet=gomoku]) [data-launch-title] .choiceItems{padding:2px}
+ html:is([data-cabinet=gdy],[data-cabinet=gomoku]) body [data-launch-title] .choiceItems button[type=button]:not([hidden]){
+   height:clamp(30px,calc(10vh - 30px),44px)!important;min-height:30px!important;font-size:14px!important;padding-inline:1px!important
+ }
+ html:is([data-cabinet=gdy],[data-cabinet=gomoku]) body [data-launch-title] :is(.start,.gdyStart):not([hidden]){height:46px!important;min-height:46px!important}
+ html:is([data-cabinet=gdy],[data-cabinet=gomoku]) body [data-launch-title] .who :is(.faceBtn,input#nick){height:44px!important;min-height:44px!important}
+ html:is([data-cabinet=gdy],[data-cabinet=gomoku]) body [data-launch-title] .who .faceBtn{width:44px!important;min-width:44px!important}
+ html:is([data-cabinet=gomoku],[data-cabinet=oware],[data-cabinet=morris]) .boardEntry .boardActions:has([data-board-action=resume]:not([hidden])){grid-template-columns:1fr 2fr}
+ html[data-cabinet=morris] .boardEntry .boardActions:has([data-board-action=resume]:not([hidden])){grid-template-columns:1fr 1fr}
+ html[data-cabinet] .boardEntry.boardEntry .boardExtras:not([hidden]){gap:6px!important}
+ html[data-cabinet=draughts] body #gate #entry.boardEntry:has([data-board-action=resume]:not([hidden])) .boardActions{grid-template-columns:1fr 2fr}
+ html[data-cabinet=draughts] .boardActions [data-board-action=resume]{align-self:center}
+}

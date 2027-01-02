@@ -13,10 +13,11 @@
 <script defer src="/arcade-new.js"></script>
 <script defer src="engine.js"></script>
 <script defer src="game.js"></script>
+<link rel="stylesheet" href="/hall-return.css">
 </head>
 <body class="reversi">
 <header>
-  <a href="/">‹ 返回街机厅</a>
+  <a href="/" class="hallReturn">‹ 返回街机厅</a>
   <nav><button id="guideBtn">玩法</button><button id="soundBtn">音效开</button></nav>
 </header>
 <main>
@@ -29,7 +30,6 @@
       <div class="seg" id="modes" role="group" aria-label="对局方式">
         <button data-mode="black" class="sel">人机 · 我执黑</button>
         <button data-mode="white">人机 · 我执白</button>
-        <button data-mode="two">同屏双人</button>
       </div>
       <div class="seg" id="levels" role="group" aria-label="电脑难度">
         <button data-level="1">轻松</button>
@@ -78,7 +78,7 @@
     <li><strong>先手与翻面</strong>黑方先手。把棋子下在能夹住对方棋子的位置，被夹住的对方棋子会翻成你的颜色。</li>
     <li><strong>合法落点</strong>每一步至少要在横、竖、斜任一方向夹住一颗对方棋子；棋盘上的小圆点提示当前所有合法落点。</li>
     <li><strong>跳过与终局</strong>轮到你时若没有任何合法落点，会自动跳过；双方都无子可下时终局，子多者胜。</li>
-    <li><strong>对弈模式</strong>可选择执黑先手、执白后手或同屏双人；电脑有轻松、标准、挑战三档。</li>
+    <li><strong>对弈模式</strong>可选择执黑先手、执白后手，双人对弈请在入口创建或加入房间；电脑有轻松、标准、挑战三档。</li>
   </ul>
   <button class="primary close" id="guideClose">知道了</button>
 </dialog>

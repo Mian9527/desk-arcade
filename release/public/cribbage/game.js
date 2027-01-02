@@ -386,5 +386,11 @@
       e.preventDefault();app.querySelector('.prompt button:not(:disabled)')?.click();
     }
   });
+  window.BoardSolo={
+    pending:v=>slots[v.mode]&&slots[v.mode].phase!=='done',
+    resume:v=>act('resume',+v.mode),
+    start:v=>{level=+v.level;act('new',+v.mode)},
+    learn:()=>learn(),setSound:on=>{sound=on;soundLabel()}
+  };
   menu();
 })();

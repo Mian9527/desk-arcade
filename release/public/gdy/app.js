@@ -12,7 +12,6 @@ const paths={
  plus:'M12 4v16M4 12h16',join:'M13 4h7v16h-7M3 12h12l-5-5m5 5-5 5',
  mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
  sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14',
- cards:'M9 5h12v16H9zM6 19 2 5l10-3m3 8 2 3-2 3-2-3z',
  bulb:'M8 16c0-3-3-3-3-7a7 7 0 1 1 14 0c0 4-3 4-3 7zM10 20h4M11 22h2',
  copy:'M8 8h13v13H8zM4 16H3V3h13v1',
  sort:'M6 3v18l-4-4m4 4 4-4m8 4V3l-4 4m4-4 4 4',
@@ -49,6 +48,7 @@ function notice(text){
 function dialog(title,html,cls=''){
   if(modal.contains(feedback)){feedback.hidden=true;document.body.append(feedback)}
   modal.className=cls;
+  modal.removeAttribute('aria-labelledby');
   modal.innerHTML='<div class="head"><h2>'+title+'</h2>'+btn('close',icon('close'),'icon','aria-label="关闭"')+'</div>'+html;
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
@@ -81,8 +81,39 @@ function tone(key){
 }
 const packName=n=>R.deckSize(n)>R.PACK_SIZE?'两副牌':'一副牌';
 const drawName=o=>o.all?'全桌补牌':'赢家补牌';
+const seatCounts=[2,3,4,5,6];
+const directChoices=window.CabinetChoice;
+function rememberOptions(changes){
+  prefs={...prefs,...changes};
+  save('options',JSON.stringify(prefs));
+}
+function tableRules(row){
+  row('all','一圈结束',[[false,'赢家补一张'],[true,'全桌各补一张']]);
+  row('forced','跟牌',[[false,'可以主动过牌'],[true,'有牌必接']]);
+  row('short','顺子和连对',[[false,'三张、两对起'],[true,'限三张、两对']]);
+  row('wildTwo','大小王',[[true,'可当任意点数'],[false,'不能当 2']]);
+}
+const ruleAnchors=new Map();
 function homeView(){
   $('.faceBtn').innerHTML=C.avatar(face);
+  const start=$('#home .start');
+  tableRules((key,label,choices)=>{
+    if(!ruleAnchors.has(key)){
+      const anchor=document.createElement('span');
+      anchor.hidden=true;
+      start.before(anchor);
+      ruleAnchors.set(key,anchor);
+    }
+    directChoices.mount(ruleAnchors.get(key),{label,choices,value:prefs[key],
+      choose:value=>{rememberOptions({[key]:value});homeView()}
+    });
+  });
+  $('#prefs').hidden=directChoices.viewport.matches;
+  directChoices.mount(start,{
+    label:'单人桌人数',summary:packName(prefs.size),value:prefs.size,
+    choices:seatCounts.map(n=>[n,n+'人']),
+    choose:size=>{rememberOptions({size});homeView()}
+  });
   $('#prefs span').textContent=prefs.size+' 人局 · '+packName(prefs.size)+' · '+drawName(prefs);
   $('#prefs').title='牌桌设置';
 }
@@ -91,26 +122,28 @@ function avatars(){
 }
 function setup(){
   const o=state?.opts||prefs;
+  if(modal.contains(feedback)){feedback.hidden=true;document.body.append(feedback)}
+  modal.className='settings';
+  const {field}=window.cabinetSettings(modal,'牌桌设置','settings');
   function row(id,title,pairs){
-    return '<label>'+title+'<select id="opt-'+id+'">'+pairs.map(([v,s])=>'<option value="'+Number(v)+'" '+(v===o[id]?'selected':'')+'>'+s+'</option>').join('')+'</select></label>';
+    field(title,pairs,'opt-'+id,o[id]);
   }
-  const seats=[2,3,4,5,6].map(n=>[n,n+' 人']);
-  dialog('牌桌设置','<form id="settings">'+(!state?row('size','单人桌人数',seats):
-    row('fill','联机桌人数',[[0,'仅真人'],...seats.filter(([i])=>i>state.users.length).map(([i])=>[i,'电脑补至 '+i+' 人'])]))+
-    row('all','一圈结束',[[false,'赢家补一张'],[true,'全桌各补一张']])+
-    row('forced','跟牌',[[false,'可以主动过牌'],[true,'有牌必接']])+
-    row('short','顺子和连对',[[false,'三张、两对起'],[true,'限三张、两对']])+
-    row('wildTwo','大小王',[[true,'可当任意点数'],[false,'不能当 2']])+
-    '<button class="gold">确定</button></form>','settings');
+  if(!directChoices.viewport.matches){
+    if(!state)row('size','单人桌人数',seatCounts.map(n=>[n,n+' 人']));
+    else row('fill','联机桌人数',[[0,'仅真人'],...seatCounts.filter(n=>n>state.users.length).map(n=>[n,'电脑补至 '+n+' 人'])]);
+  }
+  tableRules(row);
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
 }
 function saveSettings(){
   const next={...prefs,...Object.fromEntries([...$('#settings').querySelectorAll('select')].map(s=>{
     const key=s.id.slice(4);return [key,typeof prefs[key]==='boolean'?s.value==='1':Number(s.value)];
   }))};
   if(state&&!state.game&&state.host){
-    if(!send('settings',next))return;
+    if(!send('settings',{...next,fill:$('#opt-fill')?next.fill:state.opts.fill}))return;
   }
-  prefs=next;save('options',JSON.stringify(prefs));
+  rememberOptions(next);
   homeView();modal.close();
 }
 function manual(trigger){
@@ -168,7 +201,16 @@ function lobbyView(){
     '<div class="chairs">'+seats+'</div><div class="conditions">'+
     [packName(Math.max(users.length,o.fill)),drawName(o),o.forced?'有牌必接':'可以过牌',o.short?'短顺':'可长顺',o.wildTwo?'王可配 2':'王不配 2'].map(s=>'<span>'+s+'</span>').join('')+'</div>'+
     (host?'<div class="row">'+btn('setup',icon('gear')+'牌桌设置')+btn('start',ready?'开始游戏':users.length<2?'等待牌友':'等待重连','gold',ready?'':'disabled')+'</div>':'<p>等待房主开局</p>')+'</div>';
+  if(host)directChoices.mount(lobby.querySelector('.conditions'),{
+    label:'电脑补位',summary:users.length+' 位真人',value:o.fill,
+    choices:[[0,'仅真人'],...seatCounts.filter(n=>n>users.length).map(n=>[n,'补至'+n+'人'])],
+    choose:fill=>send('settings',{fill})
+  });
 }
+directChoices.viewport.addEventListener('change',()=>{
+  if(modal.open&&modal.classList.contains('settings'))modal.close();
+  if(!state)homeView();else if(!state.game)lobbyView();
+});
 function updateTitle(){
   document.title=!$('#pad').hidden?'随手记':!play.hidden&&play.classList.contains('myturn')?'轮到你出牌 · 干瞪眼':'干瞪眼';
 }
@@ -241,6 +283,8 @@ function receive(m){
   $('#linkState').hidden=true;
   if(prev?.game?.phase==='end'&&m.game?.phase!=='end')final.replaceChildren();
   if(!m.game){
+    if(m.host&&prev?.host&&!prev.game&&prev.users.length===m.users.length&&prev.opts.fill!==m.opts.fill)
+      rememberOptions({fill:m.opts.fill});
     if(prev?.game){
       for(const key of ['#hand','#seats','#me','#center'])$(key).replaceChildren();
     }

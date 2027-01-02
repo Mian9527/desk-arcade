@@ -142,3 +142,56 @@ test('all lobby and game preload hints refer to existing same-origin resources',
     }
   }
 });
+
+test('release/public/favicon.ico 为 16/32/48/64 像素 PNG 标准 ICO', () => {
+  const ico = fs.readFileSync(path.join(dir, 'favicon.ico'));
+  assert.equal(Buffer.isBuffer(ico), true);
+  assert.ok(ico.length >= 6 + 4 * 16);
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+  const count = ico.readUInt16LE(4);
+  assert.equal(count, 4);
+  const directoryEnd = 6 + count * 16;
+  assert.ok(ico.length >= directoryEnd);
+  const expectedSizes = [16, 32, 48, 64];
+  const seenSizes = new Set();
+  const ranges = [];
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (let index = 0; index < count; index += 1) {
+    const entry = 6 + index * 16;
+    const widthByte = ico.readUInt8(entry);
+    const heightByte = ico.readUInt8(entry + 1);
+    const width = widthByte === 0 ? 256 : widthByte;
+    const height = heightByte === 0 ? 256 : heightByte;
+    const byteLength = ico.readUInt32LE(entry + 8);
+    const imageOffset = ico.readUInt32LE(entry + 12);
+    assert.equal(ico.readUInt8(entry + 2), 0);
+    assert.equal(ico.readUInt8(entry + 3), 0);
+    assert.equal(ico.readUInt16LE(entry + 4), 1);
+    assert.equal(ico.readUInt16LE(entry + 6), 32);
+    assert.equal(width, height);
+    assert.equal(expectedSizes.includes(width), true);
+    assert.equal(seenSizes.has(width), false);
+    seenSizes.add(width);
+    assert.ok(imageOffset >= directoryEnd);
+    assert.ok(byteLength >= 24);
+    assert.ok(imageOffset + byteLength <= ico.length);
+    const png = ico.subarray(imageOffset, imageOffset + byteLength);
+    assert.equal(png.subarray(0, 8).equals(pngSignature), true);
+    assert.equal(png.readUInt32BE(8), 13);
+    assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+    assert.equal(png.readUInt32BE(16), width);
+    assert.equal(png.readUInt32BE(20), height);
+    assert.equal(png.toString('ascii', png.length - 8, png.length - 4), 'IEND');
+    ranges.push({ start: imageOffset, end: imageOffset + byteLength });
+  }
+  assert.deepEqual([...seenSizes].sort((left, right) => left - right), expectedSizes);
+  ranges.sort((left, right) => left.start - right.start);
+  let cursor = directoryEnd;
+  for (const range of ranges) {
+    assert.equal(range.start, cursor);
+    assert.ok(range.end > range.start);
+    cursor = range.end;
+  }
+  assert.equal(cursor, ico.length);
+});

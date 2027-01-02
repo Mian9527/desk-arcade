@@ -113,9 +113,17 @@ export async function warehouse(page,url){
     const bad=await page.evaluate(()=>{
       const failures=[];
       for(let i=0;i<40;i++){
-        if(i===20)document.querySelector('[data-pack="challenge"]').click();
+        if(i%20===0)document.querySelector(i?'[data-pack="challenge"]':'[data-pack="classic"]').click();
         const b=document.querySelectorAll('#levels button')[i%20];
         b.click();
+        if(innerWidth>=768&&innerHeight>=600){
+          const chosen=document.querySelectorAll('#levels [aria-pressed=true]');
+          if(!document.querySelector('#play').hidden||chosen.length!==1||chosen[0]!==b)
+            throw Error('level selection '+i);
+          document.querySelector('#start').click();
+        }
+        if(document.querySelector('#play').hidden||!document.querySelector('#levelName').textContent.startsWith((i+1)+'. '))
+          throw Error('incorrect level '+i);
         const board=document.querySelector('#board'),wrap=board.parentElement;
         if(wrap.scrollWidth>wrap.clientWidth+1||board.getBoundingClientRect().bottom>innerHeight)failures.push(b.dataset.level);
         document.querySelector('#backHome').click();
@@ -144,7 +152,10 @@ export async function actions(page,url){
       const q=s=>document.querySelector(s),click=s=>q(s).click(),key=key=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
       const assert=(v,msg)=>{if(!v)throw Error(msg)};
       try{
-        if(id==='sokoban')click('#levels button');
+        if(id==='sokoban'){
+          click('[data-pack="classic"]');click('#levels button');
+          if(q('#start.gdyStart'))click('#start');
+        }
         else if(id!=='jigsaw')click('#start');
         assert(!q('#play').hidden,'start');
         switch(id){
@@ -196,7 +207,11 @@ export async function firstWin(page,url){
   await page.goto(url+'sokoban/');
   for(const [width,height] of [[390,844],[1920,1080]]){
     await page.cdp('Emulation.setDeviceMetricsOverride',{width,height,mobile:width===390,deviceScaleFactor:1});
-    await page.evaluate(()=>document.querySelector('#levels button').click());
+    await page.evaluate(()=>{
+      document.querySelector('[data-pack="classic"]').click();
+      document.querySelector('#levels button').click();
+      document.querySelector('#start.gdyStart')?.click();
+    });
     await page.keyboard.press('ArrowRight');
     const fits=await page.evaluate(()=>{
       const panel=document.querySelector('#overlay'),rect=panel.getBoundingClientRect();
@@ -216,7 +231,12 @@ export async function playArea(page,url){
   const errors=[];
   for(const id of ['sokoban','zhajinhua']){
     await page.goto(url+id+'/');
-    await page.evaluate(id=>document.querySelector(id==='sokoban'?'#levels button':'#start').click(),id);
+    await page.evaluate(id=>{
+      if(id==='sokoban'){
+        document.querySelector('#levels button').click();
+        document.querySelector('#start.gdyStart')?.click();
+      }else document.querySelector('#start').click();
+    },id);
     for(const [width,height] of [[1920,1080],[2560,1440],[2080,1261],[1366,768],[390,844]]){
       await page.cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width===390});
       const error=await page.evaluate(id=>{

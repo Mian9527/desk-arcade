@@ -3,6 +3,7 @@ const {randomBytes,scrypt,timingSafeEqual}=require('node:crypto');
 const derive=require('node:util').promisify(scrypt);
 const fs=require('node:fs'),path=require('node:path');
 const random=()=>randomBytes(32).toString('hex');
+const {games:puzzleGames}=require('./public/tatham/frames.js');
 const titles=Object.fromEntries(require('./cabinets.cjs').map(g=>[g.id,g.title]));
 Object.assign(titles,{arena:'碰碰擂台',auction:'开仓大吉',banner:'王旗战纪',cart:'疯狂矿车',dungeon:'小小地下城',
   echo:'时间分身',gdy:'干瞪眼',island:'摸鱼小岛',mahjong:'四川麻将',office:'工位躲猫猫',parcel:'怪物快递',
@@ -12,6 +13,7 @@ function outcome(game,d,local){
   const seat=i=>(i+1)+' 号位';
   const scores=a=>a.map(n=>n??'—').join(' / ');
   if(local){
+    if(game==='bridges'||puzzleGames.includes(game))return ({won:'独立完成',assisted:'已查看答案',abandoned:'中途结束'})[d.status]||'';
     if((game==='fog'||game==='relay')&&d.chapter==='end')return '已通关';
     const result=d.result;
     const status=d.status||d.phase;

@@ -423,7 +423,7 @@ export function makeShooter(T,model,assets){
   const body=plate[0].material.map.image
   let last
   const layers=[]
-  if(gloves.has(body))for(const gloveLayer of [false,true]){
+  if(!model.userData.animatedTrainee&&gloves.has(body))for(const gloveLayer of [false,true]){
     const canvas=document.createElement('canvas')
     canvas.width=576;canvas.height=768
     const c=canvas.getContext('2d')

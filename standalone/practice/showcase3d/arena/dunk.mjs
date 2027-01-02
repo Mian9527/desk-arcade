@@ -214,10 +214,11 @@ export function createDunk(T,arena,root){
     }
     fit(since,ball.position.y-center.y-clamp.position.y,tilt,-clamp.position.z)
     ball.visible=fall<1
-    const radius=dunkRadius-.022*(1-ease(ramp(t,a.peak-.16,a.release)))
+    const gripScale=model.userData.animatedTrainee?.76+.24*ease(ramp(t,a.release,a.impact)):1
+    const radius=gripScale*(dunkRadius-.022*(1-ease(ramp(t,a.peak-.16,a.release))))
     ball.scale.setScalar(radius*(1-ease(ramp(fall,.68,1))))
     ball.rotation.set(-.36+.55*fall,.23,-.25+tau*(ramp(t,a.rise,a.peak)-fall*.46))
-    glow(ball.position,(.39+.38*ease(ramp(t,a.start,a.rise)))*(1-fall))
+    glow(ball.position,gripScale*gripScale*(.39+.38*ease(ramp(t,a.start,a.rise)))*(1-fall))
     return clamp
   }
 }

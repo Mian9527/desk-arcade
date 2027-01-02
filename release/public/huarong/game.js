@@ -162,8 +162,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').setAttribute('aria-pressed', String(sound));
+    if (!$('#soundBtn').hasAttribute('aria-label')) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').setAttribute('aria-pressed', String(sound));
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   showHome();
   window.ArcadeSolo?.track?.('puzzle', () => state && {

@@ -83,7 +83,7 @@ function shout(c,age,i,z,mic,end,bottleStar){
 export function snapScene(c,t,snap,dir,z,handAt,mic,aim,star=1,bottleStar=1){
   if(!(z>0)||t<=0||t>=snapDuration)return
   const clock=snapClock(t,snap),frame=whipPose(clock,dir,snap.whips.length)
-  const hands=frame.hands.map(({x,y})=>handAt(x,y))
+  const hands=frame.hands.map(({x,y},i)=>handAt(x,y,i))
   const hits=snap.whips.map(({event,index})=>({
     event,at:whipTimes[index],point:aim(event,whipHeight[index])
   }))

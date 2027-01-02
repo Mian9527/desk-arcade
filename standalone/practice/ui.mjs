@@ -116,8 +116,7 @@ const traitCardHint={
   制作人:'存金提升攻击',时空:'定格全体对手',快攻:'突袭后排，易暴击',后援:'治疗重伤队友'
 }
 export const traitHint=(t,n)=>t+' · 当前 '+n+' 人　'+traitTiers(t)+'触发\n'+traitText[t]+(eightText[t]?'\n8 人 · '+eightText[t]:'')
-const glyph=['球','鸡','唱','带','武','梗','甲','分','制','时','闪','援']
-export const badge=t=>`<i class="badge" style="--tag:${traitColor(t)}">${glyph[traits.indexOf(t)]}</i>`
+export const badge=t=>`<i class="badge" role="img" aria-label="${esc(t)}" style="--tag:${traitColor(t)}">${traitIcon(t)}</i>`
 export const tags=h=>h.tags.map(t=>`<span class="tag" style="--tag:${traitColor(t)}">${t}</span>`).join('')
 export function item(id) {
   return '<span aria-hidden="true" class="item'+(id>=10?' built':'')+'">'+bookIcon('gear',id)+'</span>'
@@ -247,7 +246,7 @@ export function samplePanel(take,arena,loop=true,rate=1){
     +'<span><small>合拍 · '+heroes[pair.other].name+'</small>'+pair.name+'</span>',
     'tryMove',{pressed:kind==='duet'&&pairId===pair.id})).join('')
   const browse=`<div class="weaponBrowse">
-    ${btn('prevAttack','上一件','minor')}<small>${id+1} / ${owners.length}</small>${btn('nextAttack','下一件','minor')}
+    ${btn('prevAttack','上一件','minor')}${(id===0||id===1||id===2||id===3||id===6||id===7||id===8)?btn('allSample',take.playingAll?'停止连播':'全部连播','lime',{pressed:take.playingAll}):`<small>${id+1} / ${owners.length}</small>`}${btn('nextAttack','下一件','minor')}
   </div>`
   return `<div class="showcase" data-weapon="${id}">
     <div class="samplePlay">
@@ -311,13 +310,19 @@ const weaponArt=id=>bookIcon('weapon',id)
 const traitIcons={'球场':'art/trait-court.webp','鸡群':'art/trait-flock.webp','唱跳':'art/trait-stage.webp'}
 function traitIcon(t){
   const path=traitIcons[t]
-  return path?'<img class="traitIcon" src="'+imageURL(path)+'" alt="">':bookIcon('trait',traits.indexOf(t)-3)
+  return path?'<img class="traitIcon" src="'+imageURL(path)+'" data-trait-id="'+traits.indexOf(t)+'" alt="">':bookIcon('trait',traits.indexOf(t)-3)
+}
+// 档案使用同编号的高清头像，场上动画继续使用立绘和分层素材。
+export function bookFace(id){
+  if(!Number.isInteger(id)||id<0||id>=42)return face(id)
+  const src=imageURL('art/profile-'+Math.floor(id/6)+'.webp')
+  return '<span class="bookSprite" aria-hidden="true" data-profile="'+id+'" style="background-image:url('+src+');background-size:300% 200%;background-position:'+id%3*50+'% '+Math.floor(id%6/3)*100+'%"></span>'
 }
 function bookEntries(ui,c,seen){
   switch(ui.tab){
     case 0:
       return heroes.map(h=>({
-        name:h.name,art:face(h.id),meta:(h.tags.includes(h.role)?'':chip(h.role))+tags(h),price:h.cost,skillArt:bookIcon('skill',h.id),
+        name:h.name,art:bookFace(h.id),meta:(h.tags.includes(h.role)?'':chip(h.role))+tags(h),price:h.cost,skillArt:bookIcon('skill',h.id),
         title:h.skill,text:h.desc,action:'sample:'+h.id
       }))
     case 1:return traits.map(t=>({
@@ -331,7 +336,7 @@ function bookEntries(ui,c,seen){
     }))
     case 6:return weapons.map(w=>{
       const owner=owners[w.id],kind=w.id<heroes.length?'队员':w.id<heroes.length+bosses.length?'首领':'召唤物'
-      return {name:w.name,art:weaponArt(w.id),meta:owner.name,hero:face(owner.face)+weaponArt(w.id),
+      return {name:w.name,art:weaponArt(w.id),meta:owner.name,hero:bookFace(owner.face)+weaponArt(w.id),
         title:w.action,text:w.desc,detail:chip(kind)+owner.name,action:'attack:'+w.id,tip:owner.name+' · '+w.name+' · 试普攻'}
     })
     case 3:return gear.map(g=>{
@@ -349,11 +354,11 @@ function bookEntries(ui,c,seen){
     })
     case 11:return groups.flatMap(([key,,label])=>allOpenings[key].map(o=>{
       const open=c[key].includes(o.id)
-      return {name:o.name,art:key==='buddies'?face(o.id):key==='gears'?item(o.id):icon('xp'),
+      return {name:o.name,art:key==='buddies'?bookFace(o.id):key==='gears'?item(o.id):icon('xp'),
         meta:chip(label)+(open?'已解锁':'未解锁'),title:o.goal,text:o.text??(key==='gears'?gear[o.id].text:heroes[o.id].desc)}
     }))
     case 4:return Object.values(medals).map(m=>({
-      name:m.name,art:m.face!=null?face(m.face):icon('trophy'),meta:m.group,
+      name:m.name,art:m.face!=null?bookFace(m.face):icon('trophy'),meta:m.group,
       title:ui.earned.has(m.key)?'已获得':'未获得',text:m.goal,locked:!ui.earned.has(m.key)
     }))
     case 7:case 10:{
@@ -361,19 +366,19 @@ function bookEntries(ui,c,seen){
       return (ending?secretEndings:secretAchievements).map((m,i)=>{
         const open=ending?seen.has(m.name):c.secrets.includes(m.key)
         return {name:open?m.name:(ending?'结局':'成就')+' '+String(i+1).padStart(2,'0'),
-          art:open?(ending?face(m.face):icon('trophy')):icon('lock'),meta:open?'已达成':'未揭晓',
+          art:open?(ending?bookFace(m.face):icon('trophy')):icon('lock'),meta:open?'已达成':'未揭晓',
           title:open?'达成条件':'线索',text:open?m.goal:m.hint,locked:!open,
           extra:ending?'<small>通关时按编号揭晓首个达成的隐藏结局</small>':''}
       })
     }
     case 8:return heroes.map(({id,name})=>{
       const rank=c.levels[id]
-      return {name,art:rank===4&&altIds.includes(id)?parallel(id):face(id),meta:ranks[rank],locked:!rank,
+      return {name,art:rank===4&&altIds.includes(id)?parallel(id):bookFace(id),meta:ranks[rank],locked:!rank,
         title:'卡级进度',extra:cardGoals.map((goal,i)=>'<p class="rankLine"><b>'+ranks[i+1]+' '+c.counts[i]+'/'+heroes.length+'</b>'+goal+'</p>').join('')}
     })
     case 9:return altIds.map((id,i)=>{
       const open=c.levels[id]===4
-      return {id,name:open?aliases[i]:heroes[id].name,art:open?parallel(id):face(id),meta:open?heroes[id].name:'未解锁',
+      return {id,name:open?aliases[i]:heroes[id].name,art:open?parallel(id):bookFace(id),meta:open?heroes[id].name:'未解锁',
         title:i<8?'星际联赛':'水墨江湖',text:open?'已获得隐藏卡':cardGoals[3],locked:!open}
     })
   }
@@ -404,12 +409,13 @@ export function album(ui){
     '<span class="bookThumb">'+e.art+'</span><span><b>'+e.name+'</b><small>'+e.meta+'</small></span>',
     'bookCard'+(e.locked?' locked':''),{pressed:e===selected})).join('')
   const e=selected
+  const sampleButton=e.action?btn(e.action,icon('play')+'试招','lime',{tip:e.tip??'试招 · '+e.name}):''
   const detail=`<aside class="bookDetail" aria-live="polite">
-    <div class="bookArt">${e.hero??e.art}</div>
+    ${btn('zoomArt',e.hero??e.art,'bookArt',{tip:'查看大图 · '+e.name})}
     <h2>${e.name}${e.price!=null?'<small>'+icon('coin')+e.price+'</small>':''}</h2>
     <div class="bookMeta">${e.detail??e.meta}</div>
     <div class="bookInfo">${e.skillArt??''}<h3>${e.title}</h3>${e.text?'<p>'+e.text+'</p>':''}${e.extra??''}</div>
-    ${e.action?btn(e.action,icon('play')+'试招','lime',{tip:e.tip??'试招 · '+e.name}):''}
+    ${sampleButton}
   </aside>`
   return `<header class="bookHead">${btn('home',icon('back'),'lime',{tip:'返回'})}<h1>图鉴</h1>
     <span>${group}　›　${albumNames[tab]}　›　${e.name}</span>${guideBtn()}${soundBtn(ui)}</header>
@@ -455,6 +461,8 @@ function routeMap(s,target){
     ${travelNote(s)}
   </section>`
 }
+// 前 24 项已有全幅卡图，后续强化保留原来的选择卡插画。
+const perkCardIds=new Map(Object.keys(perks).slice(0,24).map((key,i)=>[key,i]))
 export function trip(s,target) {
   let title,body,subtitle='',cls=''
   const choice=(act,index,art,heading,note)=>btn(act+':'+index,`<span class="illustration">${art}</span><strong>${heading}</strong><span>${note}</span>`,'choice')
@@ -473,7 +481,8 @@ export function trip(s,target) {
     subtitle=s.notice
     body=s.offer.map((key,i)=>{
       const p=perks[key],id=Number.isInteger(p.selector)?p.selector:null
-      const art=id!=null?face(id):p.tag||p.selector?badge(p.tag||p.selector):icon(['bolt','star','coin'][s.month%3])
+      const art=perkCardIds.has(key)?bookIcon('perk',perkCardIds.get(key)):
+        id!=null?face(id):p.tag||p.selector?badge(p.tag||p.selector):icon(['bolt','star','coin'][s.month%3])
       return choice('perk',i,art,p.name,p.text)
     }).join('')
   }

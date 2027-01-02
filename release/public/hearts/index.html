@@ -7,13 +7,14 @@
   <title>红心避分</title>
   <link rel="icon" href="cover.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/hall-return.css">
   <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
   <header>
-    <a href="/" aria-label="回街机厅">‹ 街机厅</a>
+    <a href="/" class="hallReturn" aria-label="回街机厅">‹ 街机厅</a>
     <strong>红心避分</strong>
     <nav>
       <button id="audio" data-do="audio">音效开</button>
@@ -33,7 +34,7 @@
       <h3>每墩 · 有花跟花</h3>
       <p>拿到梅花 2 的人先出这张。按左手、对面、右手、你这个顺序循环出牌。四张为一墩，领出的花色中最大者收下全墩并领下一墩。A 最大，2 最小。没有该花色才可垫其他牌，垫牌永远赢不了这一墩。</p>
       <p>首墩缺梅花时不能垫分牌，除非只剩分牌。有人垫过红心之后叫「破心」，在此之前，除非只剩红心，不能领出红心。黑桃 Q 不会破心。</p>
-      <h3>试一墩</h3>
+      <h3 data-example>试一墩</h3>
       <p>左手领黑桃 9，对面跟黑桃 K，右手垫方块 A。轮到你，若有黑桃 5 和黑桃 Q，出 Q 就能把 13 分给对面。方块 A 再大也接不走这一墩。</p>
       <h3>长线 · 防全收，算总分</h3>
       <p>一人包揽全部 26 分称为「全收」。这人改记 0 分，其余各加 26 分。观察对手名下的本副分和缺门标记，必要时抢一张红心阻断全收。若自己已吃黑桃 Q，又有一串顶张，也可以冒险全收。</p>

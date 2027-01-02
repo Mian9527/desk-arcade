@@ -11,15 +11,11 @@
 
   function renderLevels() {
     const grid = $('#levels');
-    grid.innerHTML = '';
-    MatchThree.LEVELS.forEach((conf, i) => {
-      const n = i + 1;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.level = n;
-      b.className = (cleared.includes(n) ? 'done ' : '') + (n === level ? 'sel' : '');
-      b.innerHTML = '第 ' + n + ' 关<small>' + (cleared.includes(n) ? '✓ ' + (bests[n] || conf.target) : '目标 ' + conf.target) + '</small>';
-      grid.append(b);
+    const start = $('#start');
+    delete start.dataset.picked;
+    start.dataset.next = renderGemLevels(grid, cleared, bests, n => {
+      if (start.classList.contains('gdyStart')) start.dataset.picked = n;
+      else startLevel(n);
     });
   }
 
@@ -128,14 +124,11 @@
   });
   board.addEventListener('pointercancel', () => { pointerStart = null; });
 
-  $('#levels').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    level = Number(b.dataset.level);
-    renderLevels();
-    startLevel(level);
-  });
-  $('#start').onclick = () => { beep(560, 0.05); startLevel(1); };
+  $('#start').onclick = () => {
+    const start = $('#start');
+    beep(560, 0.05);
+    startLevel(start.classList.contains('gdyStart') ? Number(start.dataset.picked || start.dataset.next) : 1);
+  };
   $('#hint').onclick = () => {
     if (!state || state.over) return;
     const h = MatchThree.hint(state.cells);
@@ -161,8 +154,10 @@
   $('#guideClose').onclick = () => $('#guide').close();
   $('#soundBtn').onclick = () => {
     sound = !sound; store.set('sound', sound);
-    $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
+    $('#soundBtn').setAttribute('aria-pressed', String(sound));
+    if (!$('#soundBtn').hasAttribute('aria-label')) $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   };
+  $('#soundBtn').setAttribute('aria-pressed', String(sound));
   $('#soundBtn').textContent = '音效' + (sound ? '开' : '关');
   renderLevels();
   window.ArcadeSolo?.track?.('puzzle', () => state && {

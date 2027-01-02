@@ -90,6 +90,7 @@
   }
   function home() {
     state('menu');hide();game=null;
+    if(window.BoardEntry)$('menu').querySelector('.welcome').dispatchEvent(new Event('boardmenu'));
     $('resume').hidden=!data.match;
     if (data.match) $('resume').textContent='继续对局　'+mode(data.match)+' · 第 '+(data.match.moves.length+1)+' 手';
     $('wins').textContent='人机胜局　'+data.wins+'　·　最高连胜　'+data.best;
@@ -466,5 +467,10 @@
       e.preventDefault();unlock();place(cursor??Math.floor(n*n/2));
     }
   });
+  window.BoardSolo={
+    pending:()=>data.match?.kind==='solo',resume:()=>start(E.restore(data.match)),
+    start:v=>begin({kind:'solo',n:+v.n,exact:v.exact==='1',swap:v.swap==='1',human:+v.side,level:+v.level}),
+    training:lessons,challenge:routes,setSound:on=>{data.sound=on;soundButton()}
+  };
   soundButton();home();
 })();

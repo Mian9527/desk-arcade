@@ -2370,6 +2370,13 @@ test('鸡皇只用原画权杖，亮杖、发蛋、碎壳可回拖，闪避不�
     assert.equal(egg.visible,true)
     assert.deepEqual(egg.position,origin)
     assert.deepEqual(visible(glow,true),[])
+    model.userData.animatedEmperor=true
+    visible(glow)
+    assert.equal(egg.visible,false)
+    assert.ok(visible(start+.7*(impact-start)).includes('attack-shot'))
+    visible(finish)
+    assert.equal(egg.visible,false)
+    model.userData.animatedEmperor=false
     assert.deepEqual(visible(glow),['attack-glow'])
   }
 })

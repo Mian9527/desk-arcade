@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/arcade-new.css">
   <link rel="stylesheet" href="/room-entry.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/hall-return.css">
   <script defer src="/chat.js" data-chat="public" data-collapse="all"></script><script defer src="/solo.js"></script>
   <script defer src="/room-entry.js"></script>
   <script defer src="engine.js"></script>
@@ -18,9 +19,9 @@
 </head>
 <body class="boardgame rainbow">
   <header>
-    <a href="/">‹ 返回街机厅</a>
+    <a href="/" class="hallReturn">‹ 返回街机厅</a>
     <nav>
-      <button data-act="help">玩法</button>
+      <button id="guideBtn" data-act="help">玩法</button>
       <button id="sound" aria-pressed="true" data-act="sound">音效开</button>
       <button id="pause" data-act="pause" hidden>暂停</button>
     </nav>

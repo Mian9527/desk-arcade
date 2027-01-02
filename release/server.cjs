@@ -1,5 +1,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os');
+const chessPilots=['xiangqi','weiqi','chess','shogi','draughts','gomoku','morris','oware'];
+const classicCards=['klondike','hearts','cribbage','gin'];
+const roomPilots=[...chessPilots,...classicCards,'reversi','fourline','matchthree','zhajinhua','douniu','snake','rainbow'];
+const classicGames=['minesweeper','sokoban','huarong','merge','jigsaw','spider','freecell','pingpong','breakout',...roomPilots];
+const {games:puzzleGames}=require('./public/tatham/frames.js');
 const {createHash}=require('node:crypto');
 const {compression,encode,selectEncoding}=require('./transport.cjs');
 const {WebSocketServer}=require('./vendor/ws');
@@ -108,6 +113,9 @@ function loadAssets(dir,prefix){
   }
 }
 loadAssets(root,'/');
+// Shared local-only puzzle engines, kept once outside individual game folders.
+loadAssets(path.join(root,'tatham'),'/tatham/');
+loadAssets(path.join(root,'tatham','vendor'),'/tatham/vendor/');
 // Standalone demo, outside the cabinet registry. Only expose browser assets.
 const practice=path.join(__dirname,'practice');
 const practiceRoot=fs.existsSync(practice)?practice:path.resolve(__dirname,'../standalone/practice');
@@ -175,13 +183,46 @@ for(const id of Object.keys(services)){
     const table=rivers||cardBoard?(rivers&&page==='online'?'<link rel="stylesheet" href="/mahjong/tiles.css">':'')+
       '<link rel="stylesheet" href="/game-table.css">'+(rivers?'<script src="/regional-tiles.js"></script>':'')+
       `<script src="/game-table.js" data-kind="${rivers?'tiles':'cards'}" data-game="${id}" data-online="${page==='online'?1:0}"></script>`:'';
-    const script=deck+showdown+plays+rivers+table+layout+`<script defer src="/manual.js" data-title="${title}"></script>`;
+    // Opt in only the selected cabinets. Keep shared/replay clients untouched.
+    const pilot=(launch&&['mahjong','bridges','rummikub',...puzzleGames,...classicGames].includes(id))||((id==='rummikub'||roomPilots.includes(id))&&page==='online');
+    const chessEntry=chessPilots.includes(id)||classicCards.includes(id);
+    const reader={xiangqi:'records',chess:'match',shogi:'match',draughts:'match'}[id];
+    const entry=pilot?(id==='matchthree'&&!launch?'<script defer src="engine.js"></script><script defer src="levels.js"></script>':'')+
+      (id==='klondike'&&!launch?'<script defer src="deals.js"></script>':'')+
+      (chessEntry&&!launch?'<script defer src="engine.js"></script>'+(reader?`<script defer src="${reader}.js"></script>`:''):'')+
+      (id==='rainbow'&&!launch?'<script defer src="store.js"></script>':'')+
+      (roomPilots.includes(id)&&!launch&&id!=='douniu'?'<script defer src="/arcade-new.js"></script>':'')+(launch?'':'<link rel="stylesheet" href="/cabinet.css" media="(min-width:768px) and (min-height:600px)">')+
+      '<link rel="stylesheet" href="/gdy/entry-panel.css"><link rel="stylesheet" href="/gdy/entry.css">'+
+      (id==='mahjong'?'':'<link rel="stylesheet" href="/gdy/choice.css"><script defer src="/gdy/choice.js"></script>')+
+      (chessEntry?`<link rel="stylesheet" href="/gdy/board-entry.css"><script defer src="/gdy/board-entry.js" data-game="${id}"></script>`:'')+
+      `<script defer src="/gdy/entry.js" data-game="${id}"></script>`:'';
+    const settings=pilot||id==='gdy'?'<link rel="stylesheet" href="/gdy/settings.css"><script defer src="/gdy/settings.js"></script>':'';
+    const pilotStyles=pilot||(id==='gdy'&&launch)?
+      '<link rel="stylesheet" href="/gdy/entry-controls.css" media="(min-width:768px) and (min-height:600px)">'+
+      '<link rel="stylesheet" href="/gdy/entry-bar.css" media="(min-width:768px) and (min-height:600px)">':'';
+    const script=deck+showdown+plays+rivers+table+layout+settings+entry+pilotStyles+`<script defer src="/manual.js" data-title="${title}"></script>`;
     addAsset(url,Buffer.from(html.replace('</head>',script+'</head>')),'.html');
   }
 }
 // The historical viewer boots the original renderer with a local, receive-only socket.
 for(const name of Object.keys(services)){
   const prefix='/'+name+'/';
+  if(puzzleGames.includes(name)){
+    const viewer=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>谜题复盘</title>
+      <body data-game="${name}" style="margin:0;background:#062e35;color:#fff;display:flex;align-items:center;justify-content:space-around;height:100vh;overflow:hidden;font:32px system-ui">
+      <div id="puzzle"><canvas id="puzzlecanvas" width="720" height="720"></canvas><div id="statusbar" hidden></div></div>
+      <form id="gamemenu" hidden><button id="undo"></button><button id="redo"></button><ul id="gametype"><li></li></ul></form>
+      <section style="width:480px;text-align:center"><h1 style="font-size:45px;color:#ffdc89"></h1><p></p><strong></strong></section>
+      <script src="/tatham/config.js"></script><script src="/tatham/tiles.js"></script><script src="/tatham/frames.js"></script>
+      <script src="/tatham/film.js"></script><script src="/tatham/vendor/${name}.js"></script></body></html>`;
+    addAsset(prefix+'seat-replay.html',Buffer.from(viewer),'.html');
+    continue;
+  }
+  if(name==='bridges'){
+    const viewer='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>连桥复盘</title><body style="margin:0;overflow:hidden"><canvas width="1440" height="810"></canvas><script src="film.js"></script></body></html>';
+    addAsset(prefix+'seat-replay.html',Buffer.from(viewer),'.html');
+    continue;
+  }
   const page=assets.get(prefix+'online.html')||assets.get(prefix+'index.html');
   const html=page.buf.toString().replace(/<head\b[^>]*>/i,'$&<script src="/seat-screen.js"></script>')
     .replace(/<script[^>]*src="\/chat.js"[^>]*><\/script>/g,'');
@@ -310,6 +351,10 @@ live.on('connection',ws=>{
       }
       if(!league)return;
       if((msg?.op==='bind'||island&&msg?.op==='resume')&&++authAttempts>5)return;
+      if((ws.service==='bridges'&&msg?.op==='bridgeSteps')||((ws.service==='bridges'||puzzleGames.includes(ws.service))&&msg?.op==='puzzleSteps')){
+        journal?.bridgeSteps(league.rooms.get(ws),msg.frames);
+        return;
+      }
       if(msg?.op==='journal'){
         journal?.sample(league.rooms.get(ws),msg.data);
         return;

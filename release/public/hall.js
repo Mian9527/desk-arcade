@@ -30,6 +30,7 @@ const ids=new Set(Object.keys(initial));
 const categoryName={story:'剧情 推理 故事 阅读',table:'棋牌 桌游',sport:'体育 运动 竞速',puzzle:'益智 解谜',sim:'模拟 养成 经营',action:'街机 动作',strategy:'战棋 策略'};
 const familyName={cards:'扑克 纸牌',tiles:'麻将',tokens:'字牌 骨牌',boards:'棋类 棋盘'};
 const aliases={
+ rummikub:'lm xqlm 拉密 拉米 数字牌 rummikub',
  pottery:'tlwy 陶艺 拉坯 塑形 窑烧',
  lander:'ybzl 登月 航天 飞船 月球 反推',
  papercut:'chxp 剪纸 折叠 对称 窗花',
@@ -106,7 +107,7 @@ function within({id,series,family,online}){
  if(view==='regional')return !!family;
  return true;
 }
-const newest=["rail","pottery","lander","papercut","glyph","sheep","fireworks","reef","rigging","ascent","clockbot","museum","flood","bigtwo","indigo","highrise","pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
+const newest=["rummikub","bridges","net","lightup","loopy","galaxies","rail","pottery","lander","papercut","glyph","sheep","fireworks","reef","rigging","ascent","clockbot","museum","flood","bigtwo","indigo","highrise","pawpark","spy","captain","yacht","colorcode","probe","accord","planes","rainbow","hexland","minesweeper","sokoban","huarong","merge","matchthree","jigsaw","reversi","fourline","spider","freecell","zhajinhua","douniu","pingpong","breakout","snake"];
 const featured=['relay','fog','mahjong','rally','chess','orbit','gdy','sushi','angler','weiqi','banner','ricochet','prism','club','klondike'];
 function rank(row){
  if(inTiles())return tileOrder.indexOf(row.id);

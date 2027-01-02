@@ -49,7 +49,7 @@
     saveStats();
   }
   let audio;
-  function soundButton(){ $('#sound').textContent=stats.muted?'音效关':'音效开'; }
+  function soundButton(){ $('#sound').setAttribute('aria-pressed',String(!stats.muted)); $('#sound').textContent=stats.muted?'音效关':'音效开'; }
   function awaken(){
     if(stats.muted)return;
     try{audio??=new AudioContext();if(audio.state==='suspended') audio.resume().catch(()=>{});}catch{}
@@ -151,6 +151,10 @@
   function screen(name,html,board=E.start,flip=false){
     cancel();view=name;paused=false;menuBoard=board;activity();
     panel.className='paper';panel.innerHTML=html;
+    if(name==='menu'&&window.BoardEntry){
+      panel.classList.toggle('gdyEntry',CabinetChoice.viewport.matches);
+      panel.dispatchEvent(new Event('boardmenu'));
+    }
     if(flipped!==flip) buildBoard(flip);
     draw();
   }
@@ -166,9 +170,8 @@
       '<div class="records"><span>最佳连跳<strong>'+stats.chain+'</strong></span><span>联赛最高<strong>'+stats.league+'</strong></span>'+link('levels','短局选关 '+completed('rush')+'/3')+'</div>');
   }
   function savedButtons(mode){
-    const g=slots[mode];if(!g)return '';
-    const act=M.result(g)?'reviewSlot':'resume';
-    return route(act+'-'+mode,M.result(g)?'复盘上局':'继续对局',g.cfg.title+' · '+g.log.length+' 手','green');
+    const g=slots[mode];if(!g||M.result(g))return '';
+    return route('resume-'+mode,'继续对局',g.cfg.title+' · '+g.log.length+' 手','green');
   }
   function solo(){
     const pick=(a,t,on)=>tag(a,t,'btn','aria-pressed="'+on+'"');
@@ -207,7 +210,7 @@
         route('new-league-'+(i*2),'执红先手',M.levels[lv]+' · 胜 3 分','green')+
         route('new-league-'+(i*2+1),'执白后手',M.levels[lv+1]+' · 胜 5 分','primary'));
     }
-    if(i)info+='<div class="rule">'+league.games.slice(0,i).map((v,n)=>bar('<span>'+v.cfg.title+' · '+tone(v.cfg.seat)+'</span>'+link('round-'+n,'+'+M.points(v)+' 分　复盘'))).join('')+'</div>';
+    if(i)info+='<div class="rule">'+league.games.slice(0,i).map((v,n)=>bar('<span>'+v.cfg.title+' · '+tone(v.cfg.seat)+'</span>'+'<span>+'+M.points(v)+' 分</span>')).join('')+'</div>';
     if(league.games.length)info+=cards(tag('season','重开联赛'));
     screen('league',info,board,g?.cfg.seat==='w');
   }
@@ -528,5 +531,11 @@
   window.addEventListener('arcade-pause',pause);
   window.addEventListener('blur',pause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  window.BoardSolo={
+    pending:()=>openSlot('solo'),resume:()=>enter(slots.solo),
+    start:({level,side})=>action('new-solo-'+(+level+(side==='2'?4:0))),
+    rush:()=>action('rush'),levels:()=>collection('rush'),league:leagueMenu,problem:()=>action('problem'),
+    setSound:on=>{stats.muted=!on;soundButton()}
+  };
   soundButton();buildBoard(false);menu();
 })();

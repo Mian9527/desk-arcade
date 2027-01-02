@@ -90,7 +90,7 @@ dialog::backdrop{background:#001112b0;backdrop-filter:blur(6px)}
 dialog .head{margin-bottom:19px}
 dialog p+.row{margin-top:20px}
 #settings label{display:grid;grid-template-columns:.9fr 1.6fr;gap:8px;align-items:center}
-#settings select{padding:10px}
+dialog.settings select{padding:10px}
 #avatars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 #avatars button{padding:3px;border-radius:50%;aspect-ratio:1}
 dialog.book,dialog.history{width:min(615px,95vw)}
@@ -114,6 +114,13 @@ dialog.book,dialog.history{width:min(615px,95vw)}
 .room>p,.report>p{text-align:center}
 #lobby .row button{font-size:17px}
 #lobby .row .gold{flex:1.5}
+@media (min-width:768px) and (min-height:600px) and (max-height:800px){
+ #lobby:has(.cabinetChoice){padding-block:10px 18px}
+ #lobby .room:has(.cabinetChoice){padding-block:16px}
+ #lobby .room:has(.cabinetChoice) .chairs{margin:14px 0;row-gap:10px}
+ #lobby .room:has(.cabinetChoice) .chair :is(i,.avatar){width:clamp(48px,8.5vh,68px)}
+ #lobby .room:has(.cabinetChoice) .conditions{padding-block:8px 12px}
+}
 #toast,#linkState{position:fixed;width:max-content;max-width:92vw;left:50%;transform:translateX(-50%);bottom:11vh;z-index:10;background:#fff1c4;color:#381e0c;box-shadow:0 4px 20px #00171773;padding:12px 19px;border-radius:12px;pointer-events:none;font-weight:600}
 #linkState{top:65px;bottom:auto}
 #pad{position:fixed;inset:0;background:white;color:#333;font-size:14px}

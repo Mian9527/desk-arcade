@@ -1,0 +1,34 @@
+/* The same cabinet.css frame and generated title as 干瞪眼. */
+html[data-cabinet] .gdyEntry[data-launch-title]:not([hidden]){
+  display:flex!important;gap:12px!important;overflow-x:hidden!important;
+}
+html[data-cabinet] .gdyEntry[data-launch-title]::before{margin:0 0 3px!important}
+.gdyEntry>h1{display:none!important}
+.gdyEntryPanel [hidden]{display:none!important}
+.gdyEntryPanel .tagline{margin:0;text-align:center;color:#c5dfd8;font-size:14px}
+.gdyEntryPanel .diffLabel{margin-bottom:-8px;color:#ffdf97;font-size:14px}
+.gdyEntryPanel #difficulty{background-color:#062a29;border-color:#70958b}
+.gdLaunch.gdyEntryPanel .entryOptions{margin-top:13px}
+.gdLaunch.gdyEntryPanel .identity input#nick{font-weight:400}
+@media(orientation:portrait) and (max-width:900px){
+  html[data-cabinet] :is(#home,#gate).gdyScene>.gdyEntry[data-launch-title]:not([hidden]){
+    width:var(--entry-width,min(440px,92vw))!important;left:50%!important;translate:-50% 0!important;
+    inset-block:64px max(58px,env(safe-area-inset-bottom))!important;
+    max-height:calc(100dvh - 130px)!important;margin-block:auto min(5vh,32px)!important;
+  }
+  html[data-cabinet] #home.gdyScene[data-launch-scene]::before{
+    background:linear-gradient(transparent 27%,#052426 61%),var(--cabinet-art) 83% top/auto 56% no-repeat,#052426!important;
+  }
+  #gate.gdyScene:has(.gdyEntry:not([hidden])) #roomCover{height:56dvh;object-position:83% top}
+  #gate.gdyScene:has(.gdyEntry:not([hidden]))::before{background:linear-gradient(transparent 27%,#052426 61%)}
+}
+
+/* Launch preferences use draft values until the user confirms them. */
+.gdyEntryPanel :is(.tagline,.diffLabel,#difficulty,.seg,#modes,.optionRow){display:none!important}
+html body .gdyEntryPanel button.entryOptions:not([hidden]){
+  width:100%;background:none!important;box-shadow:none!important;border:0!important;color:#d5e4d8!important;
+  min-height:30px!important;padding:4px 0!important;font:700 14px/1.5 system-ui,sans-serif!important;white-space:normal!important;
+}
+html body .gdyEntryPanel button.entryOptions:hover{color:#ffda89!important}
+html body .gdyEntryPanel button.entryOptions svg:last-child{width:1em}
+body:not(:has(.gdyScene:not([hidden])>.gdyEntry:not([hidden]))) header nav .entryLesson{display:none!important}

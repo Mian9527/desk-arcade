@@ -92,7 +92,12 @@ export function rookieAccent(c,ctx,arena,scale,at,a){
   if(a.shoulder)return
   if(!(a.dunk||a.alley||a.song||a.counter||a.hatchShot||a.type==='attack'))return
   let mesh
-  if(a.dunk){
+  const shot=a.type==='attack'&&!a.dunk&&m.userData.spriteBall
+  if(shot){
+    if(ctx.reduced)return
+    crest(c,star,at(a.uid,.56),z*.8,t/(a.impact-a.start))
+    mesh=shot
+  }else if(a.dunk){
     arena.scene.traverseVisible(o=>{if(o.name==='dunk-ball'&&o.userData.owner===a.uid)mesh=o})
   }else{
     mesh=m.getObjectByName('attack-shot')||m.getObjectByName('return-ball')||m.getObjectByName('held-ball')
@@ -112,7 +117,11 @@ export function rookieAccent(c,ctx,arena,scale,at,a){
     crest(c,star,home,z,(ctx.time-begin)/(a.impact+.16-begin))
     c.restore()
   }
-  const returning=mesh.name==='return-ball'
+  if(shot&&ctx.time>=a.impact&&ctx.time<a.impact+.16&&!a.fx?.some(e=>e.type==='miss'||e.text==='挡')){
+    const hit=arena.project(arena.point(a.to).clone().setY(.8))
+    crest(c,star,{x:hit.x/scale,y:hit.y/scale},z*.54,(ctx.time-a.impact)/.16)
+  }
+  const returning=shot?ctx.time>=a.impact:mesh.name==='return-ball'
   const angle=Math.atan2(p.y-home.y,p.x-home.x)+(returning?Math.PI:0)
   if(a.dunk?ctx.time>=a.rise:Math.hypot(p.x-home.x,p.y-home.y)>.55*z)
     streak(c,star,p,a.dunk&&ctx.time>a.peak?Math.PI/2:angle,z,t)

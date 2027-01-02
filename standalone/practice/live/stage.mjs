@@ -10,6 +10,13 @@ import {createArms} from './arms.mjs'
 import {printTier,printKey,jersey,letterCut,pincers,wigCut,shortFur,wingPods,mechFists,sleeves} from './prints.mjs'
 import {riceCut,chopCut} from '../attack-art.mjs'
 import {cutArms} from '../jump-shot.mjs'
+import {createSpriteFighter} from './sprite-fighter.mjs'
+import {emperorSprites} from './emperor-sprites.mjs'
+import {vocalSprites} from './vocal-sprites.mjs'
+import {horseSprites} from './horse-sprites.mjs'
+import {melonSprites} from './melon-sprites.mjs'
+import {ramSprites} from './ram-sprites.mjs'
+import {dragonSprites} from './dragon-sprites.mjs'
 
 // 拖动前可直接抓住头部。松开时只看球场平面，否则前排的头会挡住后排的落点。
 export function projectCells(arena,units){
@@ -253,6 +260,13 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
   const make=createPlateFactory(T)
   const arena={scene,camera,renderer,models,point,project,resize,frameInterval,prepare,warm,draw,actorAt,cancel,dispose}
   const motion=createMotion(T,arena),effects=createEffects(T,arena),arms=createArms(T,arena)
+  const sprites=createSpriteFighter(T,arena)
+  const emperors=emperorSprites(T,arena)
+  const vocalists=vocalSprites(T,arena)
+  const masters=horseSprites(T,arena)
+  const vendors=melonSprites(T,arena)
+  const rams=ramSprites(T,arena)
+  const dragons=dragonSprites(T,arena)
   arena.weapons=arms.active
   let width=0,height=0,dpr=0,spots='',generation=0,ready=false,disposed=false
   let cells=null,focal=0,tilt=0,units=[],displayed=null,stopLoading=null
@@ -325,6 +339,14 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
       if(active()&&waiting.delete(id))progress(waiting.size?'download':undefined)
     }))
     if(!active())return false
+    const animate=roster.some(u=>u.id===0&&u.boss==null&&!u.chick)&&await Promise.race([sprites.ready(),stopped])
+    const animateEmperor=roster.some(u=>u.id===1&&u.boss==null&&!u.chick)&&await Promise.race([emperors.ready(),stopped])
+    const animateVocal=roster.some(u=>u.id===2&&u.boss==null&&!u.chick)&&await Promise.race([vocalists.ready(),stopped])
+    const animateHorse=roster.some(u=>u.id===3&&u.boss==null&&!u.chick)&&await Promise.race([masters.ready(),stopped])
+    const animateMelon=roster.some(u=>u.id===6&&u.boss==null&&!u.chick)&&await Promise.race([vendors.ready(),stopped])
+    const animateRam=roster.some(u=>u.id===7&&u.boss==null&&!u.chick)&&await Promise.race([rams.ready(),stopped])
+    const animateDragon=roster.some(u=>u.id===8&&u.boss==null&&!u.chick)&&await Promise.race([dragons.ready(),stopped])
+    if(!active())return false
     stopLoading=null
     let start=performance.now()
     for(const u of roster){
@@ -336,9 +358,31 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
         model.userData.rewindPrint=image
         model.userData.printTier=printTier(u)
         remember(model,owned,renderer)
+        model.userData.animatedTrainee=animate&&u.id===0&&u.boss==null&&!u.chick
+        model.userData.animatedEmperor=animateEmperor&&u.id===1&&u.boss==null&&!u.chick
+        model.userData.animatedVocal=animateVocal&&u.id===2&&u.boss==null&&!u.chick
+        model.userData.animatedHorse=animateHorse&&u.id===3&&u.boss==null&&!u.chick
+        model.userData.animatedMelon=animateMelon&&u.id===6&&u.boss==null&&!u.chick
+        model.userData.animatedRam=animateRam&&u.id===7&&u.boss==null&&!u.chick
+        model.userData.animatedDragon=animateDragon&&u.id===8&&u.boss==null&&!u.chick
         arms.prepare(u,model,image)
+        if(model.userData.animatedTrainee)sprites.prepare(model)
+        if(model.userData.animatedEmperor)emperors.prepare(model)
+        if(model.userData.animatedVocal)vocalists.prepare(model)
+        if(model.userData.animatedHorse)masters.prepare(model)
+        if(model.userData.animatedMelon)vendors.prepare(model)
+        if(model.userData.animatedRam)rams.prepare(model)
+        if(model.userData.animatedDragon)dragons.prepare(model)
         // 镜像队员共用材质，逐个写入当前立牌的返场高度，保留各自的原画回调。
-        for(const name of ['uv-print','acrylic-cut']){
+        const layers=['uv-print','acrylic-cut']
+        if(model.userData.animatedTrainee)layers.push('sprite-fighter')
+        if(model.userData.animatedEmperor)layers.push('emperor-sprite')
+        if(model.userData.animatedVocal)layers.push('vocal-sprite')
+        if(model.userData.animatedHorse)layers.push('horse-sprite')
+        if(model.userData.animatedMelon)layers.push('melon-sprite')
+        if(model.userData.animatedRam)layers.push('ram-sprite')
+        if(model.userData.animatedDragon)layers.push('dragon-sprite')
+        for(const name of layers){
           const art=model.getObjectByName(name),paint=art.onBeforeRender
           art.onBeforeRender=function(...args){
             paint.apply(this,args)
@@ -374,7 +418,16 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
       }
       next.set(u.uid,model)
     }
-    for(const [id,m] of models)if(next.get(id)!==m)m.removeFromParent()
+    for(const [id,m] of models)if(next.get(id)!==m){
+      sprites.release(m)
+      emperors.release(m)
+      vocalists.release(m)
+      masters.release(m)
+      vendors.release(m)
+      rams.release(m)
+      dragons.release(m)
+      m.removeFromParent()
+    }
     models.clear()
     for(const [id,m] of next){
       if(!m.parent)scene.add(m)
@@ -501,7 +554,14 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     highlight(hover,plan&&over!==selected?over:null)
     motion.update(ctx)
     scene.updateMatrixWorld()
+    vocalists.update(ctx)
+    masters.update(ctx)
+    vendors.update(ctx)
+    rams.update(ctx)
+    dragons.update(ctx)
     arms.update(ctx)
+    sprites.update(ctx)
+    emperors.update(ctx)
     // 样板战自带一套通用飞球。只替换其出手，保留受击、援护与大招。
     effects.update(ctx.actions.some(a=>a.type==='attack')?
       {...ctx,actions:ctx.actions.filter(a=>a.type!=='attack')}:ctx)
@@ -552,6 +612,13 @@ export function createStage(T,{canvas,load,venue=populateVenue(T,[])}){
     motion.dispose()
     effects.dispose()
     arms.dispose()
+    sprites.dispose()
+    emperors.dispose()
+    vocalists.dispose()
+    masters.dispose()
+    vendors.dispose()
+    rams.dispose()
+    dragons.dispose()
     for(const resource of owned)resource.dispose()
     owned.clear()
     images.clear()

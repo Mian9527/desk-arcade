@@ -25,7 +25,7 @@ header{height:var(--top);justify-content:space-between;padding:0 clamp(22px,4vw,
 button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,.back{background:#0c302ee0;border:1px solid var(--line);padding:.61rem .85rem;border-radius:6px;transition:color .14s,background-color .14s,box-shadow .14s}
 header button,.back{font-size:.86rem;border-radius:2rem;padding:.43rem 1rem}
-.back:before,.starts button:after{content:"";display:inline-block;width:.48em;height:.48em;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(225deg);margin-right:.56em;vertical-align:.12em}
+.back:not(.hallReturn):before,.starts button:after{content:"";display:inline-block;width:.48em;height:.48em;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(225deg);margin-right:.56em;vertical-align:.12em}
 .starts button:after{transform:rotate(45deg);margin:0 .25rem 0 1rem}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #fff3b8;outline-offset:3px}
@@ -74,7 +74,7 @@ aside{width:var(--rail);padding:clamp(1.25rem,1.7vw,2.1rem)}
 .current{background:#fbe59e0b;border-color:var(--line);color:var(--gold)}
 section{margin:1.15rem 0}
 h2{color:var(--gold);font-size:1.65rem;line-height:1.35;letter-spacing:.06em}
-#note{min-height:3.2em;margin:.58rem 0 0;font-size:.95rem;white-space:pre-line}
+#turnNote{min-height:3.2em;margin:.58rem 0 0;font-size:.95rem;white-space:pre-line}
 #count{border-block:1px solid var(--line);white-space:pre-line;font-size:.9rem;line-height:1.8;padding:.62rem 0;margin-bottom:1rem}
 #actions,#buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.58rem}
 #actions button,#buttons button{padding:.62rem .35rem}
@@ -130,7 +130,7 @@ dialog strong{color:var(--gold)}
   .player{flex-direction:row;justify-content:space-evenly;padding:.15rem;font-size:.9rem}
   .player canvas{width:38%;max-width:72px}
   h2{font-size:1.38rem}
-  #note{min-height:1.6em;margin:.28rem 0}
+  #turnNote{min-height:1.6em;margin:.28rem 0}
   #actions button{padding:.56rem .2rem}
   dialog{padding:1.4rem}
 }
@@ -155,7 +155,7 @@ dialog strong{color:var(--gold)}
   .player{padding:0}
   #actions{gap:.33rem}
   #actions button{padding:.32rem .14rem}
-  #note{min-height:1.45em}
+  #turnNote{min-height:1.45em}
   #menu{padding:.55rem 5vw 4.6rem;justify-content:center}
   body:not(.play):before{background-size:100% auto;background-position:center 51%}
   body:not(.play):after{background:linear-gradient(90deg,#061e20f7,#061e20aa 48%,#061e2040)}

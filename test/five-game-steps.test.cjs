@@ -51,6 +51,14 @@ const {OnlineRooms,view}=require('../release/online-room.cjs')
 const {openJournal}=require('../release/journal.cjs')
 const games=require('../release/online-games.cjs')
 const sessions={
+  rummikub({move,room,resume}){
+    resume()
+    const R=require('../release/public/rummikub/engine.js')
+    for(let i=0;i<300&&room.game.phase==='play';i++){
+      const state=room.game.driver.archiveAnswer()
+      move(state.turn,R.plan(state))
+    }
+  },
   colorcode({move,room,resume}){
     resume()
     for(let i=0;i<8&&room.game.phase==='play';i++)
@@ -137,7 +145,12 @@ for(const [id,play] of Object.entries(sessions))test(id+' 联机：重新打开�
   assert.deepEqual(info.seats,players.map((_,i)=>i))
   assert.equal(journal.replay({id:session,seat:-1}),null)
   for(const seat of info.seats){
-    const {blocks}=journal.replay({id:session,seat})
+    const blocks=[]
+    let page
+    do{
+      page=journal.replay({id:session,seat,part:blocks.length})
+      for(const b of page.blocks){assert.equal(b.part,blocks.length);blocks.push(b)}
+    }while(page.more)
     const frames=blocks.flatMap(b=>JSON.parse(inflateSync(Buffer.from(b.data,'base64'))))
     assert.equal(frames.at(-1)[1].game.phase,'end')
     assert.ok(!JSON.stringify(frames).includes(players[seat].last.ticket))

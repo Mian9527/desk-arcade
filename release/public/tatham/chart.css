@@ -1,0 +1,174 @@
+/* The header keeps one back link and one compact tool group in the same row. */
+body[data-game] header.tathamHead {
+ display:flex;justify-content:space-between;align-items:center;
+ width:100%;max-width:none;box-sizing:border-box;padding:12px max(3vw,calc((100% - 1460px)/2));
+ background:#071b24ed;border:0;border-bottom:1px solid #b7f1e121;
+}
+body[data-game] header.tathamHead::before{display:none!important}
+body[data-game] header.tathamHead a.hallReturn:not([hidden]){position:static!important}
+body[data-game] header.tathamHead nav{display:flex;align-items:center;gap:9px;margin-left:auto}
+body[data-game] header.tathamHead nav button.arcadeGuideTrigger{margin:0}
+body[data-game] #message:empty{display:none}
+body[data-game] #message{padding:7px 4vw;text-align:center;font-size:14px;background:transparent;color:#bbe1d8}
+body[data-game] #message.error{color:#ffb3a5}
+body[data-game]:has(#home:not([hidden])) #message:not(.error){display:none}
+body[data-game=bridges]{--scene-art:url('/art/bridges-cover.webp');--tatham-accent-strong:#79ead2;--tatham-panel:#0c3440;--tatham-btn:#154153;--tatham-edge-soft:#437984;--tatham-btn-on:#245969}
+body[data-game=net]{--scene-art:url('/art/net-cover.webp')}
+body[data-game=lightup]{--scene-art:url('/art/lightup-cover.webp')}
+body[data-game=loopy]{--scene-art:url('/art/loopy-cover.webp')}
+body[data-game=galaxies]{--scene-art:url('/art/galaxies-cover.webp')}
+body[data-game]:has(#play:not([hidden])){
+ background:radial-gradient(ellipse at 12% 15%,var(--tatham-panel),transparent 72%),#07121e;
+}
+body[data-game] main.tathamMain{max-width:1520px;width:100%;padding:0 2.5vw 40px}
+body[data-game] main.tathamMain:has(#home:not([hidden])){padding:0}
+body[data-game] main #play {
+ --side:clamp(294px,25vw,354px);
+ --board:min(100%,max(440px,calc(100dvh - 270px)),1040px);
+ display:grid;grid-template-columns:minmax(0,1fr) var(--side);
+ grid-template-areas:'info info' 'board tools' 'key tools';
+ grid-template-rows:auto auto 1fr;
+ align-items:start;gap:16px 22px;width:100%;max-width:min(100%,calc(max(440px,100dvh - 270px) + var(--side) + 22px));
+ margin:auto;padding:0;
+}
+body[data-game] main #play .hud.panel{
+ grid-area:info;display:flex;align-items:center;gap:18px;flex-wrap:nowrap;padding:14px 2px;
+ background:none;border:none;border-bottom:1px solid #d2f4ef30;border-radius:0;
+}
+body[data-game] #play svg{width:1.32em;height:1.32em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body[data-game] main #play .boardTitle{display:flex;align-items:center;gap:12px;font-size:clamp(23px,2vw,32px);letter-spacing:.06em;color:#fff3d4;white-space:nowrap}
+body[data-game] main #play .boardTitle svg{color:var(--tatham-accent-strong)}
+#levelName{font:600 15px/1.4 system-ui;color:var(--tatham-accent-strong);white-space:nowrap}
+body[data-game] main #play .hudStat{width:auto;flex:none;display:flex;gap:9px;align-items:center;margin-left:auto;white-space:nowrap;color:#c1d0d6}
+body[data-game] main #moves{font:700 24px/1.2 system-ui;font-variant-numeric:tabular-nums;color:white}
+#status{white-space:nowrap;flex:none;color:var(--tatham-accent-strong);font-size:14px}
+body[data-game] main #play #boardHost{
+ grid-area:board;justify-self:center;align-self:start;width:var(--board);max-width:none;
+ padding:11px;border:1px solid #ecd59b9c;border-radius:23px;
+ background:linear-gradient(135deg,#ffffff1a,#00132077),var(--tatham-panel);
+ box-shadow:0 16px 34px #0004,inset 0 0 0 5px #06192380,inset 0 0 0 6px #d1c29436;
+}
+body[data-game] main #puzzle{width:100%;border-radius:13px;background:transparent;overflow:hidden}
+body[data-game] main #puzzlecanvas{width:100%!important;height:auto!important;aspect-ratio:1;outline-offset:-4px}
+body[data-game] main #puzzlecanvas:focus-visible{outline:2px solid var(--tatham-accent-strong)}
+.chartTools{grid-area:tools;overflow:hidden;border:1px solid #b2e8ed38;border-radius:20px;background:linear-gradient(155deg,var(--tatham-panel),#0b1724);box-shadow:0 12px 36px #0003}
+.chartScene{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(154px,20vh,231px);padding:18px;box-sizing:border-box;background:linear-gradient(transparent 10%,#03141cab 54%,#03141cf5),var(--scene-art) center/cover}
+.chartScene b{font:800 23px/1.4 system-ui;letter-spacing:.08em;color:#ffdf96}
+.chartScene p{font:500 15px/1.65 system-ui;margin:5px 0 0;color:#f4f6ee}
+body[data-game] main #play .localControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:10px;padding:18px;border:0;background:transparent}
+body[data-game] main #play button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;width:100%;padding:8px 4px;font:650 15px/1.4 system-ui;white-space:nowrap;cursor:pointer;border-radius:12px;transition:background .12s}
+body[data-game] main #play #pause{width:auto;flex:none;min-height:40px;padding:7px 15px}
+body[data-game] main #play button:disabled{opacity:1;color:#8a9ca9;background:#09172380;border-color:#c6e7f423;cursor:default}
+body[data-game] main #play button[aria-pressed=true]{background:var(--tatham-accent-strong);color:#102331;border-color:transparent;box-shadow:inset 0 -3px #0002}
+body[data-game] main #play button[aria-pressed=true]::before{content:none}
+body[data-game] main #play :is(#restart,#solve,#replayCurrent,#export){grid-column:auto}
+body[data-game] main #play :is(#lock,#toolTip,#replayToggle,#replayRange,#replayStep,label){grid-column:1/-1}
+body[data-game] main #play #solve{color:#ffdd9a}
+#toolTip{margin:0 0 5px;color:#d4e5e6;line-height:1.7;font-size:14px;padding:2px 0 14px;border-bottom:1px solid #fff2}
+.chartFooter{display:flex;justify-content:space-between;gap:8px;padding:12px 18px;background:#03121b55;color:#a0b9be;font-size:13px;font-variant-numeric:tabular-nums}
+.chartKey{grid-area:key;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,45px);font:500 14px/1.6 system-ui;color:#bfd5d9}
+.chartKey span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.chartKey i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--tatham-accent-strong)}
+.chartKey b{font:bold 20px system-ui;color:var(--tatham-accent-strong)}
+[data-game=bridges] .chartKey i{width:22px;height:4px;box-sizing:content-box;background:#ffc180;border-radius:1px}
+[data-game=bridges] .chartKey span:nth-child(2) i{background:transparent;border-block:3px solid #ffc180}
+[data-game=net] .chartKey span:first-child i{background:#ffb361}
+[data-game=net] .chartKey span:nth-child(3) i{background:#7997b4}
+[data-game=net] .chartKey span:last-child i{background:#936b39}
+[data-game=lightup] .chartKey span:first-child i{background:#fffce1;box-shadow:0 0 7px #ffd24a}
+[data-game=lightup] .chartKey span:nth-child(3) i{background:#273042;border:1px solid #aaa}
+:is([data-game=lightup],[data-game=loopy]) .chartKey span:last-child i{background:#ff635e}
+[data-game=loopy] .chartKey span:nth-child(2) i{background:#c59784}
+[data-game=loopy] .chartKey span:nth-child(3) i{background:#53cba5}
+[data-game=galaxies] .chartKey span:first-child i{background:white}
+[data-game=galaxies] .chartKey span:nth-child(3) i{background:#797792}
+[data-game=galaxies] .chartKey span:last-child i{background:#ed93ee}
+@media(max-height:850px) and (min-width:801px){
+ .chartScene{min-height:100px;padding:10px 16px}
+ .chartScene b{font-size:18px}
+ .chartScene p{font-size:13px;margin:0}
+ body[data-game] main #play .localControls{gap:7px;padding:12px}
+ body[data-game] main #play .hud.panel{padding:3px}
+ body[data-game] main #play{--board:min(100%,max(390px,100dvh - 220px));max-width:min(100%,calc(max(390px,100dvh - 220px) + var(--side) + 22px))}
+}
+@media(max-width:800px),(max-aspect-ratio:3/4){
+ body[data-game] main #play{display:flex;flex-direction:column;align-items:center;max-width:740px;gap:10px}
+ body[data-game] main #play .hud.panel{gap:10px;padding:4px 0}
+ body[data-game] main #play .boardTitle{font-size:19px;gap:4px}
+ body[data-game] main #play #pause{padding:6px 10px;flex:none}
+ #levelName{font-size:12px}
+ #status{display:none}
+ body[data-game] main #play #boardHost{width:min(100%,max(270px,100dvh - 355px))}
+ .chartTools{order:4;width:100%;box-sizing:border-box}
+ .chartScene,.chartFooter{display:none}
+ body[data-game] main #play .localControls{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px}
+ body[data-game] main #play .localControls button{font-size:14px;gap:4px}
+ body[data-game] main #play :is(#primary,#secondary){grid-column:span 2}
+ body[data-game] main #play :is(#restart,#solve,#replayCurrent,#export){grid-column:span 2}
+ body[data-game] main #play :is(#undo,#redo){grid-column:span 2}
+ #toolTip{padding:0;border:0;font-size:13px;margin:0}
+ .chartKey{font-size:12px}
+ body[data-game] #message{padding:4px;font-size:12px}
+}
+@media(max-width:480px){
+ body[data-game] header.tathamHead{padding:8px 12px}
+ body[data-game] main #play .boardTitle svg{display:none}
+ body[data-game] main #play .hud.panel{gap:7px}
+ body[data-game] main #play #moves{font-size:19px}
+ body[data-game] main #play #pause svg{display:none}
+ body[data-game] main #play #pause{font-size:13px;padding:5px 8px}
+ body[data-game] main #play .hudStat{gap:4px;font-size:12px}
+}
+@media(max-height:540px) and (min-width:620px){
+ body[data-game] header.tathamHead{padding:5px 12px}
+ body[data-game] #message:not(.error){display:none}
+ body[data-game] main #play{display:grid;--side:clamp(258px,36vw,345px);grid-template-rows:auto 1fr;grid-template-areas:'info tools' 'board tools';gap:6px 12px;max-width:min(100%,calc(100dvh + var(--side) + 14px))}
+ body[data-game] main #play #boardHost{width:min(100%,max(208px,100dvh - 116px))}
+ body[data-game] main #play .hud.panel{padding:0;gap:7px}
+ body[data-game] main #play .boardTitle{font-size:17px}
+ body[data-game] main #play :is(.boardTitle svg,#status),.chartKey,.chartScene,.chartFooter{display:none}
+ body[data-game] main #play #pause{font-size:13px;padding:3px 6px}
+ body[data-game] main #play .localControls{grid-template-columns:1fr 1fr;gap:5px;padding:8px}
+ body[data-game] main #play .localControls button{min-height:36px;font-size:13px;grid-column:auto}
+ body[data-game] main #play .localControls :is(#primary,#secondary,#restart,#export,#replayCurrent,#solve,#undo,#redo){grid-column:auto}
+ #toolTip{border:0;font-size:12px;padding:0;margin:0}
+}
+
+body[data-game] main #play #replayRange{width:100%;min-width:0}
+body[data-game] main #play #replayStep{overflow-wrap:anywhere}
+@media(max-width:800px),(max-aspect-ratio:3/4){
+ body[data-game] main #play #replayControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-game] main #play .hud.panel #pause{width:auto;flex:none}
+ body[data-game] main #play .hudStat{font-size:13px}
+}
+@media(min-width:510px) and (min-height:541px) and (max-aspect-ratio:3/4){
+ body[data-game] main #play #boardHost{width:min(100%,max(280px,100dvh - 435px))}
+ body[data-game] main #play #liveControls :is(#undo,#redo,#restart,#solve){grid-column:span 1}
+}
+@media(max-width:510px){
+ body[data-game] main #play .localControls button{min-height:42px}
+ body[data-game] main #play #liveControls :is(#undo,#redo,#restart,#solve){grid-column:span 1;font-size:13px}
+ body[data-game] main #play #liveControls :is(#undo,#redo,#restart,#solve) svg{display:none}
+}
+@media(max-height:540px) and (min-width:620px){
+ body[data-game] main #play .hud.panel #pause{padding:4px 9px}
+ body[data-game] main #play .hud.panel #pause svg{display:none}
+ body[data-game] main #play .hud.panel .boardTitle{font-size:16px}
+ body[data-game] main #play .hud.panel #levelName{font-size:12px}
+}
+
+@media(max-width:800px) and (min-height:541px), (max-aspect-ratio:3/4){
+ body[data-game=net] main #play #liveControls{grid-template-columns:repeat(12,minmax(0,1fr))}
+ body[data-game=net] main #play #liveControls :is(#primary,#secondary,#lock){grid-column:span 4}
+ body[data-game=net] main #play #liveControls :is(#undo,#redo,#restart,#solve){grid-column:span 3}
+ body[data-game=net] main #play #liveControls :is(#export,#replayCurrent){grid-column:span 6}
+}
+@media(max-width:370px){
+ body[data-game] main #play #boardHost{width:min(100%,max(215px,100dvh - 390px))}
+ body[data-game] main #play .localControls{padding:7px;gap:5px}
+ body[data-game] main #play .localControls button{font-size:12px}
+ body[data-game] main #play #levelName{font-size:11px}
+}
+@media(max-width:340px){
+ body[data-game] main #play #levelName{display:none}
+}

@@ -1,0 +1,62 @@
+/* 牌桌设置下拉：桌面足够宽高时统一深绿渐变、金色折角与单一焦点线。 */
+@media (min-width:768px) and (min-height:600px){
+ dialog.cabinetSettings{
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(440px,94vw);height:fit-content;
+  max-height:90dvh;overflow:auto;padding:0 clamp(24px,2vw,35px) clamp(24px,2vw,35px);
+  border-radius:23px;border:1px solid #ffde93;background:linear-gradient(135deg,#123f3ef7,#082c2dfc 69%,#062224);
+  box-shadow:inset 0 0 0 4px #042c2c,inset 0 0 0 5px #b69a636e,0 18px 56px #00161570;
+  color:#fff4d6;font:16px/1.45 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  text-align:left;overscroll-behavior:contain;scrollbar-width:thin;color-scheme:dark
+ }
+ dialog.cabinetSettings::backdrop{background:#001112b0;backdrop-filter:blur(6px)}
+ dialog.cabinetSettings>.head{
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:clamp(8px,1.2vh,14px) 0;margin:0 0 19px;background:#103a3a;border-bottom:1px solid #fff4d640
+ }
+ dialog.cabinetSettings .head h2{font-family:inherit;font-size:25px;line-height:1.45;font-weight:700;margin:0;color:#ffd782}
+ dialog.cabinetSettings form{display:grid;gap:16px;margin:0;padding:0}
+ dialog.cabinetSettings form label{display:grid;grid-template-columns:.9fr 1.6fr;align-items:center;gap:8px;font:inherit;color:inherit}
+ dialog.cabinetSettings button{
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;
+  font:inherit;font-weight:700;border:1px solid #8cc2b1a1;background:linear-gradient(#1d635c,#104840);
+  color:#fff4d6;box-shadow:inset 0 2px #ffffff12,0 3px #022b29,0 5px 11px #00131142
+ }
+ dialog.cabinetSettings button.icon{width:37px;min-width:37px;height:37px;min-height:37px;padding:8px;border-radius:50%}
+ dialog.cabinetSettings button.icon svg{width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+ dialog.cabinetSettings button.gold{
+  padding:10px 17px;min-height:45px;border-radius:12px;border-color:#ffeaab;
+  background:linear-gradient(#ffeb9d,#ffc45c 55%,#f5a53e);color:#57320f;
+  box-shadow:inset 0 2px #fff5bc,0 3px #ad571d,0 5px 14px #0e170d4a;text-shadow:0 1px #ffe9a2
+ }
+ dialog.cabinetSettings button:hover{filter:brightness(1.18)}
+ dialog.cabinetSettings button:focus-visible{outline:2px solid #ffd782;outline-offset:2px}
+ dialog.cabinetSettings form select,dialog.cabinetSettings #options select{
+  font:inherit;box-sizing:border-box;cursor:pointer;min-width:0;width:100%;appearance:none;height:44px;min-height:44px;padding:0 40px 0 12px;
+  border:1px solid #c9b57a73;border-radius:11px;color:#fff7dc;
+  background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.2 1.5 6 6.3 10.8 1.5' fill='none' stroke='%23ffd782' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 16px center/12px 8px no-repeat,
+   linear-gradient(180deg,#1a5c56,#0e4440);
+ }
+ dialog.cabinetSettings form select:focus,dialog.cabinetSettings form select:focus-visible{
+  outline:2px solid #ffd782;outline-offset:-2px;border-color:transparent;box-shadow:none;
+ }
+ @supports (appearance:base-select){
+  dialog.cabinetSettings form select,dialog.cabinetSettings form select::picker(select){appearance:base-select}
+  dialog.cabinetSettings form select{display:flex;align-items:center}
+  dialog.cabinetSettings form select::picker-icon{content:none}
+  dialog.cabinetSettings form select:open{border-color:#ffd782}
+  dialog.cabinetSettings form select::picker(select){
+   margin-block:5px;padding:6px;border:1px solid #e0c58694;border-radius:12px;
+   background:linear-gradient(180deg,#154e47,#0a3330);box-shadow:0 10px 24px #00161570;color:#fff4d6;
+  }
+  dialog.cabinetSettings form select option{
+   min-height:42px;padding:8px 10px;border-radius:8px;background:transparent;color:#fff4d6;
+  }
+  dialog.cabinetSettings form select option:hover{background:linear-gradient(180deg,#1d635c,#16564e)}
+  dialog.cabinetSettings form select option:focus,dialog.cabinetSettings form select option:focus-visible{
+   outline:2px solid #ffd782;outline-offset:-2px;background:linear-gradient(180deg,#1d635c,#16564e);
+  }
+  dialog.cabinetSettings form select option:checked{color:#ffd782}
+  dialog.cabinetSettings form select option::checkmark{color:#ffd782;margin-inline-end:6px}
+ }
+}

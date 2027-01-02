@@ -32,7 +32,7 @@ async function launch(){
   function url(name){
     if(built.has(name))return built.get(name)
     if(!Object.hasOwn(modules,name))throw Error('缺少离线模块 '+name)
-    const header=['icon-atlas.mjs','ui.mjs','game.mjs','preview.mjs','gallery.mjs','arena.mjs','online.mjs'].includes(name)?'const localArt='+JSON.stringify(art)+'\n':''
+    const header=['icon-atlas.mjs','ui.mjs','game.mjs','preview.mjs','gallery.mjs','arena.mjs','online.mjs','live/sprite-fighter.mjs','live/emperor-sprites.mjs','live/vocal-sprites.mjs','live/horse-sprites.mjs','live/melon-sprites.mjs','live/ram-sprites.mjs','live/dragon-sprites.mjs'].includes(name)?'const localArt='+JSON.stringify(art)+'\n':''
     // 各层模块均按原目录解析依赖。保留动态 import，选择 3D 时才执行渲染代码。
     const source=modules[name]
       .replace(/(\bfrom\s+|\bimport\s*(?:\(\s*)?)['"](\.\.?\/[\w./-]+\.m?js)['"]/g,(_,prefix,dep)=>{
@@ -55,6 +55,7 @@ function build(assets=readAssets()){
     return assets.get(name).toString('utf8')
   }
   for(const [name,bytes] of assets){
+    if(name.startsWith('art/full-'))continue
     if(/\.(png|webp|svg)$/.test(name))images[name]=bytes.toString('base64')
     else if(name.endsWith('.wav'))sounds[name]=bytes.toString('base64')
     else if(/\.m?js$/.test(name))modules[name]=bytes.toString('utf8')

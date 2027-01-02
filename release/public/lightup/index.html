@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>点灯</title>
+  <link rel="stylesheet" href="/arcade-new.css">
+  <link rel="stylesheet" href="/tatham/style.css">
+  <link rel="stylesheet" href="/guide.css">
+  <link rel="stylesheet" href="/hall-return.css">
+  <link rel="stylesheet" href="/tatham/chart.css">
+</head>
+<body data-game="lightup">
+  <header class="tathamHead">
+    <a id="hallLink" class="hallReturn" href="/">‹ 返回街机厅</a>
+    <nav aria-label="游戏工具">
+    <button type="button" data-guide class="arcadeGuideTrigger" title="玩法规则" aria-label="玩法" aria-haspopup="dialog" aria-controls="guide"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/guide-help.svg#help"/></svg><span>玩法</span></button>
+    <button type="button" id="soundBtn" aria-label="音效"></button>
+    </nav>
+  </header>
+  <p id="message" role="status" aria-live="polite"></p>
+  <main class="tathamMain">
+    <section id="home">
+      <img class="cover" src="/art/lightup-cover.webp" alt="点灯封面">
+      <div class="menu">
+        <h1>点灯</h1>
+        <p class="tagline">用恰好的灯，照亮每一条走廊。</p>
+        <label class="diffLabel" for="difficulty">难度</label>
+        <select id="difficulty" aria-label="难度">
+          <option value="easy">入门 · 7 × 7 · 简单</option>
+          <option value="normal">标准 · 7 × 7 · 中等</option>
+          <option value="hard">挑战 · 10 × 10 · 困难</option>
+        </select>
+        <button type="button" id="start" disabled>开始对局</button>
+        <button type="button" id="resume" hidden>继续对局</button>
+        <p id="loading">正在载入谜题资源…</p>
+      </div>
+    </section>
+    <section id="play" hidden>
+      <div class="hud panel">
+        <h2 class="boardTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#lamp"/></svg>点灯</h2>
+        <span id="levelName"></span>
+        <p class="hudStat">步数 <strong id="moves">0</strong></p>
+        <strong id="status">进行中</strong>
+        <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#pause"/></svg>暂停</button>
+      </div>
+      <aside class="chartTools">
+        <div class="chartScene"><b>照亮长廊</b><p>让所有白格都被照亮，避免两盏灯直接照到彼此。</p></div>
+      <div id="liveControls" class="localControls">
+        <button type="button" id="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#lamp"/></svg><span>放灯</span></button>
+        <button type="button" id="secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#secondary"/></svg><span>标记无灯</span></button>
+        <button type="button" id="lock" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#lock"/></svg>锁定</button>
+        <p id="toolTip"></p>
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#undo"/></svg>撤销</button>
+        <button type="button" id="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#redo"/></svg>重做</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#restart"/></svg>重开</button>
+        <button type="button" id="solve"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/tatham/tools.svg#solve"/></svg>查看答案</button>
+      </div>
+        <div class="chartFooter"><span>对局</span> <span id="roundId"></span></div>
+      </aside>
+      <div id="boardHost" class="boardPanel">
+        <div id="puzzle">
+          <canvas id="puzzlecanvas" tabindex="0" width="300" height="300" aria-label="点灯棋盘"></canvas>
+          <div id="statusbar" hidden></div>
+        </div>
+      </div>
+      <form id="gamemenu" hidden>
+        <ul id="gametype">
+          <li></li>
+        </ul>
+      </form>
+      <div class="chartKey"><span><i></i>灯泡</span><span><i></i>已照亮</span><span><i></i>墙格</span><span><i></i>冲突</span></div>
+    </section>
+  </main>
+  <dialog id="guide" class="guideDialog" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">点灯 · 玩法</h2>
+    <div class="guideBody">
+      <p><strong>目标：</strong>照亮所有白格；任意两盏灯不能直接互相照到。黑格上的数字表示它上下左右恰好有几盏灯，对角不算。无数字黑格没有灯数限制。</p>
+      <p>左键点白格放灯或移除，右键标记此处不放灯。灯光沿上下左右传播，遇黑格停止。</p>
+      <ul>
+        <li>单人解谜。触屏先选操作，再点按或拖动棋盘。</li>
+        <li>对局进度由浏览器自动保存，刷新后可继续。</li>
+        <li>每次重新开始都会生成全新对局，对局编号唯一。</li>
+        <li>未完成的对局自动保存，可从菜单继续。完整步骤仅供管理员在后台复盘。</li>
+        <li>查看答案记为协助完成，与独立通关分开标记。</li>
+      </ul>
+    </div>
+    <button type="button" data-close>知道了</button>
+  </dialog>
+  <dialog id="result" class="tathamDialog" aria-labelledby="resultTitle">
+    <h2 id="resultTitle">本局结束</h2>
+    <p id="resultText"></p>
+    <div class="dialogActions">
+      <button type="button" id="resultNew">再来一局</button>
+      <button type="button" id="resultHome">返回菜单</button>
+    </div>
+  </dialog>
+  <dialog id="pauseDialog" class="tathamDialog" aria-labelledby="pauseTitle">
+    <h2 id="pauseTitle">已暂停</h2>
+    <p>对局已暂停，棋盘暂时不可操作。</p>
+    <div class="dialogActions">
+      <button type="button" data-close>继续</button>
+      <button type="button" id="pauseHome">返回菜单</button>
+    </div>
+  </dialog>
+  <dialog id="restartConfirm" class="tathamDialog" aria-labelledby="restartTitle">
+    <h2 id="restartTitle">确认重开</h2>
+    <p>重开会生成一局全新对局。上一局将无法继续。</p>
+    <div class="dialogActions">
+      <button type="button" data-close>取消</button>
+      <button type="button" id="confirmRestart">确认重开</button>
+    </div>
+  </dialog>
+  <dialog id="solveConfirm" class="tathamDialog" aria-labelledby="solveTitle">
+    <h2 id="solveTitle">查看答案</h2>
+    <p>查看答案会把本局标记为协助完成，并与独立通关分开记录。独立完成表示你未使用答案自行解开。</p>
+    <div class="dialogActions">
+      <button type="button" data-close>取消</button>
+      <button type="button" id="confirmSolve">查看答案</button>
+    </div>
+  </dialog>
+  <script defer src="/chat.js" data-chat="public" data-collapse="all"></script>
+  <script defer src="/solo.js"></script>
+  <script defer src="/arcade-new.js"></script><script defer src="/puzzle-sound.js"></script>
+  <script defer src="/tatham/config.js"></script>
+  <script defer src="/tatham/log.js"></script>
+  <script defer src="/tatham/tiles.js"></script>
+  <script defer src="/tatham/frames.js"></script>
+  <script defer src="/tatham/archive.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="/tatham/game.js"></script>
+</body>
+</html>

@@ -322,6 +322,18 @@ function bar(c,{u,active,tag},x,y,w,dir){
 
 // 球会盘升、下落和缩小，篮圈也会被压弯。直接投影本帧模型，不另算轨迹。
 import {challenge,sphere,counterPunch} from '../overload.mjs'
+function horsePoint(arena,scale,id,index,fallback){
+  const model=arena.models.get(id),wrist=model?.userData?.horseWrists?.[index]
+  if(!wrist)return fallback
+  const p=arena.project(model.localToWorld(wrist.clone()))
+  return {x:p.x/scale,y:p.y/scale}
+}
+function micPoint(arena,scale,id,fallback){
+  const model=arena.models.get(id),mic=model?.userData?.vocalMic??model?.userData?.ramMouth
+  if(!mic)return fallback
+  const p=arena.project(model.localToWorld(mic.clone()))
+  return {x:p.x/scale,y:p.y/scale}
+}
 export function dubbing(c,ctx,arena,scale,width,height){
   if(ctx.reduced||ctx.time>=ctx.duration||!arena.models.size)return
   const at=(id,y,x=0)=>{
@@ -682,7 +694,7 @@ export function dubbing(c,ctx,arena,scale,width,height){
     if(a.stunt==='foam'&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
       const id=a.target,head=at(id,.911),foot=at(id,0),top=at(id,1)
       const z=Math.hypot(top.x-foot.x,top.y-foot.y)
-      foamScene(c,foamTime(a,ctx.time),z,{body:at(a.uid,.5),hand:at(a.uid,.449,.084),
+      foamScene(c,foamTime(a,ctx.time),z,{animated:arena.models.get(a.uid).userData.animatedDragon,body:at(a.uid,.5),hand:at(a.uid,.449,.084),
         left:at(a.uid,.374,-.192),right:at(a.uid,.559,.24)},
         {body:at(id,.5),head,angle:Math.atan2(top.x-foot.x,foot.y-top.y)},duang,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
     }
@@ -694,12 +706,12 @@ export function dubbing(c,ctx,arena,scale,width,height){
         const head=stun&&arena.models.get(event.target)?.visible?at(event.target,1.194):null
         return {event,stun,p,head}
       })
-      retakeScene(c,takeTime(a,ctx.time),z,at(a.uid,.56,.24),at(a.target,.988),hits,arena.models.get(a.uid).userData.dragonArt,duang,false,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
+      retakeScene(c,takeTime(a,ctx.time),z,at(a.uid,.56,.24),at(a.target,.988),hits,arena.models.get(a.uid).userData.dragonArt,duang,false,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1,arena.models.get(a.uid).userData.animatedDragon)
     }
     if(a.nationalTeam&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
       const team=[a.uid,a.target].map((id,i)=>{
         const foot=at(id,0),top=at(id,1)
-        return {body:at(id,.446),hand:i?at(id,.554,-.218):at(id,.569,.24),z:Math.hypot(top.x-foot.x,top.y-foot.y)}
+        return {animated:arena.models.get(id).userData.animatedDragon,body:at(id,.446),hand:i?at(id,.554,-.218):at(id,.569,.24),z:Math.hypot(top.x-foot.x,top.y-foot.y)}
       })
       nationalTeam(c,guardClock(a,ctx.time),(team[0].z+team[1].z)/2,...team,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
     }
@@ -713,7 +725,7 @@ export function dubbing(c,ctx,arena,scale,width,height){
         return {...h,p,head,end:(a.at[h.i]-a.start)/(a.finish-a.start)}
       })
       const faces=q<.42?[]:[...arena.models].filter(([,m])=>m.visible).map(([id])=>at(id,.745))
-      blastScene(c,{q,foot,z,beats,actor:a.id===8,width,faces,star:ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1})
+      blastScene(c,{q,foot,z,beats,actor:a.id===8&&!arena.models.get(a.uid).userData.animatedDragon,width,faces,star:ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1})
     }
     if(a.boxing?.length&&arena.models.has(a.uid)&&arena.models.has(a.target)){
       const boxer=arena.models.get(a.target),foot=at(a.target,0)
@@ -725,7 +737,7 @@ export function dubbing(c,ctx,arena,scale,width,height){
         const x=p.x/scale,y=p.y/scale,side=Math.sign(x-foot.x)||(a.side?-1:1)
         return {...h,p:{x:x-side*.17*z,y:y-z*(h.index===2?.71:.56),floor:y},to:h.heal&&at(h.heal.target,.26)}
       })
-      boxingScene(c,ctx.time-a.start,z,at(a.uid,.76),box,hits,Math.sign(hits[0].p.x-foot.x)||(a.side?-1:1),ctx.units.get(a.uid)?.id===7?ctx.units.get(a.uid).star:1)
+      boxingScene(c,ctx.time-a.start,z,micPoint(arena,scale,a.uid,at(a.uid,.76)),box,hits,Math.sign(hits[0].p.x-foot.x)||(a.side?-1:1),ctx.units.get(a.uid)?.id===7?ctx.units.get(a.uid).star:1)
     }
     if(a.triple&&arena.models.has(a.uid)&&arena.models.has(a.target)){
       const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y),hits=[]
@@ -734,7 +746,7 @@ export function dubbing(c,ctx,arena,scale,width,height){
         const p=arena.project(arena.point(h.to))
         hits.push({round:h.round,at:a.at[i]-a.start,x:p.x/scale,y:p.y/scale-.55*z})
       })
-      tripleScene(c,ctx.time-a.start,z,width,at(a.uid,.58,-.055),at(a.target,.71,.303),hits,a.side?-1:1,ctx.units.get(a.uid)?.star)
+      tripleScene(c,ctx.time-a.start,z,width,micPoint(arena,scale,a.uid,at(a.uid,.58,-.055)),at(a.target,.71,.303),hits,a.side?-1:1,ctx.units.get(a.uid)?.star)
     }
     if(a.phone==='screen'&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
       const actor=arena.models.get(a.uid),phone=actor.getObjectByName('held-phone')
@@ -1062,8 +1074,9 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
       wall.x+=dx/d*.49*z
       wall.y+=dy/d*.49*z
     }
-    const fist=at(a.uid,.396,a.id===8?-.198:dir*.19),contact=spot(first)
-    if(a.id===8){
+    const hd=arena.models.get(a.uid).userData.animatedDragon
+    const fist=hd?at(a.uid,.51,dir*.29):at(a.uid,.396,a.id===8?-.198:dir*.19),contact=spot(first)
+    if(a.id===8&&!hd){
       const palm={x:fist.x+(contact.x-fist.x)*.34,y:fist.y+(contact.y-fist.y)*.34}
       stuntPunch(c,arena.models.get(a.uid).userData.dragonArt,fist,palm,q,r,z,false,false,ctx.units.get(a.uid)?.id===8?ctx.units.get(a.uid).star:1)
     }
@@ -1097,7 +1110,7 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
     const t=(ctx.time-a.start)/(a.finish-a.start)
     const height=id=>Math.abs(at(id,1).y-at(id,0).y)
     const hero=ctx.units.get(a.uid)
-    const hands=hero?.id===3?guardPose(t,a.side?-1:1).hands.map(({x,y})=>at(a.uid,y,x)):
+    const hands=hero?.id===3?guardPose(t,a.side?-1:1).hands.map(({x,y},i)=>horsePoint(arena,scale,a.uid,i,at(a.uid,y,x))):
       [at(a.uid,.52,-.18),at(a.uid,.52,.18)]
     const shields=new Set(a.fx.filter(e=>e.type==='shield').map(e=>e.target))
     const team=[]
@@ -1109,7 +1122,7 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
     const t=(ctx.time-a.start)/(a.finish-a.start)
     const z=Math.abs(at(a.uid,1).y-at(a.uid,0).y)
     const frame=whipPose(t,a.side?-1:1,a.whip.length)
-    const hands=frame.hands.map(({x,y})=>at(a.uid,y,x))
+    const hands=frame.hands.map(({x,y},i)=>horsePoint(arena,scale,a.uid,i,at(a.uid,y,x)))
     const hits=a.whip.map((hit,i)=>{
       const {target,to}=hit.event
       const visible=arena.models.get(target)?.visible
@@ -1130,7 +1143,7 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
       const p=arena.project(arena.point(e.to))
       hits.push({x:p.x/scale,y:p.y/scale-.56*z,at:a.at[i]-a.start,drain:!!e.mana})
     })
-    mainStage(c,ctx.time-a.start,z,foot,at(a.uid,.575,-.036),hits,casting(ctx).length===1,ctx.units.get(a.uid)?.star)
+    mainStage(c,ctx.time-a.start,z,foot,micPoint(arena,scale,a.uid,at(a.uid,.575,-.036)),hits,casting(ctx).length===1,ctx.units.get(a.uid)?.star)
   }
   if(a?.ruling&&arena.models.get(a.uid)?.visible&&arena.models.get(a.target)?.visible){
     const t=rulingTime(a,ctx.time),dir=a.side?-1:1
@@ -1225,7 +1238,7 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
       const route=[a.uid,...a.song.passes.map(e=>e.target)].map(id=>at(id,.46))
       const head=at(a.song.victim,1)
       const dir=Math.sign(head.x-route[0].x)||(a.side?-1:1)
-      concert(c,ctx.time-a.start,z,at(a.target,.64,-.084),{x:p.x/scale,y:p.y/scale},route,head,dir,ctx.units.get(a.target)?.star)
+      concert(c,ctx.time-a.start,z,micPoint(arena,scale,a.target,at(a.target,.64,-.084)),{x:p.x/scale,y:p.y/scale},route,head,dir,ctx.units.get(a.target)?.star)
     }
   }
   if(a?.hatchShot){
@@ -1265,7 +1278,7 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
     const foot=at(a.uid,0),top=at(a.uid,1)
     if(foot&&top){
       const z=Math.abs(foot.y-top.y)
-      const wrists=(id,pose)=>pose.hands.map(({x,y})=>at(id,y,x))
+      const wrists=(id,pose)=>pose.hands.map(({x,y},i)=>horsePoint(arena,scale,id,i,at(id,y,x)))
       const targets=a.storm.map(hit=>{
         const {target,to}=hit.event
         if(arena.models.get(target)?.visible)return {...hit,point:at(target,.56),head:at(target,1.07)}
@@ -1362,7 +1375,7 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
     const base=at(horse,0),top=at(horse,1)
     if(!base||!top)return
     const z=Math.abs(top.y-base.y),[x,y]=weapons[armId.bottle].origin
-    snapScene(c,ctx.time-a.start,a.snap,a.side?-1:1,z,(x,y)=>at(horse,y,x),at(singer,y,x),
+    snapScene(c,ctx.time-a.start,a.snap,a.side?-1:1,z,(x,y,i)=>horsePoint(arena,scale,horse,i,at(horse,y,x)),at(singer,y,x),
       (e,h)=>{
         if(arena.models.get(e.target)?.visible)return at(e.target,h)
         const p=arena.project(arena.point(e.to))
@@ -1373,7 +1386,7 @@ function skillAccent(c,ctx,arena,scale,at,a,width){
       if(!arena.models.get(id)?.visible)return null
       const top=at(id,1),foot=at(id,0),z=Math.hypot(top.x-foot.x,top.y-foot.y)
       const [x,y]=weapons[id===a.speaker?armId.bottle:armId.ram].origin
-      return {top,foot,z,mic:at(id,y,x),ears:[at(id,.67,-.22),at(id,.67,.22)]}
+      return {top,foot,z,mic:micPoint(arena,scale,id,at(id,y,x)),ears:[at(id,.67,-.22),at(id,.67,.22)]}
     }
     const team=a.fx.filter(e=>e.type==='energy').map(e=>actor(e.target)).filter(Boolean)
     stereoScene(c,stereoTime(a,ctx.time),actor(a.speaker),actor(a.speaker===a.uid?a.target:a.uid),team,ctx.units.get(a.speaker)?.star,ctx.units.get(a.speaker===a.uid?a.target:a.uid)?.star)
@@ -1401,7 +1414,7 @@ function basicAccent(c,ctx,arena,scale,at){
         const p=ctx.time<move.impact?.6*(ctx.time-move.start)/(move.impact-move.start):
           .6+.4*(ctx.time-move.impact)/(move.finish-move.impact)
         const base=at(move.uid,0),top=at(move.uid,1)
-        const hands=fistFrame(p,side).hands.map(({x,y})=>at(move.uid,y,x))
+        const hands=fistFrame(p,side).hands.map(({x,y},i)=>horsePoint(arena,scale,move.uid,i,at(move.uid,y,x)))
         if(base&&top)fistLight(c,p,Math.abs(top.y-base.y),hands,at(move.target,.72,-side*.093),move.fx[0]?.n>0&&!move.fx[0].blocked,ctx.units.get(move.uid)?.star)
       }
       if(w?.shape==='phone'&&!ctx.reduced){
@@ -1422,7 +1435,7 @@ function basicAccent(c,ctx,arena,scale,at){
         const point=note?.visible?arena.project(note.position):null
         const q=Math.min(1,(ctx.time-move.start)/(move.impact-move.start))
         const r=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
-        if(base&&top)ramWave(c,at(move.uid,w.origin[1],w.origin[0]),at(move.target,.49),q,r,
+        if(base&&top)ramWave(c,micPoint(arena,scale,move.uid,at(move.uid,w.origin[1],w.origin[0])),at(move.target,.49),q,r,
           Math.abs(top.y-base.y),move.fx[0]?.type==='miss',point&&{x:point.x/scale,y:point.y/scale},ctx.units.get(move.uid)?.star)
       }
       if(w?.shape==='ladle'&&!ctx.reduced){
@@ -1441,7 +1454,7 @@ function basicAccent(c,ctx,arena,scale,at){
         const rest=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
         const core=arena.models.get(move.uid)?.userData.flight
         const p=core?.visible?arena.project(core.position):null
-        if(base&&top)highNote(c,at(move.uid,y,x),at(move.target,miss?1.277:.717),q,rest,
+        if(base&&top)highNote(c,micPoint(arena,scale,move.uid,at(move.uid,y,x)),at(move.target,miss?1.277:.717),q,rest,
           Math.abs(top.y-base.y),miss,p&&{x:p.x/scale,y:p.y/scale},ctx.units.get(move.uid)?.star)
       }
       if(w?.id>=20||w?.shape==='silk'||w?.shape==='sword'||w?.melee&&w.id>=9){
@@ -1552,18 +1565,22 @@ function basicAccent(c,ctx,arena,scale,at){
       const demo=ctx.frame.after.demoAttack,hit=move.fx[0].n>0
       const q=Math.min(1,(ctx.time-move.start)/(move.impact-move.start))
       const r=Math.max(0,(ctx.time-move.impact)/(move.finish-move.impact))
-      const base=at(move.uid,0),top=at(move.uid,1),fist=at(move.uid,.396,-.198)
+      const hd=arena.models.get(move.uid)?.userData.animatedDragon
+      const base=at(move.uid,0),top=at(move.uid,1),fist=hd?at(move.uid,.51,.21*(Math.sign(move.to%8-move.from%8)||1)):at(move.uid,.396,-.198)
       const target=at(move.target,.48)
       if(base&&top&&target&&fist){
         const z=Math.abs(top.y-base.y),dir=target.x<fist.x?-1:1
         target.x-=dir*z*(move.fx[0].type==='miss'?.42:.16)
-        stuntPunch(c,arena.models.get(move.uid).userData.dragonArt,fist,target,q,r,z,hit,false,ctx.units.get(move.uid)?.star)
+        stuntPunch(c,arena.models.get(move.uid).userData.dragonArt,fist,target,q,r,z,hit,false,ctx.units.get(move.uid)?.star,hd)
       }
       if(hit&&q===1)duang(c,at(move.target,demo?1.27:1.4),r,demo?46:25,true)
     }
     if(move.type==='attack'&&move.id===6&&ctx.time>=move.start&&ctx.time<move.finish){
       const [x,y]=weapons[armId.melon].origin
-      const mouth=at(move.uid,y,x),top=at(move.uid,1),base=at(move.uid,0)
+      const model=arena.models.get(move.uid),pin=model?.userData.melonMouth
+      const pos=pin&&arena.project(model.localToWorld(pin.clone()))
+      const mouth=pos?{x:pos.x/scale,y:pos.y/scale}:at(move.uid,y,x),top=at(move.uid,1),base=at(move.uid,0)
+      if(pin&&ctx.time<move.release)continue
       if(!mouth||!base||!top)continue
       const size=Math.abs(base.y-top.y),end=at(move.target,.48)
       const side=Math.sign(end?.x-mouth.x)||(move.side?-1:1)

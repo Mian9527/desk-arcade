@@ -50,7 +50,15 @@ test('chat script, style and public channel work on the hall and all games',asyn
   const games=['hall','dungeon','fog','relay',...cabinets,...multiplayer];
   for(const key of games){
     const entry=origin+'/'+(key==='hall'?'':key+'/');
-    // Highrise keeps its own local menu and opens the network client on demand.
+    // Highrise and Rail keep their own menus and open the network client on demand.
+    if(key==='rail'){
+      const menu=await fetch(entry);
+      assert.equal(menu.status,200);
+      const local=await menu.text();
+      assert.equal(local.split('/chat.js').length,2,key);
+      assert.ok(local.includes('data-chat="public"')&&local.includes('src="/room-entry.js"')&&local.includes('id="choices"'),key);
+      assert.ok(!local.includes('src="/online.js"'),key);
+    }
     if(key==='highrise'){
       const menu=await fetch(entry);
       assert.equal(menu.status,200);
@@ -59,13 +67,14 @@ test('chat script, style and public channel work on the hall and all games',asyn
       assert.ok(local.includes('data-chat="public"')&&local.includes('id="multiplayer"')&&local.includes('id="join"'),key);
       assert.ok(!local.includes('src="/online.js"'),key);
     }
-    const res=await fetch(key==='highrise'?entry+'?online=1':entry);
+    const res=await fetch(['highrise','rail'].includes(key)?entry+'?online=1':entry);
     assert.equal(res.status,200);
     const html=await res.text();
     assert.equal(html.includes('data-chat="public"'),publicOnly.includes(key),key);
     assert.equal(html.split('/chat.js').length,2,key);
     if(online[key]){
-      assert.ok(html.includes('id="create"')&&html.includes('id="join"')&&html.includes('?solo=1'),key);
+      assert.ok(html.includes('id="create"')&&html.includes('id="join"'),key);
+      assert.equal(html.includes('?solo=1'),!online[key].onlineOnly,key);
       const solo=await fetch(origin+'/'+key+'/?solo=1');
       assert.equal(solo.status,200);
       const local=await solo.text();

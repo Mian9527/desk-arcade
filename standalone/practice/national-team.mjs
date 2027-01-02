@@ -165,7 +165,7 @@ export function nationalTeam(c,q,z,dragon,panda,star=1){
       const from=person.hand
       const end=mix({x:from.x-s*.056*z*wind,y:from.y+.052*z*wind},
         {x:center.x-s*z*(isFist?.094:.086),y:contactY},meet)
-      arm(c,from,end,s,z,isFist,meet)
+      if(!person.animated)arm(c,from,end,s,z,isFist,meet)
     }
     c.restore()
     c.save();c.translate(center.x,contactY);c.scale(z,z)

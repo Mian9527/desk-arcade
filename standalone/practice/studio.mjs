@@ -65,6 +65,23 @@ export function openStudio(s){
 }
 export function rehearse(s,action,input){
   switch(action){
+    case 'spriteDuel': // 旧版试演录像
+    case 'traineeDuel':{
+      // 旧录像没有搭档参数，保留当时的双投手站位与队长。
+      if(action==='spriteDuel'&&(input==null||input===0)){
+        s.squad=[{...piece(s,0,18),captain:true},{...piece(s,0,26,2),spriteRookie:true}]
+      }else{
+        if(!partners(0).some(p=>p.other===input))throw Error('请选择篮球练习生的合拍搭档')
+        s.squad=[{...piece(s,0,18,2),captain:true},piece(s,input,26,2)]
+        if(action==='spriteDuel')s.squad[0].spriteRookie=true
+      }
+      s.rival={name:action==='spriteDuel'?'新秀实战陪练':'篮球实战陪练',stage:0,spots:[],boss:-1,twist:-1,line:[
+        {uid:-1,id:9,star:2,pos:29,gear:[]},
+        {uid:-2,id:12,star:2,pos:21,gear:[]}
+      ]}
+      s.band=null
+      return
+    }
     case 'eight':return arrange(s,null,input)
     case 'band':return arrange(s,input)
     case 'setBoss':return enemy(s,input)

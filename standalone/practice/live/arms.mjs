@@ -58,6 +58,7 @@ import {spaPose,spaTime} from '../panda-spa.mjs'
 import {drillPaint,drillPose} from '../attack-art.mjs'
 import {springPaint,springPose} from '../spring-water.mjs'
 import {sampleMotion} from './motion.mjs'
+import {eggOrigin} from './emperor-sprites.mjs'
 import {gatePose as pinchPose} from '../gate-ball.mjs'
 import {passPose,passTime,mountPass} from '../tiger-pass.mjs'
 import {pearArt} from '../attack-art.mjs'
@@ -519,10 +520,10 @@ export function createArms(T,arena){
         mat.uniformsNeedUpdate=true
       }
     }
-    if(unit.id===1||unit.id===10)royals.set(model,royalPlate(T,model,image,clawAssets,unit.id===10,unit.id===10&&!unit.chick))
-    if(unit.id===3)horses.set(model,counterHands(T,model,image,clawAssets))
+    if((unit.id===1&&!model.userData.animatedEmperor)||unit.id===10)royals.set(model,royalPlate(T,model,image,clawAssets,unit.id===10,unit.id===10&&!unit.chick))
+    if(unit.id===3&&!model.userData.animatedHorse)horses.set(model,counterHands(T,model,image,clawAssets))
     if(unit.id===12)teachers.set(model,()=>counterHands(T,model,image,clawAssets,teacherPaint))
-    if(unit.id===6)melons.set(model,melonRig(T,model,image,clawAssets))
+    if(unit.id===6&&!model.userData.animatedMelon)melons.set(model,melonRig(T,model,image,clawAssets))
     if(w.shape==='stamp'&&image?.naturalWidth){
       const print=model.getObjectByName('uv-print'),mat=print.material
       const art=producerPrint(image),texture=new T.CanvasTexture(art.canvas)
@@ -584,7 +585,7 @@ export function createArms(T,arena){
         mat.uniformsNeedUpdate=true
       }
     }
-    if(unit.id===2)singers.set(model,microphone(T,model,image,clawAssets))
+    if(unit.id===2&&!model.userData.animatedVocal)singers.set(model,microphone(T,model,image,clawAssets))
     if(unit.id===11)geese.set(model,gooseWings(T,model,image,clawAssets))
     if(unit.id===17)dock(model,image?.pods,image?.mechFists)
     if(unit.id===19)dress(model,image?.sleeves)
@@ -630,10 +631,16 @@ export function createArms(T,arena){
     return mesh
   }
 
-  function grip(model,w,side){
+  function grip(model,w,side,progress=0){
     const [x,y]=grips[w.id]??common
     const h=model.userData.height
-    if(w.shape==='basketball')hand.fromArray(model.userData.ball)
+    if(model.userData.animatedEmperor){
+      // 蓄力光圈跟随前四帧的蛋心，离杖后固定用出手帧作为弹道起点。
+      hand.fromArray(eggOrigin(progress,h))
+    }else if(model.userData.vocalMic)hand.copy(model.userData.vocalMic)
+    else if(model.userData.melonMouth)hand.copy(model.userData.melonMouth)
+    else if(model.userData.ramMouth)hand.copy(model.userData.ramMouth)
+    else if(w.shape==='basketball')hand.fromArray(model.userData.ball)
     else if(held.has(model))hand.copy(held.get(model).mesh.position)
     else if(w.origin)hand.set(w.origin[0]*h,w.origin[1]*h,(w.shot==='pip'||w.shot==='roar'?0:.06)-.16*w.origin[1]*h)
     else hand.set(side*x*h,y*h,w.id===armId.tuningFork?.047:.102)
@@ -742,7 +749,7 @@ export function createArms(T,arena){
         end.lerp(arena.camera.position,.035)
       }
     }
-    grip(model,w,side)
+    grip(model,w,side,p)
     if(w.shape==='ladle'&&p>0&&p<.6&&!ctx.reduced)springs.get(model)?.(p/.6,side)
     if(w.shape==='skewer'&&p>0){
       model.userData.tossSkewer?.(null,spicyPose(Math.min(1,p/.6),Math.max(0,(p-.6)/.4),side))
@@ -823,7 +830,8 @@ export function createArms(T,arena){
       const ball=w.shape==='basketball'
       if(held.has(model)&&!ball&&w.shape!=='phone'){
         const {mesh}=held.get(model)
-        mesh.visible=p<=.6||p>=.93
+        // 鸡皇帧内已画杖头，离杖后的金蛋仍由独立网格绘制。
+        mesh.visible=model.userData.animatedEmperor?!!frame.shot:p<=.6||p>=.93
         if(w.shape==='hoop'){
           const f=chestPass(Math.min(1,p/.6),Math.max(0,(p-.6)/.4),side)
           streetPrints.get(model)?.(f,side)
@@ -1175,7 +1183,7 @@ export function createArms(T,arena){
       if(w.shape==='mic'){
         for(let i=0;i<5;i++){
           const meter=parts[9+i]
-          meter.visible=p<.55
+          meter.visible=!model.userData.animatedVocal&&p<.55
           meter.position.set((i-2)*.035*h,.734*h,-.16*.734*h+.07).applyMatrix4(model.matrixWorld)
           meter.scale.set(.021,.02+.052*Math.sin(27*p+i)**2,.01).multiplyScalar(size)
         }
@@ -1204,7 +1212,10 @@ export function createArms(T,arena){
         for(const [i,{x,y}] of stance.hands.entries()){
           const charge=parts[i?9:0],arc=parts[10+i],reach=punchReach(i,p)
           charge.visible=p<.68
-          charge.position.set(x*h,y*h,.044-.16*y*h).applyMatrix4(model.matrixWorld)
+          const wrist=model.userData.horseWrists?.[i]
+          if(wrist)charge.position.copy(wrist)
+          else charge.position.set(x*h,y*h,.044-.16*y*h)
+          charge.position.applyMatrix4(model.matrixWorld)
           charge.rotation.z=(i?-1:1)*p*5
           charge.scale.setScalar(size*(.088+.012*Math.sin(53*p+3*i)+.024*reach)*ease((.68-p)/.13))
           arc.visible=p<.704
@@ -1485,6 +1496,13 @@ export function createArms(T,arena){
       const item=held.get(model)
       if(!item)continue
       const {mesh,w}=item
+      if(model.userData.animatedTrainee){
+        // 救场与合拍沿用原有传球轨迹，手臂随练习生整帧绘制。
+        if(ctx.reduced||!(a?.shoulder||a?.alley||a?.hatchShot||a?.song||a?.counter)){
+          mesh.visible=false
+          continue
+        }
+      }
       if(w.shape==='hoop'){
         model.userData.flight=mesh
         mesh.scale.setScalar(.39*model.userData.height)
@@ -1621,7 +1639,7 @@ export function createArms(T,arena){
           const [x,y]=staffTip(model.userData.printTier,dx!==0||dy!==0)
           mesh.position.set((x+dx/675)*h,(y-dy/675)*h,-.16*(y-dy/675)*h+.022)
           const fade=royal==null||!a.royal||!a.fx.some(e=>e.type==='egg')||royal<.27?1:ease((royal-1.13)/.14)
-          mesh.visible=fade>0
+          mesh.visible=!model.userData.animatedEmperor&&fade>0
           mesh.scale.setScalar(.255*fade)
         }
         if(w.shape==='comb'){
@@ -1700,7 +1718,7 @@ export function createArms(T,arena){
     for(const bin of pool.values())bin.used=0
     const preview=!!ctx.frame.after.demoAttack
     for(const a of preview?ctx.sheet.actions:ctx.actions){
-      if(a.type==='attack'){
+      if(a.type==='attack'&&!arena.models.get(a.uid)?.userData.animatedTrainee){
         moving.add(a.uid)
         pose(a,ctx,preview)
       }
@@ -1708,7 +1726,7 @@ export function createArms(T,arena){
     if(!preview&&!casts.length&&ctx.phase==='battle'){
       for(const [uid,model] of arena.models){
         const u=ctx.units.get(uid)
-        if(model.visible&&u?.hp&&!moving.has(uid))idle(u,model)
+        if(model.visible&&u?.hp&&!model.userData.animatedTrainee&&!moving.has(uid))idle(u,model)
       }
     }
   }

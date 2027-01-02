@@ -89,6 +89,11 @@
     $('pass').textContent='已解 '+book.passed.length+' / '+E.lessons.length;
     $('tour').textContent=phase==='champion'?'冠军 · 再出发':phase==='out'?'已完赛 · 再战':book.cup?'续玩 · '+E.stops[book.rounds.length]:book.rounds.length?E.stops[book.rounds.length]+' · '+total+' 分':'四站资格赛 + 决赛';
     $('stats').textContent='快速人机　'+book.stats[0]+' 胜 '+book.stats[1]+' 和 '+book.stats[2]+' 负　 ·　捧杯 '+book.crowns+' 次';
+    if(window.BoardEntry)$('home').querySelector('.poster').dispatchEvent(new Event('boardmenu'));
+    else soundButton();
+  }
+  function soundButton(){
+    $('sound').setAttribute('aria-pressed',String(book.sound));
     $('sound').textContent=book.sound?'音效 开':'音效 关';
   }
   function rules() {
@@ -103,7 +108,7 @@
     <p><strong>二　连收</strong>　最后一粒落在对岸，令该坑正好有 2 或 3 粒，就收下整坑。再逆着播种路线，连续收取对岸有 2 或 3 粒的坑，遇到其他数量或己岸就停。若会收空对岸，这手照播，一粒也不收。</p>
     <p><strong>三　喂子</strong>　对岸空了必须选能播过河的坑。无法喂子、相同盘面与行棋方第三次出现，或连续 100 手无人收子时，各收己岸余子，比总数。</p>
     <p><strong>看路线</strong>　左上是坑号，下方是粒数。绿标显示播入数，橙圈表示能收，金点为落点。点选后再点同坑或按播种按钮。键盘 1–6 从左到右选坑，回车确认，Esc 暂停。切出自动暂停。</p>
-    <p>悔棋退回上次由你决定的那一手，同屏每次退一手。结算后只可复盘。三种模式分别自动保存未完对局，存档仅在本机。</p>`,
+    <p>人机对局悔棋退回上次由你决定的那一手。结算后只可复盘。三种模式分别自动保存未完对局，存档仅在本机。</p>`,
       playing?[['返回对局',back]]:[['试试第一题',()=>request('lesson',0,close)],['知道了',close]],back,true);
   }
   function lessons() {
@@ -471,7 +476,7 @@
   }
   function changeSound() {
     book.sound=!book.sound;
-    $('sound').textContent=book.sound?'音效 开':'音效 关';
+    soundButton();
     save();note(524);
   }
   document.querySelectorAll('[data-level]').forEach(el=>el.onclick=()=>{
@@ -532,5 +537,10 @@
   for(const evt of ['arcade-pause','blur']) window.addEventListener(evt,pause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   decorate($('display'),[4,5,3,4,3,5,4,3,5,4,4,4]);
+  window.BoardSolo={
+    pending:()=>book.quick?.index<3,resume:()=>loadSlot('quick'),
+    start:v=>request('quick',+v.level,close),lessons,cup:()=>cup(),
+    setSound:on=>{book.sound=on;soundButton()}
+  };
   home();
 })();
